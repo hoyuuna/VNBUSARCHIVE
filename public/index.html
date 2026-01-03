@@ -121,6 +121,27 @@
         </div>
     </div>
 
+    <!-- Edit Request Modal -->
+    <div id="edit-modal" class="auth-modal flex">
+        <div class="auth-box">
+            <h2 class="text-2xl font-bold font-logo mb-4 text-center">YÊU CẦU CHỈNH SỬA</h2>
+            <p class="text-xs text-gray-500 mb-4 text-center">Đóng góp thông tin chính xác cho BKS: <span id="edit-plate-display" class="font-bold text-black"></span></p>
+
+            <form id="edit-req-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-1">Nội dung cần chỉnh sửa</label>
+                    <textarea id="edit-content" rows="4" required class="w-full border border-gray-300 p-2 text-sm rounded-sm" placeholder="Ví dụ: Xe đã đổi sang tuyến 02, đơn vị vận hành mới là ABC..."></textarea>
+                </div>
+                
+                <button type="submit" id="edit-submit-btn" class="w-full bg-vbs-blue text-white py-2 font-bold uppercase rounded-sm hover:bg-blue-700 mt-2">Gửi yêu cầu</button>
+            </form>
+
+            <div class="text-center mt-4">
+                <button onclick="document.getElementById('edit-modal').style.display='none'" class="text-sm text-gray-500 hover:underline">Đóng</button>
+            </div>
+        </div>
+    </div>
+
     <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-16 py-2 md:py-0">
@@ -394,7 +415,7 @@
     <script>
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co'; 
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU'; 
-        const IMGBB_API_KEY = 'YOUR_IMGBB_API_KEY_HERE'; 
+        const IMGBB_API_KEY = 'IMGBB_API_KEY'; 
 
         const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -761,7 +782,11 @@
 
             if (!photos || photos.length === 0) {
                 if(!searchQuery) heroMain.innerHTML = '<div class="w-full h-[400px] flex items-center justify-center text-gray-400">Chưa có dữ liệu</div>';
-                grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
+                grid.innerHTML = '';
+                if(searchQuery) {
+                     document.getElementById('bus-not-found').style.display = 'block';
+                     document.getElementById('bus-not-found-msg').innerText = `Không tìm thấy hình ảnh nào cho "${searchQuery}"`;
+                }
                 return;
             }
 
@@ -879,7 +904,22 @@
                 handle: '.fa-grip-lines',
                 filter: '[data-id="current"]',
                 onEnd: async function (evt) {
-                    console.log("New order:", window.historySortable.toArray());
+                    const rows = document.querySelectorAll('#history-body tr[data-id]');
+                    const updates = [];
+                    let order = 1;
+                    rows.forEach(row => {
+                        const id = row.getAttribute('data-id');
+                        if (id !== 'current') {
+                            updates.push({ id: id, display_order: order++ });
+                        }
+                    });
+
+                    if (updates.length > 0) {
+                        const { error } = await sbClient.from('vehicle_history').upsert(updates);
+                        if (error) {
+                            alert('Lỗi lưu trật tự: ' + error.message);
+                        }
+                    }
                 }
             });
 
@@ -907,8 +947,44 @@
         }
 
         window.requestEdit = function() {
-            alert("Vui lòng vào Discord để yêu cầu chỉnh sửa chi tiết.");
+            if(!window.currentUser) {
+                document.getElementById('auth-modal').style.display = 'flex';
+                window.switchAuthTab('login');
+                return;
+            }
+            if(!window.currentPhoto) return;
+
+            document.getElementById('edit-plate-display').innerText = window.currentPhoto.license_plate;
+            document.getElementById('edit-modal').style.display = 'flex';
         }
+
+        document.getElementById('edit-req-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const content = document.getElementById('edit-content').value;
+            if(!content) return;
+            
+            const btn = document.getElementById('edit-submit-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+            btn.disabled = true;
+
+            const { error } = await sbClient.from('edit_requests').insert({
+                license_plate: window.currentPhoto.license_plate,
+                user_id: window.currentUser.id,
+                content: content,
+                status: 'pending'
+            });
+
+            btn.innerHTML = 'Gửi yêu cầu';
+            btn.disabled = false;
+
+            if(error) {
+                alert("Lỗi gửi yêu cầu (Có thể bảng edit_requests chưa được tạo): " + error.message);
+            } else {
+                alert("Đã gửi yêu cầu chỉnh sửa thành công!");
+                document.getElementById('edit-modal').style.display = 'none';
+                document.getElementById('edit-req-form').reset();
+            }
+        });
 
         window.handleSearch = function() {
             const query = document.getElementById('search-input').value.trim();
