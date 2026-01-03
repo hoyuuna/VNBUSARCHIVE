@@ -607,11 +607,14 @@
 
         window.formatPlateInput = function(el) {
             let val = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (val.length > 2) {
+            if (val.length > 3) {
                 val = val.slice(0, 3) + '-' + val.slice(3);
             }
-            if (val.length > 7 && val.indexOf('.') === -1) {
-                 val = val.slice(0, 7) + '.' + val.slice(7);
+            if (val.length > 8 && val.indexOf('.') === -1) {
+                 let parts = val.split('-');
+                 if (parts[1] && parts[1].length === 5) {
+                     val = parts[0] + '-' + parts[1].slice(0, 3) + '.' + parts[1].slice(3);
+                 }
             }
             el.value = val;
         }
@@ -645,7 +648,7 @@
             const btn = document.getElementById('btn-submit-upload');
             const plateInput = document.getElementById('up-plate');
             
-            const plateRegex = /^\d{2}[A-Z]-\d{3}(\.\d{2}|\d{1})$/; 
+            const plateRegex = /^\d{2}[A-Z]-\d{4}$|^\d{2}[A-Z]-\d{3}\.\d{2}$/; 
             if (!plateRegex.test(plateInput.value)) {
                 return alert("Biển số không đúng định dạng! Ví dụ đúng: 29B-123.45 hoặc 29B-1234");
             }
@@ -910,6 +913,9 @@
         window.handleSearch = function() {
             const query = document.getElementById('search-input').value.trim();
             if(query) {
+                const url = new URL(window.location);
+                url.searchParams.set('search', query);
+                window.history.pushState({}, '', url);
                 window.switchView('home');
                 loadHomeData(query);
             } else {
@@ -919,20 +925,13 @@
         }
 
         async function checkUrlRouting() {
-            const path = window.location.pathname;
-            const busMatch = path.match(/\/bus\/([A-Z0-9\-\.]+)/i);
-            
-            if (busMatch) {
-                const plate = busMatch[1].toUpperCase();
-                const { data: photos } = await sbClient.from('photos').select(`*, profiles(username)`).eq('license_plate', plate).order('created_at', {ascending: false}).limit(1);
-                
-                if (photos && photos.length > 0) {
-                    viewDetail(photos[0]);
-                } else {
-                    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-                    document.getElementById('bus-not-found').style.display = 'block';
-                    document.getElementById('bus-not-found-msg').innerText = `Bus biển số [${plate}] chưa có hình ảnh, quay lại sau nhé!`;
-                }
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchPlate = urlParams.get('search');
+
+            if (searchPlate) {
+                document.getElementById('search-input').value = searchPlate;
+                window.switchView('home');
+                loadHomeData(searchPlate);
             } else {
                 loadHomeData();
             }
@@ -942,4 +941,5 @@
 
     </script>
 </body>
+
 </html>
