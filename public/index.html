@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIETNAM BUS SPOTTER - Cơ sở dữ liệu</title>
+    <title>VIETNAM BUS SPOTTER</title>
+    <link rel="icon" href="https://iili.io/fw70i22.png">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +106,55 @@
         </div>
     </div>
 
+    <div id="edit-req-modal" class="auth-modal flex">
+        <div class="auth-box max-w-lg">
+            <h2 class="text-xl font-bold font-logo mb-4 border-b pb-2">YÊU CẦU CHỈNH SỬA</h2>
+            <p class="text-xs text-gray-500 mb-4">Các thay đổi sẽ được gửi đến quản trị viên để duyệt. Vui lòng nhập thông tin chính xác.</p>
+            <form id="edit-req-form" class="space-y-3">
+                <input type="hidden" id="req-type">
+                <input type="hidden" id="req-target-id">
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Biển kiểm soát</label>
+                        <input type="text" id="req-plate" class="w-full border p-1.5 text-sm uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Đơn vị vận hành</label>
+                        <input type="text" id="req-operator" class="w-full border p-1.5 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Loại xe</label>
+                        <select id="req-type-sel" class="w-full border p-1.5 text-sm bg-white">
+                            <option value="coach">Xe khách</option>
+                            <option value="bus">Xe buýt</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Tuyến / Số hiệu</label>
+                        <input type="text" id="req-route" class="w-full border p-1.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Dòng xe (Model)</label>
+                    <input type="text" id="req-model" class="w-full border p-1.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">Ghi chú</label>
+                    <textarea id="req-note" rows="2" class="w-full border p-1.5 text-sm"></textarea>
+                </div>
+                <div class="text-xs text-red-600 italic">* Không thể chỉnh sửa Vị trí chụp ảnh.</div>
+
+                <button type="submit" id="btn-send-req" class="w-full bg-green-600 text-white py-2 font-bold uppercase rounded-sm hover:bg-green-700 mt-2">Gửi yêu cầu</button>
+            </form>
+            <div class="text-center mt-3">
+                <button onclick="document.getElementById('edit-req-modal').style.display='none'" class="text-sm text-gray-500 hover:underline">Hủy bỏ</button>
+            </div>
+        </div>
+    </div>
+
     <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-16 py-2 md:py-0">
@@ -176,7 +226,8 @@
                         </div>
                     </div>
                     
-                    <div class="bg-white mb-6">
+                    <div class="bg-white mb-6 relative">
+                        <button onclick="app.edit.open('info')" class="absolute top-0 right-0 m-2 text-xs text-blue-600 hover:underline"><i class="fa-solid fa-pen-to-square"></i> Báo sai thông tin</button>
                         <table class="info-table">
                             <tr><td class="label">Biển kiểm soát</td><td class="value" id="info-plate"></td></tr>
                             <tr><td class="label">Đơn vị vận hành</td><td class="value" id="info-operator"></td></tr>
@@ -192,7 +243,7 @@
                         <div class="bg-white border border-gray-300">
                             <table class="history-table">
                                 <thead>
-                                    <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr>
+                                    <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th><th></th></tr>
                                 </thead>
                                 <tbody id="history-list"></tbody>
                             </table>
@@ -366,6 +417,7 @@
             vehicleLocked: false,
             currentPlate: null,
             currentPhoto: null,
+            currentVehicle: null,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -387,6 +439,7 @@
                 });
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
+                document.getElementById('edit-req-form').addEventListener('submit', app.edit.submit);
             },
 
             setUser: (user) => {
@@ -492,31 +545,39 @@
                     
                     let totalViews = 0;
                     let totalLikes = 0;
-                    photos.forEach(p => {
-                        totalViews += (p.views || 0);
-                        totalLikes += (p.likes || 0);
-                    });
                     
-                    document.getElementById('my-stat-photos').innerText = photos.length;
-                    document.getElementById('my-stat-views').innerText = totalViews;
-                    document.getElementById('my-stat-likes').innerText = totalLikes;
-
                     const grid = document.getElementById('my-photos-grid');
                     grid.innerHTML = '';
+
                     if(photos.length === 0) {
                         grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa đăng ảnh nào.</p>';
                     } else {
                         photos.forEach(p => {
+                            if (p.status !== 'denied') {
+                                totalViews += (p.views || 0);
+                                totalLikes += (p.likes || 0);
+                            }
+
+                            let statusBadge = '';
+                            if(p.status === 'pending') statusBadge = '<span class="absolute top-0 right-0 bg-yellow-500 text-white text-[10px] px-1 font-bold">Đang chờ duyệt</span>';
+                            else if(p.status === 'denied') statusBadge = '<span class="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-1 font-bold">Đã từ chối</span>';
+                            else statusBadge = '<span class="absolute top-0 right-0 bg-green-600 text-white text-[10px] px-1 font-bold">Đã được duyệt</span>';
+
                             grid.innerHTML += `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                                     <img src="${p.url}">
+                                    ${statusBadge}
                                     <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
-                                        ${p.license_plate} (${p.views || 0} view)
+                                        ${p.license_plate} (${p.status === 'denied' ? 0 : (p.views || 0)})
                                     </div>
                                 </div>
                             `;
                         });
                     }
+
+                    document.getElementById('my-stat-photos').innerText = photos.length;
+                    document.getElementById('my-stat-views').innerText = totalViews;
+                    document.getElementById('my-stat-likes').innerText = totalLikes;
                 },
 
                 loadDetail: async (photoId) => {
@@ -531,9 +592,14 @@
                     app.currentPhoto = photo;
                     app.currentPlate = photo.license_plate;
                     const v = photo.vehicles;
+                    app.currentVehicle = v;
 
-                    const newViews = (photo.views || 0) + 1;
-                    await sb.from('photos').update({ views: newViews }).eq('id', photoId);
+                    const isDenied = photo.status === 'denied';
+                    const views = isDenied ? 0 : ((photo.views || 0) + 1);
+                    
+                    if (!isDenied) {
+                        await sb.from('photos').update({ views: views }).eq('id', photoId);
+                    }
                     
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator}`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
@@ -549,16 +615,18 @@
                     
                     document.getElementById('stat-uploader').innerText = photo.profiles?.username;
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
-                    document.getElementById('stat-views').innerText = newViews;
-                    document.getElementById('stat-likes').innerText = photo.likes || 0;
+                    document.getElementById('stat-views').innerText = views;
+                    document.getElementById('stat-likes').innerText = isDenied ? 0 : (photo.likes || 0);
 
                     const likeBtn = document.getElementById('btn-like');
-                    if(localStorage.getItem(`liked_${photo.id}`)) {
+                    if(localStorage.getItem(`liked_${photo.id}`) || isDenied) {
                         likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
-                        likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
+                        likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
+                        likeBtn.disabled = isDenied;
                     } else {
                         likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
                         likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
+                        likeBtn.disabled = false;
                     }
 
                     app.views.loadHistory(photo.license_plate);
@@ -590,6 +658,7 @@
                                     <td>${h.operator}</td>
                                     <td>${h.route || '-'}</td>
                                     <td class="text-xs text-gray-500">${h.note || ''}</td>
+                                    <td class="text-right"><button onclick="app.edit.open('history', '${h.id}')" class="text-xs text-blue-600 hover:underline"><i class="fa-solid fa-pen"></i></button></td>
                                 </tr>
                             `;
                             const li = document.createElement('li');
@@ -599,6 +668,75 @@
                             sortableList.appendChild(li);
                         });
                     }
+                }
+            },
+
+            edit: {
+                open: async (type, id) => {
+                    if (!app.user) return app.auth.check();
+                    
+                    document.getElementById('req-type').value = type;
+                    document.getElementById('req-target-id').value = id || '';
+                    document.getElementById('edit-req-modal').style.display = 'flex';
+                    
+                    if (type === 'info') {
+                        // Load current vehicle info
+                        document.getElementById('req-plate').value = app.currentVehicle.license_plate;
+                        document.getElementById('req-operator').value = app.currentVehicle.operator;
+                        document.getElementById('req-type-sel').value = app.currentVehicle.type;
+                        document.getElementById('req-route').value = app.currentVehicle.route_no || '';
+                        document.getElementById('req-model').value = app.currentVehicle.model;
+                        document.getElementById('req-note').value = app.currentPhoto.note;
+                    } else if (type === 'history') {
+                        // Load history item
+                        const { data } = await sb.from('vehicle_history').select('*').eq('id', id).single();
+                        if (data) {
+                            document.getElementById('req-plate').value = data.license_plate;
+                            document.getElementById('req-operator').value = data.operator;
+                            // Type not stored in history usually, keep blank or inferred
+                            document.getElementById('req-route').value = data.route;
+                            document.getElementById('req-model').value = ''; // History doesn't have model usually
+                            document.getElementById('req-note').value = data.note;
+                        }
+                    }
+                },
+                submit: async (e) => {
+                    e.preventDefault();
+                    if (!app.user) return;
+
+                    const btn = document.getElementById('btn-send-req');
+                    btn.innerText = "Đang gửi..."; btn.disabled = true;
+
+                    const type = document.getElementById('req-type').value;
+                    const targetId = document.getElementById('req-target-id').value;
+                    
+                    const payload = {
+                        license_plate: document.getElementById('req-plate').value,
+                        operator: document.getElementById('req-operator').value,
+                        type: document.getElementById('req-type-sel').value,
+                        route: document.getElementById('req-route').value,
+                        model: document.getElementById('req-model').value,
+                        note: document.getElementById('req-note').value
+                    };
+
+                    const reqData = {
+                        requester_id: app.user.id,
+                        request_type: type === 'info' ? 'update_vehicle_info' : 'update_history',
+                        target_id: type === 'info' ? app.currentVehicle.id : targetId, // Use vehicle ID for info update
+                        new_data: payload,
+                        photo_id: app.currentPhoto.id, // Reference for Admin context
+                        status: 'pending'
+                    };
+
+                    const { error } = await sb.from('edit_requests').insert(reqData);
+
+                    if (error) {
+                        alert("Lỗi: " + error.message);
+                    } else {
+                        alert("Yêu cầu chỉnh sửa đã được gửi và chờ duyệt!");
+                        document.getElementById('edit-req-modal').style.display = 'none';
+                    }
+                    btn.innerText = "GỬI YÊU CẦU"; btn.disabled = false;
                 }
             },
 
@@ -855,6 +993,7 @@
                 handleLike: async () => {
                     if(!app.user) return app.auth.check();
                     if(!app.currentPhoto) return;
+                    if(app.currentPhoto.status === 'denied') return;
                     
                     const photoId = app.currentPhoto.id;
                     if(localStorage.getItem(`liked_${photoId}`)) return;
