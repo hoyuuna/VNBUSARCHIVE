@@ -485,7 +485,7 @@
                     const { data: photos, error } = await sb
                         .from('photos')
                         .select('*')
-                        .eq('user_id', app.user.id)
+                        .eq('uploader_id', app.user.id)
                         .order('created_at', {ascending: false});
                     
                     if(error) return console.error(error);
