@@ -163,7 +163,7 @@
             </div>
 
             <div class="text-xs text-gray-500 mb-4 font-medium flex justify-between items-end">
-                <div><span class="text-black font-bold">Ảnh mới nhất đã được duyệt</span></div>
+                <div><span id="grid-title" class="text-black font-bold">Ảnh mới nhất đã được duyệt</span></div>
             </div>
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
@@ -480,6 +480,11 @@
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
+
+                // Enter to search
+                document.getElementById('search-input').addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') app.handleSearch();
+                });
             },
 
             setUser: async (user) => {
@@ -506,6 +511,55 @@
                 }
             },
 
+            handleSearch: async () => {
+                const query = document.getElementById('search-input').value.trim();
+                if (!query) return app.views.loadHome();
+
+                app.views.switch('home');
+                const grid = document.getElementById('photo-grid');
+                grid.innerHTML = '<div class="col-span-full text-center py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
+                document.getElementById('grid-title').innerText = `KẾT QUẢ TÌM KIẾM: "${query}"`;
+                
+                const term = `%${query}%`;
+
+                // Parallel queries to support cross-table "OR" logic
+                const p1 = sb.from('photos').select('*, profiles(username), vehicles(*)').ilike('license_plate', term).eq('status', 'approved').limit(50);
+                const p2 = sb.from('photos').select('*, profiles(username), vehicles!inner(*)').or(`operator.ilike.${term},route_no.ilike.${term},model.ilike.${term}`, { foreignTable: 'vehicles' }).eq('status', 'approved').limit(50);
+                const p3 = sb.from('photos').select('*, profiles!inner(username), vehicles(*)').ilike('profiles.username', term).eq('status', 'approved').limit(50);
+
+                const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
+                
+                let allPhotos = [];
+                if(r1.data) allPhotos = [...allPhotos, ...r1.data];
+                if(r2.data) allPhotos = [...allPhotos, ...r2.data];
+                if(r3.data) allPhotos = [...allPhotos, ...r3.data];
+
+                // Deduplicate by ID
+                const uniquePhotos = Array.from(new Map(allPhotos.map(item => [item['id'], item])).values());
+                uniquePhotos.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+
+                if (uniquePhotos.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center py-10">Không tìm thấy kết quả nào.</div>';
+                    return;
+                }
+
+                grid.innerHTML = uniquePhotos.map(p => `
+                    <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                        <div class="aspect-[3/2] overflow-hidden bg-gray-200">
+                            <img src="${p.url}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-2.5">
+                            <div class="font-bold text-sm text-black">${p.license_plate}</div>
+                            <div class="text-xs text-vbs-blue font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
+                            <div class="text-[10px] text-gray-500 mt-1 flex justify-between">
+                                <span>${p.profiles?.username}</span>
+                                <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
             views: {
                 switch: (id) => {
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -517,6 +571,7 @@
                 },
                 
                 loadHome: async () => {
+                    document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
                     const { data: topPhotos } = await sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
