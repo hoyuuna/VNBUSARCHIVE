@@ -853,12 +853,21 @@
                     document.getElementById('adm-tab-requests').className = tab === 'requests' ? "px-4 py-2 bg-vbs-blue text-white font-bold rounded-sm text-sm" : "px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-sm text-sm";
 
                     if (tab === 'photos') {
-                        const { data: photos, count } = await sb.from('photos').select('*, profiles(username)', { count: 'exact' }).eq('status', 'pending');
+                        const { data: photos, count } = await sb.from('photos').select('*, profiles(username), vehicles(*)', { count: 'exact' }).eq('status', 'pending');
                         document.getElementById('count-photos').innerText = count || 0;
                         
-                        if (!photos.length) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
+                        if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
-                        content.innerHTML = photos.map(p => `
+                        content.innerHTML = photos.map(p => {
+                            // Fallback logic for empty metadata
+                            const op = p.metadata?.operator || p.vehicles?.operator || '';
+                            const type = p.metadata?.type || p.vehicles?.type || 'coach';
+                            const route = p.metadata?.route || p.vehicles?.route_no || '';
+                            const model = p.metadata?.model || p.vehicles?.model || '';
+                            const location = p.location || p.metadata?.location || '';
+                            const note = p.note || p.metadata?.note || '';
+
+                            return `
                             <div class="admin-card">
                                 <div class="admin-card-header">
                                     <span class="font-bold text-sm">${p.license_plate}</span>
@@ -875,33 +884,33 @@
                                         </div>
                                         <div>
                                             <span class="admin-label">Đơn vị</span>
-                                            <input type="text" id="adm-p-op-${p.id}" value="${p.metadata?.operator || ''}" class="admin-input">
+                                            <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input">
                                         </div>
                                         <div>
                                             <span class="admin-label">Loại xe</span>
                                             <select id="adm-p-type-${p.id}" class="admin-input">
-                                                <option value="coach" ${p.metadata?.type === 'coach' ? 'selected' : ''}>Xe khách</option>
-                                                <option value="bus" ${p.metadata?.type === 'bus' ? 'selected' : ''}>Xe buýt</option>
+                                                <option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option>
+                                                <option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option>
                                             </select>
                                         </div>
                                         <div>
                                             <span class="admin-label">Tuyến</span>
-                                            <input type="text" id="adm-p-route-${p.id}" value="${p.metadata?.route || ''}" class="admin-input">
+                                            <input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input">
                                         </div>
                                     </div>
                                     <div class="grid grid-cols-2 gap-2 mb-2">
                                         <div>
-                                            <span class="admin-label">Model (Mới)</span>
-                                            <input type="text" id="adm-p-model-${p.id}" value="${p.metadata?.model || ''}" class="admin-input">
+                                            <span class="admin-label">Model</span>
+                                            <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input">
                                         </div>
                                         <div>
-                                            <span class="admin-label">Vị trí (Mới)</span>
-                                            <input type="text" id="adm-p-location-${p.id}" value="${p.location || p.metadata?.location || ''}" class="admin-input">
+                                            <span class="admin-label">Vị trí</span>
+                                            <input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input">
                                         </div>
                                     </div>
                                     <div>
                                         <span class="admin-label">Ghi chú</span>
-                                        <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${p.note || ''}</textarea>
+                                        <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea>
                                     </div>
                                     <div class="flex gap-2 mt-2">
                                         <button onclick="app.admin.approvePhoto('${p.id}')" class="flex-1 bg-green-600 text-white py-1 text-xs font-bold rounded">DUYỆT</button>
@@ -909,7 +918,7 @@
                                     </div>
                                 </div>
                             </div>
-                        `).join('');
+                        `}).join('');
                     } else {
                         // Fix for error 400 and null length: fetch requests first without join
                         let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
@@ -920,11 +929,8 @@
                             return;
                         }
 
-                        // Fix for null array
                         if(!reqs) reqs = [];
-
                         document.getElementById('count-requests').innerText = reqs.length;
-                        
                         if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
                         // Manually fetch usernames to avoid foreign key errors
