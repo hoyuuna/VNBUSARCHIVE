@@ -70,19 +70,17 @@
         .profile-photo-item { position: relative; aspect-ratio: 3/2; overflow: hidden; border: 1px solid #ddd; }
         .profile-photo-item img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Admin Styles */
         .admin-card { background: white; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
         .admin-card-header { padding: 10px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
         .admin-card-body { padding: 10px; }
         .admin-input { width: 100%; border: 1px solid #ddd; padding: 4px; font-size: 0.85rem; margin-bottom: 5px; }
         .admin-label { font-size: 0.7rem; font-weight: bold; color: #666; margin-bottom: 2px; display: block;}
         
-        .btn-loading { opacity: 0.7; cursor: not-allowed; }
+        .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
     </style>
 </head>
 <body class="antialiased">
 
-    <!-- Auth Modal -->
     <div id="auth-modal" class="auth-modal">
         <div class="auth-box">
             <h2 class="text-2xl font-bold font-logo mb-4 text-center">THÀNH VIÊN</h2>
@@ -118,7 +116,6 @@
         </div>
     </div>
 
-    <!-- Header -->
     <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-16 py-2 md:py-0">
@@ -152,7 +149,6 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
-        <!-- Home View -->
         <div id="home" class="view-section active">
             <div class="bg-white border border-gray-300 mb-8 rounded-sm shadow-sm overflow-hidden" id="hero-section">
                 <div class="bg-white px-4 py-2 border-b border-gray-200">
@@ -174,7 +170,6 @@
             </div>
         </div>
 
-        <!-- Detail View -->
         <div id="detail" class="view-section">
             <div class="text-xs text-gray-600 mb-4 bg-white p-2 border border-gray-300 border-l-4 border-l-vbs-blue rounded-sm">
                 <span onclick="app.views.switch('home')" class="cursor-pointer hover:underline text-vbs-blue">Trang chủ</span> 
@@ -297,7 +292,6 @@
             </div>
         </div>
 
-        <!-- Upload View -->
         <div id="upload" class="view-section">
             <div class="max-w-3xl mx-auto bg-white border border-gray-300 p-6 rounded-sm shadow-sm">
                 <h2 class="text-2xl font-bold font-logo mb-4 border-b pb-2 uppercase">Đăng tải ảnh</h2>
@@ -369,7 +363,6 @@
             </div>
         </div>
 
-        <!-- Admin View -->
         <div id="admin" class="view-section">
             <h2 class="text-2xl font-bold font-logo mb-6 border-b pb-2 uppercase">Quản trị hệ thống</h2>
             
@@ -379,12 +372,10 @@
             </div>
 
             <div id="admin-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Admin Items will be injected here -->
                 <p class="text-gray-500 italic p-4">Đang tải dữ liệu...</p>
             </div>
         </div>
 
-        <!-- Account View -->
         <div id="account" class="view-section">
             <div class="flex flex-col md:flex-row gap-6">
                 <div class="w-full md:w-1/4">
@@ -395,7 +386,6 @@
                         <h2 id="acc-name" class="font-bold text-lg text-black">...</h2>
                         <p id="acc-email" class="text-sm text-gray-500 mb-4">...</p>
                         
-                        <!-- Change Password UI -->
                         <div class="mt-4 pt-4 border-t border-gray-200">
                             <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full bg-gray-100 text-gray-700 py-1.5 text-xs font-bold rounded-sm mb-2 hover:bg-gray-200">Đổi mật khẩu</button>
                             
@@ -501,7 +491,6 @@
                     if(document.getElementById('acc-email')) document.getElementById('acc-email').innerText = user.email;
                     document.getElementById('auth-modal').style.display = 'none';
 
-                    // Check Role
                     const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).single();
                     app.role = profile?.role || 'user';
                     
@@ -598,7 +587,6 @@
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
                     
-                    // 1. Load User Photos
                     const { data: photos, error } = await sb
                         .from('photos')
                         .select('*')
@@ -643,7 +631,6 @@
                     document.getElementById('my-stat-views').innerText = totalViews;
                     document.getElementById('my-stat-likes').innerText = totalLikes;
 
-                    // 2. Load Liked Photos (From LocalStorage -> IDs -> Fetch)
                     const likedGrid = document.getElementById('liked-photos-grid');
                     likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Đang tải...</p>';
 
@@ -700,7 +687,6 @@
                     document.getElementById('detail-img').src = photo.url;
                     document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${photo.profiles?.username}</strong>`;
 
-                    // Reset inline edit form
                     app.edit.cancel();
                     
                     document.getElementById('info-plate').value = photo.license_plate;
@@ -767,9 +753,8 @@
                          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
                     }
                     if(document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
-                    // Reset add/edit state
                     app.vehicle.resetHistoryForm();
-                }
+                },
             },
 
             edit: {
@@ -788,7 +773,7 @@
 
                     if (app.edit.isEditing) {
                         formInputs.forEach(input => {
-                            if(input.id !== 'info-plate') input.disabled = false; // Keep plate locked usually
+                            if(input.id !== 'info-plate') input.disabled = false;
                         });
                         actions.classList.remove('hidden');
                         notice.classList.remove('hidden');
@@ -797,7 +782,7 @@
                         if(app.role === 'admin') {
                             noticeText.innerText = "ADMIN MODE: Bạn đang sửa trực tiếp vào cơ sở dữ liệu.";
                             btnSave.innerText = "Lưu ngay lập tức";
-                            document.getElementById('info-plate').disabled = false; // Admin can change plate
+                            document.getElementById('info-plate').disabled = false;
                         } else {
                             noticeText.innerText = "Bạn đang ở chế độ chỉnh sửa. Thay đổi sẽ được gửi yêu cầu duyệt.";
                             btnSave.innerText = "Gửi yêu cầu";
@@ -813,7 +798,6 @@
                     document.getElementById('edit-mode-notice').classList.add('hidden');
                     document.getElementById('btn-edit-label').innerText = "Sửa thông tin";
                     app.edit.isEditing = false;
-                    // Reset values to current view data would be better here but simple disable is ok
                 },
                 submitInline: async (e) => {
                     e.preventDefault();
@@ -835,7 +819,6 @@
 
                     try {
                         if (app.role === 'admin') {
-                            // Admin saves directly
                             await sb.from('vehicles').update({
                                 license_plate: payload.license_plate,
                                 operator: payload.operator,
@@ -853,7 +836,6 @@
                             alert("Đã cập nhật dữ liệu thành công!");
                             app.views.loadDetail(app.currentPhoto.id);
                         } else {
-                            // User creates request
                             const reqData = {
                                 requester_id: app.user.id,
                                 request_type: 'update_vehicle_info',
@@ -866,7 +848,6 @@
                             const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
 
-                            // Send notify to Discord
                             await fetch(`${API_BASE}/notify-request`, {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
@@ -900,7 +881,6 @@
                         if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
                         content.innerHTML = photos.map(p => {
-                            // Fallback logic for empty metadata
                             const op = p.metadata?.operator || p.vehicles?.operator || '';
                             const type = p.metadata?.type || p.vehicles?.type || 'coach';
                             const route = p.metadata?.route || p.vehicles?.route_no || '';
@@ -961,7 +941,6 @@
                             </div>
                         `}).join('');
                     } else {
-                        // Fix for error 400 and null length: fetch requests first without join
                         let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
                         
                         if(error) {
@@ -974,7 +953,6 @@
                         document.getElementById('count-requests').innerText = reqs.length;
                         if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
-                        // Manually fetch usernames to avoid foreign key errors
                         const userIds = [...new Set(reqs.map(r => r.requester_id))];
                         const { data: users } = await sb.from('profiles').select('id, username').in('id', userIds);
                         const userMap = {};
@@ -1009,45 +987,33 @@
                 },
 
                 approvePhoto: async (id, btn) => {
-                    // Feedback UI
                     btn.innerText = "Đang xử lý...";
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
                     try {
-                        const plate = document.getElementById(`adm-p-plate-${id}`).value;
-                        const op = document.getElementById(`adm-p-op-${id}`).value;
+                        const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
+                        const op = document.getElementById(`adm-p-op-${id}`).value.trim();
                         const type = document.getElementById(`adm-p-type-${id}`).value;
-                        const route = document.getElementById(`adm-p-route-${id}`).value;
-                        const model = document.getElementById(`adm-p-model-${id}`).value;
-                        const location = document.getElementById(`adm-p-location-${id}`).value;
-                        const note = document.getElementById(`adm-p-note-${id}`).value;
+                        const route = document.getElementById(`adm-p-route-${id}`).value.trim();
+                        const model = document.getElementById(`adm-p-model-${id}`).value.trim();
+                        const location = document.getElementById(`adm-p-location-${id}`).value.trim();
+                        const note = document.getElementById(`adm-p-note-${id}`).value.trim();
 
-                        // 1. Update/Create Vehicle Info
-                        let { data: vehicle } = await sb.from('vehicles').select('id').eq('license_plate', plate).maybeSingle();
-                        let vId;
-                        
-                        if (vehicle) {
-                            vId = vehicle.id;
-                            // Always update vehicle info with latest approved data
-                             await sb.from('vehicles').update({
-                                operator: op,
-                                type: type,
-                                route_no: route,
-                                model: model
-                            }).eq('id', vId);
-                        } else {
-                            const { data: newV } = await sb.from('vehicles').insert({
-                                license_plate: plate,
-                                operator: op,
-                                type: type,
-                                route_no: route,
-                                model: model
-                            }).select().single();
-                            vId = newV.id;
-                        }
+                        const { data: vData, error: vError } = await sb.from('vehicles')
+                            .upsert({ 
+                                license_plate: plate, 
+                                operator: op, 
+                                type: type, 
+                                route_no: route, 
+                                model: model 
+                            }, { onConflict: 'license_plate' })
+                            .select()
+                            .single();
 
-                        // 2. Update Photo
+                        if (vError) throw vError;
+                        const vId = vData.id;
+
                         await sb.from('photos').update({
                             license_plate: plate,
                             note: note,
@@ -1056,7 +1022,6 @@
                             status: 'approved'
                         }).eq('id', id);
 
-                        // 3. Notify Public Discord
                         await fetch(`${API_BASE}/admin-notify`, {
                             method: 'POST',
                             headers: {'Content-Type': 'application/json'},
@@ -1066,6 +1031,7 @@
                         app.admin.loadTab('photos');
                     } catch (err) {
                         alert("Lỗi: " + err.message);
+                    } finally {
                         btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading');
                     }
                 },
@@ -1079,6 +1045,7 @@
                         app.admin.loadTab('photos');
                     } catch (err) {
                          alert("Lỗi: " + err.message);
+                    } finally {
                          btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading');
                     }
                 },
@@ -1098,7 +1065,6 @@
                                 model: d.model
                             }).eq('id', req.target_id);
                             
-                            // Update photo note/loc if linked
                             if(req.photo_id) {
                                 await sb.from('photos').update({ 
                                     license_plate: d.license_plate,
@@ -1119,6 +1085,7 @@
                         app.admin.loadTab('requests');
                     } catch (err) {
                         alert("Lỗi: " + err.message);
+                    } finally {
                         btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading');
                     }
                 },
@@ -1130,6 +1097,7 @@
                         app.admin.loadTab('requests');
                     } catch (err) {
                         alert("Lỗi: " + err.message);
+                    } finally {
                         btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading');
                     }
                 }
@@ -1254,14 +1222,12 @@
                     
                     if (app.role === 'admin') {
                         if (app.vehicle.editingId) {
-                            // Update mode
                             await sb.from('vehicle_history').update({
                                 license_plate: inputPlate,
                                 operator: op,
                                 route: route
                             }).eq('id', app.vehicle.editingId);
                         } else {
-                            // Add mode
                             let finalNote = '';
                             if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
                             
@@ -1294,16 +1260,12 @@
                 },
                 editHistoryItem: (id, plate, op, route, note) => {
                     if(app.role !== 'admin') return alert("Vui lòng gửi yêu cầu sửa ở phần 'Sửa thông tin' phía trên.");
-                    // Activate edit mode
                     app.vehicle.editingId = id;
                     document.getElementById('hist-new-plate').value = plate;
                     document.getElementById('hist-new-op').value = op;
                     document.getElementById('hist-new-route').value = route;
-                    
                     document.getElementById('btn-hist-add-update').innerText = "Cập nhật";
                     document.getElementById('btn-hist-cancel').classList.remove('hidden');
-                    
-                    // Show UI if hidden
                     const ui = document.getElementById('history-edit-ui');
                     if(ui.classList.contains('hidden')) ui.classList.remove('hidden');
                 },
