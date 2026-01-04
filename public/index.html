@@ -5,12 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VIETNAM BUS SPOTTER - Cơ sở dữ liệu</title>
     
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=League+Spartan:wght@700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     
-    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -63,7 +61,6 @@
 </head>
 <body class="antialiased">
 
-    <!-- AUTH MODAL -->
     <div id="auth-modal" class="auth-modal flex">
         <div class="auth-box">
             <h2 class="text-2xl font-bold font-logo mb-4 text-center">THÀNH VIÊN</h2>
@@ -99,7 +96,6 @@
         </div>
     </div>
 
-    <!-- HEADER -->
     <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-16 py-2 md:py-0">
@@ -130,7 +126,6 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
-        <!-- VIEW: HOME -->
         <div id="home" class="view-section active">
             <div class="text-xs text-gray-500 mb-4 font-medium flex justify-between items-end">
                 <div><span class="text-black font-bold">Ảnh mới nhất đã được duyệt</span></div>
@@ -140,7 +135,6 @@
             </div>
         </div>
 
-        <!-- VIEW: DETAIL -->
         <div id="detail" class="view-section">
             <div class="text-xs text-gray-600 mb-4 bg-white p-2 border border-gray-300 border-l-4 border-l-vbs-blue rounded-sm">
                 <span onclick="app.views.switch('home')" class="cursor-pointer hover:underline text-vbs-blue">Trang chủ</span> 
@@ -210,7 +204,6 @@
             </div>
         </div>
 
-        <!-- VIEW: UPLOAD -->
         <div id="upload" class="view-section">
             <div class="max-w-3xl mx-auto bg-white border border-gray-300 p-6 rounded-sm shadow-sm">
                 <h2 class="text-2xl font-bold font-logo mb-4 border-b pb-2 uppercase">Đăng tải ảnh</h2>
@@ -283,7 +276,6 @@
             </div>
         </div>
 
-        <!-- VIEW: ACCOUNT -->
         <div id="account" class="view-section">
             <div class="bg-white border border-gray-300 p-6 rounded-sm text-center max-w-md mx-auto">
                 <div class="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl"><i class="fa-solid fa-user"></i></div>
@@ -299,15 +291,11 @@
         <p>&copy; 2026 VIETNAM BUS SPOTTER</p>
     </footer>
 
-    <!-- MAIN APP SCRIPT -->
     <script>
-        // --- CONFIGURATION ---
-        // Thay thông tin Supabase của bạn vào đây (ANON KEY nhé, không phải Service Key)
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co'; 
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
-        const API_BASE = 'http://localhost:3000/api'; // Backend Endpoint (Node.js)
+        const API_BASE = 'http://localhost:3000/api';
 
-        // FIX: Đổi tên biến thành "sb" để không trùng với biến toàn cục "supabase" của thư viện
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const app = {
@@ -317,7 +305,6 @@
             currentPlate: null,
 
             init: async () => {
-                // Dùng "sb" thay cho "supabase"
                 const { data } = await sb.auth.getSession();
                 if (data.session) app.setUser(data.session.user);
                 
@@ -327,7 +314,6 @@
 
                 app.views.loadHome();
                 
-                // File Input Listener for Watermark
                 document.getElementById('up-file').addEventListener('change', async (e) => {
                     if (e.target.files[0]) {
                         const name = app.user?.user_metadata?.username || "Guest";
@@ -337,7 +323,6 @@
                     }
                 });
 
-                // Upload Form Submit
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
             },
 
@@ -363,7 +348,6 @@
                 
                 loadHome: async () => {
                     const grid = document.getElementById('photo-grid');
-                    // Fetch photos approved
                     const { data: photos, error } = await sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
@@ -421,6 +405,11 @@
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
 
                     app.views.loadHistory(photo.license_plate);
+                    
+                    if(document.getElementById('hist-new-plate')) {
+                        document.getElementById('hist-new-plate').value = photo.license_plate;
+                    }
+
                     app.views.switch('detail');
                 },
 
@@ -446,7 +435,6 @@
                                     <td class="text-xs text-gray-500">${h.note || ''}</td>
                                 </tr>
                             `;
-                            // Sortable UI
                             const li = document.createElement('li');
                             li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center";
                             li.dataset.id = h.id;
@@ -459,7 +447,7 @@
 
             upload: {
                 checkPlate: async (val) => {
-                    const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase(); // Clean input
+                    const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
                     const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$/;
                     
                     const msg = document.getElementById('plate-msg');
@@ -472,9 +460,7 @@
                     msg.innerText = "BKS hợp lệ.";
                     msg.className = "text-xs mt-1 text-green-600";
 
-                    // Check DB
-                    // Dùng maybeSingle để nếu không tìm thấy thì trả về null chứ không báo lỗi đỏ lòm
-const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
+                    const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
                     if (data) {
                         app.vehicleLocked = true;
                         document.getElementById('up-operator').value = data.operator;
@@ -482,7 +468,6 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                         document.getElementById('up-model').value = data.model;
                         document.getElementById('up-route').value = data.route_no || '';
                         
-                        // Lock fields
                         ['up-operator','up-type','up-model','up-route'].forEach(id => {
                             document.getElementById(id).readOnly = true;
                             document.getElementById(id).classList.add('bg-gray-100');
@@ -513,7 +498,6 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                     btn.innerText = "Đang xử lý..."; btn.disabled = true;
 
                     try {
-                        // Convert blob to base64
                         const reader = new FileReader();
                         reader.readAsDataURL(app.processedBlob);
                         reader.onloadend = async () => {
@@ -532,7 +516,6 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                                 userId: app.user.id
                             };
 
-                            // Send to Node.js Backend Proxy
                             const res = await fetch(`${API_BASE}/upload`, {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
@@ -562,7 +545,6 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                     const ui = document.getElementById('history-edit-ui');
                     if(ui.classList.contains('hidden')) {
                         ui.classList.remove('hidden');
-                        // Initialize Sortable
                         new Sortable(document.getElementById('sortable-history'), {
                             animation: 150,
                             ghostClass: 'sortable-ghost'
@@ -573,30 +555,34 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                 },
                 
                 addHistoryItem: async () => {
-                    if(!app.user) return;
-                    const plate = document.getElementById('hist-new-plate').value;
+                    if(!app.user) return alert("Vui lòng đăng nhập!");
+                    
+                    const inputPlate = document.getElementById('hist-new-plate').value.toUpperCase();
                     const op = document.getElementById('hist-new-op').value;
                     const route = document.getElementById('hist-new-route').value;
                     
-                    if(!plate || !op) return alert("Nhập BKS và Đơn vị!");
+                    if(!inputPlate || !op) return alert("Vui lòng nhập BKS và Đơn vị!");
 
-                    // Insert to DB directly
+                    let finalNote = '';
+                    if (inputPlate !== app.currentPlate) {
+                        finalNote = `BKS cũ: ${inputPlate}`;
+                    }
+
                     const { error } = await sb.from('vehicle_history').insert({
-                        license_plate: app.currentPlate, // Link to current viewing page context if needed, but logic asks for generic input.
-                        // Actually, history usually belongs to THIS vehicle.
-                        // Assuming user is adding history FOR the currently viewed vehicle:
-                        license_plate: plate, // Allow user to type, or force current? 
-                        // Logic 3.4 says "sort drag drop".
+                        license_plate: app.currentPlate,
                         operator: op,
                         route: route,
+                        note: finalNote,
                         display_order: 999
                     });
                     
-                    if(error) alert(error.message);
-                    else {
-                        document.getElementById('hist-new-plate').value = '';
+                    if(error) {
+                        alert("Lỗi: " + error.message);
+                    } else {
+                        document.getElementById('hist-new-plate').value = app.currentPlate;
                         document.getElementById('hist-new-op').value = '';
-                        app.views.loadHistory(app.currentPlate); // Reload
+                        document.getElementById('hist-new-route').value = '';
+                        app.views.loadHistory(app.currentPlate);
                     }
                 },
 
@@ -651,7 +637,7 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                         els.userField.classList.remove('hidden'); els.passField.classList.remove('hidden');
                         els.forgot.classList.add('hidden'); els.back.classList.add('hidden');
                         els.submit.innerText = "ĐĂNG KÝ";
-                    } else { // forgot
+                    } else {
                         els.loginBtn.classList.remove('active');
                         els.userField.classList.add('hidden'); els.passField.classList.add('hidden');
                         els.forgot.classList.add('hidden'); els.back.classList.remove('hidden');
@@ -672,34 +658,27 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
                         img.onload = () => {
                             const canvas = document.createElement('canvas');
                             const ctx = canvas.getContext('2d');
-                            // Height + 8% for bar
                             const barH = img.height * 0.08;
                             canvas.width = img.width;
                             canvas.height = img.height + barH;
 
-                            // Draw Image
                             ctx.drawImage(img, 0, 0);
 
-                            // Draw Bar
                             ctx.fillStyle = "black";
                             ctx.fillRect(0, img.height, img.width, barH);
 
-                            // Config Font
                             const fontSize = barH * 0.4;
                             ctx.textBaseline = 'middle';
 
-                            // Text Left (User)
                             ctx.fillStyle = "white";
                             ctx.font = `400 ${fontSize}px "Montserrat"`;
                             ctx.textAlign = "left";
                             ctx.fillText(`Bản quyền bởi ${username}`, barH/2, img.height + barH/2);
 
-                            // Text Right (Brand)
                             ctx.font = `900 ${fontSize}px "Montserrat"`;
                             ctx.textAlign = "right";
                             ctx.fillText("VIETNAM BUS SPOTTER", img.width - barH/2, img.height + barH/2);
 
-                            // Overlay Center
                             ctx.save();
                             ctx.translate(img.width/2, img.height/2);
                             ctx.globalAlpha = 0.3;
@@ -716,7 +695,6 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
             }
         };
 
-        // Auth Submit Handler
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('auth-email').value;
@@ -742,7 +720,6 @@ const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate
             }
         });
 
-        // Start
         app.init();
     </script>
 </body>
