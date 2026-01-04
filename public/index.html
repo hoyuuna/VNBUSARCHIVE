@@ -57,6 +57,14 @@
         .tab-btn.active { border-bottom: 2px solid #0056b3; color: #0056b3; font-weight: bold; }
         .draggable-item { cursor: move; }
         .draggable-item.sortable-ghost { opacity: 0.4; background: #f0f9ff; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .stat-item { background: #f8f9fa; border: 1px solid #e9ecef; padding: 15px; text-align: center; border-radius: 4px; }
+        .stat-value { display: block; font-size: 1.5rem; font-weight: bold; color: #0056b3; }
+        .stat-label { font-size: 0.75rem; color: #666; text-transform: uppercase; font-weight: 600; }
+        .profile-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+        .profile-photo-item { position: relative; aspect-ratio: 3/2; overflow: hidden; border: 1px solid #ddd; }
+        .profile-photo-item img { width: 100%; height: 100%; object-fit: cover; }
     </style>
 </head>
 <body class="antialiased">
@@ -277,11 +285,49 @@
         </div>
 
         <div id="account" class="view-section">
-            <div class="bg-white border border-gray-300 p-6 rounded-sm text-center max-w-md mx-auto">
-                <div class="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl"><i class="fa-solid fa-user"></i></div>
-                <h2 id="acc-name" class="font-bold text-xl mb-1">...</h2>
-                <p id="acc-email" class="text-sm text-gray-500 mb-6">...</p>
-                <button onclick="app.auth.logout()" class="text-red-600 border border-red-600 px-4 py-1 text-sm font-bold rounded hover:bg-red-50">Đăng xuất</button>
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-1/4">
+                    <div class="bg-white border border-gray-300 shadow-sm p-4 text-center rounded-sm">
+                        <div class="w-24 h-24 bg-gray-200 rounded-full mx-auto mb-3 flex items-center justify-center text-4xl text-gray-400">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <h2 class="font-bold text-lg text-black" id="acc-username">...</h2>
+                        <div class="text-left space-y-2 border-t pt-4 text-sm mt-4">
+                            <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full text-left px-2 py-1 text-blue-600 hover:bg-gray-100 rounded-sm font-semibold">Đổi mật khẩu</button>
+                            <button onclick="app.auth.logout()" class="w-full text-left px-2 py-1 text-red-600 hover:bg-gray-100 rounded-sm">Đăng xuất</button>
+                        </div>
+                        
+                        <div id="change-pass-form" class="hidden mt-3 text-left bg-gray-50 p-2 border border-gray-200">
+                            <label class="block text-xs font-bold mb-1">Mật khẩu mới</label>
+                            <input type="password" id="new-password" class="w-full border p-1 text-sm mb-2">
+                            <button onclick="app.auth.changePassword()" class="w-full bg-vbs-blue text-white text-xs py-1">Lưu</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-3/4">
+                    <div class="bg-white border border-gray-300 shadow-sm p-4 rounded-sm">
+                        <h3 class="font-bold text-lg border-b pb-2 mb-4">THỐNG KÊ HOẠT ĐỘNG</h3>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-value" id="my-stat-photos">0</span>
+                                <span class="stat-label">Ảnh đã đăng</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="my-stat-views">0</span>
+                                <span class="stat-label">Tổng lượt xem</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="my-stat-likes">0</span>
+                                <span class="stat-label">Tổng lượt thích</span>
+                            </div>
+                        </div>
+
+                        <h4 class="font-bold text-sm uppercase mt-8 mb-2">Ảnh của bạn</h4>
+                        <div id="my-photos-grid" class="profile-photo-grid">
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -330,9 +376,9 @@
                 app.user = user;
                 if (user) {
                     document.getElementById('nav-username').innerText = user.user_metadata.username;
-                    if(document.getElementById('acc-name')) document.getElementById('acc-name').innerText = user.user_metadata.username;
-                    if(document.getElementById('acc-email')) document.getElementById('acc-email').innerText = user.email;
+                    if(document.getElementById('acc-username')) document.getElementById('acc-username').innerText = user.user_metadata.username;
                     document.getElementById('auth-modal').style.display = 'none';
+                    if(document.getElementById('account').classList.contains('active')) app.views.loadAccount();
                 } else {
                     document.getElementById('nav-username').innerText = 'Tài khoản';
                 }
@@ -344,6 +390,7 @@
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
                     if(id === 'home') app.views.loadHome();
+                    if(id === 'account') app.views.loadAccount();
                 },
                 
                 loadHome: async () => {
@@ -442,6 +489,37 @@
                             sortableList.appendChild(li);
                         });
                     }
+                },
+
+                loadAccount: async () => {
+                    if(!app.user) return;
+                    
+                    const { data: photos, error } = await sb.from('photos').select('*, profiles(username)').eq('user_id', app.user.id).order('created_at', {ascending: false});
+                    if(error) return console.error(error);
+                    
+                    let totalViews = 0;
+                    let totalLikes = 0;
+                    photos.forEach(p => {
+                        totalViews += (p.views || 0);
+                        totalLikes += (p.likes || 0);
+                    });
+                    
+                    document.getElementById('my-stat-photos').innerText = photos.length;
+                    document.getElementById('my-stat-views').innerText = totalViews;
+                    document.getElementById('my-stat-likes').innerText = totalLikes;
+
+                    const grid = document.getElementById('my-photos-grid');
+                    grid.innerHTML = '';
+                    photos.forEach(p => {
+                        grid.innerHTML += `
+                            <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail('${p.id}')">
+                                <img src="${p.url}">
+                                <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
+                                    ${p.license_plate}
+                                </div>
+                            </div>
+                        `;
+                    });
                 }
             },
 
@@ -647,6 +725,18 @@
                 logout: async () => {
                     await sb.auth.signOut();
                     window.location.reload();
+                },
+                changePassword: async () => {
+                    const newPass = document.getElementById('new-password').value;
+                    if(!newPass || newPass.length < 6) return alert("Mật khẩu phải từ 6 ký tự trở lên");
+                    
+                    const { error } = await sb.auth.updateUser({ password: newPass });
+                    if(error) alert("Lỗi: " + error.message);
+                    else {
+                        alert("Đổi mật khẩu thành công!");
+                        document.getElementById('change-pass-form').classList.add('hidden');
+                        document.getElementById('new-password').value = "";
+                    }
                 }
             },
 
@@ -658,33 +748,35 @@
                         img.onload = () => {
                             const canvas = document.createElement('canvas');
                             const ctx = canvas.getContext('2d');
-                            const barH = img.height * 0.08;
-                            canvas.width = img.width;
-                            canvas.height = img.height + barH;
-
+                            canvas.width = img.width; 
+                            canvas.height = img.height;
+                            
                             ctx.drawImage(img, 0, 0);
+                            
+                            const barHeight = img.height * 0.08;
+                            const fontSize = barHeight * 0.4;
+                            const fontFace = '"Montserrat", sans-serif';
 
                             ctx.fillStyle = "black";
-                            ctx.fillRect(0, img.height, img.width, barH);
-
-                            const fontSize = barH * 0.4;
+                            ctx.fillRect(0, img.height - barHeight, img.width, barHeight);
+                            
+                            ctx.fillStyle = "white";
+                            ctx.font = `900 ${fontSize}px ${fontFace}`;
                             ctx.textBaseline = 'middle';
-
-                            ctx.fillStyle = "white";
-                            ctx.font = `400 ${fontSize}px "Montserrat"`;
                             ctx.textAlign = "left";
-                            ctx.fillText(`Bản quyền bởi ${username}`, barH/2, img.height + barH/2);
-
-                            ctx.font = `900 ${fontSize}px "Montserrat"`;
+                            ctx.fillText("VIETNAM BUS SPOTTER", barHeight/2, img.height - barHeight/2);
+                            
+                            ctx.font = `400 ${fontSize}px ${fontFace}`;
                             ctx.textAlign = "right";
-                            ctx.fillText("VIETNAM BUS SPOTTER", img.width - barH/2, img.height + barH/2);
-
+                            const rightText = `Bản quyền bởi ${username}`;
+                            ctx.fillText(rightText, img.width - (barHeight/2), img.height - barHeight/2);
+                            
                             ctx.save();
-                            ctx.translate(img.width/2, img.height/2);
                             ctx.globalAlpha = 0.3;
-                            ctx.font = `700 ${img.width * 0.05}px "Montserrat"`;
+                            ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
                             ctx.fillStyle = "white";
-                            ctx.textAlign = "center";
+                            ctx.textAlign = 'center';
+                            ctx.translate(img.width/2, img.height/2);
                             ctx.fillText(`© ${username}`, 0, 0);
                             ctx.restore();
 
