@@ -1,19 +1,7 @@
 {
-  "name": "vietnam-bus-spotter",
-  "version": "1.0.0",
-  "description": "Vietnam Bus Spotter Database",
-  "main": "index.html",
-  "type": "module",
-  "scripts": {
-    "start": "node index.js",
-    "build": "echo 'No build step necessary for static site' && exit 0"
-  },
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.3",
-    "axios": "^1.6.7",
-    "discord-interactions": "^3.4.0"
-  },
-  "engines": {
-    "node": ">=18.x"
+    "@supabase/supabase-js": "^2.89.0",
+    "discord-interactions": "^3.4.0",
+    "node-fetch": "^3.3.2"
   }
 }
