@@ -119,14 +119,11 @@
     <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-wrap md:flex-nowrap justify-between items-center py-2 md:h-16 md:py-0">
-                <!-- Logo -->
                 <div class="flex items-center gap-2 cursor-pointer md:mb-0 mr-auto" onclick="app.views.switch('home')">
                     <span class="font-logo font-black text-2xl tracking-tighter text-black uppercase px-2 py-0.5">
                         VIETNAM BUS SPOTTER
                     </span>
                 </div>
-
-                <!-- Auth/Menu (Mobile: Row 1 Right, Desktop: Row 1 Right) -->
                 <nav class="flex gap-4 text-sm font-semibold text-gray-700 items-center order-2 md:order-3 ml-2 md:ml-4">
                     <a href="#" onclick="app.auth.check('account')" class="nav-link">
                         <i class="fa-solid fa-circle-user md:mr-1"></i> <span id="nav-username" class="hidden md:inline">Tài khoản</span>
@@ -138,8 +135,6 @@
                         <i class="fa-solid fa-upload md:mr-1"></i> <span class="hidden md:inline">Đăng ảnh</span>
                     </a>
                 </nav>
-
-                <!-- Search Bar (Mobile: Row 2 Full width, Desktop: Row 1 Center) -->
                 <div class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm overflow-hidden bg-white">
                     <input type="text" id="search-input" placeholder="Tìm BKS, Nhà xe, Tuyến..." class="px-3 py-1.5 text-sm outline-none w-full md:w-64">
                     <button id="btn-clear-search" onclick="app.views.loadHome()" class="hidden text-gray-400 hover:text-red-500 px-2">
@@ -156,7 +151,6 @@
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
         <div id="home" class="view-section active">
-            <!-- Hero Section (Most Viewed) -->
             <div class="bg-white border border-gray-300 mb-8 rounded-sm shadow-sm overflow-hidden" id="hero-section">
                 <div class="bg-white px-4 py-2 border-b border-gray-200">
                     <h3 class="font-bold text-sm uppercase text-black">Ảnh được xem nhiều nhất</h3>
@@ -452,8 +446,7 @@
     <script>
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co'; 
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
-        const API_BASE = 'https://vietnambusspotter.qzz.io/api'; // Giữ lại cho tương thích các phần khác nếu cần, nhưng Upload sẽ dùng trực tiếp Supabase
-
+        
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const app = {
@@ -477,9 +470,15 @@
                 app.views.loadHome();
                 
                 document.getElementById('up-file').addEventListener('change', async (e) => {
-                    if (e.target.files[0]) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        if(file.size > 10 * 1024 * 1024) {
+                            alert("File quá lớn (>10MB). Vui lòng chọn ảnh nhỏ hơn.");
+                            e.target.value = '';
+                            return;
+                        }
                         const name = app.user?.user_metadata?.username || "Guest";
-                        app.processedBlob = await app.utils.watermark(e.target.files[0], name);
+                        app.processedBlob = await app.utils.watermark(file, name);
                         document.getElementById('preview-img').src = URL.createObjectURL(app.processedBlob);
                         document.getElementById('preview-box').classList.remove('hidden');
                     }
@@ -488,7 +487,6 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                // Search Listener
                 document.getElementById('search-input').addEventListener('keypress', function (e) {
                     if (e.key === 'Enter') app.handleSearch();
                 });
@@ -508,7 +506,6 @@
                 const grid = document.getElementById('photo-grid');
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
-                // Fetch data and filter in JS due to complex relationship filtering
                 const { data: allPhotos, error } = await sb
                     .from('photos')
                     .select('*, profiles(username), vehicles(*)')
@@ -587,7 +584,7 @@
                 },
                 
                 loadHome: async () => {
-                    document.getElementById('hero-section').style.display = 'block'; // Show hero by default
+                    document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
@@ -1091,8 +1088,6 @@
                             status: 'approved'
                         }).eq('id', id);
 
-                        // Removed external fetch notification for stability
-
                         app.admin.loadTab('photos');
                     } catch (err) {
                         alert("Lỗi: " + err.message);
@@ -1185,7 +1180,7 @@
                     const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
                     if (data) {
                         app.vehicleLocked = true;
-                        app.currentVehicle = data; // Store for submit
+                        app.currentVehicle = data;
                         document.getElementById('up-operator').value = data.operator;
                         document.getElementById('up-type').value = data.type;
                         document.getElementById('up-model').value = data.model;
@@ -1218,11 +1213,13 @@
                     if (!app.user) return app.auth.check();
                     if (!app.processedBlob) return alert("Vui lòng chọn ảnh!");
 
+                    console.log("=== BẮT ĐẦU UPLOAD ===");
+                    console.log("User ID:", app.user.id);
+
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
                     
-                    // UX Improvement: Button freeze logic
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên...'; 
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên Server...'; 
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
@@ -1237,27 +1234,35 @@
 
                         // 1. Upload to Storage
                         const fileName = `public/${Date.now()}_${app.user.id}.jpg`;
-                        // Default to bucket 'bus_photos'. If missing, this will fail.
+                        console.log("Đang upload file:", fileName);
+
                         const { data: uploadData, error: uploadError } = await sb.storage
                             .from('bus_photos') 
                             .upload(fileName, app.processedBlob);
 
                         if (uploadError) {
+                            console.error("Lỗi Storage:", uploadError);
+                            if(uploadError.statusCode === '403' || uploadError.message.includes('Policy')) {
+                                throw new Error("Lỗi Quyền Truy Cập (403): Bạn chưa cấu hình Policy cho phép Insert trong Storage.");
+                            }
                             if(uploadError.message.includes('Bucket not found')) {
-                                throw new Error("Lỗi Server: Không tìm thấy Bucket 'bus_photos'. Vui lòng liên hệ Admin tạo bucket trong Storage.");
+                                throw new Error("Lỗi: Không tìm thấy Bucket 'bus_photos'. Vui lòng tạo bucket ở chế độ Public.");
                             }
                             throw uploadError;
                         }
 
+                        console.log("Upload Storage thành công:", uploadData);
+                        
+                        btn.innerHTML = '<i class="fa-solid fa-database"></i> Đang lưu dữ liệu...';
+
                         const { data: publicUrlData } = sb.storage.from('bus_photos').getPublicUrl(fileName);
                         const publicUrl = publicUrlData.publicUrl;
 
-                        // 2. Handle Vehicle (Get ID or Create)
+                        // 2. Handle Vehicle
                         let vehicleId;
                         if (app.vehicleLocked && app.currentVehicle) {
                             vehicleId = app.currentVehicle.id;
                         } else {
-                            // Upsert vehicle to be safe
                             const { data: vData, error: vError } = await sb.from('vehicles')
                                 .upsert({ 
                                     license_plate: plate, 
@@ -1269,7 +1274,10 @@
                                 .select()
                                 .single();
                             
-                            if (vError) throw vError;
+                            if (vError) {
+                                console.error("Lỗi Vehicle:", vError);
+                                throw vError;
+                            }
                             vehicleId = vData.id;
                         }
 
@@ -1281,13 +1289,14 @@
                             license_plate: plate,
                             location: location,
                             note: note,
-                            status: 'pending', // Wait for approval
-                            metadata: {
-                                operator, type, route, model // Backup info
-                            }
+                            status: 'pending', 
+                            metadata: { operator, type, route, model }
                         });
 
-                        if (insertError) throw insertError;
+                        if (insertError) {
+                            console.error("Lỗi Insert Photo:", insertError);
+                            throw insertError;
+                        }
 
                         alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
                         document.getElementById('upload-form').reset();
@@ -1295,7 +1304,8 @@
                         app.views.switch('home');
 
                     } catch (err) {
-                        alert("Lỗi tải lên: " + err.message);
+                        console.error("CATCH ERROR:", err);
+                        alert("Lỗi tải lên: " + err.message + "\n(Nhấn F12 > Console để xem chi tiết)");
                     } finally {
                         btn.innerHTML = originalText; 
                         btn.disabled = false;
