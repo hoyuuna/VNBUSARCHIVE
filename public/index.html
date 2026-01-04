@@ -75,6 +75,7 @@
         .admin-card-header { padding: 10px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
         .admin-card-body { padding: 10px; }
         .admin-input { width: 100%; border: 1px solid #ddd; padding: 4px; font-size: 0.85rem; margin-bottom: 5px; }
+        .admin-label { font-size: 0.7rem; font-weight: bold; color: #666; margin-bottom: 2px; display: block;}
     </style>
 </head>
 <body class="antialiased">
@@ -257,7 +258,6 @@
                             </table>
                         </div>
                         
-                        <!-- History Edit Section -->
                         <div id="history-edit-ui" class="hidden mt-4 bg-yellow-50 p-3 border border-yellow-200 rounded">
                             <h4 class="font-bold text-sm mb-2">Chỉnh sửa lịch sử (Kéo thả để sắp xếp)</h4>
                             <ul id="sortable-history" class="space-y-2 mb-3"></ul>
@@ -868,16 +868,41 @@
                                     <img src="${p.url}" class="w-full h-full object-cover">
                                 </div>
                                 <div class="admin-card-body">
-                                    <input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase" placeholder="BKS">
-                                    <input type="text" id="adm-p-op-${p.id}" value="${p.metadata?.operator || ''}" class="admin-input" placeholder="Đơn vị">
-                                    <div class="flex gap-1 mb-1">
-                                        <select id="adm-p-type-${p.id}" class="admin-input w-1/2">
-                                            <option value="coach" ${p.metadata?.type === 'coach' ? 'selected' : ''}>Xe khách</option>
-                                            <option value="bus" ${p.metadata?.type === 'bus' ? 'selected' : ''}>Xe buýt</option>
-                                        </select>
-                                        <input type="text" id="adm-p-route-${p.id}" value="${p.metadata?.route || ''}" class="admin-input w-1/2" placeholder="Tuyến">
+                                    <div class="grid grid-cols-2 gap-2 mb-2">
+                                        <div>
+                                            <span class="admin-label">Biển số</span>
+                                            <input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase">
+                                        </div>
+                                        <div>
+                                            <span class="admin-label">Đơn vị</span>
+                                            <input type="text" id="adm-p-op-${p.id}" value="${p.metadata?.operator || ''}" class="admin-input">
+                                        </div>
+                                        <div>
+                                            <span class="admin-label">Loại xe</span>
+                                            <select id="adm-p-type-${p.id}" class="admin-input">
+                                                <option value="coach" ${p.metadata?.type === 'coach' ? 'selected' : ''}>Xe khách</option>
+                                                <option value="bus" ${p.metadata?.type === 'bus' ? 'selected' : ''}>Xe buýt</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <span class="admin-label">Tuyến</span>
+                                            <input type="text" id="adm-p-route-${p.id}" value="${p.metadata?.route || ''}" class="admin-input">
+                                        </div>
                                     </div>
-                                    <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input" placeholder="Ghi chú">${p.note || ''}</textarea>
+                                    <div class="grid grid-cols-2 gap-2 mb-2">
+                                        <div>
+                                            <span class="admin-label">Model (Mới)</span>
+                                            <input type="text" id="adm-p-model-${p.id}" value="${p.metadata?.model || ''}" class="admin-input">
+                                        </div>
+                                        <div>
+                                            <span class="admin-label">Vị trí (Mới)</span>
+                                            <input type="text" id="adm-p-location-${p.id}" value="${p.location || p.metadata?.location || ''}" class="admin-input">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="admin-label">Ghi chú</span>
+                                        <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${p.note || ''}</textarea>
+                                    </div>
                                     <div class="flex gap-2 mt-2">
                                         <button onclick="app.admin.approvePhoto('${p.id}')" class="flex-1 bg-green-600 text-white py-1 text-xs font-bold rounded">DUYỆT</button>
                                         <button onclick="app.admin.denyPhoto('${p.id}')" class="flex-1 bg-red-600 text-white py-1 text-xs font-bold rounded">XÓA</button>
@@ -886,24 +911,44 @@
                             </div>
                         `).join('');
                     } else {
-                        const { data: reqs, count } = await sb.from('edit_requests').select('*, profiles(username)').eq('status', 'pending');
-                        document.getElementById('count-requests').innerText = count || 0;
+                        // Fix for error 400 and null length: fetch requests first without join
+                        let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
                         
-                        if (!reqs.length) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
+                        if(error) {
+                            console.error(error);
+                            content.innerHTML = '<p class="p-4 text-red-500">Lỗi tải dữ liệu. Vui lòng kiểm tra Console.</p>';
+                            return;
+                        }
+
+                        // Fix for null array
+                        if(!reqs) reqs = [];
+
+                        document.getElementById('count-requests').innerText = reqs.length;
+                        
+                        if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
+
+                        // Manually fetch usernames to avoid foreign key errors
+                        const userIds = [...new Set(reqs.map(r => r.requester_id))];
+                        const { data: users } = await sb.from('profiles').select('id, username').in('id', userIds);
+                        const userMap = {};
+                        if(users) users.forEach(u => userMap[u.id] = u.username);
                         
                         content.innerHTML = reqs.map(r => {
                             const d = r.new_data;
+                            const username = userMap[r.requester_id] || 'Unknown';
                             return `
                             <div class="admin-card">
                                 <div class="admin-card-header">
                                     <span class="font-bold text-xs uppercase">${r.request_type}</span>
-                                    <span class="text-xs text-gray-500">${r.profiles?.username}</span>
+                                    <span class="text-xs text-gray-500">${username}</span>
                                 </div>
                                 <div class="admin-card-body text-xs">
                                     <div class="mb-2">
                                         <p><strong>BKS:</strong> ${d.license_plate}</p>
                                         <p><strong>Đơn vị:</strong> ${d.operator}</p>
                                         <p><strong>Tuyến:</strong> ${d.route || ''}</p>
+                                        <p><strong>Model:</strong> ${d.model || ''}</p>
+                                        <p><strong>Location:</strong> ${d.location || ''}</p>
                                         <p><strong>Note:</strong> ${d.note || ''}</p>
                                     </div>
                                     <div class="flex gap-2 mt-2">
@@ -921,6 +966,8 @@
                     const op = document.getElementById(`adm-p-op-${id}`).value;
                     const type = document.getElementById(`adm-p-type-${id}`).value;
                     const route = document.getElementById(`adm-p-route-${id}`).value;
+                    const model = document.getElementById(`adm-p-model-${id}`).value;
+                    const location = document.getElementById(`adm-p-location-${id}`).value;
                     const note = document.getElementById(`adm-p-note-${id}`).value;
 
                     // 1. Update/Create Vehicle Info
@@ -929,15 +976,20 @@
                     
                     if (vehicle) {
                         vId = vehicle.id;
-                        // Update if needed, but usually we respect latest approved info. 
-                        // Or we can choose to update vehicle master data with this photo's info
+                        // Always update vehicle info with latest approved data
+                         await sb.from('vehicles').update({
+                            operator: op,
+                            type: type,
+                            route_no: route,
+                            model: model
+                        }).eq('id', vId);
                     } else {
                         const { data: newV } = await sb.from('vehicles').insert({
                             license_plate: plate,
                             operator: op,
                             type: type,
                             route_no: route,
-                            model: document.getElementById(`adm-p-model-${id}`)?.value || '' // Simplification
+                            model: model
                         }).select().single();
                         vId = newV.id;
                     }
@@ -946,6 +998,7 @@
                     await sb.from('photos').update({
                         license_plate: plate,
                         note: note,
+                        location: location,
                         vehicle_id: vId,
                         status: 'approved'
                     }).eq('id', id);
@@ -967,22 +1020,27 @@
                 },
                 
                 approveReq: async (id) => {
-                    // Call backend api or handle logic here similar to old interaction
-                    // For security/complexity, let's call the generic endpoint, 
-                    // BUT since we are Client Side Admin, let's do logic here directly for speed
-                    
+                    // Fetch directly to get new data
                     const { data: req } = await sb.from('edit_requests').select('*').eq('id', id).single();
                     const d = req.new_data;
 
                     if (req.request_type === 'update_vehicle_info') {
                         await sb.from('vehicles').update({
+                            license_plate: d.license_plate,
                             operator: d.operator,
                             type: d.type,
                             route_no: d.route,
                             model: d.model
                         }).eq('id', req.target_id);
                         
-                        if(req.photo_id) await sb.from('photos').update({ note: d.note, location: d.location }).eq('id', req.photo_id);
+                        // Update photo note/loc if linked
+                        if(req.photo_id) {
+                            await sb.from('photos').update({ 
+                                license_plate: d.license_plate,
+                                note: d.note, 
+                                location: d.location 
+                            }).eq('id', req.photo_id);
+                        }
                     } else {
                          await sb.from('vehicle_history').update({
                             license_plate: d.license_plate,
@@ -1119,12 +1177,6 @@
 
                     let finalNote = '';
                     if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
-
-                    // If Admin -> Add direct. User -> Request?
-                    // Simplify: History is less critical, allow direct add if user is trusted? 
-                    // No, stick to request if user. But for history add, let's keep it simple: 
-                    // For now, let's assume direct add for user for history items to simplify the UX as per request "separate history edit"
-                    // Or follow the rule: Admin Direct, User Request.
                     
                     if (app.role === 'admin') {
                         await sb.from('vehicle_history').insert({
@@ -1136,8 +1188,6 @@
                         });
                         app.views.loadHistory(app.currentPlate);
                     } else {
-                        // Create request for NEW history
-                        // (Requires backend support for 'new_history' type, but for now reuse 'update_history' logic or just alert)
                         alert("Tính năng thêm lịch sử đang bảo trì cho người dùng thường. Vui lòng báo lỗi/sửa trong phần Sửa thông tin.");
                     }
                 },
@@ -1156,10 +1206,7 @@
                     }
                 },
                 editHistoryItem: (id, op, route, note) => {
-                    // Pre-fill a form or use prompts for simplicity?
-                    // Given the inline requirement, maybe just prompt
                     if(app.role !== 'admin') return alert("Vui lòng gửi yêu cầu sửa ở phần 'Sửa thông tin' phía trên.");
-                    
                     const newOp = prompt("Đơn vị mới:", op);
                     if(newOp !== null) {
                          sb.from('vehicle_history').update({ operator: newOp }).eq('id', id).then(() => app.views.loadHistory(app.currentPlate));
@@ -1217,7 +1264,6 @@
                     if(!oldPass || !newPass) return alert("Vui lòng điền đủ thông tin.");
                     if(newPass.length < 6) return alert("Mật khẩu mới quá ngắn.");
 
-                    // 1. Re-authenticate
                     const { error: signInError } = await sb.auth.signInWithPassword({
                         email: app.user.email,
                         password: oldPass
@@ -1225,7 +1271,6 @@
 
                     if (signInError) return alert("Mật khẩu cũ không đúng!");
 
-                    // 2. Update password
                     const { error: updateError } = await sb.auth.updateUser({ password: newPass });
 
                     if (updateError) alert("Lỗi: " + updateError.message);
