@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIETNAM BUS SPOTTER</title>
+    <title>VIETNAM BUS SPOTTER - Cơ sở dữ liệu</title>
     
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=League+Spartan:wght@700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -45,7 +47,7 @@
         .info-table .value { background-color: #fff; color: #000; font-weight: 600; }
         .history-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .history-table th { background-color: #f0f2f5; text-align: left; padding: 8px; border-bottom: 2px solid #ddd; font-weight: 700; text-transform: uppercase; color: #444; font-size: 0.75rem; }
-        .history-table td { padding: 8px; border-bottom: 1px solid #eee; }
+        .history-table td { padding: 8px; border-bottom: 1px solid #eee; background: white; }
         .nav-link:hover { color: #0056b3; text-decoration: underline; }
         .view-section { display: none; }
         .view-section.active { display: block; }
@@ -55,94 +57,69 @@
         .auth-box { background-color: white; padding: 2rem; border-radius: 4px; width: 100%; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .tab-btn { border-bottom: 2px solid transparent; color: #888; }
         .tab-btn.active { border-bottom: 2px solid #0056b3; color: #0056b3; font-weight: bold; }
-        .sortable-ghost { opacity: 0.4; background-color: #f0f2f5; }
-        
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-        .stat-item { background: #f8f9fa; border: 1px solid #e9ecef; padding: 15px; text-align: center; border-radius: 4px; }
-        .stat-value { display: block; font-size: 1.5rem; font-weight: bold; color: #0056b3; }
-        .stat-label { font-size: 0.75rem; color: #666; text-transform: uppercase; font-weight: 600; }
-        
-        .profile-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
-        .profile-photo-item { position: relative; aspect-ratio: 3/2; overflow: hidden; border: 1px solid #ddd; }
-        .profile-photo-item img { width: 100%; height: 100%; object-fit: cover; }
-        
-        .bus-not-found { display: none; text-align: center; padding: 50px 20px; color: #666; }
-        .bus-not-found h2 { font-size: 1.5rem; color: #222; margin-bottom: 10px; font-weight: 700; }
+        .draggable-item { cursor: move; }
+        .draggable-item.sortable-ghost { opacity: 0.4; background: #f0f9ff; }
     </style>
 </head>
 <body class="antialiased">
 
+    <!-- AUTH MODAL -->
     <div id="auth-modal" class="auth-modal flex">
         <div class="auth-box">
             <h2 class="text-2xl font-bold font-logo mb-4 text-center">THÀNH VIÊN</h2>
-            
             <div class="flex mb-6 border-b border-gray-200">
-                <button id="tab-login-btn" onclick="window.switchAuthTab('login')" class="tab-btn active w-1/2 py-2 text-center">Đăng nhập</button>
-                <button id="tab-register-btn" onclick="window.switchAuthTab('register')" class="tab-btn w-1/2 py-2 text-center">Đăng ký</button>
+                <button id="tab-login-btn" onclick="app.auth.switchTab('login')" class="tab-btn active w-1/3 py-2 text-center">Đăng nhập</button>
+                <button id="tab-register-btn" onclick="app.auth.switchTab('register')" class="tab-btn w-1/3 py-2 text-center">Đăng ký</button>
             </div>
-
             <form id="auth-form" class="space-y-4">
                 <div>
                     <label class="block text-sm font-bold mb-1">Email</label>
-                    <input type="email" id="auth-email" required class="w-full border border-gray-300 p-2 text-sm rounded-sm" placeholder="name@example.com">
+                    <input type="email" id="auth-email" required class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                 </div>
-                
                 <div id="username-field" class="hidden">
-                    <label class="block text-sm font-bold mb-1">Tên hiển thị</label>
-                    <input type="text" id="auth-username" maxlength="20" class="w-full border border-gray-300 p-2 text-sm rounded-sm" placeholder="VD: BusLover2026">
+                    <label class="block text-sm font-bold mb-1">Tên hiển thị (Bản quyền ảnh)</label>
+                    <input type="text" id="auth-username" maxlength="20" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                 </div>
-
                 <div id="password-container">
                     <label class="block text-sm font-bold mb-1">Mật khẩu</label>
-                    <input type="password" id="auth-password" required class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                    <input type="password" id="auth-password" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                 </div>
-
-                <div id="register-fields" class="hidden">
-                    <label class="block text-sm font-bold mb-1 mt-4">Nhập lại mật khẩu</label>
-                    <input type="password" id="auth-repassword" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
-                </div>
-
                 <div id="forgot-link-container" class="text-right">
-                    <button type="button" onclick="window.switchAuthTab('forgot')" class="text-xs text-vbs-blue hover:underline">Quên mật khẩu?</button>
+                    <button type="button" onclick="app.auth.switchTab('forgot')" class="text-xs text-vbs-blue hover:underline">Quên mật khẩu?</button>
                 </div>
-
                 <button type="submit" id="auth-submit-btn" class="w-full bg-vbs-blue text-white py-2 font-bold uppercase rounded-sm hover:bg-blue-700 mt-4">Đăng nhập</button>
-                
                 <div id="back-to-login-container" class="hidden text-center mt-2">
-                    <button type="button" onclick="window.switchAuthTab('login')" class="text-sm text-gray-500 hover:underline">Quay lại đăng nhập</button>
+                    <button type="button" onclick="app.auth.switchTab('login')" class="text-sm text-gray-500 hover:underline">Quay lại đăng nhập</button>
                 </div>
             </form>
-
-            <p id="auth-msg" class="text-xs text-center mt-3 text-red-500"></p>
-            
+            <p id="auth-msg" class="text-xs text-center mt-3 text-red-500 font-bold"></p>
             <div class="text-center mt-4">
                 <button onclick="document.getElementById('auth-modal').style.display='none'" class="text-sm text-gray-500 hover:underline">Đóng</button>
             </div>
         </div>
     </div>
 
+    <!-- HEADER -->
     <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-col md:flex-row justify-between items-center h-auto md:h-16 py-2 md:py-0">
-                <div class="flex items-center gap-2 cursor-pointer mb-2 md:mb-0" onclick="window.switchView('home')">
+                <div class="flex items-center gap-2 cursor-pointer mb-2 md:mb-0" onclick="app.views.switch('home')">
                     <span class="font-logo font-black text-2xl tracking-tighter text-black uppercase px-2 py-0.5">
                         VIETNAM BUS SPOTTER
                     </span>
                 </div>
-
                 <div class="flex items-center gap-4">
                     <div class="hidden md:flex items-center border border-gray-300 rounded-sm overflow-hidden">
                         <input type="text" id="search-input" placeholder="Tìm BKS, Nhà xe..." class="px-3 py-1.5 text-sm outline-none w-48">
-                        <button onclick="window.handleSearch()" class="bg-gray-100 text-gray-600 px-3 py-1.5 border-l border-gray-300 hover:bg-gray-200">
+                        <button onclick="app.handleSearch()" class="bg-gray-100 text-gray-600 px-3 py-1.5 border-l border-gray-300 hover:bg-gray-200">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
                     </div>
-
                     <nav class="flex gap-4 text-sm font-semibold text-gray-700 items-center">
-                        <a href="#" onclick="window.checkAuthAndSwitch('account')" class="nav-link">
+                        <a href="#" onclick="app.auth.check('account')" class="nav-link">
                             <i class="fa-solid fa-circle-user mr-1"></i> <span id="nav-username">Tài khoản</span>
                         </a>
-                        <a href="#" onclick="window.checkAuthAndSwitch('upload')" class="text-white bg-black px-4 py-1.5 rounded-sm hover:bg-gray-800 transition">
+                        <a href="#" onclick="app.auth.check('upload')" class="text-white bg-black px-4 py-1.5 rounded-sm hover:bg-gray-800 transition">
                             <i class="fa-solid fa-upload mr-1"></i> Đăng tải ảnh
                         </a>
                     </nav>
@@ -153,56 +130,33 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
-        <div id="bus-not-found" class="bus-not-found">
-            <h2 id="bus-not-found-msg"></h2>
-            <p>Hiện chưa có hình ảnh nào về xe này trong hệ thống.</p>
-            <button onclick="window.switchView('home')" class="mt-4 text-vbs-blue hover:underline">Quay lại trang chủ</button>
-        </div>
-
+        <!-- VIEW: HOME -->
         <div id="home" class="view-section active">
-            <div class="bg-white border border-gray-300 mb-8 rounded-sm shadow-sm overflow-hidden" id="hero-section">
-                <div class="bg-white px-4 py-2 border-b border-gray-200">
-                    <h3 class="font-bold text-sm uppercase text-black">Ảnh được xem nhiều nhất 24h qua</h3>
-                </div>
-                <div class="p-2 flex flex-col md:flex-row gap-2">
-                    <div class="w-full md:w-3/5 relative group cursor-pointer bg-gray-200" id="hero-main">
-                        <div class="w-full h-[400px] flex items-center justify-center text-gray-400">Đang tải dữ liệu...</div>
-                    </div>
-                    <div class="w-full md:w-2/5 grid grid-cols-2 gap-2" id="hero-sub">
-                    </div>
-                </div>
-            </div>
-
             <div class="text-xs text-gray-500 mb-4 font-medium flex justify-between items-end">
-                <div>
-                    <span class="hover:underline cursor-pointer" onclick="window.switchView('home')">Trang chủ</span> > <span class="text-black font-bold" id="home-title">Ảnh mới nhất</span>
-                </div>
+                <div><span class="text-black font-bold">Ảnh mới nhất đã được duyệt</span></div>
             </div>
-
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
             </div>
         </div>
 
+        <!-- VIEW: DETAIL -->
         <div id="detail" class="view-section">
             <div class="text-xs text-gray-600 mb-4 bg-white p-2 border border-gray-300 border-l-4 border-l-vbs-blue rounded-sm">
-                <span onclick="window.switchView('home')" class="cursor-pointer hover:underline text-vbs-blue">Vietnam Bus Spotter</span> 
-                > <span class="cursor-pointer hover:underline text-vbs-blue">Cơ sở dữ liệu</span>
-                > <span id="detail-model-crumb" class="font-bold text-black">...</span>
+                <span onclick="app.views.switch('home')" class="cursor-pointer hover:underline text-vbs-blue">Trang chủ</span> 
+                > <span id="crumb-model" class="font-bold text-black">...</span>
             </div>
 
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="w-full lg:w-2/3">
                     <div class="mb-4">
-                        <h2 id="detail-title" class="text-xl font-bold uppercase text-black border-b border-gray-400 pb-1">LOADING...</h2>
+                        <h2 id="detail-title" class="text-xl font-bold uppercase text-black border-b border-gray-400 pb-1">...</h2>
                     </div>
 
                     <div class="bg-white p-1 border border-gray-300 shadow-sm mb-6">
-                        <img id="detail-image" src="" class="w-full h-auto block" alt="Bus Photo">
+                        <img id="detail-img" src="" class="w-full h-auto block">
                         <div class="bg-gray-100 p-2 mt-1 flex justify-between items-center text-xs text-gray-600 border-t border-gray-200">
-                            <div id="detail-copyright">Bản quyền © ...</div>
-                            <div class="flex gap-3">
-                                <span class="cursor-pointer hover:text-black"><i class="fa-solid fa-flag"></i> Báo cáo</span>
-                            </div>
+                            <div id="detail-copyright">...</div>
                         </div>
                     </div>
                     
@@ -210,760 +164,586 @@
                         <table class="info-table">
                             <tr><td class="label">Biển kiểm soát</td><td class="value" id="info-plate"></td></tr>
                             <tr><td class="label">Đơn vị vận hành</td><td class="value" id="info-operator"></td></tr>
-                            <tr><td class="label">Tuyến xe</td><td class="value" id="info-route"></td></tr>
+                            <tr><td class="label">Loại xe</td><td class="value" id="info-type"></td></tr>
                             <tr><td class="label">Dòng xe</td><td class="value" id="info-model"></td></tr>
-                            <tr><td class="label">Ngày chụp</td><td class="value" id="info-date"></td></tr>
-                            <tr><td class="label">Địa điểm</td><td class="value" id="info-location"></td></tr>
-                            <tr><td class="label">Ghi chú</td><td class="value" id="info-note"></td></tr>
+                            <tr><td class="label">Vị trí chụp</td><td class="value" id="info-location"></td></tr>
+                            <tr><td class="label">Ghi chú ảnh</td><td class="value" id="info-note"></td></tr>
                         </table>
                     </div>
 
                     <div class="mb-6">
                         <h3 class="text-sm font-bold uppercase text-black border-b border-gray-400 pb-1 mb-2">LỊCH SỬ HOẠT ĐỘNG</h3>
-                        <p class="text-xs text-gray-500 mb-2">Kéo thả để sắp xếp lại thứ tự (chỉ dành cho người đóng góp).</p>
-                        <div class="bg-white border border-gray-300 overflow-x-auto">
+                        <div class="bg-white border border-gray-300">
                             <table class="history-table">
                                 <thead>
-                                    <tr>
-                                        <th class="w-8"></th>
-                                        <th>BKS</th>
-                                        <th>Đơn vị vận hành</th>
-                                        <th>Tuyến xe</th>
-                                        <th>Ghi chú</th>
-                                    </tr>
+                                    <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr>
                                 </thead>
-                                <tbody id="history-body">
-                                </tbody>
+                                <tbody id="history-list"></tbody>
                             </table>
                         </div>
-
-                        <div class="mt-3 flex gap-3 text-xs">
-                            <button onclick="window.requestEdit()" class="bg-gray-100 border border-gray-300 px-3 py-1.5 font-bold text-gray-700 hover:bg-gray-200 rounded-sm">
-                                <i class="fa-solid fa-pen mr-1"></i> Yêu cầu chỉnh sửa
-                            </button>
+                        <div id="history-edit-ui" class="hidden mt-4 bg-yellow-50 p-3 border border-yellow-200 rounded">
+                            <h4 class="font-bold text-sm mb-2">Chỉnh sửa lịch sử (Kéo thả để sắp xếp)</h4>
+                            <ul id="sortable-history" class="space-y-2 mb-3"></ul>
+                            <div class="flex gap-2">
+                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border p-1 text-xs w-1/4">
+                                <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border p-1 text-xs w-1/4">
+                                <input type="text" id="hist-new-route" placeholder="Tuyến" class="border p-1 text-xs w-1/4">
+                                <button onclick="app.vehicle.addHistoryItem()" class="bg-green-600 text-white px-2 py-1 text-xs rounded">Thêm</button>
+                            </div>
+                            <button onclick="app.vehicle.saveHistory()" class="mt-3 bg-vbs-blue text-white px-4 py-1.5 text-xs font-bold rounded">Lưu thay đổi</button>
                         </div>
+                        <button id="btn-edit-history" onclick="app.vehicle.toggleEditHistory()" class="mt-2 text-xs text-vbs-blue hover:underline">
+                            <i class="fa-solid fa-pen"></i> Cập nhật/Sắp xếp lịch sử
+                        </button>
                     </div>
                 </div>
 
                 <div class="w-full lg:w-1/3 space-y-4">
                     <div class="bg-white border border-gray-300 shadow-sm rounded-sm">
-                        <div class="bg-gray-100 px-3 py-2 border-b border-gray-300 font-bold text-sm text-black">Thống kê ảnh</div>
+                        <div class="bg-gray-100 px-3 py-2 border-b border-gray-300 font-bold text-sm text-black">Thông tin</div>
                         <table class="data-table">
-                            <tr><td class="label">Lượt xem</td><td class="value" id="stat-views">0</td></tr>
-                            <tr><td class="label">Lượt thích</td><td class="value" id="stat-likes">0</td></tr>
                             <tr><td class="label">Người đăng</td><td class="value" id="stat-uploader">...</td></tr>
+                            <tr><td class="label">Ngày đăng</td><td class="value" id="stat-date">...</td></tr>
                         </table>
-                        <div class="p-3 text-center">
-                             <button id="btn-like" onclick="window.handleLike()" class="w-full bg-vbs-blue text-white py-1.5 text-sm font-bold rounded-sm hover:bg-blue-700 transition">
-                                <i class="fa-regular fa-thumbs-up"></i> Thích ảnh này
-                             </button>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- VIEW: UPLOAD -->
         <div id="upload" class="view-section">
             <div class="max-w-3xl mx-auto bg-white border border-gray-300 p-6 rounded-sm shadow-sm">
-                <h2 class="text-2xl font-bold font-logo mb-6 border-b pb-2 uppercase">Đăng tải ảnh</h2>
+                <h2 class="text-2xl font-bold font-logo mb-4 border-b pb-2 uppercase">Đăng tải ảnh</h2>
                 
-                <div class="bg-orange-50 border border-orange-200 text-orange-800 p-4 mb-6 text-sm">
-                    <h4 class="font-bold mb-2"><i class="fa-solid fa-triangle-exclamation"></i> LƯU Ý QUAN TRỌNG:</h4>
-                    <ul class="list-disc ml-5 space-y-1 text-xs">
-                        <li>Upload ảnh thật, rõ ràng chủ thể xe bus. <strong>Tuyệt đối không sử dụng AI</strong> (kể cả upscale, chỉnh sửa).</li>
-                        <li>Không upload ảnh mờ, nhòe, không rõ. Có thể tăng sáng/tương phản nhẹ.</li>
-                        <li><strong>Không thêm watermark</strong>. Hệ thống sẽ tự động thêm watermark chuẩn của VBS để bảo vệ bản quyền cho bạn.</li>
-                        <li><strong>Với tuyến xe:</strong> Xe khách vui lòng nhập điểm đầu - cuối (VD: Hà Nội - Sài Gòn), xe bus vui lòng nhập số tuyến (VD: 01, 150).</li>
+                <div class="bg-blue-50 p-4 mb-6 text-xs text-blue-800 border border-blue-200 rounded-sm">
+                    <h3 class="font-bold mb-1"><i class="fa-solid fa-circle-info"></i> QUY ĐỊNH UPLOAD</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Upload ảnh thật, rõ ràng chủ thể xe bus. <strong>Nghiêm cấm AI/Upscale.</strong></li>
+                        <li>Không thêm watermark cá nhân (Hệ thống sẽ tự động thêm theo chuẩn).</li>
+                        <li>Với xe buýt: Ghi rõ số tuyến. Xe khách: Ghi điểm đầu - cuối.</li>
+                        <li>Thông tin BKS sẽ được kiểm tra. Nếu xe đã tồn tại, thông tin cũ sẽ được tự động điền.</li>
                     </ul>
                 </div>
 
                 <form id="upload-form" class="space-y-6">
                     <div class="bg-gray-50 border border-gray-300 p-4">
-                        <label class="block font-bold text-sm mb-2">1. Chọn tệp (1 ảnh duy nhất)</label>
-                        <input type="file" id="upload-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-sm file:border-0 file:text-sm file:font-semibold file:bg-black file:text-white hover:file:bg-gray-800" required/>
-                        <p class="mt-2 text-xs text-gray-500">Kích thước tối đa: 5MB. Định dạng: Chỉ JPG. Không Watermark.</p>
-                        <div id="upload-preview-container" class="hidden mt-4 relative">
-                            <div class="flex justify-between items-center mb-1">
-                                <p class="text-xs font-bold">Xem trước (Hệ thống tự đóng dấu):</p>
-                                <button type="button" onclick="window.clearUpload()" class="text-xs text-red-600 font-bold hover:underline"><i class="fa-solid fa-trash"></i> Xóa ảnh này</button>
-                            </div>
-                            <img id="upload-preview-img" class="w-full border border-gray-300">
+                        <label class="block font-bold text-sm mb-2">1. Chọn tệp</label>
+                        <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:bg-black file:text-white hover:file:bg-gray-800" required/>
+                        <div id="preview-box" class="hidden mt-4">
+                            <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
+                            <img id="preview-img" class="w-full border border-gray-300 shadow-sm">
                         </div>
                     </div>
 
                     <div>
                         <label class="block font-bold text-sm mb-2">2. Thông tin xe</label>
-                        <div id="plate-exist-warning" class="hidden bg-yellow-50 text-yellow-800 p-3 mb-3 text-xs border border-yellow-200 font-bold">
-                            <i class="fa-solid fa-circle-info"></i> BKS này đã có trong dữ liệu. Thông tin xe đã được khóa để tránh trùng lặp.
-                            <br><span class="font-normal text-gray-600">Sai thông tin? Hãy vào trang chi tiết và yêu cầu chỉnh sửa sau khi hoàn thành upload.</span>
-                        </div>
-
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Biển kiểm soát (BKS) *</label>
-                                <input type="text" id="up-plate" required oninput="window.formatPlateInput(this)" onblur="window.checkPlateExists(this.value)" placeholder="Ví dụ: 51B-123.45" class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm uppercase">
+                                <label class="text-xs text-gray-600 font-semibold block mb-1">Biển kiểm soát *</label>
+                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2 text-sm uppercase rounded-sm" required>
+                                <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Đơn vị vận hành *</label>
-                                <input type="text" id="up-operator" required class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm">
+                                <input type="text" id="up-operator" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Tuyến xe (Route) *</label>
-                                <input type="text" id="up-route" required placeholder="VD: 01 hoặc Hà Nội - Đà Nẵng" class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm">
+                                <label class="text-xs text-gray-600 font-semibold block mb-1">Loại xe</label>
+                                <select id="up-type" onchange="app.upload.toggleRoute(this.value)" class="w-full border border-gray-300 p-2 text-sm bg-white rounded-sm">
+                                    <option value="coach">Xe khách</option>
+                                    <option value="bus">Xe buýt</option>
+                                </select>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Dòng xe (Type) *</label>
-                                <input type="text" id="up-model" required placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm">
+                                <label class="text-xs text-gray-600 font-semibold block mb-1" id="lbl-route">Tuyến (Điểm đầu - Cuối)</label>
+                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Ngày chụp *</label>
-                                <input type="date" id="up-date" required class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm">
+                                <label class="text-xs text-gray-600 font-semibold block mb-1">Dòng xe (Model)</label>
+                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-600 font-semibold block mb-1">Vị trí chụp</label>
+                                <input type="text" id="up-location" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                             </div>
                             <div class="md:col-span-2">
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Vị trí chụp *</label>
-                                <input type="text" id="up-location" required class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Lưu ý (Ghi chú)</label>
-                                <textarea id="up-note" rows="3" class="w-full border border-gray-300 p-2 text-sm focus:border-black outline-none rounded-sm"></textarea>
+                                <label class="text-xs text-gray-600 font-semibold block mb-1">Ghi chú ảnh</label>
+                                <textarea id="up-note" rows="2" class="w-full border border-gray-300 p-2 text-sm rounded-sm"></textarea>
                             </div>
                         </div>
+                        <div id="locked-msg" class="hidden mt-4 p-2 bg-yellow-50 text-yellow-800 text-xs border border-yellow-200">
+                            <i class="fa-solid fa-lock"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa. Nếu sai, vui lòng yêu cầu chỉnh sửa ở trang chi tiết xe.
+                        </div>
                     </div>
-                    
+
                     <div class="pt-4 border-t border-gray-200">
-                        <button type="submit" id="btn-submit-upload" class="bg-vbs-blue text-white px-8 py-2.5 font-bold uppercase text-sm rounded-sm hover:bg-blue-700">Gửi ảnh</button>
+                        <button type="submit" id="btn-submit" class="bg-vbs-blue text-white px-8 py-2.5 font-bold uppercase text-sm rounded-sm hover:bg-blue-700 w-full md:w-auto">Gửi ảnh</button>
                     </div>
                 </form>
             </div>
         </div>
 
+        <!-- VIEW: ACCOUNT -->
         <div id="account" class="view-section">
-            <div class="flex flex-col md:flex-row gap-6">
-                <div class="w-full md:w-1/4">
-                    <div class="bg-white border border-gray-300 shadow-sm p-4 text-center rounded-sm">
-                        <div class="w-24 h-24 bg-gray-200 rounded-full mx-auto mb-3 flex items-center justify-center text-4xl text-gray-400">
-                            <i class="fa-solid fa-user"></i>
-                        </div>
-                        <h2 class="font-bold text-lg text-black" id="acc-username">...</h2>
-                        <div class="text-left space-y-2 border-t pt-4 text-sm mt-4">
-                            <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full text-left px-2 py-1 text-blue-600 hover:bg-gray-100 rounded-sm font-semibold">Đổi mật khẩu</button>
-                            <button onclick="window.handleLogout()" class="w-full text-left px-2 py-1 text-red-600 hover:bg-gray-100 rounded-sm">Đăng xuất</button>
-                        </div>
-                        
-                        <div id="change-pass-form" class="hidden mt-3 text-left bg-gray-50 p-2 border border-gray-200">
-                            <label class="block text-xs font-bold mb-1">Mật khẩu mới</label>
-                            <input type="password" id="new-password" class="w-full border p-1 text-sm mb-2">
-                            <button onclick="window.handleChangePassword()" class="w-full bg-vbs-blue text-white text-xs py-1">Lưu</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="w-full md:w-3/4">
-                    <div class="bg-white border border-gray-300 shadow-sm p-4 rounded-sm">
-                        <h3 class="font-bold text-lg border-b pb-2 mb-4">THỐNG KÊ HOẠT ĐỘNG</h3>
-                        
-                        <div class="stats-grid">
-                            <div class="stat-item">
-                                <span class="stat-value" id="my-stat-photos">0</span>
-                                <span class="stat-label">Ảnh đã đăng</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-value" id="my-stat-views">0</span>
-                                <span class="stat-label">Tổng lượt xem</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-value" id="my-stat-likes">0</span>
-                                <span class="stat-label">Tổng lượt thích</span>
-                            </div>
-                        </div>
-
-                        <h4 class="font-bold text-sm uppercase mt-8 mb-2">Ảnh của bạn</h4>
-                        <div id="my-photos-grid" class="profile-photo-grid">
-                        </div>
-                    </div>
-                </div>
+            <div class="bg-white border border-gray-300 p-6 rounded-sm text-center max-w-md mx-auto">
+                <div class="w-20 h-20 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl"><i class="fa-solid fa-user"></i></div>
+                <h2 id="acc-name" class="font-bold text-xl mb-1">...</h2>
+                <p id="acc-email" class="text-sm text-gray-500 mb-6">...</p>
+                <button onclick="app.auth.logout()" class="text-red-600 border border-red-600 px-4 py-1 text-sm font-bold rounded hover:bg-red-50">Đăng xuất</button>
             </div>
         </div>
+
     </main>
 
-    <footer class="bg-vbs-dark text-white py-8 mt-8 border-t-4 border-vbs-blue">
-        <div class="max-w-7xl mx-auto px-4 text-center md:text-left">
-            <div class="text-center text-xs text-gray-500">&copy; 2026 Vietnam Bus Spotter.</div>
-        </div>
+    <footer class="bg-vbs-dark text-white py-8 mt-8 border-t-4 border-vbs-blue text-center text-xs">
+        <p>&copy; 2026 VIETNAM BUS SPOTTER</p>
     </footer>
 
+    <!-- MAIN APP SCRIPT -->
     <script>
+        // --- CONFIGURATION ---
+        // Thay thông tin Supabase của bạn vào đây (ANON KEY nhé, không phải Service Key)
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co'; 
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU'; 
-        const IMGBB_API_KEY = 'YOUR_IMGBB_API_KEY_HERE'; // ĐÃ UPDATE: Vui lòng dán API Key của bạn vào đây
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
+        const API_BASE = 'http://localhost:3000/api'; // Backend Endpoint (Node.js)
 
-        const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // FIX: Đổi tên biến thành "sb" để không trùng với biến toàn cục "supabase" của thư viện
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        window.currentUser = null;
-        let processedBlob = null;
-        let currentAuthMode = 'login';
-        window.currentPhoto = null; 
+        const app = {
+            user: null,
+            processedBlob: null,
+            vehicleLocked: false,
+            currentPlate: null,
 
-        sbClient.auth.onAuthStateChange((event, session) => {
-            if (session) {
-                window.currentUser = session.user;
-                document.getElementById('auth-modal').style.display = 'none';
-                const name = window.currentUser.user_metadata.username || window.currentUser.email.split('@')[0];
-                document.getElementById('nav-username').innerText = name;
-                document.getElementById('acc-username').innerText = name;
-                loadAccountStats(); 
-            } else {
-                window.currentUser = null;
-                document.getElementById('nav-username').innerText = "Tài khoản";
+            init: async () => {
+                // Dùng "sb" thay cho "supabase"
+                const { data } = await sb.auth.getSession();
+                if (data.session) app.setUser(data.session.user);
+                
+                sb.auth.onAuthStateChange((_event, session) => {
+                    app.setUser(session ? session.user : null);
+                });
+
+                app.views.loadHome();
+                
+                // File Input Listener for Watermark
+                document.getElementById('up-file').addEventListener('change', async (e) => {
+                    if (e.target.files[0]) {
+                        const name = app.user?.user_metadata?.username || "Guest";
+                        app.processedBlob = await app.utils.watermark(e.target.files[0], name);
+                        document.getElementById('preview-img').src = URL.createObjectURL(app.processedBlob);
+                        document.getElementById('preview-box').classList.remove('hidden');
+                    }
+                });
+
+                // Upload Form Submit
+                document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
+            },
+
+            setUser: (user) => {
+                app.user = user;
+                if (user) {
+                    document.getElementById('nav-username').innerText = user.user_metadata.username;
+                    if(document.getElementById('acc-name')) document.getElementById('acc-name').innerText = user.user_metadata.username;
+                    if(document.getElementById('acc-email')) document.getElementById('acc-email').innerText = user.email;
+                    document.getElementById('auth-modal').style.display = 'none';
+                } else {
+                    document.getElementById('nav-username').innerText = 'Tài khoản';
+                }
+            },
+
+            views: {
+                switch: (id) => {
+                    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                    document.getElementById(id).classList.add('active');
+                    window.scrollTo(0, 0);
+                    if(id === 'home') app.views.loadHome();
+                },
+                
+                loadHome: async () => {
+                    const grid = document.getElementById('photo-grid');
+                    // Fetch photos approved
+                    const { data: photos, error } = await sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('status', 'approved')
+                        .order('created_at', { ascending: false })
+                        .limit(20);
+
+                    if (!photos || photos.length === 0) {
+                        grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
+                        return;
+                    }
+
+                    grid.innerHTML = photos.map(p => `
+                        <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                            <div class="aspect-[3/2] overflow-hidden bg-gray-200">
+                                <img src="${p.url}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-2.5">
+                                <div class="font-bold text-sm text-black">${p.license_plate}</div>
+                                <div class="text-xs text-vbs-blue font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
+                                <div class="text-[10px] text-gray-500 mt-1 flex justify-between">
+                                    <span>${p.profiles?.username}</span>
+                                    <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                loadDetail: async (photoId) => {
+                    const { data: photo } = await sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('id', photoId)
+                        .single();
+
+                    if (!photo) return;
+                    
+                    app.currentPlate = photo.license_plate;
+                    const v = photo.vehicles;
+
+                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator}`;
+                    document.getElementById('crumb-model').innerText = photo.license_plate;
+                    document.getElementById('detail-img').src = photo.url;
+                    document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${photo.profiles?.username}</strong>`;
+
+                    document.getElementById('info-plate').innerText = photo.license_plate;
+                    document.getElementById('info-operator').innerText = v?.operator || '---';
+                    document.getElementById('info-type').innerText = v?.type === 'coach' ? 'Xe khách' : 'Xe buýt';
+                    document.getElementById('info-model').innerText = v?.model || '---';
+                    document.getElementById('info-location').innerText = photo.location || '---';
+                    document.getElementById('info-note').innerText = photo.note || '---';
+                    
+                    document.getElementById('stat-uploader').innerText = photo.profiles?.username;
+                    document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
+
+                    app.views.loadHistory(photo.license_plate);
+                    app.views.switch('detail');
+                },
+
+                loadHistory: async (plate) => {
+                    const { data: history } = await sb
+                        .from('vehicle_history')
+                        .select('*')
+                        .eq('license_plate', plate)
+                        .order('display_order', { ascending: true });
+                    
+                    const tbody = document.getElementById('history-list');
+                    const sortableList = document.getElementById('sortable-history');
+                    tbody.innerHTML = '';
+                    sortableList.innerHTML = '';
+
+                    if (history) {
+                        history.forEach(h => {
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td class="font-bold">${h.license_plate}</td>
+                                    <td>${h.operator}</td>
+                                    <td>${h.route || '-'}</td>
+                                    <td class="text-xs text-gray-500">${h.note || ''}</td>
+                                </tr>
+                            `;
+                            // Sortable UI
+                            const li = document.createElement('li');
+                            li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center";
+                            li.dataset.id = h.id;
+                            li.innerHTML = `<span><b>${h.operator}</b> (${h.route})</span> <i class="fa-solid fa-bars text-gray-400"></i>`;
+                            sortableList.appendChild(li);
+                        });
+                    }
+                }
+            },
+
+            upload: {
+                checkPlate: async (val) => {
+                    const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase(); // Clean input
+                    const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$/;
+                    
+                    const msg = document.getElementById('plate-msg');
+                    
+                    if (!regex.test(plate)) {
+                        msg.innerText = "Định dạng BKS không hợp lệ (VD: 51B12345, 29LD12345)";
+                        msg.className = "text-xs mt-1 text-red-600 font-bold";
+                        return;
+                    }
+                    msg.innerText = "BKS hợp lệ.";
+                    msg.className = "text-xs mt-1 text-green-600";
+
+                    // Check DB
+                    // Dùng maybeSingle để nếu không tìm thấy thì trả về null chứ không báo lỗi đỏ lòm
+const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
+                    if (data) {
+                        app.vehicleLocked = true;
+                        document.getElementById('up-operator').value = data.operator;
+                        document.getElementById('up-type').value = data.type;
+                        document.getElementById('up-model').value = data.model;
+                        document.getElementById('up-route').value = data.route_no || '';
+                        
+                        // Lock fields
+                        ['up-operator','up-type','up-model','up-route'].forEach(id => {
+                            document.getElementById(id).readOnly = true;
+                            document.getElementById(id).classList.add('bg-gray-100');
+                        });
+                        document.getElementById('locked-msg').classList.remove('hidden');
+                    } else {
+                        app.vehicleLocked = false;
+                        ['up-operator','up-type','up-model','up-route'].forEach(id => {
+                            document.getElementById(id).readOnly = false;
+                            document.getElementById(id).classList.remove('bg-gray-100');
+                        });
+                        document.getElementById('locked-msg').classList.add('hidden');
+                    }
+                },
+                
+                toggleRoute: (val) => {
+                    const lbl = document.getElementById('lbl-route');
+                    if (val === 'bus') lbl.innerText = "Số tuyến";
+                    else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
+                },
+
+                submit: async (e) => {
+                    e.preventDefault();
+                    if (!app.user) return app.auth.check();
+                    if (!app.processedBlob) return alert("Vui lòng chọn ảnh!");
+
+                    const btn = document.getElementById('btn-submit');
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true;
+
+                    try {
+                        // Convert blob to base64
+                        const reader = new FileReader();
+                        reader.readAsDataURL(app.processedBlob);
+                        reader.onloadend = async () => {
+                            const payload = {
+                                imageBase64: reader.result,
+                                metadata: {
+                                    plate: document.getElementById('up-plate').value.toUpperCase(),
+                                    operator: document.getElementById('up-operator').value,
+                                    type: document.getElementById('up-type').value,
+                                    route: document.getElementById('up-route').value,
+                                    model: document.getElementById('up-model').value,
+                                    location: document.getElementById('up-location').value,
+                                    note: document.getElementById('up-note').value,
+                                    username: app.user.user_metadata.username
+                                },
+                                userId: app.user.id
+                            };
+
+                            // Send to Node.js Backend Proxy
+                            const res = await fetch(`${API_BASE}/upload`, {
+                                method: 'POST',
+                                headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify(payload)
+                            });
+                            
+                            const result = await res.json();
+                            if (result.success) {
+                                alert("Đã gửi duyệt thành công! Ảnh sẽ xuất hiện sau khi được duyệt.");
+                                document.getElementById('upload-form').reset();
+                                app.views.switch('home');
+                            } else {
+                                throw new Error(result.error);
+                            }
+                        }
+                    } catch (err) {
+                        alert("Lỗi: " + err.message);
+                    } finally {
+                        btn.innerText = "GỬI ẢNH"; btn.disabled = false;
+                    }
+                }
+            },
+
+            vehicle: {
+                toggleEditHistory: () => {
+                    if(!app.user) return app.auth.check();
+                    const ui = document.getElementById('history-edit-ui');
+                    if(ui.classList.contains('hidden')) {
+                        ui.classList.remove('hidden');
+                        // Initialize Sortable
+                        new Sortable(document.getElementById('sortable-history'), {
+                            animation: 150,
+                            ghostClass: 'sortable-ghost'
+                        });
+                    } else {
+                        ui.classList.add('hidden');
+                    }
+                },
+                
+                addHistoryItem: async () => {
+                    if(!app.user) return;
+                    const plate = document.getElementById('hist-new-plate').value;
+                    const op = document.getElementById('hist-new-op').value;
+                    const route = document.getElementById('hist-new-route').value;
+                    
+                    if(!plate || !op) return alert("Nhập BKS và Đơn vị!");
+
+                    // Insert to DB directly
+                    const { error } = await sb.from('vehicle_history').insert({
+                        license_plate: app.currentPlate, // Link to current viewing page context if needed, but logic asks for generic input.
+                        // Actually, history usually belongs to THIS vehicle.
+                        // Assuming user is adding history FOR the currently viewed vehicle:
+                        license_plate: plate, // Allow user to type, or force current? 
+                        // Logic 3.4 says "sort drag drop".
+                        operator: op,
+                        route: route,
+                        display_order: 999
+                    });
+                    
+                    if(error) alert(error.message);
+                    else {
+                        document.getElementById('hist-new-plate').value = '';
+                        document.getElementById('hist-new-op').value = '';
+                        app.views.loadHistory(app.currentPlate); // Reload
+                    }
+                },
+
+                saveHistory: async () => {
+                    const items = document.querySelectorAll('#sortable-history li');
+                    const updates = [];
+                    items.forEach((item, index) => {
+                        updates.push({ id: item.dataset.id, display_order: index });
+                    });
+                    
+                    const { error } = await sb.from('vehicle_history').upsert(updates);
+                    if(!error) {
+                        alert("Đã lưu sắp xếp!");
+                        app.views.loadHistory(app.currentPlate);
+                    } else {
+                        alert("Lỗi: " + error.message);
+                    }
+                }
+            },
+
+            auth: {
+                mode: 'login',
+                check: (targetView) => {
+                    if (!app.user) {
+                        document.getElementById('auth-modal').style.display = 'flex';
+                        app.auth.switchTab('login');
+                    } else if (targetView) {
+                        app.views.switch(targetView);
+                    }
+                },
+                switchTab: (mode) => {
+                    app.auth.mode = mode;
+                    const els = {
+                        loginBtn: document.getElementById('tab-login-btn'),
+                        regBtn: document.getElementById('tab-register-btn'),
+                        userField: document.getElementById('username-field'),
+                        passField: document.getElementById('password-container'),
+                        forgot: document.getElementById('forgot-link-container'),
+                        submit: document.getElementById('auth-submit-btn'),
+                        back: document.getElementById('back-to-login-container')
+                    };
+
+                    document.getElementById('auth-msg').innerText = "";
+
+                    if (mode === 'login') {
+                        els.loginBtn.classList.add('active'); els.regBtn.classList.remove('active');
+                        els.userField.classList.add('hidden'); els.passField.classList.remove('hidden');
+                        els.forgot.classList.remove('hidden'); els.back.classList.add('hidden');
+                        els.submit.innerText = "ĐĂNG NHẬP";
+                    } else if (mode === 'register') {
+                        els.regBtn.classList.add('active'); els.loginBtn.classList.remove('active');
+                        els.userField.classList.remove('hidden'); els.passField.classList.remove('hidden');
+                        els.forgot.classList.add('hidden'); els.back.classList.add('hidden');
+                        els.submit.innerText = "ĐĂNG KÝ";
+                    } else { // forgot
+                        els.loginBtn.classList.remove('active');
+                        els.userField.classList.add('hidden'); els.passField.classList.add('hidden');
+                        els.forgot.classList.add('hidden'); els.back.classList.remove('hidden');
+                        els.submit.innerText = "GỬI EMAIL";
+                    }
+                },
+                logout: async () => {
+                    await sb.auth.signOut();
+                    window.location.reload();
+                }
+            },
+
+            utils: {
+                watermark: (file, username) => {
+                    return new Promise((resolve) => {
+                        const img = new Image();
+                        img.src = URL.createObjectURL(file);
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            // Height + 8% for bar
+                            const barH = img.height * 0.08;
+                            canvas.width = img.width;
+                            canvas.height = img.height + barH;
+
+                            // Draw Image
+                            ctx.drawImage(img, 0, 0);
+
+                            // Draw Bar
+                            ctx.fillStyle = "black";
+                            ctx.fillRect(0, img.height, img.width, barH);
+
+                            // Config Font
+                            const fontSize = barH * 0.4;
+                            ctx.textBaseline = 'middle';
+
+                            // Text Left (User)
+                            ctx.fillStyle = "white";
+                            ctx.font = `400 ${fontSize}px "Montserrat"`;
+                            ctx.textAlign = "left";
+                            ctx.fillText(`Bản quyền bởi ${username}`, barH/2, img.height + barH/2);
+
+                            // Text Right (Brand)
+                            ctx.font = `900 ${fontSize}px "Montserrat"`;
+                            ctx.textAlign = "right";
+                            ctx.fillText("VIETNAM BUS SPOTTER", img.width - barH/2, img.height + barH/2);
+
+                            // Overlay Center
+                            ctx.save();
+                            ctx.translate(img.width/2, img.height/2);
+                            ctx.globalAlpha = 0.3;
+                            ctx.font = `700 ${img.width * 0.05}px "Montserrat"`;
+                            ctx.fillStyle = "white";
+                            ctx.textAlign = "center";
+                            ctx.fillText(`© ${username}`, 0, 0);
+                            ctx.restore();
+
+                            canvas.toBlob(resolve, 'image/jpeg', 0.95);
+                        }
+                    });
+                }
             }
-        });
+        };
 
-        window.switchAuthTab = function(mode) {
-            currentAuthMode = mode;
-            const loginBtn = document.getElementById('tab-login-btn');
-            const regBtn = document.getElementById('tab-register-btn');
-            const regFields = document.getElementById('register-fields');
-            const userField = document.getElementById('username-field');
-            const passContainer = document.getElementById('password-container');
-            const forgotLink = document.getElementById('forgot-link-container');
-            const backLink = document.getElementById('back-to-login-container');
-            const submitBtn = document.getElementById('auth-submit-btn');
-            const msg = document.getElementById('auth-msg');
-
-            msg.innerText = "";
-
-            if (mode === 'login') {
-                loginBtn.classList.add('active'); regBtn.classList.remove('active');
-                regFields.classList.add('hidden'); userField.classList.add('hidden');
-                passContainer.classList.remove('hidden'); forgotLink.classList.remove('hidden');
-                backLink.classList.add('hidden'); submitBtn.innerText = "ĐĂNG NHẬP";
-            } else if (mode === 'register') {
-                regBtn.classList.add('active'); loginBtn.classList.remove('active');
-                regFields.classList.remove('hidden'); userField.classList.remove('hidden');
-                passContainer.classList.remove('hidden'); forgotLink.classList.add('hidden');
-                backLink.classList.add('hidden'); submitBtn.innerText = "ĐĂNG KÝ";
-            } else if (mode === 'forgot') {
-                loginBtn.classList.remove('active'); regBtn.classList.remove('active');
-                regFields.classList.add('hidden'); userField.classList.add('hidden');
-                passContainer.classList.add('hidden'); forgotLink.classList.add('hidden');
-                backLink.classList.remove('hidden'); submitBtn.innerText = "GỬI EMAIL KHÔI PHỤC";
-            }
-        }
-
+        // Auth Submit Handler
         document.getElementById('auth-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('auth-email').value;
-            const password = document.getElementById('auth-password').value;
-            const repassword = document.getElementById('auth-repassword').value;
-            const username = document.getElementById('auth-username').value;
+            const pass = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-username').value;
             const msg = document.getElementById('auth-msg');
-
             msg.innerText = "Đang xử lý...";
 
-            if (currentAuthMode === 'register') {
-                if (password !== repassword) { msg.innerText = "Mật khẩu không khớp!"; return; }
-                const { data, error } = await sbClient.auth.signUp({
-                    email, password, options: { data: { username: username || email.split('@')[0] } }
+            if (app.auth.mode === 'login') {
+                const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+                if (error) msg.innerText = "Đăng nhập thất bại: " + error.message;
+            } else if (app.auth.mode === 'register') {
+                const { error } = await sb.auth.signUp({
+                    email, password: pass,
+                    options: { data: { username: name || email.split('@')[0] } }
                 });
                 if (error) msg.innerText = error.message;
-                else {
-                    msg.innerText = "Đăng ký thành công!";
-                    if(!data.session) msg.innerText += " Hãy kiểm tra email để xác nhận.";
-                }
-            } else if (currentAuthMode === 'login') {
-                const { error } = await sbClient.auth.signInWithPassword({ email, password });
-                if (error) msg.innerText = "Email hoặc mật khẩu không đúng.";
-            } else if (currentAuthMode === 'forgot') {
-                const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+                else msg.innerText = "Đăng ký thành công! Vui lòng kiểm tra email.";
+            } else {
+                const { error } = await sb.auth.resetPasswordForEmail(email);
                 if (error) msg.innerText = error.message;
                 else msg.innerText = "Đã gửi email khôi phục.";
             }
         });
 
-        window.handleLogout = async function() {
-            await sbClient.auth.signOut();
-            window.location.reload();
-        }
-
-        window.handleChangePassword = async function() {
-            const newPass = document.getElementById('new-password').value;
-            if(!newPass || newPass.length < 6) return alert("Mật khẩu phải từ 6 ký tự trở lên");
-            
-            const { error } = await sbClient.auth.updateUser({ password: newPass });
-            if(error) alert("Lỗi: " + error.message);
-            else {
-                alert("Đổi mật khẩu thành công!");
-                document.getElementById('change-pass-form').classList.add('hidden');
-                document.getElementById('new-password').value = "";
-            }
-        }
-
-        async function loadAccountStats() {
-            if(!window.currentUser) return;
-            const { data: photos, error } = await sbClient.from('photos').select('*, profiles(username)').eq('user_id', window.currentUser.id).order('created_at', {ascending: false});
-            if(error) return console.error(error);
-            
-            let totalViews = 0;
-            let totalLikes = 0;
-            photos.forEach(p => {
-                totalViews += (p.views || 0);
-                totalLikes += (p.likes || 0);
-            });
-            
-            document.getElementById('my-stat-photos').innerText = photos.length;
-            document.getElementById('my-stat-views').innerText = totalViews;
-            document.getElementById('my-stat-likes').innerText = totalLikes;
-
-            const grid = document.getElementById('my-photos-grid');
-            grid.innerHTML = '';
-            photos.forEach(p => {
-                grid.innerHTML += `
-                    <div class="profile-photo-item cursor-pointer" onclick="window.viewDetailId('${p.id}')">
-                        <img src="${p.url}">
-                        <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
-                            ${p.license_plate}
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        window.switchView = function(viewId) {
-            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-            document.getElementById('bus-not-found').style.display = 'none';
-            document.getElementById(viewId).classList.add('active');
-            window.scrollTo(0, 0);
-            if(viewId === 'home') loadHomeData();
-            if(viewId === 'account') loadAccountStats();
-        }
-
-        window.checkAuthAndSwitch = async function(viewId) {
-            const { data: { session } } = await sbClient.auth.getSession();
-            if (!session) {
-                document.getElementById('auth-modal').style.display = 'flex';
-                window.switchAuthTab('login');
-            } else {
-                window.switchView(viewId);
-            }
-        }
-
-        document.getElementById('upload-file').addEventListener('change', async function(e) {
-            if (this.files && this.files[0]) {
-                const file = this.files[0];
-                const username = window.currentUser?.user_metadata?.username || "Thành viên VBS";
-                processedBlob = await addWatermark(file, username);
-                document.getElementById('upload-preview-img').src = URL.createObjectURL(processedBlob);
-                document.getElementById('upload-preview-container').classList.remove('hidden');
-            }
-        });
-
-        window.clearUpload = function() {
-            document.getElementById('upload-file').value = "";
-            processedBlob = null;
-            document.getElementById('upload-preview-container').classList.add('hidden');
-            document.getElementById('upload-preview-img').src = "";
-        }
-
-        function addWatermark(file, username) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.src = URL.createObjectURL(file);
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    canvas.width = img.width; canvas.height = img.height;
-                    
-                    ctx.drawImage(img, 0, 0);
-                    
-                    const barHeight = img.height * 0.08;
-                    const fontSize = barHeight * 0.4;
-                    const fontFace = '"Montserrat", sans-serif';
-
-                    ctx.fillStyle = "black";
-                    ctx.fillRect(0, img.height - barHeight, img.width, barHeight);
-                    
-                    ctx.fillStyle = "white";
-                    ctx.font = `900 ${fontSize}px ${fontFace}`;
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText("VIETNAM BUS SPOTTER", barHeight/2, img.height - barHeight/2);
-                    
-                    ctx.font = `400 ${fontSize}px ${fontFace}`;
-                    const rightText = `Bản quyền bởi ${username}`;
-                    const rightWidth = ctx.measureText(rightText).width;
-                    ctx.fillText(rightText, img.width - rightWidth - (barHeight/2), img.height - barHeight/2);
-                    
-                    ctx.save();
-                    ctx.globalAlpha = 0.3;
-                    ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
-                    ctx.fillStyle = "white";
-                    ctx.textAlign = 'center';
-                    ctx.translate(img.width/2, img.height/2);
-                    ctx.fillText(`© ${username}`, 0, 0);
-                    ctx.restore();
-
-                    canvas.toBlob(resolve, 'image/jpeg', 0.95);
-                };
-            });
-        }
-
-        window.formatPlateInput = function(el) {
-            let val = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (val.length > 3) {
-                val = val.slice(0, 3) + '-' + val.slice(3);
-            }
-            if (val.length > 8 && val.indexOf('.') === -1) {
-                 let parts = val.split('-');
-                 if (parts[1] && parts[1].length === 5) {
-                     val = parts[0] + '-' + parts[1].slice(0, 3) + '.' + parts[1].slice(3);
-                 }
-            }
-            el.value = val;
-        }
-
-        window.checkPlateExists = async function(plate) {
-            if(!plate) return;
-            const p = plate.toUpperCase();
-            const { data } = await sbClient.from('vehicles').select('*').eq('license_plate', p).single();
-            if (data) {
-                document.getElementById('up-operator').value = data.operator;
-                document.getElementById('up-model').value = data.model;
-                document.getElementById('up-route').value = data.route || ''; 
-                
-                document.getElementById('up-operator').readOnly = true;
-                document.getElementById('up-model').readOnly = true;
-                document.getElementById('up-route').readOnly = true;
-                
-                document.getElementById('plate-exist-warning').classList.remove('hidden');
-            } else {
-                document.getElementById('up-operator').readOnly = false;
-                document.getElementById('up-model').readOnly = false;
-                document.getElementById('up-route').readOnly = false;
-                document.getElementById('plate-exist-warning').classList.add('hidden');
-            }
-        }
-
-        document.getElementById('upload-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!processedBlob) return alert("Vui lòng chọn ảnh!");
-            
-            const btn = document.getElementById('btn-submit-upload');
-            const plateInput = document.getElementById('up-plate');
-            
-            const plateRegex = /^\d{2}[A-Z]-\d{4}$|^\d{2}[A-Z]-\d{3}\.\d{2}$/; 
-            if (!plateRegex.test(plateInput.value)) {
-                return alert("Biển số không đúng định dạng! Ví dụ đúng: 29B-123.45 hoặc 29B-1234");
-            }
-
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...'; btn.disabled = true;
-
-            try {
-                const reader = new FileReader();
-                reader.readAsDataURL(processedBlob);
-                reader.onloadend = async () => {
-                    const base64data = reader.result.split(',')[1];
-                    
-                    const plate = document.getElementById('up-plate').value.toUpperCase();
-                    const operator = document.getElementById('up-operator').value;
-                    const model = document.getElementById('up-model').value;
-                    const route = document.getElementById('up-route').value;
-                    const location = document.getElementById('up-location').value;
-                    const date = document.getElementById('up-date').value;
-                    const note = document.getElementById('up-note').value;
-                    const userId = window.currentUser.id;
-
-                    let { data: vehicle } = await sbClient.from('vehicles').select('id').eq('license_plate', plate).single();
-                    
-                    if (!vehicle) {
-                        const { error: vErr } = await sbClient.from('vehicles').insert({
-                            license_plate: plate,
-                            operator: operator,
-                            model: model,
-                            route: route
-                        });
-                        if (vErr) throw vErr;
-
-                        const { error: hErr } = await sbClient.from('vehicle_history').insert({
-                            license_plate: plate,
-                            operator: operator,
-                            route: route,
-                            note: "Dữ liệu khởi tạo từ lần upload đầu tiên",
-                            display_order: 1
-                        });
-                        if (hErr) console.warn("Could not create initial history", hErr);
-                    }
-
-                    try {
-                        const formData = new FormData();
-                        formData.append('image', base64data);
-                        
-                        const imgbbResponse = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
-                            method: 'POST',
-                            body: formData
-                        });
-                        
-                        const imgbbData = await imgbbResponse.json();
-                        
-                        if (imgbbData.success) {
-                            const imageUrl = imgbbData.data.url;
-
-                            const { error: photoError } = await sbClient.from('photos').insert({
-                                url: imageUrl,
-                                license_plate: plate,
-                                user_id: userId,
-                                location: location,
-                                taken_at: date,
-                                note: note,
-                                status: 'pending' 
-                            });
-
-                            if (photoError) throw photoError;
-
-                            alert("Đã gửi ảnh thành công! Vui lòng chờ kiểm duyệt.");
-                            window.switchView('home');
-                            document.getElementById('upload-form').reset();
-                            window.clearUpload();
-                        } else {
-                            throw new Error('Upload ảnh thất bại: ' + (imgbbData.error?.message || 'Lỗi không xác định'));
-                        }
-                    } catch (uploadErr) {
-                         throw uploadErr;
-                    }
-                };
-            } catch (err) {
-                alert("Lỗi: " + err.message);
-            } finally {
-                btn.innerHTML = 'GỬI ẢNH'; btn.disabled = false;
-            }
-        });
-
-        async function loadHomeData(searchQuery = null) {
-            let query = sbClient
-                .from('photos')
-                .select(`*, profiles(username)`)
-                .eq('status', 'approved')
-                .order('created_at', { ascending: false })
-                .limit(20);
-
-            if (searchQuery) {
-                query = query.ilike('license_plate', `%${searchQuery}%`);
-                document.getElementById('home-title').innerText = `Kết quả tìm kiếm: "${searchQuery}"`;
-                document.getElementById('hero-section').style.display = 'none'; 
-            } else {
-                document.getElementById('home-title').innerText = "Ảnh mới nhất";
-                document.getElementById('hero-section').style.display = 'block';
-            }
-
-            const { data: photos, error } = await query;
-
-            if (error) console.error(error);
-            const grid = document.getElementById('photo-grid');
-            const heroMain = document.getElementById('hero-main');
-            const heroSub = document.getElementById('hero-sub');
-
-            if (!photos || photos.length === 0) {
-                if(!searchQuery) heroMain.innerHTML = '<div class="w-full h-[400px] flex items-center justify-center text-gray-400">Chưa có dữ liệu</div>';
-                grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
-                return;
-            }
-
-            if (!searchQuery && photos.length > 0) {
-                const main = photos[0];
-                heroMain.innerHTML = `
-                    <img src="${main.url}" class="w-full h-[400px] object-cover block">
-                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
-                        <p class="text-white font-bold text-lg">${main.license_plate} - ${main.profiles?.username}</p>
-                    </div>
-                `;
-                heroMain.onclick = () => viewDetail(main);
-
-                heroSub.innerHTML = '';
-                for(let i=1; i<Math.min(5, photos.length); i++) {
-                    const p = photos[i];
-                    heroSub.innerHTML += `
-                        <div class="relative group cursor-pointer h-[196px]" onclick="window.viewDetailId('${p.id}')">
-                            <img src="${p.url}" class="w-full h-full object-cover">
-                        </div>`;
-                }
-            }
-
-            grid.innerHTML = '';
-            photos.forEach(photo => {
-                grid.innerHTML += `
-                <div class="bg-white border border-gray-300 hover:shadow-md transition-shadow cursor-pointer" onclick="window.viewDetailId('${photo.id}')">
-                    <div class="relative aspect-[3/2] overflow-hidden bg-gray-200">
-                        <img src="${photo.url}" class="w-full h-full object-cover">
-                    </div>
-                    <div class="p-2.5">
-                        <div class="mb-1"><span class="font-bold text-black text-sm hover:text-vbs-blue">${photo.license_plate}</span></div>
-                        <div class="text-[11px] text-gray-500 flex justify-between">
-                            <span><i class="fa-solid fa-user"></i> ${photo.profiles?.username}</span>
-                            <span>${new Date(photo.created_at).toLocaleDateString('vi-VN')}</span>
-                        </div>
-                    </div>
-                </div>`;
-            });
-            window.photosCache = photos; 
-        }
-
-        window.viewDetailId = function(id) {
-            const photo = window.photosCache ? window.photosCache.find(p => p.id == id) : null;
-            if(photo) viewDetail(photo);
-            else {
-                sbClient.from('photos').select(`*, profiles(username)`).eq('id', id).single().then(({data}) => {
-                    if(data) viewDetail(data);
-                });
-            }
-        }
-
-        async function viewDetail(photo) {
-            window.currentPhoto = photo; 
-            const { data: vehicle } = await sbClient.from('vehicles').select('*').eq('license_plate', photo.license_plate).single();
-            const { data: history } = await sbClient.from('vehicle_history').select('*').eq('license_plate', photo.license_plate).order('display_order', {ascending: true});
-
-            document.getElementById('detail-title').innerText = `${photo.license_plate} - ${vehicle?.operator || 'Chưa rõ'}`;
-            document.getElementById('detail-model-crumb').innerText = vehicle?.model || 'Chi tiết';
-            document.getElementById('detail-image').src = photo.url;
-            document.getElementById('detail-copyright').innerHTML = `Bản quyền © <strong>${photo.profiles?.username}</strong>`;
-
-            document.getElementById('info-plate').innerText = photo.license_plate;
-            document.getElementById('info-operator').innerText = vehicle?.operator || '-';
-            document.getElementById('info-route').innerText = vehicle?.route || '-'; 
-            document.getElementById('info-model').innerText = vehicle?.model || '-';
-            document.getElementById('info-date').innerText = photo.taken_at || '-';
-            document.getElementById('info-location').innerText = photo.location || '-';
-            document.getElementById('info-note').innerText = photo.note || '-';
-
-            document.getElementById('stat-views').innerText = photo.views || 0;
-            document.getElementById('stat-likes').innerText = photo.likes || 0;
-            document.getElementById('stat-uploader').innerText = photo.profiles?.username;
-
-            const likeBtn = document.getElementById('btn-like');
-            if(localStorage.getItem(`liked_${photo.id}`)) {
-                likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
-                likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
-            } else {
-                likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
-                likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
-            }
-
-            const tbody = document.getElementById('history-body');
-            tbody.innerHTML = '';
-            
-            tbody.innerHTML += `
-                <tr class="bg-white" data-id="current">
-                    <td><i class="fa-solid fa-lock text-gray-300"></i></td>
-                    <td class="font-bold text-black border-l-4 border-l-green-600">${photo.license_plate}</td>
-                    <td><span class="font-bold text-black">${vehicle?.operator || '-'}</span></td>
-                    <td>${vehicle?.route || '-'}</td>
-                    <td class="text-xs text-gray-600">Hiện tại</td>
-                </tr>
-            `;
-
-            if(history) {
-                history.forEach(h => {
-                    tbody.innerHTML += `
-                        <tr class="bg-gray-50 text-gray-500 cursor-move" data-id="${h.id}">
-                            <td class="text-center text-gray-400"><i class="fa-solid fa-grip-lines"></i></td>
-                            <td>${h.license_plate}</td>
-                            <td>${h.operator}</td>
-                            <td>${h.route || '-'}</td>
-                            <td class="text-xs">${h.note}</td>
-                        </tr>
-                    `;
-                });
-            }
-
-            if(window.historySortable) window.historySortable.destroy();
-            const el = document.getElementById('history-body');
-            window.historySortable = Sortable.create(el, {
-                animation: 150,
-                handle: '.fa-grip-lines',
-                filter: '[data-id="current"]',
-                onEnd: async function (evt) {
-                    const rows = document.querySelectorAll('#history-body tr[data-id]');
-                    const updates = [];
-                    rows.forEach((row, index) => {
-                        const id = row.getAttribute('data-id');
-                        if(id !== 'current') {
-                            updates.push(sbClient.from('vehicle_history').update({ display_order: index + 1 }).eq('id', id));
-                        }
-                    });
-                    await Promise.all(updates);
-                }
-            });
-
-            window.switchView('detail');
-            sbClient.from('photos').update({ views: (photo.views || 0) + 1 }).eq('id', photo.id);
-        }
-
-        window.handleLike = async function() {
-            if(!window.currentUser) return document.getElementById('auth-modal').style.display = 'flex';
-            if(!window.currentPhoto) return;
-            
-            const photoId = window.currentPhoto.id;
-            if(localStorage.getItem(`liked_${photoId}`)) return;
-
-            const newLikes = (window.currentPhoto.likes || 0) + 1;
-            
-            document.getElementById('stat-likes').innerText = newLikes;
-            const likeBtn = document.getElementById('btn-like');
-            likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
-            likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
-            
-            await sbClient.from('photos').update({ likes: newLikes }).eq('id', photoId);
-            localStorage.setItem(`liked_${photoId}`, 'true');
-            window.currentPhoto.likes = newLikes;
-        }
-
-        window.requestEdit = async function() {
-            if(!window.currentUser) return document.getElementById('auth-modal').style.display = 'flex';
-            const reason = prompt("Nhập nội dung cần chỉnh sửa (BKS, Tuyến, Đơn vị vận hành...):");
-            if(!reason) return;
-            
-            const { error } = await sbClient.from('edit_requests').insert({
-                user_id: window.currentUser.id,
-                photo_id: window.currentPhoto?.id,
-                license_plate: window.currentPhoto?.license_plate,
-                content: reason,
-                status: 'pending'
-            });
-
-            if(error) {
-                console.error(error);
-                alert("Không thể gửi yêu cầu. Có thể tính năng này đang bảo trì hoặc bạn chưa tạo bảng 'edit_requests'.");
-            } else {
-                alert("Đã gửi yêu cầu chỉnh sửa thành công!");
-            }
-        }
-
-        window.handleSearch = function() {
-            const query = document.getElementById('search-input').value.trim();
-            if(query) {
-                const url = new URL(window.location);
-                url.searchParams.set('search', query);
-                window.history.pushState({}, '', url);
-                window.switchView('home');
-                loadHomeData(query);
-            } else {
-                window.switchView('home');
-                loadHomeData(); 
-            }
-        }
-
-        async function checkUrlRouting() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const searchPlate = urlParams.get('search');
-
-            if (searchPlate) {
-                document.getElementById('search-input').value = searchPlate;
-                window.switchView('home');
-                loadHomeData(searchPlate);
-            } else {
-                loadHomeData();
-            }
-        }
-
-        checkUrlRouting();
-
+        // Start
+        app.init();
     </script>
 </body>
 </html>
