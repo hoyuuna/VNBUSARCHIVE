@@ -478,9 +478,14 @@
                             return;
                         }
                         const name = app.user?.user_metadata?.username || "Guest";
-                        app.processedBlob = await app.utils.watermark(file, name);
-                        document.getElementById('preview-img').src = URL.createObjectURL(app.processedBlob);
-                        document.getElementById('preview-box').classList.remove('hidden');
+                        try {
+                            app.processedBlob = await app.utils.watermark(file, name);
+                            document.getElementById('preview-img').src = URL.createObjectURL(app.processedBlob);
+                            document.getElementById('preview-box').classList.remove('hidden');
+                        } catch (err) {
+                            alert("Lỗi xử lý ảnh: " + err);
+                            e.target.value = '';
+                        }
                     }
                 });
 
@@ -558,8 +563,10 @@
                     if(document.getElementById('acc-email')) document.getElementById('acc-email').innerText = user.email;
                     document.getElementById('auth-modal').style.display = 'none';
 
-                    const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).single();
-                    app.role = profile?.role || 'user';
+                    try {
+                        const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+                        app.role = profile?.role || 'user';
+                    } catch (e) { app.role = 'user'; }
                     
                     if(app.role === 'admin') {
                         document.getElementById('nav-admin').classList.remove('hidden');
@@ -575,31 +582,9 @@
 
             views: {
                 switch: (id) => {
-                    // Reset edits state
-                    app.edit.cancel();
-                    app.vehicle.resetHistoryForm();
-
-                    // Switch view
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
-
-                    // Handle upload form reset on switch
-                    if(id === 'upload') {
-                        document.getElementById('upload-form').reset();
-                        document.getElementById('preview-box').classList.add('hidden');
-                        document.getElementById('locked-msg').classList.add('hidden');
-                        document.getElementById('plate-msg').innerText = '';
-                        app.vehicleLocked = false;
-                        app.currentVehicle = null;
-                        app.processedBlob = null;
-                        ['up-operator','up-type','up-model','up-route'].forEach(i => {
-                            let el = document.getElementById(i);
-                            el.readOnly = false;
-                            el.classList.remove('bg-gray-100');
-                        });
-                    }
-
                     if(id === 'home') app.views.loadHome();
                     if(id === 'account') app.views.loadAccount();
                     if(id === 'admin') app.admin.loadTab(app.adminTab);
@@ -681,23 +666,18 @@
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
                     
-                    const grid = document.getElementById('my-photos-grid');
-                    grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Đang tải...</p>';
-
                     const { data: photos, error } = await sb
                         .from('photos')
                         .select('*')
                         .eq('uploader_id', app.user.id)
                         .order('created_at', {ascending: false});
                     
-                    if(error) {
-                         console.error(error);
-                         grid.innerHTML = '<p class="text-xs text-red-500 col-span-4">Lỗi tải dữ liệu.</p>';
-                         return;
-                    }
+                    if(error) return console.error(error);
                     
                     let totalViews = 0;
                     let totalLikes = 0;
+                    
+                    const grid = document.getElementById('my-photos-grid');
                     grid.innerHTML = '';
 
                     if(photos.length === 0) {
@@ -918,7 +898,6 @@
 
                     try {
                         if (app.role === 'admin') {
-                            // FIX: Dùng license_plate thay vì id vì vehicles không có cột id số
                             await sb.from('vehicles').update({
                                 license_plate: payload.license_plate,
                                 operator: payload.operator,
@@ -936,7 +915,6 @@
                             alert("Đã cập nhật dữ liệu thành công!");
                             app.views.loadDetail(app.currentPhoto.id);
                         } else {
-                            // FIX: Schema edit_requests có license_plate, không có target_id/photo_id
                             const reqData = {
                                 requester_id: app.user.id,
                                 license_plate: payload.license_plate,
@@ -972,116 +950,118 @@
                     document.getElementById('adm-tab-photos').className = tab === 'photos' ? "px-4 py-2 bg-vbs-blue text-white font-bold rounded-sm text-sm" : "px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-sm text-sm";
                     document.getElementById('adm-tab-requests').className = tab === 'requests' ? "px-4 py-2 bg-vbs-blue text-white font-bold rounded-sm text-sm" : "px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-sm text-sm";
 
-                    if (tab === 'photos') {
-                        const { data: photos, count } = await sb.from('photos').select('*, profiles(username), vehicles(*)', { count: 'exact' }).eq('status', 'pending');
-                        document.getElementById('count-photos').innerText = count || 0;
-                        
-                        if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
+                    try {
+                        if (tab === 'photos') {
+                            const { data: photos, count, error } = await sb.from('photos').select('*, profiles(username), vehicles(*)', { count: 'exact' }).eq('status', 'pending');
+                            if (error) throw error;
 
-                        content.innerHTML = photos.map(p => {
-                            const op = p.metadata?.operator || p.vehicles?.operator || '';
-                            const type = p.metadata?.type || p.vehicles?.type || 'coach';
-                            const route = p.metadata?.route || p.vehicles?.route_no || '';
-                            const model = p.metadata?.model || p.vehicles?.model || '';
-                            const location = p.location || p.metadata?.location || '';
-                            const note = p.note || p.metadata?.note || '';
+                            document.getElementById('count-photos').innerText = count || 0;
+                            
+                            if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
-                            return `
-                            <div class="admin-card">
-                                <div class="admin-card-header">
-                                    <span class="font-bold text-sm">${p.license_plate}</span>
-                                    <span class="text-xs text-gray-500">${p.profiles?.username}</span>
+                            content.innerHTML = photos.map(p => {
+                                const op = p.metadata?.operator || p.vehicles?.operator || '';
+                                const type = p.metadata?.type || p.vehicles?.type || 'coach';
+                                const route = p.metadata?.route || p.vehicles?.route_no || '';
+                                const model = p.metadata?.model || p.vehicles?.model || '';
+                                const location = p.location || p.metadata?.location || '';
+                                const note = p.note || p.metadata?.note || '';
+
+                                return `
+                                <div class="admin-card">
+                                    <div class="admin-card-header">
+                                        <span class="font-bold text-sm">${p.license_plate}</span>
+                                        <span class="text-xs text-gray-500">${p.profiles?.username}</span>
+                                    </div>
+                                    <div class="relative h-40 bg-gray-200">
+                                        <img src="${p.url}" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="admin-card-body">
+                                        <div class="grid grid-cols-2 gap-2 mb-2">
+                                            <div>
+                                                <span class="admin-label">Biển số</span>
+                                                <input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase">
+                                            </div>
+                                            <div>
+                                                <span class="admin-label">Đơn vị</span>
+                                                <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input">
+                                            </div>
+                                            <div>
+                                                <span class="admin-label">Loại xe</span>
+                                                <select id="adm-p-type-${p.id}" class="admin-input">
+                                                    <option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option>
+                                                    <option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <span class="admin-label">Tuyến</span>
+                                                <input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input">
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2 mb-2">
+                                            <div>
+                                                <span class="admin-label">Model</span>
+                                                <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input">
+                                            </div>
+                                            <div>
+                                                <span class="admin-label">Vị trí</span>
+                                                <input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="admin-label">Ghi chú</span>
+                                            <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea>
+                                        </div>
+                                        <div class="flex gap-2 mt-2">
+                                            <button onclick="app.admin.approvePhoto('${p.id}', this)" class="flex-1 bg-green-600 text-white py-1 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                            <button onclick="app.admin.denyPhoto('${p.id}', this)" class="flex-1 bg-red-600 text-white py-1 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="relative h-40 bg-gray-200">
-                                    <img src="${p.url}" class="w-full h-full object-cover">
-                                </div>
-                                <div class="admin-card-body">
-                                    <div class="grid grid-cols-2 gap-2 mb-2">
-                                        <div>
-                                            <span class="admin-label">Biển số</span>
-                                            <input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase">
+                            `}).join('');
+                        } else {
+                            let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
+                            
+                            if(error) throw error;
+
+                            if(!reqs) reqs = [];
+                            document.getElementById('count-requests').innerText = reqs.length;
+                            if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
+
+                            const userIds = [...new Set(reqs.map(r => r.requester_id))];
+                            const { data: users } = await sb.from('profiles').select('id, username').in('id', userIds);
+                            const userMap = {};
+                            if(users) users.forEach(u => userMap[u.id] = u.username);
+                            
+                            content.innerHTML = reqs.map(r => {
+                                const d = r.new_data;
+                                const type = d.request_type || 'Unknown';
+                                const username = userMap[r.requester_id] || 'Unknown';
+                                return `
+                                <div class="admin-card">
+                                    <div class="admin-card-header">
+                                        <span class="font-bold text-xs uppercase">${type}</span>
+                                        <span class="text-xs text-gray-500">${username}</span>
+                                    </div>
+                                    <div class="admin-card-body text-xs">
+                                        <div class="mb-2">
+                                            <p><strong>BKS:</strong> ${d.license_plate}</p>
+                                            <p><strong>Đơn vị:</strong> ${d.operator}</p>
+                                            <p><strong>Tuyến:</strong> ${d.route || ''}</p>
+                                            <p><strong>Model:</strong> ${d.model || ''}</p>
+                                            <p><strong>Location:</strong> ${d.location || ''}</p>
+                                            <p><strong>Note:</strong> ${d.note || ''}</p>
                                         </div>
-                                        <div>
-                                            <span class="admin-label">Đơn vị</span>
-                                            <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input">
-                                        </div>
-                                        <div>
-                                            <span class="admin-label">Loại xe</span>
-                                            <select id="adm-p-type-${p.id}" class="admin-input">
-                                                <option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option>
-                                                <option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <span class="admin-label">Tuyến</span>
-                                            <input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input">
+                                        <div class="flex gap-2 mt-2">
+                                            <button onclick="app.admin.approveReq('${r.id}', this)" class="flex-1 bg-green-600 text-white py-1 font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                            <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1 font-bold rounded hover:bg-red-700">HỦY</button>
                                         </div>
                                     </div>
-                                    <div class="grid grid-cols-2 gap-2 mb-2">
-                                        <div>
-                                            <span class="admin-label">Model</span>
-                                            <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input">
-                                        </div>
-                                        <div>
-                                            <span class="admin-label">Vị trí</span>
-                                            <input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input">
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <span class="admin-label">Ghi chú</span>
-                                        <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea>
-                                    </div>
-                                    <div class="flex gap-2 mt-2">
-                                        <button onclick="app.admin.approvePhoto('${p.id}', this)" class="flex-1 bg-green-600 text-white py-1 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                        <button onclick="app.admin.denyPhoto('${p.id}', this)" class="flex-1 bg-red-600 text-white py-1 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
-                                    </div>
-                                </div>
-                            </div>
-                        `}).join('');
-                    } else {
-                        let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
-                        
-                        if(error) {
-                            console.error(error);
-                            content.innerHTML = '<p class="p-4 text-red-500">Lỗi tải dữ liệu. Vui lòng kiểm tra Console.</p>';
-                            return;
+                                </div>`;
+                            }).join('');
                         }
-
-                        if(!reqs) reqs = [];
-                        document.getElementById('count-requests').innerText = reqs.length;
-                        if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
-
-                        const userIds = [...new Set(reqs.map(r => r.requester_id))];
-                        const { data: users } = await sb.from('profiles').select('id, username').in('id', userIds);
-                        const userMap = {};
-                        if(users) users.forEach(u => userMap[u.id] = u.username);
-                        
-                        content.innerHTML = reqs.map(r => {
-                            const d = r.new_data;
-                            const type = d.request_type || 'Unknown';
-                            const username = userMap[r.requester_id] || 'Unknown';
-                            return `
-                            <div class="admin-card">
-                                <div class="admin-card-header">
-                                    <span class="font-bold text-xs uppercase">${type}</span>
-                                    <span class="text-xs text-gray-500">${username}</span>
-                                </div>
-                                <div class="admin-card-body text-xs">
-                                    <div class="mb-2">
-                                        <p><strong>BKS:</strong> ${d.license_plate}</p>
-                                        <p><strong>Đơn vị:</strong> ${d.operator}</p>
-                                        <p><strong>Tuyến:</strong> ${d.route || ''}</p>
-                                        <p><strong>Model:</strong> ${d.model || ''}</p>
-                                        <p><strong>Location:</strong> ${d.location || ''}</p>
-                                        <p><strong>Note:</strong> ${d.note || ''}</p>
-                                    </div>
-                                    <div class="flex gap-2 mt-2">
-                                        <button onclick="app.admin.approveReq('${r.id}', this)" class="flex-1 bg-green-600 text-white py-1 font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                        <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1 font-bold rounded hover:bg-red-700">HỦY</button>
-                                    </div>
-                                </div>
-                            </div>`;
-                        }).join('');
+                    } catch (err) {
+                        content.innerHTML = `<p class="p-4 text-red-500 font-bold">Không thể tải dữ liệu: ${err.message}. Bạn có quyền Admin không?</p>`;
                     }
                 },
 
@@ -1099,7 +1079,6 @@
                         const location = document.getElementById(`adm-p-location-${id}`).value.trim();
                         const note = document.getElementById(`adm-p-note-${id}`).value.trim();
 
-                        // FIX: Upsert dựa trên license_plate, không quan tâm return ID
                         const { error: vError } = await sb.from('vehicles')
                             .upsert({ 
                                 license_plate: plate, 
@@ -1111,7 +1090,6 @@
 
                         if (vError) throw vError;
 
-                        // FIX: Không update vehicle_id vì bảng photos không có cột này
                         await sb.from('photos').update({
                             license_plate: plate,
                             note: note,
@@ -1148,7 +1126,6 @@
                         const d = req.new_data;
 
                         if (d.request_type === 'update_vehicle_info') {
-                            // FIX: Dùng license_plate để update
                             await sb.from('vehicles').update({
                                 license_plate: d.license_plate,
                                 operator: d.operator,
@@ -1165,7 +1142,6 @@
                                 }).eq('id', d.photo_id);
                             }
                         } else {
-                            // History vẫn có ID, logic này ok
                              await sb.from('vehicle_history').update({
                                 license_plate: d.license_plate,
                                 operator: d.operator,
@@ -1211,11 +1187,10 @@
                     msg.innerText = "BKS hợp lệ.";
                     msg.className = "text-xs mt-1 text-green-600";
 
-                    // FIX: Đảm bảo app.currentVehicle được gán đúng
                     const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
                     if (data) {
                         app.vehicleLocked = true;
-                        app.currentVehicle = data; // Data trả về có license_plate là PK
+                        app.currentVehicle = data;
                         document.getElementById('up-operator').value = data.operator;
                         document.getElementById('up-type').value = data.type;
                         document.getElementById('up-model').value = data.model;
@@ -1248,9 +1223,6 @@
                     if (!app.user) return app.auth.check();
                     if (!app.processedBlob) return alert("Vui lòng chọn ảnh!");
 
-                    console.log("=== BẮT ĐẦU UPLOAD ===");
-                    console.log("User ID:", app.user.id);
-
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
                     
@@ -1267,27 +1239,21 @@
                         const location = document.getElementById('up-location').value;
                         const note = document.getElementById('up-note').value;
 
-                        // 1. Upload to Storage
                         const fileName = `public/${Date.now()}_${app.user.id}.jpg`;
-                        console.log("Đang upload file:", fileName);
+                        
+                        // Check session again
+                        const {data: sessionData} = await sb.auth.getSession();
+                        if(!sessionData.session) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
 
                         const { data: uploadData, error: uploadError } = await sb.storage
                             .from('bus_photos') 
                             .upload(fileName, app.processedBlob);
 
-                        if (uploadError) {
-                            console.error("Lỗi Storage:", uploadError);
-                            throw uploadError;
-                        }
-
-                        console.log("Upload Storage thành công:", uploadData);
-                        
-                        btn.innerHTML = '<i class="fa-solid fa-database"></i> Đang lưu dữ liệu...';
+                        if (uploadError) throw uploadError;
 
                         const { data: publicUrlData } = sb.storage.from('bus_photos').getPublicUrl(fileName);
                         const publicUrl = publicUrlData.publicUrl;
 
-                        // 2. Handle Vehicle (FIX: Chỉ upsert, không lấy ID vì không dùng ID số)
                         if (!app.vehicleLocked) {
                             const { error: vError } = await sb.from('vehicles')
                                 .upsert({ 
@@ -1298,27 +1264,19 @@
                                     model: model 
                                 }, { onConflict: 'license_plate' });
                             
-                            if (vError) {
-                                console.error("Lỗi Vehicle:", vError);
-                                throw vError;
-                            }
+                            if (vError) throw vError;
                         }
 
-                        // 3. Insert Photo (FIX: Không insert vehicle_id)
                         const { error: insertError } = await sb.from('photos').insert({
                             url: publicUrl,
                             uploader_id: app.user.id,
-                            // vehicle_id: vehicleId, // <-- BỎ DÒNG NÀY (Schema không có)
-                            license_plate: plate,    // <-- Liên kết qua license_plate
+                            license_plate: plate,
                             location: location,
                             note: note,
                             status: 'pending'
                         });
 
-                        if (insertError) {
-                            console.error("Lỗi Insert Photo:", insertError);
-                            throw insertError;
-                        }
+                        if (insertError) throw insertError;
 
                         alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
                         document.getElementById('upload-form').reset();
@@ -1326,8 +1284,8 @@
                         app.views.switch('home');
 
                     } catch (err) {
-                        console.error("CATCH ERROR:", err);
                         alert("Lỗi tải lên: " + err.message);
+                        console.error(err);
                     } finally {
                         btn.innerHTML = originalText; 
                         btn.disabled = false;
@@ -1493,39 +1451,65 @@
 
             utils: {
                 watermark: (file, username) => {
-                    return new Promise((resolve) => {
+                    return new Promise((resolve, reject) => {
                         const img = new Image();
-                        img.src = URL.createObjectURL(file);
+                        const url = URL.createObjectURL(file);
                         img.onload = () => {
-                            const canvas = document.createElement('canvas');
-                            const ctx = canvas.getContext('2d');
-                            canvas.width = img.width; 
-                            canvas.height = img.height; 
-                            ctx.drawImage(img, 0, 0);
-                            const barHeight = img.height * 0.08;
-                            const fontSize = barHeight * 0.4;
-                            const fontFace = '"Montserrat", sans-serif';
-                            ctx.fillStyle = "black";
-                            ctx.fillRect(0, img.height - barHeight, img.width, barHeight);
-                            ctx.fillStyle = "white";
-                            ctx.font = `900 ${fontSize}px ${fontFace}`;
-                            ctx.textBaseline = 'middle';
-                            ctx.textAlign = 'left';
-                            ctx.fillText("VIETNAM BUS SPOTTER", barHeight/2, img.height - barHeight/2);
-                            ctx.font = `400 ${fontSize}px ${fontFace}`;
-                            const rightText = `Bản quyền bởi ${username}`;
-                            const rightWidth = ctx.measureText(rightText).width;
-                            ctx.fillText(rightText, img.width - rightWidth - (barHeight/2), img.height - barHeight/2);
-                            ctx.save();
-                            ctx.globalAlpha = 0.3;
-                            ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
-                            ctx.fillStyle = "white";
-                            ctx.textAlign = 'center';
-                            ctx.translate(img.width/2, img.height/2);
-                            ctx.fillText(`© ${username}`, 0, 0);
-                            ctx.restore();
-                            canvas.toBlob(resolve, 'image/jpeg', 0.95);
-                        }
+                            try {
+                                const canvas = document.createElement('canvas');
+                                const ctx = canvas.getContext('2d');
+                                
+                                // Limit size to avoid mobile memory crash
+                                let width = img.width;
+                                let height = img.height;
+                                const maxDim = 2500; 
+                                if (width > maxDim || height > maxDim) {
+                                    if(width > height) { height = Math.round(height * (maxDim/width)); width = maxDim; }
+                                    else { width = Math.round(width * (maxDim/height)); height = maxDim; }
+                                }
+
+                                canvas.width = width; 
+                                canvas.height = height; 
+                                ctx.drawImage(img, 0, 0, width, height);
+
+                                const barHeight = height * 0.08;
+                                const fontSize = barHeight * 0.4;
+                                const fontFace = '"Montserrat", sans-serif';
+                                ctx.fillStyle = "black";
+                                ctx.fillRect(0, height - barHeight, width, barHeight);
+                                ctx.fillStyle = "white";
+                                ctx.font = `900 ${fontSize}px ${fontFace}`;
+                                ctx.textBaseline = 'middle';
+                                ctx.textAlign = 'left';
+                                ctx.fillText("VIETNAM BUS SPOTTER", barHeight/2, height - barHeight/2);
+                                ctx.font = `400 ${fontSize}px ${fontFace}`;
+                                const rightText = `Bản quyền bởi ${username}`;
+                                const rightWidth = ctx.measureText(rightText).width;
+                                ctx.fillText(rightText, width - rightWidth - (barHeight/2), height - barHeight/2);
+                                ctx.save();
+                                ctx.globalAlpha = 0.3;
+                                ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
+                                ctx.fillStyle = "white";
+                                ctx.textAlign = 'center';
+                                ctx.translate(width/2, height/2);
+                                ctx.fillText(`© ${username}`, 0, 0);
+                                ctx.restore();
+                                
+                                canvas.toBlob((blob) => {
+                                    if(blob) resolve(blob);
+                                    else reject(new Error("Canvas failed to blob"));
+                                }, 'image/jpeg', 0.90);
+                            } catch (e) {
+                                reject(e);
+                            } finally {
+                                URL.revokeObjectURL(url);
+                            }
+                        };
+                        img.onerror = (e) => {
+                             URL.revokeObjectURL(url);
+                             reject(new Error("Không thể tải ảnh. File có thể bị lỗi."));
+                        };
+                        img.src = url;
                     });
                 },
                 handleLike: async () => {
