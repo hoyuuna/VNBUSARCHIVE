@@ -8,16 +8,27 @@ export default async function handler(req, res) {
     try {
         const { imageBase64, metadata, userId } = req.body;
 
-        // 1. Upload ảnh lên Supabase Storage
-        const buffer = Buffer.from(imageBase64.split(',')[1], 'base64');
-        const fileName = `${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
-        const { data: uploadData, error: uploadError } = await supabase.storage
-            .from('bus-photos')
-            .upload(fileName, buffer, { contentType: 'image/jpeg' });
+        // 1. Upload ảnh lên Freeimage.host API
+        const formData = new URLSearchParams();
+        formData.append('key', process.env.FREEIMAGE_API_KEY);
+        formData.append('action', 'upload');
+        // Xử lý chuỗi base64 nếu nó chứa header "data:image/..."
+        const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+        formData.append('source', base64Data);
+        formData.append('format', 'json');
 
-        if (uploadError) throw uploadError;
+        const fiRes = await fetch('https://freeimage.host/api/1/upload', {
+            method: 'POST',
+            body: formData
+        });
 
-        const publicUrl = supabase.storage.from('bus-photos').getPublicUrl(fileName).data.publicUrl;
+        const fiData = await fiRes.json();
+
+        if (fiData.status_code !== 200) {
+            throw new Error(fiData.error?.message || 'Lỗi upload lên Freeimage.host');
+        }
+
+        const publicUrl = fiData.image.url;
 
         // 2. Tìm hoặc Tạo Vehicle
         let vehicleId;
@@ -57,7 +68,7 @@ export default async function handler(req, res) {
                 location: metadata.location,
                 note: metadata.note,
                 status: 'pending',
-                metadata: metadata // Lưu full metadata để Admin dễ đối chiếu khi sửa
+                metadata: metadata
             })
             .select()
             .single();
@@ -72,7 +83,7 @@ export default async function handler(req, res) {
                 body: JSON.stringify({
                     username: "VBS Logger",
                     embeds: [{
-                        title: "📥 ẢNH MỚI CHỜ DUYỆT",
+                        title: "📥 ẢNH MỚI CHỜ DUYỆT (Freeimage)",
                         description: `**BKS:** ${metadata.plate}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
                         thumbnail: { url: publicUrl },
                         color: 16776960 // Yellow
