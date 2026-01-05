@@ -144,7 +144,7 @@
                     </a>
                 </nav>
                 <div class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm overflow-hidden bg-white">
-                    <input type="text" id="search-input" placeholder="Tìm BKS, Nhà xe, Tuyến..." class="px-3 py-1.5 text-sm outline-none w-full md:w-64">
+                    <input type="text" id="search-input" placeholder="Tìm kiếm..." class="px-3 py-1.5 text-sm outline-none w-full md:w-64">
                     <button id="btn-clear-search" onclick="app.views.loadHome()" class="hidden text-gray-400 hover:text-red-500 px-2">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
@@ -230,7 +230,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="label">Số tuyến</td>
+                                    <td class="label">Tuyến</td>
                                     <td class="value-cell"><input type="text" id="info-route" class="info-input clickable-search" readonly></td>
                                 </tr>
                                 <tr>
@@ -353,7 +353,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1" id="lbl-route">Số tuyến / Tuyến đường</label>
+                                <label class="text-xs text-gray-600 font-semibold block mb-1" id="lbl-route">Tuyến</label>
                                 <input type="text" id="up-route" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                             </div>
                             <div>
@@ -867,6 +867,7 @@
                     if(localStorage.getItem(`liked_${photo.id}`) || isDenied) {
                         likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
                         likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
+                        // Only disable if denied, otherwise keep enabled for unliking
                         likeBtn.disabled = isDenied;
                     } else {
                         likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
@@ -1242,7 +1243,7 @@
                 
                 toggleRoute: (val) => {
                     const lbl = document.getElementById('lbl-route');
-                    if (val === 'bus') lbl.innerText = "Số tuyến";
+                    if (val === 'bus') lbl.innerText = "Tuyến";
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
                 },
 
@@ -1561,17 +1562,29 @@
                     if(app.currentPhoto.status === 'denied') return;
                     
                     const photoId = app.currentPhoto.id;
-                    if(localStorage.getItem(`liked_${photoId}`)) return;
-
-                    const newLikes = (app.currentPhoto.likes || 0) + 1;
-                    document.getElementById('stat-likes').innerText = newLikes;
+                    const isLiked = localStorage.getItem(`liked_${photoId}`);
                     const likeBtn = document.getElementById('btn-like');
-                    likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
-                    likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
+                    const likeCountEl = document.getElementById('stat-likes');
+                    let newLikes = (app.currentPhoto.likes || 0);
+
+                    if (isLiked) {
+                        // Unlike logic
+                        newLikes = Math.max(0, newLikes - 1);
+                        likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
+                        likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
+                        localStorage.removeItem(`liked_${photoId}`);
+                    } else {
+                        // Like logic
+                        newLikes = newLikes + 1;
+                        likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
+                        likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
+                        localStorage.setItem(`liked_${photoId}`, 'true');
+                    }
+
+                    likeCountEl.innerText = newLikes;
+                    app.currentPhoto.likes = newLikes;
                     
                     await sb.from('photos').update({ likes: newLikes }).eq('id', photoId);
-                    localStorage.setItem(`liked_${photoId}`, 'true');
-                    app.currentPhoto.likes = newLikes;
                 }
             }
         };
