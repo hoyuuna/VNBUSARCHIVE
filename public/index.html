@@ -307,10 +307,14 @@
                 
                 <div class="bg-blue-50 p-4 mb-6 text-xs text-blue-800 border border-blue-200 rounded-sm">
                     <h3 class="font-bold mb-1"><i class="fa-solid fa-circle-info"></i> QUY ĐỊNH UPLOAD</h3>
-                    <ul class="list-disc pl-5 space-y-1">
-                        <li>Upload ảnh thật, rõ ràng chủ thể xe bus. <strong>Nghiêm cấm AI/Upscale.</strong></li>
-                        <li>Thông tin BKS sẽ được kiểm tra. Nếu xe đã tồn tại, thông tin cũ sẽ được tự động điền.</li>
-                        <li>Ảnh sẽ được duyệt bởi Admin trước khi hiển thị.</li>
+                    <ul class="list-disc pl-5 space-y-2 mt-2">
+                        <li><strong>Đúng chủ đề:</strong> Chỉ chấp nhận ảnh xe buýt hoạt động tại Việt Nam. Không đăng ảnh xe buýt nước ngoài hoặc nội dung không liên quan.</li>
+                        <li><strong>Đúng chủ thể:</strong> Xe buýt phải là đối tượng chính, không bị che khuất nghiêm trọng, không lẫn tạp thể gây nhầm lẫn.</li>
+                        <li><strong>Tôn trọng quyền riêng tư:</strong> Nếu ảnh có người xuất hiện rõ mặt, người chụp phải xin phép trước. Ảnh không có người thì không yêu cầu.</li>
+                        <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp. Không đăng lại ảnh sưu tầm, ảnh của người khác, hoặc ảnh không rõ nguồn gốc.</li>
+                        <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do Vietnam Bus Spotter thực hiện.</li>
+                        <li><strong>Chất lượng ảnh:</strong> Ảnh không quá mờ, nhạt, nhòe hoặc vỡ nét. Có thể chỉnh sửa màu sắc, độ sáng nhưng không chấp nhận ảnh bị upscale bằng AI.</li>
+                        <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3.</li>
                     </ul>
                 </div>
 
@@ -318,9 +322,14 @@
                     <div class="bg-gray-50 border border-gray-300 p-4">
                         <label class="block font-bold text-sm mb-2">1. Chọn tệp</label>
                         <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:bg-black file:text-white hover:file:bg-gray-800" required/>
-                        <div id="preview-box" class="hidden mt-4">
+                        <div id="preview-box" class="hidden mt-4 relative group">
                             <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
-                            <img id="preview-img" class="w-full border border-gray-300 shadow-sm">
+                            <div class="relative">
+                                <img id="preview-img" class="w-full border border-gray-300 shadow-sm">
+                                <button type="button" onclick="app.upload.removeImage()" class="absolute top-2 right-2 bg-red-600 text-white w-8 h-8 rounded-full shadow-md hover:bg-red-700 flex items-center justify-center transition-all" title="Xóa ảnh">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -494,8 +503,10 @@
                             document.getElementById('preview-img').src = URL.createObjectURL(app.processedBlob);
                             document.getElementById('preview-box').classList.remove('hidden');
                         } catch (err) {
-                            alert("Lỗi xử lý ảnh: " + err);
+                            alert("Lỗi xử lý ảnh: " + err.message);
                             e.target.value = '';
+                            document.getElementById('preview-box').classList.add('hidden');
+                            app.processedBlob = null;
                         }
                     }
                 });
@@ -1235,6 +1246,13 @@
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
                 },
 
+                removeImage: () => {
+                    document.getElementById('up-file').value = '';
+                    document.getElementById('preview-box').classList.add('hidden');
+                    document.getElementById('preview-img').src = '';
+                    app.processedBlob = null;
+                },
+
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
@@ -1286,7 +1304,7 @@
                             alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
                             document.getElementById('upload-form').reset();
                             grecaptcha.reset();
-                            document.getElementById('preview-box').classList.add('hidden');
+                            app.upload.removeImage();
                             app.views.switch('home');
 
                         } catch (err) {
@@ -1464,6 +1482,24 @@
                         const url = URL.createObjectURL(file);
                         img.onload = () => {
                             try {
+                                const w = img.width;
+                                const h = img.height;
+                                const ratio = w / h;
+                                const validRatios = [16/9, 3/2, 4/3];
+                                let isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
+
+                                if (!isValid) {
+                                     // Check portrait orientation just in case (inverse ratio)
+                                     const invRatio = h / w;
+                                     const isInvValid = validRatios.some(r => Math.abs(invRatio - r) < 0.05);
+                                     isValid = isValid || isInvValid;
+                                }
+
+                                if (!isValid) {
+                                    reject(new Error("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3)."));
+                                    return;
+                                }
+
                                 const canvas = document.createElement('canvas');
                                 const ctx = canvas.getContext('2d');
                                 
