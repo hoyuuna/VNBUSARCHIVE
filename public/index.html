@@ -575,9 +575,31 @@
 
             views: {
                 switch: (id) => {
+                    // Reset edits state
+                    app.edit.cancel();
+                    app.vehicle.resetHistoryForm();
+
+                    // Switch view
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
+
+                    // Handle upload form reset on switch
+                    if(id === 'upload') {
+                        document.getElementById('upload-form').reset();
+                        document.getElementById('preview-box').classList.add('hidden');
+                        document.getElementById('locked-msg').classList.add('hidden');
+                        document.getElementById('plate-msg').innerText = '';
+                        app.vehicleLocked = false;
+                        app.currentVehicle = null;
+                        app.processedBlob = null;
+                        ['up-operator','up-type','up-model','up-route'].forEach(i => {
+                            let el = document.getElementById(i);
+                            el.readOnly = false;
+                            el.classList.remove('bg-gray-100');
+                        });
+                    }
+
                     if(id === 'home') app.views.loadHome();
                     if(id === 'account') app.views.loadAccount();
                     if(id === 'admin') app.admin.loadTab(app.adminTab);
@@ -659,18 +681,23 @@
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
                     
+                    const grid = document.getElementById('my-photos-grid');
+                    grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Đang tải...</p>';
+
                     const { data: photos, error } = await sb
                         .from('photos')
                         .select('*')
                         .eq('uploader_id', app.user.id)
                         .order('created_at', {ascending: false});
                     
-                    if(error) return console.error(error);
+                    if(error) {
+                         console.error(error);
+                         grid.innerHTML = '<p class="text-xs text-red-500 col-span-4">Lỗi tải dữ liệu.</p>';
+                         return;
+                    }
                     
                     let totalViews = 0;
                     let totalLikes = 0;
-                    
-                    const grid = document.getElementById('my-photos-grid');
                     grid.innerHTML = '';
 
                     if(photos.length === 0) {
