@@ -321,7 +321,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Biển kiểm soát *</label>
-                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2 text-sm uppercase rounded-sm" required>
+                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" onblur="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2 text-sm uppercase rounded-sm" required>
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
@@ -744,8 +744,10 @@
                     
                     app.currentPhoto = photo;
                     app.currentPlate = photo.license_plate;
-                    const v = photo.vehicles;
-                    app.currentVehicle = v;
+                    
+                    // Safely handle if vehicle is missing (though it shouldn't be)
+                    const v = photo.vehicles || {};
+                    app.currentVehicle = photo.vehicles ? v : null;
 
                     const isDenied = photo.status === 'denied';
                     const views = isDenied ? 0 : ((photo.views || 0) + 1);
@@ -754,7 +756,7 @@
                         await sb.from('photos').update({ views: views }).eq('id', photoId);
                     }
                     
-                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator}`;
+                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v.operator || 'Chưa cập nhật'}`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     document.getElementById('detail-img').src = photo.url;
                     document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${photo.profiles?.username}</strong>`;
@@ -762,12 +764,12 @@
                     app.edit.cancel();
                     
                     document.getElementById('info-plate').value = photo.license_plate;
-                    document.getElementById('info-operator').value = v?.operator || '---';
-                    document.getElementById('info-type').value = v?.type || 'coach';
-                    document.getElementById('info-route').value = v?.route_no || '';
-                    document.getElementById('info-model').value = v?.model || '---';
-                    document.getElementById('info-location').value = photo.location || '---';
-                    document.getElementById('info-note').value = photo.note || '---';
+                    document.getElementById('info-operator').value = v.operator || '';
+                    document.getElementById('info-type').value = v.type || 'coach';
+                    document.getElementById('info-route').value = v.route_no || '';
+                    document.getElementById('info-model').value = v.model || '';
+                    document.getElementById('info-location').value = photo.location || '';
+                    document.getElementById('info-note').value = photo.note || '';
                     
                     document.getElementById('stat-uploader').innerText = photo.profiles?.username;
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
@@ -890,14 +892,33 @@
                     };
 
                     try {
+                        let vehicleId = app.currentVehicle?.id;
+
+                        // Nếu chưa có ID xe (do lỗi dữ liệu), tìm hoặc tạo tạm để update
+                        if (!vehicleId && app.role === 'admin') {
+                            const { data: v } = await sb.from('vehicles').select('id').eq('license_plate', payload.license_plate).maybeSingle();
+                            if(v) {
+                                vehicleId = v.id;
+                            } else {
+                                // Create logic if absolutely needed, or fail
+                                const { data: newV } = await sb.from('vehicles').insert({
+                                    license_plate: payload.license_plate,
+                                    operator: payload.operator
+                                }).select().single();
+                                vehicleId = newV?.id;
+                            }
+                        }
+
                         if (app.role === 'admin') {
+                            if (!vehicleId) throw new Error("Không xác định được ID xe để cập nhật.");
+
                             await sb.from('vehicles').update({
                                 license_plate: payload.license_plate,
                                 operator: payload.operator,
                                 type: payload.type,
                                 route_no: payload.route,
                                 model: payload.model
-                            }).eq('id', app.currentVehicle.id);
+                            }).eq('id', vehicleId);
 
                             await sb.from('photos').update({
                                 license_plate: payload.license_plate,
@@ -908,10 +929,11 @@
                             alert("Đã cập nhật dữ liệu thành công!");
                             app.views.loadDetail(app.currentPhoto.id);
                         } else {
+                            if (!vehicleId) throw new Error("Lỗi dữ liệu xe. Vui lòng báo Admin.");
                             const reqData = {
                                 requester_id: app.user.id,
                                 request_type: 'update_vehicle_info',
-                                target_id: app.currentVehicle.id,
+                                target_id: vehicleId,
                                 photo_id: app.currentPhoto.id,
                                 new_data: payload,
                                 status: 'pending'
@@ -1177,13 +1199,15 @@
                     msg.innerText = "BKS hợp lệ.";
                     msg.className = "text-xs mt-1 text-green-600";
 
+                    // Dùng onblur nên có thể truy vấn thoải mái hơn
                     const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
+                    
                     if (data) {
                         app.vehicleLocked = true;
                         app.currentVehicle = data;
-                        document.getElementById('up-operator').value = data.operator;
-                        document.getElementById('up-type').value = data.type;
-                        document.getElementById('up-model').value = data.model;
+                        document.getElementById('up-operator').value = data.operator || '';
+                        document.getElementById('up-type').value = data.type || 'coach';
+                        document.getElementById('up-model').value = data.model || '';
                         document.getElementById('up-route').value = data.route_no || '';
                         
                         ['up-operator','up-type','up-model','up-route'].forEach(id => {
@@ -1211,7 +1235,7 @@
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
-                    if (!app.processedBlob) return alert("Vui lòng chọn ảnh!");
+                    if (!app.processedBlob) return alert("Vui lòng chọn ảnh hoặc đợi ảnh xử lý xong!");
 
                     console.log("=== BẮT ĐẦU UPLOAD ===");
                     console.log("User ID:", app.user.id);
@@ -1234,54 +1258,42 @@
 
                         // 1. Upload to Storage
                         const fileName = `public/${Date.now()}_${app.user.id}.jpg`;
-                        console.log("Đang upload file:", fileName);
-
                         const { data: uploadData, error: uploadError } = await sb.storage
                             .from('bus_photos') 
                             .upload(fileName, app.processedBlob);
 
                         if (uploadError) {
                             console.error("Lỗi Storage:", uploadError);
-                            if(uploadError.statusCode === '403' || uploadError.message.includes('Policy')) {
-                                throw new Error("Lỗi Quyền Truy Cập (403): Bạn chưa cấu hình Policy cho phép Insert trong Storage.");
-                            }
-                            if(uploadError.message.includes('Bucket not found')) {
-                                throw new Error("Lỗi: Không tìm thấy Bucket 'bus_photos'. Vui lòng tạo bucket ở chế độ Public.");
-                            }
                             throw uploadError;
                         }
 
-                        console.log("Upload Storage thành công:", uploadData);
-                        
-                        btn.innerHTML = '<i class="fa-solid fa-database"></i> Đang lưu dữ liệu...';
+                        // 2. Handle Vehicle (Logic mới: Luôn kiểm tra lại ID để tránh undefined)
+                        let vehicleId;
+                        const { data: existingV } = await sb.from('vehicles').select('id').eq('license_plate', plate).maybeSingle();
 
+                        if (existingV) {
+                            // Nếu xe đã tồn tại, dùng ID đó
+                            vehicleId = existingV.id;
+                        } else {
+                            // Nếu chưa có, tạo mới và lấy ID
+                            const { data: newV, error: vError } = await sb.from('vehicles').insert({ 
+                                license_plate: plate, 
+                                operator: operator, 
+                                type: type, 
+                                route_no: route, 
+                                model: model 
+                            }).select().single();
+                            
+                            if (vError) throw vError;
+                            vehicleId = newV.id;
+                        }
+
+                        if(!vehicleId) throw new Error("Lỗi: Không xác định được ID xe.");
+
+                        // 3. Insert Photo
                         const { data: publicUrlData } = sb.storage.from('bus_photos').getPublicUrl(fileName);
                         const publicUrl = publicUrlData.publicUrl;
 
-                        // 2. Handle Vehicle
-                        let vehicleId;
-                        if (app.vehicleLocked && app.currentVehicle) {
-                            vehicleId = app.currentVehicle.id;
-                        } else {
-                            const { data: vData, error: vError } = await sb.from('vehicles')
-                                .upsert({ 
-                                    license_plate: plate, 
-                                    operator: operator, 
-                                    type: type, 
-                                    route_no: route, 
-                                    model: model 
-                                }, { onConflict: 'license_plate' })
-                                .select()
-                                .single();
-                            
-                            if (vError) {
-                                console.error("Lỗi Vehicle:", vError);
-                                throw vError;
-                            }
-                            vehicleId = vData.id;
-                        }
-
-                        // 3. Insert Photo
                         const { error: insertError } = await sb.from('photos').insert({
                             url: publicUrl,
                             uploader_id: app.user.id,
@@ -1292,10 +1304,7 @@
                             status: 'pending'
                         });
 
-                        if (insertError) {
-                            console.error("Lỗi Insert Photo:", insertError);
-                            throw insertError;
-                        }
+                        if (insertError) throw insertError;
 
                         alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
                         document.getElementById('upload-form').reset();
