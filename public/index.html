@@ -45,12 +45,18 @@
         .info-table td { padding: 6px 10px; border: 1px solid #eee; vertical-align: middle; }
         .info-table .label { background-color: #f5f7fa; width: 30%; color: #555; font-weight: 500; }
         .info-table .value-cell { background-color: #fff; padding: 0; position: relative; }
-        .info-input { width: 100%; border: none; padding: 6px 10px; font-weight: 600; color: #000; background: transparent; outline: none; }
-        .info-input:disabled { background: transparent; color: #000; }
-        .info-input:enabled { background: #fff; border: 1px solid #3b82f6; color: #000; }
         
-        .info-input.clickable-search:disabled { cursor: pointer; transition: color 0.2s; }
-        .info-input.clickable-search:disabled:hover { color: #0056b3; text-decoration: underline; }
+        .info-input { width: 100%; border: none; padding: 6px 10px; font-weight: 600; color: #000; background: transparent; outline: none; }
+        
+        /* Cập nhật CSS cho chế độ Readonly/Disabled để hỗ trợ click */
+        .info-input:read-only { background: transparent; color: #000; }
+        .info-input:not(:read-only) { background: #fff; border: 1px solid #3b82f6; color: #000; }
+        
+        /* Giữ select disabled như cũ */
+        select.info-input:disabled { background: transparent; color: #000; opacity: 1; }
+        
+        .info-input.clickable-search:read-only { cursor: pointer; transition: color 0.2s; }
+        .info-input.clickable-search:read-only:hover { color: #0056b3; text-decoration: underline; }
 
         .history-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .history-table th { background-color: #f0f2f5; text-align: left; padding: 8px; border-bottom: 2px solid #ddd; font-weight: 700; text-transform: uppercase; color: #444; font-size: 0.75rem; }
@@ -210,11 +216,11 @@
                             <table class="info-table">
                                 <tr>
                                     <td class="label">Biển kiểm soát</td>
-                                    <td class="value-cell"><input type="text" id="info-plate" class="info-input clickable-search" disabled></td>
+                                    <td class="value-cell"><input type="text" id="info-plate" class="info-input clickable-search" readonly></td>
                                 </tr>
                                 <tr>
                                     <td class="label">Đơn vị vận hành</td>
-                                    <td class="value-cell"><input type="text" id="info-operator" class="info-input clickable-search" disabled></td>
+                                    <td class="value-cell"><input type="text" id="info-operator" class="info-input clickable-search" readonly></td>
                                 </tr>
                                 <tr>
                                     <td class="label">Loại xe</td>
@@ -227,19 +233,19 @@
                                 </tr>
                                 <tr>
                                     <td class="label">Số tuyến</td>
-                                    <td class="value-cell"><input type="text" id="info-route" class="info-input clickable-search" disabled></td>
+                                    <td class="value-cell"><input type="text" id="info-route" class="info-input clickable-search" readonly></td>
                                 </tr>
                                 <tr>
                                     <td class="label">Dòng xe (Model)</td>
-                                    <td class="value-cell"><input type="text" id="info-model" class="info-input clickable-search" disabled></td>
+                                    <td class="value-cell"><input type="text" id="info-model" class="info-input clickable-search" readonly></td>
                                 </tr>
                                 <tr>
                                     <td class="label">Vị trí chụp</td>
-                                    <td class="value-cell"><input type="text" id="info-location" class="info-input" disabled></td>
+                                    <td class="value-cell"><input type="text" id="info-location" class="info-input" readonly></td>
                                 </tr>
                                 <tr>
                                     <td class="label">Ghi chú ảnh</td>
-                                    <td class="value-cell"><input type="text" id="info-note" class="info-input" disabled></td>
+                                    <td class="value-cell"><input type="text" id="info-note" class="info-input" readonly></td>
                                 </tr>
                             </table>
                             <div id="edit-actions" class="hidden p-2 text-right bg-gray-50 border-t border-gray-200">
@@ -361,7 +367,6 @@
                         </div>
                     </div>
                     
-                    <!-- Requirement 2.4: Recaptcha -->
                     <div class="g-recaptcha" data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
 
                     <div class="pt-4 border-t border-gray-200">
@@ -474,7 +479,6 @@
                     await app.setUser(session ? session.user : null);
                 });
 
-                // Requirement 2.1: Routing Handling
                 window.onpopstate = () => app.handleRoute();
                 app.handleRoute();
                 
@@ -505,7 +509,8 @@
                 ['info-plate', 'info-operator', 'info-route', 'info-model'].forEach(id => {
                     const el = document.getElementById(id);
                     el.addEventListener('click', function() {
-                        if(this.disabled && this.value && this.value !== '---') {
+                        // Changed from this.disabled to this.readOnly for click support
+                        if(this.readOnly && this.value && this.value !== '---') {
                             app.searchRedirect(this.value);
                         }
                     });
@@ -516,7 +521,6 @@
                 });
             },
             
-            // Handle URL Routing
             handleRoute: () => {
                 const path = window.location.pathname;
                 const searchParams = new URLSearchParams(window.location.search);
@@ -552,12 +556,11 @@
                     return app.views.loadHome();
                 }
 
-                // Update URL for Requirement 2.2
                 if(!window.location.pathname.includes('/search')) {
                     window.history.pushState({}, '', `/search?q=${encodeURIComponent(query)}`);
                 }
 
-                app.views.switch('home', false); // false = don't reset URL
+                app.views.switch('home', false); 
                 document.getElementById('hero-section').style.display = 'none';
                 document.getElementById('grid-title').innerText = `Kết quả tìm kiếm cho: "${query}"`;
                 clearBtn.classList.remove('hidden');
@@ -566,7 +569,6 @@
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
-                    // Requirement 2.3: Robust Search Logic
                     const { data: allPhotos, error } = await sb
                         .from('photos')
                         .select('*, profiles(username), vehicles(*)')
@@ -584,7 +586,7 @@
                         const plate = p.license_plate ? p.license_plate.toLowerCase() : '';
                         const op = p.vehicles?.operator ? p.vehicles.operator.toLowerCase() : '';
                         const route = p.vehicles?.route_no ? p.vehicles.route_no.toLowerCase() : '';
-                        const model = p.vehicles?.model ? p.vehicles.model.toLowerCase() : ''; // Added model
+                        const model = p.vehicles?.model ? p.vehicles.model.toLowerCase() : ''; 
                         const uploader = p.profiles?.username ? p.profiles.username.toLowerCase() : '';
                         
                         return plate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query);
@@ -648,7 +650,6 @@
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
                     
-                    // Reset URL to root if switching to home specifically without search
                     if (updateUrl && id === 'home') {
                         window.history.pushState({}, '', '/');
                         app.views.loadHome();
@@ -808,7 +809,6 @@
                 },
 
                 loadDetail: async (photoId) => {
-                    // Update URL
                     window.history.pushState({}, '', `/photo/${photoId}`);
                     
                     const { data: photo } = await sb
@@ -821,7 +821,7 @@
                     
                     app.currentPhoto = photo;
                     app.currentPlate = photo.license_plate;
-                    const v = photo.vehicles; // Data is joined via license_plate
+                    const v = photo.vehicles; 
                     app.currentVehicle = v;
 
                     const isDenied = photo.status === 'denied';
@@ -838,7 +838,6 @@
 
                     app.edit.cancel();
                     
-                    // Populate inputs
                     document.getElementById('info-plate').value = photo.license_plate;
                     document.getElementById('info-operator').value = v?.operator || '---';
                     document.getElementById('info-type').value = v?.type || 'coach';
@@ -864,7 +863,7 @@
                     }
 
                     app.views.loadHistory(photo.license_plate);
-                    app.views.switch('detail', false); // Switch without resetting URL
+                    app.views.switch('detail', false); 
                 },
 
                 loadHistory: async (plate) => {
@@ -922,9 +921,15 @@
                     app.edit.isEditing = !app.edit.isEditing;
 
                     if (app.edit.isEditing) {
+                        // Switch inputs to editable
                         formInputs.forEach(input => {
-                            if(input.id !== 'info-plate') input.disabled = false;
+                            if (input.tagName === 'SELECT') {
+                                input.disabled = false;
+                            } else {
+                                if(input.id !== 'info-plate') input.readOnly = false;
+                            }
                         });
+                        
                         actions.classList.remove('hidden');
                         notice.classList.remove('hidden');
                         btnLabel.innerText = "Đang sửa...";
@@ -932,7 +937,7 @@
                         if(app.role === 'admin') {
                             noticeText.innerText = "ADMIN MODE: Bạn đang sửa trực tiếp vào cơ sở dữ liệu.";
                             btnSave.innerText = "Lưu ngay lập tức";
-                            document.getElementById('info-plate').disabled = false;
+                            document.getElementById('info-plate').readOnly = false;
                         } else {
                             noticeText.innerText = "Bạn đang ở chế độ chỉnh sửa. Thay đổi sẽ được gửi yêu cầu duyệt.";
                             btnSave.innerText = "Gửi yêu cầu";
@@ -943,7 +948,11 @@
                 },
                 cancel: () => {
                     const formInputs = document.querySelectorAll('#inline-edit-form .info-input');
-                    formInputs.forEach(input => input.disabled = true);
+                    formInputs.forEach(input => {
+                        if(input.tagName === 'SELECT') input.disabled = true;
+                        else input.readOnly = true;
+                    });
+                    
                     document.getElementById('edit-actions').classList.add('hidden');
                     document.getElementById('edit-mode-notice').classList.add('hidden');
                     document.getElementById('btn-edit-label').innerText = "Sửa thông tin";
@@ -1012,7 +1021,6 @@
                 }
             },
 
-            // (Admin section code unchanged but included for completeness)
             admin: {
                 loadTab: async (tab) => {
                     app.adminTab = tab;
@@ -1232,7 +1240,6 @@
                     if (!app.user) return app.auth.check();
                     if (!app.processedBlob) return alert("Vui lòng chọn ảnh!");
 
-                    // Require Recaptcha
                     const captchaResponse = grecaptcha.getResponse();
                     if (!captchaResponse) {
                         return alert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
@@ -1245,7 +1252,6 @@
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
-                    // Convert Blob to Base64
                     const reader = new FileReader();
                     reader.readAsDataURL(app.processedBlob);
                     reader.onloadend = async () => {
@@ -1263,7 +1269,6 @@
                                 username: app.user.user_metadata.username
                             };
 
-                            // Upload qua API Backend (NodeJS) - Requirement 2.4
                             const response = await fetch('/api/upload', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
