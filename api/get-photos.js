@@ -44,8 +44,7 @@ export default async function handler(req, res) {
                 ),
                 profiles (
                     username
-                ),
-                likes:photo_likes(count)
+                )
             `)
             .eq('status', 'approved');
 
@@ -59,9 +58,7 @@ export default async function handler(req, res) {
         }
 
 
-        if (sort === 'likes') {
-            query = query.order('photo_likes(count)', { ascending: false });
-        } else if (sort === 'views') {
+        if (sort === 'views') {
             query = query.order('views', { ascending: false });
         } else {
 
@@ -87,7 +84,7 @@ export default async function handler(req, res) {
             model: item.vehicles?.model || null,
             stats: {
                 views: item.views || 0,
-                likes: item.likes?.[0]?.count || 0
+                likes: 0
             },
             uploader: item.profiles?.username || "Anonymous",
             location: item.location,
