@@ -1230,67 +1230,52 @@
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
-                    try {
-                        const plate = document.getElementById('up-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-                        const operator = document.getElementById('up-operator').value;
-                        const type = document.getElementById('up-type').value;
-                        const route = document.getElementById('up-route').value;
-                        const model = document.getElementById('up-model').value;
-                        const location = document.getElementById('up-location').value;
-                        const note = document.getElementById('up-note').value;
+                    // Convert Blob to Base64
+                    const reader = new FileReader();
+                    reader.readAsDataURL(app.processedBlob);
+                    reader.onloadend = async () => {
+                        const base64data = reader.result;
 
-                        const fileName = `public/${Date.now()}_${app.user.id}.jpg`;
-                        
-                        // Check session again
-                        const {data: sessionData} = await sb.auth.getSession();
-                        if(!sessionData.session) throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                        try {
+                            const metadata = {
+                                plate: document.getElementById('up-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+                                operator: document.getElementById('up-operator').value,
+                                type: document.getElementById('up-type').value,
+                                route: document.getElementById('up-route').value,
+                                model: document.getElementById('up-model').value,
+                                location: document.getElementById('up-location').value,
+                                note: document.getElementById('up-note').value,
+                                username: app.user.user_metadata.username
+                            };
 
-                        const { data: uploadData, error: uploadError } = await sb.storage
-                            .from('bus_photos') 
-                            .upload(fileName, app.processedBlob);
+                            // Upload qua API
+                            const response = await fetch('/api/upload', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    imageBase64: base64data,
+                                    metadata: metadata,
+                                    userId: app.user.id
+                                })
+                            });
 
-                        if (uploadError) throw uploadError;
+                            const result = await response.json();
+                            if (!result.success) throw new Error(result.error || 'Upload thất bại');
 
-                        const { data: publicUrlData } = sb.storage.from('bus_photos').getPublicUrl(fileName);
-                        const publicUrl = publicUrlData.publicUrl;
+                            alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
+                            document.getElementById('upload-form').reset();
+                            document.getElementById('preview-box').classList.add('hidden');
+                            app.views.switch('home');
 
-                        if (!app.vehicleLocked) {
-                            const { error: vError } = await sb.from('vehicles')
-                                .upsert({ 
-                                    license_plate: plate, 
-                                    operator: operator, 
-                                    type: type, 
-                                    route_no: route, 
-                                    model: model 
-                                }, { onConflict: 'license_plate' });
-                            
-                            if (vError) throw vError;
+                        } catch (err) {
+                            alert("Lỗi tải lên: " + err.message);
+                            console.error(err);
+                        } finally {
+                            btn.innerHTML = originalText; 
+                            btn.disabled = false;
+                            btn.classList.remove('btn-loading');
                         }
-
-                        const { error: insertError } = await sb.from('photos').insert({
-                            url: publicUrl,
-                            uploader_id: app.user.id,
-                            license_plate: plate,
-                            location: location,
-                            note: note,
-                            status: 'pending'
-                        });
-
-                        if (insertError) throw insertError;
-
-                        alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
-                        document.getElementById('upload-form').reset();
-                        document.getElementById('preview-box').classList.add('hidden');
-                        app.views.switch('home');
-
-                    } catch (err) {
-                        alert("Lỗi tải lên: " + err.message);
-                        console.error(err);
-                    } finally {
-                        btn.innerHTML = originalText; 
-                        btn.disabled = false;
-                        btn.classList.remove('btn-loading');
-                    }
+                    };
                 }
             },
 
