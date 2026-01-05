@@ -48,11 +48,9 @@
         
         .info-input { width: 100%; border: none; padding: 6px 10px; font-weight: 600; color: #000; background: transparent; outline: none; }
         
-        /* Cập nhật CSS cho chế độ Readonly/Disabled để hỗ trợ click */
         .info-input:read-only { background: transparent; color: #000; }
         .info-input:not(:read-only) { background: #fff; border: 1px solid #3b82f6; color: #000; }
         
-        /* Giữ select disabled như cũ */
         select.info-input:disabled { background: transparent; color: #000; opacity: 1; }
         
         .info-input.clickable-search:read-only { cursor: pointer; transition: color 0.2s; }
@@ -505,11 +503,9 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                // Clickable search bindings
                 ['info-plate', 'info-operator', 'info-route', 'info-model'].forEach(id => {
                     const el = document.getElementById(id);
                     el.addEventListener('click', function() {
-                        // Changed from this.disabled to this.readOnly for click support
                         if(this.readOnly && this.value && this.value !== '---') {
                             app.searchRedirect(this.value);
                         }
@@ -542,9 +538,7 @@
             },
             
             searchRedirect: (query) => {
-                window.history.pushState({}, '', `/search?q=${encodeURIComponent(query)}`);
-                document.getElementById('search-input').value = query;
-                app.handleSearch();
+                window.location.href = `/search?q=${encodeURIComponent(query)}`;
             },
             
             handleSearch: async () => {
@@ -552,12 +546,13 @@
                 const clearBtn = document.getElementById('btn-clear-search');
                 
                 if(!query) {
-                    window.history.pushState({}, '', '/');
+                    if (window.location.pathname !== '/') window.location.href = '/';
                     return app.views.loadHome();
                 }
 
-                if(!window.location.pathname.includes('/search')) {
-                    window.history.pushState({}, '', `/search?q=${encodeURIComponent(query)}`);
+                if(!window.location.pathname.includes('/search') || new URLSearchParams(window.location.search).get('q') !== query) {
+                    window.location.href = `/search?q=${encodeURIComponent(query)}`;
+                    return;
                 }
 
                 app.views.switch('home', false); 
@@ -646,12 +641,15 @@
 
             views: {
                 switch: (id, updateUrl = true) => {
+                    if (updateUrl && id === 'home' && window.location.pathname !== '/') {
+                        window.location.href = '/';
+                        return;
+                    }
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
                     
-                    if (updateUrl && id === 'home') {
-                        window.history.pushState({}, '', '/');
+                    if (id === 'home' && window.location.pathname === '/') {
                         app.views.loadHome();
                     }
                     if(id === 'account') app.views.loadAccount();
@@ -809,7 +807,10 @@
                 },
 
                 loadDetail: async (photoId) => {
-                    window.history.pushState({}, '', `/photo/${photoId}`);
+                    if (window.location.pathname !== `/photo/${photoId}`) {
+                        window.location.href = `/photo/${photoId}`;
+                        return;
+                    }
                     
                     const { data: photo } = await sb
                         .from('photos')
@@ -921,7 +922,6 @@
                     app.edit.isEditing = !app.edit.isEditing;
 
                     if (app.edit.isEditing) {
-                        // Switch inputs to editable
                         formInputs.forEach(input => {
                             if (input.tagName === 'SELECT') {
                                 input.disabled = false;
