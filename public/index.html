@@ -143,7 +143,7 @@
                         <i class="fa-solid fa-upload md:mr-1"></i> <span class="hidden md:inline">Đăng ảnh</span>
                     </a>
                 </nav>
-                <div id="top-search-bar" class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm overflow-hidden bg-white">
+                <div id="header-search-box" class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm overflow-hidden bg-white">
                     <input type="text" id="search-input" placeholder="Tìm kiếm..." class="px-3 py-1.5 text-sm outline-none w-full md:w-64">
                     <button id="btn-clear-search" onclick="app.views.loadHome()" class="hidden text-gray-400 hover:text-red-500 px-2">
                         <i class="fa-solid fa-xmark"></i>
@@ -661,22 +661,36 @@
 
             views: {
                 switch: (id, updateUrl = true) => {
-                    if (updateUrl) {
-                        if (id === 'home' && window.location.pathname !== '/') history.pushState(null, '', '/');
-                        if (id === 'account') history.pushState(null, '', '/profile');
-                        if (id === 'upload') history.pushState(null, '', '/upload');
-                        if (id === 'admin') history.pushState(null, '', '/admin');
-                    }
-
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
-                    
-                    // Logic ẩn search bar trang upload
-                    const searchBar = document.getElementById('top-search-bar');
-                    if (id === 'upload') searchBar.classList.add('hidden');
-                    else searchBar.classList.remove('hidden');
 
+                    // Update URL History
+                    if (updateUrl) {
+                        if (id === 'home' && window.location.pathname !== '/') {
+                            window.history.pushState({}, '', '/');
+                        } else if (id === 'account') {
+                            window.history.pushState({}, '', '/profile');
+                        } else if (id === 'upload') {
+                            window.history.pushState({}, '', '/upload');
+                        } else if (id === 'admin') {
+                            window.history.pushState({}, '', '/admin');
+                        }
+                    } else {
+                        // Special check: If manually switching to home but URL is different (e.g. from search), reset
+                        if (id === 'home' && window.location.pathname !== '/' && !window.location.pathname.startsWith('/search')) {
+                             window.history.pushState({}, '', '/');
+                        }
+                    }
+
+                    // Toggle Search Bar (Requirement 2.2)
+                    const searchBox = document.getElementById('header-search-box');
+                    if (id === 'upload') {
+                        searchBox.classList.add('hidden');
+                    } else {
+                        searchBox.classList.remove('hidden');
+                    }
+                    
                     if (id === 'home' && window.location.pathname === '/') {
                         app.views.loadHome();
                     }
