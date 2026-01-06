@@ -86,11 +86,10 @@
         
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
-        /* Watermark Styles */
-        /* UPDATE 2.1 & 2.2: Opacity 0.5 and Black Color Support */
-        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
+        /* Watermark Styles - UPDATE 2.1: Removed text-shadow for cleaner look */
+        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
-        .wm-draggable.wm-black { color: black; text-shadow: 0 0 4px rgba(255,255,255,0.8); } /* Shadow sáng cho chữ đen */
+        .wm-draggable.wm-black { color: black; } 
         
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
         
@@ -1284,7 +1283,6 @@
                         document.getElementById('up-model').value = data.model;
                         document.getElementById('up-route').value = data.route_no || '';
                         
-                        // UPDATE 2.3: Lock up-type as well (using disabled for select)
                         ['up-operator','up-model','up-route'].forEach(id => {
                             document.getElementById(id).readOnly = true;
                             document.getElementById(id).classList.add('bg-gray-100');
@@ -1313,7 +1311,7 @@
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
                 },
                 
-                // UPDATE 2.2: Toggle Watermark Color in Preview
+                // Toggle Watermark Color in Preview
                 toggleColor: (isBlack) => {
                     app.wmState.color = isBlack ? 'black' : 'white';
                     const el = document.getElementById('draggable-watermark');
@@ -1524,8 +1522,11 @@
                         alert("Lỗi xử lý/tải lên: " + err.message);
                         console.error(err);
                         grecaptcha.reset();
-                        // UPDATE 2.2: Removed the re-enable logic here to keep button disabled even on error
-                    } 
+                    } finally {
+                        btn.innerHTML = originalText; 
+                        // UPDATE 2.2: REMOVED button re-enabling code. 
+                        // The button remains disabled even if error, forcing a page refresh or ensuring no double-submit.
+                    }
                 }
             },
 
@@ -1667,75 +1668,8 @@
                 }
             },
 
-            auth: {
-                mode: 'login',
-                check: (targetView) => {
-                    if (!app.user) {
-                        document.getElementById('auth-modal').style.display = 'flex';
-                        app.auth.switchTab('login');
-                    } else if (targetView) {
-                        app.views.switch(targetView);
-                    }
-                },
-                switchTab: (mode) => {
-                    app.auth.mode = mode;
-                    const els = {
-                        loginBtn: document.getElementById('tab-login-btn'),
-                        regBtn: document.getElementById('tab-register-btn'),
-                        userField: document.getElementById('username-field'),
-                        passField: document.getElementById('password-container'),
-                        forgot: document.getElementById('forgot-link-container'),
-                        submit: document.getElementById('auth-submit-btn'),
-                        back: document.getElementById('back-to-login-container')
-                    };
-                    document.getElementById('auth-msg').innerText = "";
-                    if (mode === 'login') {
-                        els.loginBtn.classList.add('active'); els.regBtn.classList.remove('active');
-                        els.userField.classList.add('hidden'); els.passField.classList.remove('hidden');
-                        els.forgot.classList.remove('hidden'); els.back.classList.add('hidden');
-                        els.submit.innerText = "ĐĂNG NHẬP";
-                    } else if (mode === 'register') {
-                        els.regBtn.classList.add('active'); els.loginBtn.classList.remove('active');
-                        els.userField.classList.remove('hidden'); els.passField.classList.remove('hidden');
-                        els.forgot.classList.add('hidden'); els.back.classList.add('hidden');
-                        els.submit.innerText = "ĐĂNG KÝ";
-                    } else {
-                        els.loginBtn.classList.remove('active');
-                        els.userField.classList.add('hidden'); els.passField.classList.add('hidden');
-                        els.forgot.classList.add('hidden'); els.back.classList.remove('hidden');
-                        els.submit.innerText = "GỬI EMAIL";
-                    }
-                },
-                changePassword: async () => {
-                    const oldPass = document.getElementById('cp-old').value;
-                    const newPass = document.getElementById('cp-new').value;
-                    if(!oldPass || !newPass) return alert("Vui lòng điền đủ thông tin.");
-                    if(newPass.length < 6) return alert("Mật khẩu mới quá ngắn.");
-
-                    const { error: signInError } = await sb.auth.signInWithPassword({
-                        email: app.user.email,
-                        password: oldPass
-                    });
-
-                    if (signInError) return alert("Mật khẩu cũ không đúng!");
-
-                    const { error: updateError } = await sb.auth.updateUser({ password: newPass });
-
-                    if (updateError) alert("Lỗi: " + updateError.message);
-                    else {
-                        alert("Đổi mật khẩu thành công!");
-                        document.getElementById('change-pass-form').reset();
-                        document.getElementById('change-pass-form').classList.add('hidden');
-                    }
-                },
-                logout: async () => {
-                    await sb.auth.signOut();
-                    window.location.reload();
-                }
-            },
-
             utils: {
-                // UPDATE 2.1: Canvas logic matches CSS (0.5 opacity, supports black color)
+                // UPDATE 2.1: Canvas logic matches CSS (0.5 opacity, supports black color), Removed Shadows
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -1777,25 +1711,15 @@
                                 // Draggable Center Watermark
                                 ctx.save();
                                 ctx.globalAlpha = 0.5; // Match CSS opacity (0.5)
-                                
-                                const wmFontSize = fontSize * 3;
-                                ctx.font = `700 ${wmFontSize}px ${fontFace}`;
-                                
-                                // UPDATE 2.1 FIX: Scale Shadow to be visible on large Canvas
-                                // CSS Shadow is 2px offset, 4px blur on small screen font. 
-                                // We scale this up proportionally to the watermark font size.
-                                const shadowOffset = wmFontSize * 0.08; // Approx 8% offset
-                                ctx.shadowBlur = shadowOffset * 2;
-                                ctx.shadowOffsetY = shadowOffset;
-
                                 if (pos.color === 'black') {
                                     ctx.fillStyle = "black";
-                                    ctx.shadowColor = "rgba(255,255,255,0.8)"; // White shadow for black text
+                                    // Removed shadow for black text
                                 } else {
-                                    ctx.fillStyle = "#FFFFFF"; // Explicit White
-                                    ctx.shadowColor = "rgba(0,0,0,0.8)"; // Black shadow for white text
+                                    ctx.fillStyle = "white";
+                                    // Removed shadow for white text
                                 }
-                                
+                                // ctx.shadowBlur = 4; // Removed shadow
+                                ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
                                 
