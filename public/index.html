@@ -58,7 +58,7 @@
 
         .history-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .history-table th { background-color: #f0f2f5; text-align: left; padding: 8px; border-bottom: 2px solid #ddd; font-weight: 700; text-transform: uppercase; color: #444; font-size: 0.75rem; }
-        .history-table td { padding: 8px; border-bottom: 1px solid #eee; background: white; }
+        .history-table td { padding: 8px; border-bottom: 1px solid #eee; background: white; vertical-align: top;}
         .nav-link:hover { color: #0056b3; text-decoration: underline; }
         .view-section { display: none; }
         .view-section.active { display: block; }
@@ -86,7 +86,6 @@
         
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
-        /* UPDATE: Điều chỉnh font-size để mobile hiển thị nhỏ hơn, tương đồng tỷ lệ PC */
         .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(10px, 4.5vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
         .wm-draggable.wm-black { color: black; } 
@@ -94,9 +93,20 @@
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
         
         #preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
-        /* UPDATE: Điều chỉnh font-size footer preview */
         .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(6px, 1.8vw, 14px); }
         .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(6px, 1.8vw, 14px); }
+
+        /* TIMELINE CSS UPDATE */
+        .timeline-cell { position: relative; padding-left: 20px !important; }
+        .timeline-line { position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: #e5e7eb; z-index: 1; }
+        .timeline-point { position: absolute; left: 6px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: #e5e7eb; z-index: 2; border: 2px solid #fff; }
+        
+        .timeline-active .timeline-line { background: #22c55e; } /* Green line */
+        .timeline-active .timeline-point { background: #22c55e; border-color: #dcfce7; transform: scale(1.2); }
+        
+        .timeline-start .timeline-line { top: 16px; } /* Start from dot */
+        .timeline-end .timeline-line { bottom: auto; height: 16px; } /* End at dot */
+        .timeline-only .timeline-line { display: none; } /* Only one item */
     </style>
 </head>
 <body class="antialiased">
@@ -270,7 +280,7 @@
                         <div class="bg-white border border-gray-300">
                             <table class="history-table">
                                 <thead>
-                                    <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr>
+                                    <tr><th class="pl-4">BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr>
                                 </thead>
                                 <tbody id="history-list"></tbody>
                             </table>
@@ -278,10 +288,10 @@
                         
                         <div id="history-edit-ui" class="hidden mt-4 bg-yellow-50 p-3 border border-yellow-200 rounded">
                             <h4 class="font-bold text-sm mb-2">Chỉnh sửa lịch sử (Mới nhất bên dưới)</h4>
-                            <p class="text-[10px] text-gray-500 mb-2">Kéo thả để sắp xếp lại. Thay đổi chỉ được lưu khi bấm "Lưu thay đổi".</p>
+                            <p class="text-[10px] text-gray-500 mb-2">Kéo thả để sắp xếp lại. Nếu đổi BKS ở dòng cuối cùng, hệ thống sẽ tự động chuyển đổi thông tin xe.</p>
                             <ul id="sortable-history" class="space-y-2 mb-3"></ul>
                             <div class="flex gap-2 border-t border-yellow-200 pt-2">
-                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border p-1 text-xs w-1/4">
+                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border p-1 text-xs w-1/4 uppercase">
                                 <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border p-1 text-xs w-1/4">
                                 <input type="text" id="hist-new-route" placeholder="Tuyến" class="border p-1 text-xs w-1/4">
                                 <button id="btn-hist-add" onclick="app.vehicle.addHistoryItem()" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold">Thêm vào list</button>
@@ -316,6 +326,7 @@
             </div>
         </div>
 
+        <!-- UPLOAD SECTION -->
         <div id="upload" class="view-section">
             <div class="max-w-3xl mx-auto bg-white border border-gray-300 p-6 rounded-sm shadow-sm">
                 <h2 class="text-2xl font-bold font-logo mb-4 border-b pb-2 uppercase">Đăng tải ảnh</h2>
@@ -329,7 +340,6 @@
                         <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp. Không đăng lại ảnh sưu tầm, ảnh của người khác, hoặc ảnh không rõ nguồn gốc.</li>
                         <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do Vietnam Bus Spotter thực hiện.</li>
                         <li><strong>Chất lượng ảnh:</strong> Ảnh không quá mờ, nhạt, nhòe hoặc vỡ nét. Có thể chỉnh sửa màu sắc, độ sáng nhưng không chấp nhận ảnh bị upscale bằng AI.</li>
-                        <!-- UPDATE: Thêm quy định rõ ràng về ảnh ngang -->
                         <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3. <strong>CHỈ CHẤP NHẬN ẢNH NGANG (LANDSCAPE).</strong></li>
                     </ul>
                 </div>
@@ -342,16 +352,11 @@
                         <div id="preview-box" class="hidden mt-4">
                             <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
                             <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200">
-                                <!-- Layer 1: Image -->
                                 <img id="preview-img" class="w-full h-auto block pointer-events-none" style="max-height: 80vh; object-fit: contain;">
-                                
-                                <!-- Layer 2: Footer Bar Visual -->
                                 <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none">
                                     <span class="footer-text-left">VIETNAM BUS SPOTTER</span>
                                     <span id="preview-footer-copy" class="footer-text-right"></span>
                                 </div>
-                                
-                                <!-- Layer 3: Draggable Watermark -->
                                 <div id="draggable-watermark" class="wm-draggable hidden">
                                     © <span id="wm-username">Username</span>
                                 </div>
@@ -932,10 +937,25 @@
                     tbody.innerHTML = '';
 
                     if (app.vehicle.currentHistoryData.length > 0) {
-                        app.vehicle.currentHistoryData.forEach(h => {
+                        app.vehicle.currentHistoryData.forEach((h, index) => {
+                            // TIMELINE LOGIC
+                            const isFirst = index === 0;
+                            const isLast = index === app.vehicle.currentHistoryData.length - 1;
+                            const isOnly = app.vehicle.currentHistoryData.length === 1;
+                            
+                            let timelineClass = '';
+                            if (isOnly) timelineClass = 'timeline-only timeline-active';
+                            else if (isFirst) timelineClass = 'timeline-start';
+                            else if (isLast) timelineClass = 'timeline-end timeline-active';
+                            else timelineClass = '';
+
                             tbody.innerHTML += `
-                                <tr>
-                                    <td class="font-bold">${h.license_plate}</td>
+                                <tr class="${isLast ? 'bg-green-50' : ''}">
+                                    <td class="font-bold timeline-cell ${timelineClass}">
+                                        <div class="timeline-line"></div>
+                                        <div class="timeline-point"></div>
+                                        ${h.license_plate}
+                                    </td>
                                     <td>${h.operator}</td>
                                     <td>${h.route || '-'}</td>
                                     <td class="text-xs text-gray-500">${h.note || ''}</td>
@@ -1183,7 +1203,7 @@
                                 } else if(type === 'update_history') {
                                     details = `<p><strong>Cập nhật lịch sử:</strong> ${d.history_items.length} mục</p>`;
                                     d.history_items.forEach(h => {
-                                        details += `<p class="pl-2 border-l-2 border-gray-300 mb-1">- ${h.operator} (${h.route})</p>`;
+                                        details += `<p class="pl-2 border-l-2 border-gray-300 mb-1">- ${h.operator} (${h.route}) <br/><i class="text-[10px] text-gray-500">BKS: ${h.license_plate}</i></p>`;
                                     });
                                 }
 
@@ -1244,16 +1264,58 @@
                             await sb.from('vehicles').update({ license_plate: d.license_plate, operator: d.operator, type: d.type, route_no: d.route, model: d.model }).eq('license_plate', req.license_plate);
                             if(d.photo_id) { await sb.from('photos').update({ license_plate: d.license_plate, note: d.note, location: d.location }).eq('id', d.photo_id); }
                         } else if (d.request_type === 'update_history') {
-                            await sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
-                            if (d.history_items && d.history_items.length > 0) {
+                            // LOGIC 2.1: Check if rename needed (Sync)
+                            const lastItem = d.history_items[d.history_items.length - 1];
+                            const currentPlate = req.license_plate;
+                            
+                            if (lastItem && lastItem.license_plate !== currentPlate) {
+                                // Rename logic: Insert New -> Update Children -> Delete Old
+                                const newPlate = lastItem.license_plate;
+                                
+                                // 1. Get current vehicle data to copy
+                                const { data: oldV } = await sb.from('vehicles').select('*').eq('license_plate', currentPlate).single();
+                                
+                                // 2. Insert new vehicle
+                                const { error: insErr } = await sb.from('vehicles').insert({
+                                    license_plate: newPlate,
+                                    operator: lastItem.operator, // Use latest operator
+                                    route_no: lastItem.route,
+                                    type: oldV.type,
+                                    model: oldV.model
+                                });
+                                if (insErr) throw insErr;
+                                
+                                // 3. Update Photos
+                                await sb.from('photos').update({ license_plate: newPlate }).eq('license_plate', currentPlate);
+                                
+                                // 4. Update History (Remove old, Insert new list linked to NEW plate)
+                                await sb.from('vehicle_history').delete().eq('license_plate', currentPlate);
+                                
                                 const newItems = d.history_items.map((item, index) => ({
-                                    license_plate: req.license_plate,
+                                    license_plate: newPlate, // FK to new plate
                                     operator: item.operator,
                                     route: item.route,
-                                    note: item.note,
+                                    note: item.note, // Keeps the "Old Plate: ..." note
                                     display_order: index
                                 }));
                                 await sb.from('vehicle_history').insert(newItems);
+                                
+                                // 5. Delete old vehicle
+                                await sb.from('vehicles').delete().eq('license_plate', currentPlate);
+
+                            } else {
+                                // Normal update
+                                await sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
+                                if (d.history_items && d.history_items.length > 0) {
+                                    const newItems = d.history_items.map((item, index) => ({
+                                        license_plate: req.license_plate,
+                                        operator: item.operator,
+                                        route: item.route,
+                                        note: item.note,
+                                        display_order: index
+                                    }));
+                                    await sb.from('vehicle_history').insert(newItems);
+                                }
                             }
                         }
                         await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); app.admin.loadTab('requests');
@@ -1345,14 +1407,12 @@
                         img.onload = () => {
                              const w = img.width; const h = img.height; 
                              
-                             // UPDATE: Kiểm tra chiều ngang/dọc
                              if (h > w) {
                                  alert("Chỉ chấp nhận ảnh ngang (Landscape). Vui lòng chọn ảnh khác.");
                                  e.target.value = ''; URL.revokeObjectURL(url); return;
                              }
 
                              const ratio = w/h; 
-                             // UPDATE: Loại bỏ invRatio (h/w) vì đã cấm ảnh dọc
                              const validRatios = [16/9, 3/2, 4/3];
                              const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
                              
@@ -1605,14 +1665,16 @@
                 },
 
                 addHistoryItem: () => {
-                    const inputPlate = document.getElementById('hist-new-plate').value.toUpperCase();
+                    const inputPlate = document.getElementById('hist-new-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
                     const op = document.getElementById('hist-new-op').value;
                     const route = document.getElementById('hist-new-route').value;
                     
                     if(!inputPlate || !op) return alert("Vui lòng nhập BKS và Đơn vị!");
 
                     let finalNote = '';
-                    if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
+                    // Logic 2.1: Keep old plate in note if different
+                    if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${app.currentPlate}`; 
+                    // Note: If renaming, the "current" view becomes history.
                     
                     app.vehicle.tempHistory.push({
                         license_plate: inputPlate,
@@ -1637,22 +1699,58 @@
                     
                     if(app.role === 'admin') {
                         try {
-                            await sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
-                            
-                            const toInsert = app.vehicle.tempHistory.map((h, i) => ({
-                                license_plate: app.currentPlate,
-                                operator: h.operator,
-                                route: h.route,
-                                note: h.note,
-                                display_order: i
-                            }));
-                            
-                            if (toInsert.length > 0) {
+                            const lastItem = app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1];
+                            const currentPlate = app.currentPlate;
+
+                            // LOGIC 2.1: If last item plate != current plate, we perform a "Move/Rename"
+                            if (lastItem && lastItem.license_plate !== currentPlate) {
+                                if(!confirm(`Phát hiện BKS mới nhất (${lastItem.license_plate}) khác với BKS hiện tại (${currentPlate}). Hệ thống sẽ tự động gộp/đổi tên xe. Tiếp tục?`)) return;
+
+                                const newPlate = lastItem.license_plate;
+                                
+                                // 1. Create New Vehicle
+                                const { error: insErr } = await sb.from('vehicles').insert({
+                                    license_plate: newPlate,
+                                    operator: lastItem.operator,
+                                    route_no: lastItem.route,
+                                    type: app.currentVehicle.type,
+                                    model: app.currentVehicle.model
+                                });
+                                if (insErr) throw insErr;
+
+                                // 2. Update Photos to point to new plate
+                                await sb.from('photos').update({ license_plate: newPlate }).eq('license_plate', currentPlate);
+
+                                // 3. Update History
+                                await sb.from('vehicle_history').delete().eq('license_plate', currentPlate);
+                                const toInsert = app.vehicle.tempHistory.map((h, i) => ({
+                                    license_plate: newPlate, // All history belongs to new plate identity
+                                    operator: h.operator,
+                                    route: h.route,
+                                    note: h.note,
+                                    display_order: i
+                                }));
                                 await sb.from('vehicle_history').insert(toInsert);
+
+                                // 4. Delete Old Vehicle
+                                await sb.from('vehicles').delete().eq('license_plate', currentPlate);
+
+                                alert("Đã cập nhật và đổi biển số xe thành công!");
+                                app.views.loadDetail(app.currentPhoto.id); // Reload
+                            } else {
+                                // Normal Save
+                                await sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
+                                const toInsert = app.vehicle.tempHistory.map((h, i) => ({
+                                    license_plate: app.currentPlate,
+                                    operator: h.operator,
+                                    route: h.route,
+                                    note: h.note,
+                                    display_order: i
+                                }));
+                                if (toInsert.length > 0) await sb.from('vehicle_history').insert(toInsert);
+                                alert("Đã lưu lịch sử hoạt động thành công!");
+                                app.views.loadHistory(app.currentPlate);
                             }
-                            
-                            alert("Đã lưu lịch sử hoạt động thành công!");
-                            app.views.loadHistory(app.currentPlate);
                         } catch (err) {
                             alert("Lỗi khi lưu: " + err.message);
                         }
