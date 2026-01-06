@@ -85,6 +85,11 @@
         .admin-label { font-size: 0.7rem; font-weight: bold; color: #666; margin-bottom: 2px; display: block;}
         
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
+
+        /* Watermark Styles */
+        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s; padding: 5px 10px; border: 1px solid transparent; }
+        .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
+        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
     </style>
 </head>
 <body class="antialiased">
@@ -325,12 +330,27 @@
                     <div class="bg-gray-50 border border-gray-300 p-4">
                         <label class="block font-bold text-sm mb-2">1. Chọn tệp</label>
                         <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:bg-black file:text-white hover:file:bg-gray-800" required/>
-                        <div id="preview-box" class="hidden mt-4 relative group">
+                        
+                        <!-- New Preview Structure -->
+                        <div id="preview-box" class="hidden mt-4">
                             <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
-                            <div class="relative">
-                                <img id="preview-img" class="w-full border border-gray-300 shadow-sm">
-                                <button type="button" onclick="app.upload.removeImage()" class="absolute top-2 right-2 bg-red-600 text-white w-8 h-8 rounded-full shadow-md hover:bg-red-700 flex items-center justify-center transition-all" title="Xóa ảnh">
-                                    <i class="fa-solid fa-trash"></i>
+                            <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200">
+                                <!-- Layer 1: Image -->
+                                <img id="preview-img" class="w-full h-auto block pointer-events-none" style="max-height: 80vh; object-fit: contain;">
+                                
+                                <!-- Layer 2: Footer Bar Visual -->
+                                <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none"></div>
+                                
+                                <!-- Layer 3: Draggable Watermark -->
+                                <div id="draggable-watermark" class="wm-draggable hidden">
+                                    © <span id="wm-username">Username</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between items-start mt-2">
+                                <p class="text-[10px] text-gray-500 italic">* Nhấn vào chữ <b>© Tên</b> để hiện khung chỉnh sửa, sau đó kéo thả để thay đổi vị trí.</p>
+                                <button type="button" onclick="app.upload.removeImage()" class="text-red-600 text-xs hover:underline font-bold">
+                                    <i class="fa-solid fa-trash"></i> Xóa ảnh
                                 </button>
                             </div>
                         </div>
@@ -474,7 +494,8 @@
         const app = {
             user: null,
             role: 'user',
-            processedBlob: null,
+            rawFile: null,
+            wmState: { x: 0.5, y: 0.5 }, // Default center ratio
             vehicleLocked: false,
             currentPlate: null,
             currentPhoto: null,
@@ -492,27 +513,8 @@
                 window.onpopstate = () => app.handleRoute();
                 app.handleRoute();
                 
-                document.getElementById('up-file').addEventListener('change', async (e) => {
-                    const file = e.target.files[0];
-                    if (file) {
-                        if(file.size > 10 * 1024 * 1024) {
-                            alert("File quá lớn (>10MB). Vui lòng chọn ảnh nhỏ hơn.");
-                            e.target.value = '';
-                            return;
-                        }
-                        const name = app.user?.user_metadata?.username || "Guest";
-                        try {
-                            app.processedBlob = await app.utils.watermark(file, name);
-                            document.getElementById('preview-img').src = URL.createObjectURL(app.processedBlob);
-                            document.getElementById('preview-box').classList.remove('hidden');
-                        } catch (err) {
-                            alert("Lỗi xử lý ảnh: " + err.message);
-                            e.target.value = '';
-                            document.getElementById('preview-box').classList.add('hidden');
-                            app.processedBlob = null;
-                        }
-                    }
-                });
+                document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
+                app.upload.initDraggable(); // Init drag events
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
@@ -666,7 +668,6 @@
                         return;
                     }
 
-                    // Handle Search Bar Visibility
                     const searchBox = document.getElementById('header-search-box');
                     if (id === 'upload') {
                         searchBox.classList.add('hidden');
@@ -674,7 +675,6 @@
                         searchBox.classList.remove('hidden');
                     }
 
-                    // Auth Check for specific views when loaded directly
                     if ((id === 'account' || id === 'upload' || id === 'admin') && !app.user) {
                          app.auth.check();
                     }
@@ -890,7 +890,6 @@
                     if(localStorage.getItem(`liked_${photo.id}`) || isDenied) {
                         likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
                         likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
-                        // Only disable if denied, otherwise keep enabled for unliking
                         likeBtn.disabled = isDenied;
                     } else {
                         likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
@@ -903,7 +902,6 @@
                 },
 
                 loadHistory: async (plate) => {
-                    // Reset UI
                     document.getElementById('history-edit-ui').classList.add('hidden');
                     const tbody = document.getElementById('history-list');
                     tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
@@ -1037,7 +1035,6 @@
                             const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
 
-                            // Send notification to server/Discord
                             fetch('/api/notify-request', {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
@@ -1225,9 +1222,7 @@
                             await sb.from('vehicles').update({ license_plate: d.license_plate, operator: d.operator, type: d.type, route_no: d.route, model: d.model }).eq('license_plate', req.license_plate);
                             if(d.photo_id) { await sb.from('photos').update({ license_plate: d.license_plate, note: d.note, location: d.location }).eq('id', d.photo_id); }
                         } else if (d.request_type === 'update_history') {
-                            // Xóa toàn bộ lịch sử cũ của xe này
                             await sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
-                            // Thêm mới toàn bộ từ request
                             if (d.history_items && d.history_items.length > 0) {
                                 const newItems = d.history_items.map((item, index) => ({
                                     license_plate: req.license_plate,
@@ -1298,13 +1293,144 @@
                     document.getElementById('up-file').value = '';
                     document.getElementById('preview-box').classList.add('hidden');
                     document.getElementById('preview-img').src = '';
-                    app.processedBlob = null;
+                    app.rawFile = null;
+                },
+
+                handleFileSelect: async (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        if(file.size > 10 * 1024 * 1024) {
+                            alert("File quá lớn (>10MB). Vui lòng chọn ảnh nhỏ hơn.");
+                            e.target.value = '';
+                            return;
+                        }
+
+                        // Validate ratio before showing
+                        const img = new Image();
+                        const url = URL.createObjectURL(file);
+                        img.onload = () => {
+                             const w = img.width; const h = img.height; const ratio = w/h; const invRatio = h/w;
+                             const validRatios = [16/9, 3/2, 4/3];
+                             const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05 || Math.abs(invRatio - r) < 0.05);
+                             
+                             if(!isValid) {
+                                 alert("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3).");
+                                 e.target.value = ''; URL.revokeObjectURL(url); return;
+                             }
+
+                             app.rawFile = file;
+                             const previewImg = document.getElementById('preview-img');
+                             previewImg.src = url;
+                             document.getElementById('preview-box').classList.remove('hidden');
+                             
+                             // Update DOM Watermark
+                             const name = app.user?.user_metadata?.username || "Guest";
+                             const wmName = document.getElementById('wm-username');
+                             wmName.innerText = name;
+                             
+                             // Setup Overlay UI
+                             const container = document.getElementById('preview-container');
+                             const footerBar = document.getElementById('preview-footer-bar');
+                             const wmDrag = document.getElementById('draggable-watermark');
+                             
+                             // Visual matching approximation
+                             // Canvas bar height is 8% of image height
+                             footerBar.style.height = '8%';
+                             wmDrag.classList.remove('hidden');
+                             wmDrag.style.top = '50%';
+                             wmDrag.style.left = '50%';
+                             wmDrag.style.transform = 'translate(-50%, -50%)';
+                             wmDrag.classList.remove('wm-active');
+                             
+                             app.wmState = { x: 0.5, y: 0.5 };
+                        }
+                        img.src = url;
+                    }
+                },
+
+                initDraggable: () => {
+                    const el = document.getElementById('draggable-watermark');
+                    const container = document.getElementById('preview-container');
+                    let isDragging = false;
+                    let startX, startY, initialLeft, initialTop;
+
+                    // Deselect when clicking outside
+                    document.addEventListener('mousedown', (e) => {
+                        if (!el.contains(e.target)) el.classList.remove('wm-active');
+                    });
+                    document.addEventListener('touchstart', (e) => {
+                        if (!el.contains(e.target)) el.classList.remove('wm-active');
+                    });
+
+                    // Activate on click
+                    el.addEventListener('mousedown', (e) => {
+                        e.stopPropagation();
+                        el.classList.add('wm-active');
+                        isDragging = true;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        initialLeft = el.offsetLeft;
+                        initialTop = el.offsetTop;
+                        el.style.transform = 'none'; // remove translate center
+                    });
+
+                    el.addEventListener('touchstart', (e) => {
+                        e.stopPropagation();
+                        el.classList.add('wm-active');
+                        isDragging = true;
+                        startX = e.touches[0].clientX;
+                        startY = e.touches[0].clientY;
+                        initialLeft = el.offsetLeft;
+                        initialTop = el.offsetTop;
+                        el.style.transform = 'none';
+                    });
+
+                    const onMove = (clientX, clientY) => {
+                        if (!isDragging) return;
+                        
+                        const dx = clientX - startX;
+                        const dy = clientY - startY;
+                        
+                        let newLeft = initialLeft + dx;
+                        let newTop = initialTop + dy;
+                        
+                        // Constraints
+                        const maxLeft = container.offsetWidth - el.offsetWidth;
+                        const maxTop = container.offsetHeight - el.offsetHeight - (container.offsetHeight * 0.08); // Minus footer bar
+                        
+                        if (newLeft < 0) newLeft = 0;
+                        if (newLeft > maxLeft) newLeft = maxLeft;
+                        if (newTop < 0) newTop = 0;
+                        if (newTop > maxTop) newTop = maxTop;
+                        
+                        el.style.left = newLeft + 'px';
+                        el.style.top = newTop + 'px';
+                        
+                        // Calculate center ratio for canvas
+                        const centerX = newLeft + (el.offsetWidth / 2);
+                        const centerY = newTop + (el.offsetHeight / 2);
+                        
+                        app.wmState.x = centerX / container.offsetWidth;
+                        app.wmState.y = centerY / container.offsetHeight;
+                    };
+
+                    document.addEventListener('mousemove', (e) => {
+                        if(isDragging) { e.preventDefault(); onMove(e.clientX, e.clientY); }
+                    });
+                    
+                    document.addEventListener('touchmove', (e) => {
+                        if(isDragging) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); }
+                    }, { passive: false });
+
+                    const onEnd = () => { isDragging = false; };
+                    document.addEventListener('mouseup', onEnd);
+                    document.addEventListener('touchend', onEnd);
                 },
 
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
-                    if (!app.processedBlob) return alert("Vui lòng chọn ảnh!");
+                    if (!app.rawFile) return alert("Vui lòng chọn ảnh!");
 
                     const captchaResponse = grecaptcha.getResponse();
                     if (!captchaResponse) {
@@ -1314,63 +1440,71 @@
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
                     
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên Server...'; 
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...'; 
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
-                    const reader = new FileReader();
-                    reader.readAsDataURL(app.processedBlob);
-                    reader.onloadend = async () => {
-                        const base64data = reader.result;
+                    try {
+                        // Generate Watermarked Blob
+                        const username = app.user?.user_metadata?.username || "Guest";
+                        const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
+                        
+                        const reader = new FileReader();
+                        reader.readAsDataURL(finalBlob);
+                        reader.onloadend = async () => {
+                            const base64data = reader.result;
 
-                        try {
-                            const metadata = {
-                                plate: document.getElementById('up-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
-                                operator: document.getElementById('up-operator').value,
-                                type: document.getElementById('up-type').value,
-                                route: document.getElementById('up-route').value,
-                                model: document.getElementById('up-model').value,
-                                location: document.getElementById('up-location').value,
-                                note: document.getElementById('up-note').value,
-                                username: app.user.user_metadata.username
-                            };
+                            try {
+                                const metadata = {
+                                    plate: document.getElementById('up-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+                                    operator: document.getElementById('up-operator').value,
+                                    type: document.getElementById('up-type').value,
+                                    route: document.getElementById('up-route').value,
+                                    model: document.getElementById('up-model').value,
+                                    location: document.getElementById('up-location').value,
+                                    note: document.getElementById('up-note').value,
+                                    username: username
+                                };
 
-                            const response = await fetch('/api/upload', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    imageBase64: base64data,
-                                    metadata: metadata,
-                                    userId: app.user.id,
-                                    captchaToken: captchaResponse
-                                })
-                            });
+                                const response = await fetch('/api/upload', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        imageBase64: base64data,
+                                        metadata: metadata,
+                                        userId: app.user.id,
+                                        captchaToken: captchaResponse
+                                    })
+                                });
 
-                            const result = await response.json();
-                            if (!result.success) throw new Error(result.error || 'Upload thất bại');
+                                const result = await response.json();
+                                if (!result.success) throw new Error(result.error || 'Upload thất bại');
 
-                            alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
-                            document.getElementById('upload-form').reset();
-                            grecaptcha.reset();
-                            app.upload.removeImage();
-                            app.views.switch('home');
+                                alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
+                                document.getElementById('upload-form').reset();
+                                grecaptcha.reset();
+                                app.upload.removeImage();
+                                app.views.switch('home');
 
-                        } catch (err) {
-                            alert("Lỗi tải lên: " + err.message);
-                            console.error(err);
-                            grecaptcha.reset();
-                        } finally {
-                            btn.innerHTML = originalText; 
-                            btn.disabled = false;
-                            btn.classList.remove('btn-loading');
-                        }
-                    };
+                            } catch (err) {
+                                throw err;
+                            }
+                        };
+                    } catch (err) {
+                        alert("Lỗi xử lý/tải lên: " + err.message);
+                        console.error(err);
+                        grecaptcha.reset();
+                    } finally {
+                        btn.innerHTML = originalText; 
+                        btn.disabled = false;
+                        btn.classList.remove('btn-loading');
+                    }
                 }
             },
 
             vehicle: {
                 currentHistoryData: [],
-                tempHistory: [], // Local state for editing
+                tempHistory: [], 
 
                 toggleEditHistory: () => {
                     if(!app.user) return app.auth.check();
@@ -1378,12 +1512,10 @@
                     
                     if(ui.classList.contains('hidden')) {
                         ui.classList.remove('hidden');
-                        // Sao chép dữ liệu hiện tại vào temp để sửa
                         app.vehicle.tempHistory = JSON.parse(JSON.stringify(app.vehicle.currentHistoryData));
                         app.vehicle.renderEditList();
                     } else {
                         ui.classList.add('hidden');
-                        // Hủy bỏ thay đổi
                         app.vehicle.tempHistory = [];
                         document.getElementById('sortable-history').innerHTML = '';
                     }
@@ -1409,12 +1541,10 @@
                         ul.appendChild(li);
                     });
 
-                    // Khởi tạo lại sortable
                     new Sortable(ul, {
                         animation: 150,
                         ghostClass: 'sortable-ghost',
                         onEnd: (evt) => {
-                            // Update order in tempHistory array based on DOM order
                             const newOrder = [];
                             const items = ul.querySelectorAll('li');
                             items.forEach(item => {
@@ -1422,7 +1552,6 @@
                                 newOrder.push(app.vehicle.tempHistory[oldIndex]);
                             });
                             app.vehicle.tempHistory = newOrder;
-                            // Re-render to update indices
                             app.vehicle.renderEditList();
                         }
                     });
@@ -1435,7 +1564,6 @@
                     
                     if(!inputPlate || !op) return alert("Vui lòng nhập BKS và Đơn vị!");
 
-                    // Thêm vào list tạm thời (Local State)
                     let finalNote = '';
                     if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
                     
@@ -1446,11 +1574,8 @@
                         note: finalNote
                     });
 
-                    // Reset input fields
                     document.getElementById('hist-new-op').value = '';
                     document.getElementById('hist-new-route').value = '';
-                    
-                    // Vẽ lại list
                     app.vehicle.renderEditList();
                 },
 
@@ -1463,15 +1588,12 @@
                 saveHistory: async () => {
                     if (app.vehicle.tempHistory.length === 0 && !confirm("Danh sách lịch sử đang trống. Bạn có muốn xóa hết lịch sử không?")) return;
                     
-                    // Admin: Lưu trực tiếp
                     if(app.role === 'admin') {
                         try {
-                            // Xóa hết cũ
                             await sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
                             
-                            // Thêm mới toàn bộ với display_order
                             const toInsert = app.vehicle.tempHistory.map((h, i) => ({
-                                license_plate: app.currentPlate, // Luôn gắn với BKS hiện tại (hoặc logic BKS cũ lưu trong note)
+                                license_plate: app.currentPlate,
                                 operator: h.operator,
                                 route: h.route,
                                 note: h.note,
@@ -1488,7 +1610,6 @@
                             alert("Lỗi khi lưu: " + err.message);
                         }
                     } 
-                    // User: Gửi yêu cầu
                     else {
                         try {
                             const reqData = {
@@ -1504,7 +1625,6 @@
                             const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
                             
-                            // Notify
                             fetch('/api/notify-request', {
                                 method: 'POST',
                                 headers: {'Content-Type': 'application/json'},
@@ -1512,7 +1632,7 @@
                             });
 
                             alert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
-                            app.vehicle.toggleEditHistory(); // Close UI
+                            app.vehicle.toggleEditHistory(); 
                         } catch (err) {
                             alert("Lỗi gửi yêu cầu: " + err.message);
                         }
@@ -1588,30 +1708,12 @@
             },
 
             utils: {
-                watermark: (file, username) => {
+                watermark: (file, username, pos = {x: 0.5, y: 0.5}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
                         const url = URL.createObjectURL(file);
                         img.onload = () => {
                             try {
-                                const w = img.width;
-                                const h = img.height;
-                                const ratio = w / h;
-                                const validRatios = [16/9, 3/2, 4/3];
-                                let isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
-
-                                if (!isValid) {
-                                     // Check portrait orientation just in case (inverse ratio)
-                                     const invRatio = h / w;
-                                     const isInvValid = validRatios.some(r => Math.abs(invRatio - r) < 0.05);
-                                     isValid = isValid || isInvValid;
-                                }
-
-                                if (!isValid) {
-                                    reject(new Error("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3)."));
-                                    return;
-                                }
-
                                 const canvas = document.createElement('canvas');
                                 const ctx = canvas.getContext('2d');
                                 
@@ -1630,6 +1732,8 @@
                                 const barHeight = height * 0.08;
                                 const fontSize = barHeight * 0.4;
                                 const fontFace = '"Montserrat", sans-serif';
+                                
+                                // Footer Bar
                                 ctx.fillStyle = "black";
                                 ctx.fillRect(0, height - barHeight, width, barHeight);
                                 ctx.fillStyle = "white";
@@ -1641,12 +1745,19 @@
                                 const rightText = `Bản quyền bởi ${username}`;
                                 const rightWidth = ctx.measureText(rightText).width;
                                 ctx.fillText(rightText, width - rightWidth - (barHeight/2), height - barHeight/2);
+                                
+                                // Draggable Center Watermark
                                 ctx.save();
-                                ctx.globalAlpha = 0.3;
+                                ctx.globalAlpha = 0.5; // Matches CSS opacity
+                                ctx.shadowColor = "rgba(0,0,0,0.8)";
+                                ctx.shadowBlur = 4;
                                 ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
                                 ctx.fillStyle = "white";
                                 ctx.textAlign = 'center';
-                                ctx.translate(width/2, height/2);
+                                ctx.textBaseline = 'middle';
+                                
+                                // Apply coordinates from Drag
+                                ctx.translate(width * pos.x, height * pos.y);
                                 ctx.fillText(`© ${username}`, 0, 0);
                                 ctx.restore();
                                 
@@ -1679,13 +1790,11 @@
                     let newLikes = (app.currentPhoto.likes || 0);
 
                     if (isLiked) {
-                        // Unlike logic
                         newLikes = Math.max(0, newLikes - 1);
                         likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
                         likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                         localStorage.removeItem(`liked_${photoId}`);
                     } else {
-                        // Like logic
                         newLikes = newLikes + 1;
                         likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
                         likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
