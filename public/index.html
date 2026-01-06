@@ -58,14 +58,16 @@
         .info-input.clickable-search:read-only { cursor: pointer; transition: color 0.2s; }
         .info-input.clickable-search:read-only:hover { color: #0056b3; text-decoration: underline; }
 
-        /* PLANESPOTTERS STYLE HISTORY TABLE */
-        .history-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; border-left: 4px solid #ddd; position: relative; }
+        /* PLANESPOTTERS STYLE HISTORY TABLE - UPDATED */
+        /* Removed border-left from table to fix header issue */
+        .history-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; position: relative; }
         .history-table th { background-color: #f8f9fa; text-align: left; padding: 8px; border-bottom: 1px solid #ddd; border-top: 1px solid #ddd; font-weight: 700; text-transform: uppercase; color: #444; font-size: 0.75rem; }
         .history-table td { padding: 8px; border-bottom: 1px solid #eee; background: white; vertical-align: top; }
         
         /* Timeline styling */
         .hist-row { position: relative; }
-        .hist-bar { width: 5px; position: absolute; left: -4px; top: 0; bottom: 0; z-index: 10; }
+        /* Adjusted hist-bar to be 0 left and first td padding 0 to align close to edge */
+        .hist-bar { width: 5px; position: absolute; left: 0; top: 0; bottom: 0; z-index: 10; }
         .hist-active .hist-bar { background-color: #28a745; } /* Green for active */
         .hist-past .hist-bar { background-color: #999; } /* Gray for past */
         
@@ -200,6 +202,13 @@
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
             </div>
+            
+            <!-- Nút Xem tiếp -->
+            <div class="text-center mt-6 hidden" id="load-more-container">
+                <button id="btn-load-more" onclick="app.views.loadMoreHome()" class="bg-white border border-gray-300 text-gray-600 px-6 py-2 text-sm font-bold rounded-sm hover:bg-gray-50 hover:text-vbs-blue transition">
+                    Xem tiếp <i class="fa-solid fa-chevron-down ml-1"></i>
+                </button>
+            </div>
         </div>
 
         <div id="detail" class="view-section">
@@ -282,8 +291,8 @@
                             <table class="history-table">
                                 <thead>
                                     <tr>
-                                        <th style="width: 15px;"></th> <!-- Timeline column -->
-                                        <th>REG</th>
+                                        <th style="width: 6px; padding: 0;"></th> <!-- Timeline column with no padding/border -->
+                                        <th>BKS</th>
                                         <th>Đơn vị</th>
                                         <th>Tuyến / Ghi chú</th>
                                     </tr>
@@ -532,6 +541,8 @@
             currentPhoto: null,
             currentVehicle: null,
             adminTab: 'photos',
+            homeOffset: 0, // Track for pagination
+            ITEMS_PER_PAGE: 12,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -610,6 +621,7 @@
 
                 app.views.switch('home', false); 
                 document.getElementById('hero-section').style.display = 'none';
+                document.getElementById('load-more-container').classList.add('hidden'); // Hide load more in search
                 document.getElementById('grid-title').innerText = `Kết quả tìm kiếm cho: "${query}"`;
                 clearBtn.classList.remove('hidden');
                 
@@ -744,7 +756,12 @@
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
+                    document.getElementById('load-more-container').classList.add('hidden'); // Reset button state
 
+                    // Reset Pagination
+                    app.homeOffset = 0;
+                    
+                    // Render Hero Section
                     const { data: topPhotos } = await sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
@@ -782,20 +799,46 @@
                         heroSub.innerHTML = '';
                     }
 
+                    // Initial Load for Grid (first batch)
                     const grid = document.getElementById('photo-grid');
+                    grid.innerHTML = ''; // Clear existing
+                    await app.views.fetchHomePhotos(grid);
+                },
+
+                loadMoreHome: async () => {
+                    const grid = document.getElementById('photo-grid');
+                    const btn = document.getElementById('btn-load-more');
+                    
+                    // Increment offset
+                    app.homeOffset += app.ITEMS_PER_PAGE;
+                    
+                    // Show loading on button or similar? Just keeping simple
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...';
+                    btn.disabled = true;
+
+                    await app.views.fetchHomePhotos(grid, true);
+                    
+                    btn.innerHTML = 'Xem tiếp <i class="fa-solid fa-chevron-down ml-1"></i>';
+                    btn.disabled = false;
+                },
+
+                fetchHomePhotos: async (gridElement, append = false) => {
+                    const from = app.homeOffset;
+                    const to = app.homeOffset + app.ITEMS_PER_PAGE - 1;
+
                     const { data: photos } = await sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('created_at', { ascending: false })
-                        .limit(20);
+                        .range(from, to);
 
-                    if (!photos || photos.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
+                    if (!append && (!photos || photos.length === 0)) {
+                        gridElement.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
                         return;
                     }
 
-                    grid.innerHTML = photos.map(p => `
+                    const html = photos.map(p => `
                         <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-200">
                                 <img src="${p.url}" class="w-full h-full object-cover">
@@ -810,6 +853,16 @@
                             </div>
                         </div>
                     `).join('');
+
+                    gridElement.innerHTML += html;
+
+                    // Handle "Load More" button visibility
+                    const loadMoreContainer = document.getElementById('load-more-container');
+                    if (photos.length < app.ITEMS_PER_PAGE) {
+                        loadMoreContainer.classList.add('hidden');
+                    } else {
+                        loadMoreContainer.classList.remove('hidden');
+                    }
                 },
 
                 loadAccount: async () => {
@@ -1435,4 +1488,3 @@
     </script>
 </body>
 </html>
-
