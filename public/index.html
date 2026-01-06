@@ -86,15 +86,17 @@
         
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
-        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
+        /* UPDATE: Điều chỉnh font-size để mobile hiển thị nhỏ hơn, tương đồng tỷ lệ PC */
+        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(10px, 4.5vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
         .wm-draggable.wm-black { color: black; } 
         
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
         
         #preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
-        .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(8px, 1.5vw, 14px); }
-        .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(8px, 1.5vw, 14px); }
+        /* UPDATE: Điều chỉnh font-size footer preview */
+        .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(6px, 1.8vw, 14px); }
+        .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(6px, 1.8vw, 14px); }
     </style>
 </head>
 <body class="antialiased">
@@ -327,7 +329,8 @@
                         <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp. Không đăng lại ảnh sưu tầm, ảnh của người khác, hoặc ảnh không rõ nguồn gốc.</li>
                         <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do Vietnam Bus Spotter thực hiện.</li>
                         <li><strong>Chất lượng ảnh:</strong> Ảnh không quá mờ, nhạt, nhòe hoặc vỡ nét. Có thể chỉnh sửa màu sắc, độ sáng nhưng không chấp nhận ảnh bị upscale bằng AI.</li>
-                        <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3.</li>
+                        <!-- UPDATE: Thêm quy định rõ ràng về ảnh ngang -->
+                        <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3. <strong>CHỈ CHẤP NHẬN ẢNH NGANG (LANDSCAPE).</strong></li>
                     </ul>
                 </div>
 
@@ -1340,9 +1343,18 @@
                         const img = new Image();
                         const url = URL.createObjectURL(file);
                         img.onload = () => {
-                             const w = img.width; const h = img.height; const ratio = w/h; const invRatio = h/w;
+                             const w = img.width; const h = img.height; 
+                             
+                             // UPDATE: Kiểm tra chiều ngang/dọc
+                             if (h > w) {
+                                 alert("Chỉ chấp nhận ảnh ngang (Landscape). Vui lòng chọn ảnh khác.");
+                                 e.target.value = ''; URL.revokeObjectURL(url); return;
+                             }
+
+                             const ratio = w/h; 
+                             // UPDATE: Loại bỏ invRatio (h/w) vì đã cấm ảnh dọc
                              const validRatios = [16/9, 3/2, 4/3];
-                             const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05 || Math.abs(invRatio - r) < 0.05);
+                             const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
                              
                              if(!isValid) {
                                  alert("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3).");
