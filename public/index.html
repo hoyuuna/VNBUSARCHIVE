@@ -86,10 +86,10 @@
         
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
-        /* Watermark Styles - UPDATE 2.1: Removed text-shadow for cleaner look */
-        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
+        /* Watermark Styles - UPDATE 2.1: Opacity 1 and No Shadows */
+        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: none; opacity: 1; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
-        .wm-draggable.wm-black { color: black; } 
+        .wm-draggable.wm-black { color: black; text-shadow: none; }
         
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
         
@@ -356,7 +356,6 @@
                                 </div>
                             </div>
                             
-                            <!-- UPDATE 2.2: Toggle Black Watermark -->
                             <div class="flex justify-between items-start mt-2">
                                 <div>
                                     <div class="flex items-center gap-2 mb-1">
@@ -374,6 +373,7 @@
 
                     <div>
                         <label class="block font-bold text-sm mb-2">2. Thông tin xe</label>
+                        <!-- UPDATE 2.3: Added REQUIRED to inputs -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Biển kiểm soát *</label>
@@ -393,15 +393,15 @@
                             </div>
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1" id="lbl-route">Tuyến</label>
-                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
                             </div>
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Dòng xe (Model)</label>
-                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
                             </div>
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Vị trí chụp</label>
-                                <input type="text" id="up-location" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                                <input type="text" id="up-location" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
                             </div>
                             <div class="md:col-span-2">
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Ghi chú ảnh</label>
@@ -511,7 +511,7 @@
             user: null,
             role: 'user',
             rawFile: null,
-            wmState: { x: 0.5, y: 0.5, color: 'white' }, // Added color state
+            wmState: { x: 0.5, y: 0.5, color: 'white' },
             vehicleLocked: false,
             currentPlate: null,
             currentPhoto: null,
@@ -530,7 +530,7 @@
                 app.handleRoute();
                 
                 document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
-                app.upload.initDraggable(); // Init drag events
+                app.upload.initDraggable(); 
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
@@ -1311,7 +1311,6 @@
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
                 },
                 
-                // Toggle Watermark Color in Preview
                 toggleColor: (isBlack) => {
                     app.wmState.color = isBlack ? 'black' : 'white';
                     const el = document.getElementById('draggable-watermark');
@@ -1356,7 +1355,6 @@
                              const wmName = document.getElementById('wm-username');
                              wmName.innerText = name;
 
-                             // Update Footer Text
                              document.getElementById('preview-footer-copy').innerText = `Bản quyền bởi ${name}`;
                              
                              const container = document.getElementById('preview-container');
@@ -1370,7 +1368,6 @@
                              wmDrag.style.transform = 'translate(-50%, -50%)';
                              wmDrag.classList.remove('wm-active');
                              
-                             // Reset check box
                              document.getElementById('chk-wm-black').checked = false;
                              app.upload.toggleColor(false);
                              app.wmState = { x: 0.5, y: 0.5, color: 'white' };
@@ -1459,22 +1456,30 @@
                     if (!app.user) return app.auth.check();
                     if (!app.rawFile) return alert("Vui lòng chọn ảnh!");
 
+                    // UPDATE 2.3: Explicitly check required fields again
+                    const requiredIds = ['up-plate', 'up-operator', 'up-route', 'up-model', 'up-location'];
+                    for (let id of requiredIds) {
+                        const val = document.getElementById(id).value.trim();
+                        if(!val) {
+                            alert("Vui lòng điền đầy đủ thông tin bắt buộc (bao gồm cả Tuyến, Model, Vị trí).");
+                            return; 
+                        }
+                    }
+
                     const captchaResponse = grecaptcha.getResponse();
                     if (!captchaResponse) {
                         return alert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
                     }
 
                     const btn = document.getElementById('btn-submit');
-                    const originalText = btn.innerHTML;
                     
-                    // UPDATE 2.4: Ensure button is disabled
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...'; 
+                    // UPDATE 2.2: Disable button permanently until refresh
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...'; 
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
                     try {
                         const username = app.user?.user_metadata?.username || "Guest";
-                        // Pass wmState including color
                         const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
                         
                         const reader = new FileReader();
@@ -1509,167 +1514,23 @@
                                 if (!result.success) throw new Error(result.error || 'Upload thất bại');
 
                                 alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
-                                document.getElementById('upload-form').reset();
-                                grecaptcha.reset();
-                                app.upload.removeImage();
-                                app.views.switch('home');
+                                window.location.href = '/'; // Refresh to home
 
                             } catch (err) {
                                 throw err;
                             }
                         };
                     } catch (err) {
-                        alert("Lỗi xử lý/tải lên: " + err.message);
+                        alert("Lỗi xử lý/tải lên: " + err.message + "\n\nVui lòng tải lại trang (F5) để thử lại.");
                         console.error(err);
                         grecaptcha.reset();
-                    } finally {
-                        btn.innerHTML = originalText; 
-                        // UPDATE 2.2: REMOVED button re-enabling code. 
-                        // The button remains disabled even if error, forcing a page refresh or ensuring no double-submit.
-                    }
-                }
-            },
-
-            vehicle: {
-                currentHistoryData: [],
-                tempHistory: [], 
-
-                toggleEditHistory: () => {
-                    if(!app.user) return app.auth.check();
-                    const ui = document.getElementById('history-edit-ui');
-                    
-                    if(ui.classList.contains('hidden')) {
-                        ui.classList.remove('hidden');
-                        app.vehicle.tempHistory = JSON.parse(JSON.stringify(app.vehicle.currentHistoryData));
-                        app.vehicle.renderEditList();
-                    } else {
-                        ui.classList.add('hidden');
-                        app.vehicle.tempHistory = [];
-                        document.getElementById('sortable-history').innerHTML = '';
-                    }
-                },
-
-                renderEditList: () => {
-                    const ul = document.getElementById('sortable-history');
-                    ul.innerHTML = '';
-                    
-                    app.vehicle.tempHistory.forEach((h, index) => {
-                        const li = document.createElement('li');
-                        li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center group";
-                        li.dataset.index = index;
-                        li.innerHTML = `
-                            <span>
-                                <b>${h.operator}</b> (${h.route || '?'}) 
-                                <span class="text-gray-500 italic"> - ${h.license_plate}</span>
-                            </span> 
-                            <div class="flex items-center gap-3">
-                                <button type="button" onclick="app.vehicle.removeHistoryItem(${index})" class="text-red-500 hover:text-red-700 font-bold px-1">&times;</button>
-                                <i class="fa-solid fa-bars text-gray-400 cursor-move"></i>
-                            </div>`;
-                        ul.appendChild(li);
-                    });
-
-                    new Sortable(ul, {
-                        animation: 150,
-                        ghostClass: 'sortable-ghost',
-                        onEnd: (evt) => {
-                            const newOrder = [];
-                            const items = ul.querySelectorAll('li');
-                            items.forEach(item => {
-                                const oldIndex = parseInt(item.dataset.index);
-                                newOrder.push(app.vehicle.tempHistory[oldIndex]);
-                            });
-                            app.vehicle.tempHistory = newOrder;
-                            app.vehicle.renderEditList();
-                        }
-                    });
-                },
-
-                addHistoryItem: () => {
-                    const inputPlate = document.getElementById('hist-new-plate').value.toUpperCase();
-                    const op = document.getElementById('hist-new-op').value;
-                    const route = document.getElementById('hist-new-route').value;
-                    
-                    if(!inputPlate || !op) return alert("Vui lòng nhập BKS và Đơn vị!");
-
-                    let finalNote = '';
-                    if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
-                    
-                    app.vehicle.tempHistory.push({
-                        license_plate: inputPlate,
-                        operator: op,
-                        route: route,
-                        note: finalNote
-                    });
-
-                    document.getElementById('hist-new-op').value = '';
-                    document.getElementById('hist-new-route').value = '';
-                    app.vehicle.renderEditList();
-                },
-
-                removeHistoryItem: (index) => {
-                    if(!confirm("Xóa dòng này khỏi danh sách?")) return;
-                    app.vehicle.tempHistory.splice(index, 1);
-                    app.vehicle.renderEditList();
-                },
-
-                saveHistory: async () => {
-                    if (app.vehicle.tempHistory.length === 0 && !confirm("Danh sách lịch sử đang trống. Bạn có muốn xóa hết lịch sử không?")) return;
-                    
-                    if(app.role === 'admin') {
-                        try {
-                            await sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
-                            
-                            const toInsert = app.vehicle.tempHistory.map((h, i) => ({
-                                license_plate: app.currentPlate,
-                                operator: h.operator,
-                                route: h.route,
-                                note: h.note,
-                                display_order: i
-                            }));
-                            
-                            if (toInsert.length > 0) {
-                                await sb.from('vehicle_history').insert(toInsert);
-                            }
-                            
-                            alert("Đã lưu lịch sử hoạt động thành công!");
-                            app.views.loadHistory(app.currentPlate);
-                        } catch (err) {
-                            alert("Lỗi khi lưu: " + err.message);
-                        }
-                    } 
-                    else {
-                        try {
-                            const reqData = {
-                                requester_id: app.user.id,
-                                license_plate: app.currentPlate,
-                                new_data: { 
-                                    request_type: 'update_history',
-                                    history_items: app.vehicle.tempHistory
-                                },
-                                status: 'pending'
-                            };
-                            
-                            const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
-                            if (error) throw error;
-                            
-                            fetch('/api/notify-request', {
-                                method: 'POST',
-                                headers: {'Content-Type': 'application/json'},
-                                body: JSON.stringify({ record: data })
-                            });
-
-                            alert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
-                            app.vehicle.toggleEditHistory(); 
-                        } catch (err) {
-                            alert("Lỗi gửi yêu cầu: " + err.message);
-                        }
+                        // NOTE: Button remains DISABLED here as requested.
+                        btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Lỗi - Vui lòng F5';
                     }
                 }
             },
 
             utils: {
-                // UPDATE 2.1: Canvas logic matches CSS (0.5 opacity, supports black color), Removed Shadows
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -1710,20 +1571,22 @@
                                 
                                 // Draggable Center Watermark
                                 ctx.save();
-                                ctx.globalAlpha = 0.5; // Match CSS opacity (0.5)
+                                
+                                // UPDATE 2.1: Removed Shadow and Opacity limitation
+                                // ctx.globalAlpha = 0.5; <-- REMOVED
                                 if (pos.color === 'black') {
                                     ctx.fillStyle = "black";
-                                    // Removed shadow for black text
+                                    // ctx.shadowColor = "rgba(255,255,255,0.8)"; <-- REMOVED
                                 } else {
                                     ctx.fillStyle = "white";
-                                    // Removed shadow for white text
+                                    // ctx.shadowColor = "rgba(0,0,0,0.8)"; <-- REMOVED
                                 }
-                                // ctx.shadowBlur = 4; // Removed shadow
+                                // ctx.shadowBlur = 4; <-- REMOVED
+                                
                                 ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
                                 
-                                // Apply coordinates from Drag
                                 ctx.translate(width * pos.x, height * pos.y);
                                 ctx.fillText(`© ${username}`, 0, 0);
                                 ctx.restore();
