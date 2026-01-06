@@ -5,7 +5,25 @@ export default async function handler(req, res) {
     if (!record) return res.status(400).send('No record data');
 
     const newData = record.new_data;
-    const typeLabel = record.request_type === 'update_vehicle_info' ? 'Sửa thông tin xe' : 'Sửa lịch sử hoạt động';
+    let typeLabel = 'Yêu cầu không xác định';
+    let details = [];
+
+    if (record.new_data.request_type === 'update_vehicle_info') {
+        typeLabel = 'Sửa thông tin xe';
+        details = [
+            { name: "BKS", value: newData.license_plate || 'N/A', inline: true },
+            { name: "Đơn vị", value: newData.operator || 'N/A', inline: true },
+            { name: "Note", value: newData.note || 'Không có' }
+        ];
+    } else if (record.new_data.request_type === 'update_history') {
+        typeLabel = 'Cập nhật lịch sử hoạt động';
+        const itemCount = newData.history_items ? newData.history_items.length : 0;
+        details = [
+            { name: "BKS", value: record.license_plate || 'N/A', inline: true },
+            { name: "Số lượng mục", value: `${itemCount} dòng lịch sử`, inline: true },
+            { name: "Ghi chú", value: "Xem chi tiết trên trang Admin" }
+        ];
+    }
 
     if (process.env.DISCORD_PRIVATE_WEBHOOK_URL) {
         await fetch(process.env.DISCORD_PRIVATE_WEBHOOK_URL, {
@@ -16,12 +34,8 @@ export default async function handler(req, res) {
                 embeds: [{
                     title: `📝 YÊU CẦU CHỈNH SỬA #${record.id}`,
                     color: 3447003, // Blue
-                    fields: [
-                        { name: "Loại yêu cầu", value: typeLabel, inline: true },
-                        { name: "BKS", value: newData.license_plate || 'N/A', inline: true },
-                        { name: "Đơn vị", value: newData.operator || 'N/A', inline: true },
-                        { name: "Lý do/Note", value: newData.note || 'Không có' }
-                    ],
+                    description: `**Loại yêu cầu:** ${typeLabel}`,
+                    fields: details,
                     footer: { text: "Vui lòng duyệt trên trang quản trị." },
                     timestamp: new Date().toISOString()
                 }]
