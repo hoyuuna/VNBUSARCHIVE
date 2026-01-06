@@ -87,8 +87,11 @@
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
         /* Watermark Styles */
-        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.7; white-space: nowrap; transition: opacity 0.2s, border 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
+        /* UPDATE 2.1 & 2.2: Opacity 0.5 and Black Color Support */
+        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
+        .wm-draggable.wm-black { color: black; text-shadow: 0 0 4px rgba(255,255,255,0.8); } /* Shadow sáng cho chữ đen */
+        
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
         
         #preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
@@ -354,8 +357,15 @@
                                 </div>
                             </div>
                             
+                            <!-- UPDATE 2.2: Toggle Black Watermark -->
                             <div class="flex justify-between items-start mt-2">
-                                <p class="text-[10px] text-gray-500 italic">* Nhấn vào chữ <b>© Tên</b> để hiện khung chỉnh sửa, sau đó kéo thả để thay đổi vị trí.</p>
+                                <div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <input type="checkbox" id="chk-wm-black" onchange="app.upload.toggleColor(this.checked)" class="w-4 h-4 cursor-pointer">
+                                        <label for="chk-wm-black" class="text-xs font-bold select-none cursor-pointer">Dùng Watermark màu đen</label>
+                                    </div>
+                                    <p class="text-[10px] text-gray-500 italic">* Nhấn vào chữ <b>© Tên</b> để hiện khung chỉnh sửa, sau đó kéo thả để thay đổi vị trí.</p>
+                                </div>
                                 <button type="button" onclick="app.upload.removeImage()" class="text-red-600 text-xs hover:underline font-bold">
                                     <i class="fa-solid fa-trash"></i> Xóa ảnh
                                 </button>
@@ -502,7 +512,7 @@
             user: null,
             role: 'user',
             rawFile: null,
-            wmState: { x: 0.5, y: 0.5 }, // Default center ratio
+            wmState: { x: 0.5, y: 0.5, color: 'white' }, // Added color state
             vehicleLocked: false,
             currentPlate: null,
             currentPhoto: null,
@@ -1274,18 +1284,25 @@
                         document.getElementById('up-model').value = data.model;
                         document.getElementById('up-route').value = data.route_no || '';
                         
-                        ['up-operator','up-type','up-model','up-route'].forEach(id => {
+                        // UPDATE 2.3: Lock up-type as well (using disabled for select)
+                        ['up-operator','up-model','up-route'].forEach(id => {
                             document.getElementById(id).readOnly = true;
                             document.getElementById(id).classList.add('bg-gray-100');
                         });
+                        document.getElementById('up-type').disabled = true;
+                        document.getElementById('up-type').classList.add('bg-gray-100');
+
                         document.getElementById('locked-msg').classList.remove('hidden');
                     } else {
                         app.vehicleLocked = false;
                         app.currentVehicle = null;
-                        ['up-operator','up-type','up-model','up-route'].forEach(id => {
+                        ['up-operator','up-model','up-route'].forEach(id => {
                             document.getElementById(id).readOnly = false;
                             document.getElementById(id).classList.remove('bg-gray-100');
                         });
+                        document.getElementById('up-type').disabled = false;
+                        document.getElementById('up-type').classList.remove('bg-gray-100');
+                        
                         document.getElementById('locked-msg').classList.add('hidden');
                     }
                 },
@@ -1294,6 +1311,14 @@
                     const lbl = document.getElementById('lbl-route');
                     if (val === 'bus') lbl.innerText = "Tuyến";
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
+                },
+                
+                // UPDATE 2.2: Toggle Watermark Color in Preview
+                toggleColor: (isBlack) => {
+                    app.wmState.color = isBlack ? 'black' : 'white';
+                    const el = document.getElementById('draggable-watermark');
+                    if(isBlack) el.classList.add('wm-black');
+                    else el.classList.remove('wm-black');
                 },
 
                 removeImage: () => {
@@ -1347,7 +1372,10 @@
                              wmDrag.style.transform = 'translate(-50%, -50%)';
                              wmDrag.classList.remove('wm-active');
                              
-                             app.wmState = { x: 0.5, y: 0.5 };
+                             // Reset check box
+                             document.getElementById('chk-wm-black').checked = false;
+                             app.upload.toggleColor(false);
+                             app.wmState = { x: 0.5, y: 0.5, color: 'white' };
                         }
                         img.src = url;
                     }
@@ -1441,12 +1469,14 @@
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
                     
+                    // UPDATE 2.4: Ensure button is disabled
                     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...'; 
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
                     try {
                         const username = app.user?.user_metadata?.username || "Guest";
+                        // Pass wmState including color
                         const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
                         
                         const reader = new FileReader();
@@ -1708,7 +1738,8 @@
             },
 
             utils: {
-                watermark: (file, username, pos = {x: 0.5, y: 0.5}) => {
+                // UPDATE 2.1: Canvas logic matches CSS (0.5 opacity, supports black color)
+                watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
                         const url = URL.createObjectURL(file);
@@ -1748,11 +1779,16 @@
                                 
                                 // Draggable Center Watermark
                                 ctx.save();
-                                ctx.globalAlpha = 0.5; // Matches CSS opacity
-                                ctx.shadowColor = "rgba(0,0,0,0.8)";
+                                ctx.globalAlpha = 0.5; // Match CSS opacity (0.5)
+                                if (pos.color === 'black') {
+                                    ctx.fillStyle = "black";
+                                    ctx.shadowColor = "rgba(255,255,255,0.8)"; // White shadow for black text
+                                } else {
+                                    ctx.fillStyle = "white";
+                                    ctx.shadowColor = "rgba(0,0,0,0.8)"; // Black shadow for white text
+                                }
                                 ctx.shadowBlur = 4;
                                 ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
-                                ctx.fillStyle = "white";
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
                                 
