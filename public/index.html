@@ -87,9 +87,13 @@
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
         /* Watermark Styles */
-        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s; padding: 5px 10px; border: 1px solid transparent; }
+        .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.7; white-space: nowrap; transition: opacity 0.2s, border 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
+        
+        #preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
+        .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(8px, 1.5vw, 14px); }
+        .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(8px, 1.5vw, 14px); }
     </style>
 </head>
 <body class="antialiased">
@@ -339,7 +343,10 @@
                                 <img id="preview-img" class="w-full h-auto block pointer-events-none" style="max-height: 80vh; object-fit: contain;">
                                 
                                 <!-- Layer 2: Footer Bar Visual -->
-                                <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none"></div>
+                                <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none">
+                                    <span class="footer-text-left">VIETNAM BUS SPOTTER</span>
+                                    <span id="preview-footer-copy" class="footer-text-right"></span>
+                                </div>
                                 
                                 <!-- Layer 3: Draggable Watermark -->
                                 <div id="draggable-watermark" class="wm-draggable hidden">
@@ -1305,7 +1312,6 @@
                             return;
                         }
 
-                        // Validate ratio before showing
                         const img = new Image();
                         const url = URL.createObjectURL(file);
                         img.onload = () => {
@@ -1323,18 +1329,17 @@
                              previewImg.src = url;
                              document.getElementById('preview-box').classList.remove('hidden');
                              
-                             // Update DOM Watermark
                              const name = app.user?.user_metadata?.username || "Guest";
                              const wmName = document.getElementById('wm-username');
                              wmName.innerText = name;
+
+                             // Update Footer Text
+                             document.getElementById('preview-footer-copy').innerText = `Bản quyền bởi ${name}`;
                              
-                             // Setup Overlay UI
                              const container = document.getElementById('preview-container');
                              const footerBar = document.getElementById('preview-footer-bar');
                              const wmDrag = document.getElementById('draggable-watermark');
                              
-                             // Visual matching approximation
-                             // Canvas bar height is 8% of image height
                              footerBar.style.height = '8%';
                              wmDrag.classList.remove('hidden');
                              wmDrag.style.top = '50%';
@@ -1354,7 +1359,6 @@
                     let isDragging = false;
                     let startX, startY, initialLeft, initialTop;
 
-                    // Deselect when clicking outside
                     document.addEventListener('mousedown', (e) => {
                         if (!el.contains(e.target)) el.classList.remove('wm-active');
                     });
@@ -1362,7 +1366,6 @@
                         if (!el.contains(e.target)) el.classList.remove('wm-active');
                     });
 
-                    // Activate on click
                     el.addEventListener('mousedown', (e) => {
                         e.stopPropagation();
                         el.classList.add('wm-active');
@@ -1371,7 +1374,7 @@
                         startY = e.clientY;
                         initialLeft = el.offsetLeft;
                         initialTop = el.offsetTop;
-                        el.style.transform = 'none'; // remove translate center
+                        el.style.transform = 'none'; 
                     });
 
                     el.addEventListener('touchstart', (e) => {
@@ -1394,9 +1397,8 @@
                         let newLeft = initialLeft + dx;
                         let newTop = initialTop + dy;
                         
-                        // Constraints
                         const maxLeft = container.offsetWidth - el.offsetWidth;
-                        const maxTop = container.offsetHeight - el.offsetHeight - (container.offsetHeight * 0.08); // Minus footer bar
+                        const maxTop = container.offsetHeight - el.offsetHeight - (container.offsetHeight * 0.08); 
                         
                         if (newLeft < 0) newLeft = 0;
                         if (newLeft > maxLeft) newLeft = maxLeft;
@@ -1406,7 +1408,6 @@
                         el.style.left = newLeft + 'px';
                         el.style.top = newTop + 'px';
                         
-                        // Calculate center ratio for canvas
                         const centerX = newLeft + (el.offsetWidth / 2);
                         const centerY = newTop + (el.offsetHeight / 2);
                         
@@ -1445,7 +1446,6 @@
                     btn.classList.add('btn-loading');
 
                     try {
-                        // Generate Watermarked Blob
                         const username = app.user?.user_metadata?.username || "Guest";
                         const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
                         
