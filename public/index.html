@@ -87,10 +87,9 @@
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
         /* Watermark Styles */
-        /* UPDATE 2.1 & 2.2: Opacity 0.5 and Black Color Support */
         .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.8); opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(18px, 4vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
-        .wm-draggable.wm-black { color: black; text-shadow: 0 0 4px rgba(255,255,255,0.8); } /* Shadow sáng cho chữ đen */
+        .wm-draggable.wm-black { color: black; text-shadow: 0 0 4px rgba(255,255,255,0.8); } 
         
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
         
@@ -338,26 +337,21 @@
                         <label class="block font-bold text-sm mb-2">1. Chọn tệp</label>
                         <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:bg-black file:text-white hover:file:bg-gray-800" required/>
                         
-                        <!-- New Preview Structure -->
                         <div id="preview-box" class="hidden mt-4">
                             <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
                             <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200">
-                                <!-- Layer 1: Image -->
                                 <img id="preview-img" class="w-full h-auto block pointer-events-none" style="max-height: 80vh; object-fit: contain;">
                                 
-                                <!-- Layer 2: Footer Bar Visual -->
                                 <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none">
                                     <span class="footer-text-left">VIETNAM BUS SPOTTER</span>
                                     <span id="preview-footer-copy" class="footer-text-right"></span>
                                 </div>
                                 
-                                <!-- Layer 3: Draggable Watermark -->
                                 <div id="draggable-watermark" class="wm-draggable hidden">
                                     © <span id="wm-username">Username</span>
                                 </div>
                             </div>
                             
-                            <!-- UPDATE 2.2: Toggle Black Watermark -->
                             <div class="flex justify-between items-start mt-2">
                                 <div>
                                     <div class="flex items-center gap-2 mb-1">
@@ -512,7 +506,7 @@
             user: null,
             role: 'user',
             rawFile: null,
-            wmState: { x: 0.5, y: 0.5, color: 'white' }, // Added color state
+            wmState: { x: 0.5, y: 0.5, color: 'white' },
             vehicleLocked: false,
             currentPlate: null,
             currentPhoto: null,
@@ -531,7 +525,7 @@
                 app.handleRoute();
                 
                 document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
-                app.upload.initDraggable(); // Init drag events
+                app.upload.initDraggable(); 
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
@@ -1284,7 +1278,6 @@
                         document.getElementById('up-model').value = data.model;
                         document.getElementById('up-route').value = data.route_no || '';
                         
-                        // UPDATE 2.3: Lock up-type as well (using disabled for select)
                         ['up-operator','up-model','up-route'].forEach(id => {
                             document.getElementById(id).readOnly = true;
                             document.getElementById(id).classList.add('bg-gray-100');
@@ -1313,7 +1306,6 @@
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
                 },
                 
-                // UPDATE 2.2: Toggle Watermark Color in Preview
                 toggleColor: (isBlack) => {
                     app.wmState.color = isBlack ? 'black' : 'white';
                     const el = document.getElementById('draggable-watermark');
@@ -1358,7 +1350,6 @@
                              const wmName = document.getElementById('wm-username');
                              wmName.innerText = name;
 
-                             // Update Footer Text
                              document.getElementById('preview-footer-copy').innerText = `Bản quyền bởi ${name}`;
                              
                              const container = document.getElementById('preview-container');
@@ -1372,7 +1363,6 @@
                              wmDrag.style.transform = 'translate(-50%, -50%)';
                              wmDrag.classList.remove('wm-active');
                              
-                             // Reset check box
                              document.getElementById('chk-wm-black').checked = false;
                              app.upload.toggleColor(false);
                              app.wmState = { x: 0.5, y: 0.5, color: 'white' };
@@ -1469,14 +1459,14 @@
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
                     
-                    // UPDATE 2.4: Ensure button is disabled
                     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...'; 
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
+                    let isSuccess = false;
+
                     try {
                         const username = app.user?.user_metadata?.username || "Guest";
-                        // Pass wmState including color
                         const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
                         
                         const reader = new FileReader();
@@ -1510,11 +1500,9 @@
                                 const result = await response.json();
                                 if (!result.success) throw new Error(result.error || 'Upload thất bại');
 
+                                isSuccess = true;
                                 alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
-                                document.getElementById('upload-form').reset();
-                                grecaptcha.reset();
-                                app.upload.removeImage();
-                                app.views.switch('home');
+                                window.location.reload();
 
                             } catch (err) {
                                 throw err;
@@ -1525,9 +1513,11 @@
                         console.error(err);
                         grecaptcha.reset();
                     } finally {
-                        btn.innerHTML = originalText; 
-                        btn.disabled = false;
-                        btn.classList.remove('btn-loading');
+                        if (!isSuccess) {
+                            btn.innerHTML = originalText; 
+                            btn.disabled = false;
+                            btn.classList.remove('btn-loading');
+                        }
                     }
                 }
             },
@@ -1670,75 +1660,7 @@
                 }
             },
 
-            auth: {
-                mode: 'login',
-                check: (targetView) => {
-                    if (!app.user) {
-                        document.getElementById('auth-modal').style.display = 'flex';
-                        app.auth.switchTab('login');
-                    } else if (targetView) {
-                        app.views.switch(targetView);
-                    }
-                },
-                switchTab: (mode) => {
-                    app.auth.mode = mode;
-                    const els = {
-                        loginBtn: document.getElementById('tab-login-btn'),
-                        regBtn: document.getElementById('tab-register-btn'),
-                        userField: document.getElementById('username-field'),
-                        passField: document.getElementById('password-container'),
-                        forgot: document.getElementById('forgot-link-container'),
-                        submit: document.getElementById('auth-submit-btn'),
-                        back: document.getElementById('back-to-login-container')
-                    };
-                    document.getElementById('auth-msg').innerText = "";
-                    if (mode === 'login') {
-                        els.loginBtn.classList.add('active'); els.regBtn.classList.remove('active');
-                        els.userField.classList.add('hidden'); els.passField.classList.remove('hidden');
-                        els.forgot.classList.remove('hidden'); els.back.classList.add('hidden');
-                        els.submit.innerText = "ĐĂNG NHẬP";
-                    } else if (mode === 'register') {
-                        els.regBtn.classList.add('active'); els.loginBtn.classList.remove('active');
-                        els.userField.classList.remove('hidden'); els.passField.classList.remove('hidden');
-                        els.forgot.classList.add('hidden'); els.back.classList.add('hidden');
-                        els.submit.innerText = "ĐĂNG KÝ";
-                    } else {
-                        els.loginBtn.classList.remove('active');
-                        els.userField.classList.add('hidden'); els.passField.classList.add('hidden');
-                        els.forgot.classList.add('hidden'); els.back.classList.remove('hidden');
-                        els.submit.innerText = "GỬI EMAIL";
-                    }
-                },
-                changePassword: async () => {
-                    const oldPass = document.getElementById('cp-old').value;
-                    const newPass = document.getElementById('cp-new').value;
-                    if(!oldPass || !newPass) return alert("Vui lòng điền đủ thông tin.");
-                    if(newPass.length < 6) return alert("Mật khẩu mới quá ngắn.");
-
-                    const { error: signInError } = await sb.auth.signInWithPassword({
-                        email: app.user.email,
-                        password: oldPass
-                    });
-
-                    if (signInError) return alert("Mật khẩu cũ không đúng!");
-
-                    const { error: updateError } = await sb.auth.updateUser({ password: newPass });
-
-                    if (updateError) alert("Lỗi: " + updateError.message);
-                    else {
-                        alert("Đổi mật khẩu thành công!");
-                        document.getElementById('change-pass-form').reset();
-                        document.getElementById('change-pass-form').classList.add('hidden');
-                    }
-                },
-                logout: async () => {
-                    await sb.auth.signOut();
-                    window.location.reload();
-                }
-            },
-
             utils: {
-                // UPDATE 2.1: Canvas logic matches CSS (0.5 opacity, supports black color)
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -1764,7 +1686,6 @@
                                 const fontSize = barHeight * 0.4;
                                 const fontFace = '"Montserrat", sans-serif';
                                 
-                                // Footer Bar
                                 ctx.fillStyle = "black";
                                 ctx.fillRect(0, height - barHeight, width, barHeight);
                                 ctx.fillStyle = "white";
@@ -1777,22 +1698,20 @@
                                 const rightWidth = ctx.measureText(rightText).width;
                                 ctx.fillText(rightText, width - rightWidth - (barHeight/2), height - barHeight/2);
                                 
-                                // Draggable Center Watermark
                                 ctx.save();
-                                ctx.globalAlpha = 0.5; // Match CSS opacity (0.5)
+                                ctx.globalAlpha = 0.5;
                                 if (pos.color === 'black') {
-                                    ctx.fillStyle = "black";
-                                    ctx.shadowColor = "rgba(255,255,255,0.8)"; // White shadow for black text
+                                    ctx.fillStyle = "#000000";
+                                    ctx.shadowColor = "rgba(255,255,255,1.0)";
                                 } else {
-                                    ctx.fillStyle = "white";
-                                    ctx.shadowColor = "rgba(0,0,0,0.8)"; // Black shadow for white text
+                                    ctx.fillStyle = "#FFFFFF";
+                                    ctx.shadowColor = "rgba(0,0,0,1.0)";
                                 }
                                 ctx.shadowBlur = 4;
                                 ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
                                 
-                                // Apply coordinates from Drag
                                 ctx.translate(width * pos.x, height * pos.y);
                                 ctx.fillText(`© ${username}`, 0, 0);
                                 ctx.restore();
