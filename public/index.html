@@ -1823,23 +1823,68 @@
                     const isLiked = localStorage.getItem(`liked_${photoId}`);
                     const likeBtn = document.getElementById('btn-like');
                     const likeCountEl = document.getElementById('stat-likes');
-                    let newLikes = (app.currentPhoto.likes || 0);
+                    
+                    // 1. Cập nhật giao diện ngay lập tức (Optimistic UI)
+                    let currentCount = parseInt(likeCountEl.innerText.replace(/\D/g, '')) || 0;
+                    let newCount = isLiked ? currentCount - 1 : currentCount + 1;
+                    if(newCount < 0) newCount = 0;
 
+                    likeCountEl.innerText = newCount;
+                    
                     if (isLiked) {
-                        newLikes = Math.max(0, newLikes - 1);
                         likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
                         likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                         localStorage.removeItem(`liked_${photoId}`);
                     } else {
-                        newLikes = newLikes + 1;
                         likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
                         likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
                         localStorage.setItem(`liked_${photoId}`, 'true');
                     }
 
-                    likeCountEl.innerText = newLikes;
-                    app.currentPhoto.likes = newLikes;
-                    await sb.from('photos').update({ likes: newLikes }).eq('id', photoId);
+                    // 2. Cập nhật vào Database
+                    try {
+                        // Lấy dữ liệu mới nhất từ DB để tránh xung đột (race condition)
+                        const { data: freshData, error: fetchError } = await sb
+                            .from('photos')
+                            .select('likes')
+                            .eq('id', photoId)
+                            .single();
+                        
+                        if (fetchError) throw fetchError;
+
+                        let dbLikes = freshData.likes || 0;
+                        // Nếu isLiked là true (tức là đang có like), hành động click là UNLIKE -> trừ 1
+                        // Nếu isLiked là false/null, hành động click là LIKE -> cộng 1
+                        let finalLikes = isLiked ? dbLikes - 1 : dbLikes + 1; 
+                        if (finalLikes < 0) finalLikes = 0;
+
+                        const { error: updateError } = await sb
+                            .from('photos')
+                            .update({ likes: finalLikes })
+                            .eq('id', photoId);
+
+                        if (updateError) throw updateError;
+
+                        // Đồng bộ lại biến cục bộ và UI lần cuối để đảm bảo chính xác
+                        app.currentPhoto.likes = finalLikes;
+                        likeCountEl.innerText = finalLikes;
+
+                    } catch (err) {
+                        console.error("Lỗi cập nhật like:", err);
+                        alert("Có lỗi xảy ra khi cập nhật lượt thích. Vui lòng thử lại.");
+                        
+                        // Hoàn tác giao diện nếu lỗi
+                        likeCountEl.innerText = currentCount;
+                        if (isLiked) {
+                            localStorage.setItem(`liked_${photoId}`, 'true');
+                            likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
+                            likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
+                        } else {
+                            localStorage.removeItem(`liked_${photoId}`);
+                            likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
+                            likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
+                        }
+                    }
                 }
             },
 
