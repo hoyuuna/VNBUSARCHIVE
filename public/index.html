@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VIETNAM BUS SPOTTER</title>
+    <title>VNBUSARCHIVE</title>
     <link rel="icon" href="https://iili.io/fw70i22.png">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -139,7 +139,7 @@
             <div class="flex flex-wrap md:flex-nowrap justify-between items-center py-2 md:h-16 md:py-0">
                 <a href="/" class="flex items-center gap-2 cursor-pointer md:mb-0 mr-auto no-underline">
                     <span class="font-logo font-black text-2xl tracking-tighter text-black uppercase px-2 py-0.5">
-                        VIETNAM BUS SPOTTER
+                        VNBUSARCHIVE
                     </span>
                 </a>
                 <nav class="flex gap-4 text-sm font-semibold text-gray-700 items-center order-2 md:order-3 ml-2 md:ml-4">
@@ -186,6 +186,13 @@
             </div>
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
+            </div>
+            
+            <!-- Nút xem thêm -->
+            <div id="load-more-container" class="text-center mt-8 hidden">
+                <button onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-600 px-6 py-2 text-sm font-bold rounded-sm hover:bg-gray-50 hover:text-vbs-blue transition">
+                    Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i>
+                </button>
             </div>
         </div>
 
@@ -325,7 +332,7 @@
                         <li><strong>Đúng chủ thể:</strong> Xe buýt phải là đối tượng chính, không bị che khuất nghiêm trọng, không lẫn tạp thể gây nhầm lẫn.</li>
                         <li><strong>Tôn trọng quyền riêng tư:</strong> Nếu ảnh có người xuất hiện rõ mặt, người chụp phải xin phép trước. Ảnh không có người thì không yêu cầu.</li>
                         <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp. Không đăng lại ảnh sưu tầm, ảnh của người khác, hoặc ảnh không rõ nguồn gốc.</li>
-                        <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do Vietnam Bus Spotter thực hiện.</li>
+                        <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do VNBUSARCHIVE thực hiện.</li>
                         <li><strong>Chất lượng ảnh:</strong> Ảnh không quá mờ, nhạt, nhòe hoặc vỡ nét. Có thể chỉnh sửa màu sắc, độ sáng nhưng không chấp nhận ảnh bị upscale bằng AI.</li>
                         <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3. <strong>CHỈ CHẤP NHẬN ẢNH NGANG (LANDSCAPE).</strong></li>
                     </ul>
@@ -341,7 +348,7 @@
                             <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200">
                                 <img id="preview-img" class="w-full h-auto block pointer-events-none" style="max-height: 80vh; object-fit: contain;">
                                 <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none">
-                                    <span class="footer-text-left">VIETNAM BUS SPOTTER</span>
+                                    <span class="footer-text-left">VNBUSARCHIVE</span>
                                     <span id="preview-footer-copy" class="footer-text-right"></span>
                                 </div>
                                 <div id="draggable-watermark" class="wm-draggable hidden">
@@ -490,7 +497,7 @@
     </main>
 
     <footer class="bg-vbs-dark text-white py-8 mt-8 border-t-4 border-vbs-blue text-center text-xs">
-        <p>&copy; 2026 VIETNAM BUS SPOTTER</p>
+        <p>&copy; 2026 VNBUSARCHIVE</p>
     </footer>
 
     <script>
@@ -509,6 +516,7 @@
             currentPhoto: null,
             currentVehicle: null,
             adminTab: 'photos',
+            loadedCount: 0,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -587,6 +595,7 @@
 
                 app.views.switch('home', false); 
                 document.getElementById('hero-section').style.display = 'none';
+                document.getElementById('load-more-container').classList.add('hidden');
                 document.getElementById('grid-title').innerText = `Kết quả tìm kiếm cho: "${query}"`;
                 clearBtn.classList.remove('hidden');
                 
@@ -608,13 +617,14 @@
                     }
 
                     const results = allPhotos.filter(p => {
-                        const plate = (p.license_plate || '').toLowerCase();
+                        const plate = (p.license_plate || '').toLowerCase(); 
+                        const currentPlate = (p.vehicles?.license_plate || '').toLowerCase(); 
                         const op = (p.vehicles?.operator || '').toLowerCase();
                         const route = (p.vehicles?.route_no || '').toLowerCase();
                         const model = (p.vehicles?.model || '').toLowerCase(); 
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         
-                        return plate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query);
+                        return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query);
                     });
 
                     if (results.length === 0) {
@@ -703,6 +713,9 @@
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
+                    document.getElementById('load-more-container').classList.add('hidden');
+                    
+                    app.loadedCount = 0;
 
                     const { data: topPhotos } = await sb
                         .from('photos')
@@ -747,14 +760,51 @@
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('created_at', { ascending: false })
-                        .limit(20);
+                        .range(0, 19); 
 
                     if (!photos || photos.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
                         return;
                     }
+                    
+                    app.loadedCount = photos.length;
+                    if(photos.length === 20) document.getElementById('load-more-container').classList.remove('hidden');
 
-                    grid.innerHTML = photos.map(p => `
+                    grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
+                },
+
+                loadMorePhotos: async () => {
+                    const btn = document.querySelector('#load-more-container button');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...';
+                    btn.disabled = true;
+
+                    const start = app.loadedCount;
+                    const end = start + 11; 
+
+                    const { data: photos } = await sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('status', 'approved')
+                        .order('created_at', { ascending: false })
+                        .range(start, end);
+
+                    if (photos && photos.length > 0) {
+                        const grid = document.getElementById('photo-grid');
+                        grid.innerHTML += photos.map(p => app.views.renderPhotoCard(p)).join('');
+                        app.loadedCount += photos.length;
+                        
+                        if(photos.length < 12) document.getElementById('load-more-container').classList.add('hidden');
+                    } else {
+                        document.getElementById('load-more-container').classList.add('hidden');
+                    }
+                    
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                },
+
+                renderPhotoCard: (p) => {
+                    return `
                         <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-200">
                                 <img src="${p.url}" class="w-full h-full object-cover">
@@ -768,7 +818,7 @@
                                 </div>
                             </div>
                         </div>
-                    `).join('');
+                    `;
                 },
 
                 loadAccount: async () => {
@@ -863,7 +913,7 @@
                     if (!photo) return app.views.loadHome();
                     
                     app.currentPhoto = photo;
-                    app.currentPlate = photo.license_plate;
+                    app.currentPlate = photo.license_plate; 
                     const v = photo.vehicles; 
                     app.currentVehicle = v;
 
@@ -905,7 +955,10 @@
                         likeBtn.disabled = false;
                     }
 
-                    app.views.loadHistory(photo.license_plate);
+
+                    const historyPlate = v?.license_plate || photo.license_plate;
+                    app.views.loadHistory(historyPlate);
+                    
                     app.views.switch('detail', false); 
                 },
 
@@ -1018,13 +1071,15 @@
 
                     try {
                         if (app.role === 'admin') {
+
                             await sb.from('vehicles').update({
-                                license_plate: payload.license_plate,
+                                license_plate: payload.license_plate, 
                                 operator: payload.operator,
                                 type: payload.type,
                                 route_no: payload.route,
                                 model: payload.model
                             }).eq('license_plate', app.currentVehicle?.license_plate || payload.license_plate);
+
 
                             await sb.from('photos').update({
                                 license_plate: payload.license_plate,
@@ -1033,7 +1088,23 @@
                             }).eq('id', app.currentPhoto.id);
 
                             alert("Đã cập nhật dữ liệu thành công!");
-                            app.views.loadDetail(app.currentPhoto.id);
+                            
+                            
+                            app.currentPhoto.license_plate = payload.license_plate;
+                            app.currentPhoto.location = payload.location;
+                            app.currentPhoto.note = payload.note;
+                            if(app.currentVehicle) {
+                                app.currentVehicle.operator = payload.operator;
+                                app.currentVehicle.type = payload.type;
+                                app.currentVehicle.route_no = payload.route;
+                                app.currentVehicle.model = payload.model;
+                            }
+                            
+                            document.getElementById('detail-title').innerText = `${payload.license_plate} - ${payload.operator}`;
+                            document.getElementById('crumb-model').innerText = payload.license_plate;
+                            document.getElementById('info-plate').value = payload.license_plate; 
+                            
+                            app.edit.cancel();
                         } else {
                             const reqData = {
                                 requester_id: app.user.id,
@@ -1695,7 +1766,7 @@
                                 ctx.font = `900 ${fontSize}px ${fontFace}`;
                                 ctx.textBaseline = 'middle';
                                 ctx.textAlign = 'left';
-                                ctx.fillText("VIETNAM BUS SPOTTER", barHeight/2, height - barHeight/2);
+                                ctx.fillText("VNBUSARCHIVE", barHeight/2, height - barHeight/2);
                                 ctx.font = `400 ${fontSize}px ${fontFace}`;
                                 const rightText = `Bản quyền bởi ${username}`;
                                 const rightWidth = ctx.measureText(rightText).width;
@@ -1829,3 +1900,4 @@
     </script>
 </body>
 </html>
+```
