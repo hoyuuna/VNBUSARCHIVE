@@ -188,7 +188,6 @@
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
             </div>
             
-            <!-- Nút xem thêm -->
             <div id="load-more-container" class="text-center mt-8 hidden">
                 <button onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-600 px-6 py-2 text-sm font-bold rounded-sm hover:bg-gray-50 hover:text-vbs-blue transition">
                     Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i>
@@ -955,7 +954,6 @@
                         likeBtn.disabled = false;
                     }
 
-
                     const historyPlate = v?.license_plate || photo.license_plate;
                     app.views.loadHistory(historyPlate);
                     
@@ -1071,24 +1069,25 @@
 
                     try {
                         if (app.role === 'admin') {
-
-                            await sb.from('vehicles').update({
-                                license_plate: payload.license_plate, 
+                            const { error: vError } = await sb.from('vehicles').upsert({
+                                license_plate: payload.license_plate,
                                 operator: payload.operator,
                                 type: payload.type,
                                 route_no: payload.route,
                                 model: payload.model
-                            }).eq('license_plate', app.currentVehicle?.license_plate || payload.license_plate);
+                            }, { onConflict: 'license_plate' });
 
+                            if (vError) throw vError;
 
-                            await sb.from('photos').update({
+                            const { error: pError } = await sb.from('photos').update({
                                 license_plate: payload.license_plate,
                                 location: payload.location,
                                 note: payload.note
                             }).eq('id', app.currentPhoto.id);
 
+                            if (pError) throw pError;
+
                             alert("Đã cập nhật dữ liệu thành công!");
-                            
                             
                             app.currentPhoto.license_plate = payload.license_plate;
                             app.currentPhoto.location = payload.location;
@@ -1298,8 +1297,23 @@
                         const d = req.new_data;
                         
                         if (d.request_type === 'update_vehicle_info') {
-                            await sb.from('vehicles').update({ license_plate: d.license_plate, operator: d.operator, type: d.type, route_no: d.route, model: d.model }).eq('license_plate', req.license_plate);
-                            if(d.photo_id) { await sb.from('photos').update({ license_plate: d.license_plate, note: d.note, location: d.location }).eq('id', d.photo_id); }
+                            const { error: vError } = await sb.from('vehicles').upsert({
+                                license_plate: d.license_plate,
+                                operator: d.operator,
+                                type: d.type,
+                                route_no: d.route,
+                                model: d.model
+                            }, { onConflict: 'license_plate' });
+                            if (vError) throw vError;
+
+                            if(d.photo_id) { 
+                                const { error: pError } = await sb.from('photos').update({
+                                    license_plate: d.license_plate,
+                                    note: d.note,
+                                    location: d.location
+                                }).eq('id', d.photo_id);
+                                if (pError) throw pError;
+                            }
                         } else if (d.request_type === 'update_history') {
                             await sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
                             if (d.history_items && d.history_items.length > 0) {
@@ -1900,4 +1914,3 @@
     </script>
 </body>
 </html>
-```
