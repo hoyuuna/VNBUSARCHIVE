@@ -1001,12 +1001,22 @@
 
                     if (app.vehicle.currentHistoryData.length > 0) {
                         app.vehicle.currentHistoryData.forEach(h => {
+                            let displayPlate = h.license_plate;
+                            let displayNote = h.note || '';
+                            
+                            // Logic mới: Nếu note chứa "BKS cũ: XXX", lấy XXX làm BKS hiển thị và xóa khỏi note
+                            const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
+                            if (match) {
+                                displayPlate = match[1];
+                                displayNote = displayNote.replace(match[0], '').trim();
+                            }
+
                             tbody.innerHTML += `
                                 <tr>
-                                    <td class="font-bold">${h.license_plate}</td>
+                                    <td class="font-bold">${displayPlate}</td>
                                     <td>${h.operator}</td>
                                     <td>${h.route || '-'}</td>
-                                    <td class="text-xs text-gray-500">${h.note || ''}</td>
+                                    <td class="text-xs text-gray-500">${displayNote}</td>
                                 </tr>
                             `;
                         });
@@ -1665,13 +1675,18 @@
                     ul.innerHTML = '';
                     
                     app.vehicle.tempHistory.forEach((h, index) => {
+                        let displayPlate = h.license_plate;
+                        // Logic hiển thị BKS cũ trong danh sách edit
+                        const match = (h.note || '').match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
+                        if(match) displayPlate = match[1];
+
                         const li = document.createElement('li');
                         li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center group";
                         li.dataset.index = index;
                         li.innerHTML = `
                             <span>
                                 <b>${h.operator}</b> (${h.route || '?'}) 
-                                <span class="text-gray-500 italic"> - ${h.license_plate}</span>
+                                <span class="text-gray-500 italic"> - ${displayPlate}</span>
                             </span> 
                             <div class="flex items-center gap-3">
                                 <button type="button" onclick="app.vehicle.removeHistoryItem(${index})" class="text-red-500 hover:text-red-700 font-bold px-1">&times;</button>
