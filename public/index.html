@@ -208,7 +208,7 @@
                     </div>
 
                     <div class="bg-white p-1 border border-gray-300 shadow-sm mb-6">
-                        <img id="detail-img" src="" class="w-full h-auto block">
+                        <img id="detail-img" src="" class="w-full h-auto block" onerror="this.parentElement.style.display='none'">
                         <div class="bg-gray-100 p-2 mt-1 flex justify-between items-center text-xs text-gray-600 border-t border-gray-200">
                             <div id="detail-copyright">...</div>
                         </div>
@@ -634,7 +634,7 @@
                     grid.innerHTML = results.map(p => `
                         <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-200">
-                                <img src="${p.url}" class="w-full h-full object-cover">
+                                <img src="${p.url}" class="w-full h-full object-cover" onerror="this.closest('.bg-white').style.display='none'">
                             </div>
                             <div class="p-2.5">
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
@@ -729,7 +729,7 @@
                     if (topPhotos && topPhotos.length > 0) {
                         const main = topPhotos[0];
                         heroMain.innerHTML = `
-                            <img src="${main.url}" class="w-full h-[400px] object-cover block">
+                            <img src="${main.url}" class="w-full h-[400px] object-cover block" onerror="this.parentElement.style.display='none'">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
                                 <p class="text-white font-bold text-lg">${main.license_plate} - ${main.profiles?.username}</p>
                                 <p class="text-white text-xs"><i class="fa-solid fa-eye"></i> ${main.views || 0} lượt xem</p>
@@ -742,7 +742,7 @@
                             const p = topPhotos[i];
                             heroSub.innerHTML += `
                                 <div class="relative group cursor-pointer h-[196px]" onclick="app.views.loadDetail(${p.id})">
-                                    <img src="${p.url}" class="w-full h-full object-cover">
+                                    <img src="${p.url}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">
                                     <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
                                         <i class="fa-solid fa-eye"></i> ${p.views || 0}
                                     </div>
@@ -806,7 +806,7 @@
                     return `
                         <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-200">
-                                <img src="${p.url}" class="w-full h-full object-cover">
+                                <img src="${p.url}" class="w-full h-full object-cover" onerror="this.closest('.bg-white').style.display='none'">
                             </div>
                             <div class="p-2.5">
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
@@ -863,7 +863,7 @@
 
                             grid.innerHTML += `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                                    <img src="${p.url}">
+                                    <img src="${p.url}" onerror="this.parentElement.style.display='none'">
                                     ${statusBadge}
                                     <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
                                         ${p.license_plate} (${p.status === 'denied' ? 0 : (p.views || 0)})
@@ -897,7 +897,7 @@
                         } else {
                             likedGrid.innerHTML = likedPhotos.map(p => `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                                    <img src="${p.url}">
+                                    <img src="${p.url}" onerror="this.parentElement.style.display='none'">
                                     <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
                                         ${p.license_plate} - ${p.vehicles?.operator || 'N/A'}
                                     </div>
@@ -1189,7 +1189,7 @@
                                         <span class="text-xs text-gray-500">${p.profiles?.username || 'Ẩn danh'}</span>
                                     </div>
                                     <div class="relative h-40 bg-gray-200">
-                                        <img src="${p.url}" class="w-full h-full object-cover">
+                                        <img src="${p.url}" class="w-full h-full object-cover" onerror="this.style.display='none'">
                                     </div>
                                     <div class="admin-card-body">
                                         <div class="grid grid-cols-2 gap-2 mb-2">
