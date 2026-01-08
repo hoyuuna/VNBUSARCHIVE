@@ -429,14 +429,14 @@
                                 <input type="text" id="up-location" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                                 <div id="upload-map" class="mt-2 border border-gray-300 rounded-sm"></div>
                             </div>
-                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-2 border border-dashed border-gray-300">
+                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="text-[10px] text-gray-500 font-bold uppercase">Thiết bị (Tự động)</label>
-                                    <input type="text" id="up-exif-camera" class="w-full border border-gray-300 p-2 text-xs bg-gray-100" disabled placeholder="Chưa có dữ liệu">
+                                    <label class="text-xs text-gray-600 font-semibold block mb-1">Thiết bị (Tự động)</label>
+                                    <input type="text" id="up-camera" class="w-full border border-gray-300 p-2 text-sm bg-gray-100 rounded-sm" readonly>
                                 </div>
                                 <div>
-                                    <label class="text-[10px] text-gray-500 font-bold uppercase">Thông số (Tự động)</label>
-                                    <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2 text-xs bg-gray-100" disabled placeholder="Chưa có dữ liệu">
+                                    <label class="text-xs text-gray-600 font-semibold block mb-1">Thông số (Tự động)</label>
+                                    <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2 text-sm bg-gray-100 rounded-sm" readonly>
                                 </div>
                             </div>
                             <div class="md:col-span-2">
@@ -559,6 +559,7 @@
             detailMap: null,
             detailMarker: null,
             currentExif: { camera: 'N/A', params: 'N/A' },
+            searchTimeout: null,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -590,11 +591,14 @@
                     if (e.key === 'Enter') app.handleSearch();
                 });
 
-                app.upload.initMap();
-                
-                document.getElementById('up-location').addEventListener('blur', function() {
-                    if(this.value.trim()) app.utils.geocodeAddress(this.value.trim());
+                document.getElementById('up-location').addEventListener('input', function() {
+                    clearTimeout(app.searchTimeout);
+                    app.searchTimeout = setTimeout(() => {
+                        app.utils.geocodeAddress(this.value);
+                    }, 1000);
                 });
+
+                app.upload.initMap();
             },
             
             handleRoute: () => {
@@ -1503,8 +1507,8 @@
                     document.getElementById('preview-img').src = '';
                     app.rawFile = null;
                     app.currentExif = { camera: 'N/A', params: 'N/A' };
-                    document.getElementById('up-exif-camera').value = '';
-                    document.getElementById('up-exif-params').value = '';
+                    document.getElementById('up-camera').value = 'N/A';
+                    document.getElementById('up-exif-params').value = 'N/A';
                 },
 
                 handleFileSelect: async (e) => {
@@ -1535,8 +1539,7 @@
                                 camera: model,
                                 params: `f/${fNumber} | ${shutter}s | ISO ${iso}`
                             };
-                            
-                            document.getElementById('up-exif-camera').value = app.currentExif.camera;
+                            document.getElementById('up-camera').value = app.currentExif.camera;
                             document.getElementById('up-exif-params').value = app.currentExif.params;
                         });
 
@@ -2004,9 +2007,10 @@
                     } catch (e) { return "Vị trí không xác định"; }
                 },
 
-                geocodeAddress: async (text) => {
+                geocodeAddress: async (locationText) => {
+                    if (!locationText || locationText.length < 3) return;
                     try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(text + ', Việt Nam')}&limit=1`);
+                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationText + ', Việt Nam')}&limit=1`);
                         const data = await res.json();
                         if (data && data.length > 0) {
                             const { lat, lon } = data[0];
