@@ -66,7 +66,7 @@ export default async function handler(req, res) {
         }
 
 
-        const finalLimit = Math.min(parseInt(limit), 50);
+        const finalLimit = Math.min(parseInt(limit), 10);
         query = query.limit(finalLimit);
 
 
