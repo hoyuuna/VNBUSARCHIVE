@@ -15,7 +15,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
@@ -369,6 +369,11 @@
                         <label class="block font-bold text-sm mb-2">1. Chọn tệp</label>
                         <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:bg-black file:text-white hover:file:bg-gray-800" required/>
                         
+                        <div id="up-exif-preview" class="hidden mt-2 p-2 bg-white border border-gray-300 text-[10px] rounded-sm">
+                            <p><b>Thiết bị:</b> <span id="up-exif-camera"></span></p>
+                            <p><b>Thông số:</b> <span id="up-exif-params"></span></p>
+                        </div>
+
                         <div id="preview-box" class="hidden mt-4">
                             <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
                             <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200">
@@ -581,6 +586,18 @@
                 });
 
                 app.upload.initMap();
+                
+                document.getElementById('up-location').addEventListener('input', app.utils.debounce(async (e) => {
+                    const val = e.target.value.trim();
+                    if (val.length > 5) {
+                        const coords = await app.utils.geocode(val);
+                        if (coords) {
+                            app.uploadMap.setView(coords, 15);
+                            if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
+                            app.uploadMarker = L.marker(coords).addTo(app.uploadMap);
+                        }
+                    }
+                }, 1000));
             },
             
             handleRoute: () => {
@@ -1413,7 +1430,7 @@
                 initMap: () => {
                     app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '&copy; OpenStreetMap contributors'
+                        attribution: '&copy; OSM'
                     }).addTo(app.uploadMap);
 
                     app.uploadMap.on('click', async (e) => {
@@ -1486,6 +1503,7 @@
                 removeImage: () => {
                     document.getElementById('up-file').value = '';
                     document.getElementById('preview-box').classList.add('hidden');
+                    document.getElementById('up-exif-preview').classList.add('hidden');
                     document.getElementById('preview-img').src = '';
                     app.rawFile = null;
                     app.currentExif = { camera: 'N/A', params: 'N/A' };
@@ -1519,6 +1537,10 @@
                                 camera: model,
                                 params: `f/${fNumber} | ${shutter}s | ISO ${iso}`
                             };
+
+                            document.getElementById('up-exif-camera').innerText = app.currentExif.camera;
+                            document.getElementById('up-exif-params').innerText = app.currentExif.params;
+                            document.getElementById('up-exif-preview').classList.remove('hidden');
                         });
 
                         const img = new Image();
@@ -1865,6 +1887,14 @@
             },
 
             utils: {
+                debounce: (func, wait) => {
+                    let timeout;
+                    return function(...args) {
+                        clearTimeout(timeout);
+                        timeout = setTimeout(() => func.apply(this, args), wait);
+                    };
+                },
+
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -1971,6 +2001,16 @@
                     }
                 },
 
+                geocode: async (query) => {
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Việt Nam')}&limit=1`);
+                        const data = await res.json();
+                        if (data && data.length > 0) {
+                            return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+                        }
+                    } catch (e) { return null; }
+                },
+
                 reverseGeocode: async (lat, lng) => {
                     try {
                         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
@@ -1996,20 +2036,15 @@
                         }).addTo(app.detailMap);
                     }
 
-                    try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationText + ', Việt Nam')}&limit=1`);
-                        const data = await res.json();
-                        if (data && data.length > 0) {
-                            const { lat, lon } = data[0];
-                            const coords = [parseFloat(lat), parseFloat(lon)];
-                            app.detailMap.setView(coords, 15);
-                            if (app.detailMarker) app.detailMap.removeLayer(app.detailMarker);
-                            app.detailMarker = L.marker(coords).addTo(app.detailMap);
-                            setTimeout(() => app.detailMap.invalidateSize(), 200);
-                        } else {
-                            mapEl.style.display = 'none';
-                        }
-                    } catch (e) { mapEl.style.display = 'none'; }
+                    const coords = await app.utils.geocode(locationText);
+                    if (coords) {
+                        app.detailMap.setView(coords, 15);
+                        if (app.detailMarker) app.detailMap.removeLayer(app.detailMarker);
+                        app.detailMarker = L.marker(coords).addTo(app.detailMap);
+                        setTimeout(() => app.detailMap.invalidateSize(), 200);
+                    } else {
+                        mapEl.style.display = 'none';
+                    }
                 }
             },
 
