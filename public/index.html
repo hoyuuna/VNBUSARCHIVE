@@ -15,6 +15,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
 
     <script>
         tailwind.config = {
@@ -95,6 +99,8 @@
         #preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
         .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(6px, 1.8vw, 14px); }
         .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(6px, 1.8vw, 14px); }
+
+        #detail-map, #upload-map { width: 100%; height: 150px; z-index: 1; }
     </style>
 </head>
 <body class="antialiased">
@@ -258,7 +264,10 @@
                                 </tr>
                                 <tr>
                                     <td class="label">Vị trí chụp</td>
-                                    <td class="value-cell"><input type="text" id="info-location" class="info-input" readonly></td>
+                                    <td class="value-cell">
+                                        <input type="text" id="info-location" class="info-input" readonly>
+                                        <div id="detail-map" class="border-t border-gray-200"></div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td class="label">Ghi chú ảnh</td>
@@ -319,6 +328,20 @@
                              </button>
                         </div>
                     </div>
+
+                    <div class="bg-white border border-gray-300 shadow-sm rounded-sm">
+                        <div class="bg-gray-100 px-3 py-2 border-b border-gray-300 font-bold text-sm text-black">Thông số kỹ thuật</div>
+                        <table class="info-table mb-0 border-none">
+                            <tr>
+                                <td class="label">Thiết bị</td>
+                                <td class="value-cell"><input type="text" id="info-camera" class="info-input clickable-search" readonly></td>
+                            </tr>
+                            <tr>
+                                <td class="label">Thông số</td>
+                                <td class="value-cell"><input type="text" id="info-exif-params" class="info-input" readonly></td>
+                            </tr>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -337,6 +360,7 @@
                         <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do VNBUSARCHIVE thực hiện.</li>
                         <li><strong>Chất lượng ảnh:</strong> Ảnh không quá mờ, nhạt, nhòe hoặc vỡ nét. Có thể chỉnh sửa màu sắc, độ sáng nhưng không chấp nhận ảnh bị upscale bằng AI.</li>
                         <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3. <strong>CHỈ CHẤP NHẬN ẢNH NGANG (LANDSCAPE).</strong></li>
+                        <li><strong>Metadata:</strong> Ảnh bắt buộc phải chứa thông tin EXIF (Dòng máy, thông số chụp).</li>
                     </ul>
                 </div>
 
@@ -403,6 +427,7 @@
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Vị trí chụp</label>
                                 <input type="text" id="up-location" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                                <div id="upload-map" class="mt-2 border border-gray-300 rounded-sm"></div>
                             </div>
                             <div class="md:col-span-2">
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Ghi chú ảnh</label>
@@ -519,6 +544,11 @@
             currentVehicle: null,
             adminTab: 'photos',
             loadedCount: 0,
+            uploadMap: null,
+            uploadMarker: null,
+            detailMap: null,
+            detailMarker: null,
+            currentExif: { camera: 'N/A', params: 'N/A' },
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -537,10 +567,10 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                ['info-plate', 'info-operator', 'info-route', 'info-model'].forEach(id => {
+                ['info-plate', 'info-operator', 'info-route', 'info-model', 'info-camera'].forEach(id => {
                     const el = document.getElementById(id);
                     el.addEventListener('click', function() {
-                        if(this.readOnly && this.value && this.value !== '---') {
+                        if(this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
                             app.searchRedirect(this.value);
                         }
                     });
@@ -549,6 +579,8 @@
                 document.getElementById('search-input').addEventListener('keypress', function (e) {
                     if (e.key === 'Enter') app.handleSearch();
                 });
+
+                app.upload.initMap();
             },
             
             handleRoute: () => {
@@ -625,8 +657,9 @@
                         const route = (p.vehicles?.route_no || '').toLowerCase();
                         const model = (p.vehicles?.model || '').toLowerCase(); 
                         const uploader = (p.profiles?.username || '').toLowerCase();
+                        const camera = (p.camera_model || '').toLowerCase();
                         
-                        return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query);
+                        return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
                     });
 
                     if (results.length === 0) {
@@ -691,6 +724,7 @@
                     const searchBox = document.getElementById('header-search-box');
                     if (id === 'upload') {
                         searchBox.classList.add('hidden');
+                        setTimeout(() => app.uploadMap.invalidateSize(), 200);
                     } else {
                         searchBox.classList.remove('hidden');
                     }
@@ -826,10 +860,9 @@
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
                     
-                    // Lấy danh sách ảnh do user upload
                     const { data: photos, error } = await sb
                         .from('photos')
-                        .select('id, url, status, views, license_plate, created_at, likes') // Lưu ý: likes ở đây ko dùng nữa, nhưng cứ select
+                        .select('id, url, status, views, license_plate, created_at, likes')
                         .eq('uploader_id', app.user.id)
                         .order('created_at', {ascending: false});
                     
@@ -844,11 +877,8 @@
                     if(photos.length === 0) {
                         grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa đăng ảnh nào.</p>';
                     } else {
-                        // Tính tổng view từ bảng photos
-                        // Tính tổng like từ bảng photo_likes dựa trên danh sách photo_id
                         const photoIds = photos.map(p => p.id);
                         
-                        // Lấy tổng like thực tế từ bảng photo_likes
                         if (photoIds.length > 0) {
                              const { count } = await sb.from('photo_likes').select('*', { count: 'exact', head: true }).in('photo_id', photoIds);
                              totalLikes = count || 0;
@@ -883,7 +913,6 @@
                     const likedGrid = document.getElementById('liked-photos-grid');
                     likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Đang tải...</p>';
 
-                    // Lấy danh sách ảnh mà user đã like từ bảng photo_likes
                     const { data: likedData } = await sb.from('photo_likes').select('photo_id').eq('user_id', app.user.id);
                     const likedIds = likedData ? likedData.map(l => l.photo_id) : [];
                     
@@ -951,19 +980,19 @@
                     document.getElementById('info-location').value = photo.location || '---';
                     document.getElementById('info-note').value = photo.note || '---';
                     
+                    document.getElementById('info-camera').value = photo.camera_model || 'N/A';
+                    document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
+
                     document.getElementById('stat-uploader').innerText = photo.profiles?.username || 'Ẩn danh';
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
                     document.getElementById('stat-views').innerText = views;
                     
-                    // --- LOGIC LIKE MỚI ---
-                    // 1. Đếm tổng số like từ bảng photo_likes
                     let realLikeCount = 0;
                     const { count } = await sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
                     realLikeCount = isDenied ? 0 : (count || 0);
                     
                     document.getElementById('stat-likes').innerText = realLikeCount;
 
-                    // 2. Kiểm tra xem user hiện tại đã like chưa
                     let isLikedByMe = false;
                     if(app.user) {
                          const { data: likeData } = await sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle();
@@ -986,6 +1015,12 @@
                     app.views.loadHistory(historyPlate);
                     
                     app.views.switch('detail', false); 
+
+                    if (photo.location && photo.location !== '---') {
+                        app.utils.showDetailMap(photo.location);
+                    } else {
+                        document.getElementById('detail-map').style.display = 'none';
+                    }
                 },
 
                 loadHistory: async (plate) => {
@@ -1007,7 +1042,6 @@
                             let displayPlate = h.license_plate;
                             let displayNote = h.note || '';
                             
-                            // Logic mới: Nếu note chứa "BKS cũ: XXX", lấy XXX làm BKS hiển thị và xóa khỏi note
                             const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
                             if (match) {
                                 displayPlate = match[1];
@@ -1376,6 +1410,22 @@
             },
 
             upload: {
+                initMap: () => {
+                    app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(app.uploadMap);
+
+                    app.uploadMap.on('click', async (e) => {
+                        const { lat, lng } = e.latlng;
+                        if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
+                        app.uploadMarker = L.marker([lat, lng]).addTo(app.uploadMap);
+                        
+                        const address = await app.utils.reverseGeocode(lat, lng);
+                        document.getElementById('up-location').value = address;
+                    });
+                },
+
                 checkPlate: async (val) => {
                     const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
                     const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$/;
@@ -1438,6 +1488,7 @@
                     document.getElementById('preview-box').classList.add('hidden');
                     document.getElementById('preview-img').src = '';
                     app.rawFile = null;
+                    app.currentExif = { camera: 'N/A', params: 'N/A' };
                 },
 
                 handleFileSelect: async (e) => {
@@ -1448,6 +1499,27 @@
                             e.target.value = '';
                             return;
                         }
+
+                        EXIF.getData(file, function() {
+                            const model = EXIF.getTag(this, "Model");
+                            const fNumber = EXIF.getTag(this, "FNumber");
+                            const exposureTime = EXIF.getTag(this, "ExposureTime");
+                            const iso = EXIF.getTag(this, "ISOSpeedRatings");
+
+                            if (!model) {
+                                alert("Ảnh không chứa thông tin EXIF bắt buộc. Vui lòng chọn ảnh gốc.");
+                                e.target.value = '';
+                                return;
+                            }
+
+                            let shutter = exposureTime;
+                            if (exposureTime < 1) shutter = `1/${Math.round(1/exposureTime)}`;
+                            
+                            app.currentExif = {
+                                camera: model,
+                                params: `f/${fNumber} | ${shutter}s | ISO ${iso}`
+                            };
+                        });
 
                         const img = new Image();
                         const url = URL.createObjectURL(file);
@@ -1619,7 +1691,9 @@
                                     model: document.getElementById('up-model').value,
                                     location: document.getElementById('up-location').value,
                                     note: document.getElementById('up-note').value,
-                                    username: username
+                                    username: username,
+                                    camera_model: app.currentExif.camera,
+                                    exif_params: app.currentExif.params
                                 };
 
                                 const response = await fetch('/api/upload', {
@@ -1679,7 +1753,6 @@
                     
                     app.vehicle.tempHistory.forEach((h, index) => {
                         let displayPlate = h.license_plate;
-                        // Logic hiển thị BKS cũ trong danh sách edit
                         const match = (h.note || '').match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
                         if(match) displayPlate = match[1];
 
@@ -1858,7 +1931,6 @@
                     });
                 },
                 
-                // --- UPDATE: LOGIC LIKE MỚI DÙNG BẢNG photo_likes ---
                 handleLike: async () => {
                     if(!app.user) return app.auth.check();
                     if(!app.currentPhoto) return;
@@ -1869,10 +1941,9 @@
                     const likeCountEl = document.getElementById('stat-likes');
                     let currentCount = parseInt(likeCountEl.innerText) || 0;
 
-                    const isLiked = likeBtn.classList.contains('bg-gray-400'); // Kiểm tra trạng thái UI hiện tại
+                    const isLiked = likeBtn.classList.contains('bg-gray-400');
 
                     if (isLiked) {
-                        // UNLIKE: Xóa khỏi bảng photo_likes
                         const { error } = await sb.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', app.user.id);
                         
                         if (!error) {
@@ -1883,7 +1954,6 @@
                             alert("Lỗi khi bỏ thích: " + error.message);
                         }
                     } else {
-                        // LIKE: Thêm vào bảng photo_likes
                         const { error } = await sb.from('photo_likes').insert({ photo_id: photoId, user_id: app.user.id });
                         
                         if (!error) {
@@ -1891,7 +1961,7 @@
                              likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
                              likeCountEl.innerText = currentCount + 1;
                         } else {
-                            if (error.code === '23505') { // Lỗi trùng lặp (đã like rồi)
+                            if (error.code === '23505') {
                                 likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
                                 likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
                             } else {
@@ -1899,6 +1969,47 @@
                             }
                         }
                     }
+                },
+
+                reverseGeocode: async (lat, lng) => {
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                        const data = await res.json();
+                        const addr = data.address;
+                        const city = addr.city || addr.town || addr.village || addr.state || '';
+                        const road = addr.road || '';
+                        const suburb = addr.suburb || addr.quarter || '';
+                        
+                        let result = [road, suburb, city].filter(Boolean).join(', ');
+                        return result.replace(', Việt Nam', '');
+                    } catch (e) { return "Vị trí không xác định"; }
+                },
+
+                showDetailMap: async (locationText) => {
+                    const mapEl = document.getElementById('detail-map');
+                    mapEl.style.display = 'block';
+                    
+                    if (!app.detailMap) {
+                        app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; OSM'
+                        }).addTo(app.detailMap);
+                    }
+
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationText + ', Việt Nam')}&limit=1`);
+                        const data = await res.json();
+                        if (data && data.length > 0) {
+                            const { lat, lon } = data[0];
+                            const coords = [parseFloat(lat), parseFloat(lon)];
+                            app.detailMap.setView(coords, 15);
+                            if (app.detailMarker) app.detailMap.removeLayer(app.detailMarker);
+                            app.detailMarker = L.marker(coords).addTo(app.detailMap);
+                            setTimeout(() => app.detailMap.invalidateSize(), 200);
+                        } else {
+                            mapEl.style.display = 'none';
+                        }
+                    } catch (e) { mapEl.style.display = 'none'; }
                 }
             },
 
@@ -1973,4 +2084,3 @@
     </script>
 </body>
 </html>
-
