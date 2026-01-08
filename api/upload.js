@@ -47,7 +47,9 @@ export default async function handler(req, res) {
                 license_plate: metadata.plate,
                 location: metadata.location,
                 note: metadata.note,
-                status: 'pending'
+                status: 'pending',
+                camera_model: metadata.camera_model,
+                exif_params: metadata.exif_params
             })
             .select()
             .single();
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
                     username: "VBS Logger",
                     embeds: [{
                         title: "📥 ẢNH MỚI CHỜ DUYỆT (Catbox)",
-                        description: `**BKS:** ${metadata.plate}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
+                        description: `**BKS:** ${metadata.plate}\n**Máy:** ${metadata.camera_model}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
                         thumbnail: { url: publicUrl },
                         color: 16776960
                     }]
