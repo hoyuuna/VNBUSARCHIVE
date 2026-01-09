@@ -109,9 +109,22 @@
         .filter-item:hover { background-color: #f5f7fa; color: #0056b3; }
         .filter-item.selected { font-weight: bold; color: #0056b3; background-color: #f0f9ff; }
         .filter-item i { width: 20px; text-align: center; }
+
+        /* Zoom Modal */
+        .zoom-img-cursor { cursor: zoom-in; }
+        .zoom-img-active { cursor: zoom-out; transform: scale(2); }
     </style>
 </head>
 <body class="antialiased">
+
+    <!-- Admin Zoom Modal -->
+    <div id="admin-zoom-modal" class="hidden fixed inset-0 z-[2000] bg-black/95 flex items-center justify-center p-4" onclick="app.admin.closeZoom()">
+        <img id="admin-zoom-img" src="" class="max-w-full max-h-full object-contain transition-transform duration-300 zoom-img-cursor" onclick="event.stopPropagation(); this.classList.toggle('zoom-img-active');">
+        <button onclick="app.admin.closeZoom()" class="absolute top-4 right-4 text-white hover:text-red-500 text-3xl z-[2001]"><i class="fa-solid fa-xmark"></i></button>
+        <div class="absolute bottom-4 left-0 w-full text-center text-white text-xs pointer-events-none">
+            Click vào ảnh để phóng to/thu nhỏ
+        </div>
+    </div>
 
     <div id="auth-modal" class="auth-modal">
         <div class="auth-box">
@@ -163,8 +176,8 @@
                     <a href="/profile" class="nav-link">
                         <i class="fa-solid fa-circle-user md:mr-1"></i> <span id="nav-username" class="hidden md:inline">Tài khoản</span>
                     </a>
-                    <a href="/admin" id="nav-admin" class="hidden nav-link text-red-600">
-                        <i class="fa-solid fa-shield-halved md:mr-1"></i> <span class="hidden md:inline">Admin</span>
+                    <a href="/admin" id="nav-admin" class="hidden nav-link text-red-600 transition-colors duration-200">
+                        <i id="nav-admin-icon" class="fa-solid fa-shield-halved md:mr-1"></i> <span class="hidden md:inline">Admin</span>
                     </a>
                     <a href="/upload" class="text-white bg-black px-3 py-1.5 md:px-4 rounded-sm hover:bg-gray-800 transition">
                         <i class="fa-solid fa-upload md:mr-1"></i> <span class="hidden md:inline">Đăng ảnh</span>
@@ -835,6 +848,7 @@
                     
                     if(app.role === 'admin') {
                         document.getElementById('nav-admin').classList.remove('hidden');
+                        app.admin.checkNotification();
                     } else {
                         document.getElementById('nav-admin').classList.add('hidden');
                     }
@@ -872,7 +886,10 @@
                         app.views.loadHome();
                     }
                     if(id === 'account') app.views.loadAccount();
-                    if(id === 'admin') app.admin.loadTab(app.adminTab);
+                    if(id === 'admin') {
+                        app.admin.refreshCounts();
+                        app.admin.loadTab(app.adminTab);
+                    }
                 },
                 
                 loadHome: async () => {
@@ -1336,8 +1353,61 @@
             },
 
             admin: {
+                adminInterval: null,
+                
+                checkNotification: async () => {
+                    if (app.role !== 'admin') return;
+                    
+                    const total = await app.admin.refreshCounts();
+                    
+                    const iconEl = document.getElementById('nav-admin-icon');
+                    if (app.admin.adminInterval) clearInterval(app.admin.adminInterval);
+                    iconEl.className = "fa-solid fa-shield-halved md:mr-1"; 
+                    
+                    if (total > 0) {
+                        let showNumber = false;
+                        app.admin.adminInterval = setInterval(() => {
+                            showNumber = !showNumber;
+                            if(showNumber) {
+                                const num = total > 9 ? 9 : total;
+                                iconEl.className = `fa-solid fa-${num} md:mr-1`;
+                            } else {
+                                iconEl.className = "fa-solid fa-shield-halved md:mr-1";
+                            }
+                        }, 3000);
+                    }
+                },
+
+                refreshCounts: async () => {
+                    try {
+                        const { count: pCount } = await sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+                        const { count: rCount } = await sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+                        
+                        document.getElementById('count-photos').innerText = pCount || 0;
+                        document.getElementById('count-requests').innerText = rCount || 0;
+                        
+                        return (pCount || 0) + (rCount || 0);
+                    } catch(e) { console.error(e); return 0; }
+                },
+
+                openZoom: (url) => {
+                    const modal = document.getElementById('admin-zoom-modal');
+                    const img = document.getElementById('admin-zoom-img');
+                    img.src = url;
+                    img.classList.remove('zoom-img-active');
+                    modal.classList.remove('hidden');
+                },
+
+                closeZoom: () => {
+                     document.getElementById('admin-zoom-modal').classList.add('hidden');
+                     document.getElementById('admin-zoom-img').src = "";
+                },
+
                 loadTab: async (tab) => {
                     app.adminTab = tab;
+                    // Trigger refresh counts in background
+                    app.admin.refreshCounts().then(total => app.admin.checkNotification());
+                    
                     const content = document.getElementById('admin-content');
                     content.innerHTML = '<p class="text-gray-500 italic p-4">Đang tải...</p>';
                     
@@ -1346,10 +1416,8 @@
 
                     try {
                         if (tab === 'photos') {
-                            const { data: photos, count, error } = await sb.from('photos').select('*, profiles(username), vehicles(*)', { count: 'exact' }).eq('status', 'pending');
+                            const { data: photos, error } = await sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
                             if (error) throw error;
-
-                            document.getElementById('count-photos').innerText = count || 0;
                             
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
@@ -1369,6 +1437,9 @@
                                     </div>
                                     <div class="relative h-40 bg-gray-200">
                                         <img src="${p.url}" class="w-full h-full object-cover">
+                                        <button onclick="app.admin.openZoom('${p.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh">
+                                            <i class="fa-solid fa-expand"></i>
+                                        </button>
                                     </div>
                                     <div class="admin-card-body">
                                         <div class="grid grid-cols-2 gap-2 mb-2">
@@ -1419,7 +1490,7 @@
                             if(error) throw error;
 
                             if(!reqs) reqs = [];
-                            document.getElementById('count-requests').innerText = reqs.length;
+                            
                             if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
                             const userIds = [...new Set(reqs.map(r => r.requester_id))];
