@@ -101,6 +101,14 @@
         .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(6px, 1.8vw, 14px); }
 
         #detail-map, #upload-map { width: 100%; height: 150px; z-index: 1; }
+
+        /* Filter Menu Styles */
+        .filter-menu { display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #ddd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 4px; width: 200px; z-index: 60; margin-top: 4px; }
+        .filter-menu.active { display: block; }
+        .filter-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; color: #333; display: flex; justify-content: space-between; align-items: center; }
+        .filter-item:hover { background-color: #f5f7fa; color: #0056b3; }
+        .filter-item.selected { font-weight: bold; color: #0056b3; background-color: #f0f9ff; }
+        .filter-item i { width: 20px; text-align: center; }
     </style>
 </head>
 <body class="antialiased">
@@ -162,11 +170,43 @@
                         <i class="fa-solid fa-upload md:mr-1"></i> <span class="hidden md:inline">Đăng ảnh</span>
                     </a>
                 </nav>
-                <div id="header-search-box" class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm overflow-hidden bg-white">
+                <div id="header-search-box" class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm bg-white relative">
                     <input type="text" id="search-input" placeholder="Tìm kiếm..." class="px-3 py-1.5 text-sm outline-none w-full md:w-64">
+                    
                     <button id="btn-clear-search" onclick="app.views.loadHome()" class="hidden text-gray-400 hover:text-red-500 px-2">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
+                    
+                    <div class="relative border-l border-gray-300">
+                        <button id="btn-filter-toggle" onclick="app.search.toggleFilter()" class="text-gray-500 hover:text-vbs-blue px-2 py-1.5 bg-white h-full" title="Bộ lọc tìm kiếm">
+                            <i class="fa-solid fa-filter"></i>
+                        </button>
+                        <div id="search-filter-menu" class="filter-menu">
+                            <div class="p-2 bg-gray-50 border-b border-gray-200 text-[10px] font-bold text-gray-500 uppercase">Tìm kiếm theo:</div>
+                            <div class="filter-item selected" onclick="app.search.setFilter('all')" data-filter="all">
+                                <span>Tất cả</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                            <div class="filter-item" onclick="app.search.setFilter('plate')" data-filter="plate">
+                                <span>Biển kiểm soát</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                            <div class="filter-item" onclick="app.search.setFilter('route')" data-filter="route">
+                                <span>Số tuyến</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                            <div class="filter-item" onclick="app.search.setFilter('operator')" data-filter="operator">
+                                <span>Đơn vị vận hành</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                            <div class="filter-item" onclick="app.search.setFilter('model')" data-filter="model">
+                                <span>Dòng xe (Model)</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                            <div class="filter-item" onclick="app.search.setFilter('uploader')" data-filter="uploader">
+                                <span>Người đăng</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                            <div class="filter-item" onclick="app.search.setFilter('camera')" data-filter="camera">
+                                <span>Thiết bị chụp</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
                     <button onclick="app.handleSearch()" class="bg-gray-100 text-gray-600 px-3 py-1.5 border-l border-gray-300 hover:bg-gray-200">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
@@ -560,6 +600,7 @@
             detailMarker: null,
             currentExif: { camera: 'N/A', params: 'N/A' },
             searchTimeout: null,
+            currentFilter: 'all',
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -578,11 +619,20 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                ['info-plate', 'info-operator', 'info-route', 'info-model', 'info-camera'].forEach(id => {
+                // Update click handlers for detail fields to support specific filters
+                const fieldMap = {
+                    'info-plate': 'plate',
+                    'info-operator': 'operator',
+                    'info-route': 'route',
+                    'info-model': 'model',
+                    'info-camera': 'camera'
+                };
+
+                Object.keys(fieldMap).forEach(id => {
                     const el = document.getElementById(id);
                     el.addEventListener('click', function() {
                         if(this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
-                            app.searchRedirect(this.value);
+                            app.searchRedirect(this.value, fieldMap[id]);
                         }
                     });
                 });
@@ -596,6 +646,15 @@
                     app.searchTimeout = setTimeout(() => {
                         app.utils.geocodeAddress(this.value);
                     }, 1000);
+                });
+
+                // Close filter menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    const menu = document.getElementById('search-filter-menu');
+                    const btn = document.getElementById('btn-filter-toggle');
+                    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                        menu.classList.remove('active');
+                    }
                 });
 
                 app.upload.initMap();
@@ -616,6 +675,9 @@
                     if(id) app.views.loadDetail(id);
                 } else if (path.startsWith('/search')) {
                     const q = searchParams.get('q');
+                    const filter = searchParams.get('filter') || 'all';
+                    app.search.setFilter(filter, false); // Update UI only
+                    
                     if(q) {
                         document.getElementById('search-input').value = decodeURIComponent(q);
                         app.handleSearch();
@@ -627,28 +689,63 @@
                 }
             },
             
-            searchRedirect: (query) => {
-                window.location.href = `/search?q=${encodeURIComponent(query)}`;
+            searchRedirect: (query, filterType = 'all') => {
+                window.location.href = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
+            },
+            
+            search: {
+                toggleFilter: () => {
+                    document.getElementById('search-filter-menu').classList.toggle('active');
+                },
+                setFilter: (type, updateUrl = true) => {
+                    app.currentFilter = type;
+                    
+                    // Update UI
+                    document.querySelectorAll('.filter-item').forEach(item => {
+                        item.classList.remove('selected');
+                        item.querySelector('.check-icon').classList.add('opacity-0');
+                        if(item.dataset.filter === type) {
+                            item.classList.add('selected');
+                            item.querySelector('.check-icon').classList.remove('opacity-0');
+                        }
+                    });
+                    
+                    document.getElementById('search-filter-menu').classList.remove('active');
+                    
+                    // If on search page and updateUrl is true, refresh search
+                    if (updateUrl && window.location.pathname.includes('/search')) {
+                        app.handleSearch();
+                    }
+                }
             },
             
             handleSearch: async () => {
                 const query = document.getElementById('search-input').value.trim().toLowerCase();
                 const clearBtn = document.getElementById('btn-clear-search');
+                const filterType = app.currentFilter;
                 
                 if(!query) {
                     if (window.location.pathname !== '/') window.location.href = '/';
                     return app.views.loadHome();
                 }
 
-                if(!window.location.pathname.includes('/search') || new URLSearchParams(window.location.search).get('q') !== query) {
-                    window.location.href = `/search?q=${encodeURIComponent(query)}`;
+                // Update URL if needed
+                const currentParams = new URLSearchParams(window.location.search);
+                if(!window.location.pathname.includes('/search') || currentParams.get('q') !== query || currentParams.get('filter') !== filterType) {
+                    window.location.href = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
                     return;
                 }
 
                 app.views.switch('home', false); 
                 document.getElementById('hero-section').style.display = 'none';
                 document.getElementById('load-more-container').classList.add('hidden');
-                document.getElementById('grid-title').innerText = `Kết quả tìm kiếm cho: "${query}"`;
+                
+                // Update title based on filter
+                let filterName = "Tất cả";
+                const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
+                if(filterEl) filterName = filterEl.innerText;
+                
+                document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${query}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
                 clearBtn.classList.remove('hidden');
                 
                 const grid = document.getElementById('photo-grid');
@@ -677,7 +774,23 @@
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
                         
-                        return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
+                        // Filter logic based on type
+                        if (filterType === 'plate') {
+                            return plate.includes(query) || currentPlate.includes(query);
+                        } else if (filterType === 'route') {
+                            return route.includes(query);
+                        } else if (filterType === 'operator') {
+                            return op.includes(query);
+                        } else if (filterType === 'model') {
+                            return model.includes(query);
+                        } else if (filterType === 'uploader') {
+                            return uploader.includes(query);
+                        } else if (filterType === 'camera') {
+                            return camera.includes(query);
+                        } else {
+                            // Default 'all'
+                            return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
+                        }
                     });
 
                     if (results.length === 0) {
@@ -768,6 +881,7 @@
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
+                    app.search.setFilter('all', false); // Reset filter UI to All
                     
                     app.loadedCount = 0;
 
@@ -2121,5 +2235,3 @@
     </script>
 </body>
 </html>
-
-
