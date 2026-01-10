@@ -860,10 +860,26 @@
             },
 
             views: {
-                switch: (id, updateUrl = true) => {
+                switch: async (id, updateUrl = true) => {
                     if (updateUrl && id === 'home' && window.location.pathname !== '/') {
                         window.location.href = '/';
                         return;
+                    }
+
+                    // SECURITY CHECK FOR ADMIN
+                    if (id === 'admin') {
+                        if (!app.user) {
+                            app.auth.check();
+                            return;
+                        }
+                        // Verify directly with DB to prevent console tampering
+                        const { data: securityCheck } = await sb.from('profiles').select('role').eq('id', app.user.id).single();
+                        if (!securityCheck || securityCheck.role !== 'admin') {
+                            alert("Truy cập bị từ chối: Bạn không phải là Admin.");
+                            if(window.location.pathname === '/admin') window.history.pushState({}, '', '/');
+                            app.views.switch('home', false);
+                            return;
+                        }
                     }
 
                     const searchBox = document.getElementById('header-search-box');
@@ -874,7 +890,7 @@
                         searchBox.classList.remove('hidden');
                     }
 
-                    if ((id === 'account' || id === 'upload' || id === 'admin') && !app.user) {
+                    if ((id === 'account' || id === 'upload') && !app.user) {
                          app.auth.check();
                     }
 
