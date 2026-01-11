@@ -14,6 +14,7 @@ export default async function handler(req, res) {
 
         const formData = new FormData();
         formData.append('reqtype', 'fileupload');
+        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2');
         formData.append('fileToUpload', blob, 'image.jpg');
 
         const cbRes = await fetch('https://catbox.moe/user/api.php', {
