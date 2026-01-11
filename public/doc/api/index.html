@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VNBUSARCHIVE API Documentation</title>
+    <title>VNBUSARCHIVE - API</title>
     <link rel="icon" href="https://iili.io/fw70i22.png">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -103,7 +103,7 @@
         <main class="flex-1 py-8 md:pl-12">
             
             <section id="intro" class="mb-12 scroll-mt-24">
-                <h1 class="text-3xl font-bold text-gray-900 mb-6">API Documentation</h1>
+                <h1 class="text-3xl font-bold text-gray-900 mb-6">Tài liệu API</h1>
                 
                 <div class="bg-amber-50 border border-amber-200 rounded-md p-4 mb-6 text-sm text-amber-900 flex gap-3 items-start shadow-sm">
                     <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-lg"></i>
@@ -176,11 +176,11 @@
                             <button onclick="switchCode('js')" class="text-xs font-bold px-3 py-1 text-gray-500 hover:text-gray-800 tab-code" id="tab-js">JavaScript</button>
                         </div>
                         <div id="code-curl" class="code-block">
-                            <pre class="mt-0 rounded-t-none"><code class="language-bash">curl -X GET "https://vnbusarchive.qzz.io/api/search?plate=51B&sort=views&limit=5" \
+                            <pre class="mt-0 rounded-t-none"><code class="language-bash">curl -X GET "https://vnbusarchive.qzz.io/get-photos/search?plate=51B&sort=views&limit=5" \
 -H "Accept: application/json"</code></pre>
                         </div>
                         <div id="code-js" class="code-block hidden">
-                            <pre class="mt-0 rounded-t-none"><code class="language-javascript">fetch('https://vnbusarchive.qzz.io/api/search?plate=51B&sort=views&limit=5')
+                            <pre class="mt-0 rounded-t-none"><code class="language-javascript">fetch('https://vnbusarchive.qzz.io/get-photos/search?plate=51B&sort=views&limit=5')
   .then(response => response.json())
   .then(data => console.log(data));</code></pre>
                         </div>
@@ -192,7 +192,7 @@
   "success": true,
   "count": 1,
   "filter": {
-    "plate": "51B",
+    "plate": "51B12",
     "sort": "views",
     "limit": 5
   },
@@ -392,3 +392,4 @@
 </body>
 
 </html>
+
