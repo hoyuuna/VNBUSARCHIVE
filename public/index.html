@@ -113,6 +113,12 @@
         /* Zoom Modal */
         .zoom-img-cursor { cursor: zoom-in; }
         .zoom-img-active { cursor: zoom-out; transform: scale(2); }
+
+        /* Suggestion Box */
+        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #ddd; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none; }
+        .suggestion-box.active { display: block; }
+        .suggestion-item { padding: 8px 10px; cursor: pointer; font-size: 0.85rem; }
+        .suggestion-item:hover { background-color: #f0f9ff; color: #0056b3; }
     </style>
 </head>
 <body class="antialiased">
@@ -295,6 +301,10 @@
                                     <td class="value-cell"><input type="text" id="info-plate" class="info-input clickable-search" readonly></td>
                                 </tr>
                                 <tr>
+                                    <td class="label">Ngày chụp</td>
+                                    <td class="value-cell"><input type="date" id="info-date" class="info-input" readonly></td>
+                                </tr>
+                                <tr>
                                     <td class="label">Đơn vị vận hành</td>
                                     <td class="value-cell"><input type="text" id="info-operator" class="info-input clickable-search" readonly></td>
                                 </tr>
@@ -313,7 +323,10 @@
                                 </tr>
                                 <tr>
                                     <td class="label">Dòng xe (Model)</td>
-                                    <td class="value-cell"><input type="text" id="info-model" class="info-input clickable-search" readonly></td>
+                                    <td class="value-cell relative">
+                                        <input type="text" id="info-model" class="info-input clickable-search" readonly autocomplete="off">
+                                        <div id="info-model-suggestions" class="suggestion-box"></div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td class="label">Vị trí chụp</td>
@@ -459,6 +472,10 @@
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
+                                <label class="text-xs text-gray-600 font-semibold block mb-1">Ngày chụp *</label>
+                                <input type="date" id="up-date" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
+                            </div>
+                            <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Đơn vị vận hành *</label>
                                 <input type="text" id="up-operator" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
                             </div>
@@ -473,9 +490,10 @@
                                 <label class="text-xs text-gray-600 font-semibold block mb-1" id="lbl-route">Tuyến</label>
                                 <input type="text" id="up-route" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
                             </div>
-                            <div>
+                            <div class="relative">
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Dòng xe (Model)</label>
-                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm rounded-sm" autocomplete="off">
+                                <div id="up-model-suggestions" class="suggestion-box"></div>
                             </div>
                             <div>
                                 <label class="text-xs text-gray-600 font-semibold block mb-1">Vị trí chụp</label>
@@ -668,9 +686,18 @@
                     if (!menu.contains(e.target) && !btn.contains(e.target)) {
                         menu.classList.remove('active');
                     }
+                    
+                    // Close suggestions
+                    document.querySelectorAll('.suggestion-box').forEach(box => {
+                        if(!box.contains(e.target) && !box.previousElementSibling.contains(e.target)) {
+                            box.classList.remove('active');
+                        }
+                    });
                 });
 
                 app.upload.initMap();
+                app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
+                app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
             },
             
             handleRoute: () => {
@@ -765,10 +792,12 @@
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
+                    // Prioritize taken_at for search results
                     const { data: allPhotos, error } = await sb
                         .from('photos')
                         .select('*, profiles(username), vehicles(*)')
                         .eq('status', 'approved')
+                        .order('taken_at', { ascending: false, nullsFirst: false })
                         .order('created_at', { ascending: false });
 
                     if (error) throw error;
@@ -821,7 +850,7 @@
                                 <div class="text-xs text-vbs-blue font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
                                 <div class="text-[10px] text-gray-500 mt-1 flex justify-between">
                                     <span>${p.profiles?.username || 'Ẩn danh'}</span>
-                                    <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
+                                    <span>${new Date(p.taken_at || p.created_at).toLocaleDateString('vi-VN')}</span>
                                 </div>
                             </div>
                         </div>
@@ -1145,6 +1174,10 @@
                     document.getElementById('info-location').value = photo.location || '---';
                     document.getElementById('info-note').value = photo.note || '---';
                     
+                    // Date logic: Use taken_at if available, else created_at
+                    const displayDate = photo.taken_at || photo.created_at;
+                    document.getElementById('info-date').value = displayDate ? displayDate.split('T')[0] : '';
+                    
                     document.getElementById('info-camera').value = photo.camera_model || 'N/A';
                     document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
 
@@ -1261,7 +1294,7 @@
                             btnSave.innerText = "Lưu ngay lập tức";
                             document.getElementById('info-plate').readOnly = false;
                         } else {
-                            noticeText.innerText = "Bạn đang ở chế độ chỉnh sửa. Thay đổi sẽ được gửi yêu cầu duyệt.";
+                            noticeText.innerText = "Bạn đang ở chế độ chỉnh sửa. Thay đổi sẽ được gửi yêu cầu duyệt (Trừ ngày chụp).";
                             btnSave.innerText = "Gửi yêu cầu";
                         }
                     } else {
@@ -1295,7 +1328,8 @@
                         route: document.getElementById('info-route').value,
                         model: document.getElementById('info-model').value,
                         location: document.getElementById('info-location').value,
-                        note: document.getElementById('info-note').value
+                        note: document.getElementById('info-note').value,
+                        taken_at: document.getElementById('info-date').value
                     };
 
                     if (!payload.license_plate || !payload.operator || !payload.type || !payload.route || !payload.model || !payload.location) {
@@ -1305,6 +1339,14 @@
                     }
 
                     try {
+                        // Special handling for Date Taken: Owner/Admin can edit directly
+                        if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin') {
+                            if (payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at) {
+                                await sb.from('photos').update({ taken_at: payload.taken_at }).eq('id', app.currentPhoto.id);
+                                app.currentPhoto.taken_at = payload.taken_at;
+                            }
+                        }
+
                         if (app.role === 'admin') {
                             const { error: vError } = await sb.from('vehicles').upsert({
                                 license_plate: payload.license_plate,
@@ -1342,6 +1384,7 @@
                             
                             app.edit.cancel();
                         } else {
+                            // For normal users, send request for other fields
                             const reqData = {
                                 requester_id: app.user.id,
                                 license_plate: payload.license_plate,
@@ -1356,7 +1399,7 @@
                             const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
 
-                            alert("Yêu cầu chỉnh sửa đã được gửi và đang chờ Admin duyệt.");
+                            alert("Yêu cầu chỉnh sửa đã được gửi và đang chờ Admin duyệt (Ngày chụp đã được cập nhật ngay nếu bạn là người đăng).");
                             app.edit.cancel();
                         }
                     } catch (err) {
@@ -1647,11 +1690,12 @@
 
                 checkPlate: async (val) => {
                     const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-                    const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$/;
+                    // Updated regex to include T123456 format
+                    const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$|^T\d{6}$/;
                     const msg = document.getElementById('plate-msg');
                     
                     if (!regex.test(plate)) {
-                        msg.innerText = "Định dạng BKS không hợp lệ (VD: 51B12345, 29LD12345)";
+                        msg.innerText = "Định dạng BKS không hợp lệ (VD: 51B12345, 29LD12345, T123456)";
                         msg.className = "text-xs mt-1 text-red-600 font-bold";
                         return;
                     }
@@ -1710,6 +1754,7 @@
                     app.currentExif = { camera: 'N/A', params: 'N/A' };
                     document.getElementById('up-camera').value = 'N/A';
                     document.getElementById('up-exif-params').value = 'N/A';
+                    document.getElementById('up-date').value = '';
                 },
 
                 handleFileSelect: async (e) => {
@@ -1726,6 +1771,7 @@
                             const fNumber = EXIF.getTag(this, "FNumber");
                             const exposureTime = EXIF.getTag(this, "ExposureTime");
                             const iso = EXIF.getTag(this, "ISOSpeedRatings");
+                            const dateTimeOriginal = EXIF.getTag(this, "DateTimeOriginal");
 
                             if (!model) {
                                 alert("Ảnh không chứa thông tin EXIF bắt buộc. Vui lòng chọn ảnh gốc.");
@@ -1742,6 +1788,13 @@
                             };
                             document.getElementById('up-camera').value = app.currentExif.camera;
                             document.getElementById('up-exif-params').value = app.currentExif.params;
+
+                            // Auto fill date taken
+                            if (dateTimeOriginal) {
+                                // EXIF date format is usually "YYYY:MM:DD HH:MM:SS"
+                                const datePart = dateTimeOriginal.split(' ')[0].replace(/:/g, '-');
+                                document.getElementById('up-date').value = datePart;
+                            }
                         });
 
                         const img = new Image();
@@ -1878,8 +1931,9 @@
                     const valRoute = document.getElementById('up-route').value.trim();
                     const valModel = document.getElementById('up-model').value.trim();
                     const valLoc = document.getElementById('up-location').value.trim();
+                    const valDate = document.getElementById('up-date').value;
 
-                    if (!valPlate || !valOp || !valRoute || !valModel || !valLoc) {
+                    if (!valPlate || !valOp || !valRoute || !valModel || !valLoc || !valDate) {
                         alert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
                         return;
                     }
@@ -1914,6 +1968,7 @@
                                     model: document.getElementById('up-model').value,
                                     location: document.getElementById('up-location').value,
                                     note: document.getElementById('up-note').value,
+                                    taken_at: document.getElementById('up-date').value,
                                     username: username,
                                     camera_model: app.currentExif.camera,
                                     exif_params: app.currentExif.params
@@ -2248,6 +2303,45 @@
                             mapEl.style.display = 'none';
                         }
                     } catch (e) { mapEl.style.display = 'none'; }
+                },
+
+                setupModelSuggestions: (inputId, suggestionId) => {
+                    const input = document.getElementById(inputId);
+                    const box = document.getElementById(suggestionId);
+                    let timeout = null;
+
+                    input.addEventListener('input', function() {
+                        const query = this.value.trim();
+                        if(query.length < 1) {
+                            box.classList.remove('active');
+                            return;
+                        }
+
+                        clearTimeout(timeout);
+                        timeout = setTimeout(async () => {
+                            // Fetch distinct models from vehicles table
+                            const { data } = await sb.from('vehicles')
+                                .select('model')
+                                .ilike('model', `%${query}%`)
+                                .limit(10);
+                            
+                            if(data && data.length > 0) {
+                                // Filter unique models in JS since Supabase JS client doesn't support distinct easily on select
+                                const uniqueModels = [...new Set(data.map(item => item.model))];
+                                
+                                if(uniqueModels.length > 0) {
+                                    box.innerHTML = uniqueModels.map(m => 
+                                        `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                                    ).join('');
+                                    box.classList.add('active');
+                                } else {
+                                    box.classList.remove('active');
+                                }
+                            } else {
+                                box.classList.remove('active');
+                            }
+                        }, 300);
+                    });
                 }
             },
 
