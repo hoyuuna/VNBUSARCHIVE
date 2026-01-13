@@ -357,6 +357,12 @@
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
         <div id="home" class="view-section active">
+            <!-- Announcement Banner Section -->
+            <div id="announcement-container" class="hidden mb-8 w-full">
+                 <div id="announcement-wrapper" class="relative w-full aspect-video rounded-lg overflow-hidden shadow-sm border border-vbs-border bg-gray-100">
+                 </div>
+            </div>
+
             <div class="bg-white border border-vbs-border mb-8 rounded-lg shadow-sm overflow-hidden" id="hero-section">
                 <div class="bg-white px-4 py-3 border-b border-vbs-border">
                     <h3 class="font-bold text-sm uppercase text-black tracking-wide">Ảnh được xem nhiều nhất</h3>
@@ -756,6 +762,7 @@
             currentExif: { camera: 'N/A', params: 'N/A' },
             searchTimeout: null,
             currentFilter: 'all',
+            alertCallback: null,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -819,13 +826,15 @@
                 app.upload.initMap();
                 app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
                 app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+                
+                app.utils.loadAnnouncements();
             },
 
             ui: {
                 lockScroll: () => document.body.classList.add('no-scroll'),
                 unlockScroll: () => document.body.classList.remove('no-scroll'),
 
-                showAlert: (msg) => {
+                showAlert: (msg, callback = null) => {
                     document.getElementById('custom-alert-msg').innerText = msg;
                     const modal = document.getElementById('custom-alert-modal');
                     const content = modal.querySelector('div');
@@ -833,6 +842,7 @@
                     app.ui.lockScroll();
                     content.classList.remove('modal-content-leave');
                     content.classList.add('modal-content-enter');
+                    app.alertCallback = callback;
                 },
                 closeAlert: () => {
                     const modal = document.getElementById('custom-alert-modal');
@@ -843,6 +853,10 @@
                         modal.classList.add('hidden');
                         content.classList.remove('modal-content-leave');
                         app.ui.unlockScroll();
+                        if (app.alertCallback) {
+                            app.alertCallback();
+                            app.alertCallback = null;
+                        }
                     }, 200);
                 },
                 showUploadInfo: () => {
@@ -941,6 +955,7 @@
 
                 app.views.switch('home', false); 
                 document.getElementById('hero-section').style.display = 'none';
+                document.getElementById('announcement-container').classList.add('hidden');
                 document.getElementById('load-more-container').classList.add('hidden');
                 
                 let filterName = "Tất cả";
@@ -1102,6 +1117,12 @@
                     document.getElementById('load-more-container').classList.add('hidden');
                     app.search.setFilter('all', false); 
                     
+                    // Check if announcements are loaded, if not, they might be hidden or failed, try to show if data exists
+                    const annContainer = document.getElementById('announcement-container');
+                    if (annContainer.querySelector('.announcement-slide')) {
+                        annContainer.classList.remove('hidden');
+                    }
+
                     app.loadedCount = 0;
 
                     const { data: topPhotos } = await sb
@@ -2149,11 +2170,12 @@
                                 const result = await response.json();
                                 if (!result.success) throw new Error(result.error || 'Upload thất bại');
 
-                                app.ui.showAlert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
-                                document.getElementById('upload-form').reset();
-                                grecaptcha.reset();
-                                app.upload.removeImage();
-                                app.views.switch('home');
+                                app.ui.showAlert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.", () => {
+                                    document.getElementById('upload-form').reset();
+                                    grecaptcha.reset();
+                                    app.upload.removeImage();
+                                    app.views.switch('home');
+                                });
 
                             } catch (err) {
                                 app.ui.showAlert("Lỗi tải lên: " + err.message);
@@ -2501,6 +2523,45 @@
                             }
                         }, 300);
                     });
+                },
+
+                loadAnnouncements: async () => {
+                    try {
+                        const res = await fetch('/announcement.json');
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        if (!Array.isArray(data) || data.length === 0) return;
+
+                        const container = document.getElementById('announcement-container');
+                        const wrapper = document.getElementById('announcement-wrapper');
+                        
+                        // Only show if we have data
+                        container.classList.remove('hidden');
+
+                        wrapper.innerHTML = data.map((item, index) => `
+                            <a href="${item.link_url}" target="_blank" class="announcement-slide absolute inset-0 w-full h-full transition-opacity duration-1000 ${index === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'}">
+                                <img src="${item.image_url}" class="w-full h-full object-cover" alt="${item.name}">
+                            </a>
+                        `).join('');
+
+                        if (data.length > 1) {
+                            let current = 0;
+                            setInterval(() => {
+                                const slides = document.querySelectorAll('.announcement-slide');
+                                if(slides.length === 0) return;
+                                
+                                slides[current].classList.remove('opacity-100', 'z-10');
+                                slides[current].classList.add('opacity-0', 'z-0');
+
+                                current = (current + 1) % slides.length;
+
+                                slides[current].classList.remove('opacity-0', 'z-0');
+                                slides[current].classList.add('opacity-100', 'z-10');
+                            }, 8000);
+                        }
+                    } catch (e) { 
+                        console.log("No announcements found or invalid JSON"); 
+                    }
                 }
             },
 
@@ -2593,4 +2654,3 @@
     </script>
 </body>
 </html>
-
