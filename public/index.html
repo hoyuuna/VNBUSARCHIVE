@@ -155,6 +155,21 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
+
+        /* New Animations & Scroll Lock */
+        body.no-scroll { overflow: hidden; }
+        
+        .modal-content-enter { animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .modal-content-leave { animation: modalOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes modalOut {
+            from { opacity: 1; transform: scale(1) translateY(0); }
+            to { opacity: 0; transform: scale(0.95) translateY(10px); }
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -265,7 +280,7 @@
             </form>
             <p id="auth-msg" class="text-xs text-center mt-4 text-red-500 font-bold"></p>
             <div class="text-center mt-4">
-                <button onclick="document.getElementById('auth-modal').style.display='none'" class="text-sm text-gray-400 hover:text-black transition">Đóng</button>
+                <button onclick="app.auth.close()" class="text-sm text-gray-400 hover:text-black transition">Đóng</button>
             </div>
         </div>
     </div>
@@ -807,18 +822,47 @@
             },
 
             ui: {
+                lockScroll: () => document.body.classList.add('no-scroll'),
+                unlockScroll: () => document.body.classList.remove('no-scroll'),
+
                 showAlert: (msg) => {
                     document.getElementById('custom-alert-msg').innerText = msg;
-                    document.getElementById('custom-alert-modal').classList.remove('hidden');
+                    const modal = document.getElementById('custom-alert-modal');
+                    const content = modal.querySelector('div');
+                    modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
                 },
                 closeAlert: () => {
-                    document.getElementById('custom-alert-modal').classList.add('hidden');
+                    const modal = document.getElementById('custom-alert-modal');
+                    const content = modal.querySelector('div');
+                    content.classList.remove('modal-content-enter');
+                    content.classList.add('modal-content-leave');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        content.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                    }, 200);
                 },
                 showUploadInfo: () => {
-                    document.getElementById('upload-info-modal').classList.remove('hidden');
+                    const modal = document.getElementById('upload-info-modal');
+                    const content = modal.querySelector('div');
+                    modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
                 },
                 closeUploadInfo: () => {
-                    document.getElementById('upload-info-modal').classList.add('hidden');
+                    const modal = document.getElementById('upload-info-modal');
+                    const content = modal.querySelector('div');
+                    content.classList.remove('modal-content-enter');
+                    content.classList.add('modal-content-leave');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        content.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                    }, 200);
                 }
             },
             
@@ -1565,11 +1609,22 @@
                     img.src = url;
                     img.classList.remove('zoom-img-active');
                     modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+                    img.classList.remove('modal-content-leave');
+                    img.classList.add('modal-content-enter');
                 },
 
                 closeZoom: () => {
-                     document.getElementById('admin-zoom-modal').classList.add('hidden');
-                     document.getElementById('admin-zoom-img').src = "";
+                     const modal = document.getElementById('admin-zoom-modal');
+                     const img = document.getElementById('admin-zoom-img');
+                     img.classList.remove('modal-content-enter');
+                     img.classList.add('modal-content-leave');
+                     setTimeout(() => {
+                         modal.classList.add('hidden');
+                         img.src = "";
+                         img.classList.remove('modal-content-leave');
+                         app.ui.unlockScroll();
+                     }, 200);
                 },
 
                 loadTab: async (tab) => {
@@ -2452,8 +2507,24 @@
             auth: {
                 mode: 'login',
                 check: () => {
-                    document.getElementById('auth-modal').style.display = 'flex';
+                    const modal = document.getElementById('auth-modal');
+                    const content = modal.querySelector('.auth-box');
+                    modal.style.display = 'flex';
+                    app.ui.lockScroll();
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
                     app.auth.switchTab('login');
+                },
+                close: () => {
+                    const modal = document.getElementById('auth-modal');
+                    const content = modal.querySelector('.auth-box');
+                    content.classList.remove('modal-content-enter');
+                    content.classList.add('modal-content-leave');
+                    setTimeout(() => {
+                        modal.style.display = 'none';
+                        content.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                    }, 200);
                 },
                 switchTab: (tab) => {
                     app.auth.mode = tab;
