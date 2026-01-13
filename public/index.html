@@ -46,11 +46,11 @@
                         watermark: ['"Montserrat"', 'sans-serif'],
                     },
                     colors: {
-                        'vbs-dark': '#09090b', // Zinc 950
-                        'vbs-blue': '#18181b', // Zinc 900 (Primary Action Color - Black)
-                        'vbs-gray': '#f4f4f5', // Zinc 100
-                        'vbs-border': '#e4e4e7', // Zinc 200
-                        'vbs-hover': '#27272a', // Zinc 800
+                        'vbs-dark': '#09090b', 
+                        'vbs-blue': '#18181b', 
+                        'vbs-gray': '#f4f4f5', 
+                        'vbs-border': '#e4e4e7', 
+                        'vbs-hover': '#27272a', 
                     },
                     boxShadow: {
                         'island': '0 4px 20px -2px rgba(0, 0, 0, 0.1)',
@@ -61,23 +61,20 @@
     </script>
 
     <style>
-        body { background-color: #fafafa; color: #09090b; } /* Shadcn background */
+        body { background-color: #fafafa; color: #09090b; } 
         
-        /* Shadcn Table Style */
         .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
         .data-table td, .data-table th { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; }
         .data-table tr:last-child td { border-bottom: none; }
         .data-table .label { font-weight: 500; color: #71717a; width: 35%; }
         .data-table .value { font-weight: 500; color: #09090b; }
 
-        /* Info Table (Detail View) */
         .info-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; margin-bottom: 20px; border: 1px solid #e4e4e7; border-radius: 6px; overflow: hidden; }
         .info-table td { padding: 8px 12px; border-bottom: 1px solid #e4e4e7; vertical-align: middle; }
         .info-table tr:last-child td { border-bottom: none; }
         .info-table .label { background-color: #f4f4f5; width: 30%; color: #09090b; font-weight: 600; border-right: 1px solid #e4e4e7; }
         .info-table .value-cell { background-color: #fff; padding: 0; position: relative; }
         
-        /* Inputs styled like Shadcn */
         .info-input { width: 100%; border: none; padding: 8px 12px; font-weight: 500; color: #09090b; background: transparent; outline: none; font-size: 0.875rem; }
         .info-input:read-only { background: transparent; color: #09090b; }
         .info-input:not(:read-only) { background: #fff; box-shadow: inset 0 0 0 2px #18181b; color: #09090b; }
@@ -87,7 +84,6 @@
         .info-input.clickable-search:read-only { cursor: pointer; transition: color 0.2s; }
         .info-input.clickable-search:read-only:hover { color: #18181b; text-decoration: underline; }
 
-        /* History Table */
         .history-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .history-table th { background-color: #f4f4f5; text-align: left; padding: 10px; border-bottom: 1px solid #e4e4e7; font-weight: 600; text-transform: uppercase; color: #71717a; font-size: 0.7rem; letter-spacing: 0.05em; }
         .history-table td { padding: 10px; border-bottom: 1px solid #e4e4e7; background: white; color: #09090b; }
@@ -140,7 +136,6 @@
 
         #detail-map, #upload-map { width: 100%; height: 150px; z-index: 1; border-radius: 4px; }
 
-        /* Filter Menu Styles */
         .filter-menu { display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #e4e4e7; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-radius: 6px; width: 220px; z-index: 60; margin-top: 8px; padding: 4px; }
         .filter-menu.active { display: block; }
         .filter-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; color: #09090b; display: flex; justify-content: space-between; align-items: center; border-radius: 4px; }
@@ -148,17 +143,14 @@
         .filter-item.selected { font-weight: 600; color: #18181b; background-color: #f4f4f5; }
         .filter-item i { width: 20px; text-align: center; }
 
-        /* Zoom Modal */
         .zoom-img-cursor { cursor: zoom-in; }
         .zoom-img-active { cursor: zoom-out; transform: scale(2); }
 
-        /* Suggestion Box */
         .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #e4e4e7; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
         .suggestion-box.active { display: block; }
         .suggestion-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; }
         .suggestion-item:hover { background-color: #f4f4f5; color: #18181b; }
 
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
@@ -167,7 +159,74 @@
 </head>
 <body class="antialiased">
 
-    <!-- Admin Zoom Modal -->
+    <div id="custom-alert-modal" class="hidden fixed inset-0 z-[3000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all">
+            <div class="p-5 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
+                    <i class="fa-solid fa-bell text-xl text-black"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Thông báo</h3>
+                <p id="custom-alert-msg" class="text-sm text-gray-500"></p>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" onclick="app.ui.closeAlert()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
+                    Đồng ý
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="upload-info-modal" class="hidden fixed inset-0 z-[3000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-2xl max-w-2xl w-full border border-gray-200 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                <h3 class="font-bold text-lg text-black uppercase tracking-tight"><i class="fa-solid fa-circle-info mr-2"></i>Hướng dẫn nhập liệu</h3>
+                <button onclick="app.ui.closeUploadInfo()" class="text-gray-400 hover:text-red-500 transition text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto text-sm text-gray-700 space-y-4">
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Biển kiểm soát</p>
+                    <p>Chấp nhận các biển số dạng 29A1234, 29A12345 hoặc T1234567 (biển số tạm).</p>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Ngày chụp</p>
+                    <p>Ngày sẽ được tự động lấy từ metadata ảnh, nếu không nhận diện được vui lòng nhập tay.</p>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Đơn vị vận hành</p>
+                    <p>Vui lòng nhập đầy đủ tên đơn vị, ví dụ:</p>
+                    <ul class="pl-4 space-y-1">
+                        <li><i class="fa-solid fa-xmark text-red-500 w-5"></i> Vinbus</li>
+                        <li><i class="fa-solid fa-check text-green-600 w-5"></i> Công ty TNHH Vận tải sinh thái Vinbus</li>
+                    </ul>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Loại xe</p>
+                    <p>Chọn đúng xe khách/xe buýt. Xin lưu ý xe tư nhân không có 2 cửa lên/xuống KHÔNG được coi là xe buýt.</p>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Tuyến</p>
+                    <p>Với sẽ buýt chỉ nhập mỗi số tuyến (VD: 01), có thể viết chi tiết lộ trình tại phần ghi chú. Với xe khách ghi điểm đầu - điểm cuối (VD: Hà Nội - Cẩm Phả).</p>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Dòng xe</p>
+                    <p>Vui lòng chọn một trong các gợi ý (nếu có), nếu không có gợi ý vui lòng nhập tên chi tiết dòng xe, ví dụ:</p>
+                    <ul class="pl-4 space-y-1">
+                        <li><i class="fa-solid fa-xmark text-red-500 w-5"></i> THACO Garden</li>
+                        <li><i class="fa-solid fa-check text-green-600 w-5"></i> THACO Garden TB79CT</li>
+                    </ul>
+                </div>
+                <div class="space-y-2">
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Vị trí chụp</p>
+                    <p>Vui lòng nhập địa chỉ mà xe buýt đang đi qua (không phải vị trí chụp).</p>
+                    <p class="italic text-xs text-gray-500">Lưu ý: Map có thể không chính xác, ưu tiên địa chỉ chữ.</p>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 text-right">
+                <button onclick="app.ui.closeUploadInfo()" class="bg-black text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-gray-800 transition">Đã hiểu</button>
+            </div>
+        </div>
+    </div>
+
     <div id="admin-zoom-modal" class="hidden fixed inset-0 z-[2000] bg-black/95 flex items-center justify-center p-4" onclick="app.admin.closeZoom()">
         <img id="admin-zoom-img" src="" class="max-w-full max-h-full object-contain transition-transform duration-300 zoom-img-cursor" onclick="event.stopPropagation(); this.classList.toggle('zoom-img-active');">
         <button onclick="app.admin.closeZoom()" class="absolute top-4 right-4 text-white hover:text-red-500 text-3xl z-[2001]"><i class="fa-solid fa-xmark"></i></button>
@@ -211,7 +270,6 @@
         </div>
     </div>
 
-    <!-- Floating Dynamic Island Header -->
     <header class="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 px-4 pointer-events-none">
         <div class="w-full max-w-7xl bg-white/80 backdrop-blur-md border border-white/20 shadow-island rounded-2xl pointer-events-auto transition-all duration-300">
             <div class="flex flex-wrap md:flex-nowrap justify-between items-center px-4 py-2 md:h-16">
@@ -279,7 +337,6 @@
         </div>
     </header>
 
-    <!-- Spacer for fixed header -->
     <div class="h-28 md:h-24"></div>
 
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
@@ -481,7 +538,7 @@
 
                 <form id="upload-form" class="space-y-6">
                     <div class="bg-gray-50 border border-gray-200 p-5 rounded-md">
-                        <label class="block font-bold text-sm mb-3 text-black">1. Chọn tệp</label>
+                        <label class="block font-bold text-sm mb-3 text-black">1. Chọn tệp <span class="text-red-500">*</span></label>
                         <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800 transition cursor-pointer" required/>
                         
                         <div id="preview-box" class="hidden mt-6">
@@ -513,49 +570,52 @@
                     </div>
 
                     <div>
-                        <label class="block font-bold text-sm mb-3 text-black">2. Thông tin xe</label>
+                        <div class="flex items-center gap-2 mb-3">
+                            <label class="block font-bold text-sm text-black">2. Thông tin xe</label>
+                            <button type="button" onclick="app.ui.showUploadInfo()" class="text-gray-400 hover:text-black transition"><i class="fa-solid fa-circle-info"></i></button>
+                        </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát *</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp *</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp <span class="text-red-500">*</span></label>
                                 <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành *</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Loại xe</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Loại xe <span class="text-red-500">*</span></label>
                                 <select id="up-type" onchange="app.upload.toggleRoute(this.value)" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                                     <option value="coach">Xe khách</option>
                                     <option value="bus">Xe buýt</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Tuyến</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Tuyến <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                             </div>
                             <div class="relative">
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model)</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off">
                                 <div id="up-model-suggestions" class="suggestion-box"></div>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp</label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-location" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                                 <div id="upload-map" class="mt-2 border border-gray-300 rounded-md"></div>
                             </div>
                             <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div>
-                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thiết bị</label>
+                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thiết bị <span class="text-red-500">*</span></label>
                                     <input type="text" id="up-camera" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
                                 </div>
                                 <div>
-                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thông số</label>
+                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thông số <span class="text-red-500">*</span></label>
                                     <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
                                 </div>
                             </div>
@@ -699,7 +759,6 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                // Update click handlers for detail fields to support specific filters
                 const fieldMap = {
                     'info-plate': 'plate',
                     'info-operator': 'operator',
@@ -728,7 +787,6 @@
                     }, 1000);
                 });
 
-                // Close filter menu when clicking outside
                 document.addEventListener('click', function(e) {
                     const menu = document.getElementById('search-filter-menu');
                     const btn = document.getElementById('btn-filter-toggle');
@@ -736,7 +794,6 @@
                         menu.classList.remove('active');
                     }
                     
-                    // Close suggestions
                     document.querySelectorAll('.suggestion-box').forEach(box => {
                         if(!box.contains(e.target) && !box.previousElementSibling.contains(e.target)) {
                             box.classList.remove('active');
@@ -747,6 +804,22 @@
                 app.upload.initMap();
                 app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
                 app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+            },
+
+            ui: {
+                showAlert: (msg) => {
+                    document.getElementById('custom-alert-msg').innerText = msg;
+                    document.getElementById('custom-alert-modal').classList.remove('hidden');
+                },
+                closeAlert: () => {
+                    document.getElementById('custom-alert-modal').classList.add('hidden');
+                },
+                showUploadInfo: () => {
+                    document.getElementById('upload-info-modal').classList.remove('hidden');
+                },
+                closeUploadInfo: () => {
+                    document.getElementById('upload-info-modal').classList.add('hidden');
+                }
             },
             
             handleRoute: () => {
@@ -765,7 +838,7 @@
                 } else if (path.startsWith('/search')) {
                     const q = searchParams.get('q');
                     const filter = searchParams.get('filter') || 'all';
-                    app.search.setFilter(filter, false); // Update UI only
+                    app.search.setFilter(filter, false); 
                     
                     if(q) {
                         document.getElementById('search-input').value = decodeURIComponent(q);
@@ -789,7 +862,6 @@
                 setFilter: (type, updateUrl = true) => {
                     app.currentFilter = type;
                     
-                    // Update UI
                     document.querySelectorAll('.filter-item').forEach(item => {
                         item.classList.remove('selected');
                         item.querySelector('.check-icon').classList.add('opacity-0');
@@ -801,7 +873,6 @@
                     
                     document.getElementById('search-filter-menu').classList.remove('active');
                     
-                    // If on search page and updateUrl is true, refresh search
                     if (updateUrl && window.location.pathname.includes('/search')) {
                         app.handleSearch();
                     }
@@ -818,7 +889,6 @@
                     return app.views.loadHome();
                 }
 
-                // Update URL if needed
                 const currentParams = new URLSearchParams(window.location.search);
                 if(!window.location.pathname.includes('/search') || currentParams.get('q') !== query || currentParams.get('filter') !== filterType) {
                     window.location.href = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
@@ -829,7 +899,6 @@
                 document.getElementById('hero-section').style.display = 'none';
                 document.getElementById('load-more-container').classList.add('hidden');
                 
-                // Update title based on filter
                 let filterName = "Tất cả";
                 const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
                 if(filterEl) filterName = filterEl.innerText;
@@ -841,7 +910,6 @@
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
-                    // Prioritize taken_at for search results
                     const { data: allPhotos, error } = await sb
                         .from('photos')
                         .select('*, profiles(username), vehicles(*)')
@@ -865,7 +933,6 @@
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
                         
-                        // Filter logic based on type
                         if (filterType === 'plate') {
                             return plate.includes(query) || currentPlate.includes(query);
                         } else if (filterType === 'route') {
@@ -879,7 +946,6 @@
                         } else if (filterType === 'camera') {
                             return camera.includes(query);
                         } else {
-                            // Default 'all'
                             return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
                         }
                     });
@@ -944,16 +1010,14 @@
                         return;
                     }
 
-                    // SECURITY CHECK FOR ADMIN
                     if (id === 'admin') {
                         if (!app.user) {
                             app.auth.check();
                             return;
                         }
-                        // Verify directly with DB to prevent console tampering
                         const { data: securityCheck } = await sb.from('profiles').select('role').eq('id', app.user.id).single();
                         if (!securityCheck || securityCheck.role !== 'admin') {
-                            alert("Truy cập bị từ chối: Bạn không phải là Admin.");
+                            app.ui.showAlert("Truy cập bị từ chối: Bạn không phải là Admin.");
                             if(window.location.pathname === '/admin') window.history.pushState({}, '', '/');
                             app.views.switch('home', false);
                             return;
@@ -992,7 +1056,7 @@
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
-                    app.search.setFilter('all', false); // Reset filter UI to All
+                    app.search.setFilter('all', false); 
                     
                     app.loadedCount = 0;
 
@@ -1223,7 +1287,6 @@
                     document.getElementById('info-location').value = photo.location || '---';
                     document.getElementById('info-note').value = photo.note || '---';
                     
-                    // Date logic: Use taken_at if available, else created_at
                     const displayDate = photo.taken_at || photo.created_at;
                     document.getElementById('info-date').value = displayDate ? displayDate.split('T')[0] : '';
                     
@@ -1382,13 +1445,12 @@
                     };
 
                     if (!payload.license_plate || !payload.operator || !payload.type || !payload.route || !payload.model || !payload.location) {
-                        alert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
+                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
                         btn.innerText = originalText; btn.disabled = false;
                         return;
                     }
 
                     try {
-                        // Special handling for Date Taken: Owner/Admin can edit directly
                         if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin') {
                             if (payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at) {
                                 await sb.from('photos').update({ taken_at: payload.taken_at }).eq('id', app.currentPhoto.id);
@@ -1415,7 +1477,7 @@
 
                             if (pError) throw pError;
 
-                            alert("Đã cập nhật dữ liệu thành công!");
+                            app.ui.showAlert("Đã cập nhật dữ liệu thành công!");
                             
                             app.currentPhoto.license_plate = payload.license_plate;
                             app.currentPhoto.location = payload.location;
@@ -1433,7 +1495,6 @@
                             
                             app.edit.cancel();
                         } else {
-                            // For normal users, send request for other fields
                             const reqData = {
                                 requester_id: app.user.id,
                                 license_plate: payload.license_plate,
@@ -1448,11 +1509,11 @@
                             const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
 
-                            alert("Yêu cầu chỉnh sửa đã được gửi và đang chờ Admin duyệt (Ngày chụp đã được cập nhật ngay nếu bạn là người đăng).");
+                            app.ui.showAlert("Yêu cầu chỉnh sửa đã được gửi và đang chờ Admin duyệt (Ngày chụp đã được cập nhật ngay nếu bạn là người đăng).");
                             app.edit.cancel();
                         }
                     } catch (err) {
-                        alert("Lỗi: " + err.message);
+                        app.ui.showAlert("Lỗi: " + err.message);
                         console.error(err);
                     } finally {
                         btn.innerText = originalText; btn.disabled = false;
@@ -1513,7 +1574,6 @@
 
                 loadTab: async (tab) => {
                     app.adminTab = tab;
-                    // Trigger refresh counts in background
                     app.admin.refreshCounts().then(total => app.admin.checkNotification());
                     
                     const content = document.getElementById('admin-content');
@@ -1665,13 +1725,13 @@
 
                         await sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         app.admin.loadTab('photos');
-                    } catch (err) { alert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 denyPhoto: async (id, btn) => {
                     if(!confirm("Chắc chắn xóa/từ chối?")) return;
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try { await sb.from('photos').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('photos'); }
-                    catch (err) { alert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 approveReq: async (id, btn) => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
@@ -1711,12 +1771,12 @@
                             }
                         }
                         await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); app.admin.loadTab('requests');
-                    } catch (err) { alert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 denyReq: async (id, btn) => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try { await sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('requests'); }
-                    catch (err) { alert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 }
             },
 
@@ -1739,7 +1799,6 @@
 
                 checkPlate: async (val) => {
                     const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-                    // Updated regex to include T123456 format
                     const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$|^T\d{6}$/;
                     const msg = document.getElementById('plate-msg');
                     
@@ -1810,7 +1869,7 @@
                     const file = e.target.files[0];
                     if (file) {
                         if(file.size > 20 * 1024 * 1024) {
-                            alert("File quá lớn (>20MB). Vui lòng chọn ảnh nhỏ hơn.");
+                            app.ui.showAlert("File quá lớn (>20MB). Vui lòng chọn ảnh nhỏ hơn.");
                             e.target.value = '';
                             return;
                         }
@@ -1823,7 +1882,7 @@
                             const dateTimeOriginal = EXIF.getTag(this, "DateTimeOriginal");
 
                             if (!model) {
-                                alert("Ảnh không chứa thông tin EXIF bắt buộc. Vui lòng chọn ảnh gốc.");
+                                app.ui.showAlert("Ảnh không chứa thông tin EXIF bắt buộc. Vui lòng chọn ảnh gốc.");
                                 e.target.value = '';
                                 return;
                             }
@@ -1838,9 +1897,7 @@
                             document.getElementById('up-camera').value = app.currentExif.camera;
                             document.getElementById('up-exif-params').value = app.currentExif.params;
 
-                            // Auto fill date taken
                             if (dateTimeOriginal) {
-                                // EXIF date format is usually "YYYY:MM:DD HH:MM:SS"
                                 const datePart = dateTimeOriginal.split(' ')[0].replace(/:/g, '-');
                                 document.getElementById('up-date').value = datePart;
                             }
@@ -1852,7 +1909,7 @@
                              const w = img.width; const h = img.height; 
                              
                              if (h > w) {
-                                 alert("Chỉ chấp nhận ảnh ngang (Landscape). Vui lòng chọn ảnh khác.");
+                                 app.ui.showAlert("Chỉ chấp nhận ảnh ngang (Landscape). Vui lòng chọn ảnh khác.");
                                  e.target.value = ''; URL.revokeObjectURL(url); return;
                              }
 
@@ -1861,7 +1918,7 @@
                              const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
                              
                              if(!isValid) {
-                                 alert("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3).");
+                                 app.ui.showAlert("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3).");
                                  e.target.value = ''; URL.revokeObjectURL(url); return;
                              }
 
@@ -1973,7 +2030,7 @@
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
-                    if (!app.rawFile) return alert("Vui lòng chọn ảnh!");
+                    if (!app.rawFile) return app.ui.showAlert("Vui lòng chọn ảnh!");
 
                     const valPlate = document.getElementById('up-plate').value.trim();
                     const valOp = document.getElementById('up-operator').value.trim();
@@ -1983,13 +2040,13 @@
                     const valDate = document.getElementById('up-date').value;
 
                     if (!valPlate || !valOp || !valRoute || !valModel || !valLoc || !valDate) {
-                        alert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
+                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
                         return;
                     }
 
                     const captchaResponse = grecaptcha.getResponse();
                     if (!captchaResponse) {
-                        return alert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
+                        return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
                     }
 
                     const btn = document.getElementById('btn-submit');
@@ -2037,18 +2094,18 @@
                                 const result = await response.json();
                                 if (!result.success) throw new Error(result.error || 'Upload thất bại');
 
-                                alert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
+                                app.ui.showAlert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.");
                                 document.getElementById('upload-form').reset();
                                 grecaptcha.reset();
                                 app.upload.removeImage();
                                 app.views.switch('home');
 
                             } catch (err) {
-                                alert("Lỗi tải lên: " + err.message);
+                                app.ui.showAlert("Lỗi tải lên: " + err.message);
                             }
                         };
                     } catch (err) {
-                        alert("Lỗi xử lý ảnh: " + err.message);
+                        app.ui.showAlert("Lỗi xử lý ảnh: " + err.message);
                     } finally {
                         btn.innerHTML = originalText; btn.disabled = false;
                     }
@@ -2119,7 +2176,7 @@
                     const op = document.getElementById('hist-new-op').value;
                     const route = document.getElementById('hist-new-route').value;
                     
-                    if(!inputPlate || !op) return alert("Vui lòng nhập BKS và Đơn vị!");
+                    if(!inputPlate || !op) return app.ui.showAlert("Vui lòng nhập BKS và Đơn vị!");
 
                     let finalNote = '';
                     if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
@@ -2161,10 +2218,10 @@
                                 await sb.from('vehicle_history').insert(toInsert);
                             }
                             
-                            alert("Đã lưu lịch sử hoạt động thành công!");
+                            app.ui.showAlert("Đã lưu lịch sử hoạt động thành công!");
                             app.views.loadHistory(app.currentPlate);
                         } catch (err) {
-                            alert("Lỗi khi lưu: " + err.message);
+                            app.ui.showAlert("Lỗi khi lưu: " + err.message);
                         }
                     } 
                     else {
@@ -2182,10 +2239,10 @@
                             const { error } = await sb.from('edit_requests').insert(reqData);
                             if (error) throw error;
                             
-                            alert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
+                            app.ui.showAlert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
                             app.vehicle.toggleEditHistory(); 
                         } catch (err) {
-                            alert("Lỗi gửi yêu cầu: " + err.message);
+                            app.ui.showAlert("Lỗi gửi yêu cầu: " + err.message);
                         }
                     }
                 }
@@ -2278,7 +2335,7 @@
                              likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                              likeCountEl.innerText = Math.max(0, currentCount - 1);
                         } else {
-                            alert("Lỗi khi bỏ thích: " + error.message);
+                            app.ui.showAlert("Lỗi khi bỏ thích: " + error.message);
                         }
                     } else {
                         const { error } = await sb.from('photo_likes').insert({ photo_id: photoId, user_id: app.user.id });
@@ -2292,7 +2349,7 @@
                                 likeBtn.classList.replace('bg-black', 'bg-gray-400');
                                 likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
                             } else {
-                                alert("Lỗi khi thích: " + error.message);
+                                app.ui.showAlert("Lỗi khi thích: " + error.message);
                             }
                         }
                     }
@@ -2368,14 +2425,12 @@
 
                         clearTimeout(timeout);
                         timeout = setTimeout(async () => {
-                            // Fetch distinct models from vehicles table
                             const { data } = await sb.from('vehicles')
                                 .select('model')
                                 .ilike('model', `%${query}%`)
                                 .limit(10);
                             
                             if(data && data.length > 0) {
-                                // Filter unique models in JS since Supabase JS client doesn't support distinct easily on select
                                 const uniqueModels = [...new Set(data.map(item => item.model))];
                                 
                                 if(uniqueModels.length > 0) {
@@ -2428,10 +2483,10 @@
                 },
                 changePassword: async () => {
                     const newPass = document.getElementById('cp-new').value;
-                    if(!newPass || newPass.length < 6) return alert("Mật khẩu mới phải ít nhất 6 ký tự.");
+                    if(!newPass || newPass.length < 6) return app.ui.showAlert("Mật khẩu mới phải ít nhất 6 ký tự.");
                     const { error } = await sb.auth.updateUser({ password: newPass });
-                    if(error) alert(error.message);
-                    else { alert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
+                    if(error) app.ui.showAlert(error.message);
+                    else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
                 }
             }
         };
@@ -2467,5 +2522,3 @@
     </script>
 </body>
 </html>
-
-
