@@ -30,10 +30,14 @@
                         watermark: ['"Montserrat"', 'sans-serif'],
                     },
                     colors: {
-                        'vbs-dark': '#222222', 
-                        'vbs-blue': '#0056b3',
-                        'vbs-gray': '#f4f4f4',
-                        'vbs-border': '#ddd',
+                        'vbs-dark': '#09090b', // Zinc 950
+                        'vbs-blue': '#18181b', // Zinc 900 (Primary Action Color - Black)
+                        'vbs-gray': '#f4f4f5', // Zinc 100
+                        'vbs-border': '#e4e4e7', // Zinc 200
+                        'vbs-hover': '#27272a', // Zinc 800
+                    },
+                    boxShadow: {
+                        'island': '0 4px 20px -2px rgba(0, 0, 0, 0.1)',
                     }
                 }
             }
@@ -41,52 +45,70 @@
     </script>
 
     <style>
-        body { background-color: #f0f2f5; color: #333; }
-        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-        .data-table td, .data-table th { padding: 8px 10px; border-bottom: 1px solid #eee; }
-        .data-table tr:first-child td { border-top: 1px solid #eee; }
-        .info-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 20px; border: 1px solid #ddd; }
-        .info-table td { padding: 6px 10px; border: 1px solid #eee; vertical-align: middle; }
-        .info-table .label { background-color: #f5f7fa; width: 30%; color: #555; font-weight: 500; }
+        body { background-color: #fafafa; color: #09090b; } /* Shadcn background */
+        
+        /* Shadcn Table Style */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        .data-table td, .data-table th { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table .label { font-weight: 500; color: #71717a; width: 35%; }
+        .data-table .value { font-weight: 500; color: #09090b; }
+
+        /* Info Table (Detail View) */
+        .info-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; margin-bottom: 20px; border: 1px solid #e4e4e7; border-radius: 6px; overflow: hidden; }
+        .info-table td { padding: 8px 12px; border-bottom: 1px solid #e4e4e7; vertical-align: middle; }
+        .info-table tr:last-child td { border-bottom: none; }
+        .info-table .label { background-color: #f4f4f5; width: 30%; color: #09090b; font-weight: 600; border-right: 1px solid #e4e4e7; }
         .info-table .value-cell { background-color: #fff; padding: 0; position: relative; }
         
-        .info-input { width: 100%; border: none; padding: 6px 10px; font-weight: 600; color: #000; background: transparent; outline: none; }
+        /* Inputs styled like Shadcn */
+        .info-input { width: 100%; border: none; padding: 8px 12px; font-weight: 500; color: #09090b; background: transparent; outline: none; font-size: 0.875rem; }
+        .info-input:read-only { background: transparent; color: #09090b; }
+        .info-input:not(:read-only) { background: #fff; box-shadow: inset 0 0 0 2px #18181b; color: #09090b; }
         
-        .info-input:read-only { background: transparent; color: #000; }
-        .info-input:not(:read-only) { background: #fff; border: 1px solid #3b82f6; color: #000; }
-        
-        select.info-input:disabled { background: transparent; color: #000; opacity: 1; }
+        select.info-input:disabled { background: transparent; color: #09090b; opacity: 1; }
         
         .info-input.clickable-search:read-only { cursor: pointer; transition: color 0.2s; }
-        .info-input.clickable-search:read-only:hover { color: #0056b3; text-decoration: underline; }
+        .info-input.clickable-search:read-only:hover { color: #18181b; text-decoration: underline; }
 
+        /* History Table */
         .history-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-        .history-table th { background-color: #f0f2f5; text-align: left; padding: 8px; border-bottom: 2px solid #ddd; font-weight: 700; text-transform: uppercase; color: #444; font-size: 0.75rem; }
-        .history-table td { padding: 8px; border-bottom: 1px solid #eee; background: white; }
-        .nav-link:hover { color: #0056b3; text-decoration: underline; }
-        .view-section { display: none; }
-        .view-section.active { display: block; }
-        .auth-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
-        .auth-box { background-color: white; padding: 2rem; border-radius: 4px; width: 100%; max-width: 400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .tab-btn { border-bottom: 2px solid transparent; color: #888; }
-        .tab-btn.active { border-bottom: 2px solid #0056b3; color: #0056b3; font-weight: bold; }
-        .draggable-item { cursor: move; }
-        .draggable-item.sortable-ghost { opacity: 0.4; background: #f0f9ff; }
+        .history-table th { background-color: #f4f4f5; text-align: left; padding: 10px; border-bottom: 1px solid #e4e4e7; font-weight: 600; text-transform: uppercase; color: #71717a; font-size: 0.7rem; letter-spacing: 0.05em; }
+        .history-table td { padding: 10px; border-bottom: 1px solid #e4e4e7; background: white; color: #09090b; }
         
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
-        .stat-item { background: #f8f9fa; border: 1px solid #e9ecef; padding: 15px; text-align: center; border-radius: 4px; }
-        .stat-value { display: block; font-size: 1.5rem; font-weight: bold; color: #0056b3; }
-        .stat-label { font-size: 0.75rem; color: #666; text-transform: uppercase; font-weight: 600; }
-        .profile-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
+        .nav-link { color: #52525b; transition: color 0.2s; font-weight: 500; }
+        .nav-link:hover { color: #000; }
+        
+        .view-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .auth-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        .auth-box { background-color: white; padding: 2.5rem; border-radius: 8px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); border: 1px solid #e4e4e7; }
+        
+        .tab-btn { border-bottom: 2px solid transparent; color: #71717a; font-weight: 500; transition: all 0.2s; }
+        .tab-btn.active { border-bottom: 2px solid #18181b; color: #18181b; font-weight: 700; }
+        
+        .draggable-item { cursor: move; }
+        .draggable-item.sortable-ghost { opacity: 0.4; background: #f4f4f5; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+        .stat-item { background: #fff; border: 1px solid #e4e4e7; padding: 16px; text-align: center; border-radius: 8px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .stat-value { display: block; font-size: 1.5rem; font-weight: 700; color: #18181b; letter-spacing: -0.02em; }
+        .stat-label { font-size: 0.7rem; color: #71717a; text-transform: uppercase; font-weight: 600; margin-top: 4px; }
+        
+        .profile-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
         @media(min-width: 768px) { .profile-photo-grid { grid-template-columns: repeat(4, 1fr); } }
-        .profile-photo-item { position: relative; aspect-ratio: 3/2; overflow: hidden; border: 1px solid #ddd; }
+        .profile-photo-item { position: relative; aspect-ratio: 3/2; overflow: hidden; border-radius: 6px; border: 1px solid #e4e4e7; transition: transform 0.2s; }
+        .profile-photo-item:hover { transform: scale(1.02); }
         .profile-photo-item img { width: 100%; height: 100%; object-fit: cover; }
 
-        .admin-card { background: white; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
-        .admin-card-header { padding: 10px; background: #f8f9fa; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
-        .admin-card-body { padding: 10px; }
-        .admin-input { width: 100%; border: 1px solid #ddd; padding: 4px; font-size: 0.85rem; margin-bottom: 5px; }
-        .admin-label { font-size: 0.7rem; font-weight: bold; color: #666; margin-bottom: 2px; display: block;}
+        .admin-card { background: white; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+        .admin-card-header { padding: 12px; background: #f4f4f5; border-bottom: 1px solid #e4e4e7; display: flex; justify-content: space-between; align-items: center; }
+        .admin-card-body { padding: 12px; }
+        .admin-input { width: 100%; border: 1px solid #e4e4e7; padding: 6px; font-size: 0.85rem; margin-bottom: 8px; border-radius: 4px; }
+        .admin-input:focus { border-color: #18181b; outline: none; }
+        .admin-label { font-size: 0.7rem; font-weight: 600; color: #71717a; margin-bottom: 4px; display: block;}
         
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
@@ -100,14 +122,14 @@
         .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(6px, 1.8vw, 14px); }
         .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(6px, 1.8vw, 14px); }
 
-        #detail-map, #upload-map { width: 100%; height: 150px; z-index: 1; }
+        #detail-map, #upload-map { width: 100%; height: 150px; z-index: 1; border-radius: 4px; }
 
         /* Filter Menu Styles */
-        .filter-menu { display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #ddd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 4px; width: 200px; z-index: 60; margin-top: 4px; }
+        .filter-menu { display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #e4e4e7; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-radius: 6px; width: 220px; z-index: 60; margin-top: 8px; padding: 4px; }
         .filter-menu.active { display: block; }
-        .filter-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; color: #333; display: flex; justify-content: space-between; align-items: center; }
-        .filter-item:hover { background-color: #f5f7fa; color: #0056b3; }
-        .filter-item.selected { font-weight: bold; color: #0056b3; background-color: #f0f9ff; }
+        .filter-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; color: #09090b; display: flex; justify-content: space-between; align-items: center; border-radius: 4px; }
+        .filter-item:hover { background-color: #f4f4f5; }
+        .filter-item.selected { font-weight: 600; color: #18181b; background-color: #f4f4f5; }
         .filter-item i { width: 20px; text-align: center; }
 
         /* Zoom Modal */
@@ -115,10 +137,16 @@
         .zoom-img-active { cursor: zoom-out; transform: scale(2); }
 
         /* Suggestion Box */
-        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #ddd; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: none; }
+        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #e4e4e7; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
         .suggestion-box.active { display: block; }
-        .suggestion-item { padding: 8px 10px; cursor: pointer; font-size: 0.85rem; }
-        .suggestion-item:hover { background-color: #f0f9ff; color: #0056b3; }
+        .suggestion-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; }
+        .suggestion-item:hover { background-color: #f4f4f5; color: #18181b; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
     </style>
 </head>
 <body class="antialiased">
@@ -134,48 +162,48 @@
 
     <div id="auth-modal" class="auth-modal">
         <div class="auth-box">
-            <h2 class="text-2xl font-bold font-logo mb-4 text-center">THÀNH VIÊN</h2>
+            <h2 class="text-2xl font-bold font-logo mb-6 text-center tracking-tight">THÀNH VIÊN</h2>
             <div class="flex mb-6 border-b border-gray-200">
-                <button id="tab-login-btn" onclick="app.auth.switchTab('login')" class="tab-btn active w-1/3 py-2 text-center">Đăng nhập</button>
-                <button id="tab-register-btn" onclick="app.auth.switchTab('register')" class="tab-btn w-1/3 py-2 text-center">Đăng ký</button>
+                <button id="tab-login-btn" onclick="app.auth.switchTab('login')" class="tab-btn active w-1/3 py-2 text-center text-sm">Đăng nhập</button>
+                <button id="tab-register-btn" onclick="app.auth.switchTab('register')" class="tab-btn w-1/3 py-2 text-center text-sm">Đăng ký</button>
             </div>
             <form id="auth-form" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-bold mb-1">Email</label>
-                    <input type="email" id="auth-email" required class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                    <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Email</label>
+                    <input type="email" id="auth-email" required class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
                 </div>
                 <div id="username-field" class="hidden">
-                    <label class="block text-sm font-bold mb-1">Tên hiển thị (Bản quyền ảnh)</label>
-                    <input type="text" id="auth-username" maxlength="20" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                    <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Tên hiển thị (Bản quyền ảnh)</label>
+                    <input type="text" id="auth-username" maxlength="20" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
                 </div>
                 <div id="password-container">
-                    <label class="block text-sm font-bold mb-1">Mật khẩu</label>
-                    <input type="password" id="auth-password" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                    <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Mật khẩu</label>
+                    <input type="password" id="auth-password" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
                 </div>
                 <div id="forgot-link-container" class="text-right">
-                    <button type="button" onclick="app.auth.switchTab('forgot')" class="text-xs text-vbs-blue hover:underline">Quên mật khẩu?</button>
+                    <button type="button" onclick="app.auth.switchTab('forgot')" class="text-xs text-gray-600 hover:text-black hover:underline">Quên mật khẩu?</button>
                 </div>
-                <button type="submit" id="auth-submit-btn" class="w-full bg-vbs-blue text-white py-2 font-bold uppercase rounded-sm hover:bg-blue-700 mt-4">Đăng nhập</button>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-vbs-blue text-white py-2.5 font-bold uppercase text-sm rounded-md hover:bg-vbs-hover transition shadow-sm">Đăng nhập</button>
                 <div id="back-to-login-container" class="hidden text-center mt-2">
                     <button type="button" onclick="app.auth.switchTab('login')" class="text-sm text-gray-500 hover:underline">Quay lại đăng nhập</button>
                 </div>
             </form>
-            <p id="auth-msg" class="text-xs text-center mt-3 text-red-500 font-bold"></p>
+            <p id="auth-msg" class="text-xs text-center mt-4 text-red-500 font-bold"></p>
             <div class="text-center mt-4">
-                <button onclick="document.getElementById('auth-modal').style.display='none'" class="text-sm text-gray-500 hover:underline">Đóng</button>
+                <button onclick="document.getElementById('auth-modal').style.display='none'" class="text-sm text-gray-400 hover:text-black transition">Đóng</button>
             </div>
         </div>
     </div>
 
-    <header class="bg-white border-b border-gray-300 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex flex-wrap md:flex-nowrap justify-between items-center py-2 md:h-16 md:py-0">
-                <a href="/" class="flex items-center gap-2 cursor-pointer md:mb-0 mr-auto no-underline">
-                    <span class="font-logo font-black text-2xl tracking-tighter text-black uppercase px-2 py-0.5">
-                        VNBUSARCHIVE
-                    </span>
+    <!-- Floating Dynamic Island Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 px-4 pointer-events-none">
+        <div class="w-full max-w-7xl bg-white/80 backdrop-blur-md border border-white/20 shadow-island rounded-2xl pointer-events-auto transition-all duration-300">
+            <div class="flex flex-wrap md:flex-nowrap justify-between items-center px-4 py-2 md:h-16">
+                <a href="/" class="flex items-center gap-2 cursor-pointer md:mb-0 mr-auto no-underline shrink-0">
+                    <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE" class="h-8 md:h-10 w-auto object-contain">
                 </a>
-                <nav class="flex gap-4 text-sm font-semibold text-gray-700 items-center order-2 md:order-3 ml-2 md:ml-4">
+                
+                <nav class="flex gap-4 text-sm font-semibold text-gray-600 items-center order-2 md:order-3 ml-2 md:ml-6 shrink-0">
                     <a href="https://vnbusarchive.qzz.io/doc/api" target="_blank" class="nav-link">
                         <i class="fa-solid fa-code md:mr-1"></i> <span class="hidden md:inline">API</span>
                     </a>
@@ -185,23 +213,24 @@
                     <a href="/admin" id="nav-admin" class="hidden nav-link text-red-600 transition-colors duration-200">
                         <i id="nav-admin-icon" class="fa-solid fa-shield-halved md:mr-1"></i> <span class="hidden md:inline">Admin</span>
                     </a>
-                    <a href="/upload" class="text-white bg-black px-3 py-1.5 md:px-4 rounded-sm hover:bg-gray-800 transition">
+                    <a href="/upload" class="text-white bg-black px-4 py-2 rounded-md hover:bg-gray-800 transition shadow-sm text-xs md:text-sm">
                         <i class="fa-solid fa-upload md:mr-1"></i> <span class="hidden md:inline">Đăng ảnh</span>
                     </a>
                 </nav>
-                <div id="header-search-box" class="w-full md:w-auto order-3 md:order-2 mt-2 md:mt-0 flex items-center border border-gray-300 rounded-sm bg-white relative">
-                    <input type="text" id="search-input" placeholder="Tìm kiếm..." class="px-3 py-1.5 text-sm outline-none w-full md:w-64">
+
+                <div id="header-search-box" class="w-full md:w-auto order-3 md:order-2 mt-3 md:mt-0 flex items-center border border-gray-200 rounded-md bg-gray-50/50 relative focus-within:ring-2 focus-within:ring-black/10 focus-within:bg-white transition-all">
+                    <input type="text" id="search-input" placeholder="Tìm kiếm..." class="px-3 py-2 text-sm outline-none w-full md:w-64 bg-transparent placeholder-gray-400">
                     
                     <button id="btn-clear-search" onclick="app.views.loadHome()" class="hidden text-gray-400 hover:text-red-500 px-2">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                     
-                    <div class="relative border-l border-gray-300">
-                        <button id="btn-filter-toggle" onclick="app.search.toggleFilter()" class="text-gray-500 hover:text-vbs-blue px-2 py-1.5 bg-white h-full" title="Bộ lọc tìm kiếm">
+                    <div class="relative border-l border-gray-200">
+                        <button id="btn-filter-toggle" onclick="app.search.toggleFilter()" class="text-gray-500 hover:text-black px-3 py-2 h-full transition-colors" title="Bộ lọc tìm kiếm">
                             <i class="fa-solid fa-filter"></i>
                         </button>
                         <div id="search-filter-menu" class="filter-menu">
-                            <div class="p-2 bg-gray-50 border-b border-gray-200 text-[10px] font-bold text-gray-500 uppercase">Tìm kiếm theo:</div>
+                            <div class="p-2 bg-gray-50 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Tìm kiếm theo:</div>
                             <div class="filter-item selected" onclick="app.search.setFilter('all')" data-filter="all">
                                 <span>Tất cả</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
                             </div>
@@ -226,7 +255,7 @@
                         </div>
                     </div>
 
-                    <button onclick="app.handleSearch()" class="bg-gray-100 text-gray-600 px-3 py-1.5 border-l border-gray-300 hover:bg-gray-200">
+                    <button onclick="app.handleSearch()" class="text-gray-500 px-3 py-2 hover:text-black transition-colors">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </div>
@@ -234,63 +263,67 @@
         </div>
     </header>
 
+    <!-- Spacer for fixed header -->
+    <div class="h-28 md:h-24"></div>
+
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
         <div id="home" class="view-section active">
-            <div class="bg-white border border-gray-300 mb-8 rounded-sm shadow-sm overflow-hidden" id="hero-section">
-                <div class="bg-white px-4 py-2 border-b border-gray-200">
-                    <h3 class="font-bold text-sm uppercase text-black">Ảnh được xem nhiều nhất</h3>
+            <div class="bg-white border border-vbs-border mb-8 rounded-lg shadow-sm overflow-hidden" id="hero-section">
+                <div class="bg-white px-4 py-3 border-b border-vbs-border">
+                    <h3 class="font-bold text-sm uppercase text-black tracking-wide">Ảnh được xem nhiều nhất</h3>
                 </div>
-                <div class="p-2 flex flex-col md:flex-row gap-2">
-                    <div class="w-full md:w-3/5 relative group cursor-pointer bg-gray-200" id="hero-main">
+                <div class="p-3 flex flex-col md:flex-row gap-3">
+                    <div class="w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden" id="hero-main">
                         <div class="w-full h-[400px] flex items-center justify-center text-gray-400">Đang tải dữ liệu...</div>
                     </div>
-                    <div class="w-full md:w-2/5 grid grid-cols-2 gap-2" id="hero-sub"></div>
+                    <div class="w-full md:w-2/5 grid grid-cols-2 gap-3" id="hero-sub"></div>
                 </div>
             </div>
 
-            <div class="text-xs text-gray-500 mb-4 font-medium flex justify-between items-end">
-                <div><span id="grid-title" class="text-black font-bold">Ảnh mới nhất đã được duyệt</span></div>
+            <div class="text-sm text-gray-500 mb-4 font-medium flex justify-between items-end">
+                <div><span id="grid-title" class="text-black font-bold text-lg tracking-tight">Ảnh mới nhất đã được duyệt</span></div>
             </div>
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
             </div>
             
-            <div id="load-more-container" class="text-center mt-8 hidden">
-                <button onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-600 px-6 py-2 text-sm font-bold rounded-sm hover:bg-gray-50 hover:text-vbs-blue transition">
+            <div id="load-more-container" class="text-center mt-10 hidden">
+                <button onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">
                     Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i>
                 </button>
             </div>
         </div>
 
         <div id="detail" class="view-section">
-            <div class="text-xs text-gray-600 mb-4 bg-white p-2 border border-gray-300 border-l-4 border-l-vbs-blue rounded-sm">
-                <span onclick="app.views.switch('home')" class="cursor-pointer hover:underline text-vbs-blue">Trang chủ</span> 
-                > <span id="crumb-model" class="font-bold text-black">...</span>
+            <div class="text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm inline-flex items-center gap-2">
+                <span onclick="app.views.switch('home')" class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span> 
+                <i class="fa-solid fa-chevron-right text-[10px]"></i> 
+                <span id="crumb-model" class="font-bold text-black">...</span>
             </div>
 
             <div class="flex flex-col lg:flex-row gap-6">
                 <div class="w-full lg:w-2/3">
                     <div class="mb-4">
-                        <h2 id="detail-title" class="text-xl font-bold uppercase text-black border-b border-gray-400 pb-1">...</h2>
+                        <h2 id="detail-title" class="text-2xl font-bold uppercase text-black tracking-tight">...</h2>
                     </div>
 
-                    <div class="bg-white p-1 border border-gray-300 shadow-sm mb-6">
-                        <img id="detail-img" src="" class="w-full h-auto block">
-                        <div class="bg-gray-100 p-2 mt-1 flex justify-between items-center text-xs text-gray-600 border-t border-gray-200">
+                    <div class="bg-white p-1.5 border border-vbs-border shadow-sm mb-6 rounded-lg">
+                        <img id="detail-img" src="" class="w-full h-auto block rounded-md">
+                        <div class="bg-gray-50 px-3 py-2 mt-1.5 flex justify-between items-center text-xs text-gray-600 border border-gray-100 rounded-md">
                             <div id="detail-copyright">...</div>
                         </div>
                     </div>
                     
-                    <div class="bg-white mb-6 relative">
-                        <div class="absolute top-0 right-0 m-2 flex gap-2 z-10">
-                            <button id="btn-toggle-edit" onclick="app.edit.toggleInlineEdit()" class="text-xs text-blue-600 hover:underline bg-white px-2 py-1 border border-blue-200">
-                                <i class="fa-solid fa-pen-to-square"></i> <span id="btn-edit-label">Sửa thông tin</span>
+                    <div class="bg-white mb-6 relative rounded-lg border border-vbs-border p-4 shadow-sm">
+                        <div class="absolute top-0 right-0 m-4 flex gap-2 z-10">
+                            <button id="btn-toggle-edit" onclick="app.edit.toggleInlineEdit()" class="text-xs text-black hover:bg-gray-100 bg-white px-3 py-1.5 border border-gray-200 rounded-md transition shadow-sm font-medium">
+                                <i class="fa-solid fa-pen-to-square mr-1"></i> <span id="btn-edit-label">Sửa thông tin</span>
                             </button>
                         </div>
                         
-                        <div id="edit-mode-notice" class="hidden bg-yellow-50 text-yellow-800 text-xs p-2 border-b border-yellow-200">
-                            <i class="fa-solid fa-triangle-exclamation"></i> 
+                        <div id="edit-mode-notice" class="hidden bg-amber-50 text-amber-800 text-xs p-3 border border-amber-200 rounded-md mb-4">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> 
                             <span id="edit-notice-text">Bạn đang ở chế độ chỉnh sửa. Thay đổi sẽ được gửi yêu cầu duyệt.</span>
                         </div>
 
@@ -340,16 +373,16 @@
                                     <td class="value-cell"><input type="text" id="info-note" class="info-input" readonly></td>
                                 </tr>
                             </table>
-                            <div id="edit-actions" class="hidden p-2 text-right bg-gray-50 border-t border-gray-200">
-                                <button type="button" onclick="app.edit.cancel()" class="text-xs text-gray-500 mr-3 hover:underline">Hủy</button>
-                                <button type="submit" id="btn-save-inline" class="bg-vbs-blue text-white text-xs font-bold px-4 py-1.5 rounded-sm">Gửi yêu cầu</button>
+                            <div id="edit-actions" class="hidden p-3 text-right bg-gray-50 border-t border-gray-200 rounded-b-md -mx-4 -mb-4 mt-4">
+                                <button type="button" onclick="app.edit.cancel()" class="text-xs text-gray-500 mr-3 hover:text-black font-medium">Hủy</button>
+                                <button type="submit" id="btn-save-inline" class="bg-black text-white text-xs font-bold px-4 py-2 rounded-md hover:bg-gray-800 transition">Gửi yêu cầu</button>
                             </div>
                         </form>
                     </div>
 
                     <div class="mb-6">
-                        <h3 class="text-sm font-bold uppercase text-black border-b border-gray-400 pb-1 mb-2">LỊCH SỬ HOẠT ĐỘNG</h3>
-                        <div class="bg-white border border-gray-300">
+                        <h3 class="text-sm font-bold uppercase text-black border-b border-gray-200 pb-2 mb-3 tracking-wide">LỊCH SỬ HOẠT ĐỘNG</h3>
+                        <div class="bg-white border border-vbs-border rounded-lg overflow-hidden shadow-sm">
                             <table class="history-table">
                                 <thead>
                                     <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr>
@@ -358,53 +391,53 @@
                             </table>
                         </div>
                         
-                        <div id="history-edit-ui" class="hidden mt-4 bg-yellow-50 p-3 border border-yellow-200 rounded">
-                            <h4 class="font-bold text-sm mb-2">Chỉnh sửa lịch sử (Mới nhất bên dưới)</h4>
-                            <p class="text-[10px] text-gray-500 mb-2">Kéo thả để sắp xếp lại. Thay đổi chỉ được lưu khi bấm "Lưu thay đổi".</p>
-                            <ul id="sortable-history" class="space-y-2 mb-3"></ul>
-                            <div class="flex gap-2 border-t border-yellow-200 pt-2">
-                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border p-1 text-xs w-1/4">
-                                <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border p-1 text-xs w-1/4">
-                                <input type="text" id="hist-new-route" placeholder="Tuyến" class="border p-1 text-xs w-1/4">
-                                <button id="btn-hist-add" onclick="app.vehicle.addHistoryItem()" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold">Thêm vào list</button>
+                        <div id="history-edit-ui" class="hidden mt-4 bg-amber-50 p-4 border border-amber-200 rounded-lg">
+                            <h4 class="font-bold text-sm mb-2 text-amber-900">Chỉnh sửa lịch sử (Mới nhất bên dưới)</h4>
+                            <p class="text-[10px] text-amber-700 mb-3">Kéo thả để sắp xếp lại. Thay đổi chỉ được lưu khi bấm "Lưu thay đổi".</p>
+                            <ul id="sortable-history" class="space-y-2 mb-4"></ul>
+                            <div class="flex gap-2 border-t border-amber-200 pt-3">
+                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border border-amber-200 p-2 text-xs w-1/4 rounded bg-white">
+                                <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border border-amber-200 p-2 text-xs w-1/4 rounded bg-white">
+                                <input type="text" id="hist-new-route" placeholder="Tuyến" class="border border-amber-200 p-2 text-xs w-1/4 rounded bg-white">
+                                <button id="btn-hist-add" onclick="app.vehicle.addHistoryItem()" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold hover:bg-green-700 transition">Thêm</button>
                             </div>
-                            <div class="mt-4 pt-2 border-t border-gray-300 flex justify-end gap-3">
-                                <button onclick="app.vehicle.toggleEditHistory()" class="text-xs text-gray-500 hover:underline">Hủy bỏ</button>
-                                <button onclick="app.vehicle.saveHistory()" class="bg-vbs-blue text-white px-6 py-1.5 text-xs font-bold rounded">Lưu thay đổi / Gửi yêu cầu</button>
+                            <div class="mt-4 pt-3 border-t border-amber-200 flex justify-end gap-3">
+                                <button onclick="app.vehicle.toggleEditHistory()" class="text-xs text-gray-500 hover:text-black font-medium">Hủy bỏ</button>
+                                <button onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition">Lưu thay đổi / Gửi yêu cầu</button>
                             </div>
                         </div>
-                        <button id="btn-edit-history" onclick="app.vehicle.toggleEditHistory()" class="mt-2 text-xs text-vbs-blue hover:underline">
+                        <button id="btn-edit-history" onclick="app.vehicle.toggleEditHistory()" class="mt-3 text-xs text-gray-600 hover:text-black font-medium flex items-center gap-1">
                             <i class="fa-solid fa-clock-rotate-left"></i> Cập nhật/Sắp xếp lịch sử
                         </button>
                     </div>
                 </div>
 
                 <div class="w-full lg:w-1/3 space-y-4">
-                    <div class="bg-white border border-gray-300 shadow-sm rounded-sm">
-                        <div class="bg-gray-100 px-3 py-2 border-b border-gray-300 font-bold text-sm text-black">Thông tin</div>
+                    <div class="bg-white border border-vbs-border shadow-sm rounded-lg overflow-hidden">
+                        <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black">Thông tin</div>
                         <table class="data-table">
                             <tr><td class="label">Người đăng</td><td class="value" id="stat-uploader">...</td></tr>
                             <tr><td class="label">Ngày đăng</td><td class="value" id="stat-date">...</td></tr>
                             <tr><td class="label">Lượt xem</td><td class="value" id="stat-views">0</td></tr>
                             <tr><td class="label">Lượt thích</td><td class="value" id="stat-likes">0</td></tr>
                         </table>
-                        <div class="p-3 text-center">
-                             <button id="btn-like" onclick="app.utils.handleLike()" class="w-full bg-vbs-blue text-white py-1.5 text-sm font-bold rounded-sm hover:bg-blue-700 transition">
-                                <i class="fa-regular fa-thumbs-up"></i> Thích ảnh này
+                        <div class="p-4 text-center bg-gray-50 border-t border-vbs-border">
+                             <button id="btn-like" onclick="app.utils.handleLike()" class="w-full bg-black text-white py-2.5 text-sm font-bold rounded-md hover:bg-gray-800 transition shadow-sm">
+                                <i class="fa-regular fa-thumbs-up mr-1"></i> Thích ảnh này
                              </button>
                         </div>
                     </div>
 
-                    <div class="bg-white border border-gray-300 shadow-sm rounded-sm">
-                        <div class="bg-gray-100 px-3 py-2 border-b border-gray-300 font-bold text-sm text-black">Thông số kỹ thuật</div>
-                        <table class="info-table mb-0 border-none">
+                    <div class="bg-white border border-vbs-border shadow-sm rounded-lg overflow-hidden">
+                        <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black">Thông số kỹ thuật</div>
+                        <table class="info-table mb-0 border-none rounded-none">
                             <tr>
-                                <td class="label">Thiết bị</td>
-                                <td class="value-cell"><input type="text" id="info-camera" class="info-input clickable-search" readonly></td>
+                                <td class="label bg-white border-b border-gray-100">Thiết bị</td>
+                                <td class="value-cell border-b border-gray-100"><input type="text" id="info-camera" class="info-input clickable-search" readonly></td>
                             </tr>
                             <tr>
-                                <td class="label">Thông số</td>
-                                <td class="value-cell"><input type="text" id="info-exif-params" class="info-input" readonly></td>
+                                <td class="label bg-white border-none">Thông số</td>
+                                <td class="value-cell border-none"><input type="text" id="info-exif-params" class="info-input" readonly></td>
                             </tr>
                         </table>
                     </div>
@@ -413,31 +446,31 @@
         </div>
 
         <div id="upload" class="view-section">
-            <div class="max-w-3xl mx-auto bg-white border border-gray-300 p-6 rounded-sm shadow-sm">
-                <h2 class="text-2xl font-bold font-logo mb-4 border-b pb-2 uppercase">Đăng tải ảnh</h2>
+            <div class="max-w-3xl mx-auto bg-white border border-vbs-border p-8 rounded-lg shadow-sm">
+                <h2 class="text-2xl font-bold font-logo mb-6 border-b border-gray-200 pb-4 uppercase tracking-tight">Đăng tải ảnh</h2>
                 
-                <div class="bg-blue-50 p-4 mb-6 text-xs text-blue-800 border border-blue-200 rounded-sm">
-                    <h3 class="font-bold mb-1"><i class="fa-solid fa-circle-info"></i> QUY ĐỊNH UPLOAD</h3>
-                    <ul class="list-disc pl-5 space-y-2 mt-2">
-                        <li><strong>Đúng chủ đề:</strong> Chỉ chấp nhận ảnh xe buýt hoạt động tại Việt Nam. Không đăng ảnh xe buýt nước ngoài hoặc nội dung không liên quan.</li>
-                        <li><strong>Đúng chủ thể:</strong> Xe buýt phải là đối tượng chính, không bị che khuất nghiêm trọng, không lẫn tạp thể gây nhầm lẫn.</li>
-                        <li><strong>Tôn trọng quyền riêng tư:</strong> Nếu ảnh có người xuất hiện rõ mặt, người chụp phải xin phép trước. Ảnh không có người thì không yêu cầu.</li>
-                        <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp. Không đăng lại ảnh sưu tầm, ảnh của người khác, hoặc ảnh không rõ nguồn gốc.</li>
-                        <li><strong>Không watermark:</strong> Không chèn watermark, logo, chữ ký cá nhân. Việc gán watermark để bảo vệ quyền lợi sẽ do VNBUSARCHIVE thực hiện.</li>
-                        <li><strong>Chất lượng ảnh:</strong> Ảnh không quá mờ, nhạt, nhòe hoặc vỡ nét. Có thể chỉnh sửa màu sắc, độ sáng nhưng không chấp nhận ảnh bị upscale bằng AI.</li>
-                        <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3. <strong>CHỈ CHẤP NHẬN ẢNH NGANG (LANDSCAPE).</strong></li>
-                        <li><strong>Metadata:</strong> Ảnh bắt buộc phải chứa thông tin EXIF (Dòng máy, thông số chụp).</li>
+                <div class="bg-blue-50 p-5 mb-8 text-xs text-blue-900 border border-blue-100 rounded-md">
+                    <h3 class="font-bold mb-2 text-sm"><i class="fa-solid fa-circle-info mr-1"></i> QUY ĐỊNH UPLOAD</h3>
+                    <ul class="list-disc pl-5 space-y-1.5 mt-2 text-blue-800">
+                        <li><strong>Đúng chủ đề:</strong> Chỉ chấp nhận ảnh xe buýt hoạt động tại Việt Nam.</li>
+                        <li><strong>Đúng chủ thể:</strong> Xe buýt phải là đối tượng chính, không bị che khuất nghiêm trọng.</li>
+                        <li><strong>Tôn trọng quyền riêng tư:</strong> Xin phép nếu ảnh có người xuất hiện rõ mặt.</li>
+                        <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp.</li>
+                        <li><strong>Không watermark:</strong> Hệ thống sẽ tự động đóng dấu bản quyền.</li>
+                        <li><strong>Chất lượng ảnh:</strong> Ảnh rõ nét, không upscale AI.</li>
+                        <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3 (Ngang).</li>
+                        <li><strong>Metadata:</strong> Ảnh bắt buộc phải chứa thông tin EXIF.</li>
                     </ul>
                 </div>
 
                 <form id="upload-form" class="space-y-6">
-                    <div class="bg-gray-50 border border-gray-300 p-4">
-                        <label class="block font-bold text-sm mb-2">1. Chọn tệp</label>
-                        <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:bg-black file:text-white hover:file:bg-gray-800" required/>
+                    <div class="bg-gray-50 border border-gray-200 p-5 rounded-md">
+                        <label class="block font-bold text-sm mb-3 text-black">1. Chọn tệp</label>
+                        <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800 transition cursor-pointer" required/>
                         
-                        <div id="preview-box" class="hidden mt-4">
-                            <p class="text-xs font-bold mb-1">Xem trước (Đã đóng dấu bản quyền):</p>
-                            <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200">
+                        <div id="preview-box" class="hidden mt-6">
+                            <p class="text-xs font-bold mb-2 text-gray-600">Xem trước (Đã đóng dấu bản quyền):</p>
+                            <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200 rounded-md">
                                 <img id="preview-img" class="w-full h-auto block pointer-events-none" style="max-height: 80vh; object-fit: contain;">
                                 <div id="preview-footer-bar" class="absolute bottom-0 left-0 w-full bg-black z-10 pointer-events-none">
                                     <span class="footer-text-left">VNBUSARCHIVE</span>
@@ -448,15 +481,15 @@
                                 </div>
                             </div>
                             
-                            <div class="flex justify-between items-start mt-2">
+                            <div class="flex justify-between items-start mt-3">
                                 <div>
                                     <div class="flex items-center gap-2 mb-1">
-                                        <input type="checkbox" id="chk-wm-black" onchange="app.upload.toggleColor(this.checked)" class="w-4 h-4 cursor-pointer">
-                                        <label for="chk-wm-black" class="text-xs font-bold select-none cursor-pointer">Dùng Watermark màu đen</label>
+                                        <input type="checkbox" id="chk-wm-black" onchange="app.upload.toggleColor(this.checked)" class="w-4 h-4 cursor-pointer rounded border-gray-300 text-black focus:ring-black">
+                                        <label for="chk-wm-black" class="text-xs font-bold select-none cursor-pointer text-gray-700">Dùng Watermark màu đen</label>
                                     </div>
                                     <p class="text-[10px] text-gray-500 italic">* Nhấn vào chữ <b>© Tên</b> để hiện khung chỉnh sửa, sau đó kéo thả để thay đổi vị trí.</p>
                                 </div>
-                                <button type="button" onclick="app.upload.removeImage()" class="text-red-600 text-xs hover:underline font-bold">
+                                <button type="button" onclick="app.upload.removeImage()" class="text-red-600 text-xs hover:text-red-800 font-bold flex items-center gap-1 transition">
                                     <i class="fa-solid fa-trash"></i> Xóa ảnh
                                 </button>
                             </div>
@@ -464,80 +497,80 @@
                     </div>
 
                     <div>
-                        <label class="block font-bold text-sm mb-2">2. Thông tin xe</label>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <label class="block font-bold text-sm mb-3 text-black">2. Thông tin xe</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Biển kiểm soát *</label>
-                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2 text-sm uppercase rounded-sm" required>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát *</label>
+                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Ngày chụp *</label>
-                                <input type="date" id="up-date" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp *</label>
+                                <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Đơn vị vận hành *</label>
-                                <input type="text" id="up-operator" class="w-full border border-gray-300 p-2 text-sm rounded-sm" required>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành *</label>
+                                <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Loại xe</label>
-                                <select id="up-type" onchange="app.upload.toggleRoute(this.value)" class="w-full border border-gray-300 p-2 text-sm bg-white rounded-sm">
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Loại xe</label>
+                                <select id="up-type" onchange="app.upload.toggleRoute(this.value)" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                                     <option value="coach">Xe khách</option>
                                     <option value="bus">Xe buýt</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1" id="lbl-route">Tuyến</label>
-                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Tuyến</label>
+                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                             </div>
                             <div class="relative">
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Dòng xe (Model)</label>
-                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2 text-sm rounded-sm" autocomplete="off">
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model)</label>
+                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off">
                                 <div id="up-model-suggestions" class="suggestion-box"></div>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Vị trí chụp</label>
-                                <input type="text" id="up-location" class="w-full border border-gray-300 p-2 text-sm rounded-sm">
-                                <div id="upload-map" class="mt-2 border border-gray-300 rounded-sm"></div>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp</label>
+                                <input type="text" id="up-location" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
+                                <div id="upload-map" class="mt-2 border border-gray-300 rounded-md"></div>
                             </div>
-                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
                                 <div>
-                                    <label class="text-xs text-gray-600 font-semibold block mb-1">Thiết bị</label>
-                                    <input type="text" id="up-camera" class="w-full border border-gray-300 p-2 text-sm bg-gray-100 rounded-sm" readonly>
+                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thiết bị</label>
+                                    <input type="text" id="up-camera" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
                                 </div>
                                 <div>
-                                    <label class="text-xs text-gray-600 font-semibold block mb-1">Thông số</label>
-                                    <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2 text-sm bg-gray-100 rounded-sm" readonly>
+                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thông số</label>
+                                    <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
                                 </div>
                             </div>
                             <div class="md:col-span-2">
-                                <label class="text-xs text-gray-600 font-semibold block mb-1">Ghi chú ảnh</label>
-                                <textarea id="up-note" rows="2" class="w-full border border-gray-300 p-2 text-sm rounded-sm"></textarea>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ghi chú ảnh</label>
+                                <textarea id="up-note" rows="2" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition"></textarea>
                             </div>
                         </div>
-                        <div id="locked-msg" class="hidden mt-4 p-2 bg-yellow-50 text-yellow-800 text-xs border border-yellow-200">
-                            <i class="fa-solid fa-lock"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
+                        <div id="locked-msg" class="hidden mt-4 p-3 bg-amber-50 text-amber-800 text-xs border border-amber-200 rounded-md">
+                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
                         </div>
                     </div>
                     
                     <div class="g-recaptcha" data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
 
-                    <div class="pt-4 border-t border-gray-200">
-                        <button type="submit" id="btn-submit" class="bg-vbs-blue text-white px-8 py-2.5 font-bold uppercase text-sm rounded-sm hover:bg-blue-700 w-full md:w-auto">Gửi ảnh</button>
+                    <div class="pt-6 border-t border-gray-200">
+                        <button type="submit" id="btn-submit" class="bg-black text-white px-8 py-3 font-bold uppercase text-sm rounded-md hover:bg-gray-800 transition w-full md:w-auto shadow-sm">Gửi ảnh</button>
                     </div>
                 </form>
             </div>
         </div>
 
         <div id="admin" class="view-section">
-            <h2 class="text-2xl font-bold font-logo mb-6 border-b pb-2 uppercase">Quản trị hệ thống</h2>
+            <h2 class="text-2xl font-bold font-logo mb-6 border-b border-gray-200 pb-4 uppercase tracking-tight">Quản trị hệ thống</h2>
             
-            <div class="flex gap-2 mb-4">
-                <button onclick="app.admin.loadTab('photos')" id="adm-tab-photos" class="px-4 py-2 bg-vbs-blue text-white font-bold rounded-sm text-sm">Duyệt ảnh (<span id="count-photos">0</span>)</button>
-                <button onclick="app.admin.loadTab('requests')" id="adm-tab-requests" class="px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-sm text-sm">Duyệt yêu cầu sửa (<span id="count-requests">0</span>)</button>
+            <div class="flex gap-3 mb-6">
+                <button onclick="app.admin.loadTab('photos')" id="adm-tab-photos" class="px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition">Duyệt ảnh (<span id="count-photos">0</span>)</button>
+                <button onclick="app.admin.loadTab('requests')" id="adm-tab-requests" class="px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition">Duyệt yêu cầu sửa (<span id="count-requests">0</span>)</button>
             </div>
 
-            <div id="admin-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div id="admin-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <p class="text-gray-500 italic p-4">Đang tải dữ liệu...</p>
             </div>
         </div>
@@ -545,35 +578,35 @@
         <div id="account" class="view-section">
             <div class="flex flex-col md:flex-row gap-6">
                 <div class="w-full md:w-1/4">
-                    <div class="bg-white border border-gray-300 shadow-sm p-4 text-center rounded-sm">
-                        <div class="w-24 h-24 bg-gray-200 rounded-full mx-auto mb-3 flex items-center justify-center text-4xl text-gray-400">
+                    <div class="bg-white border border-vbs-border shadow-sm p-6 text-center rounded-lg">
+                        <div class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl text-gray-400 border border-gray-200">
                             <i class="fa-solid fa-user"></i>
                         </div>
-                        <h2 id="acc-name" class="font-bold text-lg text-black">...</h2>
-                        <p id="acc-email" class="text-sm text-gray-500 mb-4">...</p>
+                        <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
+                        <p id="acc-email" class="text-sm text-gray-500 mb-6">...</p>
                         
-                        <div class="mt-4 pt-4 border-t border-gray-200">
-                            <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full bg-gray-100 text-gray-700 py-1.5 text-xs font-bold rounded-sm mb-2 hover:bg-gray-200">Đổi mật khẩu</button>
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi mật khẩu</button>
                             
-                            <form id="change-pass-form" class="hidden space-y-2 text-left mb-4 bg-gray-50 p-2 rounded">
+                            <form id="change-pass-form" class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
                                 <div>
-                                    <label class="text-[10px] font-bold">Mật khẩu cũ</label>
-                                    <input type="password" id="cp-old" class="w-full border p-1 text-xs">
+                                    <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu cũ</label>
+                                    <input type="password" id="cp-old" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
                                 </div>
                                 <div>
-                                    <label class="text-[10px] font-bold">Mật khẩu mới</label>
-                                    <input type="password" id="cp-new" class="w-full border p-1 text-xs">
+                                    <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu mới</label>
+                                    <input type="password" id="cp-new" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
                                 </div>
-                                <button type="button" onclick="app.auth.changePassword()" class="w-full bg-vbs-blue text-white py-1 text-xs font-bold rounded-sm">Lưu mật khẩu mới</button>
+                                <button type="button" onclick="app.auth.changePassword()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800">Lưu mật khẩu mới</button>
                             </form>
 
-                            <button onclick="app.auth.logout()" class="w-full text-red-600 hover:bg-gray-100 py-1.5 text-sm rounded-sm border border-transparent hover:border-gray-200">Đăng xuất</button>
+                            <button onclick="app.auth.logout()" class="w-full text-red-600 hover:bg-red-50 py-2 text-sm rounded-md border border-transparent hover:border-red-100 transition font-medium">Đăng xuất</button>
                         </div>
                     </div>
                 </div>
                 <div class="w-full md:w-3/4">
-                    <div class="bg-white border border-gray-300 shadow-sm p-4 rounded-sm">
-                        <h3 class="font-bold text-lg border-b pb-2 mb-4">THỐNG KÊ HOẠT ĐỘNG</h3>
+                    <div class="bg-white border border-vbs-border shadow-sm p-6 rounded-lg">
+                        <h3 class="font-bold text-lg border-b border-gray-200 pb-3 mb-4 tracking-tight">THỐNG KÊ HOẠT ĐỘNG</h3>
                         <div class="stats-grid">
                             <div class="stat-item">
                                 <span class="stat-value" id="my-stat-photos">0</span>
@@ -588,12 +621,12 @@
                                 <span class="stat-label">Tổng lượt thích</span>
                             </div>
                         </div>
-                        <h4 class="font-bold text-sm uppercase mt-8 mb-2">Ảnh của bạn</h4>
+                        <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800">Ảnh của bạn</h4>
                         <div id="my-photos-grid" class="profile-photo-grid">
                             <p class="text-xs text-gray-500">Đang tải...</p>
                         </div>
 
-                        <h4 class="font-bold text-sm uppercase mt-8 mb-2">Ảnh đã thích</h4>
+                        <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800">Ảnh đã thích</h4>
                         <div id="liked-photos-grid" class="profile-photo-grid">
                             <p class="text-xs text-gray-500">Đang tải...</p>
                         </div>
@@ -604,8 +637,8 @@
 
     </main>
 
-    <footer class="bg-vbs-dark text-white py-8 mt-8 border-t-4 border-vbs-blue text-center text-xs">
-        <p>&copy; 2026 VNBUSARCHIVE</p>
+    <footer class="bg-vbs-blue text-white py-10 mt-12 text-center text-xs">
+        <p class="opacity-60">&copy; 2026 VNBUSARCHIVE</p>
     </footer>
 
     <script>
@@ -841,14 +874,14 @@
                     }
 
                     grid.innerHTML = results.map(p => `
-                        <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                            <div class="aspect-[3/2] overflow-hidden bg-gray-200">
-                                <img src="${p.url}" class="w-full h-full object-cover">
+                        <div class="bg-white border border-vbs-border hover:shadow-md cursor-pointer rounded-md overflow-hidden transition-all" onclick="app.views.loadDetail(${p.id})">
+                            <div class="aspect-[3/2] overflow-hidden bg-gray-100">
+                                <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
-                            <div class="p-2.5">
+                            <div class="p-3">
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
-                                <div class="text-xs text-vbs-blue font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
-                                <div class="text-[10px] text-gray-500 mt-1 flex justify-between">
+                                <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
+                                <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
                                     <span>${p.profiles?.username || 'Ẩn danh'}</span>
                                     <span>${new Date(p.taken_at || p.created_at).toLocaleDateString('vi-VN')}</span>
                                 </div>
@@ -960,10 +993,10 @@
                     if (topPhotos && topPhotos.length > 0) {
                         const main = topPhotos[0];
                         heroMain.innerHTML = `
-                            <img src="${main.url}" class="w-full h-[400px] object-cover block">
-                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
-                                <p class="text-white font-bold text-lg">${main.license_plate} - ${main.profiles?.username}</p>
-                                <p class="text-white text-xs"><i class="fa-solid fa-eye"></i> ${main.views || 0} lượt xem</p>
+                            <img src="${main.url}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
+                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
+                                <p class="text-white font-bold text-lg tracking-tight">${main.license_plate} - ${main.profiles?.username}</p>
+                                <p class="text-gray-300 text-xs mt-1"><i class="fa-solid fa-eye mr-1"></i> ${main.views || 0} lượt xem</p>
                             </div>
                         `;
                         heroMain.onclick = () => app.views.loadDetail(main.id);
@@ -972,10 +1005,10 @@
                         for(let i=1; i<topPhotos.length; i++) {
                             const p = topPhotos[i];
                             heroSub.innerHTML += `
-                                <div class="relative group cursor-pointer h-[196px]" onclick="app.views.loadDetail(${p.id})">
-                                    <img src="${p.url}" class="w-full h-full object-cover">
-                                    <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
-                                        <i class="fa-solid fa-eye"></i> ${p.views || 0}
+                                <div class="relative group cursor-pointer h-[196px] rounded-md overflow-hidden" onclick="app.views.loadDetail(${p.id})">
+                                    <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                                        <i class="fa-solid fa-eye mr-1"></i> ${p.views || 0}
                                     </div>
                                 </div>`;
                         }
@@ -1035,14 +1068,14 @@
 
                 renderPhotoCard: (p) => {
                     return `
-                        <div class="bg-white border border-gray-300 hover:shadow-md cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                            <div class="aspect-[3/2] overflow-hidden bg-gray-200">
-                                <img src="${p.url}" class="w-full h-full object-cover">
+                        <div class="bg-white border border-vbs-border hover:shadow-md cursor-pointer rounded-md overflow-hidden transition-all" onclick="app.views.loadDetail(${p.id})">
+                            <div class="aspect-[3/2] overflow-hidden bg-gray-100">
+                                <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
-                            <div class="p-2.5">
+                            <div class="p-3">
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
-                                <div class="text-xs text-vbs-blue font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
-                                <div class="text-[10px] text-gray-500 mt-1 flex justify-between">
+                                <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
+                                <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
                                     <span>${p.profiles?.username || 'Ẩn danh'}</span>
                                     <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
                                 </div>
@@ -1084,15 +1117,15 @@
                             }
 
                             let statusBadge = '';
-                            if(p.status === 'pending') statusBadge = '<span class="absolute top-0 right-0 bg-yellow-500 text-white text-[10px] px-1 font-bold">Đang chờ duyệt</span>';
-                            else if(p.status === 'denied') statusBadge = '<span class="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-1 font-bold">Đã từ chối</span>';
-                            else statusBadge = '<span class="absolute top-0 right-0 bg-green-600 text-white text-[10px] px-1 font-bold">Đã được duyệt</span>';
+                            if(p.status === 'pending') statusBadge = '<span class="absolute top-0 right-0 bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đang chờ duyệt</span>';
+                            else if(p.status === 'denied') statusBadge = '<span class="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đã từ chối</span>';
+                            else statusBadge = '<span class="absolute top-0 right-0 bg-green-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đã được duyệt</span>';
 
                             grid.innerHTML += `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                                     <img src="${p.url}">
                                     ${statusBadge}
-                                    <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
                                         ${p.license_plate} (${p.status === 'denied' ? 0 : (p.views || 0)})
                                     </div>
                                 </div>
@@ -1124,7 +1157,7 @@
                             likedGrid.innerHTML = likedPhotos.map(p => `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                                     <img src="${p.url}">
-                                    <div class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] w-full p-1 truncate">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
                                         ${p.license_plate} - ${p.vehicles?.operator || 'N/A'}
                                     </div>
                                 </div>
@@ -1200,11 +1233,11 @@
                     const likeBtn = document.getElementById('btn-like');
                     
                     if(isLikedByMe || isDenied) {
-                        likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
+                        likeBtn.classList.replace('bg-black', 'bg-gray-400');
                         likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
                         likeBtn.disabled = isDenied;
                     } else {
-                        likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
+                        likeBtn.classList.replace('bg-gray-400', 'bg-black');
                         likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                         likeBtn.disabled = false;
                     }
@@ -1470,8 +1503,8 @@
                     const content = document.getElementById('admin-content');
                     content.innerHTML = '<p class="text-gray-500 italic p-4">Đang tải...</p>';
                     
-                    document.getElementById('adm-tab-photos').className = tab === 'photos' ? "px-4 py-2 bg-vbs-blue text-white font-bold rounded-sm text-sm" : "px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-sm text-sm";
-                    document.getElementById('adm-tab-requests').className = tab === 'requests' ? "px-4 py-2 bg-vbs-blue text-white font-bold rounded-sm text-sm" : "px-4 py-2 bg-gray-200 text-gray-600 font-bold rounded-sm text-sm";
+                    document.getElementById('adm-tab-photos').className = tab === 'photos' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
+                    document.getElementById('adm-tab-requests').className = tab === 'requests' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
 
                     try {
                         if (tab === 'photos') {
@@ -1537,8 +1570,8 @@
                                             <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea>
                                         </div>
                                         <div class="flex gap-2 mt-2">
-                                            <button onclick="app.admin.approvePhoto('${p.id}', this)" class="flex-1 bg-green-600 text-white py-1 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                            <button onclick="app.admin.denyPhoto('${p.id}', this)" class="flex-1 bg-red-600 text-white py-1 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
+                                            <button onclick="app.admin.approvePhoto('${p.id}', this)" class="flex-1 bg-green-600 text-white py-1.5 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                            <button onclick="app.admin.denyPhoto('${p.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1588,8 +1621,8 @@
                                             ${details}
                                         </div>
                                         <div class="flex gap-2 mt-2">
-                                            <button onclick="app.admin.approveReq('${r.id}', this)" class="flex-1 bg-green-600 text-white py-1 font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                            <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1 font-bold rounded hover:bg-red-700">HỦY</button>
+                                            <button onclick="app.admin.approveReq('${r.id}', this)" class="flex-1 bg-green-600 text-white py-1.5 font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                            <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">HỦY</button>
                                         </div>
                                     </div>
                                 </div>`;
@@ -2035,7 +2068,7 @@
                         if(match) displayPlate = match[1];
 
                         const li = document.createElement('li');
-                        li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center group";
+                        li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center group rounded";
                         li.dataset.index = index;
                         li.innerHTML = `
                             <span>
@@ -2225,7 +2258,7 @@
                         const { error } = await sb.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', app.user.id);
                         
                         if (!error) {
-                             likeBtn.classList.replace('bg-gray-400', 'bg-vbs-blue');
+                             likeBtn.classList.replace('bg-gray-400', 'bg-black');
                              likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                              likeCountEl.innerText = Math.max(0, currentCount - 1);
                         } else {
@@ -2235,12 +2268,12 @@
                         const { error } = await sb.from('photo_likes').insert({ photo_id: photoId, user_id: app.user.id });
                         
                         if (!error) {
-                             likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
+                             likeBtn.classList.replace('bg-black', 'bg-gray-400');
                              likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
                              likeCountEl.innerText = currentCount + 1;
                         } else {
                             if (error.code === '23505') {
-                                likeBtn.classList.replace('bg-vbs-blue', 'bg-gray-400');
+                                likeBtn.classList.replace('bg-black', 'bg-gray-400');
                                 likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
                             } else {
                                 alert("Lỗi khi thích: " + error.message);
@@ -2361,8 +2394,8 @@
                     const forgotLink = document.getElementById('forgot-link-container');
                     const backBtn = document.getElementById('back-to-login-container');
 
-                    loginBtn.className = "tab-btn w-1/3 py-2 text-center" + (tab === 'login' ? ' active' : '');
-                    registerBtn.className = "tab-btn w-1/3 py-2 text-center" + (tab === 'register' ? ' active' : '');
+                    loginBtn.className = "tab-btn w-1/3 py-2 text-center text-sm" + (tab === 'login' ? ' active' : '');
+                    registerBtn.className = "tab-btn w-1/3 py-2 text-center text-sm" + (tab === 'register' ? ' active' : '');
                     
                     userField.classList.toggle('hidden', tab !== 'register');
                     passField.classList.toggle('hidden', tab === 'forgot');
