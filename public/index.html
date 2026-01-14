@@ -1941,37 +1941,51 @@
                         msg.className = "text-xs mt-1 text-red-600 font-bold";
                         return;
                     }
-                    msg.innerText = "BKS hợp lệ.";
-                    msg.className = "text-xs mt-1 text-green-600";
+                    msg.innerText = "Đang kiểm tra...";
+                    msg.className = "text-xs mt-1 text-gray-500";
 
-                    const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
-                    if (data) {
-                        app.vehicleLocked = true;
-                        app.currentVehicle = data;
-                        document.getElementById('up-operator').value = data.operator;
-                        document.getElementById('up-type').value = data.type;
-                        document.getElementById('up-model').value = data.model;
-                        document.getElementById('up-route').value = data.route_no || '';
+                    try {
+                        const { data } = await app.utils.promiseWithTimeout(
+                            sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle(),
+                            3000
+                        );
 
-                        ['up-operator','up-model','up-route'].forEach(id => {
-                            document.getElementById(id).readOnly = true;
-                            document.getElementById(id).classList.add('bg-gray-100');
-                        });
-                        document.getElementById('up-type').disabled = true;
-                        document.getElementById('up-type').classList.add('bg-gray-100');
+                        if (data) {
+                            app.vehicleLocked = true;
+                            app.currentVehicle = data;
+                            document.getElementById('up-operator').value = data.operator;
+                            document.getElementById('up-type').value = data.type;
+                            document.getElementById('up-model').value = data.model;
+                            document.getElementById('up-route').value = data.route_no || '';
 
-                        document.getElementById('locked-msg').classList.remove('hidden');
-                    } else {
-                        app.vehicleLocked = false;
-                        app.currentVehicle = null;
-                        ['up-operator','up-model','up-route'].forEach(id => {
-                            document.getElementById(id).readOnly = false;
-                            document.getElementById(id).classList.remove('bg-gray-100');
-                        });
-                        document.getElementById('up-type').disabled = false;
-                        document.getElementById('up-type').classList.remove('bg-gray-100');
+                            ['up-operator','up-model','up-route'].forEach(id => {
+                                document.getElementById(id).readOnly = true;
+                                document.getElementById(id).classList.add('bg-gray-100');
+                            });
+                            document.getElementById('up-type').disabled = true;
+                            document.getElementById('up-type').classList.add('bg-gray-100');
 
-                        document.getElementById('locked-msg').classList.add('hidden');
+                            document.getElementById('locked-msg').classList.remove('hidden');
+                            msg.innerText = "BKS hợp lệ.";
+                            msg.className = "text-xs mt-1 text-green-600";
+                        } else {
+                            app.vehicleLocked = false;
+                            app.currentVehicle = null;
+                            ['up-operator','up-model','up-route'].forEach(id => {
+                                document.getElementById(id).readOnly = false;
+                                document.getElementById(id).classList.remove('bg-gray-100');
+                            });
+                            document.getElementById('up-type').disabled = false;
+                            document.getElementById('up-type').classList.remove('bg-gray-100');
+
+                            document.getElementById('locked-msg').classList.add('hidden');
+                            msg.innerText = "BKS hợp lệ.";
+                            msg.className = "text-xs mt-1 text-green-600";
+                        }
+                    } catch (err) {
+                        console.error("Lỗi check plate:", err);
+                        msg.innerText = "Mất kết nối server, vui lòng nhập lại BKS.";
+                        msg.className = "text-xs mt-1 text-amber-600";
                     }
                 },
 
@@ -2387,6 +2401,21 @@
             },
 
             utils: {
+                promiseWithTimeout: (promise, ms = 3000) => {
+                    return new Promise((resolve, reject) => {
+                        const timeoutId = setTimeout(() => {
+                            reject(new Error("Timeout: Mạng phản hồi quá lâu, vui lòng thử lại."));
+                        }, ms);
+                        promise.then((res) => {
+                            clearTimeout(timeoutId);
+                            resolve(res);
+                        }).catch((err) => {
+                            clearTimeout(timeoutId);
+                            reject(err);
+                        });
+                    });
+                },
+
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -2563,24 +2592,31 @@
                         if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
 
                         app.suggestionTimeouts[inputId] = setTimeout(async () => {
-                            const { data } = await sb.from('vehicles')
-                                .select('model')
-                                .ilike('model', `%${query}%`)
-                                .limit(10);
+                            try {
+                                const { data } = await app.utils.promiseWithTimeout(
+                                    sb.from('vehicles')
+                                        .select('model')
+                                        .ilike('model', `%${query}%`)
+                                        .limit(10),
+                                    2000
+                                );
 
-                            if(data && data.length > 0) {
-                                const uniqueModels = [...new Set(data.map(item => item.model))];
+                                if(data && data.length > 0) {
+                                    const uniqueModels = [...new Set(data.map(item => item.model))];
 
-                                if(uniqueModels.length > 0) {
-                                    box.innerHTML = uniqueModels.map(m =>
-                                        `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
-                                    ).join('');
-                                    box.classList.add('active');
+                                    if(uniqueModels.length > 0) {
+                                        box.innerHTML = uniqueModels.map(m =>
+                                            `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                                        ).join('');
+                                        box.classList.add('active');
+                                    } else {
+                                        box.classList.remove('active');
+                                    }
                                 } else {
                                     box.classList.remove('active');
                                 }
-                            } else {
-                                box.classList.remove('active');
+                            } catch (e) {
+                                console.log("Suggestion timeout/error", e);
                             }
                         }, 300);
                     });
