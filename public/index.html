@@ -146,7 +146,7 @@
         .zoom-img-cursor { cursor: zoom-in; }
         .zoom-img-active { cursor: zoom-out; transform: scale(2); }
 
-        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #e4e4e7; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #e4e4e7; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; -webkit-overflow-scrolling: touch; }
         .suggestion-box.active { display: block; }
         .suggestion-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; }
         .suggestion-item:hover { background-color: #f4f4f5; color: #18181b; }
@@ -598,7 +598,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
+                                <input type="text" id="up-plate" oninput="app.upload.handlePlateInput(this.value)" onblur="app.upload.checkPlate(this.value)" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
@@ -1857,6 +1857,7 @@
             },
 
             upload: {
+                plateTimeout: null,
                 initMap: () => {
                     app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1871,6 +1872,13 @@
                         const address = await app.utils.reverseGeocode(lat, lng);
                         document.getElementById('up-location').value = address;
                     });
+                },
+
+                handlePlateInput: (val) => {
+                    clearTimeout(app.upload.plateTimeout);
+                    app.upload.plateTimeout = setTimeout(() => {
+                        app.upload.checkPlate(val);
+                    }, 1000);
                 },
 
                 checkPlate: async (val) => {
@@ -2512,7 +2520,7 @@
                                 
                                 if(uniqueModels.length > 0) {
                                     box.innerHTML = uniqueModels.map(m => 
-                                        `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                                        `<div class="suggestion-item" onmousedown="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
                                     ).join('');
                                     box.classList.add('active');
                                 } else {
@@ -2653,4 +2661,4 @@
         });
     </script>
 </body>
-                                        </html>
+                                                                            </html>
