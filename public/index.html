@@ -6,13 +6,12 @@
     <title>VNBUSARCHIVE</title>
     <link rel="icon" href="https://files.catbox.moe/8clypc.png">
 
-    <meta name="title" content="VNBUSARCHIVE"> 
-    <meta name="description" content="Hệ thống database xe buýt/khách">
+    <meta name="title" content="VNBUSARCHIVE"> <meta name="description" content="Hệ thống database xe buýt/khách">
 
     <meta property="og:type" content="website">
-    <meta property="og:url" content="vnbusarchive.qzz.io"> 
-    <meta property="og:title" content="VNBUSARCHIVE">
+    <meta property="og:url" content="vnbusarchive.qzz.io"> <meta property="og:title" content="VNBUSARCHIVE">
     <meta property="og:description" content="Hệ thống database xe buýt/khách">
+    
     <meta property="og:image" content="https://files.catbox.moe/ddvw49.png"> 
 
     <meta property="twitter:card" content="summary_large_image">
@@ -147,7 +146,7 @@
         .zoom-img-cursor { cursor: zoom-in; }
         .zoom-img-active { cursor: zoom-out; transform: scale(2); }
 
-        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #e4e4e7; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+        .suggestion-box { position: absolute; top: 100%; left: 0; width: 100%; background: white; border: 1px solid #e4e4e7; border-top: none; max-height: 150px; overflow-y: auto; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; -webkit-overflow-scrolling: touch; }
         .suggestion-box.active { display: block; }
         .suggestion-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; }
         .suggestion-item:hover { background-color: #f4f4f5; color: #18181b; }
@@ -157,6 +156,7 @@
         ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
 
+        /* New Animations & Scroll Lock */
         body.no-scroll { overflow: hidden; }
         
         .modal-content-enter { animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -357,6 +357,7 @@
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
         <div id="home" class="view-section active">
+            <!-- Announcement Banner Section -->
             <div id="announcement-container" class="hidden mb-8 w-full">
                  <div id="announcement-wrapper" class="relative w-full aspect-video rounded-lg overflow-hidden shadow-sm border border-vbs-border bg-gray-100">
                  </div>
@@ -597,7 +598,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
+                                <input type="text" id="up-plate" oninput="app.upload.handlePlateInput(this.value)" onblur="app.upload.checkPlate(this.value)" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
@@ -762,7 +763,6 @@
             searchTimeout: null,
             currentFilter: 'all',
             alertCallback: null,
-            suggestionTimeout: null,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -781,63 +781,53 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                // Global Event Delegation for Search Redirects
-                document.addEventListener('click', function(e) {
-                    const target = e.target;
-                    if (target.classList.contains('clickable-search') && target.readOnly && target.value && target.value !== '---' && target.value !== 'N/A') {
-                        const fieldMap = {
-                            'info-plate': 'plate',
-                            'info-operator': 'operator',
-                            'info-route': 'route',
-                            'info-model': 'model',
-                            'info-camera': 'camera'
-                        };
-                        if (fieldMap[target.id]) {
-                            app.searchRedirect(target.value, fieldMap[target.id]);
-                        }
-                    }
-                    
-                    // Close menus when clicking outside
-                    const menu = document.getElementById('search-filter-menu');
-                    const btn = document.getElementById('btn-filter-toggle');
-                    if (menu.classList.contains('active') && !menu.contains(target) && !btn.contains(target)) {
-                        menu.classList.remove('active');
-                    }
-                    
-                    // Close suggestions
-                    if (!target.classList.contains('suggestion-item') && !target.classList.contains('info-input')) {
-                        document.querySelectorAll('.suggestion-box.active').forEach(box => box.classList.remove('active'));
-                    }
-                });
+                const fieldMap = {
+                    'info-plate': 'plate',
+                    'info-operator': 'operator',
+                    'info-route': 'route',
+                    'info-model': 'model',
+                    'info-camera': 'camera'
+                };
 
-                // Global Input Listener for Suggestions (Event Delegation)
-                document.addEventListener('input', function(e) {
-                    if (e.target.id === 'up-model' || e.target.id === 'info-model') {
-                        const boxId = e.target.id === 'up-model' ? 'up-model-suggestions' : 'info-model-suggestions';
-                        app.utils.handleModelInput(e.target.value, boxId, e.target.id);
-                    }
-                    
-                    if (e.target.id === 'up-location') {
-                        clearTimeout(app.searchTimeout);
-                        app.searchTimeout = setTimeout(() => {
-                            app.utils.geocodeAddress(e.target.value);
-                        }, 1000);
-                    }
+                Object.keys(fieldMap).forEach(id => {
+                    const el = document.getElementById(id);
+                    el.addEventListener('click', function() {
+                        if(this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
+                            app.searchRedirect(this.value, fieldMap[id]);
+                        }
+                    });
                 });
 
                 document.getElementById('search-input').addEventListener('keypress', function (e) {
                     if (e.key === 'Enter') app.handleSearch();
                 });
 
-                app.upload.initMap();
-                app.utils.loadAnnouncements();
-                
-                // Handle visibility change to restart admin poller
-                document.addEventListener("visibilitychange", () => {
-                    if (document.visibilityState === 'visible' && app.role === 'admin') {
-                        app.admin.checkNotification();
-                    }
+                document.getElementById('up-location').addEventListener('input', function() {
+                    clearTimeout(app.searchTimeout);
+                    app.searchTimeout = setTimeout(() => {
+                        app.utils.geocodeAddress(this.value);
+                    }, 1000);
                 });
+
+                document.addEventListener('click', function(e) {
+                    const menu = document.getElementById('search-filter-menu');
+                    const btn = document.getElementById('btn-filter-toggle');
+                    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                        menu.classList.remove('active');
+                    }
+                    
+                    document.querySelectorAll('.suggestion-box').forEach(box => {
+                        if(!box.contains(e.target) && !box.previousElementSibling.contains(e.target)) {
+                            box.classList.remove('active');
+                        }
+                    });
+                });
+
+                app.upload.initMap();
+                app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
+                app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+                
+                app.utils.loadAnnouncements();
             },
 
             ui: {
@@ -1096,10 +1086,7 @@
                     const searchBox = document.getElementById('header-search-box');
                     if (id === 'upload') {
                         searchBox.classList.add('hidden');
-                        // Re-invalidate map size when switching to upload view
-                        setTimeout(() => {
-                            if(app.uploadMap) app.uploadMap.invalidateSize();
-                        }, 200);
+                        setTimeout(() => app.uploadMap.invalidateSize(), 200);
                     } else {
                         searchBox.classList.remove('hidden');
                     }
@@ -1130,6 +1117,7 @@
                     document.getElementById('load-more-container').classList.add('hidden');
                     app.search.setFilter('all', false); 
                     
+                    // Check if announcements are loaded, if not, they might be hidden or failed, try to show if data exists
                     const annContainer = document.getElementById('announcement-container');
                     if (annContainer.querySelector('.announcement-slide')) {
                         annContainer.classList.remove('hidden');
@@ -1613,15 +1601,12 @@
                     if (total > 0) {
                         let showNumber = false;
                         app.admin.adminInterval = setInterval(() => {
-                            // Only animate if tab is visible
-                            if(document.visibilityState === 'visible') {
-                                showNumber = !showNumber;
-                                if(showNumber) {
-                                    const num = total > 9 ? 9 : total;
-                                    iconEl.className = `fa-solid fa-${num} md:mr-1`;
-                                } else {
-                                    iconEl.className = "fa-solid fa-shield-halved md:mr-1";
-                                }
+                            showNumber = !showNumber;
+                            if(showNumber) {
+                                const num = total > 9 ? 9 : total;
+                                iconEl.className = `fa-solid fa-${num} md:mr-1`;
+                            } else {
+                                iconEl.className = "fa-solid fa-shield-halved md:mr-1";
                             }
                         }, 3000);
                     }
@@ -1799,36 +1784,9 @@
                         content.innerHTML = `<p class="p-4 text-red-500 font-bold">Không thể tải dữ liệu: ${err.message}</p>`;
                     }
                 },
-                
-                // Helper to handle async admin actions with timeout
-                handleAdminAction: async (actionFn, btn, originalText) => {
-                    if (!navigator.onLine) {
-                        app.ui.showAlert("Không có kết nối mạng!");
-                        return;
-                    }
-                    
-                    btn.innerText = "Đang xử lý..."; 
-                    btn.disabled = true; 
-                    btn.classList.add('btn-loading');
-                    
-                    // Timeout promise to prevent hanging
-                    const timeout = new Promise((_, reject) => 
-                        setTimeout(() => reject(new Error("Quá thời gian chờ (Timeout). Vui lòng thử lại.")), 10000)
-                    );
-
+                approvePhoto: async (id, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
-                        await Promise.race([actionFn(), timeout]);
-                    } catch (err) {
-                        app.ui.showAlert("Lỗi: " + err.message);
-                    } finally {
-                        btn.innerText = originalText; 
-                        btn.disabled = false; 
-                        btn.classList.remove('btn-loading');
-                    }
-                },
-
-                approvePhoto: (id, btn) => {
-                    app.admin.handleAdminAction(async () => {
                         const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
                         const op = document.getElementById(`adm-p-op-${id}`).value.trim();
                         const type = document.getElementById(`adm-p-type-${id}`).value;
@@ -1843,19 +1801,17 @@
 
                         await sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         app.admin.loadTab('photos');
-                    }, btn, "DUYỆT");
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-
-                denyPhoto: (id, btn) => {
+                denyPhoto: async (id, btn) => {
                     if(!confirm("Chắc chắn xóa/từ chối?")) return;
-                    app.admin.handleAdminAction(async () => {
-                        await sb.from('photos').update({ status: 'denied' }).eq('id', id); 
-                        app.admin.loadTab('photos');
-                    }, btn, "XÓA");
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try { await sb.from('photos').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('photos'); }
+                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-
-                approveReq: (id, btn) => {
-                    app.admin.handleAdminAction(async () => {
+                approveReq: async (id, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try {
                         const { data: req } = await sb.from('edit_requests').select('*').eq('id', id).single();
                         const d = req.new_data;
                         
@@ -1890,25 +1846,19 @@
                                 await sb.from('vehicle_history').insert(newItems);
                             }
                         }
-                        await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); 
-                        app.admin.loadTab('requests');
-                    }, btn, "DUYỆT");
+                        await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); app.admin.loadTab('requests');
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-
-                denyReq: (id, btn) => {
-                    app.admin.handleAdminAction(async () => {
-                        await sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); 
-                        app.admin.loadTab('requests');
-                    }, btn, "HỦY");
+                denyReq: async (id, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try { await sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('requests'); }
+                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 }
             },
 
             upload: {
+                plateTimeout: null,
                 initMap: () => {
-                    if (app.uploadMap) {
-                        app.uploadMap.remove();
-                        app.uploadMap = null;
-                    }
                     app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         attribution: '&copy; OpenStreetMap contributors'
@@ -1922,6 +1872,13 @@
                         const address = await app.utils.reverseGeocode(lat, lng);
                         document.getElementById('up-location').value = address;
                     });
+                },
+
+                handlePlateInput: (val) => {
+                    clearTimeout(app.upload.plateTimeout);
+                    app.upload.plateTimeout = setTimeout(() => {
+                        app.upload.checkPlate(val);
+                    }, 1000);
                 },
 
                 checkPlate: async (val) => {
@@ -2505,11 +2462,9 @@
                         if (data && data.length > 0) {
                             const { lat, lon } = data[0];
                             const coords = [parseFloat(lat), parseFloat(lon)];
-                            if(app.uploadMap) {
-                                app.uploadMap.setView(coords, 15);
-                                if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
-                                app.uploadMarker = L.marker(coords).addTo(app.uploadMap);
-                            }
+                            app.uploadMap.setView(coords, 15);
+                            if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
+                            app.uploadMarker = L.marker(coords).addTo(app.uploadMap);
                         }
                     } catch (e) {}
                 },
@@ -2518,15 +2473,12 @@
                     const mapEl = document.getElementById('detail-map');
                     mapEl.style.display = 'block';
                     
-                    if (app.detailMap) {
-                        app.detailMap.remove();
-                        app.detailMap = null;
+                    if (!app.detailMap) {
+                        app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; OSM'
+                        }).addTo(app.detailMap);
                     }
-
-                    app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '&copy; OSM'
-                    }).addTo(app.detailMap);
 
                     try {
                         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationText + ', Việt Nam')}&limit=1`);
@@ -2544,37 +2496,41 @@
                     } catch (e) { mapEl.style.display = 'none'; }
                 },
 
-                handleModelInput: (query, suggestionId, inputId) => {
+                setupModelSuggestions: (inputId, suggestionId) => {
+                    const input = document.getElementById(inputId);
                     const box = document.getElementById(suggestionId);
-                    query = query.trim();
-                    
-                    if(query.length < 1) {
-                        box.classList.remove('active');
-                        return;
-                    }
+                    let timeout = null;
 
-                    clearTimeout(app.suggestionTimeout);
-                    app.suggestionTimeout = setTimeout(async () => {
-                        const { data } = await sb.from('vehicles')
-                            .select('model')
-                            .ilike('model', `%${query}%`)
-                            .limit(10);
-                        
-                        if(data && data.length > 0) {
-                            const uniqueModels = [...new Set(data.map(item => item.model))];
+                    input.addEventListener('input', function() {
+                        const query = this.value.trim();
+                        if(query.length < 1) {
+                            box.classList.remove('active');
+                            return;
+                        }
+
+                        clearTimeout(timeout);
+                        timeout = setTimeout(async () => {
+                            const { data } = await sb.from('vehicles')
+                                .select('model')
+                                .ilike('model', `%${query}%`)
+                                .limit(10);
                             
-                            if(uniqueModels.length > 0) {
-                                box.innerHTML = uniqueModels.map(m => 
-                                    `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
-                                ).join('');
-                                box.classList.add('active');
+                            if(data && data.length > 0) {
+                                const uniqueModels = [...new Set(data.map(item => item.model))];
+                                
+                                if(uniqueModels.length > 0) {
+                                    box.innerHTML = uniqueModels.map(m => 
+                                        `<div class="suggestion-item" onmousedown="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                                    ).join('');
+                                    box.classList.add('active');
+                                } else {
+                                    box.classList.remove('active');
+                                }
                             } else {
                                 box.classList.remove('active');
                             }
-                        } else {
-                            box.classList.remove('active');
-                        }
-                    }, 300);
+                        }, 300);
+                    });
                 },
 
                 loadAnnouncements: async () => {
@@ -2705,4 +2661,4 @@
         });
     </script>
 </body>
-</html>
+                                                                            </html>
