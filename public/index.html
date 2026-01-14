@@ -757,6 +757,8 @@
             alertCallback: null,
             eventListeners: new Map(),
             isReinitializing: false,
+            draggableInitialized: false,
+            suggestionTimeouts: {},
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -838,23 +840,15 @@
 
                 try {
                     if (app.uploadMap) {
-                        await new Promise(resolve => setTimeout(resolve, 50));
-                        try {
+                        requestAnimationFrame(() => {
                             app.uploadMap.invalidateSize();
-                            app.debug.log('Upload map resized successfully');
-                        } catch (e) {
-                            app.debug.error('Error resizing upload map', e);
-                        }
+                        });
                     }
 
                     if (app.detailMap) {
-                        await new Promise(resolve => setTimeout(resolve, 50));
-                        try {
+                        requestAnimationFrame(() => {
                             app.detailMap.invalidateSize();
-                            app.debug.log('Detail map resized successfully');
-                        } catch (e) {
-                            app.debug.error('Error resizing detail map', e);
-                        }
+                        });
                     }
 
                     if (document.getElementById('upload').classList.contains('active')) {
@@ -874,6 +868,9 @@
                             app.debug.error('Error reloading admin tab', e);
                         }
                     }
+
+                    Object.keys(app.suggestionTimeouts).forEach(key => clearTimeout(app.suggestionTimeouts[key]));
+                    app.suggestionTimeouts = {};
 
                     app.debug.log('Component reinitialization complete');
                 } catch (e) {
@@ -2090,6 +2087,9 @@
                 },
 
                 initDraggable: () => {
+                    if (app.draggableInitialized) return;
+                    app.draggableInitialized = true;
+
                     const el = document.getElementById('draggable-watermark');
                     const container = document.getElementById('preview-container');
                     let isDragging = false;
@@ -2552,7 +2552,6 @@
                 setupModelSuggestions: (inputId, suggestionId) => {
                     const input = document.getElementById(inputId);
                     const box = document.getElementById(suggestionId);
-                    let timeout = null;
 
                     input.addEventListener('input', function() {
                         const query = this.value.trim();
@@ -2561,8 +2560,9 @@
                             return;
                         }
 
-                        clearTimeout(timeout);
-                        timeout = setTimeout(async () => {
+                        if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
+
+                        app.suggestionTimeouts[inputId] = setTimeout(async () => {
                             const { data } = await sb.from('vehicles')
                                 .select('model')
                                 .ilike('model', `%${query}%`)
