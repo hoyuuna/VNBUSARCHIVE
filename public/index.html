@@ -844,6 +844,7 @@
 
                 try {
                     let isAlive = false;
+
                     try {
                         await app.utils.promiseWithTimeout(
                             window.sb.from('vehicles').select('id').limit(1).maybeSingle(),
@@ -856,24 +857,50 @@
                     }
 
                     if (!isAlive) {
-                        app.debug.log('Attempting hard reset of Supabase client...');
+                        app.debug.log('Attempting connection recovery...');
 
                         try {
                             await app.utils.promiseWithTimeout(window.sb.auth.refreshSession(), 2000);
                             app.debug.log('Session refreshed successfully');
                         } catch (refreshErr) {
-                            app.debug.log('Refresh session failed/timed out. Re-creating client instance.');
+                            app.debug.log('Refresh failed. Executing HARD RESET...');
 
-                            window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                            if (window.sb) {
+                                try {
+                                    window.sb.auth.stopAutoRefresh();
+                                    window.sb = null;
+                                } catch(e) { console.log("Cleanup warning:", e) }
+                            }
 
-                            window.sb.auth.onAuthStateChange(async (_event, session) => {
-                                await app.setUser(session ? session.user : null);
-                            });
+                            await new Promise(r => setTimeout(r, 500));
 
-                            const { data } = await window.sb.auth.getSession();
-                            if (data.session) await app.setUser(data.session.user);
+                            try {
+                                window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                                    auth: {
+                                        debug: false,
+                                        persistSession: true
+                                    }
+                                });
 
-                            app.debug.log('Supabase client has been RE-BORN.');
+                                window.sb.auth.onAuthStateChange(async (_event, session) => {
+                                    await app.setUser(session ? session.user : null);
+                                });
+
+                                const { data } = await app.utils.promiseWithTimeout(
+                                    window.sb.auth.getSession(),
+                                    3000
+                                );
+
+                                if (data.session) await app.setUser(data.session.user);
+                                app.debug.log('Supabase client RE-BORN successfully.');
+
+                            } catch (criticalErr) {
+                                console.error("Critical Client Failure:", criticalErr);
+                                app.ui.showAlert("Kết nối mạng không ổn định. Trang sẽ tự tải lại...", () => {
+                                     window.location.reload();
+                                });
+                                return;
+                            }
                         }
                     }
 
