@@ -756,6 +756,7 @@
             currentFilter: 'all',
             alertCallback: null,
             eventListeners: new Map(),
+            isReinitializing: false,
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -823,57 +824,63 @@
                 app.utils.loadAnnouncements();
 
                 window.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'visible') {
+                    if (document.visibilityState === 'visible' && !app.isReinitializing) {
                         app.debug.log('Page regained focus - reinitializing components');
                         app.reinitializeComponents();
                     }
                 });
             },
 
-            reinitializeComponents: () => {
+            reinitializeComponents: async () => {
+                if (app.isReinitializing) return;
+                app.isReinitializing = true;
                 app.debug.log('Reinitializing components...');
 
-                if (app.uploadMap) {
-                    setTimeout(() => {
+                try {
+                    if (app.uploadMap) {
+                        await new Promise(resolve => setTimeout(resolve, 50));
                         try {
                             app.uploadMap.invalidateSize();
                             app.debug.log('Upload map resized successfully');
                         } catch (e) {
                             app.debug.error('Error resizing upload map', e);
                         }
-                    }, 100);
-                }
+                    }
 
-                if (app.detailMap) {
-                    setTimeout(() => {
+                    if (app.detailMap) {
+                        await new Promise(resolve => setTimeout(resolve, 50));
                         try {
                             app.detailMap.invalidateSize();
                             app.debug.log('Detail map resized successfully');
                         } catch (e) {
                             app.debug.error('Error resizing detail map', e);
                         }
-                    }, 100);
-                }
-
-                if (document.getElementById('upload').classList.contains('active')) {
-                    try {
-                        app.upload.initDraggable();
-                        app.debug.log('Reinitialized draggable watermark');
-                    } catch (e) {
-                        app.debug.error('Error reinitializing draggable watermark', e);
                     }
-                }
 
-                if (document.getElementById('admin').classList.contains('active')) {
-                    try {
-                        app.admin.loadTab(app.adminTab);
-                        app.debug.log('Reloaded admin tab');
-                    } catch (e) {
-                        app.debug.error('Error reloading admin tab', e);
+                    if (document.getElementById('upload').classList.contains('active')) {
+                        try {
+                            app.upload.initDraggable();
+                            app.debug.log('Reinitialized draggable watermark');
+                        } catch (e) {
+                            app.debug.error('Error reinitializing draggable watermark', e);
+                        }
                     }
-                }
 
-                app.debug.log('Component reinitialization complete');
+                    if (document.getElementById('admin').classList.contains('active')) {
+                        try {
+                            await app.admin.loadTab(app.adminTab);
+                            app.debug.log('Reloaded admin tab');
+                        } catch (e) {
+                            app.debug.error('Error reloading admin tab', e);
+                        }
+                    }
+
+                    app.debug.log('Component reinitialization complete');
+                } catch (e) {
+                    app.debug.error('Error during reinitialization', e);
+                } finally {
+                    app.isReinitializing = false;
+                }
             },
 
             debug: {
