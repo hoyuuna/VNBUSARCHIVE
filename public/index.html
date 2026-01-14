@@ -6,14 +6,15 @@
     <title>VNBUSARCHIVE</title>
     <link rel="icon" href="https://files.catbox.moe/8clypc.png">
 
-    <meta name="title" content="VNBUSARCHIVE"> 
+    <meta name="title" content="VNBUSARCHIVE">
     <meta name="description" content="Hệ thống database xe buýt/khách">
 
     <meta property="og:type" content="website">
-    <meta property="og:url" content="vnbusarchive.qzz.io"> 
+    <meta property="og:url" content="vnbusarchive.qzz.io">
     <meta property="og:title" content="VNBUSARCHIVE">
     <meta property="og:description" content="Hệ thống database xe buýt/khách">
-    <meta property="og:image" content="https://files.catbox.moe/ddvw49.png"> 
+
+    <meta property="og:image" content="https://files.catbox.moe/ddvw49.png">
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="vnbusarchive.qzz.io">
@@ -22,17 +23,17 @@
     <meta property="twitter:image" content="https://files.catbox.moe/ddvw49.png">
 
     <meta name="theme-color" content="#FFFFFF">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=League+Spartan:wght@700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
@@ -47,11 +48,11 @@
                         watermark: ['"Montserrat"', 'sans-serif'],
                     },
                     colors: {
-                        'vbs-dark': '#09090b', 
-                        'vbs-blue': '#18181b', 
-                        'vbs-gray': '#f4f4f5', 
-                        'vbs-border': '#e4e4e7', 
-                        'vbs-hover': '#27272a', 
+                        'vbs-dark': '#09090b',
+                        'vbs-blue': '#18181b',
+                        'vbs-gray': '#f4f4f5',
+                        'vbs-border': '#e4e4e7',
+                        'vbs-hover': '#27272a',
                     },
                     boxShadow: {
                         'island': '0 4px 20px -2px rgba(0, 0, 0, 0.1)',
@@ -62,8 +63,8 @@
     </script>
 
     <style>
-        body { background-color: #fafafa; color: #09090b; } 
-        
+        body { background-color: #fafafa; color: #09090b; }
+
         .data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
         .data-table td, .data-table th { padding: 12px 16px; border-bottom: 1px solid #e4e4e7; }
         .data-table tr:last-child td { border-bottom: none; }
@@ -75,41 +76,41 @@
         .info-table tr:last-child td { border-bottom: none; }
         .info-table .label { background-color: #f4f4f5; width: 30%; color: #09090b; font-weight: 600; border-right: 1px solid #e4e4e7; }
         .info-table .value-cell { background-color: #fff; padding: 0; position: relative; }
-        
+
         .info-input { width: 100%; border: none; padding: 8px 12px; font-weight: 500; color: #09090b; background: transparent; outline: none; font-size: 0.875rem; }
         .info-input:read-only { background: transparent; color: #09090b; }
         .info-input:not(:read-only) { background: #fff; box-shadow: inset 0 0 0 2px #18181b; color: #09090b; }
-        
+
         select.info-input:disabled { background: transparent; color: #09090b; opacity: 1; }
-        
+
         .info-input.clickable-search:read-only { cursor: pointer; transition: color 0.2s; }
         .info-input.clickable-search:read-only:hover { color: #18181b; text-decoration: underline; }
 
         .history-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
         .history-table th { background-color: #f4f4f5; text-align: left; padding: 10px; border-bottom: 1px solid #e4e4e7; font-weight: 600; text-transform: uppercase; color: #71717a; font-size: 0.7rem; letter-spacing: 0.05em; }
         .history-table td { padding: 10px; border-bottom: 1px solid #e4e4e7; background: white; color: #09090b; }
-        
+
         .nav-link { color: #52525b; transition: color 0.2s; font-weight: 500; }
         .nav-link:hover { color: #000; }
-        
+
         .view-section { display: none; animation: fadeIn 0.3s ease-in-out; }
         .view-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
         .auth-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
         .auth-box { background-color: white; padding: 2.5rem; border-radius: 8px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); border: 1px solid #e4e4e7; }
-        
+
         .tab-btn { border-bottom: 2px solid transparent; color: #71717a; font-weight: 500; transition: all 0.2s; }
         .tab-btn.active { border-bottom: 2px solid #18181b; color: #18181b; font-weight: 700; }
-        
+
         .draggable-item { cursor: move; }
         .draggable-item.sortable-ghost { opacity: 0.4; background: #f4f4f5; }
-        
+
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
         .stat-item { background: #fff; border: 1px solid #e4e4e7; padding: 16px; text-align: center; border-radius: 8px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
         .stat-value { display: block; font-size: 1.5rem; font-weight: 700; color: #18181b; letter-spacing: -0.02em; }
         .stat-label { font-size: 0.7rem; color: #71717a; text-transform: uppercase; font-weight: 600; margin-top: 4px; }
-        
+
         .profile-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
         @media(min-width: 768px) { .profile-photo-grid { grid-template-columns: repeat(4, 1fr); } }
         .profile-photo-item { position: relative; aspect-ratio: 3/2; overflow: hidden; border-radius: 6px; border: 1px solid #e4e4e7; transition: transform 0.2s; }
@@ -122,15 +123,15 @@
         .admin-input { width: 100%; border: 1px solid #e4e4e7; padding: 6px; font-size: 0.85rem; margin-bottom: 8px; border-radius: 4px; }
         .admin-input:focus { border-color: #18181b; outline: none; }
         .admin-label { font-size: 0.7rem; font-weight: 600; color: #71717a; margin-bottom: 4px; display: block;}
-        
+
         .btn-loading { opacity: 0.7; cursor: not-allowed; pointer-events: none; }
 
         .wm-draggable { position: absolute; cursor: move; user-select: none; z-index: 20; color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; opacity: 0.5; white-space: nowrap; transition: opacity 0.2s, border 0.2s, color 0.2s; padding: 5px 10px; border: 1px solid transparent; font-size: clamp(10px, 4.5vw, 40px); }
         .wm-draggable.wm-active { border: 1px dashed white; background-color: rgba(0,0,0,0.2); opacity: 1; }
-        .wm-draggable.wm-black { color: black; } 
-        
+        .wm-draggable.wm-black { color: black; }
+
         .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; touch-action: none; }
-        
+
         #preview-footer-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 10px; }
         .footer-text-left { font-family: 'Montserrat', sans-serif; font-weight: 900; color: white; font-size: clamp(6px, 1.8vw, 14px); }
         .footer-text-right { font-family: 'Montserrat', sans-serif; font-weight: 400; color: white; font-size: clamp(6px, 1.8vw, 14px); }
@@ -158,10 +159,10 @@
         ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
 
         body.no-scroll { overflow: hidden; }
-        
+
         .modal-content-enter { animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .modal-content-leave { animation: modalOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        
+
         @keyframes modalIn {
             from { opacity: 0; transform: scale(0.95) translateY(10px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
@@ -291,7 +292,7 @@
                 <a href="/" class="flex items-center gap-2 cursor-pointer md:mb-0 mr-auto no-underline shrink-0">
                     <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE" class="h-8 md:h-10 w-auto object-contain">
                 </a>
-                
+
                 <nav class="flex gap-4 text-sm font-semibold text-gray-600 items-center order-2 md:order-3 ml-2 md:ml-6 shrink-0">
                     <a href="https://vnbusarchive.qzz.io/doc/api" target="_blank" class="nav-link">
                         <i class="fa-solid fa-code md:mr-1"></i> <span class="hidden md:inline">API</span>
@@ -309,11 +310,11 @@
 
                 <div id="header-search-box" class="w-full md:w-auto order-3 md:order-2 mt-3 md:mt-0 flex items-center border border-gray-200 rounded-md bg-gray-50/50 relative focus-within:ring-2 focus-within:ring-black/10 focus-within:bg-white transition-all">
                     <input type="text" id="search-input" placeholder="Tìm kiếm..." class="px-3 py-2 text-sm outline-none w-full md:w-64 bg-transparent placeholder-gray-400">
-                    
+
                     <button id="btn-clear-search" onclick="app.views.loadHome()" class="hidden text-gray-400 hover:text-red-500 px-2">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
-                    
+
                     <div class="relative border-l border-gray-200">
                         <button id="btn-filter-toggle" onclick="app.search.toggleFilter()" class="text-gray-500 hover:text-black px-3 py-2 h-full transition-colors" title="Bộ lọc tìm kiếm">
                             <i class="fa-solid fa-filter"></i>
@@ -380,7 +381,7 @@
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
             </div>
-            
+
             <div id="load-more-container" class="text-center mt-10 hidden">
                 <button onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">
                     Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i>
@@ -390,8 +391,8 @@
 
         <div id="detail" class="view-section">
             <div class="text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm inline-flex items-center gap-2">
-                <span onclick="app.views.switch('home')" class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span> 
-                <i class="fa-solid fa-chevron-right text-[10px]"></i> 
+                <span onclick="app.views.switch('home')" class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
                 <span id="crumb-model" class="font-bold text-black">...</span>
             </div>
 
@@ -407,16 +408,16 @@
                             <div id="detail-copyright">...</div>
                         </div>
                     </div>
-                    
+
                     <div class="bg-white mb-6 relative rounded-lg border border-vbs-border p-4 shadow-sm">
                         <div class="absolute top-0 right-0 m-4 flex gap-2 z-10">
                             <button id="btn-toggle-edit" onclick="app.edit.toggleInlineEdit()" class="text-xs text-black hover:bg-gray-100 bg-white px-3 py-1.5 border border-gray-200 rounded-md transition shadow-sm font-medium">
                                 <i class="fa-solid fa-pen-to-square mr-1"></i> <span id="btn-edit-label">Sửa thông tin</span>
                             </button>
                         </div>
-                        
+
                         <div id="edit-mode-notice" class="hidden bg-amber-50 text-amber-800 text-xs p-3 border border-amber-200 rounded-md mb-4">
-                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> 
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>
                             <span id="edit-notice-text">Bạn đang ở chế độ chỉnh sửa. Thay đổi sẽ được gửi yêu cầu duyệt.</span>
                         </div>
 
@@ -483,7 +484,7 @@
                                 <tbody id="history-list"></tbody>
                             </table>
                         </div>
-                        
+
                         <div id="history-edit-ui" class="hidden mt-4 bg-amber-50 p-4 border border-amber-200 rounded-lg">
                             <h4 class="font-bold text-sm mb-2 text-amber-900">Chỉnh sửa lịch sử (Mới nhất bên dưới)</h4>
                             <p class="text-[10px] text-amber-700 mb-3">Kéo thả để sắp xếp lại. Thay đổi chỉ được lưu khi bấm "Lưu thay đổi".</p>
@@ -541,7 +542,7 @@
         <div id="upload" class="view-section">
             <div class="max-w-3xl mx-auto bg-white border border-vbs-border p-8 rounded-lg shadow-sm">
                 <h2 class="text-2xl font-bold font-logo mb-6 border-b border-gray-200 pb-4 uppercase tracking-tight">Đăng tải ảnh</h2>
-                
+
                 <div class="bg-blue-50 p-5 mb-8 text-xs text-blue-900 border border-blue-100 rounded-md">
                     <h3 class="font-bold mb-2 text-sm"><i class="fa-solid fa-circle-info mr-1"></i> QUY ĐỊNH UPLOAD</h3>
                     <ul class="list-disc pl-5 space-y-1.5 mt-2 text-blue-800">
@@ -560,7 +561,7 @@
                     <div class="bg-gray-50 border border-gray-200 p-5 rounded-md">
                         <label class="block font-bold text-sm mb-3 text-black">1. Chọn tệp <span class="text-red-500">*</span></label>
                         <input type="file" id="up-file" accept="image/jpeg" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800 transition cursor-pointer" required/>
-                        
+
                         <div id="preview-box" class="hidden mt-6">
                             <p class="text-xs font-bold mb-2 text-gray-600">Xem trước (Đã đóng dấu bản quyền):</p>
                             <div id="preview-container" class="relative w-full border border-gray-300 shadow-sm overflow-hidden no-select bg-gray-200 rounded-md">
@@ -573,7 +574,7 @@
                                     © <span id="wm-username">Username</span>
                                 </div>
                             </div>
-                            
+
                             <div class="flex justify-between items-start mt-3">
                                 <div>
                                     <div class="flex items-center gap-2 mb-1">
@@ -648,7 +649,7 @@
                             <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
                         </div>
                     </div>
-                    
+
                     <div class="g-recaptcha" data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
 
                     <div class="pt-6 border-t border-gray-200">
@@ -660,7 +661,7 @@
 
         <div id="admin" class="view-section">
             <h2 class="text-2xl font-bold font-logo mb-6 border-b border-gray-200 pb-4 uppercase tracking-tight">Quản trị hệ thống</h2>
-            
+
             <div class="flex gap-3 mb-6">
                 <button onclick="app.admin.loadTab('photos')" id="adm-tab-photos" class="px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition">Duyệt ảnh (<span id="count-photos">0</span>)</button>
                 <button onclick="app.admin.loadTab('requests')" id="adm-tab-requests" class="px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition">Duyệt yêu cầu sửa (<span id="count-requests">0</span>)</button>
@@ -680,10 +681,10 @@
                         </div>
                         <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
                         <p id="acc-email" class="text-sm text-gray-500 mb-6">...</p>
-                        
+
                         <div class="mt-4 pt-4 border-t border-gray-100">
                             <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi mật khẩu</button>
-                            
+
                             <form id="change-pass-form" class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
                                 <div>
                                     <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu cũ</label>
@@ -738,16 +739,16 @@
     </footer>
 
     <script>
-        const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co'; 
+        const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
-        
+
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const app = {
             user: null,
             role: 'user',
             rawFile: null,
-            wmState: { x: 0.5, y: 0.5, color: 'white' }, 
+            wmState: { x: 0.5, y: 0.5, color: 'white' },
             vehicleLocked: false,
             currentPlate: null,
             currentPhoto: null,
@@ -762,82 +763,80 @@
             searchTimeout: null,
             currentFilter: 'all',
             alertCallback: null,
-            suggestionTimeout: null,
+            eventListeners: new Map(),
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
                 if (data.session) await app.setUser(data.session.user);
-                
+
                 sb.auth.onAuthStateChange(async (_event, session) => {
                     await app.setUser(session ? session.user : null);
                 });
 
                 window.onpopstate = () => app.handleRoute();
                 app.handleRoute();
-                
+
                 document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
-                app.upload.initDraggable(); 
+                app.upload.initDraggable();
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
-                
-                document.addEventListener('click', function(e) {
-                    const target = e.target;
-                    if (target.classList.contains('clickable-search') && target.readOnly && target.value && target.value !== '---' && target.value !== 'N/A') {
-                        const fieldMap = {
-                            'info-plate': 'plate',
-                            'info-operator': 'operator',
-                            'info-route': 'route',
-                            'info-model': 'model',
-                            'info-camera': 'camera'
-                        };
-                        if (fieldMap[target.id]) {
-                            app.searchRedirect(target.value, fieldMap[target.id]);
-                        }
-                    }
-                    
-                    const menu = document.getElementById('search-filter-menu');
-                    const btn = document.getElementById('btn-filter-toggle');
-                    if (menu.classList.contains('active') && !menu.contains(target) && !btn.contains(target)) {
-                        menu.classList.remove('active');
-                    }
-                    
-                    if (!target.classList.contains('suggestion-item') && !target.classList.contains('info-input')) {
-                        document.querySelectorAll('.suggestion-box.active').forEach(box => box.classList.remove('active'));
-                    }
-                });
 
-                document.addEventListener('input', function(e) {
-                    if (e.target.id === 'up-model' || e.target.id === 'info-model') {
-                        const boxId = e.target.id === 'up-model' ? 'up-model-suggestions' : 'info-model-suggestions';
-                        app.utils.handleModelInput(e.target.value, boxId, e.target.id);
-                    }
-                    
-                    if (e.target.id === 'up-location') {
-                        clearTimeout(app.searchTimeout);
-                        app.searchTimeout = setTimeout(() => {
-                            app.utils.geocodeAddress(e.target.value);
-                        }, 1000);
-                    }
+                const fieldMap = {
+                    'info-plate': 'plate',
+                    'info-operator': 'operator',
+                    'info-route': 'route',
+                    'info-model': 'model',
+                    'info-camera': 'camera'
+                };
+
+                Object.keys(fieldMap).forEach(id => {
+                    const el = document.getElementById(id);
+                    el.addEventListener('click', function() {
+                        if(this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
+                            app.searchRedirect(this.value, fieldMap[id]);
+                        }
+                    });
                 });
 
                 document.getElementById('search-input').addEventListener('keypress', function (e) {
                     if (e.key === 'Enter') app.handleSearch();
                 });
 
-                app.upload.initMap();
-                app.utils.loadAnnouncements();
-                
-                document.addEventListener("visibilitychange", () => {
-                    if (document.visibilityState === 'visible') {
-                        sb.from('profiles').select('id').limit(1).then(() => {});
-                        if (app.role === 'admin') app.admin.checkNotification();
+                document.getElementById('up-location').addEventListener('input', function() {
+                    clearTimeout(app.searchTimeout);
+                    app.searchTimeout = setTimeout(() => {
+                        app.utils.geocodeAddress(this.value);
+                    }, 1000);
+                });
+
+                document.addEventListener('click', function(e) {
+                    const menu = document.getElementById('search-filter-menu');
+                    const btn = document.getElementById('btn-filter-toggle');
+                    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                        menu.classList.remove('active');
                     }
+
+                    document.querySelectorAll('.suggestion-box').forEach(box => {
+                        if(!box.contains(e.target) && !box.previousElementSibling.contains(e.target)) {
+                            box.classList.remove('active');
+                        }
+                    });
                 });
-                
-                window.addEventListener("focus", () => {
-                     sb.from('profiles').select('id').limit(1).then(() => {});
-                });
+
+                app.upload.initMap();
+                app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
+                app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+
+                app.utils.loadAnnouncements();
+
+                window.addEventListener('focus', app.handleWindowFocus);
+            },
+
+            handleWindowFocus: () => {
+                if (app.user && app.role === 'admin' && window.location.pathname === '/admin') {
+                    app.admin.refreshCounts();
+                }
             },
 
             ui: {
@@ -889,11 +888,11 @@
                     }, 200);
                 }
             },
-            
+
             handleRoute: () => {
                 const path = window.location.pathname;
                 const searchParams = new URLSearchParams(window.location.search);
-                
+
                 if (path === '/profile') {
                     app.views.switch('account', false);
                 } else if (path === '/upload') {
@@ -906,8 +905,8 @@
                 } else if (path.startsWith('/search')) {
                     const q = searchParams.get('q');
                     const filter = searchParams.get('filter') || 'all';
-                    app.search.setFilter(filter, false); 
-                    
+                    app.search.setFilter(filter, false);
+
                     if(q) {
                         document.getElementById('search-input').value = decodeURIComponent(q);
                         app.handleSearch();
@@ -918,18 +917,18 @@
                     app.views.loadHome();
                 }
             },
-            
+
             searchRedirect: (query, filterType = 'all') => {
                 window.location.href = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
             },
-            
+
             search: {
                 toggleFilter: () => {
                     document.getElementById('search-filter-menu').classList.toggle('active');
                 },
                 setFilter: (type, updateUrl = true) => {
                     app.currentFilter = type;
-                    
+
                     document.querySelectorAll('.filter-item').forEach(item => {
                         item.classList.remove('selected');
                         item.querySelector('.check-icon').classList.add('opacity-0');
@@ -938,20 +937,20 @@
                             item.querySelector('.check-icon').classList.remove('opacity-0');
                         }
                     });
-                    
+
                     document.getElementById('search-filter-menu').classList.remove('active');
-                    
+
                     if (updateUrl && window.location.pathname.includes('/search')) {
                         app.handleSearch();
                     }
                 }
             },
-            
+
             handleSearch: async () => {
                 const query = document.getElementById('search-input').value.trim().toLowerCase();
                 const clearBtn = document.getElementById('btn-clear-search');
                 const filterType = app.currentFilter;
-                
+
                 if(!query) {
                     if (window.location.pathname !== '/') window.location.href = '/';
                     return app.views.loadHome();
@@ -963,18 +962,18 @@
                     return;
                 }
 
-                app.views.switch('home', false); 
+                app.views.switch('home', false);
                 document.getElementById('hero-section').style.display = 'none';
                 document.getElementById('announcement-container').classList.add('hidden');
                 document.getElementById('load-more-container').classList.add('hidden');
-                
+
                 let filterName = "Tất cả";
                 const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
                 if(filterEl) filterName = filterEl.innerText;
-                
+
                 document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${query}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
                 clearBtn.classList.remove('hidden');
-                
+
                 const grid = document.getElementById('photo-grid');
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
@@ -994,14 +993,14 @@
                     }
 
                     const results = allPhotos.filter(p => {
-                        const plate = (p.license_plate || '').toLowerCase(); 
-                        const currentPlate = (p.vehicles?.license_plate || '').toLowerCase(); 
+                        const plate = (p.license_plate || '').toLowerCase();
+                        const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
                         const op = (p.vehicles?.operator || '').toLowerCase();
                         const route = (p.vehicles?.route_no || '').toLowerCase();
-                        const model = (p.vehicles?.model || '').toLowerCase(); 
+                        const model = (p.vehicles?.model || '').toLowerCase();
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
-                        
+
                         if (filterType === 'plate') {
                             return plate.includes(query) || currentPlate.includes(query);
                         } else if (filterType === 'route') {
@@ -1058,7 +1057,7 @@
                         const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
                         app.role = profile?.role || 'user';
                     } catch (e) { app.role = 'user'; }
-                    
+
                     if(app.role === 'admin') {
                         document.getElementById('nav-admin').classList.remove('hidden');
                         app.admin.checkNotification();
@@ -1096,9 +1095,7 @@
                     const searchBox = document.getElementById('header-search-box');
                     if (id === 'upload') {
                         searchBox.classList.add('hidden');
-                        setTimeout(() => {
-                            if(app.uploadMap) app.uploadMap.invalidateSize();
-                        }, 200);
+                        setTimeout(() => app.uploadMap.invalidateSize(), 200);
                     } else {
                         searchBox.classList.remove('hidden');
                     }
@@ -1110,7 +1107,7 @@
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
                     document.getElementById(id).classList.add('active');
                     window.scrollTo(0, 0);
-                    
+
                     if (id === 'home' && window.location.pathname === '/') {
                         app.views.loadHome();
                     }
@@ -1120,15 +1117,15 @@
                         app.admin.loadTab(app.adminTab);
                     }
                 },
-                
+
                 loadHome: async () => {
                     document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
-                    app.search.setFilter('all', false); 
-                    
+                    app.search.setFilter('all', false);
+
                     const annContainer = document.getElementById('announcement-container');
                     if (annContainer.querySelector('.announcement-slide')) {
                         annContainer.classList.remove('hidden');
@@ -1179,13 +1176,13 @@
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('created_at', { ascending: false })
-                        .range(0, 19); 
+                        .range(0, 19);
 
                     if (!photos || photos.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
                         return;
                     }
-                    
+
                     app.loadedCount = photos.length;
                     if(photos.length === 20) document.getElementById('load-more-container').classList.remove('hidden');
 
@@ -1199,7 +1196,7 @@
                     btn.disabled = true;
 
                     const start = app.loadedCount;
-                    const end = start + 11; 
+                    const end = start + 11;
 
                     const { data: photos } = await sb
                         .from('photos')
@@ -1212,12 +1209,12 @@
                         const grid = document.getElementById('photo-grid');
                         grid.innerHTML += photos.map(p => app.views.renderPhotoCard(p)).join('');
                         app.loadedCount += photos.length;
-                        
+
                         if(photos.length < 12) document.getElementById('load-more-container').classList.add('hidden');
                     } else {
                         document.getElementById('load-more-container').classList.add('hidden');
                     }
-                    
+
                     btn.innerHTML = originalText;
                     btn.disabled = false;
                 },
@@ -1242,18 +1239,18 @@
 
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
-                    
+
                     const { data: photos, error } = await sb
                         .from('photos')
                         .select('id, url, status, views, license_plate, created_at, likes')
                         .eq('uploader_id', app.user.id)
                         .order('created_at', {ascending: false});
-                    
+
                     if(error) return console.error(error);
-                    
+
                     let totalViews = 0;
                     let totalLikes = 0;
-                    
+
                     const grid = document.getElementById('my-photos-grid');
                     grid.innerHTML = '';
 
@@ -1261,7 +1258,7 @@
                         grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa đăng ảnh nào.</p>';
                     } else {
                         const photoIds = photos.map(p => p.id);
-                        
+
                         if (photoIds.length > 0) {
                              const { count } = await sb.from('photo_likes').select('*', { count: 'exact', head: true }).in('photo_id', photoIds);
                              totalLikes = count || 0;
@@ -1298,7 +1295,7 @@
 
                     const { data: likedData } = await sb.from('photo_likes').select('photo_id').eq('user_id', app.user.id);
                     const likedIds = likedData ? likedData.map(l => l.photo_id) : [];
-                    
+
                     if(likedIds.length === 0) {
                         likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa thích ảnh nào.</p>';
                     } else {
@@ -1306,7 +1303,7 @@
                             .from('photos')
                             .select('*, profiles(username), vehicles(*)')
                             .in('id', likedIds);
-                        
+
                         if(!likedPhotos || likedPhotos.length === 0) {
                              likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Không tìm thấy dữ liệu.</p>';
                         } else {
@@ -1327,7 +1324,7 @@
                         window.location.href = `/photo/${photoId}`;
                         return;
                     }
-                    
+
                     const { data: photo } = await sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
@@ -1335,26 +1332,26 @@
                         .single();
 
                     if (!photo) return app.views.loadHome();
-                    
+
                     app.currentPhoto = photo;
-                    app.currentPlate = photo.license_plate; 
-                    const v = photo.vehicles; 
+                    app.currentPlate = photo.license_plate;
+                    const v = photo.vehicles;
                     app.currentVehicle = v;
 
                     const isDenied = photo.status === 'denied';
                     const views = isDenied ? 0 : ((photo.views || 0) + 1);
-                    
+
                     if (!isDenied) {
                         await sb.from('photos').update({ views: views }).eq('id', photoId);
                     }
-                    
+
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || '---'}`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     document.getElementById('detail-img').src = photo.url;
                     document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${photo.profiles?.username || 'Ẩn danh'}</strong>`;
 
                     app.edit.cancel();
-                    
+
                     document.getElementById('info-plate').value = photo.license_plate;
                     document.getElementById('info-operator').value = v?.operator || '---';
                     document.getElementById('info-type').value = v?.type || 'coach';
@@ -1362,21 +1359,21 @@
                     document.getElementById('info-model').value = v?.model || '---';
                     document.getElementById('info-location').value = photo.location || '---';
                     document.getElementById('info-note').value = photo.note || '---';
-                    
+
                     const displayDate = photo.taken_at || photo.created_at;
                     document.getElementById('info-date').value = displayDate ? displayDate.split('T')[0] : '';
-                    
+
                     document.getElementById('info-camera').value = photo.camera_model || 'N/A';
                     document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
 
                     document.getElementById('stat-uploader').innerText = photo.profiles?.username || 'Ẩn danh';
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
                     document.getElementById('stat-views').innerText = views;
-                    
+
                     let realLikeCount = 0;
                     const { count } = await sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
                     realLikeCount = isDenied ? 0 : (count || 0);
-                    
+
                     document.getElementById('stat-likes').innerText = realLikeCount;
 
                     let isLikedByMe = false;
@@ -1386,7 +1383,7 @@
                     }
 
                     const likeBtn = document.getElementById('btn-like');
-                    
+
                     if(isLikedByMe || isDenied) {
                         likeBtn.classList.replace('bg-black', 'bg-gray-400');
                         likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
@@ -1399,8 +1396,8 @@
 
                     const historyPlate = v?.license_plate || photo.license_plate;
                     app.views.loadHistory(historyPlate);
-                    
-                    app.views.switch('detail', false); 
+
+                    app.views.switch('detail', false);
 
                     if (photo.location && photo.location !== '---') {
                         app.utils.showDetailMap(photo.location);
@@ -1419,7 +1416,7 @@
                         .select('*')
                         .eq('license_plate', plate)
                         .order('display_order', { ascending: true });
-                    
+
                     app.vehicle.currentHistoryData = history || [];
                     tbody.innerHTML = '';
 
@@ -1427,7 +1424,7 @@
                         app.vehicle.currentHistoryData.forEach(h => {
                             let displayPlate = h.license_plate;
                             let displayNote = h.note || '';
-                            
+
                             const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
                             if (match) {
                                 displayPlate = match[1];
@@ -1454,7 +1451,7 @@
                 isEditing: false,
                 toggleInlineEdit: () => {
                     if (!app.user) return app.auth.check();
-                    
+
                     const formInputs = document.querySelectorAll('#inline-edit-form .info-input');
                     const actions = document.getElementById('edit-actions');
                     const notice = document.getElementById('edit-mode-notice');
@@ -1472,11 +1469,11 @@
                                 if(input.id !== 'info-plate') input.readOnly = false;
                             }
                         });
-                        
+
                         actions.classList.remove('hidden');
                         notice.classList.remove('hidden');
                         btnLabel.innerText = "Đang sửa...";
-                        
+
                         if(app.role === 'admin') {
                             noticeText.innerText = "ADMIN MODE: Bạn đang sửa trực tiếp vào cơ sở dữ liệu.";
                             btnSave.innerText = "Lưu ngay lập tức";
@@ -1495,7 +1492,7 @@
                         if(input.tagName === 'SELECT') input.disabled = true;
                         else input.readOnly = true;
                     });
-                    
+
                     document.getElementById('edit-actions').classList.add('hidden');
                     document.getElementById('edit-mode-notice').classList.add('hidden');
                     document.getElementById('btn-edit-label').innerText = "Sửa thông tin";
@@ -1554,7 +1551,7 @@
                             if (pError) throw pError;
 
                             app.ui.showAlert("Đã cập nhật dữ liệu thành công!");
-                            
+
                             app.currentPhoto.license_plate = payload.license_plate;
                             app.currentPhoto.location = payload.location;
                             app.currentPhoto.note = payload.note;
@@ -1564,24 +1561,24 @@
                                 app.currentVehicle.route_no = payload.route;
                                 app.currentVehicle.model = payload.model;
                             }
-                            
+
                             document.getElementById('detail-title').innerText = `${payload.license_plate} - ${payload.operator}`;
                             document.getElementById('crumb-model').innerText = payload.license_plate;
-                            document.getElementById('info-plate').value = payload.license_plate; 
-                            
+                            document.getElementById('info-plate').value = payload.license_plate;
+
                             app.edit.cancel();
                         } else {
                             const reqData = {
                                 requester_id: app.user.id,
                                 license_plate: payload.license_plate,
-                                new_data: { 
-                                    ...payload, 
+                                new_data: {
+                                    ...payload,
                                     request_type: 'update_vehicle_info',
                                     photo_id: app.currentPhoto.id
                                 },
                                 status: 'pending'
                             };
-                            
+
                             const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
 
@@ -1599,27 +1596,25 @@
 
             admin: {
                 adminInterval: null,
-                
+
                 checkNotification: async () => {
                     if (app.role !== 'admin') return;
-                    
+
                     const total = await app.admin.refreshCounts();
-                    
+
                     const iconEl = document.getElementById('nav-admin-icon');
                     if (app.admin.adminInterval) clearInterval(app.admin.adminInterval);
-                    iconEl.className = "fa-solid fa-shield-halved md:mr-1"; 
-                    
+                    iconEl.className = "fa-solid fa-shield-halved md:mr-1";
+
                     if (total > 0) {
                         let showNumber = false;
                         app.admin.adminInterval = setInterval(() => {
-                            if(document.visibilityState === 'visible') {
-                                showNumber = !showNumber;
-                                if(showNumber) {
-                                    const num = total > 9 ? 9 : total;
-                                    iconEl.className = `fa-solid fa-${num} md:mr-1`;
-                                } else {
-                                    iconEl.className = "fa-solid fa-shield-halved md:mr-1";
-                                }
+                            showNumber = !showNumber;
+                            if(showNumber) {
+                                const num = total > 9 ? 9 : total;
+                                iconEl.className = `fa-solid fa-${num} md:mr-1`;
+                            } else {
+                                iconEl.className = "fa-solid fa-shield-halved md:mr-1";
                             }
                         }, 3000);
                     }
@@ -1629,10 +1624,10 @@
                     try {
                         const { count: pCount } = await sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
                         const { count: rCount } = await sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-                        
+
                         document.getElementById('count-photos').innerText = pCount || 0;
                         document.getElementById('count-requests').innerText = rCount || 0;
-                        
+
                         return (pCount || 0) + (rCount || 0);
                     } catch(e) { console.error(e); return 0; }
                 },
@@ -1664,10 +1659,10 @@
                 loadTab: async (tab) => {
                     app.adminTab = tab;
                     app.admin.refreshCounts().then(total => app.admin.checkNotification());
-                    
+
                     const content = document.getElementById('admin-content');
                     content.innerHTML = '<p class="text-gray-500 italic p-4">Đang tải...</p>';
-                    
+
                     document.getElementById('adm-tab-photos').className = tab === 'photos' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
                     document.getElementById('adm-tab-requests').className = tab === 'requests' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
 
@@ -1675,7 +1670,7 @@
                         if (tab === 'photos') {
                             const { data: photos, error } = await sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
                             if (error) throw error;
-                            
+
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
                             content.innerHTML = photos.map(p => {
@@ -1743,18 +1738,18 @@
                             `}).join('');
                         } else {
                             let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
-                            
+
                             if(error) throw error;
 
                             if(!reqs) reqs = [];
-                            
+
                             if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
                             const userIds = [...new Set(reqs.map(r => r.requester_id))];
                             const { data: users } = await sb.from('profiles').select('id, username').in('id', userIds);
                             const userMap = {};
                             if(users) users.forEach(u => userMap[u.id] = u.username);
-                            
+
                             content.innerHTML = reqs.map(r => {
                                 const d = r.new_data;
                                 const type = d.request_type || 'Unknown';
@@ -1797,34 +1792,9 @@
                         content.innerHTML = `<p class="p-4 text-red-500 font-bold">Không thể tải dữ liệu: ${err.message}</p>`;
                     }
                 },
-                
-                handleAdminAction: async (actionFn, btn, originalText) => {
-                    if (!navigator.onLine) {
-                        app.ui.showAlert("Không có kết nối mạng!");
-                        return;
-                    }
-                    
-                    btn.innerText = "Đang xử lý..."; 
-                    btn.disabled = true; 
-                    btn.classList.add('btn-loading');
-                    
-                    const timeout = new Promise((_, reject) => 
-                        setTimeout(() => reject(new Error("Quá thời gian chờ (Timeout). Vui lòng thử lại.")), 10000)
-                    );
-
+                approvePhoto: async (id, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
-                        await Promise.race([actionFn(), timeout]);
-                    } catch (err) {
-                        app.ui.showAlert("Lỗi: " + err.message);
-                    } finally {
-                        btn.innerText = originalText; 
-                        btn.disabled = false; 
-                        btn.classList.remove('btn-loading');
-                    }
-                },
-
-                approvePhoto: (id, btn) => {
-                    app.admin.handleAdminAction(async () => {
                         const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
                         const op = document.getElementById(`adm-p-op-${id}`).value.trim();
                         const type = document.getElementById(`adm-p-type-${id}`).value;
@@ -1839,22 +1809,20 @@
 
                         await sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         app.admin.loadTab('photos');
-                    }, btn, "DUYỆT");
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-
-                denyPhoto: (id, btn) => {
+                denyPhoto: async (id, btn) => {
                     if(!confirm("Chắc chắn xóa/từ chối?")) return;
-                    app.admin.handleAdminAction(async () => {
-                        await sb.from('photos').update({ status: 'denied' }).eq('id', id); 
-                        app.admin.loadTab('photos');
-                    }, btn, "XÓA");
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try { await sb.from('photos').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('photos'); }
+                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-
-                approveReq: (id, btn) => {
-                    app.admin.handleAdminAction(async () => {
+                approveReq: async (id, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try {
                         const { data: req } = await sb.from('edit_requests').select('*').eq('id', id).single();
                         const d = req.new_data;
-                        
+
                         if (d.request_type === 'update_vehicle_info') {
                             const { error: vError } = await sb.from('vehicles').upsert({
                                 license_plate: d.license_plate,
@@ -1865,7 +1833,7 @@
                             }, { onConflict: 'license_plate' });
                             if (vError) throw vError;
 
-                            if(d.photo_id) { 
+                            if(d.photo_id) {
                                 const { error: pError } = await sb.from('photos').update({
                                     license_plate: d.license_plate,
                                     note: d.note,
@@ -1886,27 +1854,18 @@
                                 await sb.from('vehicle_history').insert(newItems);
                             }
                         }
-                        await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); 
-                        app.admin.loadTab('requests');
-                    }, btn, "DUYỆT");
+                        await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); app.admin.loadTab('requests');
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-
-                denyReq: (id, btn) => {
-                    app.admin.handleAdminAction(async () => {
-                        await sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); 
-                        app.admin.loadTab('requests');
-                    }, btn, "HỦY");
+                denyReq: async (id, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try { await sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('requests'); }
+                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 }
             },
 
             upload: {
-                plateAbortController: null,
-
                 initMap: () => {
-                    if (app.uploadMap) {
-                        app.uploadMap.remove();
-                        app.uploadMap = null;
-                    }
                     app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                         attribution: '&copy; OpenStreetMap contributors'
@@ -1916,7 +1875,7 @@
                         const { lat, lng } = e.latlng;
                         if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
                         app.uploadMarker = L.marker([lat, lng]).addTo(app.uploadMap);
-                        
+
                         const address = await app.utils.reverseGeocode(lat, lng);
                         document.getElementById('up-location').value = address;
                     });
@@ -1926,7 +1885,7 @@
                     const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
                     const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$|^T\d{6}$/;
                     const msg = document.getElementById('plate-msg');
-                    
+
                     if (!regex.test(plate)) {
                         msg.innerText = "Định dạng BKS không hợp lệ (VD: 51B12345, 29LD12345, T123456)";
                         msg.className = "text-xs mt-1 text-red-600 font-bold";
@@ -1935,54 +1894,43 @@
                     msg.innerText = "BKS hợp lệ.";
                     msg.className = "text-xs mt-1 text-green-600";
 
-                    if (app.upload.plateAbortController) app.upload.plateAbortController.abort();
-                    app.upload.plateAbortController = new AbortController();
+                    const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
+                    if (data) {
+                        app.vehicleLocked = true;
+                        app.currentVehicle = data;
+                        document.getElementById('up-operator').value = data.operator;
+                        document.getElementById('up-type').value = data.type;
+                        document.getElementById('up-model').value = data.model;
+                        document.getElementById('up-route').value = data.route_no || '';
 
-                    try {
-                        const { data } = await app.utils.fetchWithTimeout(
-                            sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle().abortSignal(app.upload.plateAbortController.signal),
-                            3000
-                        );
+                        ['up-operator','up-model','up-route'].forEach(id => {
+                            document.getElementById(id).readOnly = true;
+                            document.getElementById(id).classList.add('bg-gray-100');
+                        });
+                        document.getElementById('up-type').disabled = true;
+                        document.getElementById('up-type').classList.add('bg-gray-100');
 
-                        if (data) {
-                            app.vehicleLocked = true;
-                            app.currentVehicle = data;
-                            document.getElementById('up-operator').value = data.operator;
-                            document.getElementById('up-type').value = data.type;
-                            document.getElementById('up-model').value = data.model;
-                            document.getElementById('up-route').value = data.route_no || '';
-                            
-                            ['up-operator','up-model','up-route'].forEach(id => {
-                                document.getElementById(id).readOnly = true;
-                                document.getElementById(id).classList.add('bg-gray-100');
-                            });
-                            document.getElementById('up-type').disabled = true;
-                            document.getElementById('up-type').classList.add('bg-gray-100');
+                        document.getElementById('locked-msg').classList.remove('hidden');
+                    } else {
+                        app.vehicleLocked = false;
+                        app.currentVehicle = null;
+                        ['up-operator','up-model','up-route'].forEach(id => {
+                            document.getElementById(id).readOnly = false;
+                            document.getElementById(id).classList.remove('bg-gray-100');
+                        });
+                        document.getElementById('up-type').disabled = false;
+                        document.getElementById('up-type').classList.remove('bg-gray-100');
 
-                            document.getElementById('locked-msg').classList.remove('hidden');
-                        } else {
-                            app.vehicleLocked = false;
-                            app.currentVehicle = null;
-                            ['up-operator','up-model','up-route'].forEach(id => {
-                                document.getElementById(id).readOnly = false;
-                                document.getElementById(id).classList.remove('bg-gray-100');
-                            });
-                            document.getElementById('up-type').disabled = false;
-                            document.getElementById('up-type').classList.remove('bg-gray-100');
-                            
-                            document.getElementById('locked-msg').classList.add('hidden');
-                        }
-                    } catch (e) {
-                        // Ignore abort errors or timeouts to prevent UI flickering
+                        document.getElementById('locked-msg').classList.add('hidden');
                     }
                 },
-                
+
                 toggleRoute: (val) => {
                     const lbl = document.getElementById('lbl-route');
                     if (val === 'bus') lbl.innerText = "Tuyến";
                     else lbl.innerText = "Tuyến (Điểm đầu - Cuối)";
                 },
-                
+
                 toggleColor: (isBlack) => {
                     app.wmState.color = isBlack ? 'black' : 'white';
                     const el = document.getElementById('draggable-watermark');
@@ -2025,7 +1973,7 @@
 
                             let shutter = exposureTime;
                             if (exposureTime < 1) shutter = `1/${Math.round(1/exposureTime)}`;
-                            
+
                             app.currentExif = {
                                 camera: model,
                                 params: `f/${fNumber} | ${shutter}s | ISO ${iso}`
@@ -2042,17 +1990,17 @@
                         const img = new Image();
                         const url = URL.createObjectURL(file);
                         img.onload = () => {
-                             const w = img.width; const h = img.height; 
-                             
+                             const w = img.width; const h = img.height;
+
                              if (h > w) {
                                  app.ui.showAlert("Chỉ chấp nhận ảnh ngang (Landscape). Vui lòng chọn ảnh khác.");
                                  e.target.value = ''; URL.revokeObjectURL(url); return;
                              }
 
-                             const ratio = w/h; 
+                             const ratio = w/h;
                              const validRatios = [16/9, 3/2, 4/3];
                              const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
-                             
+
                              if(!isValid) {
                                  app.ui.showAlert("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3).");
                                  e.target.value = ''; URL.revokeObjectURL(url); return;
@@ -2062,24 +2010,24 @@
                              const previewImg = document.getElementById('preview-img');
                              previewImg.src = url;
                              document.getElementById('preview-box').classList.remove('hidden');
-                             
+
                              const name = app.user?.user_metadata?.username || "Guest";
                              const wmName = document.getElementById('wm-username');
                              wmName.innerText = name;
 
                              document.getElementById('preview-footer-copy').innerText = `Bản quyền bởi ${name}`;
-                             
+
                              const container = document.getElementById('preview-container');
                              const footerBar = document.getElementById('preview-footer-bar');
                              const wmDrag = document.getElementById('draggable-watermark');
-                             
+
                              footerBar.style.height = '8%';
                              wmDrag.classList.remove('hidden');
                              wmDrag.style.top = '50%';
                              wmDrag.style.left = '50%';
                              wmDrag.style.transform = 'translate(-50%, -50%)';
                              wmDrag.classList.remove('wm-active');
-                             
+
                              document.getElementById('chk-wm-black').checked = false;
                              app.upload.toggleColor(false);
                              app.wmState = { x: 0.5, y: 0.5, color: 'white' };
@@ -2109,7 +2057,7 @@
                         startY = e.clientY;
                         initialLeft = el.offsetLeft;
                         initialTop = el.offsetTop;
-                        el.style.transform = 'none'; 
+                        el.style.transform = 'none';
                     });
 
                     el.addEventListener('touchstart', (e) => {
@@ -2125,27 +2073,27 @@
 
                     const onMove = (clientX, clientY) => {
                         if (!isDragging) return;
-                        
+
                         const dx = clientX - startX;
                         const dy = clientY - startY;
-                        
+
                         let newLeft = initialLeft + dx;
                         let newTop = initialTop + dy;
-                        
+
                         const maxLeft = container.offsetWidth - el.offsetWidth;
-                        const maxTop = container.offsetHeight - el.offsetHeight - (container.offsetHeight * 0.08); 
-                        
+                        const maxTop = container.offsetHeight - el.offsetHeight - (container.offsetHeight * 0.08);
+
                         if (newLeft < 0) newLeft = 0;
                         if (newLeft > maxLeft) newLeft = maxLeft;
                         if (newTop < 0) newTop = 0;
                         if (newTop > maxTop) newTop = maxTop;
-                        
+
                         el.style.left = newLeft + 'px';
                         el.style.top = newTop + 'px';
-                        
+
                         const centerX = newLeft + (el.offsetWidth / 2);
                         const centerY = newTop + (el.offsetHeight / 2);
-                        
+
                         app.wmState.x = centerX / container.offsetWidth;
                         app.wmState.y = centerY / container.offsetHeight;
                     };
@@ -2153,7 +2101,7 @@
                     document.addEventListener('mousemove', (e) => {
                         if(isDragging) { e.preventDefault(); onMove(e.clientX, e.clientY); }
                     });
-                    
+
                     document.addEventListener('touchmove', (e) => {
                         if(isDragging) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); }
                     }, { passive: false });
@@ -2187,15 +2135,15 @@
 
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
-                    
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...'; 
+
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...';
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
 
                     try {
                         const username = app.user?.user_metadata?.username || "Guest";
                         const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
-                        
+
                         const reader = new FileReader();
                         reader.readAsDataURL(finalBlob);
                         reader.onloadend = async () => {
@@ -2251,12 +2199,12 @@
 
             vehicle: {
                 currentHistoryData: [],
-                tempHistory: [], 
+                tempHistory: [],
 
                 toggleEditHistory: () => {
                     if(!app.user) return app.auth.check();
                     const ui = document.getElementById('history-edit-ui');
-                    
+
                     if(ui.classList.contains('hidden')) {
                         ui.classList.remove('hidden');
                         app.vehicle.tempHistory = JSON.parse(JSON.stringify(app.vehicle.currentHistoryData));
@@ -2271,7 +2219,7 @@
                 renderEditList: () => {
                     const ul = document.getElementById('sortable-history');
                     ul.innerHTML = '';
-                    
+
                     app.vehicle.tempHistory.forEach((h, index) => {
                         let displayPlate = h.license_plate;
                         const match = (h.note || '').match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
@@ -2282,9 +2230,9 @@
                         li.dataset.index = index;
                         li.innerHTML = `
                             <span>
-                                <b>${h.operator}</b> (${h.route || '?'}) 
+                                <b>${h.operator}</b> (${h.route || '?'})
                                 <span class="text-gray-500 italic"> - ${displayPlate}</span>
-                            </span> 
+                            </span>
                             <div class="flex items-center gap-3">
                                 <button type="button" onclick="app.vehicle.removeHistoryItem(${index})" class="text-red-500 hover:text-red-700 font-bold px-1">&times;</button>
                                 <i class="fa-solid fa-bars text-gray-400 cursor-move"></i>
@@ -2312,12 +2260,12 @@
                     const inputPlate = document.getElementById('hist-new-plate').value.toUpperCase();
                     const op = document.getElementById('hist-new-op').value;
                     const route = document.getElementById('hist-new-route').value;
-                    
+
                     if(!inputPlate || !op) return app.ui.showAlert("Vui lòng nhập BKS và Đơn vị!");
 
                     let finalNote = '';
                     if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
-                    
+
                     app.vehicle.tempHistory.push({
                         license_plate: inputPlate,
                         operator: op,
@@ -2338,11 +2286,11 @@
 
                 saveHistory: async () => {
                     if (app.vehicle.tempHistory.length === 0 && !confirm("Danh sách lịch sử đang trống. Bạn có muốn xóa hết lịch sử không?")) return;
-                    
+
                     if(app.role === 'admin') {
                         try {
                             await sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
-                            
+
                             const toInsert = app.vehicle.tempHistory.map((h, i) => ({
                                 license_plate: app.currentPlate,
                                 operator: h.operator,
@@ -2350,34 +2298,34 @@
                                 note: h.note,
                                 display_order: i
                             }));
-                            
+
                             if (toInsert.length > 0) {
                                 await sb.from('vehicle_history').insert(toInsert);
                             }
-                            
+
                             app.ui.showAlert("Đã lưu lịch sử hoạt động thành công!");
                             app.views.loadHistory(app.currentPlate);
                         } catch (err) {
                             app.ui.showAlert("Lỗi khi lưu: " + err.message);
                         }
-                    } 
+                    }
                     else {
                         try {
                             const reqData = {
                                 requester_id: app.user.id,
                                 license_plate: app.currentPlate,
-                                new_data: { 
+                                new_data: {
                                     request_type: 'update_history',
                                     history_items: app.vehicle.tempHistory
                                 },
                                 status: 'pending'
                             };
-                            
+
                             const { error } = await sb.from('edit_requests').insert(reqData);
                             if (error) throw error;
-                            
+
                             app.ui.showAlert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
-                            app.vehicle.toggleEditHistory(); 
+                            app.vehicle.toggleEditHistory();
                         } catch (err) {
                             app.ui.showAlert("Lỗi gửi yêu cầu: " + err.message);
                         }
@@ -2386,23 +2334,6 @@
             },
 
             utils: {
-                modelAbortController: null,
-
-                fetchWithTimeout: async (promise, ms = 5000) => {
-                    let timer;
-                    const timeout = new Promise((_, reject) => {
-                        timer = setTimeout(() => reject(new Error("Timeout")), ms);
-                    });
-                    try {
-                        const res = await Promise.race([promise, timeout]);
-                        clearTimeout(timer);
-                        return res;
-                    } catch (e) {
-                        clearTimeout(timer);
-                        throw e;
-                    }
-                },
-
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -2411,23 +2342,23 @@
                             try {
                                 const canvas = document.createElement('canvas');
                                 const ctx = canvas.getContext('2d');
-                                
+
                                 let width = img.width;
                                 let height = img.height;
-                                const maxDim = 2500; 
+                                const maxDim = 2500;
                                 if (width > maxDim || height > maxDim) {
                                     if(width > height) { height = Math.round(height * (maxDim/width)); width = maxDim; }
                                     else { width = Math.round(width * (maxDim/height)); height = maxDim; }
                                 }
 
-                                canvas.width = width; 
-                                canvas.height = height; 
+                                canvas.width = width;
+                                canvas.height = height;
                                 ctx.drawImage(img, 0, 0, width, height);
 
                                 const barHeight = height * 0.08;
                                 const fontSize = barHeight * 0.4;
                                 const fontFace = '"Montserrat", sans-serif';
-                                
+
                                 ctx.fillStyle = "black";
                                 ctx.fillRect(0, height - barHeight, width, barHeight);
                                 ctx.fillStyle = "white";
@@ -2439,18 +2370,18 @@
                                 const rightText = `Bản quyền bởi ${username}`;
                                 const rightWidth = ctx.measureText(rightText).width;
                                 ctx.fillText(rightText, width - rightWidth - (barHeight/2), height - barHeight/2);
-                                
+
                                 ctx.save();
-                                ctx.globalAlpha = 0.5; 
+                                ctx.globalAlpha = 0.5;
                                 ctx.fillStyle = pos.color === 'black' ? "black" : "white";
                                 ctx.font = `700 ${fontSize * 3}px ${fontFace}`;
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
-                                
+
                                 ctx.translate(width * pos.x, height * pos.y);
                                 ctx.fillText(`© ${username}`, 0, 0);
                                 ctx.restore();
-                                
+
                                 canvas.toBlob((blob) => {
                                     if(blob) resolve(blob);
                                     else reject(new Error("Canvas failed to blob"));
@@ -2468,12 +2399,12 @@
                         img.src = url;
                     });
                 },
-                
+
                 handleLike: async () => {
                     if(!app.user) return app.auth.check();
                     if(!app.currentPhoto) return;
                     if(app.currentPhoto.status === 'denied') return;
-                    
+
                     const photoId = app.currentPhoto.id;
                     const likeBtn = document.getElementById('btn-like');
                     const likeCountEl = document.getElementById('stat-likes');
@@ -2483,7 +2414,7 @@
 
                     if (isLiked) {
                         const { error } = await sb.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', app.user.id);
-                        
+
                         if (!error) {
                              likeBtn.classList.replace('bg-gray-400', 'bg-black');
                              likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
@@ -2493,7 +2424,7 @@
                         }
                     } else {
                         const { error } = await sb.from('photo_likes').insert({ photo_id: photoId, user_id: app.user.id });
-                        
+
                         if (!error) {
                              likeBtn.classList.replace('bg-black', 'bg-gray-400');
                              likeBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã thích';
@@ -2517,7 +2448,7 @@
                         const city = addr.city || addr.town || addr.village || addr.state || '';
                         const road = addr.road || '';
                         const suburb = addr.suburb || addr.quarter || '';
-                        
+
                         let result = [road, suburb, city].filter(Boolean).join(', ');
                         return result.replace(', Việt Nam', '');
                     } catch (e) { return "Vị trí không xác định"; }
@@ -2531,11 +2462,9 @@
                         if (data && data.length > 0) {
                             const { lat, lon } = data[0];
                             const coords = [parseFloat(lat), parseFloat(lon)];
-                            if(app.uploadMap) {
-                                app.uploadMap.setView(coords, 15);
-                                if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
-                                app.uploadMarker = L.marker(coords).addTo(app.uploadMap);
-                            }
+                            app.uploadMap.setView(coords, 15);
+                            if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
+                            app.uploadMarker = L.marker(coords).addTo(app.uploadMap);
                         }
                     } catch (e) {}
                 },
@@ -2543,16 +2472,13 @@
                 showDetailMap: async (locationText) => {
                     const mapEl = document.getElementById('detail-map');
                     mapEl.style.display = 'block';
-                    
-                    if (app.detailMap) {
-                        app.detailMap.remove();
-                        app.detailMap = null;
-                    }
 
-                    app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '&copy; OSM'
-                    }).addTo(app.detailMap);
+                    if (!app.detailMap) {
+                        app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; OSM'
+                        }).addTo(app.detailMap);
+                    }
 
                     try {
                         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationText + ', Việt Nam')}&limit=1`);
@@ -2570,35 +2496,30 @@
                     } catch (e) { mapEl.style.display = 'none'; }
                 },
 
-                handleModelInput: (query, suggestionId, inputId) => {
+                setupModelSuggestions: (inputId, suggestionId) => {
+                    const input = document.getElementById(inputId);
                     const box = document.getElementById(suggestionId);
-                    query = query.trim();
-                    
-                    if(query.length < 1) {
-                        box.classList.remove('active');
-                        return;
-                    }
+                    let timeout = null;
 
-                    clearTimeout(app.suggestionTimeout);
-                    app.suggestionTimeout = setTimeout(async () => {
-                        if (app.utils.modelAbortController) app.utils.modelAbortController.abort();
-                        app.utils.modelAbortController = new AbortController();
+                    input.addEventListener('input', function() {
+                        const query = this.value.trim();
+                        if(query.length < 1) {
+                            box.classList.remove('active');
+                            return;
+                        }
 
-                        try {
-                            const { data } = await app.utils.fetchWithTimeout(
-                                sb.from('vehicles')
-                                  .select('model')
-                                  .ilike('model', `%${query}%`)
-                                  .limit(10)
-                                  .abortSignal(app.utils.modelAbortController.signal),
-                                3000
-                            );
-                            
+                        clearTimeout(timeout);
+                        timeout = setTimeout(async () => {
+                            const { data } = await sb.from('vehicles')
+                                .select('model')
+                                .ilike('model', `%${query}%`)
+                                .limit(10);
+
                             if(data && data.length > 0) {
                                 const uniqueModels = [...new Set(data.map(item => item.model))];
-                                
+
                                 if(uniqueModels.length > 0) {
-                                    box.innerHTML = uniqueModels.map(m => 
+                                    box.innerHTML = uniqueModels.map(m =>
                                         `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
                                     ).join('');
                                     box.classList.add('active');
@@ -2608,12 +2529,8 @@
                             } else {
                                 box.classList.remove('active');
                             }
-                        } catch (err) {
-                            if (err.name !== 'AbortError') {
-                                box.classList.remove('active');
-                            }
-                        }
-                    }, 300);
+                        }, 300);
+                    });
                 },
 
                 loadAnnouncements: async () => {
@@ -2625,8 +2542,7 @@
 
                         const container = document.getElementById('announcement-container');
                         const wrapper = document.getElementById('announcement-wrapper');
-                        
-                        // Only show if we have data
+
                         container.classList.remove('hidden');
 
                         wrapper.innerHTML = data.map((item, index) => `
@@ -2640,7 +2556,7 @@
                             setInterval(() => {
                                 const slides = document.querySelectorAll('.announcement-slide');
                                 if(slides.length === 0) return;
-                                
+
                                 slides[current].classList.remove('opacity-100', 'z-10');
                                 slides[current].classList.add('opacity-0', 'z-0');
 
@@ -2650,8 +2566,8 @@
                                 slides[current].classList.add('opacity-100', 'z-10');
                             }, 8000);
                         }
-                    } catch (e) { 
-                        console.log("No announcements found or invalid JSON"); 
+                    } catch (e) {
+                        console.log("No announcements found or invalid JSON");
                     }
                 }
             },
@@ -2690,7 +2606,7 @@
 
                     loginBtn.className = "tab-btn w-1/3 py-2 text-center text-sm" + (tab === 'login' ? ' active' : '');
                     registerBtn.className = "tab-btn w-1/3 py-2 text-center text-sm" + (tab === 'register' ? ' active' : '');
-                    
+
                     userField.classList.toggle('hidden', tab !== 'register');
                     passField.classList.toggle('hidden', tab === 'forgot');
                     forgotLink.classList.toggle('hidden', tab !== 'login');
