@@ -837,88 +837,34 @@
             reinitializeComponents: async () => {
                 if (app.isReinitializing) return;
                 app.isReinitializing = true;
-                app.debug.log('Reinitializing components...');
-
-                const inputs = document.querySelectorAll('.info-input, #up-plate, #up-model');
-                inputs.forEach(i => i.classList.add('opacity-50', 'pointer-events-none'));
+                app.debug.log('Reinitializing components (UI Only)...');
 
                 try {
-                    let isAlive = false;
-
-                    try {
-                        await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('id').limit(1).maybeSingle(),
-                            1500
-                        );
-                        isAlive = true;
-                        app.debug.log('Supabase connection is ALIVE');
-                    } catch (err) {
-                        app.debug.log('Supabase connection is DEAD/SLOW.');
+                    if (app.uploadMap) {
+                        requestAnimationFrame(() => app.uploadMap.invalidateSize());
+                    }
+                    if (app.detailMap) {
+                         requestAnimationFrame(() => app.detailMap.invalidateSize());
                     }
 
-                    if (!isAlive) {
-                        app.debug.log('Attempting connection recovery...');
-
-                        try {
-                            await app.utils.promiseWithTimeout(window.sb.auth.refreshSession(), 2000);
-                            app.debug.log('Session refreshed successfully');
-                        } catch (refreshErr) {
-                            app.debug.log('Refresh failed. Executing HARD RESET...');
-
-                            if (window.sb) {
-                                try {
-                                    window.sb.auth.stopAutoRefresh();
-                                    window.sb = null;
-                                } catch(e) { console.log("Cleanup warning:", e) }
-                            }
-
-                            await new Promise(r => setTimeout(r, 500));
-
-                            try {
-                                window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-                                    auth: {
-                                        debug: false,
-                                        persistSession: true
-                                    }
-                                });
-
-                                window.sb.auth.onAuthStateChange(async (_event, session) => {
-                                    await app.setUser(session ? session.user : null);
-                                });
-
-                                const { data } = await app.utils.promiseWithTimeout(
-                                    window.sb.auth.getSession(),
-                                    3000
-                                );
-
-                                if (data.session) await app.setUser(data.session.user);
-                                app.debug.log('Supabase client RE-BORN successfully.');
-
-                            } catch (criticalErr) {
-                                console.error("Critical Client Failure:", criticalErr);
-                                app.ui.showAlert("Kết nối mạng không ổn định. Trang sẽ tự tải lại...", () => {
-                                     window.location.reload();
-                                });
-                                return;
-                            }
-                        }
+                    if (document.getElementById('upload').classList.contains('active')) {
+                         app.upload.initDraggable();
                     }
 
-                    if (app.uploadMap) requestAnimationFrame(() => app.uploadMap.invalidateSize());
-                    if (app.detailMap) requestAnimationFrame(() => app.detailMap.invalidateSize());
+                    if (document.getElementById('admin').classList.contains('active')) {
+                         app.admin.loadTab(app.adminTab);
+                    }
 
-                    if (document.getElementById('upload').classList.contains('active')) app.upload.initDraggable();
-                    if (document.getElementById('admin').classList.contains('active')) app.admin.loadTab(app.adminTab);
-
-                    if (app.suggestionTimeouts) Object.keys(app.suggestionTimeouts).forEach(key => clearTimeout(app.suggestionTimeouts[key]));
+                    if (app.suggestionTimeouts) {
+                        Object.keys(app.suggestionTimeouts).forEach(key => clearTimeout(app.suggestionTimeouts[key]));
+                    }
                     app.suggestionTimeouts = {};
 
                 } catch (e) {
-                    app.debug.error('Error during reinitialization', e);
+                    console.warn('Re-init warning:', e);
                 } finally {
-                    inputs.forEach(i => i.classList.remove('opacity-50', 'pointer-events-none'));
                     app.isReinitializing = false;
-                    app.debug.log('System ready.');
+                    app.debug.log('UI ready.');
                 }
             },
 
