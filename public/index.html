@@ -831,25 +831,49 @@
             },
 
             reinitializeComponents: () => {
+                app.debug.log('Reinitializing components...');
+
                 if (app.uploadMap) {
                     setTimeout(() => {
-                        app.uploadMap.invalidateSize();
+                        try {
+                            app.uploadMap.invalidateSize();
+                            app.debug.log('Upload map resized successfully');
+                        } catch (e) {
+                            app.debug.error('Error resizing upload map', e);
+                        }
                     }, 100);
                 }
 
                 if (app.detailMap) {
                     setTimeout(() => {
-                        app.detailMap.invalidateSize();
+                        try {
+                            app.detailMap.invalidateSize();
+                            app.debug.log('Detail map resized successfully');
+                        } catch (e) {
+                            app.debug.error('Error resizing detail map', e);
+                        }
                     }, 100);
                 }
 
                 if (document.getElementById('upload').classList.contains('active')) {
-                    app.upload.initDraggable();
+                    try {
+                        app.upload.initDraggable();
+                        app.debug.log('Reinitialized draggable watermark');
+                    } catch (e) {
+                        app.debug.error('Error reinitializing draggable watermark', e);
+                    }
                 }
 
                 if (document.getElementById('admin').classList.contains('active')) {
-                    app.admin.loadTab(app.adminTab);
+                    try {
+                        app.admin.loadTab(app.adminTab);
+                        app.debug.log('Reloaded admin tab');
+                    } catch (e) {
+                        app.debug.error('Error reloading admin tab', e);
+                    }
                 }
+
+                app.debug.log('Component reinitialization complete');
             },
 
             debug: {
