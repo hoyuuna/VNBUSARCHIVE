@@ -781,7 +781,6 @@
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
                 
-                // Global Event Delegation for Search Redirects
                 document.addEventListener('click', function(e) {
                     const target = e.target;
                     if (target.classList.contains('clickable-search') && target.readOnly && target.value && target.value !== '---' && target.value !== 'N/A') {
@@ -797,20 +796,17 @@
                         }
                     }
                     
-                    // Close menus when clicking outside
                     const menu = document.getElementById('search-filter-menu');
                     const btn = document.getElementById('btn-filter-toggle');
                     if (menu.classList.contains('active') && !menu.contains(target) && !btn.contains(target)) {
                         menu.classList.remove('active');
                     }
                     
-                    // Close suggestions
                     if (!target.classList.contains('suggestion-item') && !target.classList.contains('info-input')) {
                         document.querySelectorAll('.suggestion-box.active').forEach(box => box.classList.remove('active'));
                     }
                 });
 
-                // Global Input Listener for Suggestions (Event Delegation)
                 document.addEventListener('input', function(e) {
                     if (e.target.id === 'up-model' || e.target.id === 'info-model') {
                         const boxId = e.target.id === 'up-model' ? 'up-model-suggestions' : 'info-model-suggestions';
@@ -832,11 +828,15 @@
                 app.upload.initMap();
                 app.utils.loadAnnouncements();
                 
-                // Handle visibility change to restart admin poller
                 document.addEventListener("visibilitychange", () => {
-                    if (document.visibilityState === 'visible' && app.role === 'admin') {
-                        app.admin.checkNotification();
+                    if (document.visibilityState === 'visible') {
+                        sb.from('profiles').select('id').limit(1).then(() => {});
+                        if (app.role === 'admin') app.admin.checkNotification();
                     }
+                });
+                
+                window.addEventListener("focus", () => {
+                     sb.from('profiles').select('id').limit(1).then(() => {});
                 });
             },
 
@@ -1096,7 +1096,6 @@
                     const searchBox = document.getElementById('header-search-box');
                     if (id === 'upload') {
                         searchBox.classList.add('hidden');
-                        // Re-invalidate map size when switching to upload view
                         setTimeout(() => {
                             if(app.uploadMap) app.uploadMap.invalidateSize();
                         }, 200);
@@ -1613,7 +1612,6 @@
                     if (total > 0) {
                         let showNumber = false;
                         app.admin.adminInterval = setInterval(() => {
-                            // Only animate if tab is visible
                             if(document.visibilityState === 'visible') {
                                 showNumber = !showNumber;
                                 if(showNumber) {
@@ -1800,7 +1798,6 @@
                     }
                 },
                 
-                // Helper to handle async admin actions with timeout
                 handleAdminAction: async (actionFn, btn, originalText) => {
                     if (!navigator.onLine) {
                         app.ui.showAlert("Không có kết nối mạng!");
@@ -1811,7 +1808,6 @@
                     btn.disabled = true; 
                     btn.classList.add('btn-loading');
                     
-                    // Timeout promise to prevent hanging
                     const timeout = new Promise((_, reject) => 
                         setTimeout(() => reject(new Error("Quá thời gian chờ (Timeout). Vui lòng thử lại.")), 10000)
                     );
@@ -1904,6 +1900,8 @@
             },
 
             upload: {
+                plateAbortController: null,
+
                 initMap: () => {
                     if (app.uploadMap) {
                         app.uploadMap.remove();
@@ -1937,34 +1935,45 @@
                     msg.innerText = "BKS hợp lệ.";
                     msg.className = "text-xs mt-1 text-green-600";
 
-                    const { data } = await sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle();
-                    if (data) {
-                        app.vehicleLocked = true;
-                        app.currentVehicle = data;
-                        document.getElementById('up-operator').value = data.operator;
-                        document.getElementById('up-type').value = data.type;
-                        document.getElementById('up-model').value = data.model;
-                        document.getElementById('up-route').value = data.route_no || '';
-                        
-                        ['up-operator','up-model','up-route'].forEach(id => {
-                            document.getElementById(id).readOnly = true;
-                            document.getElementById(id).classList.add('bg-gray-100');
-                        });
-                        document.getElementById('up-type').disabled = true;
-                        document.getElementById('up-type').classList.add('bg-gray-100');
+                    if (app.upload.plateAbortController) app.upload.plateAbortController.abort();
+                    app.upload.plateAbortController = new AbortController();
 
-                        document.getElementById('locked-msg').classList.remove('hidden');
-                    } else {
-                        app.vehicleLocked = false;
-                        app.currentVehicle = null;
-                        ['up-operator','up-model','up-route'].forEach(id => {
-                            document.getElementById(id).readOnly = false;
-                            document.getElementById(id).classList.remove('bg-gray-100');
-                        });
-                        document.getElementById('up-type').disabled = false;
-                        document.getElementById('up-type').classList.remove('bg-gray-100');
-                        
-                        document.getElementById('locked-msg').classList.add('hidden');
+                    try {
+                        const { data } = await app.utils.fetchWithTimeout(
+                            sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle().abortSignal(app.upload.plateAbortController.signal),
+                            3000
+                        );
+
+                        if (data) {
+                            app.vehicleLocked = true;
+                            app.currentVehicle = data;
+                            document.getElementById('up-operator').value = data.operator;
+                            document.getElementById('up-type').value = data.type;
+                            document.getElementById('up-model').value = data.model;
+                            document.getElementById('up-route').value = data.route_no || '';
+                            
+                            ['up-operator','up-model','up-route'].forEach(id => {
+                                document.getElementById(id).readOnly = true;
+                                document.getElementById(id).classList.add('bg-gray-100');
+                            });
+                            document.getElementById('up-type').disabled = true;
+                            document.getElementById('up-type').classList.add('bg-gray-100');
+
+                            document.getElementById('locked-msg').classList.remove('hidden');
+                        } else {
+                            app.vehicleLocked = false;
+                            app.currentVehicle = null;
+                            ['up-operator','up-model','up-route'].forEach(id => {
+                                document.getElementById(id).readOnly = false;
+                                document.getElementById(id).classList.remove('bg-gray-100');
+                            });
+                            document.getElementById('up-type').disabled = false;
+                            document.getElementById('up-type').classList.remove('bg-gray-100');
+                            
+                            document.getElementById('locked-msg').classList.add('hidden');
+                        }
+                    } catch (e) {
+                        // Ignore abort errors or timeouts to prevent UI flickering
                     }
                 },
                 
@@ -2377,6 +2386,23 @@
             },
 
             utils: {
+                modelAbortController: null,
+
+                fetchWithTimeout: async (promise, ms = 5000) => {
+                    let timer;
+                    const timeout = new Promise((_, reject) => {
+                        timer = setTimeout(() => reject(new Error("Timeout")), ms);
+                    });
+                    try {
+                        const res = await Promise.race([promise, timeout]);
+                        clearTimeout(timer);
+                        return res;
+                    } catch (e) {
+                        clearTimeout(timer);
+                        throw e;
+                    }
+                },
+
                 watermark: (file, username, pos = {x: 0.5, y: 0.5, color: 'white'}) => {
                     return new Promise((resolve, reject) => {
                         const img = new Image();
@@ -2555,24 +2581,37 @@
 
                     clearTimeout(app.suggestionTimeout);
                     app.suggestionTimeout = setTimeout(async () => {
-                        const { data } = await sb.from('vehicles')
-                            .select('model')
-                            .ilike('model', `%${query}%`)
-                            .limit(10);
-                        
-                        if(data && data.length > 0) {
-                            const uniqueModels = [...new Set(data.map(item => item.model))];
+                        if (app.utils.modelAbortController) app.utils.modelAbortController.abort();
+                        app.utils.modelAbortController = new AbortController();
+
+                        try {
+                            const { data } = await app.utils.fetchWithTimeout(
+                                sb.from('vehicles')
+                                  .select('model')
+                                  .ilike('model', `%${query}%`)
+                                  .limit(10)
+                                  .abortSignal(app.utils.modelAbortController.signal),
+                                3000
+                            );
                             
-                            if(uniqueModels.length > 0) {
-                                box.innerHTML = uniqueModels.map(m => 
-                                    `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
-                                ).join('');
-                                box.classList.add('active');
+                            if(data && data.length > 0) {
+                                const uniqueModels = [...new Set(data.map(item => item.model))];
+                                
+                                if(uniqueModels.length > 0) {
+                                    box.innerHTML = uniqueModels.map(m => 
+                                        `<div class="suggestion-item" onclick="document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                                    ).join('');
+                                    box.classList.add('active');
+                                } else {
+                                    box.classList.remove('active');
+                                }
                             } else {
                                 box.classList.remove('active');
                             }
-                        } else {
-                            box.classList.remove('active');
+                        } catch (err) {
+                            if (err.name !== 'AbortError') {
+                                box.classList.remove('active');
+                            }
                         }
                     }, 300);
                 },
