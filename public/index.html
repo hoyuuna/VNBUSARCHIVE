@@ -734,7 +734,7 @@
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
 
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const app = {
             user: null,
@@ -762,10 +762,10 @@
             suggestionControllers: {},
 
             init: async () => {
-                const { data } = await sb.auth.getSession();
+                const { data } = await window.sb.auth.getSession();
                 if (data.session) await app.setUser(data.session.user);
 
-                sb.auth.onAuthStateChange(async (_event, session) => {
+                window.sb.auth.onAuthStateChange(async (_event, session) => {
                     await app.setUser(session ? session.user : null);
                 });
 
@@ -839,58 +839,59 @@
                 app.isReinitializing = true;
                 app.debug.log('Reinitializing components...');
 
+                const inputs = document.querySelectorAll('.info-input, #up-plate, #up-model');
+                inputs.forEach(i => i.classList.add('opacity-50', 'pointer-events-none'));
+
                 try {
+                    let isAlive = false;
                     try {
                         await app.utils.promiseWithTimeout(
-                            sb.from('vehicles').select('id').limit(1).maybeSingle(),
-                            1000
+                            window.sb.from('vehicles').select('id').limit(1).maybeSingle(),
+                            1500
                         );
+                        isAlive = true;
                         app.debug.log('Supabase connection is ALIVE');
                     } catch (err) {
-                        app.debug.log('Supabase connection is COLD. Refreshing session...');
-                        const { error } = await sb.auth.refreshSession();
-                        if (error) console.error("Refresh session failed", error);
-                        else app.debug.log('Session refreshed successfully');
+                        app.debug.log('Supabase connection is DEAD/SLOW.');
                     }
 
-                    if (app.uploadMap) {
-                        requestAnimationFrame(() => {
-                            app.uploadMap.invalidateSize();
-                        });
-                    }
+                    if (!isAlive) {
+                        app.debug.log('Attempting hard reset of Supabase client...');
 
-                    if (app.detailMap) {
-                        requestAnimationFrame(() => {
-                            app.detailMap.invalidateSize();
-                        });
-                    }
-
-                    if (document.getElementById('upload').classList.contains('active')) {
                         try {
-                            app.upload.initDraggable();
-                            app.debug.log('Reinitialized draggable watermark');
-                        } catch (e) {
-                            app.debug.error('Error reinitializing draggable watermark', e);
+                            await app.utils.promiseWithTimeout(window.sb.auth.refreshSession(), 2000);
+                            app.debug.log('Session refreshed successfully');
+                        } catch (refreshErr) {
+                            app.debug.log('Refresh session failed/timed out. Re-creating client instance.');
+
+                            window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+                            window.sb.auth.onAuthStateChange(async (_event, session) => {
+                                await app.setUser(session ? session.user : null);
+                            });
+
+                            const { data } = await window.sb.auth.getSession();
+                            if (data.session) await app.setUser(data.session.user);
+
+                            app.debug.log('Supabase client has been RE-BORN.');
                         }
                     }
 
-                    if (document.getElementById('admin').classList.contains('active')) {
-                        try {
-                            await app.admin.loadTab(app.adminTab);
-                            app.debug.log('Reloaded admin tab');
-                        } catch (e) {
-                            app.debug.error('Error reloading admin tab', e);
-                        }
-                    }
+                    if (app.uploadMap) requestAnimationFrame(() => app.uploadMap.invalidateSize());
+                    if (app.detailMap) requestAnimationFrame(() => app.detailMap.invalidateSize());
 
-                    Object.keys(app.suggestionTimeouts).forEach(key => clearTimeout(app.suggestionTimeouts[key]));
+                    if (document.getElementById('upload').classList.contains('active')) app.upload.initDraggable();
+                    if (document.getElementById('admin').classList.contains('active')) app.admin.loadTab(app.adminTab);
+
+                    if (app.suggestionTimeouts) Object.keys(app.suggestionTimeouts).forEach(key => clearTimeout(app.suggestionTimeouts[key]));
                     app.suggestionTimeouts = {};
 
-                    app.debug.log('Component reinitialization complete');
                 } catch (e) {
                     app.debug.error('Error during reinitialization', e);
                 } finally {
+                    inputs.forEach(i => i.classList.remove('opacity-50', 'pointer-events-none'));
                     app.isReinitializing = false;
+                    app.debug.log('System ready.');
                 }
             },
 
@@ -1042,7 +1043,7 @@
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
-                    const { data: allPhotos, error } = await sb
+                    const { data: allPhotos, error } = await window.sb
                         .from('photos')
                         .select('*, profiles(username), vehicles(*)')
                         .eq('status', 'approved')
@@ -1118,7 +1119,7 @@
                     document.getElementById('auth-modal').style.display = 'none';
 
                     try {
-                        const { data: profile } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+                        const { data: profile } = await window.sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
                         app.role = profile?.role || 'user';
                     } catch (e) { app.role = 'user'; }
 
@@ -1147,7 +1148,7 @@
                             app.auth.check();
                             return;
                         }
-                        const { data: securityCheck } = await sb.from('profiles').select('role').eq('id', app.user.id).single();
+                        const { data: securityCheck } = await window.sb.from('profiles').select('role').eq('id', app.user.id).single();
                         if (!securityCheck || securityCheck.role !== 'admin') {
                             app.ui.showAlert("Truy cập bị từ chối: Bạn không phải là Admin.");
                             if(window.location.pathname === '/admin') window.history.pushState({}, '', '/');
@@ -1197,7 +1198,7 @@
 
                     app.loadedCount = 0;
 
-                    const { data: topPhotos } = await sb
+                    const { data: topPhotos } = await window.sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('status', 'approved')
@@ -1235,7 +1236,7 @@
                     }
 
                     const grid = document.getElementById('photo-grid');
-                    const { data: photos } = await sb
+                    const { data: photos } = await window.sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('status', 'approved')
@@ -1262,7 +1263,7 @@
                     const start = app.loadedCount;
                     const end = start + 11;
 
-                    const { data: photos } = await sb
+                    const { data: photos } = await window.sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('status', 'approved')
@@ -1304,7 +1305,7 @@
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
 
-                    const { data: photos, error } = await sb
+                    const { data: photos, error } = await window.sb
                         .from('photos')
                         .select('id, url, status, views, license_plate, created_at, likes')
                         .eq('uploader_id', app.user.id)
@@ -1324,7 +1325,7 @@
                         const photoIds = photos.map(p => p.id);
 
                         if (photoIds.length > 0) {
-                             const { count } = await sb.from('photo_likes').select('*', { count: 'exact', head: true }).in('photo_id', photoIds);
+                             const { count } = await window.sb.from('photo_likes').select('*', { count: 'exact', head: true }).in('photo_id', photoIds);
                              totalLikes = count || 0;
                         }
 
@@ -1357,13 +1358,13 @@
                     const likedGrid = document.getElementById('liked-photos-grid');
                     likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Đang tải...</p>';
 
-                    const { data: likedData } = await sb.from('photo_likes').select('photo_id').eq('user_id', app.user.id);
+                    const { data: likedData } = await window.sb.from('photo_likes').select('photo_id').eq('user_id', app.user.id);
                     const likedIds = likedData ? likedData.map(l => l.photo_id) : [];
 
                     if(likedIds.length === 0) {
                         likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa thích ảnh nào.</p>';
                     } else {
-                        const { data: likedPhotos } = await sb
+                        const { data: likedPhotos } = await window.sb
                             .from('photos')
                             .select('*, profiles(username), vehicles(*)')
                             .in('id', likedIds);
@@ -1389,7 +1390,7 @@
                         return;
                     }
 
-                    const { data: photo } = await sb
+                    const { data: photo } = await window.sb
                         .from('photos')
                         .select(`*, profiles(username), vehicles(*)`)
                         .eq('id', photoId)
@@ -1406,7 +1407,7 @@
                     const views = isDenied ? 0 : ((photo.views || 0) + 1);
 
                     if (!isDenied) {
-                        await sb.from('photos').update({ views: views }).eq('id', photoId);
+                        await window.sb.from('photos').update({ views: views }).eq('id', photoId);
                     }
 
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || '---'}`;
@@ -1435,14 +1436,14 @@
                     document.getElementById('stat-views').innerText = views;
 
                     let realLikeCount = 0;
-                    const { count } = await sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
+                    const { count } = await window.sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
                     realLikeCount = isDenied ? 0 : (count || 0);
 
                     document.getElementById('stat-likes').innerText = realLikeCount;
 
                     let isLikedByMe = false;
                     if(app.user) {
-                         const { data: likeData } = await sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle();
+                         const { data: likeData } = await window.sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle();
                          if(likeData) isLikedByMe = true;
                     }
 
@@ -1475,7 +1476,7 @@
                     const tbody = document.getElementById('history-list');
                     tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
 
-                    const { data: history } = await sb
+                    const { data: history } = await window.sb
                         .from('vehicle_history')
                         .select('*')
                         .eq('license_plate', plate)
@@ -1590,13 +1591,13 @@
                     try {
                         if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin') {
                             if (payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at) {
-                                await sb.from('photos').update({ taken_at: payload.taken_at }).eq('id', app.currentPhoto.id);
+                                await window.sb.from('photos').update({ taken_at: payload.taken_at }).eq('id', app.currentPhoto.id);
                                 app.currentPhoto.taken_at = payload.taken_at;
                             }
                         }
 
                         if (app.role === 'admin') {
-                            const { error: vError } = await sb.from('vehicles').upsert({
+                            const { error: vError } = await window.sb.from('vehicles').upsert({
                                 license_plate: payload.license_plate,
                                 operator: payload.operator,
                                 type: payload.type,
@@ -1606,7 +1607,7 @@
 
                             if (vError) throw vError;
 
-                            const { error: pError } = await sb.from('photos').update({
+                            const { error: pError } = await window.sb.from('photos').update({
                                 license_plate: payload.license_plate,
                                 location: payload.location,
                                 note: payload.note
@@ -1643,7 +1644,7 @@
                                 status: 'pending'
                             };
 
-                            const { data, error } = await sb.from('edit_requests').insert(reqData).select().single();
+                            const { data, error } = await window.sb.from('edit_requests').insert(reqData).select().single();
                             if (error) throw error;
 
                             app.ui.showAlert("Yêu cầu chỉnh sửa đã được gửi và đang chờ Admin duyệt (Ngày chụp đã được cập nhật ngay nếu bạn là người đăng).");
@@ -1686,8 +1687,8 @@
 
                 refreshCounts: async () => {
                     try {
-                        const { count: pCount } = await sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-                        const { count: rCount } = await sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+                        const { count: pCount } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+                        const { count: rCount } = await window.sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
 
                         document.getElementById('count-photos').innerText = pCount || 0;
                         document.getElementById('count-requests').innerText = rCount || 0;
@@ -1732,7 +1733,7 @@
 
                     try {
                         if (tab === 'photos') {
-                            const { data: photos, error } = await sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
+                            const { data: photos, error } = await window.sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
                             if (error) throw error;
 
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
@@ -1801,7 +1802,7 @@
                                 </div>
                             `}).join('');
                         } else {
-                            let { data: reqs, error } = await sb.from('edit_requests').select('*').eq('status', 'pending');
+                            let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
 
                             if(error) throw error;
 
@@ -1810,7 +1811,7 @@
                             if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
                             const userIds = [...new Set(reqs.map(r => r.requester_id))];
-                            const { data: users } = await sb.from('profiles').select('id, username').in('id', userIds);
+                            const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
                             const userMap = {};
                             if(users) users.forEach(u => userMap[u.id] = u.username);
 
@@ -1867,28 +1868,28 @@
                         const location = document.getElementById(`adm-p-location-${id}`).value.trim();
                         const note = document.getElementById(`adm-p-note-${id}`).value.trim();
 
-                        const { error: vError } = await sb.from('vehicles')
+                        const { error: vError } = await window.sb.from('vehicles')
                             .upsert({ license_plate: plate, operator: op, type: type, route_no: route, model: model }, { onConflict: 'license_plate' });
                         if (vError) throw vError;
 
-                        await sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
+                        await window.sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         app.admin.loadTab('photos');
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 denyPhoto: async (id, btn) => {
                     if(!confirm("Chắc chắn xóa/từ chối?")) return;
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
-                    try { await sb.from('photos').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('photos'); }
+                    try { await window.sb.from('photos').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('photos'); }
                     catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 approveReq: async (id, btn) => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
-                        const { data: req } = await sb.from('edit_requests').select('*').eq('id', id).single();
+                        const { data: req } = await window.sb.from('edit_requests').select('*').eq('id', id).single();
                         const d = req.new_data;
 
                         if (d.request_type === 'update_vehicle_info') {
-                            const { error: vError } = await sb.from('vehicles').upsert({
+                            const { error: vError } = await window.sb.from('vehicles').upsert({
                                 license_plate: d.license_plate,
                                 operator: d.operator,
                                 type: d.type,
@@ -1898,7 +1899,7 @@
                             if (vError) throw vError;
 
                             if(d.photo_id) {
-                                const { error: pError } = await sb.from('photos').update({
+                                const { error: pError } = await window.sb.from('photos').update({
                                     license_plate: d.license_plate,
                                     note: d.note,
                                     location: d.location
@@ -1906,7 +1907,7 @@
                                 if (pError) throw pError;
                             }
                         } else if (d.request_type === 'update_history') {
-                            await sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
+                            await window.sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
                             if (d.history_items && d.history_items.length > 0) {
                                 const newItems = d.history_items.map((item, index) => ({
                                     license_plate: req.license_plate,
@@ -1915,15 +1916,15 @@
                                     note: item.note,
                                     display_order: index
                                 }));
-                                await sb.from('vehicle_history').insert(newItems);
+                                await window.sb.from('vehicle_history').insert(newItems);
                             }
                         }
-                        await sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); app.admin.loadTab('requests');
+                        await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); app.admin.loadTab('requests');
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 denyReq: async (id, btn) => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
-                    try { await sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('requests'); }
+                    try { await window.sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); app.admin.loadTab('requests'); }
                     catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 }
             },
@@ -1960,7 +1961,7 @@
 
                     try {
                         const { data } = await app.utils.promiseWithTimeout(
-                            sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle(),
+                            window.sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle(),
                             3000
                         );
 
@@ -2370,7 +2371,7 @@
 
                     if(app.role === 'admin') {
                         try {
-                            await sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
+                            await window.sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
 
                             const toInsert = app.vehicle.tempHistory.map((h, i) => ({
                                 license_plate: app.currentPlate,
@@ -2381,7 +2382,7 @@
                             }));
 
                             if (toInsert.length > 0) {
-                                await sb.from('vehicle_history').insert(toInsert);
+                                await window.sb.from('vehicle_history').insert(toInsert);
                             }
 
                             app.ui.showAlert("Đã lưu lịch sử hoạt động thành công!");
@@ -2402,7 +2403,7 @@
                                 status: 'pending'
                             };
 
-                            const { error } = await sb.from('edit_requests').insert(reqData);
+                            const { error } = await window.sb.from('edit_requests').insert(reqData);
                             if (error) throw error;
 
                             app.ui.showAlert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
@@ -2418,7 +2419,7 @@
                 promiseWithTimeout: (promise, ms = 3000) => {
                     return new Promise((resolve, reject) => {
                         const timeoutId = setTimeout(() => {
-                            reject(new Error("Timeout: Mạng phản hồi quá lâu, vui lòng thử lại."));
+                            reject(new Error("TIMEOUT"));
                         }, ms);
                         promise.then((res) => {
                             clearTimeout(timeoutId);
@@ -2509,7 +2510,7 @@
                     const isLiked = likeBtn.classList.contains('bg-gray-400');
 
                     if (isLiked) {
-                        const { error } = await sb.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', app.user.id);
+                        const { error } = await window.sb.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', app.user.id);
 
                         if (!error) {
                              likeBtn.classList.replace('bg-gray-400', 'bg-black');
@@ -2519,7 +2520,7 @@
                             app.ui.showAlert("Lỗi khi bỏ thích: " + error.message);
                         }
                     } else {
-                        const { error } = await sb.from('photo_likes').insert({ photo_id: photoId, user_id: app.user.id });
+                        const { error } = await window.sb.from('photo_likes').insert({ photo_id: photoId, user_id: app.user.id });
 
                         if (!error) {
                              likeBtn.classList.replace('bg-black', 'bg-gray-400');
@@ -2616,7 +2617,7 @@
                                 if (!app.suggestionControllers) app.suggestionControllers = {};
                                 app.suggestionControllers[inputId] = controller;
 
-                                const { data, error } = await sb
+                                const { data, error } = await window.sb
                                     .from('vehicles')
                                     .select('model')
                                     .ilike('model', `%${query}%`)
@@ -2734,13 +2735,13 @@
                     else submitBtn.innerText = "Gửi link khôi phục";
                 },
                 logout: async () => {
-                    await sb.auth.signOut();
+                    await window.sb.auth.signOut();
                     window.location.href = '/';
                 },
                 changePassword: async () => {
                     const newPass = document.getElementById('cp-new').value;
                     if(!newPass || newPass.length < 6) return app.ui.showAlert("Mật khẩu mới phải ít nhất 6 ký tự.");
-                    const { error } = await sb.auth.updateUser({ password: newPass });
+                    const { error } = await window.sb.auth.updateUser({ password: newPass });
                     if(error) app.ui.showAlert(error.message);
                     else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
                 }
@@ -2756,17 +2757,17 @@
             msg.innerText = "Đang xử lý...";
 
             if (app.auth.mode === 'login') {
-                const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+                const { error } = await window.sb.auth.signInWithPassword({ email, password: pass });
                 if (error) msg.innerText = "Lỗi: " + error.message;
             } else if (app.auth.mode === 'register') {
-                const { error } = await sb.auth.signUp({
+                const { error } = await window.sb.auth.signUp({
                     email, password: pass,
                     options: { data: { username: name || email.split('@')[0] } }
                 });
                 if (error) msg.innerText = error.message;
                 else msg.innerText = "Đăng ký thành công! Vui lòng kiểm tra email.";
             } else {
-                const { error } = await sb.auth.resetPasswordForEmail(email);
+                const { error } = await window.sb.auth.resetPasswordForEmail(email);
                 if (error) msg.innerText = error.message;
                 else msg.innerText = "Đã gửi email khôi phục.";
             }
