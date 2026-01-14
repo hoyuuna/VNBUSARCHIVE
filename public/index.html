@@ -759,6 +759,7 @@
             isReinitializing: false,
             draggableInitialized: false,
             suggestionTimeouts: {},
+            suggestionControllers: {},
 
             init: async () => {
                 const { data } = await sb.auth.getSession();
@@ -839,6 +840,19 @@
                 app.debug.log('Reinitializing components...');
 
                 try {
+                    try {
+                        await app.utils.promiseWithTimeout(
+                            sb.from('vehicles').select('id').limit(1).maybeSingle(),
+                            1000
+                        );
+                        app.debug.log('Supabase connection is ALIVE');
+                    } catch (err) {
+                        app.debug.log('Supabase connection is COLD. Refreshing session...');
+                        const { error } = await sb.auth.refreshSession();
+                        if (error) console.error("Refresh session failed", error);
+                        else app.debug.log('Session refreshed successfully');
+                    }
+
                     if (app.uploadMap) {
                         requestAnimationFrame(() => {
                             app.uploadMap.invalidateSize();
@@ -2584,26 +2598,38 @@
 
                     input.addEventListener('input', function() {
                         const query = this.value.trim();
+
+                        if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
+
                         if(query.length < 1) {
                             box.classList.remove('active');
                             return;
                         }
 
-                        if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
-
                         app.suggestionTimeouts[inputId] = setTimeout(async () => {
                             try {
-                                const { data } = await app.utils.promiseWithTimeout(
-                                    sb.from('vehicles')
-                                        .select('model')
-                                        .ilike('model', `%${query}%`)
-                                        .limit(10),
-                                    2000
-                                );
+                                if (app.suggestionControllers && app.suggestionControllers[inputId]) {
+                                    app.suggestionControllers[inputId].abort();
+                                }
+
+                                const controller = new AbortController();
+                                if (!app.suggestionControllers) app.suggestionControllers = {};
+                                app.suggestionControllers[inputId] = controller;
+
+                                const { data, error } = await sb
+                                    .from('vehicles')
+                                    .select('model')
+                                    .ilike('model', `%${query}%`)
+                                    .limit(10)
+                                    .abortSignal(controller.signal);
+
+                                if (error) {
+                                    if (error.code === 20 || error.name === 'AbortError') return;
+                                    throw error;
+                                }
 
                                 if(data && data.length > 0) {
                                     const uniqueModels = [...new Set(data.map(item => item.model))];
-
                                     if(uniqueModels.length > 0) {
                                         box.innerHTML = uniqueModels.map(m =>
                                             `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
@@ -2616,7 +2642,9 @@
                                     box.classList.remove('active');
                                 }
                             } catch (e) {
-                                console.log("Suggestion timeout/error", e);
+                                if (e.name !== 'AbortError' && e.message !== 'The user aborted a request.') {
+                                    console.log("Suggestion error (ignored):", e.message);
+                                }
                             }
                         }, 300);
                     });
