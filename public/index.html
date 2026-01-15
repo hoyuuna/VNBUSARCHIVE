@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -442,8 +443,8 @@
                                 </tr>
                                 <tr>
                                     <td class="label">Dòng xe (Model)</td>
-                                    <td class="value-cell relative">
-                                        <input type="text" id="info-model" class="info-input clickable-search" readonly autocomplete="off">
+                                    <td class="value-cell relative" x-data>
+                                        <input type="text" id="info-model" class="info-input clickable-search" readonly autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('info-model', 'info-model-suggestions', $el.value)">
                                         <div id="info-model-suggestions" class="suggestion-box"></div>
                                     </td>
                                 </tr>
@@ -588,9 +589,9 @@
                             <button type="button" onclick="app.ui.showUploadInfo()" class="text-gray-400 hover:text-black transition"><i class="fa-solid fa-circle-info"></i></button>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
+                            <div x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-plate" onchange="app.upload.checkPlate(this.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
+                                <input type="text" id="up-plate" x-on:input.debounce.500ms="app.upload.checkPlate($el.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                                 <p id="plate-msg" class="text-xs mt-1"></p>
                             </div>
                             <div>
@@ -601,9 +602,9 @@
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
                             </div>
-                            <div>
+                            <div x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Loại xe <span class="text-red-500">*</span></label>
-                                <select id="up-type" onchange="app.upload.toggleRoute(this.value)" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
+                                <select id="up-type" x-on:change="app.upload.toggleRoute($el.value)" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                                     <option value="coach">Xe khách</option>
                                     <option value="bus">Xe buýt</option>
                                 </select>
@@ -612,9 +613,9 @@
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Tuyến <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                             </div>
-                            <div class="relative">
+                            <div class="relative" x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off">
+                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value)">
                                 <div id="up-model-suggestions" class="suggestion-box"></div>
                             </div>
                             <div>
@@ -821,8 +822,8 @@
                 });
 
                 app.upload.initMap();
-                app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
-                app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+                // app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
+                // app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
 
                 app.utils.loadAnnouncements();
 
@@ -867,8 +868,8 @@
                     }
                     app.suggestionControllers = {};
 
-                    app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
-                    app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+                    // app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
+                    // app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
 
                 } catch (e) {
                     console.warn('Re-init warning:', e);
@@ -2514,6 +2515,57 @@
                             mapEl.style.display = 'none';
                         }
                     } catch (e) { mapEl.style.display = 'none'; }
+                },
+
+                triggerSuggestion: async (inputId, suggestionId, query) => {
+                    const box = document.getElementById(suggestionId);
+
+                    if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
+
+                    if(query.length < 1) {
+                        box.classList.remove('active');
+                        return;
+                    }
+
+                    if (app.suggestionControllers && app.suggestionControllers[inputId]) {
+                        app.suggestionControllers[inputId].abort();
+                    }
+
+                    const controller = new AbortController();
+                    if (!app.suggestionControllers) app.suggestionControllers = {};
+                    app.suggestionControllers[inputId] = controller;
+
+                    try {
+                        const { data, error } = await window.sb
+                            .from('vehicles')
+                            .select('model')
+                            .ilike('model', `%${query}%`)
+                            .limit(10)
+                            .abortSignal(controller.signal);
+
+                        if (error) {
+                            if (error.code === 20 || error.name === 'AbortError') return;
+                            throw error;
+                        }
+
+                        if(data && data.length > 0) {
+                            const uniqueModels = [...new Set(data.map(item => item.model))];
+                            if(uniqueModels.length > 0) {
+                                box.innerHTML = uniqueModels.map(m =>
+                                    `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                                ).join('');
+                                box.classList.add('active');
+                            } else {
+                                box.classList.remove('active');
+                            }
+                        } else {
+                            box.classList.remove('active');
+                        }
+                    } catch (e) {
+                        if (e.name !== 'AbortError' && e.message !== 'The user aborted a request.') {
+                            console.log("Suggestion error (ignored):", e.message);
+                        }
+                    }
                 },
 
                 setupModelSuggestions: (inputId, suggestionId) => {
