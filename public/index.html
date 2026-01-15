@@ -828,7 +828,6 @@
 
                 window.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible' && !app.isReinitializing) {
-                        app.debug.log('Page regained focus - reinitializing components');
                         app.reinitializeComponents();
                     }
                 });
@@ -837,14 +836,13 @@
             reinitializeComponents: async () => {
                 if (app.isReinitializing) return;
                 app.isReinitializing = true;
-                app.debug.log('Reinitializing components (UI Only)...');
 
                 try {
                     if (app.uploadMap) {
-                        requestAnimationFrame(() => app.uploadMap.invalidateSize());
+                        setTimeout(() => app.uploadMap.invalidateSize(), 100);
                     }
                     if (app.detailMap) {
-                         requestAnimationFrame(() => app.detailMap.invalidateSize());
+                         setTimeout(() => app.detailMap.invalidateSize(), 100);
                     }
 
                     if (document.getElementById('upload').classList.contains('active')) {
@@ -860,70 +858,22 @@
                     }
                     app.suggestionTimeouts = {};
 
+                    if (app.suggestionControllers) {
+                        Object.keys(app.suggestionControllers).forEach(key => {
+                            if (app.suggestionControllers[key]) {
+                                app.suggestionControllers[key].abort();
+                            }
+                        });
+                    }
+                    app.suggestionControllers = {};
+
+                    app.utils.setupModelSuggestions('up-model', 'up-model-suggestions');
+                    app.utils.setupModelSuggestions('info-model', 'info-model-suggestions');
+
                 } catch (e) {
                     console.warn('Re-init warning:', e);
                 } finally {
                     app.isReinitializing = false;
-                    app.debug.log('UI ready.');
-                }
-            },
-
-            debug: {
-                log: (message, data = null) => {
-                    console.log(`[DEBUG] ${new Date().toISOString()}: ${message}`, data);
-                },
-                error: (message, error) => {
-                    console.error(`[ERROR] ${new Date().toISOString()}: ${message}`, error);
-                }
-            },
-
-            ui: {
-                lockScroll: () => document.body.classList.add('no-scroll'),
-                unlockScroll: () => document.body.classList.remove('no-scroll'),
-
-                showAlert: (msg, callback = null) => {
-                    document.getElementById('custom-alert-msg').innerText = msg;
-                    const modal = document.getElementById('custom-alert-modal');
-                    const content = modal.querySelector('div');
-                    modal.classList.remove('hidden');
-                    app.ui.lockScroll();
-                    content.classList.remove('modal-content-leave');
-                    content.classList.add('modal-content-enter');
-                    app.alertCallback = callback;
-                },
-                closeAlert: () => {
-                    const modal = document.getElementById('custom-alert-modal');
-                    const content = modal.querySelector('div');
-                    content.classList.remove('modal-content-enter');
-                    content.classList.add('modal-content-leave');
-                    setTimeout(() => {
-                        modal.classList.add('hidden');
-                        content.classList.remove('modal-content-leave');
-                        app.ui.unlockScroll();
-                        if (app.alertCallback) {
-                            app.alertCallback();
-                            app.alertCallback = null;
-                        }
-                    }, 200);
-                },
-                showUploadInfo: () => {
-                    const modal = document.getElementById('upload-info-modal');
-                    const content = modal.querySelector('div');
-                    modal.classList.remove('hidden');
-                    app.ui.lockScroll();
-                    content.classList.remove('modal-content-leave');
-                    content.classList.add('modal-content-enter');
-                },
-                closeUploadInfo: () => {
-                    const modal = document.getElementById('upload-info-modal');
-                    const content = modal.querySelector('div');
-                    content.classList.remove('modal-content-enter');
-                    content.classList.add('modal-content-leave');
-                    setTimeout(() => {
-                        modal.classList.add('hidden');
-                        content.classList.remove('modal-content-leave');
-                        app.ui.unlockScroll();
-                    }, 200);
                 }
             },
 
@@ -1935,7 +1885,7 @@
                     try {
                         const { data } = await app.utils.promiseWithTimeout(
                             window.sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle(),
-                            3000
+                            5000
                         );
 
                         if (data) {
@@ -2570,7 +2520,11 @@
                     const input = document.getElementById(inputId);
                     const box = document.getElementById(suggestionId);
 
-                    input.addEventListener('input', function() {
+                    if (input._suggestionHandler) {
+                        input.removeEventListener('input', input._suggestionHandler);
+                    }
+
+                    const handler = function() {
                         const query = this.value.trim();
 
                         if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
@@ -2621,7 +2575,10 @@
                                 }
                             }
                         }, 300);
-                    });
+                    };
+
+                    input._suggestionHandler = handler;
+                    input.addEventListener('input', handler);
                 },
 
                 loadAnnouncements: async () => {
