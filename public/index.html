@@ -303,10 +303,11 @@
                     
                     <!-- Notification Bell -->
                     <div class="relative" id="notification-container">
-                        <button onclick="app.notifications.toggle()" class="nav-link relative">
-                            <i class="fa-solid fa-bell md:mr-1"></i>
-                            <span id="notif-badge" class="badge-count">0</span>
-                        </button>
+                    <button onclick="app.notifications.toggle()" class="nav-link relative">
+                        <i class="fa-solid fa-bell md:mr-1"></i>
+                        <span class="hidden md:inline">Thông báo</span>
+                        <span id="notif-badge" class="badge-count">0</span>
+                    </button>
                         <div id="notification-dropdown" class="notification-dropdown">
                             <div class="p-3 border-b border-gray-100 font-bold text-xs uppercase text-gray-500 flex justify-between items-center">
                                 <span>Thông báo</span>
@@ -2907,4 +2908,5 @@
 </body>
 </html>
 ```
+
 
