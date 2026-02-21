@@ -877,37 +877,65 @@
                 app.upload.initMap();
                 app.utils.loadAnnouncements();
 
-                // Realtime Subscriptions
-                window.sb.channel('public:photos')
+                if (app.realtimeChannel) {
+                    window.sb.removeChannel(app.realtimeChannel);
+                }
+
+                app.realtimeChannel = window.sb.channel('global-changes')
                     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos', filter: 'status=eq.approved' }, payload => {
+                        console.log('Realtime: Photo inserted', payload);
                         if (app.currentViewMode === 'home') {
-                            // Prepend new photo to grid if on home
-                            app.views.loadHome(); // Simple reload to get fresh data
+                            app.views.loadHome();
                         }
                     })
                     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'photos' }, payload => {
                         if (app.currentPhoto && app.currentPhoto.id === payload.new.id) {
-                            // Update detail view stats
-                            document.getElementById('stat-views').innerText = payload.new.views || 0;
+                            const viewEl = document.getElementById('stat-views');
+                            if(viewEl) viewEl.innerText = payload.new.views || 0;
                         }
                     })
-                    .subscribe();
-
-                window.sb.channel('public:vehicles')
                     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'vehicles' }, payload => {
-                        // If user is on upload page and typed this plate, re-check
                         const upPlate = document.getElementById('up-plate');
-                        if (document.getElementById('upload').classList.contains('active') && upPlate.value) {
+                        if (document.getElementById('upload').classList.contains('active') && upPlate && upPlate.value) {
                             if (upPlate.value.replace(/[^A-Z0-9]/gi, '').toUpperCase() === payload.new.license_plate) {
                                 app.upload.checkPlate(upPlate.value);
                             }
                         }
                     })
-                    .subscribe();
+                    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, payload => {
+                        if (app.user && payload.new.user_id === app.user.id) {
+                            app.notifications.fetch();
+                        }
+                    })
+                    .subscribe((status, err) => {
+                        if (status === 'SUBSCRIBED') {
+                            console.log('🔌 Connected to Realtime');
+                        } else if (status === 'CHANNEL_ERROR') {
+                            console.error('🔌 Realtime Error:', err);
+                            setTimeout(() => {
+                                console.log('🔄 Attempting to reconnect Realtime...');
+                                app.realtimeChannel.unsubscribe();
+                                app.init(); 
+                            }, 5000);
+                        } else if (status === 'TIMED_OUT') {
+                            console.warn('🔌 Realtime Timed Out, retrying...');
+                        } else if (status === 'CLOSED') {
+                            console.log('🔌 Realtime Connection Closed');
+                        }
+                    });
 
                 window.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'visible' && !app.isReinitializing) {
-                        app.reinitializeComponents();
+                    if (document.visibilityState === 'visible') {
+                        if (!app.isReinitializing) {
+                            app.reinitializeComponents();
+                        }
+                        
+                        const state = app.realtimeChannel?.state;
+                        if (state !== 'joined' && state !== 'joining') {
+                            console.log('🔄 Tab visible: Reconnecting Realtime...');
+                            if(app.realtimeChannel) window.sb.removeChannel(app.realtimeChannel);
+                            window.sb.realtime.connect(); 
+                        }
                     }
                 });
             },
@@ -2907,6 +2935,3 @@
     </script>
 </body>
 </html>
-```
-
-
