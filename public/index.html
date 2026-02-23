@@ -380,10 +380,6 @@
     <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
         <div id="home" class="view-section active">
-            <div id="announcement-container" class="hidden mb-8 w-full">
-                 <div id="announcement-wrapper" class="relative w-full aspect-video rounded-lg overflow-hidden shadow-sm border border-vbs-border bg-gray-100">
-                 </div>
-            </div>
 
             <div class="bg-white border border-vbs-border mb-8 rounded-lg shadow-sm overflow-hidden" id="hero-section">
                 <div class="bg-white px-4 py-3 border-b border-vbs-border">
@@ -808,6 +804,7 @@
             suggestionControllers: {},
             currentSearchResults: [],
             currentViewMode: 'home', // 'home' or 'search'
+            activeAnnouncements: [],
 
             init: async () => {
                 const { data } = await window.sb.auth.getSession();
@@ -910,17 +907,11 @@
                     .subscribe((status, err) => {
                         if (status === 'SUBSCRIBED') {
                             console.log('🔌 Connected to Realtime');
-                        } else if (status === 'CHANNEL_ERROR') {
+                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
                             console.error('🔌 Realtime Error:', err);
-                            setTimeout(() => {
-                                console.log('🔄 Attempting to reconnect Realtime...');
-                                app.realtimeChannel.unsubscribe();
-                                app.init(); 
-                            }, 5000);
-                        } else if (status === 'TIMED_OUT') {
-                            console.warn('🔌 Realtime Timed Out, retrying...');
-                        } else if (status === 'CLOSED') {
-                            console.log('🔌 Realtime Connection Closed');
+                            app.ui.showAlert("Kết nối bị ngắt. Vui lòng tải lại trang để tiếp tục.", () => {
+                                window.location.reload();
+                            });
                         }
                     });
 
@@ -1021,7 +1012,28 @@
                     document.getElementById('notification-dropdown').classList.toggle('active');
                 },
                 fetch: async () => {
-                    if (!app.user) return;
+                    let notifHTML = '';
+                    
+                    if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
+                        app.activeAnnouncements.forEach(item => {
+                             notifHTML += `
+                                <div class="notif-item bg-yellow-50 border-l-4 border-yellow-400">
+                                    <a href="${item.link_url}" target="_blank" class="block">
+                                        <p class="text-gray-800 font-bold text-xs"><i class="fa-solid fa-bullhorn mr-1 text-yellow-600"></i> ${item.name || 'Thông báo hệ thống'}</p>
+                                        <img src="${item.image_url}" class="mt-2 rounded-md w-full h-auto object-cover">
+                                    </a>
+                                </div>`;
+                        });
+                    }
+
+                    if (!app.user) {
+                        const list = document.getElementById('notif-list');
+                         if(notifHTML) list.innerHTML = notifHTML;
+                         else list.innerHTML = '<div class="p-4 text-center text-gray-400 text-xs">Không có thông báo mới</div>';
+                        document.getElementById('notif-badge').style.display = 'none';
+                        return;
+                    }
+
                     const { data: notifs } = await window.sb
                         .from('notifications')
                         .select('*')
@@ -1032,13 +1044,13 @@
                     const list = document.getElementById('notif-list');
                     const badge = document.getElementById('notif-badge');
                     
-                    if (!notifs || notifs.length === 0) {
+                    if ((!notifs || notifs.length === 0) && !notifHTML) {
                         list.innerHTML = '<div class="p-4 text-center text-gray-400 text-xs">Không có thông báo mới</div>';
                         badge.style.display = 'none';
                         return;
                     }
 
-                    const unreadCount = notifs.filter(n => !n.is_read).length;
+                    const unreadCount = notifs ? notifs.filter(n => !n.is_read).length : 0;
                     if (unreadCount > 0) {
                         badge.innerText = unreadCount > 9 ? '9+' : unreadCount;
                         badge.style.display = 'block';
@@ -1046,12 +1058,16 @@
                         badge.style.display = 'none';
                     }
 
-                    list.innerHTML = notifs.map(n => `
-                        <div class="notif-item ${!n.is_read ? 'unread' : ''}">
-                            <p class="text-gray-800">${n.message}</p>
-                            <p class="notif-time">${new Date(n.created_at).toLocaleString('vi-VN')}</p>
-                        </div>
-                    `).join('');
+                    if (notifs && notifs.length > 0) {
+                        notifHTML += notifs.map(n => `
+                            <div class="notif-item ${!n.is_read ? 'unread' : ''}">
+                                <p class="text-gray-800">${n.message}</p>
+                                <p class="notif-time">${new Date(n.created_at).toLocaleString('vi-VN')}</p>
+                            </div>
+                        `).join('');
+                    }
+                    
+                    list.innerHTML = notifHTML;
                 },
                 markAllRead: async () => {
                     if (!app.user) return;
@@ -1114,7 +1130,6 @@
                 app.views.switch('home', false);
                 app.currentViewMode = 'search';
                 document.getElementById('hero-section').style.display = 'none';
-                document.getElementById('announcement-container').classList.add('hidden');
                 document.getElementById('load-more-container').classList.add('hidden');
 
                 let filterName = "Tất cả";
@@ -1217,6 +1232,7 @@
                     document.getElementById('nav-username').innerText = 'Tài khoản';
                     document.getElementById('nav-admin').classList.add('hidden');
                     app.role = 'user';
+                    app.notifications.fetch(); // Fetch announcements even if logged out
                 }
             },
 
@@ -1275,11 +1291,6 @@
                     document.getElementById('btn-clear-search').classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
                     app.search.setFilter('all', false);
-
-                    const annContainer = document.getElementById('announcement-container');
-                    if (annContainer.querySelector('.announcement-slide')) {
-                        annContainer.classList.remove('hidden');
-                    }
 
                     app.loadedCount = 0;
 
@@ -2786,33 +2797,10 @@
                         const res = await fetch('/announcement.json');
                         if (!res.ok) return;
                         const data = await res.json();
-                        if (!Array.isArray(data) || data.length === 0) return;
-
-                        const container = document.getElementById('announcement-container');
-                        const wrapper = document.getElementById('announcement-wrapper');
-
-                        container.classList.remove('hidden');
-
-                        wrapper.innerHTML = data.map((item, index) => `
-                            <a href="${item.link_url}" target="_blank" class="announcement-slide absolute inset-0 w-full h-full transition-opacity duration-1000 ${index === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'}">
-                                <img src="${item.image_url}" class="w-full h-full object-cover" alt="${item.name}">
-                            </a>
-                        `).join('');
-
-                        if (data.length > 1) {
-                            let current = 0;
-                            setInterval(() => {
-                                const slides = document.querySelectorAll('.announcement-slide');
-                                if(slides.length === 0) return;
-
-                                slides[current].classList.remove('opacity-100', 'z-10');
-                                slides[current].classList.add('opacity-0', 'z-0');
-
-                                current = (current + 1) % slides.length;
-
-                                slides[current].classList.remove('opacity-0', 'z-0');
-                                slides[current].classList.add('opacity-100', 'z-10');
-                            }, 8000);
+                        
+                        if (Array.isArray(data) && data.length > 0) {
+                            app.activeAnnouncements = data;
+                            app.notifications.fetch(); // Trigger notification refresh to include announcements
                         }
                     } catch (e) {
                         console.log("No announcements found or invalid JSON");
