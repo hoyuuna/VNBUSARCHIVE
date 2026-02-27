@@ -1,3 +1,7 @@
+
+
+
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -404,6 +408,9 @@
             <div class="text-sm text-gray-500 mb-4 font-medium flex justify-between items-end">
                 <div><span id="grid-title" class="text-black font-bold text-lg tracking-tight">Ảnh mới nhất đã được duyệt</span></div>
             </div>
+            
+            <div id="search-users-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6 hidden"></div>
+
             <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</div>
             </div>
@@ -557,7 +564,7 @@
                     <div class="bg-white border border-vbs-border shadow-sm rounded-lg overflow-hidden">
                         <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black">Thông tin</div>
                         <table class="data-table">
-                            <tr><td class="label">Người đăng</td><td class="value cursor-pointer hover:underline" id="stat-uploader" onclick="app.searchRedirect(this.innerText, 'uploader')">...</td></tr>
+                            <tr><td class="label">Người đăng</td><td class="value cursor-pointer hover:underline" id="stat-uploader">...</td></tr>
                             <tr><td class="label">Ngày đăng</td><td class="value" id="stat-date">...</td></tr>
                             <tr><td class="label">Lượt xem</td><td class="value" id="stat-views">0</td></tr>
                             <tr><td class="label">Lượt thích</td><td class="value" id="stat-likes">0</td></tr>
@@ -736,13 +743,26 @@
             <div class="flex flex-col md:flex-row gap-6">
                 <div class="w-full md:w-1/4">
                     <div class="bg-white border border-vbs-border shadow-sm p-6 text-center rounded-lg">
-                        <div class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl text-gray-400 border border-gray-200">
-                            <i class="fa-solid fa-user"></i>
+                        <div class="relative w-24 h-24 mx-auto mb-4">
+                            <img id="acc-avatar-img" src="" class="w-full h-full rounded-full object-cover border border-gray-200 hidden">
+                            <div id="acc-avatar-fallback" class="w-full h-full bg-gray-100 rounded-full flex items-center justify-center text-4xl text-gray-400 border border-gray-200">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
                         </div>
                         <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
                         <p id="acc-email" class="text-sm text-gray-500 mb-6">...</p>
 
                         <div class="mt-4 pt-4 border-t border-gray-100">
+                            <button onclick="document.getElementById('change-avatar-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi ảnh đại diện</button>
+
+                            <form id="change-avatar-form" class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <div>
+                                    <label class="text-[10px] font-bold uppercase text-gray-500">Link ảnh đại diện (.jpg/.png)</label>
+                                    <input type="url" id="profile-avatar-url" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white" placeholder="https://...">
+                                </div>
+                                <button type="button" id="btn-update-avatar" onclick="app.auth.updateAvatar()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800">Lưu ảnh đại diện</button>
+                            </form>
+
                             <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi mật khẩu</button>
 
                             <form id="change-pass-form" class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
@@ -785,6 +805,46 @@
 
                         <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800">Ảnh đã thích</h4>
                         <div id="liked-photos-grid" class="profile-photo-grid">
+                            <p class="text-xs text-gray-500">Đang tải...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="public-profile" class="view-section">
+            <div class="text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm inline-flex items-center gap-2">
+                <span onclick="app.views.switch('home')" class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                <span class="font-bold text-black" id="pub-crumb-name">...</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-1/4">
+                    <div class="bg-white border border-vbs-border shadow-sm p-6 text-center rounded-lg">
+                        <div class="relative w-24 h-24 mx-auto mb-4">
+                            <img id="pub-avatar" src="" class="w-full h-full rounded-full object-cover border border-gray-200 hidden">
+                            <div id="pub-avatar-fallback" class="w-full h-full bg-gray-100 rounded-full flex items-center justify-center text-4xl text-gray-400 border border-gray-200">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                        </div>
+                        <h2 id="pub-name" class="font-bold text-lg text-black mb-1">...</h2>
+                    </div>
+                </div>
+                <div class="w-full md:w-3/4">
+                    <div class="bg-white border border-vbs-border shadow-sm p-6 rounded-lg">
+                        <h3 class="font-bold text-lg border-b border-gray-200 pb-3 mb-4 tracking-tight">THỐNG KÊ HOẠT ĐỘNG</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-value" id="pub-stat-photos">0</span>
+                                <span class="stat-label">Ảnh đã đăng</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="pub-stat-views">0</span>
+                                <span class="stat-label">Tổng lượt xem</span>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800">Ảnh đã đăng</h4>
+                        <div id="pub-photos-grid" class="profile-photo-grid">
                             <p class="text-xs text-gray-500">Đang tải...</p>
                         </div>
                     </div>
@@ -1017,6 +1077,9 @@
                 } else if (path.startsWith('/photo/')) {
                     const id = path.split('/')[2];
                     if(id) app.views.loadDetail(id);
+                } else if (path.startsWith('/user/')) {
+                    const username = path.split('/')[2];
+                    if(username) app.views.loadPublicProfile(decodeURIComponent(username));
                 } else if (path.startsWith('/search')) {
                     const q = searchParams.get('q');
                     const filter = searchParams.get('filter') || 'all';
@@ -1166,6 +1229,34 @@
 
                 document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${query}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
                 clearBtn.classList.remove('hidden');
+                
+                const searchUsersGrid = document.getElementById('search-users-grid');
+                searchUsersGrid.innerHTML = '';
+                searchUsersGrid.classList.add('hidden');
+                
+                if (filterType === 'all' || filterType === 'uploader') {
+                    const { data: profiles } = await window.sb
+                        .from('profiles')
+                        .select('id, username, avatar_url')
+                        .ilike('username', `%${query}%`)
+                        .limit(6);
+                        
+                    if (profiles && profiles.length > 0) {
+                        searchUsersGrid.classList.remove('hidden');
+                        for (const prof of profiles) {
+                            const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', prof.id).eq('status', 'approved');
+                            const fallbackAvt = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+                            const avt = prof.avatar_url || fallbackAvt;
+                            searchUsersGrid.innerHTML += `
+                                <div class="flex flex-col items-center p-4 bg-white border border-gray-200 rounded-lg cursor-pointer hover:shadow-md transition text-center" onclick="app.views.loadPublicProfile('${prof.username}')">
+                                    <img src="${avt}" class="w-14 h-14 rounded-full object-cover mb-2 border border-gray-200" onerror="this.src='${fallbackAvt}'">
+                                    <div class="font-bold text-sm text-black truncate w-full" title="${prof.username}">${prof.username}</div>
+                                    <div class="text-xs text-gray-500">${count || 0} ảnh</div>
+                                </div>
+                            `;
+                        }
+                    }
+                }
 
                 const grid = document.getElementById('photo-grid');
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
@@ -1173,7 +1264,7 @@
                 try {
                     const { data: allPhotos, error } = await window.sb
                         .from('photos')
-                        .select('*, profiles(username), vehicles(*)')
+                        .select('*, profiles(username, avatar_url), vehicles(*)')
                         .eq('status', 'approved')
                         .order('taken_at', { ascending: false, nullsFirst: false })
                         .order('created_at', { ascending: false });
@@ -1319,12 +1410,18 @@
                     document.getElementById('btn-clear-search').classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
                     app.search.setFilter('all', false);
+                    
+                    const searchUsersGrid = document.getElementById('search-users-grid');
+                    if (searchUsersGrid) {
+                        searchUsersGrid.innerHTML = '';
+                        searchUsersGrid.classList.add('hidden');
+                    }
 
                     app.loadedCount = 0;
 
                     const { data: topPhotos } = await window.sb
                         .from('photos')
-                        .select(`*, profiles(username), vehicles(*)`)
+                        .select(`*, profiles(username, avatar_url), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('views', { ascending: false, nullsFirst: false })
                         .limit(5);
@@ -1362,7 +1459,7 @@
                     const grid = document.getElementById('photo-grid');
                     const { data: photos } = await window.sb
                         .from('photos')
-                        .select(`*, profiles(username), vehicles(*)`)
+                        .select(`*, profiles(username, avatar_url), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('created_at', { ascending: false })
                         .range(0, 19);
@@ -1425,7 +1522,7 @@
                     } else {
                         const { data: photos } = await window.sb
                             .from('photos')
-                            .select(`*, profiles(username), vehicles(*)`)
+                            .select(`*, profiles(username, avatar_url), vehicles(*)`)
                             .eq('status', 'approved')
                             .order('created_at', { ascending: false })
                             .range(start, end);
@@ -1464,6 +1561,17 @@
 
                 loadAccount: async () => {
                     if(!app.user) return app.auth.check();
+                    
+                    const { data: myProfile } = await window.sb.from('profiles').select('avatar_url').eq('id', app.user.id).single();
+                    if (myProfile && myProfile.avatar_url) {
+                        document.getElementById('acc-avatar-img').src = myProfile.avatar_url;
+                        document.getElementById('acc-avatar-img').classList.remove('hidden');
+                        document.getElementById('acc-avatar-fallback').classList.add('hidden');
+                        document.getElementById('profile-avatar-url').value = myProfile.avatar_url;
+                    } else {
+                        document.getElementById('acc-avatar-img').classList.add('hidden');
+                        document.getElementById('acc-avatar-fallback').classList.remove('hidden');
+                    }
 
                     const { data: photos, error } = await window.sb
                         .from('photos')
@@ -1526,7 +1634,7 @@
                     } else {
                         const { data: likedPhotos } = await window.sb
                             .from('photos')
-                            .select('*, profiles(username), vehicles(*)')
+                            .select('*, profiles(username, avatar_url), vehicles(*)')
                             .in('id', likedIds);
 
                         if(!likedPhotos || likedPhotos.length === 0) {
@@ -1544,6 +1652,66 @@
                     }
                 },
 
+                loadPublicProfile: async (username) => {
+                    if (window.location.pathname !== `/user/${encodeURIComponent(username)}`) {
+                        window.location.href = `/user/${encodeURIComponent(username)}`;
+                        return;
+                    }
+
+                    app.views.switch('public-profile', false);
+                    document.getElementById('pub-crumb-name').innerText = username;
+
+                    const { data: profile } = await window.sb.from('profiles').select('id, username, avatar_url').ilike('username', username).maybeSingle();
+                    
+                    if (!profile) {
+                        document.getElementById('pub-name').innerText = "Người dùng không tồn tại";
+                        document.getElementById('pub-photos-grid').innerHTML = '<p class="text-xs text-gray-500 col-span-4">Không tìm thấy dữ liệu.</p>';
+                        return;
+                    }
+
+                    document.getElementById('pub-name').innerText = profile.username;
+                    if (profile.avatar_url) {
+                        document.getElementById('pub-avatar').src = profile.avatar_url;
+                        document.getElementById('pub-avatar').classList.remove('hidden');
+                        document.getElementById('pub-avatar-fallback').classList.add('hidden');
+                    } else {
+                        document.getElementById('pub-avatar').classList.add('hidden');
+                        document.getElementById('pub-avatar-fallback').classList.remove('hidden');
+                    }
+
+                    const { data: photos, error } = await window.sb
+                        .from('photos')
+                        .select('id, url, status, views, license_plate, created_at')
+                        .eq('uploader_id', profile.id)
+                        .eq('status', 'approved')
+                        .order('created_at', {ascending: false});
+
+                    if(error) return console.error(error);
+
+                    let totalViews = 0;
+                    const grid = document.getElementById('pub-photos-grid');
+                    grid.innerHTML = '';
+
+                    if(!photos || photos.length === 0) {
+                        grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Người dùng này chưa có ảnh nào được duyệt.</p>';
+                    } else {
+                        photos.forEach(p => {
+                            totalViews += (p.views || 0);
+                            grid.innerHTML += `
+                                <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                                    <img src="${p.url}">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                                        ${p.license_plate} (${p.views || 0})
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    document.getElementById('pub-stat-photos').innerText = photos ? photos.length : 0;
+                    document.getElementById('pub-stat-views').innerText = totalViews;
+                },
+
                 loadDetail: async (photoId) => {
                     if (window.location.pathname !== `/photo/${photoId}`) {
                         window.location.href = `/photo/${photoId}`;
@@ -1552,7 +1720,7 @@
 
                     const { data: photo } = await window.sb
                         .from('photos')
-                        .select(`*, profiles(username), vehicles(*)`)
+                        .select(`*, profiles(username, avatar_url), vehicles(*)`)
                         .eq('id', photoId)
                         .single();
 
@@ -1593,7 +1761,16 @@
                     document.getElementById('info-camera').value = photo.camera_model || 'N/A';
                     document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
 
-                    document.getElementById('stat-uploader').innerText = uploaderName;
+                    const fallbackAvt = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+                    const uploaderAvatar = photo.profiles?.avatar_url || fallbackAvt;
+                    const statUploaderEl = document.getElementById('stat-uploader');
+                    statUploaderEl.innerHTML = `<img src="${uploaderAvatar}" class="w-5 h-5 rounded-full object-cover inline-block align-middle mr-1 border border-gray-200" onerror="this.src='${fallbackAvt}'"> <span class="align-middle">${uploaderName}</span>`;
+                    statUploaderEl.onclick = () => {
+                        if(uploaderName !== 'Ẩn danh') {
+                            app.views.loadPublicProfile(uploaderName);
+                        }
+                    };
+
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
                     document.getElementById('stat-views').innerText = views;
 
@@ -1903,7 +2080,7 @@
 
                     try {
                         if (tab === 'photos') {
-                            const { data: photos, error } = await window.sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
+                            const { data: photos, error } = await window.sb.from('photos').select('*, profiles(username, avatar_url), vehicles(*)').eq('status', 'pending');
                             if (error) throw error;
 
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
@@ -2791,6 +2968,9 @@
                         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                             attribution: '&copy; OSM'
                         }).addTo(app.detailMap);
+
+
+
                     }
 
                     try {
@@ -2930,6 +3110,37 @@
                     const { error } = await window.sb.auth.updateUser({ password: newPass });
                     if(error) app.ui.showAlert(error.message);
                     else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
+                },
+                updateAvatar: async () => {
+                    if (!app.user) return;
+                    const url = document.getElementById('profile-avatar-url').value;
+                    if (url && !url.match(/\.(jpeg|jpg|png|gif)$/i) && !url.startsWith('data:image')) {
+                        return app.ui.showAlert("Vui lòng nhập link ảnh hợp lệ có đuôi .jpg, .png hoặc .gif");
+                    }
+                    
+                    const btn = document.getElementById('btn-update-avatar');
+                    const originalText = btn.innerText;
+                    btn.innerText = "Đang lưu..."; btn.disabled = true;
+                    
+                    try {
+                        const { error } = await window.sb.from('profiles').update({ avatar_url: url }).eq('id', app.user.id);
+                        if (error) throw error;
+                        app.ui.showAlert("Đã cập nhật ảnh đại diện thành công!");
+                        document.getElementById('change-avatar-form').classList.add('hidden');
+                        
+                        if (url) {
+                            document.getElementById('acc-avatar-img').src = url;
+                            document.getElementById('acc-avatar-img').classList.remove('hidden');
+                            document.getElementById('acc-avatar-fallback').classList.add('hidden');
+                        } else {
+                            document.getElementById('acc-avatar-img').classList.add('hidden');
+                            document.getElementById('acc-avatar-fallback').classList.remove('hidden');
+                        }
+                    } catch (err) {
+                        app.ui.showAlert("Lỗi: " + err.message);
+                    } finally {
+                        btn.innerText = originalText; btn.disabled = false;
+                    }
                 }
             },
             ui: {
