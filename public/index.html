@@ -1241,7 +1241,7 @@
                         searchUsersGrid.classList.remove('hidden');
                         for (const prof of profiles) {
                             const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', prof.id).eq('status', 'approved');
-                            const fallbackAvt = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+                            const fallbackAvt = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2NjYyI+PHBhdGggZD0iTTEyIDEyYzIuMjEgMCA0LTEuNzkgNC00cy0xLjc5LTQtNC00LTQgMS43OS00IDQgMS43OSA0IDQgNHptMCAyYy0yLjY3IDAtOCAxLjM0LTggNHYyaDE2di0yYzAtMi42Ni01LjMzLTQtOC00eiIvPjwvc3ZnPg==';
                             const avt = prof.avatar_url || fallbackAvt;
                             searchUsersGrid.innerHTML += `
                                 <div class="flex flex-col items-center p-4 bg-white border border-gray-200 rounded-lg cursor-pointer hover:shadow-md transition text-center" onclick="app.views.loadPublicProfile('${prof.username}')">
@@ -1757,7 +1757,7 @@
                     document.getElementById('info-camera').value = photo.camera_model || 'N/A';
                     document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
 
-                    const fallbackAvt = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+                    const fallbackAvt = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2NjYyI+PHBhdGggZD0iTTEyIDEyYzIuMjEgMCA0LTEuNzkgNC00cy0xLjc5LTQtNC00LTQgMS43OS00IDQgMS43OSA0IDQgNHptMCAyYy0yLjY3IDAtOCAxLjM0LTggNHYyaDE2di0yYzAtMi42Ni01LjMzLTQtOC00eiIvPjwvc3ZnPg==';
                     const uploaderAvatar = photo.profiles?.avatar_url || fallbackAvt;
                     const statUploaderEl = document.getElementById('stat-uploader');
                     statUploaderEl.innerHTML = `<img src="${uploaderAvatar}" class="w-5 h-5 rounded-full object-cover inline-block align-middle mr-1 border border-gray-200" onerror="this.src='${fallbackAvt}'"> <span class="align-middle">${uploaderName}</span>`;
@@ -3198,4 +3198,3 @@
     </script>
 </body>
 </html>
-
