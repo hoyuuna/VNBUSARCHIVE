@@ -1,3 +1,7 @@
+
+
+
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -20,7 +24,7 @@
     <meta name="theme-color" content="#FFFFFF">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=League+Spartan:wght@700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&family=League+Spartan:wght@700;800&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -36,9 +40,9 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        sans:['"Be Vietnam Pro"', 'sans-serif'],
                         logo:['"League Spartan"', 'sans-serif'],
-                        watermark: ['"Montserrat"', 'sans-serif'],
+                        watermark:['"Montserrat"', 'sans-serif'],
                     },
                     colors: {
                         'vbs-dark': '#09090b',
@@ -1427,7 +1431,9 @@
 
                     if (topPhotos && topPhotos.length > 0) {
                         const main = topPhotos[0];
+                        const badgeHTMLMain = app.utils.getRouteBadgeHTML(main.vehicles);
                         heroMain.innerHTML = `
+                            ${badgeHTMLMain}
                             <img src="${main.url}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
                                 <p class="text-white font-bold text-lg tracking-tight">${main.license_plate} - ${main.profiles?.username}</p>
@@ -1439,8 +1445,10 @@
                         heroSub.innerHTML = '';
                         for(let i=1; i<topPhotos.length; i++) {
                             const p = topPhotos[i];
+                            const badgeHTMLSub = app.utils.getRouteBadgeHTML(p.vehicles);
                             heroSub.innerHTML += `
                                 <div class="relative group cursor-pointer h-[196px] rounded-md overflow-hidden" onclick="app.views.loadDetail(${p.id})">
+                                    ${badgeHTMLSub}
                                     <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                                     <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
                                         <i class="fa-solid fa-eye mr-1"></i> ${p.views || 0}
@@ -1538,9 +1546,11 @@
                 },
 
                 renderPhotoCard: (p) => {
+                    const badgeHTML = app.utils.getRouteBadgeHTML(p.vehicles);
                     return `
                         <div class="bg-white border border-vbs-border hover:shadow-md cursor-pointer rounded-md overflow-hidden transition-all" onclick="app.views.loadDetail(${p.id})">
-                            <div class="aspect-[3/2] overflow-hidden bg-gray-100">
+                            <div class="aspect-[3/2] overflow-hidden bg-gray-100 relative">
+                                ${badgeHTML}
                                 <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
                             <div class="p-3">
@@ -1571,7 +1581,7 @@
 
                     const { data: photos, error } = await window.sb
                         .from('photos')
-                        .select('id, url, status, views, license_plate, created_at, likes')
+                        .select('id, url, status, views, license_plate, created_at, likes, vehicles(*)')
                         .eq('uploader_id', app.user.id)
                         .order('created_at', {ascending: false});
 
@@ -1599,15 +1609,18 @@
                             }
 
                             let statusBadge = '';
-                            if(p.status === 'pending') statusBadge = '<span class="absolute top-0 right-0 bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đang chờ duyệt</span>';
-                            else if(p.status === 'denied') statusBadge = '<span class="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đã từ chối</span>';
-                            else statusBadge = '<span class="absolute top-0 right-0 bg-green-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đã được duyệt</span>';
+                            if(p.status === 'pending') statusBadge = '<span class="absolute top-0 left-0 bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-br-md z-20">Đang chờ duyệt</span>';
+                            else if(p.status === 'denied') statusBadge = '<span class="absolute top-0 left-0 bg-red-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-br-md z-20">Đã từ chối</span>';
+                            else statusBadge = '<span class="absolute top-0 left-0 bg-green-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-br-md z-20">Đã được duyệt</span>';
+
+                            const badgeHTML = app.utils.getRouteBadgeHTML(p.vehicles);
 
                             grid.innerHTML += `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                                    ${badgeHTML}
                                     <img src="${p.url}">
                                     ${statusBadge}
-                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm z-20">
                                         ${p.license_plate} (${p.status === 'denied' ? 0 : (p.views || 0)})
                                     </div>
                                 </div>
@@ -1636,14 +1649,17 @@
                         if(!likedPhotos || likedPhotos.length === 0) {
                              likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Không tìm thấy dữ liệu.</p>';
                         } else {
-                            likedGrid.innerHTML = likedPhotos.map(p => `
+                            likedGrid.innerHTML = likedPhotos.map(p => {
+                                const badgeHTML = app.utils.getRouteBadgeHTML(p.vehicles);
+                                return `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                                    ${badgeHTML}
                                     <img src="${p.url}">
-                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm z-20">
                                         ${p.license_plate} - ${p.vehicles?.operator || 'N/A'}
                                     </div>
                                 </div>
-                            `).join('');
+                            `}).join('');
                         }
                     }
                 },
@@ -1677,7 +1693,7 @@
 
                     const { data: photos, error } = await window.sb
                         .from('photos')
-                        .select('id, url, status, views, license_plate, created_at')
+                        .select('id, url, status, views, license_plate, created_at, vehicles(*)')
                         .eq('uploader_id', profile.id)
                         .eq('status', 'approved')
                         .order('created_at', {ascending: false});
@@ -1693,10 +1709,12 @@
                     } else {
                         photos.forEach(p => {
                             totalViews += (p.views || 0);
+                            const badgeHTML = app.utils.getRouteBadgeHTML(p.vehicles);
                             grid.innerHTML += `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                                    ${badgeHTML}
                                     <img src="${p.url}">
-                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm z-20">
                                         ${p.license_plate} (${p.views || 0})
                                     </div>
                                 </div>
@@ -2639,7 +2657,8 @@
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
-                                        imageBase64: base64data,
+                                        imageBase64: base64data
+,
                                         metadata: metadata,
                                         userId: app.user.id,
                                         captchaToken: captchaResponse
@@ -2663,7 +2682,7 @@
                     } catch (err) {
                         app.ui.showAlert("Lỗi xử lý ảnh: " + err.message);
                     } finally {
-                        btn.innerHTML = originalText; btn.disabled = false;
+                        btn.innerHTML = originalText; btn.disabled = false; btn.classList.remove('btn-loading');
                     }
                 }
             },
@@ -2805,6 +2824,34 @@
             },
 
             utils: {
+                getRouteBadgeHTML: (vehicle) => {
+                    if (!vehicle || vehicle.type !== 'bus' || !vehicle.route_no || vehicle.route_no === '---') return '';
+                    let route = vehicle.route_no.replace(/\s+/g, '').toUpperCase();
+                    let innerHTML = '';
+                    
+                    if (route.length <= 3 && !route.includes('-')) {
+                        innerHTML = `<div class="font-['Anton'] text-red-600 text-[18px] leading-none mt-0.5">${route}</div>`;
+                    } else {
+                        const match = route.match(/^(\d+)([A-Z]+)$/);
+                        if (match) {
+                            innerHTML = `
+                                <div class="font-['Anton'] text-red-600 flex flex-col items-center justify-center leading-none mt-1">
+                                    <span class="text-[16px]">${match[1]}</span>
+                                    <span class="text-[10px] -mt-1">${match[2]}</span>
+                                </div>
+                            `;
+                        } else {
+                            innerHTML = `<div class="font-['Anton'] text-red-600 text-[12px] leading-none mt-0.5 break-all px-1 text-center">${route}</div>`;
+                        }
+                    }
+
+                    return `
+                        <div class="absolute top-2 right-2 w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full border-2 border-red-600 flex items-center justify-center shadow-md z-20 pointer-events-none">
+                            ${innerHTML}
+                        </div>
+                    `;
+                },
+
                 promiseWithTimeout: (promise, ms = 3000) => {
                     return new Promise((resolve, reject) => {
                         const timeoutId = setTimeout(() => {
@@ -2965,8 +3012,6 @@
                             attribution: '&copy; OSM'
                         }).addTo(app.detailMap);
 
-
-
                     }
 
                     try {
@@ -3017,7 +3062,7 @@
                         }
 
                         if(data && data.length > 0) {
-                            const uniqueModels = [...new Set(data.map(item => item.model))];
+                            const uniqueModels =[...new Set(data.map(item => item.model))];
                             if(uniqueModels.length > 0) {
                                 box.innerHTML = uniqueModels.map(m =>
                                     `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
@@ -3142,25 +3187,47 @@
             ui: {
                 showAlert: (msg, callback) => {
                     document.getElementById('custom-alert-msg').innerText = msg;
-                    document.getElementById('custom-alert-modal').classList.remove('hidden');
+                    const modal = document.getElementById('custom-alert-modal');
+                    const content = modal.querySelector('.bg-white');
+                    modal.classList.remove('hidden');
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
                     app.alertCallback = callback;
                     app.ui.lockScroll();
                 },
                 closeAlert: () => {
-                    document.getElementById('custom-alert-modal').classList.add('hidden');
-                    app.ui.unlockScroll();
-                    if (app.alertCallback) {
-                        app.alertCallback();
-                        app.alertCallback = null;
-                    }
+                    const modal = document.getElementById('custom-alert-modal');
+                    const content = modal.querySelector('.bg-white');
+                    content.classList.remove('modal-content-enter');
+                    content.classList.add('modal-content-leave');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        content.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                        if (app.alertCallback) {
+                            app.alertCallback();
+                            app.alertCallback = null;
+                        }
+                    }, 200);
                 },
                 showUploadInfo: () => {
-                    document.getElementById('upload-info-modal').classList.remove('hidden');
+                    const modal = document.getElementById('upload-info-modal');
+                    const content = modal.querySelector('.bg-white');
+                    modal.classList.remove('hidden');
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
                     app.ui.lockScroll();
                 },
                 closeUploadInfo: () => {
-                    document.getElementById('upload-info-modal').classList.add('hidden');
-                    app.ui.unlockScroll();
+                    const modal = document.getElementById('upload-info-modal');
+                    const content = modal.querySelector('.bg-white');
+                    content.classList.remove('modal-content-enter');
+                    content.classList.add('modal-content-leave');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        content.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                    }, 200);
                 },
                 lockScroll: () => document.body.classList.add('no-scroll'),
                 unlockScroll: () => document.body.classList.remove('no-scroll')
