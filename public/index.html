@@ -36,7 +36,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans:['"Be Vietnam Pro"', 'sans-serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
                         logo:['"League Spartan"', 'sans-serif'],
                         watermark: ['"Montserrat"', 'sans-serif'],
                     },
@@ -255,30 +255,6 @@
         </div>
     </div>
 
-    <div id="content-settings-modal" class="hidden fixed inset-0 z-[3000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all">
-            <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
-                <h3 class="font-bold text-lg text-black uppercase tracking-tight"><i class="fa-solid fa-sliders mr-2"></i>Cài đặt nội dung</h3>
-                <button onclick="app.ui.saveAndCloseContentSettings()" class="text-gray-400 hover:text-black transition text-xl" title="Lưu và Đóng"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="p-6 space-y-4">
-                <p class="text-sm text-gray-600 mb-4">Chọn loại xe bạn muốn xem trên trang chủ:</p>
-                <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-type-bus" value="bus" class="w-5 h-5 cursor-pointer rounded border-gray-300 text-black focus:ring-black">
-                    <label for="chk-type-bus" class="text-sm font-bold cursor-pointer text-gray-800">Xe buýt</label>
-                </div>
-                <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-type-coach" value="coach" class="w-5 h-5 cursor-pointer rounded border-gray-300 text-black focus:ring-black">
-                    <label for="chk-type-coach" class="text-sm font-bold cursor-pointer text-gray-800">Xe khách</label>
-                </div>
-                <p id="content-settings-error" class="hidden text-xs text-red-500 font-bold mt-2">Vui lòng chọn ít nhất 1 loại xe!</p>
-            </div>
-            <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 text-right">
-                <button onclick="app.ui.saveAndCloseContentSettings()" class="bg-black text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-gray-800 transition">Lưu & Đóng</button>
-            </div>
-        </div>
-    </div>
-
     <div id="admin-zoom-modal" class="hidden fixed inset-0 z-[2000] bg-black/95 flex items-center justify-center p-4" onclick="app.admin.closeZoom()">
         <img id="admin-zoom-img" src="" class="max-w-full max-h-full object-contain transition-transform duration-300 zoom-img-cursor" onclick="event.stopPropagation(); this.classList.toggle('zoom-img-active');">
         <button onclick="app.admin.closeZoom()" class="absolute top-4 right-4 text-white hover:text-red-500 text-3xl z-[2001]"><i class="fa-solid fa-xmark"></i></button>
@@ -414,11 +390,8 @@
         <div id="home" class="view-section active">
 
             <div class="bg-white border border-vbs-border mb-8 rounded-lg shadow-sm overflow-hidden" id="hero-section">
-                <div class="bg-white px-4 py-3 border-b border-vbs-border flex justify-between items-center">
+                <div class="bg-white px-4 py-3 border-b border-vbs-border">
                     <h3 class="font-bold text-sm uppercase text-black tracking-wide">Ảnh được xem nhiều nhất</h3>
-                    <button onclick="app.ui.openContentSettings()" class="text-xs font-bold text-gray-600 hover:text-black transition flex items-center gap-1">
-                        <i class="fa-solid fa-gear"></i> Cài đặt nội dung
-                    </button>
                 </div>
                 <div class="p-3 flex flex-col md:flex-row gap-3">
                     <div class="w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden" id="hero-main">
@@ -733,7 +706,7 @@
                             </div>
                         </div>
                         <div id="locked-msg" class="hidden mt-4 p-3 bg-amber-50 text-amber-800 text-xs border border-amber-200 rounded-md">
-                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tự cơ bản đã được khóa.
+                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
                         </div>
                     </div>
 
@@ -834,7 +807,6 @@
         const app = {
             user: null,
             role: 'user',
-            contentTypes: ['bus', 'coach'],
             rawFile: null,
             wmState: { x: 0.5, y: 0.5, color: 'white' },
             vehicleLocked: false,
@@ -857,17 +829,10 @@
             suggestionTimeouts: {},
             suggestionControllers: {},
             currentSearchResults:[],
-            currentViewMode: 'home',
+            currentViewMode: 'home', // 'home' or 'search'
             activeAnnouncements:[],
 
             init: async () => {
-                const contentTypeCookie = app.utils.getCookie('vbs_content_type');
-                if (!contentTypeCookie) {
-                    app.contentTypes = ['bus', 'coach'];
-                } else {
-                    app.contentTypes = contentTypeCookie.split(',');
-                }
-
                 const { data } = await window.sb.auth.getSession();
                 if (data.session) await app.setUser(data.session.user);
 
@@ -1221,10 +1186,6 @@
                     }
 
                     const results = allPhotos.filter(p => {
-                        if (app.contentTypes && app.contentTypes.length === 1) {
-                            if (p.vehicles?.type !== app.contentTypes[0]) return false;
-                        }
-
                         const plate = (p.license_plate || '').toLowerCase();
                         const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
                         const op = (p.vehicles?.operator || '').toLowerCase();
@@ -1351,18 +1312,6 @@
 
                 loadHome: async () => {
                     app.currentViewMode = 'home';
-
-                    const contentTypeCookie = app.utils.getCookie('vbs_content_type');
-                    if (!contentTypeCookie && !app.ui.isContentSettingsOpen) {
-                        app.ui.openContentSettings(true);
-                        return;
-                    }
-                    if (contentTypeCookie) {
-                        app.contentTypes = contentTypeCookie.split(',');
-                    } else {
-                        app.contentTypes = ['bus', 'coach'];
-                    }
-
                     document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('db-stats-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
@@ -1373,17 +1322,10 @@
 
                     app.loadedCount = 0;
 
-                    let selectString = '*, profiles(username), vehicles(*)';
-                    let topQuery = window.sb.from('photos').select(selectString).eq('status', 'approved');
-                    let gridQuery = window.sb.from('photos').select(selectString).eq('status', 'approved');
-
-                    if (app.contentTypes && app.contentTypes.length === 1) {
-                        selectString = '*, profiles(username), vehicles!inner(*)';
-                        topQuery = window.sb.from('photos').select(selectString).eq('status', 'approved').eq('vehicles.type', app.contentTypes[0]);
-                        gridQuery = window.sb.from('photos').select(selectString).eq('status', 'approved').eq('vehicles.type', app.contentTypes[0]);
-                    }
-
-                    const { data: topPhotos } = await topQuery
+                    const { data: topPhotos } = await window.sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('status', 'approved')
                         .order('views', { ascending: false, nullsFirst: false })
                         .limit(5);
 
@@ -1418,7 +1360,10 @@
                     }
 
                     const grid = document.getElementById('photo-grid');
-                    const { data: photos } = await gridQuery
+                    const { data: photos } = await window.sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('status', 'approved')
                         .order('created_at', { ascending: false })
                         .range(0, 19);
 
@@ -1478,15 +1423,10 @@
                             document.getElementById('load-more-container').classList.add('hidden');
                         }
                     } else {
-                        let selectString = '*, profiles(username), vehicles(*)';
-                        let query = window.sb.from('photos').select(selectString).eq('status', 'approved');
-
-                        if (app.contentTypes && app.contentTypes.length === 1) {
-                            selectString = '*, profiles(username), vehicles!inner(*)';
-                            query = window.sb.from('photos').select(selectString).eq('status', 'approved').eq('vehicles.type', app.contentTypes[0]);
-                        }
-
-                        const { data: photos } = await query
+                        const { data: photos } = await window.sb
+                            .from('photos')
+                            .select(`*, profiles(username), vehicles(*)`)
+                            .eq('status', 'approved')
                             .order('created_at', { ascending: false })
                             .range(start, end);
 
@@ -2692,21 +2632,6 @@
             },
 
             utils: {
-                getCookie: (name) => {
-                    const value = `; ${document.cookie}`;
-                    const parts = value.split(`; ${name}=`);
-                    if (parts.length === 2) return parts.pop().split(';').shift();
-                    return null;
-                },
-                setCookie: (name, value, days) => {
-                    let expires = "";
-                    if (days) {
-                        const date = new Date();
-                        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-                        expires = "; expires=" + date.toUTCString();
-                    }
-                    document.cookie = name + "=" + (value || "") + expires + "; path=/";
-                },
                 promiseWithTimeout: (promise, ms = 3000) => {
                     return new Promise((resolve, reject) => {
                         const timeoutId = setTimeout(() => {
@@ -2797,6 +2722,7 @@
                     const likeBtn = document.getElementById('btn-like');
                     const likeCountEl = document.getElementById('stat-likes');
                     let currentCount = parseInt(likeCountEl.innerText) || 0;
+
                     const isLiked = likeBtn.classList.contains('bg-gray-400');
 
                     if (isLiked) {
@@ -3007,47 +2933,6 @@
                 }
             },
             ui: {
-                isContentSettingsOpen: false,
-                openContentSettings: (isInitial = false) => {
-                    app.ui.isContentSettingsOpen = true;
-                    document.getElementById('content-settings-modal').classList.remove('hidden');
-                    document.getElementById('content-settings-error').classList.add('hidden');
-                    app.ui.lockScroll();
-
-                    if (isInitial) {
-                        document.getElementById('chk-type-bus').checked = true;
-                        document.getElementById('chk-type-coach').checked = true;
-                    } else {
-                        document.getElementById('chk-type-bus').checked = app.contentTypes.includes('bus');
-                        document.getElementById('chk-type-coach').checked = app.contentTypes.includes('coach');
-                    }
-                },
-                saveAndCloseContentSettings: () => {
-                    const busChecked = document.getElementById('chk-type-bus').checked;
-                    const coachChecked = document.getElementById('chk-type-coach').checked;
-
-                    if (!busChecked && !coachChecked) {
-                        document.getElementById('content-settings-error').classList.remove('hidden');
-                        return;
-                    }
-
-                    document.getElementById('content-settings-error').classList.add('hidden');
-                    
-                    let types =[];
-                    if (busChecked) types.push('bus');
-                    if (coachChecked) types.push('coach');
-
-                    app.contentTypes = types;
-                    app.utils.setCookie('vbs_content_type', types.join(','), 365);
-
-                    document.getElementById('content-settings-modal').classList.add('hidden');
-                    app.ui.unlockScroll();
-                    app.ui.isContentSettingsOpen = false;
-                    
-                    if (app.currentViewMode === 'home') {
-                        app.views.loadHome();
-                    }
-                },
                 showAlert: (msg, callback) => {
                     document.getElementById('custom-alert-msg').innerText = msg;
                     document.getElementById('custom-alert-modal').classList.remove('hidden');
