@@ -36,8 +36,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans:['"Be Vietnam Pro"', 'sans-serif'],
-                        logo:['"League Spartan"', 'sans-serif'],
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        logo: ['"League Spartan"', 'sans-serif'],
                         watermark: ['"Montserrat"', 'sans-serif'],
                     },
                     colors: {
@@ -102,7 +102,7 @@
         .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
         .stat-item { background: #fff; border: 1px solid #e4e4e7; padding: 16px; text-align: center; border-radius: 8px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
         .stat-value { display: block; font-size: 1.5rem; font-weight: 700; color: #18181b; letter-spacing: -0.02em; }
-        .stat-label { font-size: 0.7rem; color: #71717a; text-transform: uppercase; font-weight: 600; margin-top: 4px; display: block; }
+        .stat-label { font-size: 0.7rem; color: #71717a; text-transform: uppercase; font-weight: 600; margin-top: 4px; }
 
         .profile-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
         @media(min-width: 768px) { .profile-photo-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -165,6 +165,7 @@
             to { opacity: 0; transform: scale(0.95) translateY(10px); }
         }
 
+        /* Notification Styles */
         .notification-dropdown { display: none; position: absolute; top: 100%; right: 0; width: 320px; background: white; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); z-index: 60; margin-top: 10px; max-height: 400px; overflow-y: auto; }
         .notification-dropdown.active { display: block; }
         .notif-item { padding: 12px; border-bottom: 1px solid #f4f4f5; font-size: 0.8rem; transition: background 0.2s; }
@@ -173,16 +174,6 @@
         .notif-item:last-child { border-bottom: none; }
         .notif-time { font-size: 0.7rem; color: #a1a1aa; margin-top: 4px; }
         .badge-count { position: absolute; top: -5px; right: -5px; background-color: #ef4444; color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 99px; font-weight: bold; display: none; }
-
-        @media (max-width: 768px) {
-            .notification-dropdown {
-                position: fixed;
-                top: 75px;
-                left: 1rem;
-                right: 1rem;
-                width: auto;
-            }
-        }
     </style>
 </head>
 <body class="antialiased">
@@ -255,30 +246,6 @@
         </div>
     </div>
 
-    <div id="content-settings-modal" class="hidden fixed inset-0 z-[3000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all">
-            <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
-                <h3 class="font-bold text-lg text-black uppercase tracking-tight"><i class="fa-solid fa-sliders mr-2"></i>Cài đặt nội dung</h3>
-                <button onclick="app.ui.saveAndCloseContentSettings()" class="text-gray-400 hover:text-black transition text-xl" title="Lưu và Đóng"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="p-6 space-y-4">
-                <p class="text-sm text-gray-600 mb-4">Chọn loại xe bạn muốn xem trên trang chủ:</p>
-                <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-type-bus" value="bus" class="w-5 h-5 cursor-pointer rounded border-gray-300 text-black focus:ring-black">
-                    <label for="chk-type-bus" class="text-sm font-bold cursor-pointer text-gray-800">Xe buýt</label>
-                </div>
-                <div class="flex items-center gap-3">
-                    <input type="checkbox" id="chk-type-coach" value="coach" class="w-5 h-5 cursor-pointer rounded border-gray-300 text-black focus:ring-black">
-                    <label for="chk-type-coach" class="text-sm font-bold cursor-pointer text-gray-800">Xe khách</label>
-                </div>
-                <p id="content-settings-error" class="hidden text-xs text-red-500 font-bold mt-2">Vui lòng chọn ít nhất 1 loại xe!</p>
-            </div>
-            <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 text-right">
-                <button onclick="app.ui.saveAndCloseContentSettings()" class="bg-black text-white px-4 py-2 rounded-md text-sm font-bold hover:bg-gray-800 transition">Lưu & Đóng</button>
-            </div>
-        </div>
-    </div>
-
     <div id="admin-zoom-modal" class="hidden fixed inset-0 z-[2000] bg-black/95 flex items-center justify-center p-4" onclick="app.admin.closeZoom()">
         <img id="admin-zoom-img" src="" class="max-w-full max-h-full object-contain transition-transform duration-300 zoom-img-cursor" onclick="event.stopPropagation(); this.classList.toggle('zoom-img-active');">
         <button onclick="app.admin.closeZoom()" class="absolute top-4 right-4 text-white hover:text-red-500 text-3xl z-[2001]"><i class="fa-solid fa-xmark"></i></button>
@@ -334,6 +301,7 @@
                         <i class="fa-solid fa-code md:mr-1"></i> <span class="hidden md:inline">API</span>
                     </a>
                     
+                    <!-- Notification Bell -->
                     <div class="relative" id="notification-container">
                     <button onclick="app.notifications.toggle()" class="nav-link relative">
                         <i class="fa-solid fa-bell md:mr-1"></i>
@@ -414,11 +382,8 @@
         <div id="home" class="view-section active">
 
             <div class="bg-white border border-vbs-border mb-8 rounded-lg shadow-sm overflow-hidden" id="hero-section">
-                <div class="bg-white px-4 py-3 border-b border-vbs-border flex justify-between items-center">
+                <div class="bg-white px-4 py-3 border-b border-vbs-border">
                     <h3 class="font-bold text-sm uppercase text-black tracking-wide">Ảnh được xem nhiều nhất</h3>
-                    <button onclick="app.ui.openContentSettings()" class="text-xs font-bold text-gray-600 hover:text-black transition flex items-center gap-1">
-                        <i class="fa-solid fa-gear"></i> Cài đặt nội dung
-                    </button>
                 </div>
                 <div class="p-3 flex flex-col md:flex-row gap-3">
                     <div class="w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden" id="hero-main">
@@ -439,24 +404,6 @@
                 <button onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">
                     Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i>
                 </button>
-            </div>
-
-            <div id="db-stats-section" class="mt-12 bg-white border border-vbs-border p-6 rounded-lg shadow-sm">
-                <h3 class="font-bold text-lg border-b border-gray-200 pb-3 mb-4 tracking-tight uppercase text-center text-gray-800">THỐNG KÊ DATABASE</h3>
-                <div class="stats-grid max-w-3xl mx-auto">
-                    <div class="stat-item">
-                        <span class="stat-value" id="db-stat-photos"><i class="fa-solid fa-spinner fa-spin text-gray-300 text-sm"></i></span>
-                        <span class="stat-label">Ảnh đã đăng</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-value" id="db-stat-vehicles"><i class="fa-solid fa-spinner fa-spin text-gray-300 text-sm"></i></span>
-                        <span class="stat-label">Xe khác nhau</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-value" id="db-stat-routes"><i class="fa-solid fa-spinner fa-spin text-gray-300 text-sm"></i></span>
-                        <span class="stat-label">Tuyến khác nhau</span>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -733,7 +680,7 @@
                             </div>
                         </div>
                         <div id="locked-msg" class="hidden mt-4 p-3 bg-amber-50 text-amber-800 text-xs border border-amber-200 rounded-md">
-                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tự cơ bản đã được khóa.
+                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
                         </div>
                     </div>
 
@@ -834,7 +781,6 @@
         const app = {
             user: null,
             role: 'user',
-            contentTypes: ['bus', 'coach'],
             rawFile: null,
             wmState: { x: 0.5, y: 0.5, color: 'white' },
             vehicleLocked: false,
@@ -856,18 +802,11 @@
             draggableInitialized: false,
             suggestionTimeouts: {},
             suggestionControllers: {},
-            currentSearchResults:[],
-            currentViewMode: 'home',
-            activeAnnouncements:[],
+            currentSearchResults: [],
+            currentViewMode: 'home', // 'home' or 'search'
+            activeAnnouncements: [],
 
             init: async () => {
-                const contentTypeCookie = app.utils.getCookie('vbs_content_type');
-                if (!contentTypeCookie) {
-                    app.contentTypes = ['bus', 'coach'];
-                } else {
-                    app.contentTypes = contentTypeCookie.split(',');
-                }
-
                 const { data } = await window.sb.auth.getSession();
                 if (data.session) await app.setUser(data.session.user);
 
@@ -977,11 +916,7 @@
                     });
 
                 window.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'hidden') {
-                        app.ui.showAlert("Kết nối bị ngắt do chuyển tab hoặc không hoạt động. Vui lòng tải lại trang để tiếp tục.", () => {
-                            window.location.reload();
-                        });
-                    } else if (document.visibilityState === 'visible') {
+                    if (document.visibilityState === 'visible') {
                         if (!app.isReinitializing) {
                             app.reinitializeComponents();
                         }
@@ -1048,7 +983,7 @@
                 } else if (path === '/admin') {
                     app.views.switch('admin', false);
                 } else if (path === '/report') {
-                    app.views.loadReport();
+                    app.views.switch('report', false);
                 } else if (path.startsWith('/photo/')) {
                     const id = path.split('/')[2];
                     if(id) app.views.loadDetail(id);
@@ -1140,8 +1075,11 @@
                     app.notifications.fetch();
                 },
                 add: async (userId, message) => {
+                    // Helper for Admin to add notification
+                    // Check limit first
                     const { count } = await window.sb.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', userId);
                     if (count >= 50) {
+                        // Delete oldest
                         const { data: oldest } = await window.sb.from('notifications').select('id').eq('user_id', userId).order('created_at', { ascending: true }).limit(1).single();
                         if (oldest) await window.sb.from('notifications').delete().eq('id', oldest.id);
                     }
@@ -1193,7 +1131,6 @@
                 app.currentViewMode = 'search';
                 document.getElementById('hero-section').style.display = 'none';
                 document.getElementById('load-more-container').classList.add('hidden');
-                document.getElementById('db-stats-section').style.display = 'none';
 
                 let filterName = "Tất cả";
                 const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
@@ -1221,10 +1158,6 @@
                     }
 
                     const results = allPhotos.filter(p => {
-                        if (app.contentTypes && app.contentTypes.length === 1) {
-                            if (p.vehicles?.type !== app.contentTypes[0]) return false;
-                        }
-
                         const plate = (p.license_plate || '').toLowerCase();
                         const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
                         const op = (p.vehicles?.operator || '').toLowerCase();
@@ -1258,7 +1191,7 @@
                     app.currentSearchResults = results;
                     app.loadedCount = 0;
                     grid.innerHTML = '';
-                    app.views.loadMorePhotos(); 
+                    app.views.loadMorePhotos(); // Load first batch
 
                 } catch (err) {
                     console.error(err);
@@ -1287,6 +1220,7 @@
                         document.getElementById('nav-admin').classList.add('hidden');
                     }
 
+                    // Subscribe to user notifications
                     app.notifications.fetch();
                     window.sb.channel('public:notifications')
                         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` }, payload => {
@@ -1298,7 +1232,7 @@
                     document.getElementById('nav-username').innerText = 'Tài khoản';
                     document.getElementById('nav-admin').classList.add('hidden');
                     app.role = 'user';
-                    app.notifications.fetch(); 
+                    app.notifications.fetch(); // Fetch announcements even if logged out
                 }
             },
 
@@ -1351,20 +1285,7 @@
 
                 loadHome: async () => {
                     app.currentViewMode = 'home';
-
-                    const contentTypeCookie = app.utils.getCookie('vbs_content_type');
-                    if (!contentTypeCookie && !app.ui.isContentSettingsOpen) {
-                        app.ui.openContentSettings(true);
-                        return;
-                    }
-                    if (contentTypeCookie) {
-                        app.contentTypes = contentTypeCookie.split(',');
-                    } else {
-                        app.contentTypes = ['bus', 'coach'];
-                    }
-
                     document.getElementById('hero-section').style.display = 'block';
-                    document.getElementById('db-stats-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
                     document.getElementById('search-input').value = "";
                     document.getElementById('btn-clear-search').classList.add('hidden');
@@ -1373,17 +1294,10 @@
 
                     app.loadedCount = 0;
 
-                    let selectString = '*, profiles(username), vehicles(*)';
-                    let topQuery = window.sb.from('photos').select(selectString).eq('status', 'approved');
-                    let gridQuery = window.sb.from('photos').select(selectString).eq('status', 'approved');
-
-                    if (app.contentTypes && app.contentTypes.length === 1) {
-                        selectString = '*, profiles(username), vehicles!inner(*)';
-                        topQuery = window.sb.from('photos').select(selectString).eq('status', 'approved').eq('vehicles.type', app.contentTypes[0]);
-                        gridQuery = window.sb.from('photos').select(selectString).eq('status', 'approved').eq('vehicles.type', app.contentTypes[0]);
-                    }
-
-                    const { data: topPhotos } = await topQuery
+                    const { data: topPhotos } = await window.sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('status', 'approved')
                         .order('views', { ascending: false, nullsFirst: false })
                         .limit(5);
 
@@ -1418,7 +1332,10 @@
                     }
 
                     const grid = document.getElementById('photo-grid');
-                    const { data: photos } = await gridQuery
+                    const { data: photos } = await window.sb
+                        .from('photos')
+                        .select(`*, profiles(username), vehicles(*)`)
+                        .eq('status', 'approved')
                         .order('created_at', { ascending: false })
                         .range(0, 19);
 
@@ -1431,27 +1348,6 @@
                     if(photos.length === 20) document.getElementById('load-more-container').classList.remove('hidden');
 
                     grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
-
-                    try {
-                        const { count: photoCount } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'approved');
-                        const { count: vehicleCount } = await window.sb.from('vehicles').select('*', { count: 'exact', head: true });
-                        const { data: routeData } = await window.sb.from('vehicles').select('route_no');
-                        
-                        let routeCount = 0;
-                        if (routeData) {
-                            const uniqueRoutes = new Set();
-                            routeData.forEach(r => {
-                                if(r.route_no && r.route_no !== '---') uniqueRoutes.add(r.route_no.trim().toLowerCase());
-                            });
-                            routeCount = uniqueRoutes.size;
-                        }
-
-                        document.getElementById('db-stat-photos').innerText = photoCount || 0;
-                        document.getElementById('db-stat-vehicles').innerText = vehicleCount || 0;
-                        document.getElementById('db-stat-routes').innerText = routeCount || 0;
-                    } catch (e) {
-                        console.error("Lỗi tải thông kê:", e);
-                    }
                 },
 
                 loadMorePhotos: async () => {
@@ -1465,7 +1361,8 @@
                     const grid = document.getElementById('photo-grid');
 
                     if (app.currentViewMode === 'search') {
-                        const photos = app.currentSearchResults.slice(start, end + 1); 
+                        // Client side pagination for search
+                        const photos = app.currentSearchResults.slice(start, end + 1); // +1 because slice end is exclusive
                         if (photos.length > 0) {
                             grid.innerHTML += photos.map(p => app.views.renderPhotoCard(p)).join('');
                             app.loadedCount += photos.length;
@@ -1478,15 +1375,11 @@
                             document.getElementById('load-more-container').classList.add('hidden');
                         }
                     } else {
-                        let selectString = '*, profiles(username), vehicles(*)';
-                        let query = window.sb.from('photos').select(selectString).eq('status', 'approved');
-
-                        if (app.contentTypes && app.contentTypes.length === 1) {
-                            selectString = '*, profiles(username), vehicles!inner(*)';
-                            query = window.sb.from('photos').select(selectString).eq('status', 'approved').eq('vehicles.type', app.contentTypes[0]);
-                        }
-
-                        const { data: photos } = await query
+                        // Server side pagination for home
+                        const { data: photos } = await window.sb
+                            .from('photos')
+                            .select(`*, profiles(username), vehicles(*)`)
+                            .eq('status', 'approved')
                             .order('created_at', { ascending: false })
                             .range(start, end);
 
@@ -1579,7 +1472,7 @@
                     likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Đang tải...</p>';
 
                     const { data: likedData } = await window.sb.from('photo_likes').select('photo_id').eq('user_id', app.user.id);
-                    const likedIds = likedData ? likedData.map(l => l.photo_id) :[];
+                    const likedIds = likedData ? likedData.map(l => l.photo_id) : [];
 
                     if(likedIds.length === 0) {
                         likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa thích ảnh nào.</p>';
@@ -1634,6 +1527,7 @@
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     document.getElementById('detail-img').src = photo.url;
                     
+                    // Uploader Search (Copyright text is static, but stat-uploader is clickable)
                     const uploaderName = photo.profiles?.username || 'Ẩn danh';
                     document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${uploaderName}</strong>`;
 
@@ -1704,7 +1598,7 @@
                         .eq('license_plate', plate)
                         .order('display_order', { ascending: true });
 
-                    app.vehicle.currentHistoryData = history ||[];
+                    app.vehicle.currentHistoryData = history || [];
                     tbody.innerHTML = '';
 
                     if (app.vehicle.currentHistoryData.length > 0) {
@@ -1734,11 +1628,7 @@
                 },
 
                 loadReport: () => {
-                    if (window.location.pathname !== '/report') {
-                        window.location.href = '/report';
-                        return;
-                    }
-                    app.views.switch('report', false);
+                    app.views.switch('report');
                 }
             },
 
@@ -2036,11 +1926,11 @@
 
                             if(error) throw error;
 
-                            if(!reqs) reqs =[];
+                            if(!reqs) reqs = [];
 
                             if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
-                            const userIds =[...new Set(reqs.map(r => r.requester_id))];
+                            const userIds = [...new Set(reqs.map(r => r.requester_id))];
                             const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
                             const userMap = {};
                             if(users) users.forEach(u => userMap[u.id] = u.username);
@@ -2104,6 +1994,7 @@
 
                         await window.sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         
+                        // Add notification
                         await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã được duyệt.`);
 
                         app.admin.loadTab('photos');
@@ -2111,13 +2002,14 @@
                 },
                 denyPhoto: async (id, uploaderId, btn) => {
                     const reason = prompt("Vui lòng nhập lý do từ chối:");
-                    if (reason === null) return; 
+                    if (reason === null) return; // Cancelled
                     if (!reason.trim()) return alert("Bắt buộc phải nhập lý do!");
 
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try { 
                         await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', id); 
                         
+                        // Add notification
                         const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
                         await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã bị từ chối với lý do: ${reason}`);
 
@@ -2164,6 +2056,7 @@
                         }
                         await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); 
                         
+                        // Notify requester
                         await app.notifications.add(req.requester_id, `Yêu cầu chỉnh sửa cho xe ${req.license_plate} đã được duyệt.`);
 
                         app.admin.loadTab('requests');
@@ -2175,6 +2068,7 @@
                         const { data: req } = await window.sb.from('edit_requests').select('*').eq('id', id).single();
                         await window.sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); 
                         
+                        // Notify requester
                         await app.notifications.add(req.requester_id, `Yêu cầu chỉnh sửa cho xe ${req.license_plate} đã bị từ chối.`);
 
                         app.admin.loadTab('requests');
@@ -2298,6 +2192,7 @@
                             const iso = EXIF.getTag(this, "ISOSpeedRatings");
                             const dateTimeOriginal = EXIF.getTag(this, "DateTimeOriginal");
 
+                            // GPS Extraction
                             const lat = EXIF.getTag(this, "GPSLatitude");
                             const latRef = EXIF.getTag(this, "GPSLatitudeRef");
                             const lon = EXIF.getTag(this, "GPSLongitude");
@@ -2324,6 +2219,7 @@
                                 document.getElementById('up-date').value = datePart;
                             }
 
+                            // Process GPS to Address
                             if (lat && lon && latRef && lonRef) {
                                 const toDecimal = (gps, ref) => {
                                     let dec = gps[0] + gps[1]/60 + gps[2]/3600;
@@ -2337,7 +2233,7 @@
                                 const address = await app.utils.reverseGeocode(latDec, lonDec);
                                 if (address && address !== "Vị trí không xác định") {
                                     document.getElementById('up-location').value = address;
-                                    app.utils.geocodeAddress(address); 
+                                    app.utils.geocodeAddress(address); // Sync map
                                 }
                             }
                         });
@@ -2353,7 +2249,7 @@
                              }
 
                              const ratio = w/h;
-                             const validRatios =[16/9, 3/2, 4/3];
+                             const validRatios = [16/9, 3/2, 4/3];
                              const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
 
                              if(!isValid) {
@@ -2556,8 +2452,8 @@
             },
 
             vehicle: {
-                currentHistoryData:[],
-                tempHistory:[],
+                currentHistoryData: [],
+                tempHistory: [],
 
                 toggleEditHistory: () => {
                     if(!app.user) return app.auth.check();
@@ -2569,7 +2465,7 @@
                         app.vehicle.renderEditList();
                     } else {
                         ui.classList.add('hidden');
-                        app.vehicle.tempHistory =[];
+                        app.vehicle.tempHistory = [];
                         document.getElementById('sortable-history').innerHTML = '';
                     }
                 },
@@ -2602,7 +2498,7 @@
                         animation: 150,
                         ghostClass: 'sortable-ghost',
                         onEnd: (evt) => {
-                            const newOrder =[];
+                            const newOrder = [];
                             const items = ul.querySelectorAll('li');
                             items.forEach(item => {
                                 const oldIndex = parseInt(item.dataset.index);
@@ -2692,21 +2588,6 @@
             },
 
             utils: {
-                getCookie: (name) => {
-                    const value = `; ${document.cookie}`;
-                    const parts = value.split(`; ${name}=`);
-                    if (parts.length === 2) return parts.pop().split(';').shift();
-                    return null;
-                },
-                setCookie: (name, value, days) => {
-                    let expires = "";
-                    if (days) {
-                        const date = new Date();
-                        date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-                        expires = "; expires=" + date.toUTCString();
-                    }
-                    document.cookie = name + "=" + (value || "") + expires + "; path=/";
-                },
                 promiseWithTimeout: (promise, ms = 3000) => {
                     return new Promise((resolve, reject) => {
                         const timeoutId = setTimeout(() => {
@@ -2797,6 +2678,7 @@
                     const likeBtn = document.getElementById('btn-like');
                     const likeCountEl = document.getElementById('stat-likes');
                     let currentCount = parseInt(likeCountEl.innerText) || 0;
+
                     const isLiked = likeBtn.classList.contains('bg-gray-400');
 
                     if (isLiked) {
@@ -2848,7 +2730,7 @@
                         const data = await res.json();
                         if (data && data.length > 0) {
                             const { lat, lon } = data[0];
-                            const coords =[parseFloat(lat), parseFloat(lon)];
+                            const coords = [parseFloat(lat), parseFloat(lon)];
                             app.uploadMap.setView(coords, 15);
                             if (app.uploadMarker) app.uploadMap.removeLayer(app.uploadMarker);
                             app.uploadMarker = L.marker(coords).addTo(app.uploadMap);
@@ -2872,7 +2754,7 @@
                         const data = await res.json();
                         if (data && data.length > 0) {
                             const { lat, lon } = data[0];
-                            const coords =[parseFloat(lat), parseFloat(lon)];
+                            const coords = [parseFloat(lat), parseFloat(lon)];
                             app.detailMap.setView(coords, 15);
                             if (app.detailMarker) app.detailMap.removeLayer(app.detailMarker);
                             app.detailMarker = L.marker(coords).addTo(app.detailMap);
@@ -2942,7 +2824,7 @@
                         
                         if (Array.isArray(data) && data.length > 0) {
                             app.activeAnnouncements = data;
-                            app.notifications.fetch(); 
+                            app.notifications.fetch(); // Trigger notification refresh to include announcements
                         }
                     } catch (e) {
                         console.log("No announcements found or invalid JSON");
@@ -3007,47 +2889,6 @@
                 }
             },
             ui: {
-                isContentSettingsOpen: false,
-                openContentSettings: (isInitial = false) => {
-                    app.ui.isContentSettingsOpen = true;
-                    document.getElementById('content-settings-modal').classList.remove('hidden');
-                    document.getElementById('content-settings-error').classList.add('hidden');
-                    app.ui.lockScroll();
-
-                    if (isInitial) {
-                        document.getElementById('chk-type-bus').checked = true;
-                        document.getElementById('chk-type-coach').checked = true;
-                    } else {
-                        document.getElementById('chk-type-bus').checked = app.contentTypes.includes('bus');
-                        document.getElementById('chk-type-coach').checked = app.contentTypes.includes('coach');
-                    }
-                },
-                saveAndCloseContentSettings: () => {
-                    const busChecked = document.getElementById('chk-type-bus').checked;
-                    const coachChecked = document.getElementById('chk-type-coach').checked;
-
-                    if (!busChecked && !coachChecked) {
-                        document.getElementById('content-settings-error').classList.remove('hidden');
-                        return;
-                    }
-
-                    document.getElementById('content-settings-error').classList.add('hidden');
-                    
-                    let types =[];
-                    if (busChecked) types.push('bus');
-                    if (coachChecked) types.push('coach');
-
-                    app.contentTypes = types;
-                    app.utils.setCookie('vbs_content_type', types.join(','), 365);
-
-                    document.getElementById('content-settings-modal').classList.add('hidden');
-                    app.ui.unlockScroll();
-                    app.ui.isContentSettingsOpen = false;
-                    
-                    if (app.currentViewMode === 'home') {
-                        app.views.loadHome();
-                    }
-                },
                 showAlert: (msg, callback) => {
                     document.getElementById('custom-alert-msg').innerText = msg;
                     document.getElementById('custom-alert-modal').classList.remove('hidden');
