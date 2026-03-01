@@ -24,7 +24,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&family=League+Spartan:wght@700;800&family=Montserrat:wght@400;700;900&display=swap"
         rel="stylesheet">
-    rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
@@ -1055,13 +1054,11 @@
                                             <option value="hcm-nosub">Xe buýt TPHCM - Không trợ giá</option>
                                             <option value="other">Xe buýt tỉnh lẻ/liên tỉnh/khác</option>
                                         </select>
-                                        <div class="px-2 pb-1 flex items-center">
-                                            <input type="checkbox" id="info-is-active"
-                                                class="w-4 h-4 text-black border-gray-300 rounded focus:ring-black cursor-pointer info-input"
-                                                disabled onchange="app.edit.toggleActive(this.checked)">
-                                            <label for="info-is-active"
-                                                class="ml-2 text-xs font-bold text-gray-700 select-none">Xe đang hoạt
-                                                động</label>
+                                        <div class="px-2 pb-1 flex items-center gap-2">
+                                            <span id="info-active-text" class="text-xs font-bold"></span>
+                                            <!-- hidden checkbox still drives edit logic -->
+                                            <input type="checkbox" id="info-is-active" class="info-input hidden"
+                                                onchange="app.edit.toggleActive(this.checked)">
                                         </div>
                                     </td>
                                 </tr>
@@ -2113,11 +2110,11 @@
                     }
 
                     if (updateUrl) {
-                        if (id === 'account') history.pushState({}, '', '/profile');
-                        else if (id === 'upload') history.pushState({}, '', '/upload');
-                        else if (id === 'admin') history.pushState({}, '', '/admin');
-                        else if (id === 'contact') history.pushState({}, '', '/contact');
-                        else if (id === 'home' && window.location.pathname !== '/') history.pushState({}, '', '/');
+                        if (id === 'account') window.location.href = '/profile';
+                        else if (id === 'upload') window.location.href = '/upload';
+                        else if (id === 'admin') window.location.href = '/admin';
+                        else if (id === 'contact') window.location.href = '/contact';
+                        else if (id === 'home') window.location.href = '/';
                     }
                 },
 
@@ -2250,7 +2247,7 @@
                                 <div class="font-bold text-sm text-black cursor-pointer hover:text-vbs-blue transition" onclick="app.views.loadDetail(${p.id})">${p.license_plate}</div>
                                 <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
                                 <div class="text-[10px] text-gray-400 mt-2 flex justify-between items-center">
-                                    <span class="cursor-pointer hover:underline flex items-center text-gray-600 font-medium" onclick="app.views.switch('user-profile', true); app.views.loadUserProfile('${encodeURIComponent(uploaderName)}')">
+                                    <span class="cursor-pointer hover:underline flex items-center text-gray-600 font-medium" onclick="window.location.href='/user/${encodeURIComponent(uploaderName)}'">
                                         ${avatar}
                                         ${uploaderName}
                                     </span>
@@ -2393,8 +2390,13 @@
                     document.getElementById('info-bus-subtype').value = v?.bus_subtype || 'hn';
 
                     const isActive = v?.is_active ?? true;
-                    document.getElementById('info-is-active').checked = isActive;
-
+                    const activeCheckbox = document.getElementById('info-is-active');
+                    const activeText = document.getElementById('info-active-text');
+                    activeCheckbox.checked = isActive;
+                    if (activeText) {
+                        activeText.textContent = isActive ? '✅ Đang hoạt động' : '❌ Dừng hoạt động';
+                        activeText.className = 'text-xs font-bold ' + (isActive ? 'text-green-700' : 'text-red-600');
+                    }
                     document.getElementById('info-route').value = !isActive ? 'Dừng hoạt động' : (v?.route_no || '---');
                     document.getElementById('info-model').value = v?.model || '---';
                     document.getElementById('info-location').value = photo.location || '---';
@@ -2544,10 +2546,15 @@
                 toggleActive: (isActive) => {
                     const subtype = document.getElementById('info-bus-subtype');
                     const route = document.getElementById('info-route');
-                    subtype.disabled = !isActive;
-                    route.readOnly = !isActive;
+                    const activeText = document.getElementById('info-active-text');
+                    if (subtype) subtype.disabled = !isActive;
+                    if (route) route.readOnly = !isActive;
                     if (!isActive) route.value = 'Dừng hoạt động';
                     else if (route.value === 'Dừng hoạt động') route.value = '';
+                    if (activeText) {
+                        activeText.textContent = isActive ? '✅ Đang hoạt động' : '❌ Dừng hoạt động';
+                        activeText.className = 'text-xs font-bold ' + (isActive ? 'text-green-700' : 'text-red-600');
+                    }
                 },
                 cancel: () => {
                     const formInputs = document.querySelectorAll('#inline-edit-form .info-input');
