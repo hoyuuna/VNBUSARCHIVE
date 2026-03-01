@@ -1157,7 +1157,7 @@
                             <tr>
                                 <td class="label">Người đăng</td>
                                 <td class="value cursor-pointer hover:underline flex items-center" id="stat-uploader"
-                                    onclick="window.location.href='/user/'+encodeURIComponent(this.dataset.username || this.innerText.trim())">
+                                    onclick="app.views.switch('user-profile', true); app.views.loadUserProfile(this.dataset.username || this.innerText)">
                                     ...</td>
                             </tr>
                             <tr>
@@ -1725,25 +1725,6 @@
                     });
 
                 window.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'hidden') {
-                        // Record when tab went hidden
-                        app._hiddenAt = Date.now();
-                    }
-                    if (document.visibilityState === 'visible' && app._hiddenAt) {
-                        const hiddenDuration = Date.now() - app._hiddenAt;
-                        app._hiddenAt = null;
-                        // Prompt reload if away 30+ seconds and not on upload
-                        if (hiddenDuration > 30000 && app.currentViewMode !== 'upload') {
-                            const confirmModal = document.getElementById('custom-confirm-modal');
-                            const alreadyOpen = confirmModal && !confirmModal.classList.contains('hidden');
-                            if (!alreadyOpen) {
-                                app.ui.showConfirm(
-                                    'Bạn vừa quay lại sau ' + Math.round(hiddenDuration / 1000) + ' giây. Tải lại trang để cập nhật dữ liệu mới nhất?',
-                                    (confirmed) => { if (confirmed) window.location.reload(); }
-                                );
-                            }
-                        }
-                    }
                     if (document.visibilityState === 'visible') {
                         if (!app.isReinitializing) {
                             app.reinitializeComponents();
@@ -1756,7 +1737,7 @@
                             window.sb.realtime.connect();
                         }
                     }
-                }
+                });
             },
 
             reinitializeComponents: async () => {
@@ -1986,35 +1967,6 @@
 
                     if (error) throw error;
 
-                    // Fetch matching profiles for profile card display
-                    let profileResults = [];
-                    if (filterType === 'all' || filterType === 'uploader') {
-                        const { data: matchedProfiles } = await window.sb
-                            .from('profiles')
-                            .select('id, username, avatar_url')
-                            .ilike('username', `%${query}%`)
-                            .limit(3);
-
-                        if (matchedProfiles && matchedProfiles.length > 0) {
-                            const profileIds = matchedProfiles.map(p => p.id);
-                            const { count: allCounts } = await window.sb
-                                .from('photos')
-                                .select('*', { count: 'exact', head: true })
-                                .in('uploader_id', profileIds)
-                                .eq('status', 'approved');
-
-                            // Per-profile photo count
-                            profileResults = await Promise.all(matchedProfiles.map(async pr => {
-                                const { count } = await window.sb
-                                    .from('photos')
-                                    .select('*', { count: 'exact', head: true })
-                                    .eq('uploader_id', pr.id)
-                                    .eq('status', 'approved');
-                                return { ...pr, photo_count: count || 0 };
-                            }));
-                        }
-                    }
-
                     if (!allPhotos) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào.</div>';
                         return;
@@ -2046,36 +1998,15 @@
                         }
                     });
 
-                    if (results.length === 0 && profileResults.length === 0) {
+                    if (results.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào trùng khớp.</div>';
                         return;
                     }
 
-                    // Profile card(s) above search results
-                    let profileCardHTML = '';
-                    if (profileResults && profileResults.length > 0 && (filterType === 'all' || filterType === 'uploader')) {
-                        profileCardHTML = profileResults.map(pr => {
-                            const avt = pr.avatar_url
-                                ? `<img src="${pr.avatar_url}" class="w-16 h-16 rounded-full object-cover border-2 border-gray-200 shadow">`
-                                : `<div class="w-16 h-16 rounded-full bg-gray-100 border-2 border-gray-200 flex items-center justify-center text-2xl text-gray-400"><i class="fa-solid fa-user"></i></div>`;
-                            return `
-                                <div class="col-span-full">
-                                    <a href="/user/${encodeURIComponent(pr.username)}" class="flex items-center gap-4 bg-white border border-vbs-border rounded-lg px-5 py-4 hover:shadow-md transition cursor-pointer">
-                                        ${avt}
-                                        <div>
-                                            <div class="font-bold text-base text-black">${pr.username}</div>
-                                            <div class="text-sm text-gray-500">${pr.photo_count ?? 0} ảnh đã đăng</div>
-                                        </div>
-                                        <div class="ml-auto text-gray-300"><i class="fa-solid fa-chevron-right"></i></div>
-                                    </a>
-                                </div>`;
-                        }).join('');
-                    }
-
                     app.currentSearchResults = results;
                     app.loadedCount = 0;
-                    grid.innerHTML = profileCardHTML;
-                    if (results.length > 0) app.views.loadMorePhotos(); // Load first batch
+                    grid.innerHTML = '';
+                    app.views.loadMorePhotos(); // Load first batch
 
                 } catch (err) {
                     console.error(err);
