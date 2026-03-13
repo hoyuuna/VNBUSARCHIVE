@@ -1084,7 +1084,8 @@
                     app.newsboard.renderSidebar();
                     
                     // Mobile UX: scroll to top of content
-                    document.getElementById('newsboard-detail').scrollTop = 0;
+                    const contentArea = document.querySelector('#newsboard-modal .overflow-y-auto');
+                    if (contentArea) contentArea.scrollTop = 0;
                 },
                 open: () => {
                     const modal = document.getElementById('newsboard-modal');
