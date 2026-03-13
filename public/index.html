@@ -284,7 +284,7 @@
                 </div>
                 <div id="password-container">
                     <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Mật khẩu</label>
-                    <input type="password" id="auth-password" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
+                    <input type="password" id="auth-password" autocomplete="current-password" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
                 </div>
                 <div id="forgot-link-container" class="text-right">
                     <button type="button" onclick="app.auth.switchTab('forgot')" class="text-xs text-gray-600 hover:text-black hover:underline">Quên mật khẩu?</button>
@@ -768,11 +768,11 @@
                             <form id="change-pass-form" class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
                                 <div>
                                     <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu cũ</label>
-                                    <input type="password" id="cp-old" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                    <input type="password" id="cp-old" autocomplete="current-password" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
                                 </div>
                                 <div>
                                     <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu mới</label>
-                                    <input type="password" id="cp-new" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                    <input type="password" id="cp-new" autocomplete="new-password" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
                                 </div>
                                 <button type="button" onclick="app.auth.changePassword()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800">Lưu mật khẩu mới</button>
                             </form>
@@ -1046,7 +1046,7 @@
                 const searchParams = new URLSearchParams(window.location.search);
 
                 if (path === '/profile') {
-                    app.views.switch('account', false);
+                    app.views.loadAccount();
                 } else if (path.startsWith('/user/')) {
                     const username = decodeURIComponent(path.split('/')[2]);
                     if(username) app.views.loadAccount(username);
@@ -1218,7 +1218,7 @@
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
-                    if (filterType === 'uploader') {
+                    if (filterType === 'uploader' || filterType === 'all') {
                         const { data: usersData, error: uError } = await window.sb
                             .from('profiles')
                             .select('id, username, avatar_url')
@@ -1377,7 +1377,7 @@
                         app.views.loadHome();
                     }
                     if(id === 'account') {
-                        // handled by specific route matching
+                        
                     }
                     if(id === 'admin') {
                         app.admin.refreshCounts();
@@ -1548,7 +1548,10 @@
                     let isOwnProfile = false;
 
                     if (!targetUsername) {
-                        if (!app.user) return app.auth.check();
+                        if (!app.user) {
+                            app.views.loadHome();
+                            return app.auth.check();
+                        }
                         targetUsername = app.user.user_metadata.username;
                         isOwnProfile = true;
                         if (window.location.pathname !== '/profile') {
@@ -2570,7 +2573,7 @@
                     const valDate = document.getElementById('up-date').value;
 
                     if (!valPlate || !valOp || !valRoute || !valModel || !valLoc || !valDate) {
-                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
+                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tương (trừ ghi chú)!");
                         return;
                     }
 
@@ -2910,7 +2913,7 @@
                         const road = addr.road || '';
                         const suburb = addr.suburb || addr.quarter || '';
 
-                        let result = [road, suburb, city].filter(Boolean).join(', ');
+                        let result =[road, suburb, city].filter(Boolean).join(', ');
                         return result.replace(', Việt Nam', '');
                     } catch (e) { return "Vị trí không xác định"; }
                 },
