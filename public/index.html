@@ -1110,7 +1110,12 @@
             },
 
             init: async () => {
-                await app.setUser(session ? session.user : null);
+                try {
+                    const { data: { session } } = await window.sb.auth.getSession();
+                    await app.setUser(session ? session.user : null);
+                } catch (e) {
+                    await app.setUser(null);
+                }
 
                 window.onpopstate = () => app.handleRoute();
                 app.handleRoute();
