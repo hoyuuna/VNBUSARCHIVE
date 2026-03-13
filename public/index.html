@@ -1338,8 +1338,7 @@
 
             views: {
                 switch: async (id, updateUrl = true) => {
-                    // Ép reload nếu click chuyển tab mà URL không khớp
-                    if (id === 'home' && window.location.pathname !== '/') {
+                    if (id === 'home' && window.location.pathname !== '/' && !window.location.pathname.startsWith('/search')) {
                         window.location.href = '/';
                         return;
                     }
@@ -1557,7 +1556,7 @@
 
                     if (!targetUsername) {
                         if (!app.user) {
-                            window.location.href = '/'; // Đá về trang chủ nếu chưa đăng nhập
+                            window.location.href = '/';
                             return;
                         }
                         targetUsername = app.user.user_metadata.username;
@@ -1709,7 +1708,7 @@
                 loadDetail: async (photoId) => {
                     if (window.location.pathname !== `/photo/${photoId}`) {
                         window.location.href = `/photo/${photoId}`;
-                        return; // Dừng script tại đây để trình duyệt f5 sang trang mới
+                        return;
                     }
 
                     const { data: photo } = await window.sb
