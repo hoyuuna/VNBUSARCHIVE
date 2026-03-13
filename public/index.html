@@ -825,6 +825,8 @@
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
 
+        const DEFAULT_AVATAR = 'https://via.placeholder.com/150?text=User';
+
         window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const app = {
@@ -1228,16 +1230,16 @@
                             let cardsHTML = '';
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
-                                const avatarSrc = user.avatar_url || 'https://via.placeholder.com/150?text=User';
+                                const avatarSrc = user.avatar_url || DEFAULT_AVATAR;
                                 cardsHTML += `
-                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
-                                        <img src="${avatarSrc}" class="w-12 h-12 rounded-full object-cover bg-gray-100">
-                                        <div>
-                                            <div class="font-bold text-black text-sm">${user.username}</div>
-                                            <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
+                                        <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
+                                            <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
+                                            <div>
+                                                <div class="font-bold text-black text-sm">${user.username}</div>
+                                                <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
+                                            </div>
                                         </div>
-                                    </div>
-                                `;
+                                    `;
                             }
                             if (cardsHTML) {
                                 profileCardsContainer.innerHTML = cardsHTML;
@@ -1590,13 +1592,18 @@
                     const avatarIcon = document.getElementById('acc-avatar-icon');
                     const avatarImg = document.getElementById('acc-avatar-img');
                     if(profile.avatar_url) {
+                        avatarImg.onerror = () => {
+                            avatarImg.src = DEFAULT_AVATAR;
+                            avatarImg.classList.remove('hidden');
+                            avatarIcon.classList.add('hidden');
+                        };
                         avatarImg.src = profile.avatar_url;
                         avatarImg.classList.remove('hidden');
                         avatarIcon.classList.add('hidden');
                     } else {
-                        avatarImg.src = '';
-                        avatarImg.classList.add('hidden');
-                        avatarIcon.classList.remove('hidden');
+                        avatarImg.src = DEFAULT_AVATAR;
+                        avatarImg.classList.remove('hidden');
+                        avatarIcon.classList.add('hidden');
                     }
 
                     const privateControls = document.getElementById('acc-private-controls');
@@ -1756,9 +1763,9 @@
 
                     const statUploaderEl = document.getElementById('stat-uploader');
                     if(photo.profiles?.avatar_url) {
-                        statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName}`;
+                        statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName}`;
                     } else {
-                        statUploaderEl.innerHTML = `<div class="w-5 h-5 rounded-full bg-gray-200 inline-flex items-center justify-center mr-1 text-[10px] text-gray-500 align-middle"><i class="fa-solid fa-user"></i></div> ${uploaderName}`;
+                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName}`;
                     }
                     statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderName);
 
