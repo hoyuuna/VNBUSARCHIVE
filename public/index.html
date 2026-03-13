@@ -191,32 +191,33 @@
             overflow: hidden;
             display: inline-flex;
             align-items: center;
-            padding: 0.15rem 0.4rem;
-            border-radius: 0.25rem;
-            font-size: 0.65rem;
-            font-weight: 800;
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.2rem;
+            font-size: 0.55rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.03em;
             color: white;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-            vertical-align: text-bottom;
-            margin-left: 6px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            vertical-align: middle;
+            margin-left: 4px;
             user-select: none;
+            line-height: 1;
         }
         .badge-shiny::after {
             content: '';
             position: absolute;
             top: 0;
             left: -100%;
-            width: 50%;
+            width: 40%;
             height: 100%;
-            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 100%);
-            animation: shine 2.5s infinite;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 50%, rgba(255,255,255,0) 100%);
+            animation: shine 3s infinite;
             transform: skewX(-20deg);
         }
         @keyframes shine {
             0% { left: -100%; }
-            20% { left: 200%; }
+            15% { left: 200%; }
             100% { left: 200%; }
         }
         .badge-admin { background: linear-gradient(135deg, #eab308, #ca8a04); }
@@ -1368,9 +1369,8 @@
                         app.role = profile?.role || 'user';
                     } catch (e) { app.role = 'user'; }
 
-                    // Hiển thị tên kèm Badge
-                    const userBadges = app.utils.getBadgesHTML(user.id, app.role);
-                    document.getElementById('nav-username').innerHTML = `${name} ${userBadges}`;
+                    // Hiển thị tên
+                    document.getElementById('nav-username').innerText = name;
                     
                     app.auth.close();
 
@@ -1485,7 +1485,7 @@
                         heroMain.innerHTML = `
                             <img src="${main.url}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
-                                <p class="text-white font-bold text-lg tracking-tight flex items-center flex-wrap gap-y-1">${main.license_plate} - ${main.profiles?.username} ${app.utils.getBadgesHTML(main.profiles?.id, main.profiles?.role)}</p>
+                                <p class="text-white font-bold text-lg tracking-tight flex items-center flex-wrap gap-y-1">${main.license_plate} - ${main.profiles?.username}</p>
                                 <p class="text-gray-300 text-xs mt-1"><i class="fa-solid fa-eye mr-1"></i> ${main.views || 0} lượt xem</p>
                             </div>
                         `;
@@ -1602,7 +1602,7 @@
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
                                 <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
                                 <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
-                                    <span class="flex items-center">${p.profiles?.username || 'Ẩn danh'} ${app.utils.getBadgesHTML(p.profiles?.id, p.profiles?.role)}</span>
+                                    <span>${p.profiles?.username || 'Ẩn danh'}</span>
                                     <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
                                 </div>
                             </div>
