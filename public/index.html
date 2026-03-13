@@ -1018,9 +1018,8 @@
             suggestionTimeouts: {},
             suggestionControllers: {},
             currentSearchResults:[],
-            currentViewMode: 'home', // 'home' or 'search'
-            activeAnnouncements:[],
-            topUploaders: {}, // Thêm dòng này để lưu thứ hạng
+                        activeAnnouncements:[],
+            topUploaders: {},
             newsboard: {
                 data:[],
                 activeIndex: 0,
@@ -1035,8 +1034,7 @@
                             app.newsboard.renderSidebar();
                             app.newsboard.renderContent(0);
 
-                            // Chỉ kiểm tra khi ở trang chủ, không tự động hiển thị ở đây
-                            if (app.currentViewMode === 'home') {
+                                                        if (app.currentViewMode === 'home') {
                                 app.newsboard.checkAndShow();
                             }
                         }
@@ -1061,20 +1059,16 @@
                     document.getElementById('news-date').innerText = item.date || 'Hôm nay';
                     document.getElementById('news-title').innerText = item.title || 'Thông báo';
                     
-                    // Parse Markdown sang HTML
-                    const contentHtml = marked.parse(item.content || '');
+                                        const contentHtml = marked.parse(item.content || '');
                     document.getElementById('news-body').innerHTML = contentHtml;
 
-                    // Render lại sidebar để đổi màu thẻ active
-                    app.newsboard.renderSidebar();
+                                        app.newsboard.renderSidebar();
                     
-                    // Mobile UX: scroll to top of content
-                    const contentArea = document.querySelector('#newsboard-modal .overflow-y-auto');
+                                        const contentArea = document.querySelector('#newsboard-modal .overflow-y-auto');
                     if (contentArea) contentArea.scrollTop = 0;
                 },
                 checkAndShow: () => {
-                    // Chỉ kiểm tra nếu đang ở trang chủ và đã có dữ liệu
-                    if (app.currentViewMode !== 'home' || !app.newsboard.data || app.newsboard.data.length === 0) {
+                                        if (app.currentViewMode !== 'home' || !app.newsboard.data || app.newsboard.data.length === 0) {
                         return;
                     }
 
@@ -1087,14 +1081,13 @@
                     
                     const today = new Date().toDateString();
 
-                    // Chỉ hiện nếu chưa xem hôm nay
-                    if (lastSeen !== today) {
+                                        if (lastSeen !== today) {
                         setTimeout(() => {
                             app.newsboard.open();
                             try {
                                 localStorage.setItem('vnbus_news_last_seen', today);
                             } catch (err) {}
-                        }, 500); // Delay ngắn hơn khi về trang chủ
+                        }, 500);
                     }
                 },
                 open: () => {
@@ -1103,21 +1096,18 @@
                     modal.classList.remove('hidden');
                     app.ui.lockScroll();
                     
-                    // Animation in
-                    setTimeout(() => {
+                                        setTimeout(() => {
                         content.classList.remove('opacity-0', 'scale-95');
                         content.classList.add('opacity-100', 'scale-100');
                     }, 10);
                     
-                    // Đóng dropdown thông báo nếu đang mở
-                    document.getElementById('notification-dropdown').classList.remove('active');
+                                        document.getElementById('notification-dropdown').classList.remove('active');
                 },
                 close: () => {
                     const modal = document.getElementById('newsboard-modal');
                     const content = document.getElementById('newsboard-content');
                     
-                    // Animation out
-                    content.classList.remove('opacity-100', 'scale-100');
+                                        content.classList.remove('opacity-100', 'scale-100');
                     content.classList.add('opacity-0', 'scale-95');
                     
                     setTimeout(() => {
@@ -1359,8 +1349,7 @@
                 fetch: async () => {
                     let notifHTML = '';
                     
-                    // XÓA ĐOẠN NÀY ĐI
-                    /*
+                                        /*
                     if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.activeAnnouncements.forEach(item => {
                              notifHTML += `
@@ -1583,14 +1572,12 @@
                 if (user) {
                     const name = user.user_metadata.username;
                     
-                    // Thay vì set innerText ngay, hãy chờ lấy role xong:
-                    try {
+                                        try {
                         const { data: profile } = await window.sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
                         app.role = profile?.role || 'user';
                     } catch (e) { app.role = 'user'; }
 
-                    // Hiển thị tên
-                    document.getElementById('nav-username').innerText = name;
+                                        document.getElementById('nav-username').innerText = name;
                     
                     app.auth.close();
 
@@ -1766,8 +1753,7 @@
                         console.error("Lỗi tải thông kê:", e);
                     }
 
-                    // Kiểm tra và hiển thị bảng tin khi về trang chủ
-                    app.newsboard.checkAndShow();
+                                        app.newsboard.checkAndShow();
                 },
 
                 loadMorePhotos: async () => {
@@ -2612,25 +2598,21 @@
                     panel.className = 'blur-panel';
                     panel.id = id;
                     
-                    // Vị trí mặc định ở giữa
-                    panel.style.left = '40%';
+                                        panel.style.left = '40%';
                     panel.style.top = '40%';
 
                     panel.innerHTML = `<button type="button" class="delete-blur" onclick="app.upload.removeBlurPanel('${id}')" title="Xóa vùng này"><i class="fa-solid fa-xmark"></i></button>`;
 
-                    // Logic kéo thả độc lập cho từng panel
-                    let isDragging = false;
+                                        let isDragging = false;
                     let startX, startY, initialLeft, initialTop;
 
                     const startDrag = (e) => {
-                        // Bỏ qua nếu click vào nút xóa hoặc đang kéo đổi kích thước (ở góc dưới phải)
-                        if (e.target.closest('.delete-blur')) return;
+                                                if (e.target.closest('.delete-blur')) return;
                         const rect = panel.getBoundingClientRect();
                         const clientX = e.clientX || e.touches[0].clientX;
                         const clientY = e.clientY || e.touches[0].clientY;
                         
-                        // Nếu bấm vào góc dưới cùng bên phải (15x15px) thì để cho CSS Resize hoạt động
-                        if (clientX > rect.right - 15 && clientY > rect.bottom - 15) return;
+                                                if (clientX > rect.right - 15 && clientY > rect.bottom - 15) return;
 
                         e.stopPropagation();
                         isDragging = true;
@@ -2761,8 +2743,7 @@
                     document.getElementById('up-exif-params').value = 'N/A';
                     document.getElementById('up-date').value = '';
                     
-                    // Thêm dòng này: Xóa hết các blur box
-                    document.querySelectorAll('.blur-panel').forEach(p => p.remove());
+                                        document.querySelectorAll('.blur-panel').forEach(p => p.remove());
                     if(app.upload.updateBlurBtn) app.upload.updateBlurBtn();
                 },
 
@@ -3217,36 +3198,30 @@
                                 const blurPanels = document.querySelectorAll('.blur-panel');
                                 
                                 if (imgEl && blurPanels.length > 0) {
-                                    // Lấy tọa độ hiển thị THỰC TẾ của ảnh trên UI để map tỷ lệ cho chuẩn
-                                    const imgRect = imgEl.getBoundingClientRect();
+                                                                        const imgRect = imgEl.getBoundingClientRect();
                                     
                                     blurPanels.forEach(panel => {
                                         const panelRect = panel.getBoundingClientRect();
                                         
-                                        // Tính vị trí Tương đối (tỉ lệ %) so với ảnh thật (bỏ qua container)
-                                        const relX = (panelRect.left - imgRect.left) / imgRect.width;
+                                                                                const relX = (panelRect.left - imgRect.left) / imgRect.width;
                                         const relY = (panelRect.top - imgRect.top) / imgRect.height;
                                         const relW = panelRect.width / imgRect.width;
                                         const relH = panelRect.height / imgRect.height;
 
-                                        // Áp dụng tỷ lệ lên Canvas thực tế
-                                        const blurX = width * relX;
+                                                                                const blurX = width * relX;
                                         const blurY = height * relY;
                                         const blurW = width * relW;
                                         const blurH = height * relH;
 
-                                        // Trick để tạo Blur: Cắt vùng (Clip) và vẽ đè lại chính tấm ảnh nhưng có filter blur
-                                        ctx.save();
+                                                                                ctx.save();
                                         ctx.beginPath();
                                         ctx.rect(blurX, blurY, blurW, blurH);
                                         ctx.clip();
                                         
-                                        // Scale mức độ blur theo độ phân giải ảnh (tối thiểu 15px, tối đa 50px)
-                                        const blurAmount = Math.max(15, Math.min(50, width * 0.015));
+                                                                                const blurAmount = Math.max(15, Math.min(50, width * 0.015));
                                         ctx.filter = `blur(${blurAmount}px)`;
                                         
-                                        // Vẽ lại nguyên bức ảnh ban đầu, nhưng nó chỉ xuất hiện trong vùng rect() và bị mờ đi
-                                        ctx.drawImage(img, 0, 0, width, height);
+                                                                                ctx.drawImage(img, 0, 0, width, height);
                                         ctx.restore();
                                     });
                                 }
@@ -3257,38 +3232,30 @@
                                 const fontSize = barHeight * 0.4;
                                 const fontFace = '"Montserrat", sans-serif';
 
-                                // 1. Tạo hiệu ứng kính mờ (Khắc phục lỗi blur bị viền/méo/lệch)
-                                ctx.save();
+                                                                ctx.save();
                                 ctx.beginPath();
                                 ctx.rect(0, barY, width, barHeight);
                                 ctx.clip(); 
 
-                                // Giảm độ blur xuống để không bị kéo pixel từ trên xuống quá nhiều gây méo hình
-                                const blurAmount = Math.max(5, width * 0.005); 
+                                                                const blurAmount = Math.max(5, width * 0.005); 
                                 ctx.filter = `blur(${blurAmount}px)`;
 
-                                // MẸO: Phóng to ảnh ra 1% xíu xiu để giấu cái viền lỗi đen mờ (halo) do Canvas blur tạo ra ở sát mép ảnh
-                                ctx.drawImage(img, -width * 0.01, -height * 0.01, width * 1.02, height * 1.02); 
+                                                                ctx.drawImage(img, -width * 0.01, -height * 0.01, width * 1.02, height * 1.02); 
                                 ctx.restore();
 
-                                // 2. Phủ lớp Tint đen (rgba) lên trên lớp mờ
-                                // Tăng độ đen lên một chút (0.7 hoặc 0.75) để thanh nhìn sang trọng, che khuyết điểm và nổi chữ hơn
-                                ctx.fillStyle = "rgba(0, 0, 0, 0.75)"; 
+                                                                                                ctx.fillStyle = "rgba(0, 0, 0, 0.6)"; 
                                 ctx.fillRect(0, barY, width, barHeight);
 
-                                // Vẽ border mờ mờ ở cạnh trên cho có điểm nhấn phân cách (Tuỳ chọn)
-                                ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+                                                                ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
                                 ctx.fillRect(0, barY, width, 1.5);
 
-                                // 3. Viết chữ bên trái (Italic, Đậm)
-                                ctx.fillStyle = "white";
+                                                                ctx.fillStyle = "white";
                                 ctx.font = `italic 900 ${fontSize}px ${fontFace}`;
                                 ctx.textBaseline = 'middle';
                                 ctx.textAlign = 'left';
                                 ctx.fillText("VNBUSARCHIVE", barHeight/2, height - barHeight/2);
 
-                                // 4. Viết chữ bản quyền bên phải (Đậm)
-                                ctx.font = `700 ${fontSize}px ${fontFace}`;
+                                                                ctx.font = `700 ${fontSize}px ${fontFace}`;
                                 const rightText = `Bản quyền bởi ${username}`;
                                 const rightWidth = ctx.measureText(rightText).width;
                                 ctx.fillText(rightText, width - rightWidth - (barHeight/2), height - barHeight/2);
