@@ -3257,32 +3257,37 @@
                                 const fontSize = barHeight * 0.4;
                                 const fontFace = '"Montserrat", sans-serif';
 
-                                // 1. Tạo hiệu ứng kính mờ (Blur) cho thanh dưới cùng
+                                // 1. Tạo hiệu ứng kính mờ (Khắc phục lỗi blur bị viền/méo/lệch)
                                 ctx.save();
                                 ctx.beginPath();
                                 ctx.rect(0, barY, width, barHeight);
-                                ctx.clip(); // Giới hạn vùng xử lý
-                                const blurAmount = Math.max(10, width * 0.015); // Độ mờ
+                                ctx.clip(); 
+
+                                // Giảm độ blur xuống để không bị kéo pixel từ trên xuống quá nhiều gây méo hình
+                                const blurAmount = Math.max(5, width * 0.005); 
                                 ctx.filter = `blur(${blurAmount}px)`;
-                                ctx.drawImage(img, 0, 0, width, height); // Vẽ lại ảnh gốc để lấy nền mờ
+
+                                // MẸO: Phóng to ảnh ra 1% xíu xiu để giấu cái viền lỗi đen mờ (halo) do Canvas blur tạo ra ở sát mép ảnh
+                                ctx.drawImage(img, -width * 0.01, -height * 0.01, width * 1.02, height * 1.02); 
                                 ctx.restore();
 
                                 // 2. Phủ lớp Tint đen (rgba) lên trên lớp mờ
-                                ctx.fillStyle = "rgba(0, 0, 0, 0.6)"; // Bạn có thể đổi 0.6 (60%) thành số khác để tăng/giảm độ đen
+                                // Tăng độ đen lên một chút (0.7 hoặc 0.75) để thanh nhìn sang trọng, che khuyết điểm và nổi chữ hơn
+                                ctx.fillStyle = "rgba(0, 0, 0, 0.75)"; 
                                 ctx.fillRect(0, barY, width, barHeight);
 
-                                // Vẽ border trên mờ cho viền (Tuỳ chọn, giúp đẹp hơn)
+                                // Vẽ border mờ mờ ở cạnh trên cho có điểm nhấn phân cách (Tuỳ chọn)
                                 ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
-                                ctx.fillRect(0, barY, width, 2);
+                                ctx.fillRect(0, barY, width, 1.5);
 
-                                // 3. Viết chữ bên trái (Thêm italic)
+                                // 3. Viết chữ bên trái (Italic, Đậm)
                                 ctx.fillStyle = "white";
                                 ctx.font = `italic 900 ${fontSize}px ${fontFace}`;
                                 ctx.textBaseline = 'middle';
                                 ctx.textAlign = 'left';
                                 ctx.fillText("VNBUSARCHIVE", barHeight/2, height - barHeight/2);
 
-                                // 4. Viết chữ bản quyền bên phải (Nâng font-weight lên 700 - đậm)
+                                // 4. Viết chữ bản quyền bên phải (Đậm)
                                 ctx.font = `700 ${fontSize}px ${fontFace}`;
                                 const rightText = `Bản quyền bởi ${username}`;
                                 const rightWidth = ctx.measureText(rightText).width;
@@ -3682,5 +3687,4 @@
     </script>
 </body>
 </html>
-
 
