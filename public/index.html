@@ -1035,24 +1035,9 @@
                             app.newsboard.renderSidebar();
                             app.newsboard.renderContent(0);
 
-                            let lastSeen = null;
-                            // Dùng try-catch để đề phòng trình duyệt ẩn danh chặn không cho đọc localStorage
-                            try {
-                                lastSeen = localStorage.getItem('vnbus_news_last_seen');
-                            } catch (err) {
-                                console.warn("Trình duyệt chặn localStorage");
-                            }
-                            
-                            const today = new Date().toDateString();
-
-                            // Dùng app.currentViewMode thay cho pathname để web chạy đúng trên cả Live Server hay Github Pages
-                            if (app.currentViewMode === 'home' && lastSeen !== today) {
-                                setTimeout(() => {
-                                    app.newsboard.open();
-                                    try {
-                                        localStorage.setItem('vnbus_news_last_seen', today);
-                                    } catch (err) {}
-                                }, 1000);
+                            // Chỉ kiểm tra khi ở trang chủ, không tự động hiển thị ở đây
+                            if (app.currentViewMode === 'home') {
+                                app.newsboard.checkAndShow();
                             }
                         }
                     } catch (e) {
@@ -1086,6 +1071,31 @@
                     // Mobile UX: scroll to top of content
                     const contentArea = document.querySelector('#newsboard-modal .overflow-y-auto');
                     if (contentArea) contentArea.scrollTop = 0;
+                },
+                checkAndShow: () => {
+                    // Chỉ kiểm tra nếu đang ở trang chủ và đã có dữ liệu
+                    if (app.currentViewMode !== 'home' || !app.newsboard.data || app.newsboard.data.length === 0) {
+                        return;
+                    }
+
+                    let lastSeen = null;
+                    try {
+                        lastSeen = localStorage.getItem('vnbus_news_last_seen');
+                    } catch (err) {
+                        console.warn("Trình duyệt chặn localStorage");
+                    }
+                    
+                    const today = new Date().toDateString();
+
+                    // Chỉ hiện nếu chưa xem hôm nay
+                    if (lastSeen !== today) {
+                        setTimeout(() => {
+                            app.newsboard.open();
+                            try {
+                                localStorage.setItem('vnbus_news_last_seen', today);
+                            } catch (err) {}
+                        }, 500); // Delay ngắn hơn khi về trang chủ
+                    }
                 },
                 open: () => {
                     const modal = document.getElementById('newsboard-modal');
@@ -1755,6 +1765,9 @@
                     } catch (e) {
                         console.error("Lỗi tải thông kê:", e);
                     }
+
+                    // Kiểm tra và hiển thị bảng tin khi về trang chủ
+                    app.newsboard.checkAndShow();
                 },
 
                 loadMorePhotos: async () => {
