@@ -1,17 +1,6 @@
 {
-  "cleanUrls": true,
-  "routes":[
-    { 
-      "src": "/api/get-photos/search", 
-      "dest": "/api/get-photos" 
-    },
-    { 
-      "handle": "filesystem" 
-    },
-    { 
-      "src": "/(.*)", 
-      "status": 404, 
-      "dest": "/public/404.html" 
-    }
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
