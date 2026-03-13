@@ -1035,16 +1035,23 @@
                             app.newsboard.renderSidebar();
                             app.newsboard.renderContent(0);
 
-                            // Check localStorage để hiển thị mỗi ngày 1 lần
-                            const lastSeen = localStorage.getItem('vnbus_news_last_seen');
-                            const today = new Date().toDateString(); // Trả về dạng "Fri Mar 13 2026"
+                            let lastSeen = null;
+                            // Dùng try-catch để đề phòng trình duyệt ẩn danh chặn không cho đọc localStorage
+                            try {
+                                lastSeen = localStorage.getItem('vnbus_news_last_seen');
+                            } catch (err) {
+                                console.warn("Trình duyệt chặn localStorage");
+                            }
+                            
+                            const today = new Date().toDateString();
 
-                            // Chỉ hiện popup nếu đang ở trang chủ và chưa xem hôm nay
-                            if (window.location.pathname === '/' && lastSeen !== today) {
-                                // Delay nhẹ 1 giây cho web load xong hình nền rồi mới đập bảng tin vào mặt
+                            // Dùng app.currentViewMode thay cho pathname để web chạy đúng trên cả Live Server hay Github Pages
+                            if (app.currentViewMode === 'home' && lastSeen !== today) {
                                 setTimeout(() => {
                                     app.newsboard.open();
-                                    localStorage.setItem('vnbus_news_last_seen', today);
+                                    try {
+                                        localStorage.setItem('vnbus_news_last_seen', today);
+                                    } catch (err) {}
                                 }, 1000);
                             }
                         }
