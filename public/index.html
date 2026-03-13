@@ -172,8 +172,58 @@
         .notif-item.unread { background-color: #f0f9ff; }
         .notif-item:last-child { border-bottom: none; }
         .notif-time { font-size: 0.7rem; color: #a1a1aa; margin-top: 4px; }
-        .badge-count { position: absolute; top: -5px; right: -5px; background-color: #ef4444; color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 99px; font-weight: bold; display: none; }
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            border-radius: 99px;
+            font-weight: bold;
+            display: none;
+        }
 
+        /* --- CODE THÊM VÀO: CSS CHO BADGE --- */
+        .badge-shiny {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+            vertical-align: text-bottom;
+            margin-left: 6px;
+            user-select: none;
+        }
+        .badge-shiny::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 100%);
+            animation: shine 2.5s infinite;
+            transform: skewX(-20deg);
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+        .badge-admin { background: linear-gradient(135deg, #eab308, #ca8a04); }
+        .badge-top1 { background: linear-gradient(135deg, #fbbf24, #b45309); }
+        .badge-top2 { background: linear-gradient(135deg, #9ca3af, #4b5563); }
+        .badge-top3 { background: linear-gradient(135deg, #d97706, #78350f); }
+        /* ------------------------------------ */ 
         @media (max-width: 768px) {
             .notification-dropdown {
                 position: fixed;
@@ -855,8 +905,9 @@
             suggestionTimeouts: {},
             suggestionControllers: {},
             currentSearchResults:[],
-            currentViewMode: 'home', 
+            currentViewMode: 'home', // 'home' or 'search'
             activeAnnouncements:[],
+            topUploaders: {}, // Thêm dòng này để lưu thứ hạng
 
             init: async () => {
                 const { data } = await window.sb.auth.getSession();
@@ -925,6 +976,7 @@
 
                 app.upload.initMap();
                 app.utils.loadAnnouncements();
+                await app.utils.fetchTopUploaders();
 
                 if (app.realtimeChannel) {
                     window.sb.removeChannel(app.realtimeChannel);
@@ -1223,7 +1275,7 @@
                     if (filterType === 'uploader' || filterType === 'all') {
                         const { data: usersData, error: uError } = await window.sb
                             .from('profiles')
-                            .select('id, username, avatar_url')
+                            .select('id, username, avatar_url, role')
                             .ilike('username', `%${query}%`);
                             
                         if (!uError && usersData && usersData.length > 0) {
@@ -1231,11 +1283,12 @@
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
                                 const avatarSrc = user.avatar_url || DEFAULT_AVATAR;
+                                const userBadges = app.utils.getBadgesHTML(user.id, user.role);
                                 cardsHTML += `
                                         <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
                                             <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
                                             <div>
-                                                <div class="font-bold text-black text-sm">${user.username}</div>
+                                                <div class="font-bold text-black text-sm flex items-center">${user.username} ${userBadges}</div>
                                                 <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
                                             </div>
                                         </div>
@@ -1250,7 +1303,7 @@
 
                     const { data: allPhotos, error } = await window.sb
                         .from('photos')
-                        .select('*, profiles(username, avatar_url), vehicles(*)')
+                        .select('*, profiles(id, username, avatar_url, role), vehicles(*)')
                         .eq('status', 'approved')
                         .order('taken_at', { ascending: false, nullsFirst: false })
                         .order('created_at', { ascending: false });
@@ -1308,13 +1361,18 @@
                 app.user = user;
                 if (user) {
                     const name = user.user_metadata.username;
-                    document.getElementById('nav-username').innerText = name;
-                    app.auth.close();
-
+                    
+                    // Thay vì set innerText ngay, hãy chờ lấy role xong:
                     try {
                         const { data: profile } = await window.sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
                         app.role = profile?.role || 'user';
                     } catch (e) { app.role = 'user'; }
+
+                    // Hiển thị tên kèm Badge
+                    const userBadges = app.utils.getBadgesHTML(user.id, app.role);
+                    document.getElementById('nav-username').innerHTML = `${name} ${userBadges}`;
+                    
+                    app.auth.close();
 
                     if(app.role === 'admin') {
                         document.getElementById('nav-admin').classList.remove('hidden');
@@ -1414,7 +1472,7 @@
 
                     const { data: topPhotos } = await window.sb
                         .from('photos')
-                        .select(`*, profiles(username), vehicles(*)`)
+                        .select(`*, profiles(id, username, role), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('views', { ascending: false, nullsFirst: false })
                         .limit(5);
@@ -1427,7 +1485,7 @@
                         heroMain.innerHTML = `
                             <img src="${main.url}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
-                                <p class="text-white font-bold text-lg tracking-tight">${main.license_plate} - ${main.profiles?.username}</p>
+                                <p class="text-white font-bold text-lg tracking-tight flex items-center flex-wrap gap-y-1">${main.license_plate} - ${main.profiles?.username} ${app.utils.getBadgesHTML(main.profiles?.id, main.profiles?.role)}</p>
                                 <p class="text-gray-300 text-xs mt-1"><i class="fa-solid fa-eye mr-1"></i> ${main.views || 0} lượt xem</p>
                             </div>
                         `;
@@ -1452,7 +1510,7 @@
                     const grid = document.getElementById('photo-grid');
                     const { data: photos } = await window.sb
                         .from('photos')
-                        .select(`*, profiles(username), vehicles(*)`)
+                        .select(`*, profiles(id, username, role), vehicles(*)`)
                         .eq('status', 'approved')
                         .order('created_at', { ascending: false })
                         .range(0, 19);
@@ -1515,7 +1573,7 @@
                     } else {
                         const { data: photos } = await window.sb
                             .from('photos')
-                            .select(`*, profiles(username), vehicles(*)`)
+                            .select(`*, profiles(id, username, role), vehicles(*)`)
                             .eq('status', 'approved')
                             .order('created_at', { ascending: false })
                             .range(start, end);
@@ -1544,7 +1602,7 @@
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
                                 <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
                                 <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
-                                    <span>${p.profiles?.username || 'Ẩn danh'}</span>
+                                    <span class="flex items-center">${p.profiles?.username || 'Ẩn danh'} ${app.utils.getBadgesHTML(p.profiles?.id, p.profiles?.role)}</span>
                                     <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
                                 </div>
                             </div>
@@ -1577,7 +1635,7 @@
 
                     app.views.switch('account', false);
 
-                    const { data: profile } = await window.sb.from('profiles').select('id, username, avatar_url').eq('username', targetUsername).single();
+                    const { data: profile } = await window.sb.from('profiles').select('id, username, avatar_url, role').eq('username', targetUsername).single();
 
                     if (!profile) {
                         app.ui.showAlert("Không tìm thấy người dùng này.");
@@ -1586,7 +1644,8 @@
 
                     const targetUserId = profile.id;
 
-                    document.getElementById('acc-name').innerText = profile.username;
+                    const badges = app.utils.getBadgesHTML(profile.id, profile.role);
+                    document.getElementById('acc-name').innerHTML = `${profile.username} ${badges}`;
                     document.getElementById('acc-email').innerText = isOwnProfile ? app.user.email : '';
                     
                     const avatarIcon = document.getElementById('acc-avatar-icon');
@@ -1720,7 +1779,7 @@
 
                     const { data: photo } = await window.sb
                         .from('photos')
-                        .select(`*, profiles(username, avatar_url), vehicles(*)`)
+                        .select(`*, profiles(id, username, avatar_url, role), vehicles(*)`)
                         .eq('id', photoId)
                         .single();
 
@@ -1762,10 +1821,12 @@
                     document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
 
                     const statUploaderEl = document.getElementById('stat-uploader');
+                    const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
+
                     if(photo.profiles?.avatar_url) {
-                        statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName}`;
+                        statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
                     } else {
-                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName}`;
+                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
                     }
                     statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderName);
 
@@ -3045,7 +3106,48 @@
                     } catch (e) {
                         console.log("No announcements found or invalid JSON");
                     }
+                },
+
+                /* --- CODE THÊM VÀO: TÍNH TOP VÀ RENDER BADGE --- */
+                fetchTopUploaders: async () => {
+                    // Lấy tất cả uploader_id của ảnh đã duyệt để đếm
+                    const { data, error } = await window.sb
+                        .from('photos')
+                        .select('uploader_id')
+                        .eq('status', 'approved');
+
+                    if (error || !data) return;
+
+                    const counts = {};
+                    data.forEach(p => {
+                        if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1;
+                    });
+
+                    // Sắp xếp giảm dần theo số lượng
+                    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+                    app.topUploaders = {};
+                    if (sorted.length > 0) app.topUploaders[sorted[0][0]] = 1; // Top 1
+                    if (sorted.length > 1) app.topUploaders[sorted[1][0]] = 2; // Top 2
+                    if (sorted.length > 2) app.topUploaders[sorted[2][0]] = 3; // Top 3
+                },
+
+                getBadgesHTML: (userId, role) => {
+                    let html = '';
+                    // Badge Admin
+                    if (role === 'admin') {
+                        html += `<span class="badge-shiny badge-admin" title="Administrator"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> Admin</span>`;
+                    }
+                    // Badge Top
+                    if (userId && app.topUploaders[userId]) {
+                        const rank = app.topUploaders[userId];
+                        if (rank === 1) html += `<span class="badge-shiny badge-top1" title="Top 1 Uploader"><i class="fa-solid fa-crown mr-1 text-[10px]"></i> Top 1</span>`;
+                        else if (rank === 2) html += `<span class="badge-shiny badge-top2" title="Top 2 Uploader"><i class="fa-solid fa-medal mr-1 text-[10px]"></i> Top 2</span>`;
+                        else if (rank === 3) html += `<span class="badge-shiny badge-top3" title="Top 3 Uploader"><i class="fa-solid fa-award mr-1 text-[10px]"></i> Top 3</span>`;
+                    }
+                    return html;
                 }
+                /* ----------------------------------------------- */
             },
 
             auth: {
@@ -3220,5 +3322,4 @@
     </script>
 </body>
 </html>
-
 
