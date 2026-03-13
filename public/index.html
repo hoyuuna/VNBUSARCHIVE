@@ -28,6 +28,7 @@
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
@@ -271,6 +272,31 @@
             pointer-events: none;
             opacity: 0.8;
         }
+        /* --- CSS CHO BẢNG TIN MARKDOWN --- */
+        .markdown-body {
+            color: #18181b;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .markdown-body h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; margin-top: 1.5rem; color: #000; }
+        .markdown-body h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 1.25rem; border-bottom: 1px solid #e4e4e7; padding-bottom: 0.3rem;}
+        .markdown-body h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; margin-top: 1rem; }
+        .markdown-body p { margin-bottom: 1rem; }
+        .markdown-body a { color: #2563eb; text-decoration: none; font-weight: 500; }
+        .markdown-body a:hover { text-decoration: underline; }
+        .markdown-body strong { font-weight: 700; color: #000; }
+        .markdown-body em { font-style: italic; }
+        .markdown-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-body ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-body li { margin-bottom: 0.25rem; }
+        .markdown-body blockquote { border-left: 4px solid #d4d4d8; padding-left: 1rem; color: #52525b; font-style: italic; margin-bottom: 1rem; background: #f4f4f5; padding: 0.5rem 1rem; border-radius: 0 4px 4px 0;}
+        .markdown-body img { max-width: 100%; height: auto; border-radius: 6px; margin: 1rem 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .markdown-body hr { border: 0; border-top: 1px solid #e4e4e7; margin: 1.5rem 0; }
+        .markdown-body code { background: #f4f4f5; padding: 0.2rem 0.4rem; border-radius: 3px; font-family: monospace; font-size: 0.8em; color: #ef4444;}
+
+        .news-card { transition: all 0.2s; border: 1px solid transparent; }
+        .news-card:hover { background-color: #f4f4f5; }
+        .news-card.active { background-color: #fff; border-color: #000; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 3px solid #000; }
         /* ------------------------------------ */ 
         @media (max-width: 768px) {
             .notification-dropdown {
@@ -301,6 +327,37 @@
                 <button type="button" id="custom-alert-cancel-btn" onclick="app.ui.closeAlert(false)" class="hidden mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">
                     Hủy
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG TIN VNBUSARCHIVE MODAL -->
+    <div id="newsboard-modal" class="hidden fixed inset-0 z-[4000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-6">
+        <div id="newsboard-content" class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] md:h-[75vh] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95">
+            
+            <!-- Phần trên: Header -->
+            <div class="bg-black text-white p-3 md:p-4 flex justify-between items-center shrink-0">
+                <h2 class="font-bold text-sm md:text-lg font-logo tracking-widest"><i class="fa-solid fa-newspaper mr-2 text-yellow-400"></i>BẢNG TIN VNBUSARCHIVE</h2>
+                <button onclick="app.newsboard.close()" class="text-gray-400 hover:text-white transition text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Phần dưới chia 2 cột -->
+            <div class="flex flex-col md:flex-row flex-1 overflow-hidden">
+                <!-- Bên trái: Mục lục (Danh sách tin) -->
+                <div class="w-full md:w-1/3 bg-gray-50 border-b md:border-b-0 md:border-r border-gray-200 overflow-y-auto p-3 shrink-0 h-1/3 md:h-full" id="newsboard-toc">
+                    <!-- Danh sách card render bằng JS -->
+                </div>
+
+                <!-- Bên phải: Nội dung chi tiết -->
+                <div class="w-full md:w-2/3 bg-white overflow-y-auto p-5 md:p-8 h-2/3 md:h-full relative">
+                    <div class="max-w-2xl mx-auto">
+                        <p id="news-date" class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2"></p>
+                        <h1 id="news-title" class="text-2xl md:text-3xl font-bold text-black mb-6 leading-tight"></h1>
+                        <div id="news-body" class="markdown-body">
+                            <!-- Nội dung markdown -->
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -420,7 +477,10 @@
                         <div id="notification-dropdown" class="notification-dropdown">
                             <div class="p-3 border-b border-gray-100 font-bold text-xs uppercase text-gray-500 flex justify-between items-center">
                                 <span>Thông báo</span>
-                                <button onclick="app.notifications.markAllRead()" class="text-[10px] text-blue-600 hover:underline">Đã đọc tất cả</button>
+                                <div class="flex gap-3">
+                                    <button onclick="app.newsboard.open()" class="text-[10px] text-green-600 hover:underline flex items-center gap-1"><i class="fa-solid fa-newspaper"></i> Mở bảng tin</button>
+                                    <button onclick="app.notifications.markAllRead()" class="text-[10px] text-blue-600 hover:underline">Đã đọc tất cả</button>
+                                </div>
                             </div>
                             <div id="notif-list" class="max-h-64 overflow-y-auto">
                                 <div class="p-4 text-center text-gray-400 text-xs">Không có thông báo mới</div>
@@ -953,7 +1013,6 @@
             currentFilter: 'all',
             alertCallback: null,
             alertCancelCallback: null,
-            eventListeners: new Map(),
             isReinitializing: false,
             draggableInitialized: false,
             suggestionTimeouts: {},
@@ -962,14 +1021,96 @@
             currentViewMode: 'home', // 'home' or 'search'
             activeAnnouncements:[],
             topUploaders: {}, // Thêm dòng này để lưu thứ hạng
+            newsboard: {
+                data:[],
+                activeIndex: 0,
+                init: async () => {
+                    try {
+                        const res = await fetch('/announcement.json');
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        
+                        if (Array.isArray(data) && data.length > 0) {
+                            app.newsboard.data = data;
+                            app.newsboard.renderSidebar();
+                            app.newsboard.renderContent(0);
+
+                            // Check localStorage để hiển thị mỗi ngày 1 lần
+                            const lastSeen = localStorage.getItem('vnbus_news_last_seen');
+                            const today = new Date().toDateString(); // Trả về dạng "Fri Mar 13 2026"
+
+                            // Chỉ hiện popup nếu đang ở trang chủ và chưa xem hôm nay
+                            if (window.location.pathname === '/' && lastSeen !== today) {
+                                // Delay nhẹ 1 giây cho web load xong hình nền rồi mới đập bảng tin vào mặt
+                                setTimeout(() => {
+                                    app.newsboard.open();
+                                    localStorage.setItem('vnbus_news_last_seen', today);
+                                }, 1000);
+                            }
+                        }
+                    } catch (e) {
+                        console.log("Newsboard Error:", e);
+                    }
+                },
+                renderSidebar: () => {
+                    const toc = document.getElementById('newsboard-toc');
+                    toc.innerHTML = app.newsboard.data.map((item, index) => `
+                        <div class="news-card p-3 rounded-lg cursor-pointer mb-2 ${index === app.newsboard.activeIndex ? 'active' : ''}" onclick="app.newsboard.renderContent(${index})">
+                            <div class="text-[10px] text-gray-400 font-bold uppercase mb-1">${item.date || 'Hôm nay'}</div>
+                            <div class="text-sm font-bold text-gray-800 line-clamp-2 leading-snug">${item.title || 'Thông báo hệ thống'}</div>
+                            <div class="text-xs text-gray-500 mt-1 line-clamp-1">${item.summary || 'Nhấn để xem chi tiết...'}</div>
+                        </div>
+                    `).join('');
+                },
+                renderContent: (index) => {
+                    app.newsboard.activeIndex = index;
+                    const item = app.newsboard.data[index];
+                    
+                    document.getElementById('news-date').innerText = item.date || 'Hôm nay';
+                    document.getElementById('news-title').innerText = item.title || 'Thông báo';
+                    
+                    // Parse Markdown sang HTML
+                    const contentHtml = marked.parse(item.content || '');
+                    document.getElementById('news-body').innerHTML = contentHtml;
+
+                    // Render lại sidebar để đổi màu thẻ active
+                    app.newsboard.renderSidebar();
+                    
+                    // Mobile UX: scroll to top of content
+                    document.getElementById('newsboard-detail').scrollTop = 0;
+                },
+                open: () => {
+                    const modal = document.getElementById('newsboard-modal');
+                    const content = document.getElementById('newsboard-content');
+                    modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+                    
+                    // Animation in
+                    setTimeout(() => {
+                        content.classList.remove('opacity-0', 'scale-95');
+                        content.classList.add('opacity-100', 'scale-100');
+                    }, 10);
+                    
+                    // Đóng dropdown thông báo nếu đang mở
+                    document.getElementById('notification-dropdown').classList.remove('active');
+                },
+                close: () => {
+                    const modal = document.getElementById('newsboard-modal');
+                    const content = document.getElementById('newsboard-content');
+                    
+                    // Animation out
+                    content.classList.remove('opacity-100', 'scale-100');
+                    content.classList.add('opacity-0', 'scale-95');
+                    
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        app.ui.unlockScroll();
+                    }, 200);
+                }
+            },
 
             init: async () => {
-                const { data } = await window.sb.auth.getSession();
-                if (data.session) await app.setUser(data.session.user);
-
-                window.sb.auth.onAuthStateChange(async (_event, session) => {
-                    await app.setUser(session ? session.user : null);
-                });
+                await app.setUser(session ? session.user : null);
 
                 window.onpopstate = () => app.handleRoute();
                 app.handleRoute();
@@ -1195,6 +1336,8 @@
                 fetch: async () => {
                     let notifHTML = '';
                     
+                    // XÓA ĐOẠN NÀY ĐI
+                    /*
                     if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.activeAnnouncements.forEach(item => {
                              notifHTML += `
@@ -1206,6 +1349,7 @@
                                 </div>`;
                         });
                     }
+                    */
 
                     if (!app.user) {
                         const list = document.getElementById('notif-list');
@@ -3274,19 +3418,8 @@
                     }
                 },
 
-                loadAnnouncements: async () => {
-                    try {
-                        const res = await fetch('/announcement.json');
-                        if (!res.ok) return;
-                        const data = await res.json();
-                        
-                        if (Array.isArray(data) && data.length > 0) {
-                            app.activeAnnouncements = data;
-                            app.notifications.fetch(); 
-                        }
-                    } catch (e) {
-                        console.log("No announcements found or invalid JSON");
-                    }
+                loadAnnouncements: () => {
+                    app.newsboard.init();
                 },
 
                 /* --- CODE THÊM VÀO: TÍNH TOP VÀ RENDER BADGE --- */
