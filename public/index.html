@@ -1338,8 +1338,17 @@
 
             views: {
                 switch: async (id, updateUrl = true) => {
-                    if (updateUrl && id === 'home' && window.location.pathname !== '/') {
+                    // Ép reload nếu click chuyển tab mà URL không khớp
+                    if (id === 'home' && window.location.pathname !== '/') {
                         window.location.href = '/';
+                        return;
+                    }
+                    if (id === 'upload' && window.location.pathname !== '/upload') {
+                        window.location.href = '/upload';
+                        return;
+                    }
+                    if (id === 'admin' && window.location.pathname !== '/admin') {
+                        window.location.href = '/admin';
                         return;
                     }
 
@@ -1386,8 +1395,7 @@
                 },
                 
                 loadUserProfile: (username) => {
-                    window.history.pushState({}, '', `/user/${encodeURIComponent(username)}`);
-                    app.views.loadAccount(username);
+                window.location.href = `/user/${encodeURIComponent(username)}`;
                 },
 
                 loadHome: async () => {
@@ -1549,15 +1557,20 @@
 
                     if (!targetUsername) {
                         if (!app.user) {
-                            app.views.loadHome();
-                            return app.auth.check();
+                            window.location.href = '/'; // Đá về trang chủ nếu chưa đăng nhập
+                            return;
                         }
                         targetUsername = app.user.user_metadata.username;
                         isOwnProfile = true;
                         if (window.location.pathname !== '/profile') {
-                            window.history.replaceState({}, '', '/profile');
+                            window.location.href = '/profile';
+                            return;
                         }
                     } else {
+                        if (window.location.pathname !== `/user/${encodeURIComponent(targetUsername)}`) {
+                            window.location.href = `/user/${encodeURIComponent(targetUsername)}`;
+                            return;
+                        }
                         isOwnProfile = (app.user && app.user.user_metadata.username === targetUsername);
                     }
 
@@ -1695,7 +1708,8 @@
 
                 loadDetail: async (photoId) => {
                     if (window.location.pathname !== `/photo/${photoId}`) {
-                        window.history.pushState({}, '', `/photo/${photoId}`);
+                        window.location.href = `/photo/${photoId}`;
+                        return; // Dừng script tại đây để trình duyệt f5 sang trang mới
                     }
 
                     const { data: photo } = await window.sb
@@ -1830,7 +1844,8 @@
 
                 loadReport: () => {
                     if (window.location.pathname !== '/report') {
-                        window.history.pushState({}, '', '/report');
+                        window.location.href = '/report';
+                        return;
                     }
                     app.views.switch('report', false);
                 }
@@ -3199,3 +3214,4 @@
     </script>
 </body>
 </html>
+
