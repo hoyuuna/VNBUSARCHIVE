@@ -311,17 +311,21 @@
 </head>
 <body class="antialiased">
 
-    <div id="custom-alert-modal" class="hidden fixed inset-0 z-[3000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="custom-alert-modal" class="hidden fixed inset-0 z-[5000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div id="custom-alert-content" class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all">
             <div class="p-5 text-center">
-                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4" id="custom-alert-icon">
                     <i class="fa-solid fa-bell text-xl text-black"></i>
                 </div>
-                <h3 class="text-lg font-bold text-gray-900 mb-2">Thông báo</h3>
+                <!-- Đã thêm ID cho title -->
+                <h3 id="custom-alert-title" class="text-lg font-bold text-gray-900 mb-2">Thông báo</h3>
+                <!-- THÊM THẺ IMG NÀY ĐỂ HIỂN THỊ ẢNH TEST -->
+                <img id="custom-alert-img" src="" class="hidden w-full h-auto object-cover rounded-md mb-3 border border-gray-200 shadow-sm max-h-[250px]">
                 <p id="custom-alert-msg" class="text-sm text-gray-500"></p>
             </div>
             <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                <button type="button" onclick="app.ui.closeAlert(true)" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
+                <!-- Đã thêm ID: custom-alert-ok-btn -->
+                <button type="button" id="custom-alert-ok-btn" onclick="app.ui.closeAlert(true)" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
                     Đồng ý
                 </button>
                 <button type="button" id="custom-alert-cancel-btn" onclick="app.ui.closeAlert(false)" class="hidden mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">
@@ -2586,33 +2590,115 @@
                 },
 
                 addBlurPanel: () => {
-                    const container = document.getElementById('preview-container');
                     const currentCount = document.querySelectorAll('.blur-panel').length;
                     
                     if (currentCount >= 3) {
                         return app.ui.showAlert("Bạn chỉ được thêm tối đa 3 vùng làm mờ cho mỗi ảnh.");
                     }
 
+                    // Nhận diện iOS / MacOS
+                    const isApple = /Mac|iPod|iPhone|iPad/.test(navigator.platform) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
+                    const isSupported = localStorage.getItem('vnbus_blur_supported') === 'true';
+
+                    // Nếu là Apple và chưa xác nhận hoạt động tốt -> Hiện cảnh báo
+                    if (isApple && !isSupported) {
+                        app.ui.showAlert(
+                            "TỪ TỪ ĐÃ! Có vẻ thiết bị của bạn là iOS/MacOS, tính năng này có thể không hoạt động. Nếu bạn vẫn tiếp tục mà ảnh đầu ra bị lỗi thì sẽ ngay lập tức bị từ chối.",
+                            () => { app.upload.testBlurCapability(); },
+                            () => { /* Ấn hủy thì không làm gì cả */ },
+                            { btnOkText: "Tiếp tục", btnCancelText: "Hủy", title: "Cảnh báo tương thích" }
+                        );
+                        return;
+                    }
+
+                    // Nếu không phải Apple, hoặc đã lưu cache hỗ trợ -> Bypass luôn
+                    app.upload.performAddBlurPanel();
+                },
+
+                testBlurCapability: () => {
+                    // Hiện trạng thái Loading...
+                    app.ui.showAlert("<i class='fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-black'></i><br>Đang render ảnh test...", null, null, { hideButtons: true, title: "Đang kiểm tra..." });
+
+                    const img = new Image();
+                    img.crossOrigin = "Anonymous"; // Bắt buộc để canvas xuất base64 từ domain postimg.cc
+                    img.onload = () => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            
+                            // Scale nhỏ lại để render test cho nhanh
+                            const scale = 0.4;
+                            canvas.width = img.width * scale;
+                            canvas.height = img.height * scale;
+                            
+                            // Vẽ ảnh gốc
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            
+                            // Áp dụng blur bao trùm toàn bộ (mô phỏng đúng logic thực tế)
+                            ctx.save();
+                            ctx.filter = 'blur(20px)';
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            ctx.restore();
+                            
+                            const resultDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                            
+                            // Hiển thị kết quả ra alert
+                            app.ui.showAlert(
+                                "Đã áp dụng blur. Bạn có nhìn rõ chiếc xe buýt không?",
+                                () => {
+                                    // User bấm "CÓ" (Nhìn rõ -> Tức là Blur không hoạt động)
+                                    app.ui.showAlert(
+                                        "Thiết bị của bạn không hỗ trợ blur, có thể test lại nếu bạn muốn!",
+                                        () => { app.upload.testBlurCapability(); },
+                                        () => { /* Đóng */ },
+                                        { btnOkText: "Test lại", btnCancelText: "Ok", title: "Thất bại" }
+                                    );
+                                },
+                                () => {
+                                    // User bấm "KHÔNG" (Không nhìn rõ -> Tức là Blur làm mờ tốt)
+                                    localStorage.setItem('vnbus_blur_supported', 'true');
+                                    app.upload.performAddBlurPanel();
+                                },
+                                {
+                                    imgSrc: resultDataUrl,
+                                    btnOkText: "Có",
+                                    btnCancelText: "Không",
+                                    title: "Kiểm tra hiển thị"
+                                }
+                            );
+                        } catch(e) {
+                            app.ui.showAlert("Lỗi bảo mật ảnh. Vui lòng bỏ qua tính năng này.", () => {}, null, { btnOkText: "Đóng" });
+                        }
+                    };
+                    img.onerror = () => {
+                        app.ui.showAlert("Lỗi mạng tải ảnh test. Vui lòng thử lại sau.", () => {}, null, { btnOkText: "Đóng" });
+                    };
+                    img.src = "https://i.postimg.cc/yxT5sw0C/IMG-20260313-150906.jpg";
+                },
+
+                performAddBlurPanel: () => {
+                    // (Đây là logic chèn ô làm mờ cũ của bạn được tách ra)
+                    const container = document.getElementById('preview-container');
                     const id = 'blur-' + Date.now();
                     const panel = document.createElement('div');
                     panel.className = 'blur-panel';
                     panel.id = id;
                     
-                                        panel.style.left = '40%';
+                    panel.style.left = '40%';
                     panel.style.top = '40%';
 
                     panel.innerHTML = `<button type="button" class="delete-blur" onclick="app.upload.removeBlurPanel('${id}')" title="Xóa vùng này"><i class="fa-solid fa-xmark"></i></button>`;
 
-                                        let isDragging = false;
+                    let isDragging = false;
                     let startX, startY, initialLeft, initialTop;
 
                     const startDrag = (e) => {
-                                                if (e.target.closest('.delete-blur')) return;
+                        if (e.target.closest('.delete-blur')) return;
                         const rect = panel.getBoundingClientRect();
                         const clientX = e.clientX || e.touches[0].clientX;
                         const clientY = e.clientY || e.touches[0].clientY;
                         
-                                                if (clientX > rect.right - 15 && clientY > rect.bottom - 15) return;
+                        if (clientX > rect.right - 15 && clientY > rect.bottom - 15) return;
 
                         e.stopPropagation();
                         isDragging = true;
@@ -3557,15 +3643,42 @@
                 }
             },
             ui: {
-                showAlert: (msg, okCallback = null, cancelCallback = null) => {
-                    document.getElementById('custom-alert-msg').innerText = msg;
+                showAlert: (msg, okCallback = null, cancelCallback = null, options = {}) => {
+                    // Đổi thành innerHTML để có thể truyền icon spinner
+                    document.getElementById('custom-alert-msg').innerHTML = msg; 
+                    
                     const modal = document.getElementById('custom-alert-modal');
                     const content = document.getElementById('custom-alert-content');
-                    
+                    const titleEl = document.getElementById('custom-alert-title');
+                    const imgEl = document.getElementById('custom-alert-img');
+                    const okBtn = document.getElementById('custom-alert-ok-btn');
                     const cancelBtn = document.getElementById('custom-alert-cancel-btn');
-                    if (cancelCallback) {
+                    const iconBox = document.getElementById('custom-alert-icon');
+                    
+                    // Setup Option Custom
+                    if(titleEl) titleEl.innerText = options.title || "Thông báo";
+                    if(iconBox) iconBox.style.display = options.hideButtons ? 'none' : 'flex';
+                    
+                    if(okBtn) {
+                        okBtn.innerText = options.btnOkText || "Đồng ý";
+                        okBtn.style.display = options.hideButtons ? 'none' : 'inline-flex';
+                    }
+                    
+                    if(imgEl) {
+                        if (options.imgSrc) {
+                            imgEl.src = options.imgSrc;
+                            imgEl.classList.remove('hidden');
+                        } else {
+                            imgEl.src = "";
+                            imgEl.classList.add('hidden');
+                        }
+                    }
+
+                    if (cancelCallback || options.btnCancelText) {
                         cancelBtn.classList.remove('hidden');
-                        app.alertCancelCallback = cancelCallback;
+                        cancelBtn.innerText = options.btnCancelText || "Hủy";
+                        cancelBtn.style.display = options.hideButtons ? 'none' : 'inline-flex';
+                        app.alertCancelCallback = cancelCallback || (() => {});
                     } else {
                         cancelBtn.classList.add('hidden');
                         app.alertCancelCallback = null;
