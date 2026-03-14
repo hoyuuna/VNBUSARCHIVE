@@ -1,5 +1,11 @@
 [
     {
+        "date": "20/05/2024",
+        "title": "🚨 THÔNG BÁO KHẨN: Sự cố gián đoạn dịch vụ lưu trữ ảnh Catbox.moe",
+        "summary": "Dịch vụ host ảnh Catbox hiện đang gặp sự cố hệ thống. Vui lòng tạm dừng đăng tải hình ảnh cho đến khi có thông báo mới.",
+        "content": "Thông báo đến các Spotter,\n\nHiện tại, đơn vị cung cấp dịch vụ lưu trữ hình ảnh cho website là **CatBox** đang gặp sự cố kỹ thuật (server sập). Điều này ảnh hưởng trực tiếp đến việc hiển thị và đăng tải hình ảnh trên nền tảng của chúng ta.\n\n⚠️ **Các lưu ý quan trọng:**\n* **KHÔNG đăng tải ảnh mới** trong thời gian này để tránh lỗi hệ thống hoặc mất dữ liệu.\n* Bạn có thể tự kiểm tra tình trạng hoạt động của CatBox tại đây: [https://isitdown.co.uk/catbox.moe](https://isitdown.co.uk/catbox.moe)\n\nĐội ngũ Developer đã nhận thức được vấn đề. Tuy nhiên, vì đây là sự cố từ phía nhà cung cấp dịch vụ bên thứ ba, chúng mình không thể can thiệp kỹ thuật trực tiếp mà chỉ có thể chờ đợi họ khắc phục.\n\nRất mong cộng đồng thông cảm cho sự bất tiện này. Chúng mình sẽ cập nhật tình hình ngay khi có thông tin mới nhất.\n\n*Trân trọng,*\n**Developer Team**"
+    },
+    {
         "date": "13/03/2026",
         "title": "Ra mắt cộng đồng Discord VNBUSARCHIVE: Không gian mới dành cho các Spotter",
         "summary": "Cùng VNBUSARCHIVE ăn mừng cột mốc 300 bức ảnh và khám phá không gian giao lưu mới dành riêng cho cộng đồng đam mê xe buýt.",
