@@ -721,9 +721,11 @@
                                 </tr>
                                 <tr>
                                     <td class="label">Dòng xe (Model)</td>
-                                    <td class="value-cell relative" x-data>
-                                        <input type="text" id="info-model" class="info-input clickable-search" readonly autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('info-model', 'info-model-suggestions', $el.value)">
-                                        <div id="info-model-suggestions" class="suggestion-box"></div>
+                                    <td class="value-cell" x-data>
+                                        <div class="relative w-full h-full">
+                                            <input type="text" id="info-model" class="info-input clickable-search" readonly autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('info-model', 'info-model-suggestions', $el.value)">
+                                            <div id="info-model-suggestions" class="suggestion-box"></div>
+                                        </div>
                                     </td>
                                 </tr>
                                 <tr>
@@ -900,10 +902,12 @@
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp <span class="text-red-500">*</span></label>
                                 <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md bg-gray-100 text-gray-500 pointer-events-none outline-none transition" readonly required>
                             </div>
-                            <div class="relative" x-data>
+                            <div x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-operator', 'up-operator-suggestions', $el.value, 'operator')">
-                                <div id="up-operator-suggestions" class="suggestion-box"></div>
+                                <div class="relative w-full">
+                                    <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-operator', 'up-operator-suggestions', $el.value, 'operator')">
+                                    <div id="up-operator-suggestions" class="suggestion-box"></div>
+                                </div>
                             </div>
                             <!-- ẨN LOẠI XE -->
                             <div class="hidden" x-data>
@@ -916,10 +920,12 @@
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Số tuyến<span class="text-red-500">*</span></label>
                                 <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                             </div>
-                            <div class="relative" x-data>
+                            <div x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model')">
-                                <div id="up-model-suggestions" class="suggestion-box"></div>
+                                <div class="relative w-full">
+                                    <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model')">
+                                    <div id="up-model-suggestions" class="suggestion-box"></div>
+                                </div>
                             </div>
                             <div>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp <span class="text-red-500">*</span></label>
@@ -2542,19 +2548,23 @@
                                         <p class="text-[10px] text-gray-500 mb-2"><b>Ngày chụp:</b> ${p.taken_at ? p.taken_at.split('T')[0] : 'Không rõ'} | <b>Camera:</b> ${p.camera_model}</p>
                                         <div class="grid grid-cols-2 gap-2 mb-2">
                                             <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase"></div>
-                                            <div class="relative">
+                                            <div>
                                                 <span class="admin-label">Đơn vị</span>
-                                                <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-op-${p.id}', 'adm-sug-op-${p.id}', this.value, 'operator')">
-                                                <div id="adm-sug-op-${p.id}" class="suggestion-box"></div>
+                                                <div class="relative">
+                                                    <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-op-${p.id}', 'adm-sug-op-${p.id}', this.value, 'operator')">
+                                                    <div id="adm-sug-op-${p.id}" class="suggestion-box"></div>
+                                                </div>
                                             </div>
                                             <div><span class="admin-label">Loại xe</span><select id="adm-p-type-${p.id}" class="admin-input"><option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option><option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option></select></div>
                                             <div><span class="admin-label">Tuyến</span><input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input"></div>
                                         </div>
                                         <div class="grid grid-cols-2 gap-2 mb-2">
-                                            <div class="relative">
+                                            <div>
                                                 <span class="admin-label">Model</span>
-                                                <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-model-${p.id}', 'adm-sug-model-${p.id}', this.value, 'model')">
-                                                <div id="adm-sug-model-${p.id}" class="suggestion-box"></div>
+                                                <div class="relative">
+                                                    <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-model-${p.id}', 'adm-sug-model-${p.id}', this.value, 'model')">
+                                                    <div id="adm-sug-model-${p.id}" class="suggestion-box"></div>
+                                                </div>
                                             </div>
                                             <div><span class="admin-label">Vị trí</span><input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input"></div>
                                         </div>
@@ -2593,15 +2603,19 @@
                                         <div class="admin-card-body text-xs">
                                             <div class="grid grid-cols-2 gap-2 mb-2">
                                                 <div><span class="admin-label">BKS ${d.license_plate !== curV.license_plate ? tagNew : ''}</span><input type="text" id="req-plate-${r.id}" value="${d.license_plate}" class="admin-input font-bold uppercase"></div>
-                                                <div class="relative">
+                                                <div>
                                                     <span class="admin-label">Đơn vị ${d.operator !== curV.operator ? tagNew : ''}</span>
-                                                    <input type="text" id="req-op-${r.id}" value="${d.operator}" class="admin-input" oninput="app.utils.triggerSuggestion('req-op-${r.id}', 'req-sug-op-${r.id}', this.value, 'operator')">
-                                                    <div id="req-sug-op-${r.id}" class="suggestion-box"></div>
+                                                    <div class="relative">
+                                                        <input type="text" id="req-op-${r.id}" value="${d.operator}" class="admin-input" oninput="app.utils.triggerSuggestion('req-op-${r.id}', 'req-sug-op-${r.id}', this.value, 'operator')">
+                                                        <div id="req-sug-op-${r.id}" class="suggestion-box"></div>
+                                                    </div>
                                                 </div>
-                                                <div class="relative">
+                                                <div>
                                                     <span class="admin-label">Model ${d.model !== curV.model ? tagNew : ''}</span>
-                                                    <input type="text" id="req-model-${r.id}" value="${d.model || ''}" class="admin-input" oninput="app.utils.triggerSuggestion('req-model-${r.id}', 'req-sug-model-${r.id}', this.value, 'model')">
-                                                    <div id="req-sug-model-${r.id}" class="suggestion-box"></div>
+                                                    <div class="relative">
+                                                        <input type="text" id="req-model-${r.id}" value="${d.model || ''}" class="admin-input" oninput="app.utils.triggerSuggestion('req-model-${r.id}', 'req-sug-model-${r.id}', this.value, 'model')">
+                                                        <div id="req-sug-model-${r.id}" class="suggestion-box"></div>
+                                                    </div>
                                                 </div>
                                                 <div><span class="admin-label">Tuyến ${d.route !== curV.route_no ? tagNew : ''}</span><input type="text" id="req-route-${r.id}" value="${d.route || ''}" class="admin-input"></div>
                                             </div>
