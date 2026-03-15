@@ -1169,16 +1169,6 @@
                     setTimeout(() => appContainer.style.opacity = '1', 50);
                 }, 1200);
 
-                // Thêm chặn reload cho Upload và Admin
-                window.addEventListener('beforeunload', (e) => {
-                    const isUploading = document.getElementById('upload').classList.contains('active');
-                    const isAdmin = document.getElementById('admin').classList.contains('active');
-                    if (isUploading || isAdmin) {
-                        e.preventDefault();
-                        e.returnValue = '';
-                    }
-                });
-
                 try {
                     const { data: { session } } = await window.sb.auth.getSession();
                     await app.setUser(session ? session.user : null);
