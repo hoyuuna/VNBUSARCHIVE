@@ -237,7 +237,7 @@
             min-height: 40px;
             width: 100px;
             height: 60px;
-            z-index: 15;
+            z-index: 5; /* Đã đổi từ 15 thành 5 để nằm dưới footer */
             resize: both; /* Cho phép thay đổi kích thước */
             overflow: hidden;
             cursor: move;
@@ -307,9 +307,37 @@
                 width: auto;
             }
         }
+        /* --- CSS LOADING SCREEN --- */
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ffffff; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+        .brand-container { display: flex; align-items: center; justify-content: center; }
+        .logo { height: 80px; object-fit: contain; position: relative; z-index: 2; }
+        .text-wrapper { display: grid; grid-template-columns: 0fr; opacity: 0; animation: slideOut 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards; }
+        .text-inner { overflow: hidden; white-space: nowrap; }
+        .text-inner span { font-family: 'Montserrat', sans-serif; font-weight: 800; font-style: italic; font-size: 2.5rem; letter-spacing: 2px; padding-left: 15px; display: block; padding-right: 5px; color: #000; }
+        .spinner { position: absolute; bottom: 15%; width: 40px; height: 40px; border: 4px solid rgba(0, 0, 0, 0.1); border-left-color: #000000; border-radius: 50%; animation: spin 1s linear infinite; }
+        @media (max-width: 768px) { .logo { height: 60px; } .text-inner span { font-size: 1.8rem; padding-left: 12px; } }
+        @media (max-width: 480px) { .logo { height: 45px; } .text-inner span { font-size: 1.25rem; letter-spacing: 1px; padding-left: 8px; } .spinner { width: 30px; height: 30px; border-width: 3px; bottom: 12%; } }
+        @keyframes slideOut { 0% { grid-template-columns: 0fr; opacity: 0; } 100% { grid-template-columns: 1fr; opacity: 1; } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body class="antialiased">
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="brand-container">
+            <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE Logo" class="logo">
+            <div class="text-wrapper"><div class="text-inner"><span>VNBUSARCHIVE</span></div></div>
+        </div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- APP CONTAINER (Bị ẩn lúc đầu) -->
+    <div id="app-container" style="display: none; opacity: 0; transition: opacity 0.5s ease-in-out;">
 
     <div id="custom-alert-modal" class="hidden fixed inset-0 z-[5000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div id="custom-alert-content" class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all">
@@ -623,6 +651,11 @@
                             </button>
                         </div>
                     </div>
+                    
+                    <!-- BOX LÝ DO TỪ CHỐI (MẶC ĐỊNH ẨN) -->
+                    <div id="denial-reason-box" class="hidden bg-red-50 text-red-700 p-3 rounded-md border border-red-200 mt-3 text-sm font-bold">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Lý do từ chối: <span id="denial-reason-text" class="font-normal block mt-1 text-xs"></span>
+                    </div>
 
                     <div class="bg-white mb-6 relative rounded-lg border border-vbs-border p-4 shadow-sm">
                         <div class="absolute top-0 right-0 m-4 flex gap-2 z-10">
@@ -783,6 +816,11 @@
                         <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3 (Ngang).</li>
                         <li><strong>Metadata:</strong> Ảnh bắt buộc phải chứa thông tin EXIF.</li>
                     </ul>
+                    <div class="mt-4 text-right">
+                        <a href="https://github.com/hoyuuna/VNBUSARCHIVE/blob/main/Requirements.md" target="_blank" class="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3 py-1.5 rounded-md font-bold hover:bg-blue-700 transition shadow-sm text-[11px] uppercase tracking-wide">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem chi tiết yêu cầu
+                        </a>
+                    </div>
                 </div>
 
                 <form id="upload-form" class="space-y-6">
@@ -837,26 +875,27 @@
                             </div>
                             <div>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp <span class="text-red-500">*</span></label>
-                                <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
+                                <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md bg-gray-100 text-gray-500 pointer-events-none outline-none transition" readonly required>
                             </div>
-                            <div>
+                            <div class="relative" x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
+                                <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-operator', 'up-operator-suggestions', $el.value, 'operator')">
+                                <div id="up-operator-suggestions" class="suggestion-box"></div>
                             </div>
-                            <div x-data>
+                            <!-- ẨN LOẠI XE -->
+                            <div class="hidden" x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Loại xe <span class="text-red-500">*</span></label>
-                                <select id="up-type" x-on:change="app.upload.toggleRoute($el.value)" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
-                                    <option value="coach">Xe khách</option>
-                                    <option value="bus">Xe buýt</option>
+                                <select id="up-type" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md outline-none">
+                                    <option value="bus" selected>Xe buýt</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Tuyến <span class="text-red-500">*</span></label>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Số tuyến / Điểm đến <span class="text-red-500">*</span></label>
                                 <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
                             </div>
                             <div class="relative" x-data>
                                 <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
-                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value)">
+                                <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model')">
                                 <div id="up-model-suggestions" class="suggestion-box"></div>
                             </div>
                             <div>
@@ -988,7 +1027,7 @@
     <footer class="bg-vbs-blue text-white py-10 mt-12 text-center text-xs">
         <p class="opacity-60">&copy; 2026 VNBUSARCHIVE</p>
     </footer>
-
+    </div> <!-- ĐÓNG APP CONTAINER -->
     <script>
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
@@ -1122,6 +1161,24 @@
             },
 
             init: async () => {
+                // Tắt màn hình loading và hiển thị app
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                    const appContainer = document.getElementById('app-container');
+                    appContainer.style.display = 'block';
+                    setTimeout(() => appContainer.style.opacity = '1', 50);
+                }, 1200);
+
+                // Thêm chặn reload cho Upload và Admin
+                window.addEventListener('beforeunload', (e) => {
+                    const isUploading = document.getElementById('upload').classList.contains('active');
+                    const isAdmin = document.getElementById('admin').classList.contains('active');
+                    if (isUploading || isAdmin) {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    }
+                });
+
                 try {
                     const { data: { session } } = await window.sb.auth.getSession();
                     await app.setUser(session ? session.user : null);
@@ -2004,6 +2061,18 @@
                     app.currentVehicle = v;
 
                     const isDenied = photo.status === 'denied';
+                    
+                    if (isDenied) {
+                        if (!app.user || app.user.id !== photo.uploader_id) {
+                            app.ui.showAlert("Bạn không có quyền xem ảnh bị từ chối này.");
+                            return app.views.loadHome();
+                        }
+                        document.getElementById('denial-reason-box').classList.remove('hidden');
+                        document.getElementById('denial-reason-text').innerText = photo.denial_reason || 'Không rõ lý do';
+                    } else {
+                        document.getElementById('denial-reason-box').classList.add('hidden');
+                    }
+
                     const views = isDenied ? 0 : ((photo.views || 0) + 1);
 
                     if (!isDenied) {
@@ -2354,122 +2423,118 @@
                         if (tab === 'photos') {
                             const { data: photos, error } = await window.sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
                             if (error) throw error;
-
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
                             content.innerHTML = photos.map(p => {
                                 const op = p.vehicles?.operator || '';
-                                const type = p.vehicles?.type || 'coach';
+                                const type = p.vehicles?.type || 'bus';
                                 const route = p.vehicles?.route_no || '';
                                 const model = p.vehicles?.model || '';
                                 const location = p.location || '';
                                 const note = p.note || '';
 
                                 return `
-                                <div class="admin-card">
+                                <div class="admin-card overflow-visible">
                                     <div class="admin-card-header">
                                         <span class="font-bold text-sm">${p.license_plate}</span>
                                         <span class="text-xs text-gray-500">${p.profiles?.username || 'Ẩn danh'}</span>
                                     </div>
                                     <div class="relative h-40 bg-gray-200">
                                         <img src="${p.url}" class="w-full h-full object-cover">
-                                        <button onclick="app.admin.openZoom('${p.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh">
-                                            <i class="fa-solid fa-expand"></i>
-                                        </button>
+                                        <button onclick="app.admin.openZoom('${p.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
                                     </div>
                                     <div class="admin-card-body">
+                                        <p class="text-[10px] text-gray-500 mb-2"><b>Ngày chụp:</b> ${p.taken_at ? p.taken_at.split('T')[0] : 'Không rõ'} | <b>Camera:</b> ${p.camera_model}</p>
                                         <div class="grid grid-cols-2 gap-2 mb-2">
-                                            <div>
-                                                <span class="admin-label">Biển số</span>
-                                                <input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase">
-                                            </div>
-                                            <div>
+                                            <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase"></div>
+                                            <div class="relative">
                                                 <span class="admin-label">Đơn vị</span>
-                                                <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input">
+                                                <input type="text" id="adm-p-op-${p.id}" value="${op}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-op-${p.id}', 'adm-sug-op-${p.id}', this.value, 'operator')">
+                                                <div id="adm-sug-op-${p.id}" class="suggestion-box"></div>
                                             </div>
-                                            <div>
-                                                <span class="admin-label">Loại xe</span>
-                                                <select id="adm-p-type-${p.id}" class="admin-input">
-                                                    <option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option>
-                                                    <option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <span class="admin-label">Tuyến</span>
-                                                <input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input">
-                                            </div>
+                                            <div><span class="admin-label">Loại xe</span><select id="adm-p-type-${p.id}" class="admin-input"><option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option><option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option></select></div>
+                                            <div><span class="admin-label">Tuyến</span><input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input"></div>
                                         </div>
                                         <div class="grid grid-cols-2 gap-2 mb-2">
-                                            <div>
+                                            <div class="relative">
                                                 <span class="admin-label">Model</span>
-                                                <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input">
+                                                <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-model-${p.id}', 'adm-sug-model-${p.id}', this.value, 'model')">
+                                                <div id="adm-sug-model-${p.id}" class="suggestion-box"></div>
                                             </div>
-                                            <div>
-                                                <span class="admin-label">Vị trí</span>
-                                                <input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input">
-                                            </div>
+                                            <div><span class="admin-label">Vị trí</span><input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input"></div>
                                         </div>
-                                        <div>
-                                            <span class="admin-label">Ghi chú</span>
-                                            <textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea>
-                                        </div>
+                                        <div><span class="admin-label">Ghi chú</span><textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea></div>
                                         <div class="flex gap-2 mt-2">
                                             <button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-green-600 text-white py-1.5 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
                                             <button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
                                         </div>
                                     </div>
-                                </div>
-                            `}).join('');
+                                </div>`
+                            }).join('');
                         } else {
                             let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
-
                             if(error) throw error;
-
-                            if(!reqs) reqs =[];
-
-                            if (reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
+                            if(!reqs || reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
 
                             const userIds =[...new Set(reqs.map(r => r.requester_id))];
                             const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
-                            const userMap = {};
-                            if(users) users.forEach(u => userMap[u.id] = u.username);
+                            const userMap = {}; if(users) users.forEach(u => userMap[u.id] = u.username);
+
+                            const plates = reqs.map(r => r.license_plate);
+                            const { data: curVehicles } = await window.sb.from('vehicles').select('*').in('license_plate', plates);
+                            const vMap = {}; if(curVehicles) curVehicles.forEach(v => vMap[v.license_plate] = v);
 
                             content.innerHTML = reqs.map(r => {
                                 const d = r.new_data;
                                 const type = d.request_type || 'Unknown';
                                 const username = userMap[r.requester_id] || 'Ẩn danh';
-                                let details = '';
-                                if(type === 'update_vehicle_info') {
-                                    details = `
-                                        <p><strong>BKS:</strong> ${d.license_plate}</p>
-                                        <p><strong>Đơn vị:</strong> ${d.operator}</p>
-                                        <p><strong>Tuyến:</strong> ${d.route || ''}</p>
-                                        <p><strong>Model:</strong> ${d.model || ''}</p>
-                                        <p><strong>Note:</strong> ${d.note || ''}</p>
-                                    `;
-                                } else if(type === 'update_history') {
-                                    details = `<p><strong>Cập nhật lịch sử:</strong> ${d.history_items.length} mục</p>`;
-                                    d.history_items.forEach(h => {
-                                        details += `<p class="pl-2 border-l-2 border-gray-300 mb-1">- ${h.operator} (${h.route})</p>`;
-                                    });
-                                }
+                                const curV = vMap[r.license_plate] || {};
 
-                                return `
-                                <div class="admin-card">
-                                    <div class="admin-card-header">
-                                        <span class="font-bold text-xs uppercase">${type}</span>
-                                        <span class="text-xs text-gray-500">${username}</span>
-                                    </div>
-                                    <div class="admin-card-body text-xs">
-                                        <div class="mb-2 scroll-y max-h-40 overflow-auto">
-                                            ${details}
+                                if(type === 'update_vehicle_info') {
+                                    const tagNew = '<span class="text-red-500 font-bold ml-1 text-[9px]">[MỚI]</span>';
+                                    return `
+                                    <div class="admin-card overflow-visible">
+                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-blue-600">SỬA THÔNG TIN</span><span class="text-xs text-gray-500">${username}</span></div>
+                                        <div class="admin-card-body text-xs">
+                                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                                <div><span class="admin-label">BKS ${d.license_plate !== curV.license_plate ? tagNew : ''}</span><input type="text" id="req-plate-${r.id}" value="${d.license_plate}" class="admin-input font-bold uppercase"></div>
+                                                <div class="relative">
+                                                    <span class="admin-label">Đơn vị ${d.operator !== curV.operator ? tagNew : ''}</span>
+                                                    <input type="text" id="req-op-${r.id}" value="${d.operator}" class="admin-input" oninput="app.utils.triggerSuggestion('req-op-${r.id}', 'req-sug-op-${r.id}', this.value, 'operator')">
+                                                    <div id="req-sug-op-${r.id}" class="suggestion-box"></div>
+                                                </div>
+                                                <div class="relative">
+                                                    <span class="admin-label">Model ${d.model !== curV.model ? tagNew : ''}</span>
+                                                    <input type="text" id="req-model-${r.id}" value="${d.model || ''}" class="admin-input" oninput="app.utils.triggerSuggestion('req-model-${r.id}', 'req-sug-model-${r.id}', this.value, 'model')">
+                                                    <div id="req-sug-model-${r.id}" class="suggestion-box"></div>
+                                                </div>
+                                                <div><span class="admin-label">Tuyến ${d.route !== curV.route_no ? tagNew : ''}</span><input type="text" id="req-route-${r.id}" value="${d.route || ''}" class="admin-input"></div>
+                                            </div>
+                                            <div class="mb-2"><span class="admin-label">Loại xe ${d.type !== curV.type ? tagNew : ''}</span><select id="req-type-${r.id}" class="admin-input"><option value="bus" ${d.type==='bus'?'selected':''}>Xe buýt</option><option value="coach" ${d.type==='coach'?'selected':''}>Xe khách</option></select></div>
+                                            <div class="mb-2"><span class="admin-label">Vị trí (Chỉ cập nhật ảnh này)</span><input type="text" id="req-loc-${r.id}" value="${d.location || ''}" class="admin-input"></div>
+                                            <div class="mb-2"><span class="admin-label">Note (Chỉ cập nhật ảnh này)</span><textarea id="req-note-${r.id}" class="admin-input">${d.note || ''}</textarea></div>
+                                            
+                                            <div class="flex gap-2 mt-3">
+                                                <button onclick="app.admin.approveReq('${r.id}', this, 'info')" class="flex-1 bg-green-600 text-white py-1.5 font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                                <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">HỦY</button>
+                                            </div>
                                         </div>
-                                        <div class="flex gap-2 mt-2">
-                                            <button onclick="app.admin.approveReq('${r.id}', this)" class="flex-1 bg-green-600 text-white py-1.5 font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                            <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">HỦY</button>
+                                    </div>`;
+                                } else if(type === 'update_history') {
+                                    let details = `<p class="mb-2 font-bold text-red-500">[MỚI] Cập nhật ${d.history_items.length} mục lịch sử:</p>`;
+                                    d.history_items.forEach(h => { details += `<p class="pl-2 border-l-2 border-gray-300 mb-1">- ${h.operator} (${h.route})</p>`; });
+                                    return `
+                                    <div class="admin-card">
+                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-amber-600">SỬA LỊCH SỬ XE: ${r.license_plate}</span><span class="text-xs text-gray-500">${username}</span></div>
+                                        <div class="admin-card-body text-xs">
+                                            <div class="mb-3 scroll-y max-h-40 overflow-auto">${details}</div>
+                                            <div class="flex gap-2">
+                                                <button onclick="app.admin.approveReq('${r.id}', this, 'history')" class="flex-1 bg-green-600 text-white py-1.5 font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                                <button onclick="app.admin.denyReq('${r.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">HỦY</button>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>`;
+                                    </div>`;
+                                }
                             }).join('');
                         }
                     } catch (err) {
@@ -2514,47 +2579,44 @@
                     }
                     catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-                approveReq: async (id, btn) => {
+                approveReq: async (id, btn, reqType = 'info') => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
                         const { data: req } = await window.sb.from('edit_requests').select('*').eq('id', id).single();
-                        const d = req.new_data;
+                        
+                        if (reqType === 'info') {
+                            const plate = document.getElementById(`req-plate-${id}`).value;
+                            const op = document.getElementById(`req-op-${id}`).value;
+                            const type = document.getElementById(`req-type-${id}`).value;
+                            const route = document.getElementById(`req-route-${id}`).value;
+                            const model = document.getElementById(`req-model-${id}`).value;
+                            const loc = document.getElementById(`req-loc-${id}`).value;
+                            const note = document.getElementById(`req-note-${id}`).value;
 
-                        if (d.request_type === 'update_vehicle_info') {
                             const { error: vError } = await window.sb.from('vehicles').upsert({
-                                license_plate: d.license_plate,
-                                operator: d.operator,
-                                type: d.type,
-                                route_no: d.route,
-                                model: d.model
+                                license_plate: plate, operator: op, type: type, route_no: route, model: model
                             }, { onConflict: 'license_plate' });
                             if (vError) throw vError;
 
-                            if(d.photo_id) {
+                            if(req.new_data.photo_id) {
                                 const { error: pError } = await window.sb.from('photos').update({
-                                    license_plate: d.license_plate,
-                                    note: d.note,
-                                    location: d.location
-                                }).eq('id', d.photo_id);
+                                    license_plate: plate, note: note, location: loc
+                                }).eq('id', req.new_data.photo_id);
                                 if (pError) throw pError;
                             }
-                        } else if (d.request_type === 'update_history') {
+                        } else {
+                            // History request (Giữ nguyên new_data của user gửi lên)
+                            const d = req.new_data;
                             await window.sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
                             if (d.history_items && d.history_items.length > 0) {
                                 const newItems = d.history_items.map((item, index) => ({
-                                    license_plate: req.license_plate,
-                                    operator: item.operator,
-                                    route: item.route,
-                                    note: item.note,
-                                    display_order: index
+                                    license_plate: req.license_plate, operator: item.operator, route: item.route, note: item.note, display_order: index
                                 }));
                                 await window.sb.from('vehicle_history').insert(newItems);
                             }
                         }
                         await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); 
-                        
                         await app.notifications.add(req.requester_id, `Yêu cầu chỉnh sửa cho xe ${req.license_plate} đã được duyệt.`);
-
                         app.admin.loadTab('requests');
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
@@ -2870,7 +2932,11 @@
                             document.getElementById('up-camera').value = app.currentExif.camera;
                             document.getElementById('up-exif-params').value = app.currentExif.params;
 
-                            if (dateTimeOriginal) {
+                            if (!dateTimeOriginal) {
+                                app.ui.showAlert("Ảnh không chứa thông tin ngày chụp (EXIF Date). Việc có ngày chụp gốc là bắt buộc. Vui lòng chọn file ảnh nguyên bản.");
+                                e.target.value = '';
+                                return;
+                            } else {
                                 const datePart = dateTimeOriginal.split(' ')[0].replace(/:/g, '-');
                                 document.getElementById('up-date').value = datePart;
                             }
@@ -3471,15 +3537,11 @@
                     } catch (e) { mapEl.style.display = 'none'; }
                 },
 
-                triggerSuggestion: async (inputId, suggestionId, query) => {
+                triggerSuggestion: async (inputId, suggestionId, query, field = 'model') => {
                     const box = document.getElementById(suggestionId);
-
                     if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
 
-                    if(query.length < 1) {
-                        box.classList.remove('active');
-                        return;
-                    }
+                    if(query.length < 1) { box.classList.remove('active'); return; }
 
                     if (app.suggestionControllers && app.suggestionControllers[inputId]) {
                         app.suggestionControllers[inputId].abort();
@@ -3492,33 +3554,24 @@
                     try {
                         const { data, error } = await window.sb
                             .from('vehicles')
-                            .select('model')
-                            .ilike('model', `%${query}%`)
-                            .limit(10)
+                            .select(field)
+                            .ilike(field, `%${query}%`)
+                            .limit(15)
                             .abortSignal(controller.signal);
 
-                        if (error) {
-                            if (error.code === 20 || error.name === 'AbortError') return;
-                            throw error;
-                        }
+                        if (error) { if (error.code === 20 || error.name === 'AbortError') return; throw error; }
 
                         if(data && data.length > 0) {
-                            const uniqueModels =[...new Set(data.map(item => item.model))];
-                            if(uniqueModels.length > 0) {
-                                box.innerHTML = uniqueModels.map(m =>
-                                    `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${m}'; document.getElementById('${suggestionId}').classList.remove('active');">${m}</div>`
+                            const uniqueVals =[...new Set(data.map(item => item[field]).filter(Boolean))];
+                            if(uniqueVals.length > 0) {
+                                box.innerHTML = uniqueVals.map(v =>
+                                    `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${v}'; document.getElementById('${suggestionId}').classList.remove('active');">${v}</div>` 
                                 ).join('');
                                 box.classList.add('active');
-                            } else {
-                                box.classList.remove('active');
-                            }
-                        } else {
-                            box.classList.remove('active');
-                        }
+                            } else { box.classList.remove('active'); }
+                        } else { box.classList.remove('active'); }
                     } catch (e) {
-                        if (e.name !== 'AbortError' && e.message !== 'The user aborted a request.') {
-                            console.log("Suggestion error (ignored):", e.message);
-                        }
+                        if (e.name !== 'AbortError' && e.message !== 'The user aborted a request.') console.log("Suggestion error:", e.message);
                     }
                 },
 
