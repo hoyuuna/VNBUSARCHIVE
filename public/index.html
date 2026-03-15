@@ -325,14 +325,16 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         /* --- CSS CHO MỤC ĐỀ XUẤT --- */
         .bg-gradient-animated {
-            background: linear-gradient(270deg, #ffdde1, #ee9ca7, #e0c3fc, #8ec5fc);
-            background-size: 800% 800%;
-            animation: gradientAnimation 10s ease infinite;
+            /* Góc 135 độ (chéo từ trên trái xuống dưới phải), pha các tone xanh nhạt và hồng nhạt */
+            background: linear-gradient(135deg, #a1c4fd, #c2e9fb, #ffdde1, #fbc2eb);
+            background-size: 300% 300%;
+            animation: gradientMove 10s ease-in-out infinite;
         }
-        @keyframes gradientAnimation {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        
+        @keyframes gradientMove {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
         }
     </style>
 </head>
