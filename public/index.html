@@ -376,6 +376,21 @@
         </div>
     </div>
 
+    <!-- CUSTOM PROMPT MODAL -->
+    <div id="custom-prompt-modal" class="hidden fixed inset-0 z-[5000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="custom-prompt-content" class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all opacity-0 scale-95">
+            <div class="p-5">
+                <h3 id="custom-prompt-title" class="text-lg font-bold text-gray-900 mb-2">Nhập thông tin</h3>
+                <p id="custom-prompt-msg" class="text-sm text-gray-500 mb-3"></p>
+                <textarea id="custom-prompt-input" rows="3" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all" placeholder="Nhập nội dung..."></textarea>
+            </div>
+            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                <button type="button" id="custom-prompt-ok-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">Xác nhận</button>
+                <button type="button" onclick="app.ui.closePrompt()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">Hủy</button>
+            </div>
+        </div>
+    </div>
+
     <!-- BẢNG TIN VNBUSARCHIVE MODAL -->
     <div id="newsboard-modal" class="hidden fixed inset-0 z-[4000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-6">
         <div id="newsboard-content" class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] md:h-[75vh] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95">
@@ -669,15 +684,23 @@
                         <img id="detail-img" src="" class="w-full h-auto block rounded-md">
                         <div class="bg-gray-50 px-3 py-2 mt-1.5 flex justify-between items-center text-xs text-gray-600 border border-gray-100 rounded-md">
                             <div id="detail-copyright">...</div>
-                            <button onclick="app.views.loadReport()" class="text-gray-400 hover:text-red-600 font-bold flex items-center gap-1 transition">
-                                <i class="fa-solid fa-flag"></i> Báo cáo
+                            <button onclick="app.views.loadContact()" class="text-gray-400 hover:text-red-600 font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-headset"></i> Liên hệ hỗ trợ
                             </button>
                         </div>
                     </div>
                     
                     <!-- BOX LÝ DO TỪ CHỐI (MẶC ĐỊNH ẨN) -->
-                    <div id="denial-reason-box" class="hidden bg-red-50 text-red-700 p-3 rounded-md border border-red-200 mt-3 text-sm font-bold">
-                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Lý do từ chối: <span id="denial-reason-text" class="font-normal block mt-1 text-xs"></span>
+                    <div id="denial-reason-box" class="hidden bg-red-50 p-4 rounded-md border border-red-200 mt-4 mb-6 shadow-sm">
+                        <div class="flex items-center gap-2 text-red-700 font-bold text-sm mb-1">
+                            <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                            <span>Lý do từ chối:</span>
+                        </div>
+                        <div id="denial-reason-text" class="text-red-800 text-sm ml-6 mb-3"></div>
+                        <hr class="border-red-200 my-2">
+                        <p class="text-xs text-red-600 ml-6">
+                            Vui lòng tham khảo <a href="https://github.com/hoyuuna/VNBUSARCHIVE/blob/main/Requirements.md" target="_blank" class="font-bold underline hover:text-red-800">yêu cầu</a> vào lần tới hoặc bấm vào <a href="/contact" class="font-bold underline hover:text-red-800">đây</a> nếu bạn nghĩ đây là một sai lầm.
+                        </p>
                     </div>
 
                     <div class="bg-white mb-6 relative rounded-lg border border-vbs-border p-4 shadow-sm">
@@ -788,9 +811,12 @@
                             <tr><td class="label">Lượt xem</td><td class="value" id="stat-views">0</td></tr>
                             <tr><td class="label">Lượt thích</td><td class="value" id="stat-likes">0</td></tr>
                         </table>
-                        <div class="p-4 text-center bg-gray-50 border-t border-vbs-border">
+                        <div class="p-4 text-center bg-gray-50 border-t border-vbs-border flex flex-col gap-2">
                              <button id="btn-like" onclick="app.utils.handleLike()" class="w-full bg-black text-white py-2.5 text-sm font-bold rounded-md hover:bg-gray-800 transition shadow-sm">
                                 <i class="fa-regular fa-thumbs-up mr-1"></i> Thích ảnh này
+                             </button>
+                             <button id="btn-request-delete" onclick="app.photo.requestDelete()" class="w-full border border-red-500 text-red-600 py-2.5 text-sm font-bold rounded-md hover:bg-red-50 transition shadow-sm hidden">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh
                              </button>
                         </div>
                     </div>
@@ -812,12 +838,12 @@
             </div>
         </div>
 
-        <div id="report" class="view-section">
+        <div id="contact" class="view-section">
             <div class="max-w-3xl mx-auto">
                 <div class="text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm inline-flex items-center gap-2">
                     <span onclick="app.views.switch('home')" class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                    <span class="font-bold text-black">Báo cáo vi phạm</span>
+                    <span class="font-bold text-black">Liên hệ hỗ trợ</span>
                 </div>
                 <div class="bg-white border border-vbs-border rounded-lg shadow-sm overflow-hidden p-4 flex justify-center">
                     <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScrDrQwfEOcsDLMpdCmrtzbjvjaFrqWDbuoWi46PSnc5sRlCw/viewform?embedded=true" width="640" height="645" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
@@ -964,9 +990,10 @@
         <div id="admin" class="view-section">
             <h2 class="text-2xl font-bold font-logo mb-6 border-b border-gray-200 pb-4 uppercase tracking-tight">Quản trị hệ thống</h2>
 
-            <div class="flex gap-3 mb-6">
-                <button onclick="app.admin.loadTab('photos')" id="adm-tab-photos" class="px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition">Duyệt ảnh (<span id="count-photos">0</span>)</button>
-                <button onclick="app.admin.loadTab('requests')" id="adm-tab-requests" class="px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition">Duyệt yêu cầu sửa (<span id="count-requests">0</span>)</button>
+            <div class="flex gap-3 mb-6 overflow-x-auto pb-2">
+                <button onclick="app.admin.loadTab('photos')" id="adm-tab-photos" class="px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition whitespace-nowrap">Duyệt ảnh (<span id="count-photos">0</span>)</button>
+                <button onclick="app.admin.loadTab('requests')" id="adm-tab-requests" class="px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition whitespace-nowrap">Duyệt yêu cầu sửa (<span id="count-requests">0</span>)</button>
+                <button onclick="app.admin.loadTab('delete')" id="adm-tab-delete" class="px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition whitespace-nowrap">Quản lý Xóa (<span id="count-delete">0</span>)</button>
             </div>
 
             <div id="admin-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -985,8 +1012,8 @@
                         <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
                         <p id="acc-email" class="text-sm text-gray-500 mb-2">...</p>
                         
-                        <button id="btn-report-profile" onclick="app.views.loadReport()" class="hidden mx-auto text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition mb-4">
-                            <i class="fa-solid fa-flag"></i> Báo cáo người dùng này
+                        <button id="btn-report-profile" onclick="app.views.loadContact()" class="hidden mx-auto text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition mb-4">
+                            <i class="fa-solid fa-headset"></i> Liên hệ hỗ trợ
                         </button>
 
                         <div id="acc-private-controls" class="mt-4 pt-4 border-t border-gray-100 hidden">
@@ -1198,6 +1225,46 @@
                 }
             },
 
+            photo: {
+                requestDelete: async () => {
+                    if (!app.user || !app.currentPhoto) return;
+                    
+                    const isPending = app.currentPhoto.status === 'pending';
+                    const isOwner = app.user.id === app.currentPhoto.uploader_id;
+                    const isAdmin = app.role === 'admin';
+                    
+                    if (!isOwner && !isAdmin) {
+                        app.ui.showAlert("Bạn không có quyền xóa ảnh này.");
+                        return;
+                    }
+                    
+                    if (isPending && (isOwner || isAdmin)) {
+                        // Direct delete for pending photos
+                        if (!confirm("Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.")) return;
+                        
+                        try {
+                            // Delete photo from storage and database
+                            await window.sb.from('photos').delete().eq('id', app.currentPhoto.id);
+                            app.ui.showAlert("Ảnh đã được xóa thành công.");
+                            app.views.loadHome();
+                        } catch (err) {
+                            app.ui.showAlert("Lỗi khi xóa ảnh: " + err.message);
+                        }
+                    } else if (isOwner) {
+                        // Submit delete request for approved photos
+                        const { data, error } = await window.sb.from('delete_requests').insert({
+                            requester_id: app.user.id,
+                            photo_id: app.currentPhoto.id,
+                            status: 'pending'
+                        }).select().single();
+                        
+                        if (error) throw error;
+                        
+                        app.ui.showAlert("Yêu cầu xóa ảnh đã được gửi và đang chờ Admin duyệt.");
+                    }
+                }
+            },
+
             init: async () => {
                 // Tắt màn hình loading và hiển thị app
                 setTimeout(() => {
@@ -1406,8 +1473,8 @@
                     app.views.switch('upload', false);
                 } else if (path === '/admin') {
                     app.views.switch('admin', false);
-                } else if (path === '/report') {
-                    app.views.loadReport();
+                } else if (path === '/contact') {
+                    app.views.loadContact();
                 } else if (path.startsWith('/photo/')) {
                     const id = path.split('/')[2];
                     if(id) app.views.loadDetail(id);
@@ -1755,6 +1822,7 @@
 
                 loadHome: async () => {
                     app.currentViewMode = 'home';
+                    document.title = 'VNBUSARCHIVE - Kho lưu trữ xe buýt Việt Nam';
                     document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('db-stats-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
@@ -1993,6 +2061,7 @@
                     }
 
                     app.views.switch('account', false);
+                    document.title = isOwnProfile ? 'Tài khoản của tôi - VNBUSARCHIVE' : `Hồ sơ: ${targetUsername} - VNBUSARCHIVE`;
 
                     const { data: profile } = await window.sb.from('profiles').select('id, username, avatar_url, role').eq('username', targetUsername).single();
 
@@ -2162,6 +2231,14 @@
                     // -------------------------------------------------
 
                     const isDenied = photo.status === 'denied';
+                    const isPending = photo.status === 'pending';
+                    
+                    if (isPending) {
+                        if (!app.user || app.user.id !== photo.uploader_id) {
+                            app.ui.showAlert("Bạn không có quyền xem ảnh đang chờ duyệt này.");
+                            return app.views.loadHome();
+                        }
+                    }
                     
                     if (isDenied) {
                         if (!app.user || app.user.id !== photo.uploader_id) {
@@ -2181,6 +2258,7 @@
                     }
 
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || '---'}`;
+                    document.title = `${photo.license_plate} - ${v?.operator || '---'} - VNBUSARCHIVE`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     document.getElementById('detail-img').src = photo.url;
                     
@@ -2229,6 +2307,7 @@
                     }
 
                     const likeBtn = document.getElementById('btn-like');
+                    const deleteBtn = document.getElementById('btn-request-delete');
 
                     if(isLikedByMe || isDenied) {
                         likeBtn.classList.replace('bg-black', 'bg-gray-400');
@@ -2238,6 +2317,24 @@
                         likeBtn.classList.replace('bg-gray-400', 'bg-black');
                         likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                         likeBtn.disabled = false;
+                    }
+
+                    // Show/hide delete request button
+                    if (app.user && (app.user.id === photo.uploader_id || app.role === 'admin')) {
+                        deleteBtn.classList.remove('hidden');
+                        if (isPending) {
+                            deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh (Đang chờ duyệt)';
+                            deleteBtn.classList.replace('border-red-500', 'border-gray-500');
+                            deleteBtn.classList.replace('text-red-600', 'text-gray-600');
+                            deleteBtn.classList.replace('hover:bg-red-50', 'hover:bg-gray-50');
+                        } else {
+                            deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh';
+                            deleteBtn.classList.replace('border-gray-500', 'border-red-500');
+                            deleteBtn.classList.replace('text-gray-600', 'text-red-600');
+                            deleteBtn.classList.replace('hover:bg-gray-50', 'hover:bg-red-50');
+                        }
+                    } else {
+                        deleteBtn.classList.add('hidden');
                     }
 
                     const historyPlate = v?.license_plate || photo.license_plate;
@@ -2292,12 +2389,13 @@
                     if(document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                 },
 
-                loadReport: () => {
-                    if (window.location.pathname !== '/report') {
-                        window.location.href = '/report';
+                loadContact: () => {
+                    if (window.location.pathname !== '/contact') {
+                        window.location.href = '/contact';
                         return;
                     }
-                    app.views.switch('report', false);
+                    document.title = 'Liên hệ hỗ trợ - VNBUSARCHIVE';
+                    app.views.switch('contact', false);
                 }
             },
 
@@ -2478,11 +2576,13 @@
                     try {
                         const { count: pCount } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
                         const { count: rCount } = await window.sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+                        const { count: dCount } = await window.sb.from('delete_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
 
                         document.getElementById('count-photos').innerText = pCount || 0;
                         document.getElementById('count-requests').innerText = rCount || 0;
+                        document.getElementById('count-delete').innerText = dCount || 0;
 
-                        return (pCount || 0) + (rCount || 0);
+                        return (pCount || 0) + (rCount || 0) + (dCount || 0);
                     } catch(e) { console.error(e); return 0; }
                 },
 
@@ -2519,6 +2619,7 @@
 
                     document.getElementById('adm-tab-photos').className = tab === 'photos' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
                     document.getElementById('adm-tab-requests').className = tab === 'requests' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
+                    document.getElementById('adm-tab-delete').className = tab === 'delete' ? "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition" : "px-5 py-2 bg-white border border-gray-300 text-gray-600 font-bold rounded-md text-sm hover:bg-gray-50 transition";
 
                     try {
                         if (tab === 'photos') {
@@ -2576,6 +2677,31 @@
                                     </div>
                                 </div>`
                             }).join('');
+                        } else if (tab === 'delete') {
+                            let { data: deleteReqs, error } = await window.sb.from('delete_requests').select('*, photos(id, url, license_plate), profiles(username)').eq('status', 'pending');
+                            if(error) throw error;
+                            if(!deleteReqs || deleteReqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu xóa nào.</p>'; return; }
+
+                            content.innerHTML = deleteReqs.map(req => `
+                                <div class="admin-card overflow-visible">
+                                    <div class="admin-card-header">
+                                        <span class="font-bold text-xs uppercase text-red-600">YÊU CẦU XÓA</span>
+                                        <span class="text-xs text-gray-500">${req.profiles?.username || 'Ẩn danh'}</span>
+                                    </div>
+                                    <div class="relative h-32 bg-gray-200">
+                                        <img src="${req.photos?.url}" class="w-full h-full object-cover">
+                                        <button onclick="app.admin.openZoom('${req.photos?.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
+                                    </div>
+                                    <div class="admin-card-body text-xs">
+                                        <p class="font-bold text-sm mb-2">${req.photos?.license_plate}</p>
+                                        <p class="text-gray-500 mb-3">Ngày yêu cầu: ${new Date(req.created_at).toLocaleDateString('vi-VN')}</p>
+                                        <div class="flex gap-2 mt-3">
+                                            <button onclick="app.admin.directDelete('${req.photo_id}', '${req.requester_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">XÓA ẢNH</button>
+                                            <button onclick="app.admin.approveDeleteReq('${req.id}', '${req.photo_id}', '${req.requester_id}', this)" class="flex-1 bg-gray-600 text-white py-1.5 font-bold rounded hover:bg-gray-700">TỪ CHỐI</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('');
                         } else {
                             let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if(error) throw error;
@@ -2673,20 +2799,25 @@
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 denyPhoto: async (id, uploaderId, btn) => {
-                    const reason = prompt("Vui lòng nhập lý do từ chối:");
-                    if (reason === null) return; 
-                    if (!reason.trim()) return alert("Bắt buộc phải nhập lý do!");
+                    app.ui.showPrompt("Vui lòng nhập lý do từ chối:", "", (reason) => {
+                        if (!reason.trim()) {
+                            app.ui.showAlert("Bắt buộc phải nhập lý do!");
+                            return;
+                        }
 
-                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
-                    try { 
-                        await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', id); 
-                        
-                        const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
-                        await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã bị từ chối với lý do: ${reason}`);
+                        btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                        (async () => {
+                            try { 
+                                await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', id); 
+                                
+                                const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
+                                await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã bị từ chối với lý do: ${reason}`);
 
-                        app.admin.loadTab('photos');
-                    }
-                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                                app.admin.loadTab('photos');
+                            }
+                            catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                        })();
+                    });
                 },
                 approveReq: async (id, btn, reqType = 'info') => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
@@ -2740,6 +2871,43 @@
                         app.admin.loadTab('requests');
                     }
                     catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                },
+                directDelete: async (photoId, requesterId, btn) => {
+                    if (!confirm("Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.")) return;
+                    
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try {
+                        // Delete photo from database
+                        await window.sb.from('photos').delete().eq('id', photoId);
+                        
+                        // Update delete request status
+                        await window.sb.from('delete_requests').update({ status: 'approved' }).eq('photo_id', photoId);
+                        
+                        await app.notifications.add(requesterId, "Yêu cầu xóa ảnh của bạn đã được duyệt.");
+                        app.admin.loadTab('delete');
+                    } catch (err) { 
+                        app.ui.showAlert("Lỗi: " + err.message); 
+                    } finally { 
+                        btn.innerText = "XÓA ẢNH"; 
+                        btn.disabled = false; 
+                        btn.classList.remove('btn-loading'); 
+                    }
+                },
+                approveDeleteReq: async (reqId, photoId, requesterId, btn) => {
+                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    try {
+                        // Update delete request status to denied
+                        await window.sb.from('delete_requests').update({ status: 'denied' }).eq('id', reqId);
+                        
+                        await app.notifications.add(requesterId, "Yêu cầu xóa ảnh của bạn đã bị từ chối.");
+                        app.admin.loadTab('delete');
+                    } catch (err) { 
+                        app.ui.showAlert("Lỗi: " + err.message); 
+                    } finally { 
+                        btn.innerText = "TỪ CHỐI"; 
+                        btn.disabled = false; 
+                        btn.classList.remove('btn-loading'); 
+                    }
                 }
             },
 
@@ -3948,6 +4116,62 @@
                         modal.classList.add('hidden');
                         content.classList.remove('modal-content-leave');
                         app.ui.unlockScroll();
+                    }, 200);
+                },
+                showPrompt: (msg, defaultValue = '', callback) => {
+                    const modal = document.getElementById('custom-prompt-modal');
+                    const content = document.getElementById('custom-prompt-content');
+                    const titleEl = document.getElementById('custom-prompt-title');
+                    const msgEl = document.getElementById('custom-prompt-msg');
+                    const inputEl = document.getElementById('custom-prompt-input');
+                    const okBtn = document.getElementById('custom-prompt-ok-btn');
+                    
+                    titleEl.innerText = "Nhập thông tin";
+                    msgEl.innerText = msg;
+                    inputEl.value = defaultValue;
+                    
+                    modal.classList.remove('hidden');
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
+                    app.promptCallback = callback;
+                    app.ui.lockScroll();
+                    
+                    // Focus on input after animation
+                    setTimeout(() => {
+                        inputEl.focus();
+                        inputEl.select();
+                    }, 200);
+                    
+                    // Handle enter key
+                    inputEl.onkeydown = (e) => {
+                        if (e.key === 'Enter') {
+                            app.ui.closePrompt(true);
+                        }
+                    };
+                    
+                    // Handle OK button
+                    okBtn.onclick = () => app.ui.closePrompt(true);
+                },
+                closePrompt: (isOk) => {
+                    const modal = document.getElementById('custom-prompt-modal');
+                    const content = document.getElementById('custom-prompt-content');
+                    const inputEl = document.getElementById('custom-prompt-input');
+                    
+                    content.classList.remove('modal-content-enter');
+                    content.classList.add('modal-content-leave');
+                    
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        content.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                        
+                        if (isOk && app.promptCallback) {
+                            const value = inputEl.value.trim();
+                            app.promptCallback(value);
+                        }
+                        
+                        app.promptCallback = null;
+                        inputEl.value = '';
                     }, 200);
                 },
                 lockScroll: () => document.body.classList.add('no-scroll'),
