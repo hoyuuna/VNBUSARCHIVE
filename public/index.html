@@ -1252,9 +1252,13 @@
                         }
                     } else if (isOwner) {
                         // Submit delete request for approved photos
-                        const { data, error } = await window.sb.from('delete_requests').insert({
+                        const { data, error } = await window.sb.from('edit_requests').insert({
                             requester_id: app.user.id,
-                            photo_id: app.currentPhoto.id,
+                            license_plate: app.currentPhoto.license_plate,
+                            new_data: {
+                                request_type: 'delete_photo',
+                                photo_id: app.currentPhoto.id
+                            },
                             status: 'pending'
                         }).select().single();
                         
@@ -2575,15 +2579,23 @@
                 refreshCounts: async () => {
                     try {
                         const { count: pCount } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-                        const { count: rCount } = await window.sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-                        const { count: dCount } = await window.sb.from('delete_requests').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+                        const { data: reqs } = await window.sb.from('edit_requests').select('new_data').eq('status', 'pending');
+                        
+                        let editCount = 0;
+                        let delCount = 0;
+                        if(reqs) {
+                            reqs.forEach(r => {
+                                if(r.new_data.request_type === 'delete_photo') delCount++;
+                                else editCount++;
+                            });
+                        }
 
                         document.getElementById('count-photos').innerText = pCount || 0;
-                        document.getElementById('count-requests').innerText = rCount || 0;
-                        document.getElementById('count-delete').innerText = dCount || 0;
-
-                        return (pCount || 0) + (rCount || 0) + (dCount || 0);
-                    } catch(e) { console.error(e); return 0; }
+                        document.getElementById('count-requests').innerText = editCount;
+                        document.getElementById('count-delete').innerText = delCount;
+                        
+                        return (pCount || 0) + editCount + delCount;
+                    } catch (err) { console.error("Lỗi đếm:", err); return 0; }
                 },
 
                 openZoom: (url) => {
@@ -2678,30 +2690,48 @@
                                 </div>`
                             }).join('');
                         } else if (tab === 'delete') {
-                            let { data: deleteReqs, error } = await window.sb.from('delete_requests').select('*, photos(id, url, license_plate), profiles(username)').eq('status', 'pending');
+                            let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if(error) throw error;
+                            
+                            // Filter only delete requests
+                            const deleteReqs = reqs ? reqs.filter(r => r.new_data.request_type === 'delete_photo') : [];
+                            
                             if(!deleteReqs || deleteReqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu xóa nào.</p>'; return; }
 
-                            content.innerHTML = deleteReqs.map(req => `
+                            // Get photo details for delete requests
+                            const photoIds = deleteReqs.map(r => r.new_data.photo_id);
+                            const { data: photos } = await window.sb.from('photos').select('id, url, license_plate').in('id', photoIds);
+                            const photoMap = {}; if(photos) photos.forEach(p => photoMap[p.id] = p);
+
+                            // Get user details
+                            const userIds = deleteReqs.map(r => r.requester_id);
+                            const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
+                            const userMap = {}; if(users) users.forEach(u => userMap[u.id] = u.username);
+
+                            content.innerHTML = deleteReqs.map(req => {
+                                const photo = photoMap[req.new_data.photo_id];
+                                const username = userMap[req.requester_id] || 'Ẩn danh';
+                                
+                                return `
                                 <div class="admin-card overflow-visible">
                                     <div class="admin-card-header">
                                         <span class="font-bold text-xs uppercase text-red-600">YÊU CẦU XÓA</span>
-                                        <span class="text-xs text-gray-500">${req.profiles?.username || 'Ẩn danh'}</span>
+                                        <span class="text-xs text-gray-500">${username}</span>
                                     </div>
                                     <div class="relative h-32 bg-gray-200">
-                                        <img src="${req.photos?.url}" class="w-full h-full object-cover">
-                                        <button onclick="app.admin.openZoom('${req.photos?.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
+                                        <img src="${photo?.url}" class="w-full h-full object-cover">
+                                        <button onclick="app.admin.openZoom('${photo?.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
                                     </div>
                                     <div class="admin-card-body text-xs">
-                                        <p class="font-bold text-sm mb-2">${req.photos?.license_plate}</p>
+                                        <p class="font-bold text-sm mb-2">${photo?.license_plate}</p>
                                         <p class="text-gray-500 mb-3">Ngày yêu cầu: ${new Date(req.created_at).toLocaleDateString('vi-VN')}</p>
                                         <div class="flex gap-2 mt-3">
-                                            <button onclick="app.admin.directDelete('${req.photo_id}', '${req.requester_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">XÓA ẢNH</button>
-                                            <button onclick="app.admin.approveDeleteReq('${req.id}', '${req.photo_id}', '${req.requester_id}', this)" class="flex-1 bg-gray-600 text-white py-1.5 font-bold rounded hover:bg-gray-700">TỪ CHỐI</button>
+                                            <button onclick="app.admin.directDelete('${req.new_data.photo_id}', '${req.requester_id}', '${req.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">XÓA ẢNH</button>
+                                            <button onclick="app.admin.approveDeleteReq('${req.id}', '${req.new_data.photo_id}', '${req.requester_id}', this)" class="flex-1 bg-gray-600 text-white py-1.5 font-bold rounded hover:bg-gray-700">TỪ CHỐI</button>
                                         </div>
                                     </div>
-                                </div>
-                            `).join('');
+                                </div>`
+                            }).join('');
                         } else {
                             let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if(error) throw error;
@@ -2872,7 +2902,7 @@
                     }
                     catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-                directDelete: async (photoId, requesterId, btn) => {
+                directDelete: async (photoId, requesterId, reqId, btn) => {
                     if (!confirm("Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.")) return;
                     
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
@@ -2880,8 +2910,8 @@
                         // Delete photo from database
                         await window.sb.from('photos').delete().eq('id', photoId);
                         
-                        // Update delete request status
-                        await window.sb.from('delete_requests').update({ status: 'approved' }).eq('photo_id', photoId);
+                        // Update delete request status to approved
+                        await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', reqId);
                         
                         await app.notifications.add(requesterId, "Yêu cầu xóa ảnh của bạn đã được duyệt.");
                         app.admin.loadTab('delete');
@@ -2897,7 +2927,7 @@
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
                         // Update delete request status to denied
-                        await window.sb.from('delete_requests').update({ status: 'denied' }).eq('id', reqId);
+                        await window.sb.from('edit_requests').update({ status: 'denied' }).eq('id', reqId);
                         
                         await app.notifications.add(requesterId, "Yêu cầu xóa ảnh của bạn đã bị từ chối.");
                         app.admin.loadTab('delete');
