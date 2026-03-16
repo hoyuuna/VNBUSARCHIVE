@@ -2703,7 +2703,8 @@
                             <div class="col-span-full"><h3 class="font-bold text-sm mb-3 uppercase border-b pb-2">Danh sách user yêu cầu xóa</h3></div>
                             `;
 
-                            let { data: reqs, error } = await window.sb.from('edit_requests').select('*, profiles(username)').eq('status', 'pending');
+                            // SỬA Ở ĐÂY: Xóa chữ profiles(username) đi
+                            let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if(error) throw error;
                             
                             const deleteReqs = reqs ? reqs.filter(r => r.new_data.request_type === 'delete_photo') :[];
@@ -2713,13 +2714,20 @@
                                 return; 
                             }
 
+                            // 1. Map Photos
                             const photoIds = deleteReqs.map(r => r.new_data.photo_id);
                             const { data: photos } = await window.sb.from('photos').select('id, url, license_plate').in('id', photoIds);
                             const photoMap = {}; if(photos) photos.forEach(p => photoMap[p.id] = p);
 
+                            // 2. Map Users thủ công (Tránh lỗi relationship)
+                            const userIds =[...new Set(deleteReqs.map(r => r.requester_id))];
+                            const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
+                            const userMap = {}; if(users) users.forEach(u => userMap[u.id] = u.username);
+
                             html += deleteReqs.map(req => {
                                 const photo = photoMap[req.new_data.photo_id];
-                                const username = req.profiles?.username || 'Ẩn danh';
+                                // 3. Lấy tên từ userMap thủ công
+                                const username = userMap[req.requester_id] || 'Ẩn danh';
                                 const userReason = req.new_data.reason || 'Không có lý do';
                                 
                                 return `
