@@ -1620,7 +1620,10 @@
                 const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
                 if(filterEl) filterName = filterEl.innerText;
 
-                document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${query}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
+                // Dùng phương thức textContent để chống XSS (mã hóa thẻ HTML thành văn bản thuần)
+                const safeQuery = document.createElement('div');
+                safeQuery.textContent = query;
+                document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${safeQuery.textContent}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
                 clearBtn.classList.remove('hidden');
 
                 const grid = document.getElementById('photo-grid');
