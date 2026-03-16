@@ -50,7 +50,8 @@ export default async function handler(req, res) {
                 note: metadata.note,
                 status: 'pending',
                 camera_model: metadata.camera_model,
-                exif_params: metadata.exif_params
+                exif_params: metadata.exif_params,
+                taken_at: metadata.taken_at // <--- ĐÃ FIX LỖI Ở ĐÂY: Thêm trường ngày chụp vào DB
             })
             .select()
             .single();
@@ -63,9 +64,9 @@ export default async function handler(req, res) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     username: "VBS Logger",
-                    embeds: [{
+                    embeds:[{
                         title: "📥 ẢNH MỚI CHỜ DUYỆT (Catbox)",
-                        description: `**BKS:** ${metadata.plate}\n**Máy:** ${metadata.camera_model}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
+                        description: `**BKS:** ${metadata.plate}\n**Máy:** ${metadata.camera_model}\n**Ngày chụp:** ${metadata.taken_at || 'Không rõ'}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
                         thumbnail: { url: publicUrl },
                         color: 16776960
                     }]
