@@ -2939,17 +2939,25 @@
                     finally { btn.innerText = originalText; btn.disabled = false; }
                 },
                 
-                approveDeleteReq: async (reqId, photoId, requesterId, reason, btn) => {
-                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
-                    try {
-                        const finalReason = `Người đăng yêu cầu xóa với lí do "${reason}"`;
-                        await window.sb.from('photos').update({ status: 'denied', denial_reason: finalReason }).eq('id', photoId);
-                        await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', reqId);
-                        
-                        await app.notifications.add(requesterId, `Yêu cầu xóa ảnh của bạn đã được duyệt.`);
-                        app.admin.loadTab('delete');
-                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); }
-                    finally { btn.innerText = "DUYỆT XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                denyReq: async (reqId, btn) => {
+                    app.ui.showPrompt("Nhập lý do từ chối yêu cầu này (Tùy chọn):", "", async (reason) => {
+                        btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
+                        try {
+                            const { data: req } = await window.sb.from('edit_requests').select('requester_id, license_plate, new_data').eq('id', reqId).single();
+                            await window.sb.from('edit_requests').update({ status: 'denied' }).eq('id', reqId);
+                            
+                            let actionName = req.new_data.request_type === 'delete_photo' ? 'xóa ảnh' : 'chỉnh sửa';
+                            let reasonMsg = reason ? ` Lý do: ${reason}` : '';
+                            await app.notifications.add(req.requester_id, `Yêu cầu ${actionName} cho xe ${req.license_plate} của bạn đã bị từ chối.${reasonMsg}`);
+                            
+                            // Load lại tab đúng với loại request
+                            if (req.new_data.request_type === 'delete_photo') app.admin.loadTab('delete');
+                            else app.admin.loadTab('requests');
+                        } catch (err) {
+                            app.ui.showAlert("Lỗi: " + err.message);
+                            btn.innerText = "TỪ CHỐI"; btn.disabled = false; btn.classList.remove('btn-loading');
+                        }
+                    });
                 }
             },
 
@@ -3157,7 +3165,8 @@
                             document.getElementById('up-operator').value = data.operator;
                             document.getElementById('up-type').value = data.type;
                             document.getElementById('up-model').value = data.model;
-                            document.getElementById('up-route').value = data.route_no || '';['up-operator','up-model','up-route'].forEach(id => {
+                            document.getElementById('up-route').value = data.route_no || '';
+                            ['up-operator','up-model','up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = true;
                                 document.getElementById(id).classList.add('bg-gray-100');
                             });
@@ -3169,7 +3178,8 @@
                             msg.className = "text-xs mt-1 text-green-600";
                         } else {
                             app.vehicleLocked = false;
-                            app.currentVehicle = null;['up-operator','up-model','up-route'].forEach(id => {
+                            app.currentVehicle = null;
+                            ['up-operator','up-model','up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = false;
                                 document.getElementById(id).classList.remove('bg-gray-100');
                             });
@@ -4090,7 +4100,7 @@
                     
                     if(okBtn) {
                         okBtn.innerText = options.btnOkText || "Đồng ý";
-                        okBtn.style.display = options.hideButtons ? 'none' : 'inline-flex';
+                        okBtn.style.display = options.hideButtons ? 'none' : '';
                     }
                     
                     if(imgEl) {
@@ -4106,10 +4116,11 @@
                     if (cancelCallback || options.btnCancelText) {
                         cancelBtn.classList.remove('hidden');
                         cancelBtn.innerText = options.btnCancelText || "Hủy";
-                        cancelBtn.style.display = options.hideButtons ? 'none' : 'inline-flex';
+                        cancelBtn.style.display = options.hideButtons ? 'none' : '';
                         app.alertCancelCallback = cancelCallback || (() => {});
                     } else {
                         cancelBtn.classList.add('hidden');
+                        cancelBtn.style.display = ''; // Reset style inline để class hidden của Tailwind hoạt động bình thường
                         app.alertCancelCallback = null;
                     }
 
