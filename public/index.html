@@ -1811,7 +1811,7 @@
 
                 loadHome: async () => {
                     app.currentViewMode = 'home';
-                    document.title = 'VNBUSARCHIVE - Kho lưu trữ xe buýt Việt Nam';
+                    document.title = 'VNBUSARCHIVE';
                     document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('db-stats-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất đã được duyệt";
@@ -2050,7 +2050,7 @@
                     }
 
                     app.views.switch('account', false);
-                    document.title = isOwnProfile ? 'Tài khoản của tôi - VNBUSARCHIVE' : `Hồ sơ: ${targetUsername} - VNBUSARCHIVE`;
+                    document.title = isOwnProfile ? 'Tài khoản của tôi | VNBUSARCHIVE' : `Hồ sơ: ${targetUsername} | VNBUSARCHIVE`;
 
                     const { data: profile } = await window.sb.from('profiles').select('id, username, avatar_url, role').eq('username', targetUsername).single();
 
@@ -2247,7 +2247,7 @@
                     }
 
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || '---'}`;
-                    document.title = `${photo.license_plate} - ${v?.operator || '---'} - VNBUSARCHIVE`;
+                    document.title = `${photo.license_plate} - ${v?.operator || '---'} | VNBUSARCHIVE`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     document.getElementById('detail-img').src = photo.url;
                     
@@ -2399,7 +2399,7 @@
                         window.location.href = '/contact';
                         return;
                     }
-                    document.title = 'Liên hệ hỗ trợ - VNBUSARCHIVE';
+                    document.title = 'Liên hệ hỗ trợ | VNBUSARCHIVE';
                     app.views.switch('contact', false);
                 }
             },
