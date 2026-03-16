@@ -1228,43 +1228,28 @@
             photo: {
                 requestDelete: async () => {
                     if (!app.user || !app.currentPhoto) return;
-                    
-                    const isPending = app.currentPhoto.status === 'pending';
-                    const isOwner = app.user.id === app.currentPhoto.uploader_id;
-                    const isAdmin = app.role === 'admin';
-                    
-                    if (!isOwner && !isAdmin) {
-                        app.ui.showAlert("Bạn không có quyền xóa ảnh này.");
-                        return;
-                    }
-                    
-                    if (isPending && (isOwner || isAdmin)) {
-                        // Direct delete for pending photos
+                    const p = app.currentPhoto;
+                    const isPending = p.status === 'pending';
+
+                    if (isPending) {
                         if (!confirm("Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.")) return;
-                        
                         try {
-                            // Delete photo from storage and database
-                            await window.sb.from('photos').delete().eq('id', app.currentPhoto.id);
-                            app.ui.showAlert("Ảnh đã được xóa thành công.");
-                            app.views.loadHome();
-                        } catch (err) {
-                            app.ui.showAlert("Lỗi khi xóa ảnh: " + err.message);
-                        }
-                    } else if (isOwner) {
-                        // Submit delete request for approved photos
-                        const { data, error } = await window.sb.from('edit_requests').insert({
-                            requester_id: app.user.id,
-                            license_plate: app.currentPhoto.license_plate,
-                            new_data: {
-                                request_type: 'delete_photo',
-                                photo_id: app.currentPhoto.id
-                            },
-                            status: 'pending'
-                        }).select().single();
-                        
-                        if (error) throw error;
-                        
-                        app.ui.showAlert("Yêu cầu xóa ảnh đã được gửi và đang chờ Admin duyệt.");
+                            await window.sb.from('photos').delete().eq('id', p.id);
+                            app.ui.showAlert("Ảnh đã được xóa thành công.", () => app.views.loadHome());
+                        } catch (err) { app.ui.showAlert("Lỗi khi xóa ảnh: " + err.message); }
+                    } else {
+                        app.ui.showPrompt("Vui lòng nhập lý do xóa ảnh này (Bắt buộc):", "", async (reason) => {
+                            try {
+                                const { error } = await window.sb.from('edit_requests').insert({
+                                    requester_id: app.user.id,
+                                    license_plate: p.license_plate,
+                                    new_data: { request_type: 'delete_photo', photo_id: p.id, reason: reason },
+                                    status: 'pending'
+                                });
+                                if (error) throw error;
+                                app.ui.showAlert("Yêu cầu xóa ảnh đã được gửi và đang chờ Admin duyệt.");
+                            } catch (err) { app.ui.showAlert("Lỗi: " + err.message); }
+                        });
                     }
                 }
             },
@@ -2324,7 +2309,22 @@
                     }
 
                     // Show/hide delete request button
-                    if (app.user && (app.user.id === photo.uploader_id || app.role === 'admin')) {
+                    deleteBtn.onclick = null; // reset event
+                    if (app.user && app.role === 'admin' && !isPending && app.user.id !== photo.uploader_id) {
+                        deleteBtn.classList.remove('hidden');
+                        deleteBtn.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> Admin: Xóa ảnh này';
+                        deleteBtn.classList.remove('bg-white', 'border-red-500', 'text-red-600', 'hover:bg-red-50');
+                        deleteBtn.classList.add('bg-red-600', 'border-red-600', 'text-white', 'hover:bg-red-700');
+                        deleteBtn.onclick = () => {
+                            app.ui.showPrompt("ADMIN - Nhập lý do xóa ảnh này:", "", async (reason) => {
+                                try {
+                                    await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', photo.id);
+                                    await app.notifications.add(photo.uploader_id, `Ảnh ${photo.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
+                                    app.ui.showAlert("Đã tiêu hủy ảnh thành công!", () => app.views.loadHome());
+                                } catch(e) { app.ui.showAlert("Lỗi: " + e.message); }
+                            });
+                        };
+                    } else if (app.user && app.user.id === photo.uploader_id) {
                         deleteBtn.classList.remove('hidden');
                         if (isPending) {
                             deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh (Đang chờ duyệt)';
@@ -2337,6 +2337,7 @@
                             deleteBtn.classList.replace('text-gray-600', 'text-red-600');
                             deleteBtn.classList.replace('hover:bg-gray-50', 'hover:bg-red-50');
                         }
+                        deleteBtn.onclick = () => app.photo.requestDelete();
                     } else {
                         deleteBtn.classList.add('hidden');
                     }
@@ -2690,31 +2691,40 @@
                                 </div>`
                             }).join('');
                         } else if (tab === 'delete') {
-                            let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
+                            let html = `
+                            <div class="col-span-full mb-6 p-5 bg-red-50 border border-red-200 rounded-lg shadow-sm">
+                                <h3 class="font-bold text-sm mb-3 text-red-700 uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Admin Xóa ảnh trực tiếp</h3>
+                                <div class="flex flex-col md:flex-row gap-3">
+                                    <input type="text" id="adm-direct-delete-id" placeholder="ID ảnh hoặc Link ảnh..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
+                                    <input type="text" id="adm-direct-delete-reason" placeholder="Lý do xóa..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
+                                    <button onclick="app.admin.directDeleteInput(this)" class="bg-red-600 text-white px-6 py-2.5 font-bold rounded-md hover:bg-red-700 transition whitespace-nowrap">Xóa Ngay</button>
+                                </div>
+                            </div>
+                            <div class="col-span-full"><h3 class="font-bold text-sm mb-3 uppercase border-b pb-2">Danh sách user yêu cầu xóa</h3></div>
+                            `;
+
+                            let { data: reqs, error } = await window.sb.from('edit_requests').select('*, profiles(username)').eq('status', 'pending');
                             if(error) throw error;
                             
-                            // Filter only delete requests
-                            const deleteReqs = reqs ? reqs.filter(r => r.new_data.request_type === 'delete_photo') : [];
+                            const deleteReqs = reqs ? reqs.filter(r => r.new_data.request_type === 'delete_photo') :[];
                             
-                            if(!deleteReqs || deleteReqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu xóa nào.</p>'; return; }
+                            if(!deleteReqs || deleteReqs.length === 0) { 
+                                content.innerHTML = html + '<p class="col-span-full p-4">Không có yêu cầu xóa nào.</p>'; 
+                                return; 
+                            }
 
-                            // Get photo details for delete requests
                             const photoIds = deleteReqs.map(r => r.new_data.photo_id);
                             const { data: photos } = await window.sb.from('photos').select('id, url, license_plate').in('id', photoIds);
                             const photoMap = {}; if(photos) photos.forEach(p => photoMap[p.id] = p);
 
-                            // Get user details
-                            const userIds = deleteReqs.map(r => r.requester_id);
-                            const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
-                            const userMap = {}; if(users) users.forEach(u => userMap[u.id] = u.username);
-
-                            content.innerHTML = deleteReqs.map(req => {
+                            html += deleteReqs.map(req => {
                                 const photo = photoMap[req.new_data.photo_id];
-                                const username = userMap[req.requester_id] || 'Ẩn danh';
+                                const username = req.profiles?.username || 'Ẩn danh';
+                                const userReason = req.new_data.reason || 'Không có lý do';
                                 
                                 return `
                                 <div class="admin-card overflow-visible">
-                                    <div class="admin-card-header">
+                                    <div class="admin-card-header bg-red-50">
                                         <span class="font-bold text-xs uppercase text-red-600">YÊU CẦU XÓA</span>
                                         <span class="text-xs text-gray-500">${username}</span>
                                     </div>
@@ -2723,15 +2733,17 @@
                                         <button onclick="app.admin.openZoom('${photo?.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
                                     </div>
                                     <div class="admin-card-body text-xs">
-                                        <p class="font-bold text-sm mb-2">${photo?.license_plate}</p>
-                                        <p class="text-gray-500 mb-3">Ngày yêu cầu: ${new Date(req.created_at).toLocaleDateString('vi-VN')}</p>
+                                        <p class="font-bold text-sm mb-1">${photo?.license_plate || 'Đã mất dữ liệu'}</p>
+                                        <div class="mb-3 mt-2"><span class="admin-label">Lý do user nhập:</span><p class="bg-gray-50 p-2 border rounded text-red-700 italic">"${userReason}"</p></div>
                                         <div class="flex gap-2 mt-3">
-                                            <button onclick="app.admin.directDelete('${req.new_data.photo_id}', '${req.requester_id}', '${req.id}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">XÓA ẢNH</button>
-                                            <button onclick="app.admin.approveDeleteReq('${req.id}', '${req.new_data.photo_id}', '${req.requester_id}', this)" class="flex-1 bg-gray-600 text-white py-1.5 font-bold rounded hover:bg-gray-700">TỪ CHỐI</button>
+                                            <button onclick="app.admin.approveDeleteReq('${req.id}', '${req.new_data.photo_id}', '${req.requester_id}', '${userReason}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">DUYỆT XÓA</button>
+                                            <button onclick="app.admin.denyReq('${req.id}', this)" class="flex-1 bg-gray-600 text-white py-1.5 font-bold rounded hover:bg-gray-700">TỪ CHỐI</button>
                                         </div>
                                     </div>
                                 </div>`
                             }).join('');
+                            
+                            content.innerHTML = html;
                         } else {
                             let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if(error) throw error;
@@ -2890,54 +2902,46 @@
                         app.admin.loadTab('requests');
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
-                denyReq: async (id, btn) => {
-                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
-                    try { 
-                        const { data: req } = await window.sb.from('edit_requests').select('*').eq('id', id).single();
-                        await window.sb.from('edit_requests').update({ status: 'denied' }).eq('id', id); 
-                        
-                        await app.notifications.add(req.requester_id, `Yêu cầu chỉnh sửa cho xe ${req.license_plate} đã bị từ chối.`);
-
-                        app.admin.loadTab('requests');
-                    }
-                    catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "HỦY"; btn.disabled = false; btn.classList.remove('btn-loading'); }
-                },
-                directDelete: async (photoId, requesterId, reqId, btn) => {
-                    if (!confirm("Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.")) return;
+                directDeleteInput: async (btn) => {
+                    const input = document.getElementById('adm-direct-delete-id').value.trim();
+                    const reason = document.getElementById('adm-direct-delete-reason').value.trim();
                     
+                    if(!input || !reason) return app.ui.showAlert("Vui lòng nhập đủ ID (hoặc Link) ảnh và Lý do xóa!");
+
+                    let photoId = input;
+                    if(input.includes('/photo/')) {
+                        try { photoId = input.split('/photo/')[1].split('?')[0].split('/')[0]; } 
+                        catch(e) { return app.ui.showAlert("Link không hợp lệ!"); }
+                    }
+
+                    const originalText = btn.innerText;
+                    btn.innerText = "Đang xóa..."; btn.disabled = true;
+
+                    try {
+                        const { data: p, error: errFetch } = await window.sb.from('photos').select('id, uploader_id, license_plate').eq('id', photoId).single();
+                        if(errFetch || !p) return app.ui.showAlert("Không tìm thấy ảnh với ID này trong hệ thống!");
+
+                        await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', p.id);
+                        await app.notifications.add(p.uploader_id, `Ảnh ${p.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
+                        
+                        app.ui.showAlert("Đã xóa ảnh thành công!");
+                        document.getElementById('adm-direct-delete-id').value = '';
+                        document.getElementById('adm-direct-delete-reason').value = '';
+                    } catch(e) { app.ui.showAlert("Lỗi: " + e.message); } 
+                    finally { btn.innerText = originalText; btn.disabled = false; }
+                },
+                
+                approveDeleteReq: async (reqId, photoId, requesterId, reason, btn) => {
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
-                        // Delete photo from database
-                        await window.sb.from('photos').delete().eq('id', photoId);
-                        
-                        // Update delete request status to approved
+                        const finalReason = `Người đăng yêu cầu xóa với lí do "${reason}"`;
+                        await window.sb.from('photos').update({ status: 'denied', denial_reason: finalReason }).eq('id', photoId);
                         await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', reqId);
                         
-                        await app.notifications.add(requesterId, "Yêu cầu xóa ảnh của bạn đã được duyệt.");
+                        await app.notifications.add(requesterId, `Yêu cầu xóa ảnh của bạn đã được duyệt.`);
                         app.admin.loadTab('delete');
-                    } catch (err) { 
-                        app.ui.showAlert("Lỗi: " + err.message); 
-                    } finally { 
-                        btn.innerText = "XÓA ẢNH"; 
-                        btn.disabled = false; 
-                        btn.classList.remove('btn-loading'); 
-                    }
-                },
-                approveDeleteReq: async (reqId, photoId, requesterId, btn) => {
-                    btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
-                    try {
-                        // Update delete request status to denied
-                        await window.sb.from('edit_requests').update({ status: 'denied' }).eq('id', reqId);
-                        
-                        await app.notifications.add(requesterId, "Yêu cầu xóa ảnh của bạn đã bị từ chối.");
-                        app.admin.loadTab('delete');
-                    } catch (err) { 
-                        app.ui.showAlert("Lỗi: " + err.message); 
-                    } finally { 
-                        btn.innerText = "TỪ CHỐI"; 
-                        btn.disabled = false; 
-                        btn.classList.remove('btn-loading'); 
-                    }
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); }
+                    finally { btn.innerText = "DUYỆT XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 }
             },
 
@@ -4180,7 +4184,13 @@
                     };
                     
                     // Handle OK button
-                    okBtn.onclick = () => app.ui.closePrompt(true);
+                    okBtn.onclick = () => {
+                        if (!inputEl.value.trim()) {
+                            alert("Vui lòng nhập nội dung, không được để trống!");
+                            return;
+                        }
+                        app.ui.closePrompt(true);
+                    };
                 },
                 closePrompt: (isOk) => {
                     const modal = document.getElementById('custom-prompt-modal');
