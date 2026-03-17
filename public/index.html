@@ -1954,7 +1954,7 @@
 
                         recGrid.innerHTML = matched.map(p => `
                             <div class="relative group cursor-pointer aspect-square rounded-md overflow-hidden shadow-sm hover:shadow-lg transition-all border border-white/40" onclick="app.views.loadDetail(${p.id})">
-                                <img src="${p.url}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-2 text-white">
                                     <div class="text-[10px] font-bold truncate tracking-wide">${p.license_plate}</div>
                                 </div>
@@ -2146,7 +2146,7 @@
 
                             grid.innerHTML += `
                                 <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                                    <img src="${p.url}">
+                                    <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
                                     ${statusBadge}
                                     <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
                                         ${p.license_plate} (${p.status === 'denied' ? 0 : (p.views || 0)})
@@ -2180,7 +2180,7 @@
                             } else {
                                 likedGrid.innerHTML = likedPhotos.map(p => `
                                     <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                                        <img src="${p.url}">
+                                        <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
                                         <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
                                             ${p.license_plate} - ${p.vehicles?.operator || 'N/A'}
                                         </div>
@@ -2670,8 +2670,8 @@
                                         <span class="text-xs text-gray-500">${p.profiles?.username || 'Ẩn danh'}</span>
                                     </div>
                                     <div class="relative h-40 bg-gray-200">
-                                        <img src="${p.url}" class="w-full h-full object-cover">
-                                        <button onclick="app.admin.openZoom('${p.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
+                                        <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
+                                        <button onclick="app.admin.openZoom('${app.utils.getProxiedUrl(p.url)}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
                                     </div>
                                     <div class="admin-card-body">
                                         <p class="text-[10px] text-gray-500 mb-2"><b>Ngày chụp:</b> ${p.taken_at ? p.taken_at.split('T')[0] : 'Không rõ'} | <b>Camera:</b> ${p.camera_model}</p>
@@ -2718,7 +2718,6 @@
                             <div class="col-span-full"><h3 class="font-bold text-sm mb-3 uppercase border-b pb-2">Danh sách user yêu cầu xóa</h3></div>
                             `;
 
-                            // SỬA Ở ĐÂY: Xóa chữ profiles(username) đi
                             let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if(error) throw error;
                             
@@ -2729,19 +2728,16 @@
                                 return; 
                             }
 
-                            // 1. Map Photos
                             const photoIds = deleteReqs.map(r => r.new_data.photo_id);
                             const { data: photos } = await window.sb.from('photos').select('id, url, license_plate').in('id', photoIds);
                             const photoMap = {}; if(photos) photos.forEach(p => photoMap[p.id] = p);
 
-                            // 2. Map Users thủ công (Tránh lỗi relationship)
                             const userIds =[...new Set(deleteReqs.map(r => r.requester_id))];
                             const { data: users } = await window.sb.from('profiles').select('id, username').in('id', userIds);
                             const userMap = {}; if(users) users.forEach(u => userMap[u.id] = u.username);
 
                             html += deleteReqs.map(req => {
                                 const photo = photoMap[req.new_data.photo_id];
-                                // 3. Lấy tên từ userMap thủ công
                                 const username = userMap[req.requester_id] || 'Ẩn danh';
                                 const userReason = req.new_data.reason || 'Không có lý do';
                                 
@@ -2752,8 +2748,8 @@
                                         <span class="text-xs text-gray-500">${username}</span>
                                     </div>
                                     <div class="relative h-32 bg-gray-200">
-                                        <img src="${photo?.url}" class="w-full h-full object-cover">
-                                        <button onclick="app.admin.openZoom('${photo?.url}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
+                                        <img loading="lazy" src="${app.utils.getProxiedUrl(photo?.url)}" class="w-full h-full object-cover">
+                                        <button onclick="app.admin.openZoom('${app.utils.getProxiedUrl(photo?.url)}')" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
                                     </div>
                                     <div class="admin-card-body text-xs">
                                         <p class="font-bold text-sm mb-1">${photo?.license_plate || 'Đã mất dữ liệu'}</p>
