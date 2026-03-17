@@ -1839,7 +1839,7 @@
                     if (topPhotos && topPhotos.length > 0) {
                         const main = topPhotos[0];
                         heroMain.innerHTML = `
-                            <img src="${main.url}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
+                            <img src="${app.utils.getProxiedUrl(main.url)}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
                                 <p class="text-white font-bold text-lg tracking-tight flex items-center flex-wrap gap-y-1">${main.license_plate} - ${main.profiles?.username}</p>
                                 <p class="text-gray-300 text-xs mt-1"><i class="fa-solid fa-eye mr-1"></i> ${main.views || 0} lượt xem</p>
@@ -1852,7 +1852,7 @@
                             const p = topPhotos[i];
                             heroSub.innerHTML += `
                                 <div class="relative group cursor-pointer h-[196px] rounded-md overflow-hidden" onclick="app.views.loadDetail(${p.id})">
-                                    <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                                    <img src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                                     <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
                                         <i class="fa-solid fa-eye mr-1"></i> ${p.views || 0}
                                     </div>
@@ -2015,7 +2015,7 @@
                     return `
                         <div class="bg-white border border-vbs-border hover:shadow-md cursor-pointer rounded-md overflow-hidden transition-all" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-100">
-                                <img src="${p.url}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                                <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
                             <div class="p-3">
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
@@ -2252,7 +2252,21 @@
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || '---'}`;
                     document.title = `${photo.license_plate} - ${v?.operator || '---'} | VNBUSARCHIVE`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
-                    document.getElementById('detail-img').src = photo.url;
+                    
+                    // SỬ DỤNG PROXY VÀ THÊM TÍNH NĂNG CLICK ĐỂ RELOAD ẢNH
+                    const imgEl = document.getElementById('detail-img');
+                    imgEl.src = app.utils.getProxiedUrl(photo.url);
+                    imgEl.title = "Nhấn vào ảnh để tải lại nếu ảnh bị tải thiếu/lỗi";
+                    imgEl.style.cursor = 'pointer';
+                    imgEl.onclick = () => {
+                        app.ui.showAlert("<i class='fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-black'></i><br>Đang ép tải lại ảnh gốc...", null, null, { hideButtons: true, title: "Đang tải lại" });
+                        imgEl.src = ''; 
+                        // Thêm timestamp để ép trình duyệt bỏ qua cache và tải lại
+                        setTimeout(() => { 
+                            imgEl.src = app.utils.getProxiedUrl(photo.url) + '&t=' + Date.now(); 
+                            app.ui.closeAlert(true);
+                        }, 500);
+                    };
                     
                     const uploaderName = photo.profiles?.username || 'Ẩn danh';
                     document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${uploaderName}</strong>`;
@@ -3641,6 +3655,16 @@
             },
 
             utils: {
+                // --- THÊM HÀM NÀY VÀO ĐẦU UTILS ---
+                getProxiedUrl: (url) => {
+                    if (!url) return '';
+                    // Đi qua Proxy của wsrv.nl, đồng thời ép nén thành WebP để load cực nhanh
+                    if (url.includes('catbox.moe') || url.includes('postimg.cc') || url.includes('supabase.co')) {
+                        return `https://wsrv.nl/?url=${encodeURIComponent(url)}&we`;
+                    }
+                    return url;
+                },
+                // -----------------------------------
                 promiseWithTimeout: (promise, ms = 3000) => {
                     return new Promise((resolve, reject) => {
                         const timeoutId = setTimeout(() => {
