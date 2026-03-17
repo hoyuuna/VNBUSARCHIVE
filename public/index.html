@@ -2253,19 +2253,17 @@
                     document.title = `${photo.license_plate} - ${v?.operator || '---'} | VNBUSARCHIVE`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     
-                    // SỬ DỤNG PROXY VÀ THÊM TÍNH NĂNG CLICK ĐỂ RELOAD ẢNH
+                    // SỬ DỤNG PROXY ĐỂ LOAD NHANH & BẤM VÀO ĐỂ PHÓNG TO
                     const imgEl = document.getElementById('detail-img');
-                    imgEl.src = app.utils.getProxiedUrl(photo.url);
-                    imgEl.title = "Nhấn vào ảnh để tải lại nếu ảnh bị tải thiếu/lỗi";
-                    imgEl.style.cursor = 'pointer';
+                    const proxyUrl = app.utils.getProxiedUrl(photo.url);
+                    
+                    imgEl.src = proxyUrl;
+                    imgEl.title = "Nhấn vào ảnh để phóng to toàn màn hình";
+                    imgEl.style.cursor = 'zoom-in';
+                    
+                    // Tận dụng luôn hàm Zoom của Admin cho người dùng bình thường
                     imgEl.onclick = () => {
-                        app.ui.showAlert("<i class='fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-black'></i><br>Đang ép tải lại ảnh gốc...", null, null, { hideButtons: true, title: "Đang tải lại" });
-                        imgEl.src = ''; 
-                        // Thêm timestamp để ép trình duyệt bỏ qua cache và tải lại
-                        setTimeout(() => { 
-                            imgEl.src = app.utils.getProxiedUrl(photo.url) + '&t=' + Date.now(); 
-                            app.ui.closeAlert(true);
-                        }, 500);
+                        app.admin.openZoom(proxyUrl);
                     };
                     
                     const uploaderName = photo.profiles?.username || 'Ẩn danh';
