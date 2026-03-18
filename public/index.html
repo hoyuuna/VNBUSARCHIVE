@@ -2443,11 +2443,10 @@
                     container.innerHTML = '<div class="text-center py-20"><i class="fa-solid fa-circle-notch fa-spin text-2xl"></i></div>';
 
                     try {
-                        // Lấy song song các dữ liệu cần thiết
-                        const [vehicleRes, topPhotoRes, allPhotosRes, historyRes] = await Promise.all([
+                        // Gọi 3 luồng: Lấy thông tin xe, Lấy ảnh, Lấy lịch sử từ DB
+                        const [vehicleRes, allPhotosRes, historyRes] = await Promise.all([
                             window.sb.from('vehicles').select('*').eq('license_plate', plate).single(),
-                            window.sb.from('photos').select('id, url').eq('license_plate', plate).eq('status', 'approved').order('views', { ascending: false }).limit(1).single(),
-                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(*)`).eq('license_plate', plate).eq('status', 'approved').order('taken_at', { ascending: false }),
+                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(operator, route_no)`).eq('license_plate', plate).eq('status', 'approved').order('taken_at', { ascending: false }),
                             window.sb.from('vehicle_history').select('*').eq('license_plate', plate).order('display_order', { ascending: true })
                         ]);
 
@@ -2458,22 +2457,21 @@
                         }
 
                         document.title = `Hồ sơ xe ${vehicle.license_plate} | VNBUSARCHIVE`;
-                        
-                        const topPhoto = topPhotoRes.data;
-                        const allPhotos = allPhotosRes.data || [];
-                        const history = historyRes.data || [];
+                        const allPhotos = allPhotosRes.data ||[];
+                        const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a,b) => (b.views || 0) - (a.views || 0))[0] : null;
 
-                        // Render Lịch sử
+                        // Render Lịch sử trực tiếp từ DB
+                        const historyData = historyRes.data ||[];
                         let historyHTML = '<p class="text-xs text-gray-500">Chưa có lịch sử hoạt động.</p>';
-                        if (history.length > 0) {
+                        if (historyData.length > 0) {
                             historyHTML = `
                                 <table class="history-table">
                                     <thead><tr><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr></thead>
                                     <tbody>
-                                        ${history.map(h => `
+                                        ${historyData.map(h => `
                                             <tr>
-                                                <td>${h.operator}</td>
-                                                <td>${h.route || '-'}</td>
+                                                <td class="font-bold">${h.operator}</td>
+                                                <td class="font-bold">${h.route || '-'}</td>
                                                 <td class="text-xs text-gray-500">${h.note || ''}</td>
                                             </tr>`).join('')}
                                     </tbody>
@@ -2486,48 +2484,51 @@
                             photosHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">${allPhotos.map(p => app.views.renderPhotoCard(p)).join('')}</div>`;
                         }
 
-                        const currentRoute = history.length > 0 ? history[history.length - 1].route : 'Chưa xác định';
-
                         const html = `
                             <div class="flex flex-col lg:flex-row gap-6">
-                                <!-- Cột trái: Ảnh top view và Thông tin chính -->
-                                <div class="w-full lg:w-1/3">
-                                    <div class="bg-white border border-vbs-border shadow-sm rounded-lg mb-6">
-                                        ${topPhoto ? `<img src="${app.utils.getProxiedUrl(topPhoto.url)}" class="w-full h-auto object-cover rounded-t-lg cursor-pointer" onclick="app.views.loadDetail(${topPhoto.id})">` : '<div class="aspect-video bg-gray-100 flex items-center justify-center text-gray-400 rounded-t-lg">Chưa có ảnh</div>'}
-                                    </div>
+                                <div class="w-full lg:w-1/3 space-y-6">
+                                    ${topPhoto ? `<div class="bg-white border border-vbs-border shadow-sm rounded-lg"><img src="${app.utils.getProxiedUrl(topPhoto.url)}" class="w-full h-auto object-cover rounded-t-lg cursor-pointer" onclick="app.views.loadDetail(${topPhoto.id})"><p class="text-[10px] text-center p-1 bg-gray-50 rounded-b-lg font-bold text-gray-500">Ảnh được xem nhiều nhất</p></div>` : '<div class="aspect-video bg-gray-100 flex items-center justify-center text-gray-400 rounded-lg">Chưa có ảnh</div>'}
+                                    
                                     <div class="bg-white border border-vbs-border shadow-sm rounded-lg p-4">
-                                        <h2 class="text-2xl font-bold uppercase text-black tracking-tight mb-4 pb-3 border-b">${vehicle.license_plate}</h2>
-                                        <table class="info-table mb-0 border-none rounded-none">
-                                            <tr>
-                                                <td class="label bg-white border-b border-gray-100">Đơn vị</td>
-                                                <td class="value-cell border-b border-gray-100"><input type="text" value="${vehicle.operator}" class="info-input" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="label bg-white border-b border-gray-100">Tuyến hiện tại</td>
-                                                <td class="value-cell border-b border-gray-100"><input type="text" value="${currentRoute}" class="info-input" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="label bg-white border-none">Dòng xe</td>
-                                                <td class="value-cell border-none"><input type="text" value="${vehicle.model}" class="info-input" readonly></td>
-                                            </tr>
-                                        </table>
+                                        <div class="flex justify-between items-start mb-4 pb-3 border-b">
+                                            <h2 class="text-2xl font-bold uppercase text-black tracking-tight">${vehicle.license_plate}</h2>
+                                            <button id="btn-vehicle-edit" onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="text-xs text-black hover:bg-gray-100 bg-white px-3 py-1.5 border border-gray-200 rounded-md transition shadow-sm font-medium">
+                                                 <i class="fa-solid fa-pen-to-square mr-1"></i> Sửa thông tin
+                                            </button>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <div>
+                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Đơn vị vận hành</label>
+                                                <input type="text" id="vehicle-edit-operator" value="${vehicle.operator}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                            </div>
+                                            <div>
+                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Tuyến hiện tại</label>
+                                                <input type="text" id="vehicle-edit-route" value="${vehicle.route_no || ''}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                            </div>
+                                            <div>
+                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Dòng xe</label>
+                                                <input type="text" id="vehicle-edit-model" value="${vehicle.model || ''}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                            </div>
+                                            <div>
+                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Ghi chú chung về xe</label>
+                                                <textarea id="vehicle-edit-note" rows="3" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>${vehicle.note || ''}</textarea>
+                                            </div>
+                                            <div id="vehicle-edit-actions" class="hidden text-right pt-2 border-t">
+                                                <button id="btn-vehicle-save" onclick="app.vehicle.saveVehiclePageChanges('${plate}')" class="bg-black text-white text-xs font-bold px-4 py-2 rounded-md hover:bg-gray-800 transition">Gửi yêu cầu</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Cột phải: Lịch sử, Ghi chú và Thư viện ảnh -->
-                                <div class="w-full lg:w-2/3">
-                                    <div class="bg-white border border-vbs-border shadow-sm rounded-lg mb-6">
-                                        <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black uppercase">Lịch sử hoạt động</div>
+                                <div class="w-full lg:w-2/3 space-y-6">
+                                    <div class="bg-white border border-vbs-border shadow-sm rounded-lg">
+                                        <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black uppercase flex justify-between items-center">
+                                            <span>Lịch sử hoạt động</span>
+                                            <span class="text-[10px] text-gray-500 font-normal italic lowercase">Tự động + Thủ công</span>
+                                        </div>
                                         <div class="p-4">${historyHTML}</div>
                                     </div>
                                     
-                                    <div class="bg-white border border-vbs-border shadow-sm rounded-lg mb-6">
-                                        <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black uppercase">Ghi chú về xe</div>
-                                        <div class="p-4 text-sm text-gray-600">
-                                            <p>${vehicle.note || 'Chưa có ghi chú nào về xe này.'}</p>
-                                        </div>
-                                    </div>
-
                                     <div>
                                         <h3 class="font-bold text-lg mb-3 tracking-tight text-black uppercase">Thư viện ảnh (${allPhotos.length})</h3>
                                         ${photosHTML}
@@ -2541,7 +2542,7 @@
                         console.error("Lỗi khi tải trang xe:", err);
                         container.innerHTML = `<p class="text-center text-red-500 p-10">Đã xảy ra lỗi: ${err.message}</p>`;
                     }
-                }
+                },
 
             },
 
@@ -2981,45 +2982,25 @@
 
                         await window.sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         
-                        const { data: allApprovedPhotos, error: photoFetchError } = await window.sb
-                            .from('photos')
-                            .select('taken_at, vehicles(operator, route_no)')
-                            .eq('license_plate', plate)
-                            .eq('status', 'approved');
-                        if (photoFetchError) throw new Error("Lỗi khi lấy dữ liệu ảnh: " + photoFetchError.message);
+                        // TỰ ĐỘNG HÓA LỊCH SỬ THÔNG MINH
+                        // 1. Lấy mục lịch sử cuối cùng của xe này
+                        const { data: currentHistory } = await window.sb.from('vehicle_history')
+                            .select('*').eq('license_plate', plate).order('display_order', { ascending: false }).limit(1);
 
-                        if (allApprovedPhotos && allApprovedPhotos.length > 0) {
-                            let historyFromPhotos = allApprovedPhotos.map(p => ({
-                                date: new Date(p.taken_at),
-                                operator: p.vehicles?.operator || 'Không rõ',
-                                route: p.vehicles?.route_no || '---',
-                                key: `${p.vehicles?.operator}-${p.vehicles?.route_no}` // Key để lọc trùng
-                            }));
+                        const latestHist = currentHistory && currentHistory.length > 0 ? currentHistory[0] : null;
 
-                            historyFromPhotos.sort((a, b) => a.date - b.date);
+                        // 2. Nếu lịch sử trống, hoặc Đơn vị/Tuyến khác biệt so với lần ghi nhận cuối cùng -> Cập nhật thêm 1 dòng
+                        if (!latestHist || latestHist.operator !== op || latestHist.route !== route) {
+                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
+                            const newOrder = count || 0;
 
-                            const uniqueHistory = [];
-                            if (historyFromPhotos.length > 0) {
-                                uniqueHistory.push(historyFromPhotos[0]);
-                                for (let i = 1; i < historyFromPhotos.length; i++) {
-                                    if (historyFromPhotos[i].key !== historyFromPhotos[i-1].key) {
-                                        uniqueHistory.push(historyFromPhotos[i]);
-                                    }
-                                }
-                            }
-
-                            const historyToInsert = uniqueHistory.map((h, index) => ({
+                            await window.sb.from('vehicle_history').insert({
                                 license_plate: plate,
-                                operator: h.operator,
-                                route: h.route,
-                                display_order: index,
-                                note: `Cập nhật từ ảnh chụp ngày ${h.date.toLocaleDateString('vi-VN')}` 
-                            }));
-
-                            await window.sb.from('vehicle_history').delete().eq('license_plate', plate);
-                            if (historyToInsert.length > 0) {
-                                await window.sb.from('vehicle_history').insert(historyToInsert);
-                            }
+                                operator: op,
+                                route: route,
+                                display_order: newOrder,
+                                note: `Ghi nhận tự động từ ảnh duyệt ngày ${new Date().toLocaleDateString('vi-VN')}` 
+                            });
                         }
 
                         await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã được duyệt.`);
@@ -3077,7 +3058,17 @@
                                 }).eq('id', req.new_data.photo_id);
                                 if (pError) throw pError;
                             }
-                        } else {
+                        } 
+                        // --- THÊM LOGIC MỚI ĐỂ DUYỆT THÔNG TIN TỪ TRANG XE ---
+                        else if (req.new_data.request_type === 'update_vehicle_details') {
+                            const d = req.new_data;
+                            const { error } = await window.sb.from('vehicles')
+                                .update({ operator: d.operator, model: d.model, note: d.note })
+                                .eq('license_plate', req.license_plate);
+                            if (error) throw error;
+                        }
+                        // --------------------------------------------------------
+                        else {
                             // History request (Giữ nguyên new_data của user gửi lên)
                             const d = req.new_data;
                             await window.sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
@@ -3854,6 +3845,82 @@
                         } catch (err) {
                             app.ui.showAlert("Lỗi gửi yêu cầu: " + err.message);
                         }
+                    }
+                },
+
+                toggleVehiclePageEdit: (plate) => {
+                    if (!app.user) return app.auth.check();
+
+                    const fields = ['vehicle-edit-operator', 'vehicle-edit-model', 'vehicle-edit-note'];
+                    const btnEdit = document.getElementById('btn-vehicle-edit');
+                    const actionsDiv = document.getElementById('vehicle-edit-actions');
+
+                    fields.forEach(id => {
+                        const input = document.getElementById(id);
+                        input.readOnly = !input.readOnly;
+                        if (!input.readOnly) {
+                             input.classList.add('bg-white', 'focus:ring-2', 'focus:ring-black');
+                             input.classList.remove('bg-gray-50', 'cursor-not-allowed');
+                        } else {
+                             input.classList.remove('bg-white', 'focus:ring-2', 'focus:ring-black');
+                             input.classList.add('bg-gray-50', 'cursor-not-allowed');
+                        }
+                    });
+
+                    if (actionsDiv.classList.contains('hidden')) {
+                        actionsDiv.classList.remove('hidden');
+                        btnEdit.innerHTML = '<i class="fa-solid fa-times mr-1"></i> Hủy';
+                        if (app.role === 'admin') {
+                            document.getElementById('btn-vehicle-save').innerText = "Lưu ngay lập tức";
+                        }
+                    } else {
+                        actionsDiv.classList.add('hidden');
+                        btnEdit.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i> Sửa thông tin xe';
+                    }
+                },
+
+                saveVehiclePageChanges: async (plate) => {
+                    const btnSave = document.getElementById('btn-vehicle-save');
+                    btnSave.disabled = true;
+                    btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
+
+                    const newData = {
+                        operator: document.getElementById('vehicle-edit-operator').value.trim(),
+                        route_no: document.getElementById('vehicle-edit-route').value.trim(),
+                        model: document.getElementById('vehicle-edit-model').value.trim(),
+                        note: document.getElementById('vehicle-edit-note').value.trim()
+                    };
+
+                    try {
+                        if (app.role === 'admin') {
+                            // Admin: Lưu trực tiếp
+                            const { error } = await window.sb.from('vehicles')
+                                .update(newData)
+                                .eq('license_plate', plate);
+                            if (error) throw error;
+                            app.ui.showAlert("Đã cập nhật thông tin xe thành công!", () => {
+                                app.views.loadVehiclePage(plate); // Tải lại trang để thấy thay đổi
+                            });
+                        } else {
+                            // User: Gửi yêu cầu duyệt
+                            const { error } = await window.sb.from('edit_requests').insert({
+                                requester_id: app.user.id,
+                                license_plate: plate,
+                                new_data: {
+                                    ...newData,
+                                    request_type: 'update_vehicle_details'
+                                },
+                                status: 'pending'
+                            });
+                            if (error) throw error;
+                            app.ui.showAlert("Đã gửi yêu cầu chỉnh sửa và đang chờ Admin duyệt.");
+                            app.vehicle.toggleVehiclePageEdit(plate); // Thoát chế độ edit
+                        }
+                    } catch (err) {
+                        app.ui.showAlert("Lỗi: " + err.message);
+                    } finally {
+                        btnSave.disabled = false;
+                        btnSave.innerHTML = 'Gửi yêu cầu';
                     }
                 }
             },
