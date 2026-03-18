@@ -56,27 +56,6 @@
         }
     </script>
 
-    <!-- Logic AlpineJS cho Background Random -->
-    <script>
-        document.addEventListener('alpine:init', () => {
-            Alpine.data('authForm', () => ({
-                mode: 'login',
-                backgrounds:[
-                    { url: 'https://i.postimg.cc/RhfxYJTw/IMG-8120.jpg', author: 'finn', link: 'https://vnbusarchive.qzz.io/user/finn' },
-                    { url: 'https://i.postimg.cc/CLQb7ZQ4/IMG-8111.jpg', author: 'finn', link: 'https://vnbusarchive.qzz.io/user/finn' },
-                    { url: 'https://i.postimg.cc/cLgZtJ20/IMG-0417.avif', author: 'koro21ABno1fan', link: 'https://vnbusarchive.qzz.io/user/koro21ABno1fan' },
-                    { url: 'https://i.postimg.cc/8zJDfC91/IMG-4693.avif', author: 'koro21ABno1fan', link: 'https://vnbusarchive.qzz.io/user/koro21ABno1fan' },
-                    { url: 'https://i.postimg.cc/K8kF3YwF/IMG-6028.avif', author: 'koro21ABno1fan', link: 'https://vnbusarchive.qzz.io/user/koro21ABno1fan' }
-                ],
-                currentBg: {},
-                init() {
-                    // Random một ảnh khi vừa tải trang
-                    this.currentBg = this.backgrounds[Math.floor(Math.random() * this.backgrounds.length)];
-                }
-            }));
-        });
-    </script>
-
     <style>
         body { background-color: #fafafa; color: #09090b; }
 
@@ -174,27 +153,6 @@
         ::-webkit-scrollbar-thumb:hover { background: #a1a1aa; }
 
         body.no-scroll { overflow: hidden; }
-
-        /* Hide header and footer on auth page */
-        main:has(#auth.active) ~ header,
-        main:has(#auth.active) ~ footer {
-            display: none !important;
-        }
-        
-        /* Fallback for browsers without :has() support */
-        #auth.active ~ header,
-        #auth.active ~ footer {
-            display: none !important;
-        }
-
-        [x-cloak] { display: none !important; }
-        .fade-zoom-in {
-            animation: fadeZoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes fadeZoomIn {
-            from { opacity: 0; transform: scale(0.95) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
 
         .modal-content-enter { animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .modal-content-leave { animation: modalOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -520,6 +478,41 @@
         <button onclick="app.admin.closeZoom()" class="absolute top-4 right-4 text-white hover:text-red-500 text-3xl z-[2001]"><i class="fa-solid fa-xmark"></i></button>
         <div class="absolute bottom-4 left-0 w-full text-center text-white text-xs pointer-events-none">
             Click vào ảnh để phóng to/thu nhỏ
+        </div>
+    </div>
+
+    <div id="auth-modal" class="auth-modal">
+        <div class="auth-box">
+            <h2 class="text-2xl font-bold font-logo mb-6 text-center tracking-tight">THÀNH VIÊN</h2>
+            <div class="flex mb-6 border-b border-gray-200">
+                <button id="tab-login-btn" onclick="app.auth.switchTab('login')" class="tab-btn active w-1/3 py-2 text-center text-sm">Đăng nhập</button>
+                <button id="tab-register-btn" onclick="app.auth.switchTab('register')" class="tab-btn w-1/3 py-2 text-center text-sm">Đăng ký</button>
+            </div>
+            <form id="auth-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Email</label>
+                    <input type="email" id="auth-email" required class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
+                </div>
+                <div id="username-field" class="hidden">
+                    <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Tên hiển thị (Bản quyền ảnh)</label>
+                    <input type="text" id="auth-username" maxlength="20" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
+                </div>
+                <div id="password-container">
+                    <label class="block text-xs font-bold mb-1.5 uppercase text-gray-500">Mật khẩu</label>
+                    <input type="password" id="auth-password" autocomplete="current-password" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
+                </div>
+                <div id="forgot-link-container" class="text-right">
+                    <button type="button" onclick="app.auth.switchTab('forgot')" class="text-xs text-gray-600 hover:text-black hover:underline">Quên mật khẩu?</button>
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-vbs-blue text-white py-2.5 font-bold uppercase text-sm rounded-md hover:bg-vbs-hover transition shadow-sm">Đăng nhập</button>
+                <div id="back-to-login-container" class="hidden text-center mt-2">
+                    <button type="button" onclick="app.auth.switchTab('login')" class="text-sm text-gray-500 hover:underline">Quay lại đăng nhập</button>
+                </div>
+            </form>
+            <p id="auth-msg" class="text-xs text-center mt-4 text-red-500 font-bold"></p>
+            <div class="text-center mt-4">
+                <button onclick="app.auth.close()" class="text-sm text-gray-400 hover:text-black transition">Đóng</button>
+            </div>
         </div>
     </div>
 
@@ -1098,142 +1091,6 @@
             <!-- Sẽ được render bằng JavaScript -->
         </div>
 
-        <div id="auth" class="view-section" x-data="authForm">
-            <!-- Ảnh nền Random -->
-            <div class="fixed inset-0 z-0 bg-[#121212]">
-                <img :src="currentBg.url" class="w-full h-full object-cover object-center transition-opacity duration-500" alt="Background">
-            </div>
-
-            <!-- Container Form -->
-            <div class="relative z-10 w-full max-w-[450px] mx-4 h-auto max-h-[90vh] bg-white/70 backdrop-blur-2xl border border-white/60 rounded-3xl shadow-[0_8px_32px_0_rgba(0,0,0,0.2)] flex flex-col fade-zoom-in overflow-y-auto my-8">
-                
-                <div class="p-8 md:p-10">
-                    <!-- Header: Logo + VNBUSARCHIVE -->
-                    <div class="flex items-center justify-center gap-3 mb-8">
-                        <img src="https://files.catbox.moe/crxvn6.png" alt="Logo" class="h-10 drop-shadow-sm">
-                        <h1 class="font-watermark font-extrabold italic text-2xl tracking-tight text-vbs-dark mt-1 drop-shadow-sm">
-                            VNBUSARCHIVE
-                        </h1>
-                    </div>
-
-                    <!-- Khối Tiêu đề Quên mật khẩu -->
-                    <div x-show="mode === 'forgot'" x-cloak
-                         x-transition:enter="transition ease-out duration-300"
-                         x-transition:enter-start="opacity-0 translate-y-2"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         class="text-center mb-8">
-                        <h2 class="text-xl font-bold text-vbs-dark drop-shadow-sm mb-2">Khôi phục mật khẩu</h2>
-                        <p class="text-sm font-medium text-vbs-dark/70 drop-shadow-sm">Nhập email của bạn để nhận liên kết đặt lại mật khẩu.</p>
-                    </div>
-
-                    <!-- Tabs: Đăng nhập / Đăng ký kiểu Pill -->
-                    <div x-show="mode !== 'forgot'" x-cloak
-                         x-transition:enter="transition ease-out duration-300"
-                         x-transition:enter-start="opacity-0 -translate-y-2"
-                         x-transition:enter-end="opacity-100 translate-y-0"
-                         class="relative flex p-1.5 bg-white/60 backdrop-blur-md border border-white/70 rounded-full mb-8 shadow-inner">
-                        <!-- Thanh trượt nền cho nút Active -->
-                        <div class="absolute top-1.5 bottom-1.5 w-[calc(50%-6px)] bg-white rounded-full shadow-sm transition-all duration-300 ease-out"
-                             :class="mode === 'login' ? 'left-1.5' : 'left-[calc(50%+1.5px)]'"></div>
-                        
-                        <button @click="mode = 'login'" 
-                                class="relative z-10 flex-1 py-2 text-sm font-bold uppercase tracking-wider rounded-full transition-colors"
-                                :class="mode === 'login' ? 'text-vbs-dark' : 'text-vbs-dark/60 hover:text-vbs-dark'">
-                            Đăng nhập
-                        </button>
-                        <button @click="mode = 'register'" 
-                                class="relative z-10 flex-1 py-2 text-sm font-bold uppercase tracking-wider rounded-full transition-colors"
-                                :class="mode === 'register' ? 'text-vbs-dark' : 'text-vbs-dark/60 hover:text-vbs-dark'">
-                            Đăng ký
-                        </button>
-                    </div>
-
-                    <!-- Form -->
-                    <form class="space-y-5" @submit.prevent="app.auth.submitForm(mode)">
-                        
-                        <!-- Trường Tên hiển thị -->
-                        <div x-show="mode === 'register'" x-cloak
-                             x-transition:enter="transition ease-out duration-300"
-                             x-transition:enter-start="opacity-0 -translate-y-2"
-                             x-transition:enter-end="opacity-100 translate-y-0">
-                            <label class="block text-sm font-semibold text-vbs-dark mb-1.5 drop-shadow-sm">Tên hiển thị</label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-black">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                                </span>
-                                <input type="text" id="auth-username" placeholder="Nhập tên của bạn" class="w-full border border-white/80 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-vbs-dark focus:ring-1 focus:ring-vbs-dark transition-colors text-sm bg-white/80 backdrop-blur-md placeholder-gray-500 shadow-inner">
-                            </div>
-                        </div>
-
-                        <!-- Trường Email -->
-                        <div>
-                            <label class="block text-sm font-semibold text-vbs-dark mb-1.5 drop-shadow-sm">Email</label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-black">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.53 4.389a2 2 0 001.94 0L20 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                </span>
-                                <input type="email" id="auth-email" placeholder="example@email.com" class="w-full border border-white/80 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-vbs-dark focus:ring-1 focus:ring-vbs-dark transition-colors text-sm bg-white/80 backdrop-blur-md placeholder-gray-500 shadow-inner">
-                            </div>
-                        </div>
-
-                        <!-- Trường Mật khẩu -->
-                        <div x-show="mode !== 'forgot'" x-cloak
-                             x-transition:enter="transition ease-out duration-300"
-                             x-transition:enter-start="opacity-0 -translate-y-2"
-                             x-transition:enter-end="opacity-100 translate-y-0">
-                            <label class="block text-sm font-semibold text-vbs-dark mb-1.5 drop-shadow-sm">Mật khẩu</label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-black">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                                </span>
-                                <input type="password" id="auth-password" placeholder="••••••••" class="w-full border border-white/80 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-vbs-dark focus:ring-1 focus:ring-vbs-dark transition-colors text-sm bg-white/80 backdrop-blur-md placeholder-gray-500 shadow-inner">
-                            </div>
-                        </div>
-
-                        <!-- Link Quên mật khẩu? -->
-                        <div class="flex justify-end" x-show="mode === 'login'" x-cloak>
-                            <button type="button" @click="mode = 'forgot'" class="text-xs font-semibold text-vbs-dark/70 hover:text-vbs-dark transition-colors drop-shadow-sm">Quên mật khẩu?</button>
-                        </div>
-
-                        <!-- Nút Submit -->
-                        <button type="submit" class="w-full bg-vbs-dark text-white font-bold py-3.5 rounded-xl hover:bg-black transition-colors shadow-xl shadow-black/20 mt-2 flex justify-center items-center gap-2">
-                            <span x-text="mode === 'login' ? 'Đăng nhập vào hệ thống' : (mode === 'register' ? 'Tạo tài khoản mới' : 'Gửi link khôi phục')"></span>
-                            
-                            <template x-if="mode !== 'forgot'">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                            </template>
-                            <template x-if="mode === 'forgot'">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                            </template>
-                        </button>
-                        
-                        <!-- Cụm Links Footer điều hướng -->
-                        <div class="text-center mt-6 flex flex-col gap-3">
-                            <button type="button" x-show="mode === 'forgot'" x-cloak @click="mode = 'login'" class="text-sm font-bold text-vbs-dark hover:underline transition-colors drop-shadow-sm">
-                                &larr; Quay lại đăng nhập
-                            </button>
-                            
-                            <a href="/" x-show="mode !== 'forgot'" class="text-xs font-semibold text-vbs-dark/70 hover:text-vbs-dark transition-colors drop-shadow-sm">
-                                &larr; Quay lại trang chủ
-                            </a>
-                        </div>
-                    </form>
-                    
-                    <p id="auth-msg" class="text-xs text-center mt-4 text-red-500 font-bold"></p>
-                </div>
-            </div>
-
-            <!-- Pill Bản quyền ảnh nền linh hoạt theo tác giả -->
-            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 w-max max-w-[90vw]">
-                <div class="bg-white/60 backdrop-blur-md border border-white/70 px-5 py-2.5 rounded-full shadow-[0_8px_16px_rgba(0,0,0,0.15)] text-xs sm:text-sm font-medium text-vbs-dark flex items-center gap-1.5 transition-all hover:bg-white/80">
-                    <span>Ảnh nền bởi</span>
-                    <a :href="currentBg.link" target="_blank" class="font-bold hover:underline decoration-2 underline-offset-2" x-text="currentBg.author"></a>
-                    <span>trên</span>
-                    <span class="font-watermark font-bold italic tracking-tight">VNBUSARCHIVE</span>
-                </div>
-            </div>
-        </div>
-
     </main>
 
     <footer class="bg-vbs-blue text-white py-10 mt-12 text-center text-xs">
@@ -1605,9 +1462,7 @@
                 const path = window.location.pathname;
                 const searchParams = new URLSearchParams(window.location.search);
 
-                if (path === '/auth') {
-                    app.views.loadAuth();
-                } else if (path === '/profile') {
+                if (path === '/profile') {
                     app.views.loadAccount();
                 } else if (path.startsWith('/user/')) {
                     const username = decodeURIComponent(path.split('/')[2]);
@@ -1923,14 +1778,6 @@
                     if (id === 'admin' && window.location.pathname !== '/admin') {
                         window.location.href = '/admin';
                         return;
-                    }
-
-                    // Show header/footer when leaving auth page
-                    if (id !== 'auth') {
-                        const header = document.querySelector('header');
-                        const footer = document.querySelector('footer');
-                        if (header) header.style.display = '';
-                        if (footer) footer.style.display = '';
                     }
 
                     if (id === 'admin') {
@@ -2583,21 +2430,6 @@
                     }
                     document.title = 'Liên hệ hỗ trợ | VNBUSARCHIVE';
                     app.views.switch('contact', false);
-                },
-
-                loadAuth: () => {
-                    if (window.location.pathname !== '/auth') {
-                        window.location.href = '/auth';
-                        return;
-                    }
-                    document.title = 'Đăng nhập/đăng ký | VNBUSARCHIVE';
-                    app.views.switch('auth', false);
-                    
-                    // Hide header and footer on auth page
-                    const header = document.querySelector('header');
-                    const footer = document.querySelector('footer');
-                    if (header) header.style.display = 'none';
-                    if (footer) footer.style.display = 'none';
                 },
 
                 loadVehiclePage: async (plate) => {
@@ -4418,9 +4250,13 @@
             auth: {
                 mode: 'login',
                 check: () => {
-                    if (window.location.pathname !== '/auth') {
-                        window.location.href = '/auth';
-                    }
+                    const modal = document.getElementById('auth-modal');
+                    const content = modal.querySelector('.auth-box');
+                    modal.style.display = 'flex';
+                    app.ui.lockScroll();
+                    content.classList.remove('modal-content-leave');
+                    content.classList.add('modal-content-enter');
+                    app.auth.switchTab('login');
                 },
                 close: () => {
                     const modal = document.getElementById('auth-modal');
@@ -4699,23 +4535,18 @@
             }
         };
 
-        // Update auth submission method
-        app.auth.submitForm = async (mode) => {
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
             const email = document.getElementById('auth-email').value;
             const pass = document.getElementById('auth-password').value;
             const name = document.getElementById('auth-username').value;
             const msg = document.getElementById('auth-msg');
             msg.innerText = "Đang xử lý...";
 
-            if (mode === 'login') {
+            if (app.auth.mode === 'login') {
                 const { error } = await window.sb.auth.signInWithPassword({ email, password: pass });
-                if (error) {
-                    msg.innerText = "Lỗi: " + error.message;
-                } else {
-                    // Login successful - redirect to profile
-                    window.location.href = '/profile';
-                }
-            } else if (mode === 'register') {
+                if (error) msg.innerText = "Lỗi: " + error.message;
+            } else if (app.auth.mode === 'register') {
                 const { error } = await window.sb.auth.signUp({
                     email, password: pass,
                     options: { data: { username: name || email.split('@')[0] } }
@@ -4727,7 +4558,7 @@
                 if (error) msg.innerText = error.message;
                 else msg.innerText = "Đã gửi email khôi phục.";
             }
-        };
+        });
 
         document.addEventListener('DOMContentLoaded', () => {
             app.init();
