@@ -116,9 +116,6 @@
         .view-section.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        .auth-modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
-        .auth-box { background-color: white; padding: 2.5rem; border-radius: 8px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); border: 1px solid #e4e4e7; }
-
         .tab-btn { border-bottom: 2px solid transparent; color: #71717a; font-weight: 500; transition: all 0.2s; }
         .tab-btn.active { border-bottom: 2px solid #18181b; color: #18181b; font-weight: 700; }
 
@@ -1869,6 +1866,11 @@
                         window.location.href = '/admin';
                         return;
                     }
+                    // Chặn việc load lại URL nếu đang ở trang auth
+                    if (id === 'auth' && window.location.pathname !== '/auth') {
+                        window.location.href = '/auth';
+                        return;
+                    }
 
                     if (id === 'admin') {
                         if (!app.user) {
@@ -1884,31 +1886,34 @@
                         }
                     }
 
+                    const searchBox = document.getElementById('header-search-box');
                     const header = document.querySelector('header');
                     const footer = document.querySelector('footer');
-                    const searchBox = document.getElementById('header-search-box');
-                    
+
+                    // Ẩn Header và Footer khi ở trang đăng nhập
                     if (id === 'auth') {
-                        header.classList.add('hidden');
-                        footer.classList.add('hidden');
+                        if(header) header.classList.add('hidden');
+                        if(footer) footer.classList.add('hidden');
                     } else {
-                        header.classList.remove('hidden');
-                        footer.classList.remove('hidden');
+                        if(header) header.classList.remove('hidden');
+                        if(footer) footer.classList.remove('hidden');
                     }
 
                     if (id === 'upload') {
-                        searchBox.classList.add('hidden');
-                        setTimeout(() => app.uploadMap.invalidateSize(), 200);
+                        if(searchBox) searchBox.classList.add('hidden');
+                        setTimeout(() => { if (app.uploadMap) app.uploadMap.invalidateSize() }, 200);
                     } else {
-                        searchBox.classList.remove('hidden');
+                        if(searchBox) searchBox.classList.remove('hidden');
                     }
 
                     if (id === 'upload' && !app.user) {
                          app.auth.check();
+                         return; // Bắt buộc phải có return ở đây để chặn việc load tiếp giao diện upload
                     }
 
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-                    document.getElementById(id).classList.add('active');
+                    const targetEl = document.getElementById(id);
+                    if (targetEl) targetEl.classList.add('active');
                     window.scrollTo(0, 0);
 
                     if (id === 'home' && window.location.pathname === '/') {
@@ -4351,9 +4356,7 @@
                     check: () => {
                         window.location.href = '/auth';
                     },
-                    close: () => {
-                        // Không cần làm gì vì auth giờ là một trang riêng
-                    },
+                    close: () => {},
                     switchTab: (tab) => {
                         app.auth.mode = tab;
                     },
@@ -4607,20 +4610,29 @@
             e.preventDefault();
             const email = document.getElementById('auth-email').value;
             const pass = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-username').value;
+            const nameInput = document.getElementById('auth-username');
+            const name = nameInput ? nameInput.value : '';
             const msg = document.getElementById('auth-msg');
             msg.innerText = "Đang xử lý...";
 
             if (app.auth.mode === 'login') {
                 const { error } = await window.sb.auth.signInWithPassword({ email, password: pass });
-                if (error) msg.innerText = "Lỗi: " + error.message;
+                if (error) {
+                    msg.innerText = "Lỗi: " + error.message;
+                } else {
+                    msg.innerText = "Đăng nhập thành công! Đang chuyển hướng...";
+                    window.location.href = '/'; // Chuyển thẳng về trang chủ sau khi Đăng nhập
+                }
             } else if (app.auth.mode === 'register') {
                 const { error } = await window.sb.auth.signUp({
                     email, password: pass,
                     options: { data: { username: name || email.split('@')[0] } }
                 });
-                if (error) msg.innerText = error.message;
-                else msg.innerText = "Đăng ký thành công! Vui lòng kiểm tra email.";
+                if (error) {
+                    msg.innerText = error.message;
+                } else {
+                    msg.innerText = "Đăng ký thành công! Vui lòng kiểm tra email, hoặc thử đăng nhập ngay.";
+                }
             } else {
                 const { error } = await window.sb.auth.resetPasswordForEmail(email);
                 if (error) msg.innerText = error.message;
