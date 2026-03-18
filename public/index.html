@@ -1805,50 +1805,9 @@
                     app.loadedCount = 0;
                     grid.innerHTML = '';
                     app.views.loadMorePhotos(); 
-
                 } catch (err) {
                     console.error(err);
                     grid.innerHTML = '<div class="col-span-full text-center py-10 text-red-500">Lỗi khi tìm kiếm: ' + err.message + '</div>';
-                }
-            },
-
-            setUser: async (user) => {
-                app.user = user;
-                if (user) {
-                    const name = user.user_metadata.username;
-                    
-                                        try {
-                        const { data: profile } = await window.sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
-                        app.role = profile?.role || 'user';
-                    } catch (e) { app.role = 'user'; }
-
-                                        document.getElementById('nav-username').innerText = name;
-                    
-                    if (window.location.pathname === '/auth') {
-                        window.location.href = '/';
-                    }
-
-                    app.auth.close();
-
-                    if(app.role === 'admin') {
-                        document.getElementById('nav-admin').classList.remove('hidden');
-                        app.admin.checkNotification();
-                    } else {
-                        document.getElementById('nav-admin').classList.add('hidden');
-                    }
-
-                    app.notifications.fetch();
-                    window.sb.channel('public:notifications')
-                        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` }, payload => {
-                            app.notifications.fetch();
-                        })
-                        .subscribe();
-
-                } else {
-                    document.getElementById('nav-username').innerText = 'Tài khoản';
-                    document.getElementById('nav-admin').classList.add('hidden');
-                    app.role = 'user';
-                    app.notifications.fetch(); 
                 }
             },
 
@@ -2155,13 +2114,15 @@
 
                     if (!targetUsername) {
                         if (!app.user) {
-                            window.location.href = '/auth';
+                            window.history.pushState({}, '', '/auth');
+                            app.handleRoute();
                             return;
                         }
                         targetUsername = app.user.user_metadata.username;
                         isOwnProfile = true;
                         if (window.location.pathname !== '/profile') {
-                            window.location.href = '/profile';
+                            window.history.pushState({}, '', '/profile');
+                            app.handleRoute();
                             return;
                         }
                     } else {
@@ -4311,37 +4272,23 @@
                     app.newsboard.init();
                 },
 
-                /* --- CODE THÊM VÀO: TÍNH TOP VÀ RENDER BADGE --- */
                 fetchTopUploaders: async () => {
-                    // Lấy tất cả uploader_id của ảnh đã duyệt để đếm
-                    const { data, error } = await window.sb
-                        .from('photos')
-                        .select('uploader_id')
-                        .eq('status', 'approved');
-
+                    const { data, error } = await window.sb.from('photos').select('uploader_id').eq('status', 'approved');
                     if (error || !data) return;
 
                     const counts = {};
-                    data.forEach(p => {
-                        if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1;
-                    });
+                    data.forEach(p => { if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1; });
 
-                    // Sắp xếp giảm dần theo số lượng
                     const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-
                     app.topUploaders = {};
-                    if (sorted.length > 0) app.topUploaders[sorted[0][0]] = 1; // Top 1
-                    if (sorted.length > 1) app.topUploaders[sorted[1][0]] = 2; // Top 2
-                    if (sorted.length > 2) app.topUploaders[sorted[2][0]] = 3; // Top 3
+                    if (sorted.length > 0) app.topUploaders[sorted[0][0]] = 1;
+                    if (sorted.length > 1) app.topUploaders[sorted[1][0]] = 2;
+                    if (sorted.length > 2) app.topUploaders[sorted[2][0]] = 3;
                 },
 
                 getBadgesHTML: (userId, role) => {
                     let html = '';
-                    // Badge Admin
-                    if (role === 'admin') {
-                        html += `<span class="badge-shiny badge-admin" title="Administrator"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> Admin</span>`;
-                    }
-                    // Badge Top
+                    if (role === 'admin') html += `<span class="badge-shiny badge-admin" title="Administrator"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> Admin</span>`;
                     if (userId && app.topUploaders[userId]) {
                         const rank = app.topUploaders[userId];
                         if (rank === 1) html += `<span class="badge-shiny badge-top1" title="Top 1 Uploader"><i class="fa-solid fa-crown mr-1 text-[10px]"></i> Top 1</span>`;
@@ -4349,30 +4296,31 @@
                         else if (rank === 3) html += `<span class="badge-shiny badge-top3" title="Top 3 Uploader"><i class="fa-solid fa-award mr-1 text-[10px]"></i> Top 3</span>`;
                     }
                     return html;
-                },
+                }
+            }, 
 
-                auth: {
-                    mode: 'login',
-                    check: () => {
-                        window.location.href = '/auth';
-                    },
-                    close: () => {},
-                    switchTab: (tab) => {
-                        app.auth.mode = tab;
-                    },
-                    logout: async () => {
-                        await window.sb.auth.signOut();
-                        window.location.href = '/auth';
-                    },
-                    changePassword: async () => {
-                        const newPass = document.getElementById('cp-new').value;
-                        if(!newPass || newPass.length < 6) return app.ui.showAlert("Mật khẩu mới phải ít nhất 6 ký tự.");
-                        const { error } = await window.sb.auth.updateUser({ password: newPass });
-                        if(error) app.ui.showAlert(error.message);
-                        else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
-                    },
+            auth: {
+                mode: 'login',
+                check: () => {
+                    window.history.pushState({}, '', '/auth');
+                    app.handleRoute();
                 },
-
+                close: () => {},
+                switchTab: (tab) => {
+                    app.auth.mode = tab;
+                },
+                logout: async () => {
+                    await window.sb.auth.signOut();
+                    window.history.pushState({}, '', '/auth');
+                    app.handleRoute();
+                },
+                changePassword: async () => {
+                    const newPass = document.getElementById('cp-new').value;
+                    if(!newPass || newPass.length < 6) return app.ui.showAlert("Mật khẩu mới phải ít nhất 6 ký tự.");
+                    const { error } = await window.sb.auth.updateUser({ password: newPass });
+                    if(error) app.ui.showAlert(error.message);
+                    else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
+                },
                 updateAvatar: async () => {
                     if(!app.user) return;
                     const url = document.getElementById('avatar-url-input').value.trim();
@@ -4383,75 +4331,50 @@
                     try {
                         const { error } = await window.sb.from('profiles').update({ avatar_url: url }).eq('id', app.user.id);
                         if(error) throw error;
-                        
                         app.ui.showAlert("Cập nhật Avatar thành công!");
                         document.getElementById('avatar-url-input').value = '';
                         app.views.loadAccount();
-                    } catch (err) {
-                        app.ui.showAlert("Lỗi khi cập nhật Avatar: " + err.message);
-                    }
+                    } catch (err) { app.ui.showAlert("Lỗi khi cập nhật Avatar: " + err.message); }
                 },
-
                 resetAvatar: async () => {
                     if(!app.user) return;
                     try {
                         const { error } = await window.sb.from('profiles').update({ avatar_url: null }).eq('id', app.user.id);
                         if(error) throw error;
-                        
                         app.ui.showAlert("Đã reset Avatar về mặc định!");
                         app.views.loadAccount();
-                    } catch (err) {
-                        app.ui.showAlert("Lỗi: " + err.message);
-                    }
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); }
                 },
-
                 changeUsername: () => {
                     if(!app.user) return;
                     const newName = document.getElementById('new-username-input').value.trim();
-                    
                     if(!newName) return app.ui.showAlert("Vui lòng nhập Username mới.");
                     if(newName.length < 3) return app.ui.showAlert("Username phải dài từ 3 ký tự trở lên.");
                     if(newName.length > 20) return app.ui.showAlert("Username quá dài (Tối đa 20 ký tự).");
 
-                    // Bật Popup cảnh báo với 2 nút OK/Hủy
                     app.ui.showAlert(
                         "DỪNG LẠI ĐÃ! Đổi username có thể sẽ khiến bạn mất quyền bảo hộ bản quyền cho những ảnh đã đăng vì không thể đổi watermark trên ảnh. Bạn chắc chứ?",
                         async () => {
-                            // Hàm này chạy khi bấm OK
                             try {
-                                // 1. Update bảng profiles
                                 const { error: dbError } = await window.sb.from('profiles').update({ username: newName }).eq('id', app.user.id);
                                 if(dbError) {
                                     if(dbError.code === '23505') throw new Error("Tên này đã có người sử dụng!");
                                     throw dbError;
                                 }
-                                
-                                // 2. Update metadata của Supabase Auth
                                 await window.sb.auth.updateUser({ data: { username: newName } });
-                                
                                 app.ui.showAlert("Đổi Username thành công!");
                                 document.getElementById('new-username-input').value = '';
                                 document.getElementById('nav-username').innerText = newName;
                                 app.views.loadAccount();
-                            } catch(err) {
-                                app.ui.showAlert("Lỗi: " + err.message);
-                            }
+                            } catch(err) { app.ui.showAlert("Lỗi: " + err.message); }
                         },
-                        () => {
-                            // Hàm này chạy khi bấm Hủy (Không làm gì cả)
-                            console.log("Đã hủy đổi username");
-                        },
-                        { 
-                            btnOkText: "OK", 
-                            btnCancelText: "Hủy", 
-                            title: "CẢNH BÁO QUAN TRỌNG" 
-                        }
+                        () => {}, { btnOkText: "OK", btnCancelText: "Hủy", title: "CẢNH BÁO QUAN TRỌNG" }
                     );
                 }
-            },
+            }, 
+
             ui: {
                 showAlert: (msg, okCallback = null, cancelCallback = null, options = {}) => {
-                    // Đổi thành innerHTML để có thể truyền icon spinner
                     document.getElementById('custom-alert-msg').innerHTML = msg; 
                     
                     const modal = document.getElementById('custom-alert-modal');
@@ -4621,7 +4544,8 @@
                     msg.innerText = "Lỗi: " + error.message;
                 } else {
                     msg.innerText = "Đăng nhập thành công! Đang chuyển hướng...";
-                    window.location.href = '/'; // Chuyển thẳng về trang chủ sau khi Đăng nhập
+                    window.history.pushState({}, '', '/');
+                    app.handleRoute(); // Dùng Single Page xịn xò để load mượt
                 }
             } else if (app.auth.mode === 'register') {
                 const { error } = await window.sb.auth.signUp({
