@@ -887,7 +887,11 @@
                                     <span class="footer-text-left">VNBUSARCHIVE</span>
                                     <span id="preview-footer-copy" class="footer-text-right"></span>
                                 </div>
+                                <div id="draggable-watermark" class="wm-draggable hidden">
+                                    © <span id="wm-username">Username</span>
+                                </div>
                             </div>
+
                             <div class="flex justify-between items-start mt-3">
                                 <div>
                                     <div class="flex flex-wrap items-center gap-4 mb-1">
@@ -895,6 +899,7 @@
                                             <input type="checkbox" id="chk-wm-black" onchange="app.upload.toggleColor(this.checked)" class="w-4 h-4 cursor-pointer rounded border-gray-300 text-black focus:ring-black">
                                             <label for="chk-wm-black" class="text-xs font-bold select-none cursor-pointer text-gray-700">Watermark màu đen</label>
                                         </div>
+                                        <!-- Nút thêm vùng làm mờ -->
                                         <button type="button" id="btn-add-blur" onclick="app.upload.addBlurPanel()" class="text-[11px] bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 px-2 py-1 rounded shadow-sm font-bold transition">
                                             <i class="fa-solid fa-droplet-slash mr-1"></i> Che vật thể (0/3)
                                         </button>
@@ -905,83 +910,78 @@
                                     <i class="fa-solid fa-trash"></i> Xóa ảnh
                                 </button>
                             </div>
+                        </div>
+                    </div>
 
-                            <div id="upload-vehicles-wrapper">
-                                <div class="flex items-center gap-2 mb-3">
-                                    <label class="block font-bold text-sm text-black">2. Thông tin xe (Tối đa 3 xe/ảnh)</label>
-                                    <button type="button" onclick="app.ui.showUploadInfo()" class="text-gray-400 hover:text-black transition"><i class="fa-solid fa-circle-info"></i></button>
-                                </div>
-
-                                <div id="vehicle-forms-container" class="space-y-4">
-                                    <div class="vehicle-block bg-white p-4 border border-gray-200 rounded-md shadow-sm relative" data-index="1" id="vehicle-block-1">
-                                        <span class="absolute top-0 right-0 bg-black text-white text-[10px] px-2 py-1 font-bold rounded-bl-md rounded-tr-md">XE CHÍNH (1)</span>
-                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-                                            <div x-data>
-                                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
-                                                <input type="text" id="up-plate" x-on:input.debounce.500ms="app.upload.checkPlate($el.value, 1)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
-                                                <p id="plate-msg" class="text-xs mt-1"></p>
-                                            </div>
-                                            <div x-data>
-                                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
-                                                <div class="relative w-full">
-                                                    <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition" required autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-operator', 'up-operator-suggestions', $el.value, 'operator')">
-                                                    <div id="up-operator-suggestions" class="suggestion-box"></div>
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Số tuyến <span class="text-red-500">*</span></label>
-                                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
-                                            </div>
-                                            <div x-data>
-                                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
-                                                <div class="relative w-full">
-                                                    <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model')">
-                                                    <div id="up-model-suggestions" class="suggestion-box"></div>
-                                                </div>
-                                            </div>
-                                            <div class="hidden"><select id="up-type"><option value="bus" selected>Xe buýt</option></select></div>
-                                        </div>
-                                        <div id="locked-msg" class="hidden mt-3 p-3 bg-amber-50 text-amber-800 text-xs border border-amber-200 rounded-md">
-                                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <button type="button" id="btn-add-vehicle" onclick="app.upload.addVehicleForm()" class="mt-4 w-full border border-dashed border-gray-400 text-gray-600 py-2.5 rounded-md hover:bg-gray-50 hover:text-black hover:border-black transition text-sm font-bold flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-plus"></i> Thêm xe khác xuất hiện trong ảnh
-                                </button>
-                                
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6 pt-6 border-t border-gray-200">
-                                    <div>
-                                        <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp <span class="text-red-500">*</span></label>
-                                        <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md bg-gray-100 text-gray-500 pointer-events-none outline-none transition" readonly required>
-                                    </div>
-                                    <div>
-                                        <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp <span class="text-red-500">*</span></label>
-                                        <input type="text" id="up-location" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
-                                        <div id="upload-map" class="mt-2 border border-gray-300 rounded-md"></div>
-                                    </div>
-                                    <div>
-                                        <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thiết bị <span class="text-red-500">*</span></label>
-                                        <input type="text" id="up-camera" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
-                                    </div>
-                                    <div>
-                                        <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thông số <span class="text-red-500">*</span></label>
-                                        <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
-                                    </div>
-                                    <div class="md:col-span-2">
-                                        <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ghi chú chung cho ảnh</label>
-                                        <textarea id="up-note" rows="2" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition"></textarea>
-                                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <label class="block font-bold text-sm text-black">2. Thông tin xe</label>
+                            <button type="button" onclick="app.ui.showUploadInfo()" class="text-gray-400 hover:text-black transition"><i class="fa-solid fa-circle-info"></i></button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div x-data>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
+                                <input type="text" id="up-plate" x-on:input.debounce.500ms="app.upload.checkPlate($el.value)" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
+                                <p id="plate-msg" class="text-xs mt-1"></p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ngày chụp <span class="text-red-500">*</span></label>
+                                <input type="date" id="up-date" class="w-full border border-gray-300 p-2.5 text-sm rounded-md bg-gray-100 text-gray-500 pointer-events-none outline-none transition" readonly required>
+                            </div>
+                            <div x-data>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
+                                <div class="relative w-full">
+                                    <input type="text" id="up-operator" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-operator', 'up-operator-suggestions', $el.value, 'operator')">
+                                    <div id="up-operator-suggestions" class="suggestion-box"></div>
                                 </div>
                             </div>
+                            <!-- ẨN LOẠI XE -->
+                            <div class="hidden" x-data>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Loại xe <span class="text-red-500">*</span></label>
+                                <select id="up-type" class="w-full border border-gray-300 p-2.5 text-sm bg-white rounded-md outline-none">
+                                    <option value="bus" selected>Xe buýt</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase" id="lbl-route">Số tuyến<span class="text-red-500">*</span></label>
+                                <input type="text" id="up-route" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
+                            </div>
+                            <div x-data>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
+                                <div class="relative w-full">
+                                    <input type="text" id="up-model" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model')">
+                                    <div id="up-model-suggestions" class="suggestion-box"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp <span class="text-red-500">*</span></label>
+                                <input type="text" id="up-location" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
+                                <div id="upload-map" class="mt-2 border border-gray-300 rounded-md"></div>
+                            </div>
+                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thiết bị <span class="text-red-500">*</span></label>
+                                    <input type="text" id="up-camera" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Thông số <span class="text-red-500">*</span></label>
+                                    <input type="text" id="up-exif-params" class="w-full border border-gray-300 p-2.5 text-sm bg-gray-100 rounded-md text-gray-600" readonly>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Ghi chú ảnh</label>
+                                <textarea id="up-note" rows="2" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition"></textarea>
+                            </div>
                         </div>
-
-                        <div class="g-recaptcha" data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
-
-                        <div class="pt-6 border-t border-gray-200">
-                            <button type="submit" id="btn-submit" class="bg-black text-white px-8 py-3 font-bold uppercase text-sm rounded-md hover:bg-gray-800 transition w-full md:w-auto shadow-sm">Gửi ảnh</button>
+                        <div id="locked-msg" class="hidden mt-4 p-3 bg-amber-50 text-amber-800 text-xs border border-amber-200 rounded-md">
+                            <i class="fa-solid fa-lock mr-1"></i> Xe này đã có dữ liệu. Thông tin cơ bản đã được khóa.
                         </div>
+                    </div>
+
+                    <div class="g-recaptcha" data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
+
+                    <div class="pt-6 border-t border-gray-200">
+                        <button type="submit" id="btn-submit" class="bg-black text-white px-8 py-3 font-bold uppercase text-sm rounded-md hover:bg-gray-800 transition w-full md:w-auto shadow-sm">Gửi ảnh</button>
                     </div>
                 </form>
             </div>
@@ -998,6 +998,92 @@
 
             <div id="admin-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <p class="text-gray-500 italic p-4">Đang tải dữ liệu...</p>
+            </div>
+        </div>
+
+        <div id="account" class="view-section">
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-1/4">
+                    <div class="bg-white border border-vbs-border shadow-sm p-6 text-center rounded-lg relative overflow-hidden">
+                        <div class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl text-gray-400 border border-gray-200 overflow-hidden relative group">
+                            <i id="acc-avatar-icon" class="fa-solid fa-user"></i>
+                            <img id="acc-avatar-img" src="" class="hidden w-full h-full object-cover z-10">
+                        </div>
+                        <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
+                        <p id="acc-email" class="text-sm text-gray-500 mb-2">...</p>
+                        
+                        <button id="btn-report-profile" onclick="app.views.loadContact()" class="hidden mx-auto text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition mb-4">
+                            <i class="fa-solid fa-headset"></i> Liên hệ hỗ trợ
+                        </button>
+
+                        <div id="acc-private-controls" class="mt-4 pt-4 border-t border-gray-100 hidden">
+                            <div class="mb-4 text-left">
+                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Cập nhật Avatar (URL)</label>
+                                <div class="flex gap-1">
+                                    <input type="text" id="avatar-url-input" placeholder="Link .png / .jpg" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                    <button onclick="app.auth.updateAvatar()" class="bg-black text-white px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-800" title="Lưu"><i class="fa-solid fa-check"></i></button>
+                                    <button onclick="app.auth.resetAvatar()" class="bg-gray-200 text-gray-700 px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-300 transition" title="Reset về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                                <p class="text-[9px] text-gray-400 mt-1 italic">Không hỗ trợ tải lên trực tiếp hoặc .gif</p>
+                            </div>
+
+                            <div class="mb-4 text-left">
+                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Đổi Username</label>
+                                <div class="flex gap-1">
+                                    <input type="text" id="new-username-input" placeholder="Username mới" maxlength="20" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                    <button onclick="app.auth.changeUsername()" class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Đổi</button>
+                                </div>
+                            </div>
+
+                            <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi mật khẩu</button>
+
+                            <form id="change-pass-form" class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <div>
+                                    <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu cũ</label>
+                                    <input type="password" id="cp-old" autocomplete="current-password" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu mới</label>
+                                    <input type="password" id="cp-new" autocomplete="new-password" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                </div>
+                                <button type="button" onclick="app.auth.changePassword()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800">Lưu mật khẩu mới</button>
+                            </form>
+
+                            <button onclick="app.auth.logout()" class="w-full text-red-600 hover:bg-red-50 py-2 text-sm rounded-md border border-transparent hover:border-red-100 transition font-medium">Đăng xuất</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-3/4">
+                    <div class="bg-white border border-vbs-border shadow-sm p-6 rounded-lg">
+                        <h3 class="font-bold text-lg border-b border-gray-200 pb-3 mb-4 tracking-tight uppercase text-gray-800" id="profile-stats-title">THỐNG KÊ HOẠT ĐỘNG</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-value" id="my-stat-photos">0</span>
+                                <span class="stat-label">Ảnh đã đăng</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="my-stat-views">0</span>
+                                <span class="stat-label">Tổng lượt xem</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value" id="my-stat-likes">0</span>
+                                <span class="stat-label">Tổng lượt thích</span>
+                            </div>
+                        </div>
+                        
+                        <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800" id="profile-photos-title">Ảnh của bạn</h4>
+                        <div id="my-photos-grid" class="profile-photo-grid">
+                            <p class="text-xs text-gray-500">Đang tải...</p>
+                        </div>
+
+                        <div id="acc-liked-section" class="hidden">
+                            <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800">Ảnh đã thích</h4>
+                            <div id="liked-photos-grid" class="profile-photo-grid">
+                                <p class="text-xs text-gray-500">Đang tải...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1603,7 +1689,6 @@
 
                     const results = allPhotos.filter(p => {
                         const plate = (p.license_plate || '').toLowerCase();
-                        const linked = (p.linked_plates || '').toLowerCase();
                         const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
                         const op = (p.vehicles?.operator || '').toLowerCase();
                         const route = (p.vehicles?.route_no || '').toLowerCase();
@@ -1612,7 +1697,7 @@
                         const camera = (p.camera_model || '').toLowerCase();
 
                         if (filterType === 'plate') {
-                            return plate.includes(query) || currentPlate.includes(query) || linked.includes(query);
+                            return plate.includes(query) || currentPlate.includes(query);
                         } else if (filterType === 'route') {
                             return route.includes(query);
                         } else if (filterType === 'operator') {
@@ -1624,7 +1709,7 @@
                         } else if (filterType === 'camera') {
                             return camera.includes(query);
                         } else {
-                            return plate.includes(query) || currentPlate.includes(query) || linked.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
+                            return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
                         }
                     });
 
@@ -1947,9 +2032,7 @@
                                 <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
                             <div class="p-3">
-                                <div class="font-bold text-sm text-black">
-                                    ${p.license_plate}${p.linked_plates ? `, ${p.linked_plates}` : ''}
-                                </div>
+                                <div class="font-bold text-sm text-black">${p.license_plate}</div>
                                 <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
                                 <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
                                     <span>${p.profiles?.username || 'Ẩn danh'}</span>
@@ -2363,7 +2446,7 @@
                         // Gọi 3 luồng: Lấy thông tin xe, Lấy ảnh, Lấy lịch sử từ DB
                         const [vehicleRes, allPhotosRes, historyRes] = await Promise.all([
                             window.sb.from('vehicles').select('*').eq('license_plate', plate).single(),
-                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(operator, route_no)`).or('license_plate.eq.' + plate + ',linked_plates.ilike.%' + plate + '%').eq('status', 'approved').order('taken_at', { ascending: false }),
+                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(operator, route_no)`).eq('license_plate', plate).eq('status', 'approved').order('taken_at', { ascending: false }),
                             window.sb.from('vehicle_history').select('*').eq('license_plate', plate).order('display_order', { ascending: true })
                         ]);
 
@@ -2896,20 +2979,6 @@
                             .upsert({ license_plate: plate, operator: op, type: type, route_no: route, model: model }, { onConflict: 'license_plate' });
                         if (vError) throw vError;
 
-                        // XỬ LÝ DỮ LIÊU KẾT THÊM VÀO EXTRA_VEHICLES
-                        const { data: photoData } = await window.sb.from('photos').select('extra_vehicles').eq('id', id).single();
-                        if (photoData && photoData.extra_vehicles) {
-                            for (const extraVehicle of photoData.extra_vehicles) {
-                                await window.sb.from('vehicles').upsert({
-                                    license_plate: extraVehicle.plate,
-                                    operator: extraVehicle.operator,
-                                    type: 'bus',
-                                    route_no: extraVehicle.route,
-                                    model: extraVehicle.model
-                                }, { onConflict: 'license_plate' });
-                            }
-                        }
-
                         await window.sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         
                         // TỰ ĐỘNG HÓA LỊCH SỬ THÔNG MINH
@@ -3066,74 +3135,6 @@
             },
 
             upload: {
-                vehicleCount: 1,
-
-                addVehicleForm: () => {
-                    if (app.upload.vehicleCount >= 3) {
-                        return app.ui.showAlert("Tối đa chỉ được thêm 3 xe trong một ảnh.");
-                    }
-                    app.upload.vehicleCount++;
-                    const newIndex = app.upload.vehicleCount;
-                    const container = document.getElementById('vehicle-forms-container');
-                    
-                    const newVehicleHtml = `
-                        <div class="vehicle-block bg-white p-4 border border-gray-200 rounded-md shadow-sm relative" data-index="${newIndex}" id="vehicle-block-${newIndex}">
-                            <span class="absolute top-0 right-0 bg-gray-600 text-white text-[10px] px-2 py-1 font-bold rounded-bl-md rounded-tr-md">XE PHỤ (${newIndex})</span>
-                            <button type="button" onclick="app.upload.removeVehicleForm(${newIndex})" class="absolute top-2 left-2 text-red-500 hover:text-red-700 text-xs font-bold">
-                                <i class="fa-solid fa-times"></i>
-                            </button>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2">
-                                <div x-data>
-                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Biển kiểm soát <span class="text-red-500">*</span></label>
-                                    <input type="text" id="up-plate-${newIndex}" x-on:input.debounce.500ms="app.upload.checkPlate($el.value, ${newIndex})" placeholder="VD: 51B12345" class="w-full border border-gray-300 p-2.5 text-sm uppercase rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition" required>
-                                    <p id="plate-msg-${newIndex}" class="text-xs mt-1"></p>
-                                </div>
-                                <div x-data>
-                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Đơn vị vận hành <span class="text-red-500">*</span></label>
-                                    <div class="relative w-full">
-                                        <input type="text" id="up-operator-${newIndex}" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition" required autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-operator-${newIndex}', 'up-operator-suggestions-${newIndex}', $el.value, 'operator')">
-                                        <div id="up-operator-suggestions-${newIndex}" class="suggestion-box"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Số tuyến <span class="text-red-500">*</span></label>
-                                    <input type="text" id="up-route-${newIndex}" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
-                                </div>
-                                <div x-data>
-                                    <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe (Model) <span class="text-red-500">*</span></label>
-                                    <div class="relative w-full">
-                                        <input type="text" id="up-model-${newIndex}" placeholder="VD: Thaco Mobihome" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition" autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model-${newIndex}', 'up-model-suggestions-${newIndex}', $el.value, 'model')">
-                                        <div id="up-model-suggestions-${newIndex}" class="suggestion-box"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = newVehicleHtml;
-                    const newBlock = tempDiv.firstElementChild;
-                    container.appendChild(newBlock);
-                    
-                    // Disable add button if reached max
-                    if (app.upload.vehicleCount >= 3) {
-                        document.getElementById('btn-add-vehicle').disabled = true;
-                        document.getElementById('btn-add-vehicle').classList.add('opacity-50', 'cursor-not-allowed');
-                    }
-                },
-
-                removeVehicleForm: (index) => {
-                    const block = document.getElementById(`vehicle-block-${index}`);
-                    if (block) {
-                        block.remove();
-                        app.upload.vehicleCount--;
-                        
-                        // Re-enable add button
-                        document.getElementById('btn-add-vehicle').disabled = false;
-                        document.getElementById('btn-add-vehicle').classList.remove('opacity-50', 'cursor-not-allowed');
-                    }
-                },
-
                 initMap: () => {
                     app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -3312,17 +3313,10 @@
                     if (btn) btn.innerHTML = `<i class="fa-solid fa-droplet-slash mr-1"></i> Che vật thể (${count}/3)`;
                 },
 
-                checkPlate: async (val, index = 1) => {
+                checkPlate: async (val) => {
                     const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
                     const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$|^T\d{6}$/;
-                    const idPlate = index === 1 ? 'plate-msg' : `plate-msg-${index}`;
-                    const idOp = index === 1 ? 'up-operator' : `up-operator-${index}`;
-                    const idType = index === 1 ? 'up-type' : `up-type-${index}`;
-                    const idModel = index === 1 ? 'up-model' : `up-model-${index}`;
-                    const idRoute = index === 1 ? 'up-route' : `up-route-${index}`;
-                    const lockedMsg = index === 1 ? 'locked-msg' : `locked-msg-${index}`;
-                    
-                    const msg = document.getElementById(idPlate);
+                    const msg = document.getElementById('plate-msg');
 
                     if (!regex.test(plate)) {
                         msg.innerText = "Định dạng BKS không hợp lệ (VD: 51B12345, 29LD12345, T123456)";
@@ -3341,31 +3335,27 @@
                         if (data) {
                             app.vehicleLocked = true; // Vẫn khóa model và loại xe
                             app.currentVehicle = data;
-                            document.getElementById(idOp).value = data.operator;
-                            document.getElementById(idType).value = data.type;
-                            document.getElementById(idModel).value = data.model;
-                            document.getElementById(idRoute).value = data.route_no || '';
+                            document.getElementById('up-operator').value = data.operator;
+                            document.getElementById('up-type').value = data.type;
+                            document.getElementById('up-model').value = data.model;
+                            document.getElementById('up-route').value = data.route_no || '';
                             
                             // --- LOGIC MỚI: Mở khóa ô Đơn vị và Tuyến ---
                             // Giữ model và loại xe bị khóa vì chúng không thay đổi
-                            const modelIds = index === 1 ? ['up-model'] : [`up-model-${index}`];
-                            modelIds.forEach(id => {
+                            ['up-model'].forEach(id => {
                                 document.getElementById(id).readOnly = true;
                                 document.getElementById(id).classList.add('bg-gray-100');
                             });
-                            document.getElementById(idType).disabled = true;
-                            document.getElementById(idType).classList.add('bg-gray-100');
+                            document.getElementById('up-type').disabled = true;
+                            document.getElementById('up-type').classList.add('bg-gray-100');
                              // Mở khóa cho phép sửa đơn vị và tuyến
-                            [idOp, idRoute].forEach(id => {
+                            ['up-operator', 'up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = false;
                                 document.getElementById(id).classList.remove('bg-gray-100');
                             });
                             // ---------------------------------------------
 
-                            const lockedMsgEl = document.getElementById(lockedMsg);
-                            if (lockedMsgEl) {
-                                lockedMsgEl.classList.remove('hidden');
-                            }
+                            document.getElementById('locked-msg').classList.remove('hidden');
                             msg.className = "text-xs mt-1 text-green-600";
                             msg.innerText = "BKS hợp lệ."; // Mặc định
 
@@ -3400,18 +3390,14 @@
                         } else {
                             app.vehicleLocked = false;
                             app.currentVehicle = null;
-                            const allIds = [idOp, idModel, idRoute];
-                            allIds.forEach(id => {
+                            ['up-operator','up-model','up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = false;
                                 document.getElementById(id).classList.remove('bg-gray-100');
                             });
-                            document.getElementById(idType).disabled = false;
-                            document.getElementById(idType).classList.remove('bg-gray-100');
+                            document.getElementById('up-type').disabled = false;
+                            document.getElementById('up-type').classList.remove('bg-gray-100');
 
-                            const lockedMsgEl = document.getElementById(lockedMsg);
-                            if (lockedMsgEl) {
-                                lockedMsgEl.classList.add('hidden');
-                            }
+                            document.getElementById('locked-msg').classList.add('hidden');
                             msg.innerText = "BKS hợp lệ.";
                             msg.className = "text-xs mt-1 text-green-600";
                         }
@@ -3645,49 +3631,15 @@
                     if (!app.user) return app.auth.check();
                     if (!app.rawFile) return app.ui.showAlert("Vui lòng chọn ảnh!");
 
-                    const vehicleForms = document.querySelectorAll('.vehicle-block');
-                    const vehicles = [];
-                    let mainVehicle = null;
-                    let linkedPlates = [];
-                    let extraVehicles = [];
-
-                    for (let i = 0; i < vehicleForms.length; i++) {
-                        const block = vehicleForms[i];
-                        const index = parseInt(block.dataset.index);
-                        const isMain = index === 1;
-                        
-                        const idPrefix = isMain ? '' : `-${index}`;
-                        const plate = document.getElementById(`up-plate${idPrefix}`).value.trim();
-                        const operator = document.getElementById(`up-operator${idPrefix}`).value.trim();
-                        const route = document.getElementById(`up-route${idPrefix}`).value.trim();
-                        const model = document.getElementById(`up-model${idPrefix}`).value.trim();
-
-                        if (!plate || !operator || !route || !model) {
-                            app.ui.showAlert(`Vui lòng nhập đầy đủ thông tin cho xe ${isMain ? 'chính' : index}!`);
-                            return;
-                        }
-
-                        const vehicleData = { plate, operator, route, model };
-                        vehicles.push(vehicleData);
-
-                        if (isMain) {
-                            mainVehicle = vehicleData;
-                        } else {
-                            linkedPlates.push(plate);
-                            extraVehicles.push(vehicleData);
-                        }
-                    }
-
-                    if (!mainVehicle) {
-                        app.ui.showAlert("Vui lòng nhập thông tin xe chính!");
-                        return;
-                    }
-
+                    const valPlate = document.getElementById('up-plate').value.trim();
+                    const valOp = document.getElementById('up-operator').value.trim();
+                    const valRoute = document.getElementById('up-route').value.trim();
+                    const valModel = document.getElementById('up-model').value.trim();
                     const valLoc = document.getElementById('up-location').value.trim();
                     const valDate = document.getElementById('up-date').value;
 
-                    if (!valLoc || !valDate) {
-                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tin chung (vị trí, ngày chụp)!");
+                    if (!valPlate || !valOp || !valRoute || !valModel || !valLoc || !valDate) {
+                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tương (trừ ghi chú)!");
                         return;
                     }
 
@@ -3714,19 +3666,17 @@
 
                             try {
                                 const metadata = {
-                                    plate: mainVehicle.plate.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
-                                    operator: mainVehicle.operator,
+                                    plate: document.getElementById('up-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+                                    operator: document.getElementById('up-operator').value,
                                     type: document.getElementById('up-type').value,
-                                    route: mainVehicle.route,
-                                    model: mainVehicle.model,
+                                    route: document.getElementById('up-route').value,
+                                    model: document.getElementById('up-model').value,
                                     location: document.getElementById('up-location').value,
                                     note: document.getElementById('up-note').value,
                                     taken_at: document.getElementById('up-date').value,
                                     username: username,
                                     camera_model: app.currentExif.camera,
-                                    exif_params: app.currentExif.params,
-                                    linked_plates: linkedPlates.join(','),
-                                    extra_vehicles: extraVehicles
+                                    exif_params: app.currentExif.params
                                 };
 
                                 const response = await fetch('/api/upload', {
