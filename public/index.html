@@ -175,6 +175,18 @@
 
         body.no-scroll { overflow: hidden; }
 
+        /* Hide header and footer on auth page */
+        main:has(#auth.active) ~ header,
+        main:has(#auth.active) ~ footer {
+            display: none !important;
+        }
+        
+        /* Fallback for browsers without :has() support */
+        #auth.active ~ header,
+        #auth.active ~ footer {
+            display: none !important;
+        }
+
         [x-cloak] { display: none !important; }
         .fade-zoom-in {
             animation: fadeZoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1913,6 +1925,14 @@
                         return;
                     }
 
+                    // Show header/footer when leaving auth page
+                    if (id !== 'auth') {
+                        const header = document.querySelector('header');
+                        const footer = document.querySelector('footer');
+                        if (header) header.style.display = '';
+                        if (footer) footer.style.display = '';
+                    }
+
                     if (id === 'admin') {
                         if (!app.user) {
                             app.auth.check();
@@ -2572,6 +2592,12 @@
                     }
                     document.title = 'Đăng nhập/đăng ký | VNBUSARCHIVE';
                     app.views.switch('auth', false);
+                    
+                    // Hide header and footer on auth page
+                    const header = document.querySelector('header');
+                    const footer = document.querySelector('footer');
+                    if (header) header.style.display = 'none';
+                    if (footer) footer.style.display = 'none';
                 },
 
                 loadVehiclePage: async (plate) => {
@@ -4683,7 +4709,12 @@
 
             if (mode === 'login') {
                 const { error } = await window.sb.auth.signInWithPassword({ email, password: pass });
-                if (error) msg.innerText = "Lỗi: " + error.message;
+                if (error) {
+                    msg.innerText = "Lỗi: " + error.message;
+                } else {
+                    // Login successful - redirect to profile
+                    window.location.href = '/profile';
+                }
             } else if (mode === 'register') {
                 const { error } = await window.sb.auth.signUp({
                     email, password: pass,
