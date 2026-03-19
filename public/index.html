@@ -3111,7 +3111,38 @@
                     } catch(e) { app.ui.showAlert("Lỗi: " + e.message); } 
                     finally { btn.innerText = originalText; btn.disabled = false; }
                 },
-                
+
+                approveDeleteReq: async (reqId, photoId, requesterId, userReason, btn) => {
+                    btn.innerText = "Đang xử lý..."; 
+                    btn.disabled = true; 
+                    btn.classList.add('btn-loading');
+                    
+                    try {
+                        // 1. Lấy thông tin biển số trước khi xóa để gửi thông báo
+                        const { data: photo } = await window.sb.from('photos').select('license_plate').eq('id', photoId).single();
+                        const plate = photo ? photo.license_plate : 'đã chọn';
+
+                        // 2. Xóa hẳn ảnh khỏi cơ sở dữ liệu (Vì đây là yêu cầu xóa từ chính chủ)
+                        const { error: delError } = await window.sb.from('photos').delete().eq('id', photoId);
+                        if (delError) throw delError;
+
+                        // 3. Đánh dấu Yêu cầu này là đã được duyệt
+                        await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', reqId);
+
+                        // 4. Gửi thông báo đến user
+                        await app.notifications.add(requesterId, `Yêu cầu xóa ảnh xe ${plate} của bạn đã được Admin duyệt và thực thi.`);
+
+                        // 5. Thông báo cho Admin & Load lại tab
+                        app.ui.showAlert("Đã duyệt yêu cầu và xóa ảnh thành công!");
+                        app.admin.loadTab('delete');
+                        
+                    } catch (err) {
+                        app.ui.showAlert("Lỗi khi duyệt xóa: " + err.message);
+                        btn.innerText = "DUYỆT XÓA"; 
+                        btn.disabled = false; 
+                        btn.classList.remove('btn-loading');
+                    }
+                },
                 denyReq: async (reqId, btn) => {
                     app.ui.showPrompt("Nhập lý do từ chối yêu cầu này (Tùy chọn):", "", async (reason) => {
                         btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
