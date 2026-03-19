@@ -4637,8 +4637,8 @@
                     app.upload.removeImage();
 
                     actions.innerHTML = `
-                        <button onclick="app.ui.closeUploadProgress(); window.scrollTo(0,0);" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
-                        <button onclick="app.ui.closeUploadProgress(); app.views.switch('home');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                        <button onclick="window.location.href = '/upload';" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
+                        <button onclick="window.location.href = '/';" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
                     `;
                     actions.classList.remove('hidden');
                 },
@@ -4666,8 +4666,8 @@
                     errorBox.classList.remove('hidden');
 
                     actions.innerHTML = `
-                        <button onclick="app.ui.closeUploadProgress();" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Thử lại</button>
-                        <button onclick="app.ui.closeUploadProgress(); app.views.switch('home');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                        <button onclick="window.location.href = '/upload';" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Thử lại</button>
+                        <button onclick="window.location.href = '/';" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
                     `;
                     actions.classList.remove('hidden');
                 },
