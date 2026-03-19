@@ -1341,6 +1341,7 @@
 
                 document.getElementById('upload-form').addEventListener('submit', app.upload.submit);
                 document.getElementById('inline-edit-form').addEventListener('submit', app.edit.submitInline);
+                document.getElementById('auth-form').addEventListener('submit', app.auth.submitForm);
 
                 const fieldMap = {
                     'info-plate': 'plate',
@@ -4373,6 +4374,65 @@
 
             auth: {
                 mode: 'login',
+                
+                submitForm: async (e) => {
+                    e.preventDefault();
+                    
+                    const email = document.getElementById('auth-email').value.trim();
+                    const password = document.getElementById('auth-password').value;
+                    const msgEl = document.getElementById('auth-msg');
+                    const btn = document.getElementById('auth-submit-btn');
+                    const originalText = btn.innerText;
+
+                    msgEl.innerText = "";
+                    btn.disabled = true;
+                    btn.innerText = "Đang xử lý...";
+
+                    try {
+                        if (app.auth.mode === 'login') {
+                            const { data, error } = await window.sb.auth.signInWithPassword({ email, password });
+                            if (error) throw error;
+                            
+                            await app.setUser(data.user);
+                            app.ui.showAlert("Đăng nhập thành công!");
+                            
+                        } else if (app.auth.mode === 'register') {
+                            const username = document.getElementById('auth-username').value.trim();
+                            if (!username) throw new Error("Vui lòng nhập tên hiển thị.");
+                            if (username.length < 3 || username.length > 20) throw new Error("Tên hiển thị từ 3 đến 20 ký tự.");
+
+                            const { data, error } = await window.sb.auth.signUp({
+                                email,
+                                password,
+                                options: { data: { username: username } }
+                            });
+                            
+                            if (error) throw error;
+                            
+                            app.ui.showAlert("Đăng ký thành công! Bạn đã có thể sử dụng tài khoản.");
+                            if (data.session) {
+                                await app.setUser(data.user);
+                            } else {
+                                app.auth.switchTab('login');
+                            }
+                            
+                        } else if (app.auth.mode === 'forgot') {
+                            const { error } = await window.sb.auth.resetPasswordForEmail(email);
+                            if (error) throw error;
+                            app.ui.showAlert("Link khôi phục mật khẩu đã được gửi vào email của bạn.");
+                        }
+                    } catch (err) {
+                        let errorMsg = err.message;
+                        if (errorMsg === 'Invalid login credentials') errorMsg = 'Sai email hoặc mật khẩu.';
+                        if (errorMsg === 'User already registered') errorMsg = 'Email này đã được đăng ký.';
+                        if (errorMsg.includes('Password should be at least')) errorMsg = 'Mật khẩu phải từ 6 ký tự trở lên.';
+                        msgEl.innerText = errorMsg;
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerText = originalText;
+                    }
+                },
+
                 check: () => {
                     const modal = document.getElementById('auth-modal');
                     const content = modal.querySelector('.auth-box');
