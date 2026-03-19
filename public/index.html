@@ -457,8 +457,12 @@
             </div>
             <div class="p-6 overflow-y-auto text-sm text-gray-700 space-y-4">
                 <div class="space-y-2">
-                    <p class="font-bold text-black border-b border-gray-100 pb-1">Biển kiểm soát</p>
+                    <p class="font-bold text-black border-b border-gray-100 pb-1">Biển kiểm soát (Biển định danh)</p>
                     <p>Chấp nhận các biển số dạng 29A1234, 29A12345 hoặc T1234567 (biển số tạm).</p>
+                    <div class="bg-blue-50 p-2 rounded border border-blue-100 mt-1">
+                        <p class="text-xs text-blue-800"><i class="fa-solid fa-lightbulb text-yellow-500"></i> <b>Lưu ý biển định danh:</b> Nếu biển số được gắn sang một chiếc xe khác (Lên đời xe mới), vui lòng thêm hậu tố <b>-1</b>, <b>-2</b> vào sau biển số để phân biệt (Phải thêm theo thứ tự nhỏ đến lớn).</p>
+                        <p class="text-[11px] text-blue-800 font-bold mt-1">Ví dụ: Lần 1: 29B12345 | Lần 2: 29B12345-1 | Lần 3: 29B12345-2</p>
+                    </div>
                 </div>
                 <div class="space-y-2">
                     <p class="font-bold text-black border-b border-gray-100 pb-1">Ngày chụp</p>
@@ -1671,33 +1675,59 @@
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
+                    let cardsHTML = '';
+
+                    // Lọc theo người đăng
                     if (filterType === 'uploader' || filterType === 'all') {
                         const { data: usersData, error: uError } = await window.sb
                             .from('profiles')
                             .select('id, username, avatar_url, role')
-                            .ilike('username', `%${query}%`);
+                            .ilike('username', `%${query}%`)
+                            .limit(5);
                             
                         if (!uError && usersData && usersData.length > 0) {
-                            let cardsHTML = '';
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
                                 const avatarSrc = user.avatar_url || DEFAULT_AVATAR;
                                 const userBadges = app.utils.getBadgesHTML(user.id, user.role);
                                 cardsHTML += `
-                                        <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
-                                            <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
-                                            <div>
-                                                <div class="font-bold text-black text-sm flex items-center">${user.username} ${userBadges}</div>
-                                                <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
-                                            </div>
+                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
+                                        <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
+                                        <div class="overflow-hidden">
+                                            <div class="font-bold text-black text-sm flex items-center truncate">${user.username} ${userBadges}</div>
+                                            <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
                                         </div>
-                                    `;
-                            }
-                            if (cardsHTML) {
-                                profileCardsContainer.innerHTML = cardsHTML;
-                                profileCardsContainer.classList.remove('hidden');
+                                    </div>
+                                `;
                             }
                         }
+                    }
+
+                    // Lọc thẻ Xe (Dành cho Search Biển số, Model, Tuyến...)
+                    if (filterType === 'plate' || filterType === 'model' || filterType === 'operator' || filterType === 'all') {
+                        const { data: vData } = await window.sb.from('vehicles')
+                            .select('*')
+                            .or(`license_plate.ilike.%${query}%,model.ilike.%${query}%,operator.ilike.%${query}%`)
+                            .limit(5);
+
+                        if (vData && vData.length > 0) {
+                            for (const v of vData) {
+                                cardsHTML += `
+                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${v.license_plate}')">
+                                        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>
+                                        <div class="overflow-hidden">
+                                            <div class="font-bold text-black text-sm truncate">${v.license_plate}</div>
+                                            <div class="text-xs text-gray-500 truncate" title="${v.model || 'Chưa rõ Model'} - ${v.operator}">${v.model || 'Chưa rõ Model'} - ${v.operator}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                        }
+                    }
+
+                    if (cardsHTML) {
+                        profileCardsContainer.innerHTML = cardsHTML;
+                        profileCardsContainer.classList.remove('hidden');
                     }
 
                     const { data: allPhotos, error } = await window.sb
@@ -2633,7 +2663,7 @@
                     btn.innerText = "Đang xử lý..."; btn.disabled = true;
 
                     const payload = {
-                        license_plate: document.getElementById('info-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+                        license_plate: document.getElementById('info-plate').value.replace(/[^A-Z0-9-]/gi, '').toUpperCase(),
                         operator: document.getElementById('info-operator').value,
                         type: document.getElementById('info-type').value,
                         route: document.getElementById('info-route').value,
@@ -3372,83 +3402,97 @@
                 },
 
                 checkPlate: async (val) => {
-                    const plate = val.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-                    const regex = /^[0-9]{2}[A-Z]{1,2}[0-9]{4,5}$|^\d{2}LD\d{4,5}$|^T\d{6}$/;
+                    const rawPlate = val.replace(/[^A-Z0-9-]/gi, '').toUpperCase();
+                    // Cho phép BKS gốc và tùy chọn hậu tố -1, -2, -3...
+                    const regex = /^([0-9]{2}[A-Z]{1,2}[0-9]{4,5}|\d{2}LD\d{4,5}|T\d{6})(-[1-9][0-9]*)?$/;
                     const msg = document.getElementById('plate-msg');
 
-                    if (!regex.test(plate)) {
-                        msg.innerText = "Định dạng BKS không hợp lệ (VD: 51B12345, 29LD12345, T123456)";
+                    if (!regex.test(rawPlate)) {
+                        msg.innerText = "Định dạng BKS không hợp lệ (VD: 29A12345 hoặc 29A12345-1)";
                         msg.className = "text-xs mt-1 text-red-600 font-bold";
                         return;
                     }
-                    msg.innerText = "Đang kiểm tra...";
+
+                    msg.innerText = "Đang kiểm tra dữ liệu biển định danh...";
                     msg.className = "text-xs mt-1 text-gray-500";
 
+                    // Tách biển gốc và hậu tố
+                    const parts = rawPlate.split('-');
+                    const basePlate = parts[0];
+                    const currentSuffix = parts[1] ? parseInt(parts[1]) : 0; // 0 là biển gốc
+
                     try {
-                        const { data } = await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('*').eq('license_plate', plate).maybeSingle(),
+                        // Lấy tất cả các xe có chung biển gốc
+                        const { data: existingVehicles } = await app.utils.promiseWithTimeout(
+                            window.sb.from('vehicles').select('*').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
 
-                        if (data) {
-                            app.vehicleLocked = true; // Vẫn khóa model và loại xe
-                            app.currentVehicle = data;
-                            document.getElementById('up-operator').value = data.operator;
-                            document.getElementById('up-type').value = data.type;
-                            document.getElementById('up-model').value = data.model;
-                            document.getElementById('up-route').value = data.route_no || '';
+                        // Tìm các hậu tố đã tồn tại trong DB
+                        let existingSuffixes =[];
+                        if (existingVehicles) {
+                            existingVehicles.forEach(v => {
+                                if (v.license_plate === basePlate) existingSuffixes.push(0);
+                                else {
+                                    const p = v.license_plate.split('-');
+                                    if (p.length === 2 && p[0] === basePlate && !isNaN(p[1])) {
+                                        existingSuffixes.push(parseInt(p[1]));
+                                    }
+                                }
+                            });
+                        }
+                        
+                        // Kiểm tra logic thứ tự (Không có gốc thì không được -1, không có -1 thì không được -2)
+                        const maxExisting = existingSuffixes.length > 0 ? Math.max(...existingSuffixes) : -1;
+                        if (!existingSuffixes.includes(currentSuffix)) {
+                            const expectedNext = maxExisting + 1;
+                            if (currentSuffix !== expectedNext) {
+                                if (expectedNext === 0) {
+                                    msg.innerText = `Biển gốc chưa tồn tại. Vui lòng nhập ${basePlate} trước.`;
+                                } else {
+                                    msg.innerText = `Sai thứ tự định danh! Vui lòng nhập đúng tuần tự: ${basePlate}-${expectedNext} trước.`;
+                                }
+                                msg.className = "text-xs mt-1 text-red-600 font-bold";
+                                return;
+                            }
+                        }
+
+                        // Tìm chính xác xe user đang nhập
+                        const exactVehicle = existingVehicles?.find(v => v.license_plate === rawPlate);
+
+                        if (exactVehicle) {
+                            app.vehicleLocked = true;
+                            app.currentVehicle = exactVehicle;
+                            document.getElementById('up-operator').value = exactVehicle.operator;
+                            document.getElementById('up-type').value = exactVehicle.type;
+                            document.getElementById('up-model').value = exactVehicle.model;
+                            document.getElementById('up-route').value = exactVehicle.route_no || '';
                             
-                            // --- LOGIC MỚI: Mở khóa ô Đơn vị và Tuyến ---
-                            // Giữ model và loại xe bị khóa vì chúng không thay đổi
                             ['up-model'].forEach(id => {
                                 document.getElementById(id).readOnly = true;
                                 document.getElementById(id).classList.add('bg-gray-100');
                             });
                             document.getElementById('up-type').disabled = true;
-                            document.getElementById('up-type').classList.add('bg-gray-100');
-                             // Mở khóa cho phép sửa đơn vị và tuyến
-                            ['up-operator', 'up-route'].forEach(id => {
+                            document.getElementById('up-type').classList.add('bg-gray-100');['up-operator', 'up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = false;
                                 document.getElementById(id).classList.remove('bg-gray-100');
                             });
-                            // ---------------------------------------------
 
                             document.getElementById('locked-msg').classList.remove('hidden');
+
+                            // Xử lý hiển thị gợi ý các đời xe khác
+                            let suggestionHtml = '';
+                            const otherGens = existingVehicles.filter(v => v.license_plate !== rawPlate);
+                            if (otherGens.length > 0) {
+                                const links = otherGens.map(v => `<a href="javascript:void(0)" onclick="document.getElementById('up-plate').value='${v.license_plate}'; app.upload.checkPlate('${v.license_plate}')" class="text-blue-600 hover:underline font-bold">${v.license_plate}</a>`).join(' hoặc ');
+                                suggestionHtml = `<br><span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
+                            }
+
+                            msg.innerHTML = `BKS hợp lệ. ${suggestionHtml}`;
                             msg.className = "text-xs mt-1 text-green-600";
-                            msg.innerText = "BKS hợp lệ."; // Mặc định
-
-                            // --- LOGIC MỚI: Hiển thị ai đã đăng trước đó ---
-                            (async () => {
-                                const { data: existingPhotos } = await window.sb
-                                    .from('photos')
-                                    .select('uploader_id, profiles(username)')
-                                    .eq('license_plate', plate)
-                                    .eq('status', 'approved');
-
-                                if (existingPhotos && existingPhotos.length > 0) {
-                                    const uploaders = [...new Set(existingPhotos.map(p => p.profiles.username))];
-                                    const otherUploaders = uploaders.filter(name => name !== app.user.user_metadata.username);
-
-                                    let uploaderMsg = '';
-                                    if (otherUploaders.length === 1) {
-                                        uploaderMsg = `Xe này cũng đã được <b>${otherUploaders[0]}</b> chụp!`;
-                                    } else if (otherUploaders.length === 2) {
-                                        uploaderMsg = `Xe này cũng đã được <b>${otherUploaders[0]}</b> và <b>${otherUploaders[1]}</b> chụp!`;
-                                    } else if (otherUploaders.length > 2) {
-                                        uploaderMsg = `Xe này cũng đã được <b>${otherUploaders[0]}</b>, <b>${otherUploaders[1]}</b> và <b>${otherUploaders.length - 2}</b> người khác chụp!`;
-                                    }
-
-                                    if (uploaderMsg) {
-                                        // Sử dụng innerHTML để hiển thị tên in đậm
-                                        msg.innerHTML = `BKS hợp lệ. ${uploaderMsg}`;
-                                    }
-                                }
-                            })();
-                            // ----------------------------------------------------
                         } else {
                             app.vehicleLocked = false;
-                            app.currentVehicle = null;
-                            ['up-operator','up-model','up-route'].forEach(id => {
+                            app.currentVehicle = null;['up-operator','up-model','up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = false;
                                 document.getElementById(id).classList.remove('bg-gray-100');
                             });
@@ -3456,11 +3500,10 @@
                             document.getElementById('up-type').classList.remove('bg-gray-100');
 
                             document.getElementById('locked-msg').classList.add('hidden');
-                            msg.innerText = "BKS hợp lệ.";
+                            msg.innerText = "BKS hợp lệ (Biển định danh thế hệ mới).";
                             msg.className = "text-xs mt-1 text-green-600";
                         }
                     } catch (err) {
-                        console.error("Lỗi check plate:", err);
                         msg.innerText = "Mất kết nối server, vui lòng nhập lại BKS.";
                         msg.className = "text-xs mt-1 text-amber-600";
                     }
@@ -3725,7 +3768,7 @@
                         });
 
                         const metadata = {
-                            plate: valPlate.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+                            plate: valPlate.replace(/[^A-Z0-9-]/gi, '').toUpperCase(),
                             operator: valOp,
                             type: document.getElementById('up-type').value,
                             route: valRoute,
