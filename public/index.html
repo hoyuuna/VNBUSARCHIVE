@@ -378,18 +378,16 @@
 
     <!-- UPLOAD PROGRESS MODAL -->
     <div id="upload-progress-modal" class="hidden fixed inset-0 z-[6000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center transform transition-all scale-100 border border-gray-200">
+        <div id="up-progress-content" class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center transform border border-gray-200 opacity-0 scale-95">
             <!-- Vòng tròn tiến trình -->
             <div class="relative w-24 h-24 mx-auto mb-5 flex justify-center items-center">
                 <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
                     <circle cx="60" cy="60" r="54" fill="none" stroke="#f4f4f5" stroke-width="8" />
-                    <!-- stroke-dasharray = 339.29 (Chu vi vòng tròn). 80% tương ứng stroke-dashoffset = 67.85 -->
                     <circle id="up-progress-circle" cx="60" cy="60" r="54" fill="none" stroke="#18181b" stroke-width="8"
-                            stroke-dasharray="339.29" stroke-dashoffset="67.85" stroke-linecap="round"
-                            class="transition-all duration-700 ease-out" />
+                            stroke-dasharray="339.29" stroke-dashoffset="339.29" stroke-linecap="round" />
                 </svg>
-                <div id="up-progress-text" class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-black transition-colors duration-300">
-                    80%
+                <div id="up-progress-text" class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-black">
+                    0%
                 </div>
             </div>
 
@@ -401,8 +399,7 @@
             <div id="up-progress-error" class="hidden text-[11px] text-red-700 bg-red-50 p-2.5 rounded-md border border-red-200 mt-4 font-medium break-words text-left"></div>
 
             <!-- Cụm Nút bấm -->
-            <div id="up-progress-actions" class="hidden mt-6 flex gap-3 justify-center">
-            </div>
+            <div id="up-progress-actions" class="hidden mt-6 flex gap-3 justify-center"></div>
         </div>
     </div>
 
@@ -4588,6 +4585,7 @@
                 },
                 showUploadProgress: () => {
                     const modal = document.getElementById('upload-progress-modal');
+                    const content = document.getElementById('up-progress-content');
                     const circle = document.getElementById('up-progress-circle');
                     const text = document.getElementById('up-progress-text');
                     const title = document.getElementById('up-progress-title');
@@ -4595,22 +4593,44 @@
                     const errorBox = document.getElementById('up-progress-error');
                     const actions = document.getElementById('up-progress-actions');
 
-                    // Set trạng thái 80% Fake State ban đầu
-                    circle.setAttribute('stroke-dashoffset', '67.85'); // Fake 80%
-                    circle.setAttribute('stroke', '#18181b'); // Màu đen
-                    text.innerHTML = '80%';
-                    text.className = 'absolute inset-0 flex items-center justify-center text-2xl font-bold text-black';
+                    // Reset trạng thái DOM về 0%
+                    circle.style.transition = 'none';
+                    circle.setAttribute('stroke-dashoffset', '339.29'); 
+                    circle.setAttribute('stroke', '#18181b');
                     
+                    text.innerHTML = '0%';
+                    text.className = 'absolute inset-0 flex items-center justify-center text-2xl font-bold text-black';
                     title.innerText = 'Ảnh đang được upload...';
                     title.className = 'text-lg font-bold text-gray-900 mb-1';
                     desc.innerText = 'Vui lòng không rời khỏi trang';
-                    
                     errorBox.classList.add('hidden');
                     actions.classList.add('hidden');
                     actions.innerHTML = '';
 
+                    // Mở popup kèm animation scale + fade in
                     modal.classList.remove('hidden');
+                    content.classList.remove('modal-content-leave', 'opacity-0', 'scale-95');
+                    content.classList.add('modal-content-enter');
                     app.ui.lockScroll();
+
+                    // Kích hoạt thanh tiến trình chạy tới 80% sau một độ trễ nhỏ (để UI kịp render)
+                    setTimeout(() => {
+                        circle.style.transition = 'stroke-dashoffset 1.5s ease-out, stroke 0.5s ease';
+                        circle.setAttribute('stroke-dashoffset', '67.85'); // 80%
+                        
+                        // Hiệu ứng số đếm từ 0 lên 80
+                        let progress = 0;
+                        const interval = setInterval(() => {
+                            progress += 2;
+                            if (progress >= 80) {
+                                progress = 80;
+                                clearInterval(interval);
+                            }
+                            if (text.innerText.includes('%')) {
+                                text.innerText = progress + '%';
+                            }
+                        }, 30);
+                    }, 150);
                 },
 
                 updateUploadSuccess: () => {
@@ -4620,21 +4640,28 @@
                     const desc = document.getElementById('up-progress-desc');
                     const actions = document.getElementById('up-progress-actions');
 
-                    // Set trạng thái 100%
+                    // Cho thanh tiến trình đầy 100%
+                    circle.style.transition = 'stroke-dashoffset 0.8s ease-out, stroke 0.5s ease';
                     circle.setAttribute('stroke-dashoffset', '0');
-                    circle.setAttribute('stroke', '#16a34a'); // Màu xanh lá
-                    text.innerHTML = '<i class="fa-solid fa-check"></i>';
-                    text.classList.replace('text-black', 'text-green-600');
-                    text.classList.add('text-4xl');
+                    circle.setAttribute('stroke', '#16a34a'); // Xanh lá
+
+                    // Đếm số nốt phần còn lại từ 80 -> 100 rồi bung dấu Check
+                    let current = parseInt(text.innerText) || 80;
+                    const interval = setInterval(() => {
+                        current += 2;
+                        if (current >= 100) {
+                            clearInterval(interval);
+                            text.innerHTML = '<i class="fa-solid fa-check"></i>';
+                            text.classList.replace('text-black', 'text-green-600');
+                            text.classList.add('text-4xl', 'modal-content-enter'); // Animation póp nhẹ dấu check
+                        } else {
+                            if (text.innerText.includes('%')) text.innerText = current + '%';
+                        }
+                    }, 20);
 
                     title.innerText = 'Ảnh đã upload thành công';
                     title.classList.replace('text-gray-900', 'text-green-600');
                     desc.innerText = 'Ảnh sẽ xuất hiện sau khi được admin duyệt!';
-
-                    // Reset form ngay lúc này ngầm ở bên dưới
-                    document.getElementById('upload-form').reset();
-                    grecaptcha.reset();
-                    app.upload.removeImage();
 
                     actions.innerHTML = `
                         <button onclick="window.location.href = '/upload';" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
@@ -4651,12 +4678,24 @@
                     const errorBox = document.getElementById('up-progress-error');
                     const actions = document.getElementById('up-progress-actions');
 
-                    // Set trạng thái 0% (Lỗi)
+                    // Cho thanh tiến trình giật ngược về 0%
+                    circle.style.transition = 'stroke-dashoffset 0.5s ease-out, stroke 0.5s ease';
                     circle.setAttribute('stroke-dashoffset', '339.29'); // Về 0
-                    circle.setAttribute('stroke', '#dc2626'); // Màu đỏ
-                    text.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
-                    text.classList.replace('text-black', 'text-red-600');
-                    text.classList.add('text-4xl');
+                    circle.setAttribute('stroke', '#dc2626'); // Đỏ
+
+                    // Tụt số nhanh từ 80 -> 0 rồi bung dấu chấm than !
+                    let current = parseInt(text.innerText) || 80;
+                    const interval = setInterval(() => {
+                        current -= 5;
+                        if (current <= 0) {
+                            clearInterval(interval);
+                            text.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
+                            text.classList.replace('text-black', 'text-red-600');
+                            text.classList.add('text-4xl', 'modal-content-enter'); // Animation póp nhẹ
+                        } else {
+                            if (text.innerText.includes('%')) text.innerText = current + '%';
+                        }
+                    }, 10);
 
                     title.innerText = 'Ảnh upload không thành công';
                     title.classList.replace('text-gray-900', 'text-red-600');
