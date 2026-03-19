@@ -378,7 +378,7 @@
 
     <!-- UPLOAD PROGRESS MODAL -->
     <div id="upload-progress-modal" class="hidden fixed inset-0 z-[6000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div id="up-progress-content" class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center transform border border-gray-200 opacity-0 scale-95">
+        <div id="up-progress-content" class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center transform border border-gray-200">
             <!-- Vòng tròn tiến trình -->
             <div class="relative w-24 h-24 mx-auto mb-5 flex justify-center items-center">
                 <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
@@ -4607,13 +4607,16 @@
                     actions.classList.add('hidden');
                     actions.innerHTML = '';
 
-                    // Mở popup kèm animation scale + fade in
+                    // Mở popup kèm animation
                     modal.classList.remove('hidden');
-                    content.classList.remove('modal-content-leave', 'opacity-0', 'scale-95');
+                    content.classList.remove('modal-content-leave');
+                    
+                    // Ép trình duyệt không bị lỗi mờ (Repaint Bug)
+                    content.style.opacity = '1';
                     content.classList.add('modal-content-enter');
                     app.ui.lockScroll();
 
-                    // Kích hoạt thanh tiến trình chạy tới 80% sau một độ trễ nhỏ (để UI kịp render)
+                    // Kích hoạt thanh tiến trình chạy tới 80% sau một độ trễ nhỏ
                     setTimeout(() => {
                         circle.style.transition = 'stroke-dashoffset 1.5s ease-out, stroke 0.5s ease';
                         circle.setAttribute('stroke-dashoffset', '67.85'); // 80%
