@@ -758,7 +758,12 @@
                                 </tr>
                                 <tr>
                                     <td class="label">Đơn vị vận hành</td>
-                                    <td class="value-cell"><input type="text" id="info-operator" class="info-input clickable-search" readonly></td>
+                                    <td class="value-cell" x-data>
+                                        <div class="relative w-full h-full">
+                                            <input type="text" id="info-operator" class="info-input clickable-search" readonly autocomplete="off" x-on:input.debounce.300ms="app.utils.triggerSuggestion('info-operator', 'info-operator-suggestions', $el.value, 'operator')">
+                                            <div id="info-operator-suggestions" class="suggestion-box"></div>
+                                        </div>
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td class="label">Loại xe</td>
@@ -919,7 +924,7 @@
                                     <span id="preview-footer-copy" class="footer-text-right"></span>
                                 </div>
                                 <div id="draggable-watermark" class="wm-draggable hidden">
-                                    © <span id="wm-username">Username</span>
+                                    &copy; <span id="wm-username">Username</span>
                                 </div>
                             </div>
 
@@ -935,7 +940,7 @@
                                             <i class="fa-solid fa-droplet-slash mr-1"></i> Che vật thể (0/3)
                                         </button>
                                     </div>
-                                    <p class="text-[10px] text-gray-500 italic mt-1">* Nhấn vào chữ <b>© Tên</b> hoặc <b>Khung làm mờ</b> để kéo thả vị trí. Ở góc dưới phải khung làm mờ có thể kéo để đổi kích thước.</p>
+                                    <p class="text-[10px] text-gray-500 italic mt-1">* Nhấn vào chữ <b>&copy; Tên</b> hoặc <b>Khung làm mờ</b> để kéo thả vị trí. Ở góc dưới phải khung làm mờ có thể kéo để đổi kích thước.</p>
                                 </div>
                                 <button type="button" onclick="app.upload.removeImage()" class="text-red-600 text-xs hover:text-red-800 font-bold flex items-center gap-1 transition shrink-0">
                                     <i class="fa-solid fa-trash"></i> Xóa ảnh
@@ -1124,9 +1129,26 @@
 
     </main>
 
-    <footer class="bg-vbs-blue text-white py-10 mt-12 text-center text-xs">
-        <p class="opacity-60">&copy; 2026 VNBUSARCHIVE</p>
-    </footer>
+    <div class="max-w-7xl mx-auto px-4 pb-8 mt-12">
+        <footer class="bg-white/80 backdrop-blur-md border border-gray-200 shadow-island rounded-2xl p-4 md:p-6 flex flex-col md:flex-row justify-between items-center transition-all duration-300">
+            <!-- Cụm Logo và Bản quyền -->
+            <div class="flex flex-col md:flex-row items-center gap-2 md:gap-5">
+                <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE Logo" class="h-8 md:h-10 w-auto object-contain grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+                <div class="h-4 w-px bg-gray-300 hidden md:block"></div>
+                <p class="text-[11px] md:text-xs font-bold text-gray-500 uppercase tracking-widest mt-2 md:mt-0">&copy; 2026 VNBUSARCHIVE</p>
+            </div>
+            
+            <!-- Cụm Mạng xã hội -->
+            <div class="flex gap-4 mt-4 md:mt-0">
+                <a href="https://facebook.com/vnbusarchive/" target="_blank" class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-500 border border-gray-200 hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all shadow-sm" title="Facebook">
+                    <i class="fa-brands fa-facebook-f text-lg"></i>
+                </a>
+                <a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-500 border border-gray-200 hover:bg-[#5865F2] hover:text-white hover:border-[#5865F2] transition-all shadow-sm" title="Discord Server">
+                    <i class="fa-brands fa-discord text-lg"></i>
+                </a>
+            </div>
+        </footer>
+    </div>
     </div> <!-- ĐÓNG APP CONTAINER -->
     <script>
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
@@ -3500,7 +3522,7 @@
                             document.getElementById('up-type').classList.remove('bg-gray-100');
 
                             document.getElementById('locked-msg').classList.add('hidden');
-                            msg.innerText = "BKS hợp lệ (Xe mới).";
+                            msg.innerText = "BKS hợp lệ (Biển định danh thế hệ mới).";
                             msg.className = "text-xs mt-1 text-green-600";
                         }
                     } catch (err) {
