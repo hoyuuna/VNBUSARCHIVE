@@ -376,6 +376,36 @@
         </div>
     </div>
 
+    <!-- UPLOAD PROGRESS MODAL -->
+    <div id="upload-progress-modal" class="hidden fixed inset-0 z-[6000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 text-center transform transition-all scale-100 border border-gray-200">
+            <!-- Vòng tròn tiến trình -->
+            <div class="relative w-24 h-24 mx-auto mb-5 flex justify-center items-center">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#f4f4f5" stroke-width="8" />
+                    <!-- stroke-dasharray = 339.29 (Chu vi vòng tròn). 80% tương ứng stroke-dashoffset = 67.85 -->
+                    <circle id="up-progress-circle" cx="60" cy="60" r="54" fill="none" stroke="#18181b" stroke-width="8"
+                            stroke-dasharray="339.29" stroke-dashoffset="67.85" stroke-linecap="round"
+                            class="transition-all duration-700 ease-out" />
+                </svg>
+                <div id="up-progress-text" class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-black transition-colors duration-300">
+                    80%
+                </div>
+            </div>
+
+            <!-- Nội dung Text -->
+            <h3 id="up-progress-title" class="text-lg font-bold text-gray-900 mb-1 transition-colors">Ảnh đang được upload...</h3>
+            <p id="up-progress-desc" class="text-sm text-gray-500 mb-2">Vui lòng không rời khỏi trang</p>
+            
+            <!-- Box hiện lỗi -->
+            <div id="up-progress-error" class="hidden text-[11px] text-red-700 bg-red-50 p-2.5 rounded-md border border-red-200 mt-4 font-medium break-words text-left"></div>
+
+            <!-- Cụm Nút bấm -->
+            <div id="up-progress-actions" class="hidden mt-6 flex gap-3 justify-center">
+            </div>
+        </div>
+    </div>
+
     <!-- CUSTOM PROMPT MODAL -->
     <div id="custom-prompt-modal" class="hidden fixed inset-0 z-[5000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
         <div id="custom-prompt-content" class="bg-white rounded-lg shadow-2xl max-w-sm w-full border border-gray-200 overflow-hidden transform transition-all opacity-0 scale-95">
@@ -3670,7 +3700,7 @@
                     const valDate = document.getElementById('up-date').value;
 
                     if (!valPlate || !valOp || !valRoute || !valModel || !valLoc || !valDate) {
-                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tương (trừ ghi chú)!");
+                        app.ui.showAlert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
                         return;
                     }
 
@@ -3682,63 +3712,58 @@
                     const btn = document.getElementById('btn-submit');
                     const originalText = btn.innerHTML;
 
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý & Tải lên...';
+                    // Khóa nút bấm và bật Modal Progress
                     btn.disabled = true;
-                    btn.classList.add('btn-loading');
+                    app.ui.showUploadProgress();
 
                     try {
                         const username = app.user?.user_metadata?.username || "Guest";
                         const finalBlob = await app.utils.watermark(app.rawFile, username, app.wmState);
 
-                        const reader = new FileReader();
-                        reader.readAsDataURL(finalBlob);
-                        reader.onloadend = async () => {
-                            const base64data = reader.result;
+                        // Sử dụng Promise bọc File Reader để xử lý đồng bộ mượt mà hơn
+                        const base64data = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.readAsDataURL(finalBlob);
+                            reader.onloadend = () => resolve(reader.result);
+                        });
 
-                            try {
-                                const metadata = {
-                                    plate: document.getElementById('up-plate').value.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
-                                    operator: document.getElementById('up-operator').value,
-                                    type: document.getElementById('up-type').value,
-                                    route: document.getElementById('up-route').value,
-                                    model: document.getElementById('up-model').value,
-                                    location: document.getElementById('up-location').value,
-                                    note: document.getElementById('up-note').value,
-                                    taken_at: document.getElementById('up-date').value,
-                                    username: username,
-                                    camera_model: app.currentExif.camera,
-                                    exif_params: app.currentExif.params
-                                };
-
-                                const response = await fetch('/api/upload', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({
-                                        imageBase64: base64data,
-                                        metadata: metadata,
-                                        userId: app.user.id,
-                                        captchaToken: captchaResponse
-                                    })
-                                });
-
-                                const result = await response.json();
-                                if (!result.success) throw new Error(result.error || 'Upload thất bại');
-
-                                app.ui.showAlert("Đã gửi thành công! Ảnh sẽ xuất hiện sau khi Admin duyệt.", () => {
-                                    document.getElementById('upload-form').reset();
-                                    grecaptcha.reset();
-                                    app.upload.removeImage();
-                                    app.views.switch('home');
-                                });
-
-                            } catch (err) {
-                                app.ui.showAlert("Lỗi tải lên: " + err.message + " Vui lòng thử lại sau. Developer đã được báo cáo nên sẽ được khắc phục sớm.");
-                            }
+                        const metadata = {
+                            plate: valPlate.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
+                            operator: valOp,
+                            type: document.getElementById('up-type').value,
+                            route: valRoute,
+                            model: valModel,
+                            location: valLoc,
+                            note: document.getElementById('up-note').value,
+                            taken_at: valDate,
+                            username: username,
+                            camera_model: app.currentExif.camera,
+                            exif_params: app.currentExif.params
                         };
+
+                        const response = await fetch('/api/upload', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                imageBase64: base64data,
+                                metadata: metadata,
+                                userId: app.user.id,
+                                captchaToken: captchaResponse
+                            })
+                        });
+
+                        const result = await response.json();
+                        if (!result.success) throw new Error(result.error || 'Máy chủ từ chối yêu cầu Upload.');
+
+                        // Gọi hàm giao diện Thành Công
+                        app.ui.updateUploadSuccess();
+
                     } catch (err) {
-                        app.ui.showAlert("Lỗi xử lý ảnh: " + err.message);
+                        // Gọi hàm giao diện Báo Lỗi
+                        app.ui.updateUploadError(err.message);
                     } finally {
-                        btn.innerHTML = originalText; btn.disabled = false;
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
                     }
                 }
             },
@@ -4561,35 +4586,101 @@
                         inputEl.value = '';
                     }, 200);
                 },
+                showUploadProgress: () => {
+                    const modal = document.getElementById('upload-progress-modal');
+                    const circle = document.getElementById('up-progress-circle');
+                    const text = document.getElementById('up-progress-text');
+                    const title = document.getElementById('up-progress-title');
+                    const desc = document.getElementById('up-progress-desc');
+                    const errorBox = document.getElementById('up-progress-error');
+                    const actions = document.getElementById('up-progress-actions');
+
+                    // Set trạng thái 80% Fake State ban đầu
+                    circle.setAttribute('stroke-dashoffset', '67.85'); // Fake 80%
+                    circle.setAttribute('stroke', '#18181b'); // Màu đen
+                    text.innerHTML = '80%';
+                    text.className = 'absolute inset-0 flex items-center justify-center text-2xl font-bold text-black';
+                    
+                    title.innerText = 'Ảnh đang được upload...';
+                    title.className = 'text-lg font-bold text-gray-900 mb-1';
+                    desc.innerText = 'Vui lòng không rời khỏi trang';
+                    
+                    errorBox.classList.add('hidden');
+                    actions.classList.add('hidden');
+                    actions.innerHTML = '';
+
+                    modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+                },
+
+                updateUploadSuccess: () => {
+                    const circle = document.getElementById('up-progress-circle');
+                    const text = document.getElementById('up-progress-text');
+                    const title = document.getElementById('up-progress-title');
+                    const desc = document.getElementById('up-progress-desc');
+                    const actions = document.getElementById('up-progress-actions');
+
+                    // Set trạng thái 100%
+                    circle.setAttribute('stroke-dashoffset', '0');
+                    circle.setAttribute('stroke', '#16a34a'); // Màu xanh lá
+                    text.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    text.classList.replace('text-black', 'text-green-600');
+                    text.classList.add('text-4xl');
+
+                    title.innerText = 'Ảnh đã upload thành công';
+                    title.classList.replace('text-gray-900', 'text-green-600');
+                    desc.innerText = 'Ảnh sẽ xuất hiện sau khi được admin duyệt!';
+
+                    // Reset form ngay lúc này ngầm ở bên dưới
+                    document.getElementById('upload-form').reset();
+                    grecaptcha.reset();
+                    app.upload.removeImage();
+
+                    actions.innerHTML = `
+                        <button onclick="app.ui.closeUploadProgress(); window.scrollTo(0,0);" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
+                        <button onclick="app.ui.closeUploadProgress(); app.views.switch('home');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                    `;
+                    actions.classList.remove('hidden');
+                },
+
+                updateUploadError: (errMsg) => {
+                    const circle = document.getElementById('up-progress-circle');
+                    const text = document.getElementById('up-progress-text');
+                    const title = document.getElementById('up-progress-title');
+                    const desc = document.getElementById('up-progress-desc');
+                    const errorBox = document.getElementById('up-progress-error');
+                    const actions = document.getElementById('up-progress-actions');
+
+                    // Set trạng thái 0% (Lỗi)
+                    circle.setAttribute('stroke-dashoffset', '339.29'); // Về 0
+                    circle.setAttribute('stroke', '#dc2626'); // Màu đỏ
+                    text.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
+                    text.classList.replace('text-black', 'text-red-600');
+                    text.classList.add('text-4xl');
+
+                    title.innerText = 'Ảnh upload không thành công';
+                    title.classList.replace('text-gray-900', 'text-red-600');
+                    desc.innerHTML = 'Vui lòng chụp lại màn hình và báo cáo với admin trên Discord nếu có thể.';
+
+                    errorBox.innerText = errMsg;
+                    errorBox.classList.remove('hidden');
+
+                    actions.innerHTML = `
+                        <button onclick="app.ui.closeUploadProgress();" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Thử lại</button>
+                        <button onclick="app.ui.closeUploadProgress(); app.views.switch('home');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                    `;
+                    actions.classList.remove('hidden');
+                },
+
+                closeUploadProgress: () => {
+                    const modal = document.getElementById('upload-progress-modal');
+                    modal.classList.add('hidden');
+                    app.ui.unlockScroll();
+                },
                 lockScroll: () => document.body.classList.add('no-scroll'),
                 unlockScroll: () => document.body.classList.remove('no-scroll')
             }
         };
-
-        document.getElementById('auth-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value;
-            const pass = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-username').value;
-            const msg = document.getElementById('auth-msg');
-            msg.innerText = "Đang xử lý...";
-
-            if (app.auth.mode === 'login') {
-                const { error } = await window.sb.auth.signInWithPassword({ email, password: pass });
-                if (error) msg.innerText = "Lỗi: " + error.message;
-            } else if (app.auth.mode === 'register') {
-                const { error } = await window.sb.auth.signUp({
-                    email, password: pass,
-                    options: { data: { username: name || email.split('@')[0] } }
-                });
-                if (error) msg.innerText = error.message;
-                else msg.innerText = "Đăng ký thành công! Vui lòng kiểm tra email.";
-            } else {
-                const { error } = await window.sb.auth.resetPasswordForEmail(email);
-                if (error) msg.innerText = error.message;
-                else msg.innerText = "Đã gửi email khôi phục.";
-            }
-        });
 
         document.addEventListener('DOMContentLoaded', () => {
             app.init();
