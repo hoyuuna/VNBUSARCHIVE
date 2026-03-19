@@ -1053,11 +1053,13 @@
                         </button>
 
                         <div id="acc-private-controls" class="mt-4 pt-4 border-t border-gray-100 hidden">
-                            <div class="mb-4 text-left">
-                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Cập nhật Avatar (URL)</label>
+                            <!-- NÚT & FORM CẬP NHẬT AVATAR -->
+                            <button onclick="document.getElementById('change-avatar-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Cập nhật Avatar</button>
+                            <div id="change-avatar-form" class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">URL ảnh Avatar mới</label>
                                 <div class="flex gap-1">
                                     <input type="text" id="avatar-url-input" placeholder="Link .png / .jpg" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
-                                    <button onclick="app.auth.updateAvatar()" class="bg-black text-white px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-800" title="Lưu"><i class="fa-solid fa-check"></i></button>
+                                    <button onclick="app.auth.updateAvatar()" class="bg-black text-white px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition" title="Lưu"><i class="fa-solid fa-check"></i></button>
                                     <button onclick="app.auth.resetAvatar()" class="bg-gray-200 text-gray-700 px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-300 transition" title="Reset về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
                                 </div>
                                 <p class="text-[9px] text-gray-400 mt-1 italic">Không hỗ trợ tải lên trực tiếp hoặc .gif</p>
@@ -1066,8 +1068,8 @@
                             <div class="mb-4 text-left">
                                 <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Đổi Username</label>
                                 <div class="flex gap-1">
-                                    <input type="text" id="new-username-input" placeholder="Username mới" maxlength="20" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
-                                    <button onclick="app.auth.changeUsername()" class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Đổi</button>
+                                    <input type="text" id="new-username-input" placeholder="Nhập Username mới" maxlength="20" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                    <button onclick="app.auth.changeUsername()" class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Lưu</button>
                                 </div>
                             </div>
 
@@ -1082,10 +1084,10 @@
                                     <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu mới</label>
                                     <input type="password" id="cp-new" autocomplete="new-password" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
                                 </div>
-                                <button type="button" onclick="app.auth.changePassword()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800">Lưu mật khẩu mới</button>
+                                <button type="button" onclick="app.auth.changePassword()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Lưu mật khẩu mới</button>
                             </form>
 
-                            <button onclick="app.auth.logout()" class="w-full text-red-600 hover:bg-red-50 py-2 text-sm rounded-md border border-transparent hover:border-red-100 transition font-medium">Đăng xuất</button>
+                            <button onclick="app.auth.logout()" class="w-full text-red-600 hover:bg-red-50 py-2 text-sm rounded-md border border-transparent hover:border-red-100 transition font-medium mt-2">Đăng xuất</button>
                         </div>
                     </div>
                 </div>
