@@ -413,7 +413,7 @@
             </div>
             <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
                 <button type="button" id="custom-prompt-ok-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">Xác nhận</button>
-                <button type="button" onclick="app.ui.closePrompt()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">Hủy</button>
+                <button type="button" onclick="app.ui.closePrompt(false)" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">Hủy</button>
             </div>
         </div>
     </div>
@@ -1065,8 +1065,10 @@
                                 <p class="text-[9px] text-gray-400 mt-1 italic">Không hỗ trợ tải lên trực tiếp hoặc .gif</p>
                             </div>
 
-                            <div class="mb-4 text-left">
-                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Đổi Username</label>
+                            <!-- NÚT & FORM ĐỔI USERNAME -->
+                            <button onclick="document.getElementById('change-username-form').classList.toggle('hidden')" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi Username</button>
+                            <div id="change-username-form" class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Username mới</label>
                                 <div class="flex gap-1">
                                     <input type="text" id="new-username-input" placeholder="Nhập Username mới" maxlength="20" class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
                                     <button onclick="app.auth.changeUsername()" class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Lưu</button>
