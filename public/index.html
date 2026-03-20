@@ -3822,14 +3822,29 @@
                         });
 
                         const result = await response.json();
-                        if (!result.success) throw new Error(result.error || 'Máy chủ từ chối yêu cầu Upload.');
+                        
+                        if (!result.success) {
+                            // Xử lý nếu result.error trả về là một Object (ví dụ lỗi từ backend/supabase)
+                            let errorDetail = result.error;
+                            if (typeof errorDetail === 'object' && errorDetail !== null) {
+                                // Lấy trường message nếu có, không thì chuyển đổi thành chuỗi JSON để đọc được lỗi
+                                errorDetail = errorDetail.message || JSON.stringify(errorDetail);
+                            }
+                            throw new Error(errorDetail || 'Máy chủ từ chối yêu cầu Upload.');
+                        }
 
                         // Gọi hàm giao diện Thành Công
                         app.ui.updateUploadSuccess();
 
                     } catch (err) {
+                        // Xử lý fallback trong trường hợp err.message vẫn bị ép thành[object Object]
+                        let displayError = err.message;
+                        if (displayError === '[object Object]') {
+                            displayError = JSON.stringify(err);
+                        }
+                        
                         // Gọi hàm giao diện Báo Lỗi
-                        app.ui.updateUploadError(err.message);
+                        app.ui.updateUploadError(displayError);
                     } finally {
                         btn.innerHTML = originalText;
                         btn.disabled = false;
