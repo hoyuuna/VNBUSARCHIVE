@@ -881,8 +881,28 @@
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                     <span class="font-bold text-black">Liên hệ hỗ trợ</span>
                 </div>
-                <div class="bg-white border border-vbs-border rounded-lg shadow-sm overflow-hidden p-4 flex justify-center">
-                    <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScrDrQwfEOcsDLMpdCmrtzbjvjaFrqWDbuoWi46PSnc5sRlCw/viewform?embedded=true" width="640" height="645" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
+                
+                <div class="bg-white border border-vbs-border rounded-lg shadow-sm overflow-hidden p-8 flex flex-col items-center justify-center min-h-[500px] text-center">
+                    <!-- Icon trang trí -->
+                    <div class="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-4xl mb-5 border border-blue-100 shadow-sm">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+
+                    <h2 class="text-2xl font-bold text-black mb-3 uppercase tracking-tight">Hỗ trợ trực tuyến</h2>
+                    
+                    <p class="text-sm text-gray-600 mb-8 max-w-md leading-relaxed">
+                        Để hỗ trợ bạn nhanh chóng và hiệu quả hơn, VNBUSARCHIVE đã chuyển sang hệ thống <b>Live Chat (Trò chuyện trực tiếp)</b>. <br><br>
+                        Vui lòng sử dụng biểu tượng tin nhắn ở <b class="text-black">góc dưới cùng bên phải màn hình</b> hoặc bấm vào nút dưới đây để kết nối trực tiếp với Admin!
+                    </p>
+
+                    <!-- Nút gọi hàm Tawk.to API để mở chat -->
+                    <button onclick="if(typeof Tawk_API !== 'undefined' && Tawk_API.maximize){Tawk_API.maximize();}else{alert('Khung chat đang tải, vui lòng chờ giây lát hoặc f5 lại trang...');}" class="bg-black text-white px-8 py-3.5 rounded-md font-bold text-sm hover:bg-gray-800 transition shadow-md flex items-center gap-2 uppercase tracking-wide">
+                        <i class="fa-solid fa-comment-dots text-lg"></i> Bắt đầu trò chuyện ngay
+                    </button>
+                    
+                    <p class="text-[11px] text-gray-400 mt-6 italic">
+                        Thời gian phản hồi dự kiến: Vài phút (Trong giờ hành chính).
+                    </p>
                 </div>
             </div>
         </div>
