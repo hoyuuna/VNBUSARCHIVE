@@ -3529,6 +3529,28 @@
 
                             document.getElementById('locked-msg').classList.remove('hidden');
 
+                            // --- MỚI: Truy vấn những người đã chụp chiếc xe này ---
+                            const { data: shootersData } = await window.sb
+                                .from('photos')
+                                .select('profiles(username)')
+                                .eq('license_plate', rawPlate)
+                                .eq('status', 'approved');
+
+                            let shootersText = "Đã có dữ liệu xe này."; 
+                            if (shootersData && shootersData.length > 0) {
+                                // Lọc bỏ tên trùng lặp nếu 1 người chụp nhiều lần
+                                const uniqueUsers =[...new Set(shootersData.map(p => p.profiles?.username).filter(Boolean))];
+                                
+                                if (uniqueUsers.length === 1) {
+                                    shootersText = `Xe này cũng đã được chụp bởi <b>${uniqueUsers[0]}</b>.`;
+                                } else if (uniqueUsers.length === 2) {
+                                    shootersText = `Xe này cũng đã được chụp bởi <b>${uniqueUsers[0]}</b> và <b>${uniqueUsers[1]}</b>.`;
+                                } else if (uniqueUsers.length > 2) {
+                                    shootersText = `Xe này cũng đã được chụp bởi <b>${uniqueUsers[0]}</b>, <b>${uniqueUsers[1]}</b> và ${uniqueUsers.length - 2} người khác.`;
+                                }
+                            }
+                            // -------------------------------------------------------
+
                             // Xử lý hiển thị gợi ý các đời xe khác
                             let suggestionHtml = '';
                             const otherGens = existingVehicles.filter(v => v.license_plate !== rawPlate);
@@ -3537,8 +3559,9 @@
                                 suggestionHtml = `<br><span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
                             }
 
-                            msg.innerHTML = `BKS hợp lệ. ${suggestionHtml}`;
-                            msg.className = "text-xs mt-1 text-green-600";
+                            // Đổi màu chữ thành đen và gán đoạn text mới
+                            msg.innerHTML = `${shootersText} ${suggestionHtml}`;
+                            msg.className = "text-xs mt-1 text-black";
                         } else {
                             app.vehicleLocked = false;
                             app.currentVehicle = null;['up-operator','up-model','up-route'].forEach(id => {
