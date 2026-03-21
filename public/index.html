@@ -895,8 +895,8 @@
                         Vui lòng sử dụng biểu tượng tin nhắn ở <b class="text-black">góc dưới cùng bên phải màn hình</b> hoặc bấm vào nút dưới đây để kết nối trực tiếp với Admin!
                     </p>
 
-                    <!-- Nút gọi hàm Tawk.to API để mở chat -->
-                    <button onclick="if(typeof Tawk_API !== 'undefined' && Tawk_API.maximize){Tawk_API.maximize();}else{alert('Khung chat đang tải, vui lòng chờ giây lát hoặc f5 lại trang...');}" class="bg-black text-white px-8 py-3.5 rounded-md font-bold text-sm hover:bg-gray-800 transition shadow-md flex items-center gap-2 uppercase tracking-wide">
+                    <!-- Nút thông báo chuyển sang dùng Widget Intergram -->
+                    <button onclick="alert('Vui lòng bấm vào biểu tượng chat màu xanh ở góc dưới cùng bên phải màn hình để bắt đầu nhé!');" class="bg-black text-white px-8 py-3.5 rounded-md font-bold text-sm hover:bg-gray-800 transition shadow-md flex items-center gap-2 uppercase tracking-wide">
                         <i class="fa-solid fa-comment-dots text-lg"></i> Bắt đầu trò chuyện ngay
                     </button>
                     
@@ -4895,19 +4895,21 @@
         });
     </script>
 
-    <!--Start of Tawk.to Script-->
-    <script type="text/javascript">
-    var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-    (function(){
-    var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-    s1.async=true;
-    s1.src='https://embed.tawk.to/69bd13baa6f4ec1c3cca0eaa/1jk59a4q1';
-    s1.charset='UTF-8';
-    s1.setAttribute('crossorigin','*');
-    s0.parentNode.insertBefore(s1,s0);
-    })();
+    <!--Start of Intergram Script-->
+    <script> 
+        window.intergramId = "6988616018";
+        window.intergramCustomizations = {
+            titleClosed: 'Chat đã được đóng',
+            titleOpen: 'Chat đã được mở',
+            introMessage: 'Xin chào! 👋 Chúng tôi có thể giúp gì cho bạn hôm nay? 😁',
+            autoResponse: 'Cảm ơn bạn đã liên hệ VNBUSARCHIVE 😆 Bạn sẽ nhận được phản hồi từ admin sớm!',
+            autoNoResponse: 'Uh oh, có vẻ chưa có admin nào online cả 😦 Bạn đợi chút nhé!',
+            mainColor: "#00ACF0", 
+            alwaysUseFloatingButton: true
+        };
     </script>
-    <!--End of Tawk.to Script-->
+    <script id="intergram" type="text/javascript" src="https://www.intergram.xyz/js/widget.js"></script>
+    <!--End of Intergram Script-->
 
 </body>
 </html>
