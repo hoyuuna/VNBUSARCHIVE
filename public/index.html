@@ -895,8 +895,8 @@
                         Vui lòng sử dụng biểu tượng tin nhắn ở <b class="text-black">góc dưới cùng bên phải màn hình</b> hoặc bấm vào nút dưới đây để kết nối trực tiếp với Admin!
                     </p>
 
-                    <!-- Nút thông báo chuyển sang dùng Widget Intergram -->
-                    <button onclick="alert('Vui lòng bấm vào biểu tượng chat màu xanh ở góc dưới cùng bên phải màn hình để bắt đầu nhé!');" class="bg-black text-white px-8 py-3.5 rounded-md font-bold text-sm hover:bg-gray-800 transition shadow-md flex items-center gap-2 uppercase tracking-wide">
+                    <!-- Nút dùng JS để ép click vào Widget Intergram -->
+                    <button onclick="let igBtn = document.querySelector('#intergramRoot > div'); if(igBtn) { igBtn.click(); } else { alert('Khung chat chưa sẵn sàng, vui lòng chờ giây lát...'); }" class="bg-black text-white px-8 py-3.5 rounded-md font-bold text-sm hover:bg-gray-800 transition shadow-md flex items-center gap-2 uppercase tracking-wide">
                         <i class="fa-solid fa-comment-dots text-lg"></i> Bắt đầu trò chuyện ngay
                     </button>
                     
