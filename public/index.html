@@ -3529,16 +3529,15 @@
 
                             document.getElementById('locked-msg').classList.remove('hidden');
 
-                            // --- MỚI: Truy vấn những người đã chụp chiếc xe này ---
+                            // --- MỚI: Truy vấn người chụp, mặc định trống ---
                             const { data: shootersData } = await window.sb
                                 .from('photos')
                                 .select('profiles(username)')
                                 .eq('license_plate', rawPlate)
                                 .eq('status', 'approved');
 
-                            let shootersText = "Đã có dữ liệu xe này."; 
+                            let shootersText = ""; 
                             if (shootersData && shootersData.length > 0) {
-                                // Lọc bỏ tên trùng lặp nếu 1 người chụp nhiều lần
                                 const uniqueUsers =[...new Set(shootersData.map(p => p.profiles?.username).filter(Boolean))];
                                 
                                 if (uniqueUsers.length === 1) {
@@ -3546,22 +3545,23 @@
                                 } else if (uniqueUsers.length === 2) {
                                     shootersText = `Xe này cũng đã được chụp bởi <b>${uniqueUsers[0]}</b> và <b>${uniqueUsers[1]}</b>.`;
                                 } else if (uniqueUsers.length > 2) {
-                                    shootersText = `Xe này cũng đã được chụp bởi <b>${uniqueUsers[0]}</b>, <b>${uniqueUsers[1]}</b> và ${uniqueUsers.length - 2} người khác.`;
+                                    shootersText = `Xe này cũng đã được chụp bởi <b>${uniqueUsers[0]}</b>, <b>${uniqueUsers[1]}</b> và <b>${uniqueUsers.length - 2} người khác</b>.`;
                                 }
                             }
-                            // -------------------------------------------------------
 
-                            // Xử lý hiển thị gợi ý các đời xe khác
+                            // Xử lý hiển thị gợi ý các đời xe khác (BKS có hậu tố -1, -2...)
                             let suggestionHtml = '';
                             const otherGens = existingVehicles.filter(v => v.license_plate !== rawPlate);
                             if (otherGens.length > 0) {
                                 const links = otherGens.map(v => `<a href="javascript:void(0)" onclick="document.getElementById('up-plate').value='${v.license_plate}'; app.upload.checkPlate('${v.license_plate}')" class="text-blue-600 hover:underline font-bold">${v.license_plate}</a>`).join(' hoặc ');
-                                suggestionHtml = `<br><span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
+                                suggestionHtml = `<span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
                             }
 
-                            // Đổi màu chữ thành đen và gán đoạn text mới
-                            msg.innerHTML = `${shootersText} ${suggestionHtml}`;
+                            // Gộp nội dung. Nếu không có ai chụp & không có xe gợi ý thì sẽ không hiện gì
+                            const finalText =[shootersText, suggestionHtml].filter(Boolean).join('<br>');
+                            msg.innerHTML = finalText;
                             msg.className = "text-xs mt-1 text-black";
+
                         } else {
                             app.vehicleLocked = false;
                             app.currentVehicle = null;['up-operator','up-model','up-route'].forEach(id => {
@@ -3572,8 +3572,10 @@
                             document.getElementById('up-type').classList.remove('bg-gray-100');
 
                             document.getElementById('locked-msg').classList.add('hidden');
-                            msg.innerText = "BKS hợp lệ (Biển định danh thế hệ mới).";
-                            msg.className = "text-xs mt-1 text-green-600";
+                            
+                            // NẾU LÀ BIỂN SỐ HOÀN TOÀN MỚI -> KHÔNG HIỆN GÌ CẢ
+                            msg.innerText = "";
+                            msg.className = "hidden";
                         }
                     } catch (err) {
                         msg.innerText = "Mất kết nối server, vui lòng nhập lại BKS.";
