@@ -1111,6 +1111,17 @@
                                 <button type="button" onclick="app.auth.changePassword()" class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Lưu mật khẩu mới</button>
                             </form>
 
+                            <button onclick="app.auth.showUUID()" class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Hiện UUID</button>
+
+                            <div id="show-uuid-form" class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Mã định danh (UUID)</label>
+                                <div class="flex gap-1">
+                                    <input type="text" id="user-uuid-input" readonly class="w-full border border-gray-300 p-1.5 text-xs rounded bg-gray-100 text-gray-600 font-mono text-center cursor-not-allowed selection:bg-gray-300">
+                                    <button onclick="app.auth.copyUUID()" id="btn-copy-uuid" class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition" title="Copy"><i class="fa-solid fa-copy"></i></button>
+                                </div>
+                                <p class="text-[9px] text-red-500 mt-1 italic font-bold">Lưu ý: Chỉ chia sẻ mã này cho Admin qua các kênh hỗ trợ chính thức.</p>
+                            </div>
+
                             <button onclick="app.auth.logout()" class="w-full text-red-600 hover:bg-red-50 py-2 text-sm rounded-md border border-transparent hover:border-red-100 transition font-medium mt-2">Đăng xuất</button>
                         </div>
                     </div>
@@ -4660,6 +4671,57 @@
                         }
                     );
                 },
+
+                showUUID: () => {
+                    if (!app.user) return;
+
+                    const uuidForm = document.getElementById('show-uuid-form');
+
+                    if (!uuidForm.classList.contains('hidden')) {
+                        uuidForm.classList.add('hidden');
+                        return;
+                    }
+
+                    app.ui.showAlert(
+                        "CẢNH BÁO BẢO MẬT: Mã định danh (UUID) dùng để Admin tra cứu tài khoản của bạn.<br><br><b class='text-red-600'>Vui lòng CHỈ chia sẻ UUID trên các kênh hỗ trợ chính thức được công nhận của VNBUSARCHIVE. Tuyệt đối không gửi cho người lạ!</b>",
+                        () => {
+                            uuidForm.classList.remove('hidden');
+                            document.getElementById('user-uuid-input').value = app.user.id;
+                        },
+                        () => {
+                            uuidForm.classList.add('hidden');
+                        },
+                        {
+                            countdown: true,
+                            btnOkText: "Tôi đã hiểu",
+                            btnCancelText: "Hủy",
+                            title: "Xác nhận hiển thị UUID"
+                        }
+                    );
+                },
+
+                copyUUID: () => {
+                    const uuidInput = document.getElementById('user-uuid-input');
+                    const copyBtn = document.getElementById('btn-copy-uuid');
+
+                    if (!uuidInput.value) return;
+
+                    navigator.clipboard.writeText(uuidInput.value).then(() => {
+                        const originalHTML = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                        copyBtn.classList.replace('bg-black', 'bg-green-600');
+                        copyBtn.classList.replace('hover:bg-gray-800', 'hover:bg-green-700');
+
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalHTML;
+                            copyBtn.classList.replace('bg-green-600', 'bg-black');
+                            copyBtn.classList.replace('hover:bg-green-700', 'hover:bg-gray-800');
+                        }, 2000);
+                    }).catch(() => {
+                        app.ui.showAlert("Trình duyệt không hỗ trợ copy tự động. Vui lòng bôi đen và copy thủ công.");
+                        uuidInput.select();
+                    });
+                }
             },
 
             ui: {
