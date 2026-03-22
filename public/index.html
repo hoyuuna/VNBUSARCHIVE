@@ -1314,14 +1314,21 @@
                 requestDelete: async () => {
                     if (!app.user || !app.currentPhoto) return;
                     const p = app.currentPhoto;
-                    const isPending = p.status === 'pending';
+                    const isPendingOrDenied = (p.status === 'pending' || p.status === 'denied');
 
-                    if (isPending) {
-                        if (!confirm("Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.")) return;
-                        try {
-                            await window.sb.from('photos').delete().eq('id', p.id);
-                            app.ui.showAlert("Ảnh đã được xóa thành công.", () => app.views.loadHome());
-                        } catch (err) { app.ui.showAlert("Lỗi khi xóa ảnh: " + err.message); }
+                    if (isPendingOrDenied) {
+                        app.ui.showAlert(
+                            "Bạn có chắc chắn muốn xóa ảnh này? Hành động này không thể hoàn tác.",
+                            async () => {
+                                try {
+                                    await window.sb.from('photos').delete().eq('id', p.id);
+                                    await app.vehicle.cleanupVehicle(p.license_plate);
+                                    app.ui.showAlert("Ảnh đã được xóa thành công.", () => app.views.loadHome());
+                                } catch (err) { app.ui.showAlert("Lỗi khi xóa ảnh: " + err.message); }
+                            },
+                            () => { console.log("Hủy xóa"); },
+                            { countdown: true, btnOkText: "Xóa ảnh", btnCancelText: "Hủy bỏ", title: "Xác nhận xóa" }
+                        );
                     } else {
                         app.ui.showPrompt("Vui lòng nhập lý do xóa ảnh này (Bắt buộc):", "", async (reason) => {
                             try {
@@ -2141,7 +2148,7 @@
                             </div>
                             <div class="p-3">
                                 <div class="font-bold text-sm text-black">${p.license_plate}</div>
-                                <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'N/A'}</div>
+                                <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'Đã bị xóa'}</div>
                                 <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
                                     <span>${p.profiles?.username || 'Ẩn danh'}</span>
                                     <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
@@ -2371,8 +2378,8 @@
                         await window.sb.from('photos').update({ views: views }).eq('id', photoId);
                     }
 
-                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || '---'}`;
-                    document.title = `${photo.license_plate} - ${v?.operator || '---'} | VNBUSARCHIVE`;
+                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || 'Đã bị xóa'}`;
+                    document.title = `${photo.license_plate} - ${v?.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
                     document.getElementById('crumb-model').innerText = photo.license_plate;
                     
                     // SỬ DỤNG PROXY ĐỂ LOAD NHANH & BẤM VÀO ĐỂ PHÓNG TO
@@ -2394,10 +2401,10 @@
                     app.edit.cancel();
 
                     document.getElementById('info-plate').value = photo.license_plate;
-                    document.getElementById('info-operator').value = v?.operator || '---';
-                    document.getElementById('info-type').value = v?.type || 'coach';
-                    document.getElementById('info-route').value = v?.route_no || '---';
-                    document.getElementById('info-model').value = v?.model || '---';
+                    document.getElementById('info-operator').value = v?.operator || 'Đã bị xóa';
+                    document.getElementById('info-type').value = v?.type || '---';
+                    document.getElementById('info-route').value = v?.route_no || 'Đã bị xóa';
+                    document.getElementById('info-model').value = v?.model || 'Đã bị xóa';
                     document.getElementById('info-location').value = photo.location || '---';
                     document.getElementById('info-note').value = photo.note || '---';
 
@@ -3132,6 +3139,8 @@
                                 await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', id); 
                                 
                                 const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
+                                await app.vehicle.cleanupVehicle(plate);
+
                                 await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã bị từ chối với lý do: ${reason}`);
 
                                 app.admin.loadTab('photos');
@@ -3211,6 +3220,8 @@
                         if(errFetch || !p) return app.ui.showAlert("Không tìm thấy ảnh với ID này trong hệ thống!");
 
                         await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', p.id);
+                        await app.vehicle.cleanupVehicle(p.license_plate);
+
                         await app.notifications.add(p.uploader_id, `Ảnh ${p.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
                         
                         app.ui.showAlert("Đã xóa ảnh thành công!");
@@ -3233,6 +3244,8 @@
                         // 2. Xóa hẳn ảnh khỏi cơ sở dữ liệu (Vì đây là yêu cầu xóa từ chính chủ)
                         const { error: delError } = await window.sb.from('photos').delete().eq('id', photoId);
                         if (delError) throw delError;
+
+                        await app.vehicle.cleanupVehicle(plate);
 
                         // 3. Đánh dấu Yêu cầu này là đã được duyệt
                         await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', reqId);
@@ -3903,6 +3916,24 @@
                 currentHistoryData:[],
                 tempHistory:[],
 
+                cleanupVehicle: async (plate) => {
+                    if (!plate) return;
+                    try {
+                        const { data, error } = await window.sb.from('photos')
+                            .select('id')
+                            .eq('license_plate', plate)
+                            .in('status', ['approved', 'pending'])
+                            .limit(1);
+
+                        if (!error && (!data || data.length === 0)) {
+                            await window.sb.from('vehicles').delete().eq('license_plate', plate);
+                            await window.sb.from('vehicle_history').delete().eq('license_plate', plate);
+                        }
+                    } catch (err) {
+                        console.error("Cleanup vehicle error:", err);
+                    }
+                },
+
                 toggleEditHistory: () => {
                     if(!app.user) return app.auth.check();
                     const ui = document.getElementById('history-edit-ui');
@@ -3981,9 +4012,15 @@
                 },
 
                 removeHistoryItem: (index) => {
-                    if(!confirm("Xóa dòng này khỏi danh sách?")) return;
-                    app.vehicle.tempHistory.splice(index, 1);
-                    app.vehicle.renderEditList();
+                    app.ui.showAlert(
+                        "Xóa dòng này khỏi danh sách lịch sử?",
+                        () => {
+                            app.vehicle.tempHistory.splice(index, 1);
+                            app.vehicle.renderEditList();
+                        },
+                        () => { console.log("Hủy"); },
+                        { countdown: true, btnOkText: "Xóa", btnCancelText: "Hủy bỏ", title: "Xác nhận" }
+                    );
                 },
 
                 saveHistory: async () => {
@@ -4616,19 +4653,22 @@
                             // Hàm này chạy khi bấm Hủy (Không làm gì cả)
                             console.log("Đã hủy đổi username");
                         },
-                        { 
-                            btnOkText: "OK", 
-                            btnCancelText: "Hủy", 
-                            title: "CẢNH BÁO QUAN TRỌNG" 
+                        {
+                            btnOkText: "OK",
+                            btnCancelText: "Hủy",
+                            title: "Cảnh báo"
                         }
                     );
-                }
+                },
             },
+
             ui: {
+                alertInterval: null,
                 showAlert: (msg, okCallback = null, cancelCallback = null, options = {}) => {
-                    // Đổi thành innerHTML để có thể truyền icon spinner
-                    document.getElementById('custom-alert-msg').innerHTML = msg; 
-                    
+                    if (app.ui.alertInterval) clearInterval(app.ui.alertInterval);
+
+                    document.getElementById('custom-alert-msg').innerHTML = msg;
+
                     const modal = document.getElementById('custom-alert-modal');
                     const content = document.getElementById('custom-alert-content');
                     const titleEl = document.getElementById('custom-alert-title');
@@ -4636,17 +4676,39 @@
                     const okBtn = document.getElementById('custom-alert-ok-btn');
                     const cancelBtn = document.getElementById('custom-alert-cancel-btn');
                     const iconBox = document.getElementById('custom-alert-icon');
-                    
-                    // Setup Option Custom
-                    if(titleEl) titleEl.innerText = options.title || "Thông báo";
-                    if(iconBox) iconBox.style.display = options.hideButtons ? 'none' : 'flex';
-                    
-                    if(okBtn) {
-                        okBtn.innerText = options.btnOkText || "Đồng ý";
+
+                    if (titleEl) titleEl.innerText = options.title || "Thông báo";
+                    if (iconBox) iconBox.style.display = options.hideButtons ? 'none' : 'flex';
+
+                    if (okBtn) {
+                        let defaultText = options.btnOkText || "Đồng ý";
                         okBtn.style.display = options.hideButtons ? 'none' : '';
+
+                        if (options.countdown) {
+                            okBtn.disabled = true;
+                            okBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                            let timeLeft = 3;
+                            okBtn.innerText = `${defaultText} (${timeLeft})`;
+
+                            app.ui.alertInterval = setInterval(() => {
+                                timeLeft--;
+                                if (timeLeft <= 0) {
+                                    clearInterval(app.ui.alertInterval);
+                                    okBtn.disabled = false;
+                                    okBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                                    okBtn.innerText = defaultText;
+                                } else {
+                                    okBtn.innerText = `${defaultText} (${timeLeft})`;
+                                }
+                            }, 1000);
+                        } else {
+                            okBtn.disabled = false;
+                            okBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            okBtn.innerText = defaultText;
+                        }
                     }
-                    
-                    if(imgEl) {
+
+                    if (imgEl) {
                         if (options.imgSrc) {
                             imgEl.src = options.imgSrc;
                             imgEl.classList.remove('hidden');
@@ -4663,7 +4725,7 @@
                         app.alertCancelCallback = cancelCallback || (() => {});
                     } else {
                         cancelBtn.classList.add('hidden');
-                        cancelBtn.style.display = ''; // Reset style inline để class hidden của Tailwind hoạt động bình thường
+                        cancelBtn.style.display = '';
                         app.alertCancelCallback = null;
                     }
 
@@ -4674,23 +4736,24 @@
                     app.ui.lockScroll();
                 },
                 closeAlert: (isOk) => {
+                    if (app.ui.alertInterval) clearInterval(app.ui.alertInterval);
                     const modal = document.getElementById('custom-alert-modal');
                     const content = document.getElementById('custom-alert-content');
-                    
+
                     content.classList.remove('modal-content-enter');
                     content.classList.add('modal-content-leave');
-                    
+
                     setTimeout(() => {
                         modal.classList.add('hidden');
                         content.classList.remove('modal-content-leave');
                         app.ui.unlockScroll();
-                        
+
                         if (isOk && app.alertCallback) {
                             app.alertCallback();
                         } else if (!isOk && app.alertCancelCallback) {
                             app.alertCancelCallback();
                         }
-                        
+
                         app.alertCallback = null;
                         app.alertCancelCallback = null;
                     }, 200);
