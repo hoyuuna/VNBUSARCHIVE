@@ -2475,6 +2475,7 @@
                                 try {
                                     await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', photo.id);
                                     await app.notifications.add(photo.uploader_id, `Ảnh ${photo.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
+                                    app.admin.logAction('admin_delete_from_detail', photo.id, { plate: photo.license_plate, reason: reason });
                                     app.ui.showAlert("Đã tiêu hủy ảnh thành công!", () => app.views.loadHome());
                                 } catch(e) { app.ui.showAlert("Lỗi: " + e.message); }
                             });
