@@ -2821,6 +2821,18 @@
 
             admin: {
                 adminInterval: null,
+                
+                logAction: async (actionType, targetId, details) => {
+                    if (!app.user) return;
+                    try {
+                        await window.sb.from('admin_audit_logs').insert({
+                            admin_id: app.user.id,
+                            action_type: actionType,
+                            target_id: targetId,
+                            details: details
+                        });
+                    } catch (e) { console.error("Lỗi ghi log:", e); }
+                },
 
                 checkNotification: async () => {
                     if (app.role !== 'admin') return;
@@ -2951,10 +2963,27 @@
                                             <div><span class="admin-label">Vị trí</span><input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input"></div>
                                         </div>
                                         <div><span class="admin-label">Ghi chú</span><textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea></div>
-                                        <div class="flex gap-2 mt-2">
-                                            <button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-green-600 text-white py-1.5 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                            <button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
-                                        </div>
+                                        ${(() => {
+                                            const isOwnPhoto = p.uploader_id === app.user.id;
+                                            const canApprove = !isOwnPhoto || app.role === 'manager';
+                                            
+                                            let actionButtons = '';
+                                            if (canApprove) {
+                                                actionButtons = `
+                                                <div class="flex gap-2 mt-2">
+                                                    <button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-green-600 text-white py-1.5 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
+                                                    <button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
+                                                </div>`;
+                                            } else {
+                                                actionButtons = `
+                                                <div class="mt-2 flex">
+                                                    <div class="flex-1 bg-gray-100 text-gray-400 py-1.5 text-xs font-bold rounded text-center border border-gray-200 cursor-not-allowed">
+                                                        <i class="fa-solid fa-lock mr-1"></i> Không thể tự duyệt ảnh của mình
+                                                    </div>
+                                                </div>`;
+                                            }
+                                            return actionButtons;
+                                        })()}
                                     </div>
                                 </div>`
                             }).join('');
@@ -3091,6 +3120,9 @@
                     }
                 },
                 approvePhoto: async (id, uploaderId, btn) => {
+                    if (app.user.id === uploaderId && app.role !== 'manager') {
+                        return app.ui.showAlert("Bạn không thể tự duyệt ảnh của mình!");
+                    }
                     btn.innerText = "Đang xử lý..."; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
                         const plate = document.getElementById(`adm-p-plate-${id}`).value.trim();
@@ -3129,6 +3161,7 @@
                         }
 
                         await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã được duyệt.`);
+                        app.admin.logAction('approve_photo', id, { plate: plate, operator: op });
                         app.admin.loadTab('photos');
 
                     } catch (err) { 
@@ -3138,6 +3171,9 @@
                     }
                 },
                 denyPhoto: async (id, uploaderId, btn) => {
+                    if (app.user.id === uploaderId && app.role !== 'manager') {
+                        return app.ui.showAlert("Bạn không thể tự duyệt/xóa ảnh của mình ở bước này!");
+                    }
                     app.ui.showPrompt("Vui lòng nhập lý do từ chối:", "", (reason) => {
                         if (!reason.trim()) {
                             app.ui.showAlert("Bắt buộc phải nhập lý do!");
@@ -3153,6 +3189,7 @@
                                 await app.vehicle.cleanupVehicle(plate);
 
                                 await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã bị từ chối với lý do: ${reason}`);
+                                app.admin.logAction('deny_photo', id, { plate: plate, reason: reason });
 
                                 app.admin.loadTab('photos');
                             }
@@ -3208,6 +3245,7 @@
                         }
                         await window.sb.from('edit_requests').update({ status: 'approved' }).eq('id', id); 
                         await app.notifications.add(req.requester_id, `Yêu cầu chỉnh sửa cho xe ${req.license_plate} đã được duyệt.`);
+                        app.admin.logAction('approve_edit_req', id, { req_type: reqType, plate: req.license_plate });
                         app.admin.loadTab('requests');
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
@@ -3234,6 +3272,7 @@
                         await app.vehicle.cleanupVehicle(p.license_plate);
 
                         await app.notifications.add(p.uploader_id, `Ảnh ${p.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
+                        app.admin.logAction('direct_delete', photoId, { plate: p.license_plate, reason: reason });
                         
                         app.ui.showAlert("Đã xóa ảnh thành công!");
                         document.getElementById('adm-direct-delete-id').value = '';
@@ -3266,6 +3305,7 @@
 
                         // 5. Thông báo cho Admin & Load lại tab
                         app.ui.showAlert("Đã duyệt yêu cầu và xóa ảnh thành công!");
+                        app.admin.logAction('approve_delete_req', photoId, { plate: plate });
                         app.admin.loadTab('delete');
                         
                     } catch (err) {
