@@ -14,119 +14,36 @@
             theme: {
                 extend: {
                     colors: {
-                        border: "hsl(var(--border))",
-                        input: "hsl(var(--input))",
-                        ring: "hsl(var(--ring))",
-                        background: "hsl(var(--background))",
-                        foreground: "hsl(var(--foreground))",
-                        primary: {
-                            DEFAULT: "hsl(var(--primary))",
-                            foreground: "hsl(var(--primary-foreground))",
-                        },
-                        secondary: {
-                            DEFAULT: "hsl(var(--secondary))",
-                            foreground: "hsl(var(--secondary-foreground))",
-                        },
-                        destructive: {
-                            DEFAULT: "hsl(var(--destructive))",
-                            foreground: "hsl(var(--destructive-foreground))",
-                        },
-                        muted: {
-                            DEFAULT: "hsl(var(--muted))",
-                            foreground: "hsl(var(--muted-foreground))",
-                        },
-                        accent: {
-                            DEFAULT: "hsl(var(--accent))",
-                            foreground: "hsl(var(--accent-foreground))",
-                        },
-                        card: {
-                            DEFAULT: "hsl(var(--card))",
-                            foreground: "hsl(var(--card-foreground))",
-                        },
-                    },
-                    borderRadius: {
-                        lg: "var(--radius)",
-                        md: "calc(var(--radius) - 2px)",
-                        sm: "calc(var(--radius) - 4px)",
-                    },
+                        background: '#09090b',
+                        card: '#18181b',
+                        border: '#27272a',
+                        muted: '#71717a',
+                        primary: '#fafafa',
+                    }
                 }
             }
         }
     </script>
-    <style type="text/tailwindcss">
-        @layer base {
-            :root {
-                --background: 0 0% 100%;
-                --foreground: 240 10% 3.9%;
-                --card: 0 0% 100%;
-                --card-foreground: 240 10% 3.9%;
-                --muted: 240 4.8% 95.9%;
-                --muted-foreground: 240 3.8% 46.1%;
-                --accent: 240 4.8% 95.9%;
-                --accent-foreground: 240 5.9% 10%;
-                --border: 240 5.9% 90%;
-                --input: 240 5.9% 90%;
-                --primary: 240 5.9% 10%;
-                --primary-foreground: 0 0% 98%;
-                --ring: 240 10% 3.9%;
-                --radius: 0.5rem;
-            }
-            .dark {
-                --background: 240 10% 3.9%;
-                --foreground: 0 0% 98%;
-                --card: 240 10% 3.9%;
-                --card-foreground: 0 0% 98%;
-                --muted: 240 3.7% 15.9%;
-                --muted-foreground: 240 5% 64.9%;
-                --accent: 240 3.7% 15.9%;
-                --accent-foreground: 0 0% 98%;
-                --border: 240 3.7% 15.9%;
-                --input: 240 3.7% 15.9%;
-                --primary: 0 0% 98%;
-                --primary-foreground: 240 5.9% 10%;
-                --ring: 240 4.9% 83.9%;
-            }
-        }
+    <style>
+        body { background-color: #09090b; color: #fafafa; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .input-shadcn { background-color: transparent; border: 1px solid #27272a; border-radius: 0.375rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; outline: none; width: 100%; transition: border-color 0.2s; color: white;}
+        .input-shadcn:focus { border-color: #fafafa; }
+        .btn-shadcn { background-color: #fafafa; color: #09090b; padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; font-size: 0.875rem; transition: opacity 0.2s; cursor: pointer; border: none;}
+        .btn-shadcn:hover { opacity: 0.9; }
+        .btn-shadcn-outline { background-color: transparent; border: 1px solid #27272a; color: #fafafa; padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; font-size: 0.875rem; transition: background 0.2s; cursor: pointer;}
+        .btn-shadcn-outline:hover { background-color: #27272a; }
         
-        body {
-            @apply bg-background text-foreground font-sans antialiased;
-        }
-
-        /* shadcn components */
-        .input-shadcn {
-            @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
-        }
+        .table-shadcn { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem; }
+        .table-shadcn th { padding: 0.75rem 1rem; border-bottom: 1px solid #27272a; color: #a1a1aa; font-weight: 500; }
+        .table-shadcn td { padding: 0.75rem 1rem; border-bottom: 1px solid #27272a; }
+        .table-shadcn tr:hover { background-color: rgba(255,255,255,0.02); }
         
-        .btn-shadcn {
-            @apply inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2;
-        }
+        /* Modal */
+        #user-modal { display: none; }
+        #user-modal.active { display: flex; }
         
-        .btn-shadcn-outline {
-            @apply inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2;
-        }
-
-        /* Table */
-        .table-wrapper { @apply relative w-full overflow-auto rounded-md border border-border bg-card; }
-        .table-shadcn { @apply w-full caption-bottom text-sm; }
-        .table-shadcn th { @apply h-12 px-4 text-left align-middle font-medium text-muted-foreground border-b border-border; }
-        .table-shadcn td { @apply p-4 align-middle border-b border-border; }
-        .table-shadcn tr:last-child td { @apply border-0; }
-        .table-shadcn tbody tr { @apply transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted; }
-
-        /* Smooth Modal */
-        #user-modal { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-        #user-modal.active { opacity: 1; pointer-events: auto; }
-        #user-modal > div { transform: scale(0.95); transition: transform 0.2s ease; }
-        #user-modal.active > div { transform: scale(1); }
-        
-        /* Loader */
-        #global-loader { @apply fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background/95 backdrop-blur-sm transition-opacity duration-300; }
-        
-        /* Scrollbar styling for webkit */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { @apply bg-muted-foreground/30 rounded-full; }
-        ::-webkit-scrollbar-thumb:hover { @apply bg-muted-foreground/50; }
+        /* Loading Overlay */
+        #global-loader { position: fixed; inset: 0; background: #09090b; z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -134,146 +51,101 @@
     <!-- Login Check Overlay -->
     <div id="global-loader">
         <i class="fa-solid fa-circle-notch fa-spin text-4xl mb-4 text-primary"></i>
-        <p class="text-sm text-muted-foreground animate-pulse">Đang xác thực quyền Manager...</p>
+        <p class="text-sm text-muted">Đang xác thực quyền Manager...</p>
     </div>
 
-    <!-- Login UI -->
-    <div id="login-screen" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-8 bg-muted/20">
-        <div class="flex flex-col items-center mb-8">
-            <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center mb-4 shadow-lg">
-                <i class="fa-solid fa-shield-halved text-2xl text-primary-foreground"></i>
-            </div>
-            <h1 class="text-2xl font-bold tracking-tight">Manager Dashboard</h1>
-            <p class="text-sm text-muted-foreground mt-1 text-center">Đăng nhập tài khoản cấp cao để tiếp tục</p>
-        </div>
-        
-        <div class="bg-card border border-border p-6 sm:p-8 rounded-xl w-full max-w-sm shadow-sm">
+    <!-- Login UI (Only shows if not logged in) -->
+    <div id="login-screen" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="bg-card border border-border p-8 rounded-lg w-full max-w-sm shadow-xl">
+            <h1 class="text-2xl font-bold mb-2">Manager Login</h1>
+            <p class="text-sm text-muted mb-6">Đăng nhập tài khoản cấp Manager để tiếp tục.</p>
             <form onsubmit="app.login(event)" class="space-y-4">
-                <div class="space-y-2">
-                    <label class="text-sm font-medium leading-none">Email</label>
-                    <input type="email" id="login-email" required class="input-shadcn" placeholder="manager@vnbusarchive.com">
+                <div>
+                    <label class="text-xs font-medium mb-1.5 block">Email</label>
+                    <input type="email" id="login-email" required class="input-shadcn">
                 </div>
-                <div class="space-y-2">
-                    <label class="text-sm font-medium leading-none">Mật khẩu</label>
-                    <input type="password" id="login-password" required class="input-shadcn" placeholder="••••••••">
+                <div>
+                    <label class="text-xs font-medium mb-1.5 block">Mật khẩu</label>
+                    <input type="password" id="login-password" required class="input-shadcn">
                 </div>
                 <button type="submit" id="btn-login" class="btn-shadcn w-full mt-2">Đăng nhập</button>
             </form>
-            <div id="login-error" class="bg-destructive/15 text-destructive text-sm p-3 rounded-md mt-4 hidden text-center font-medium"></div>
+            <p id="login-error" class="text-red-500 text-xs mt-4 text-center hidden"></p>
+            <p class="text-xs text-center mt-6 text-muted"><a href="/" class="hover:text-white underline">Quay lại trang chủ</a></p>
         </div>
-        <p class="text-sm text-center mt-8 text-muted-foreground"><a href="/" class="hover:text-foreground transition-colors"><i class="fa-solid fa-arrow-left mr-1"></i> Quay lại trang chủ</a></p>
     </div>
 
     <!-- Dashboard UI -->
-    <div id="dashboard-screen" class="hidden flex-1 flex-col md:flex-row bg-muted/10">
-        
-        <!-- Mobile Header & Nav -->
-        <div class="md:hidden flex flex-col bg-card border-b border-border sticky top-0 z-40 shadow-sm">
-            <div class="flex items-center justify-between p-4 border-b border-border">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-indigo-500"></i>
-                    <span class="font-bold tracking-tight">Manager</span>
-                </div>
-                <button onclick="app.logout()" class="text-sm text-muted-foreground hover:text-destructive"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
-            </div>
-            <nav class="flex overflow-x-auto p-2 gap-2 hide-scrollbar">
-                <button onclick="app.switchTab('logs')" id="nav-logs-mobile" class="nav-item whitespace-nowrap flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors bg-accent text-accent-foreground">
-                    <i class="fa-solid fa-list-check"></i> Nhật ký
-                </button>
-                <button onclick="app.switchTab('users')" id="nav-users-mobile" class="nav-item whitespace-nowrap flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted transition-colors">
-                    <i class="fa-solid fa-users"></i> Thành viên
-                </button>
-            </nav>
-        </div>
-
-        <!-- Desktop Sidebar -->
-        <aside class="hidden md:flex w-64 border-r border-border bg-card flex-col h-screen sticky top-0 shrink-0">
-            <div class="p-6 flex items-center gap-3 border-b border-border/50">
-                <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-shield-halved text-primary-foreground text-sm"></i>
-                </div>
-                <span class="font-bold text-lg tracking-tight">Manager Dashboard</span>
+    <div id="dashboard-screen" class="hidden flex-1 flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-64 border-b md:border-b-0 md:border-r border-border bg-card p-4 md:p-6 flex flex-col h-auto md:h-screen sticky top-0">
+            <div class="flex items-center gap-2 mb-8">
+                <i class="fa-solid fa-shield-halved text-xl text-indigo-500"></i>
+                <span class="font-bold text-lg tracking-tight">Manager Desk</span>
             </div>
             
-            <div class="p-4 flex-1">
-                <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">Menu chính</p>
-                <nav class="space-y-1">
-                    <button onclick="app.switchTab('logs')" id="nav-logs" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium w-full text-left bg-accent text-accent-foreground transition-all">
-                        <i class="fa-solid fa-list-check w-4"></i> Nhật ký Admin
-                    </button>
-                    <button onclick="app.switchTab('users')" id="nav-users" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium w-full text-left text-muted-foreground hover:bg-muted hover:text-foreground transition-all">
-                        <i class="fa-solid fa-users w-4"></i> Quản lý Thành viên
-                    </button>
-                </nav>
-            </div>
+            <nav class="space-y-2 flex-1 flex flex-row md:flex-col overflow-x-auto md:overflow-visible">
+                <button onclick="app.switchTab('logs')" id="nav-logs" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium w-full text-left bg-border text-white transition-colors shrink-0">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i> Nhật ký Admin
+                </button>
+                <button onclick="app.switchTab('users')" id="nav-users" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium w-full text-left text-muted hover:text-white hover:bg-border/50 transition-colors shrink-0">
+                    <i class="fa-solid fa-users w-5 text-center"></i> Quản lý Thành viên
+                </button>
+            </nav>
 
-            <div class="p-4 border-t border-border bg-muted/20">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-9 h-9 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center text-sm font-bold uppercase shrink-0" id="my-avatar">M</div>
+            <div class="mt-8 pt-6 border-t border-border flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold uppercase" id="my-avatar">M</div>
                     <div class="overflow-hidden">
-                        <p class="text-sm font-medium truncate text-foreground" id="my-name">User</p>
-                        <p class="text-[10px] text-muted-foreground uppercase tracking-wider">Manager</p>
+                        <p class="text-sm font-medium truncate" id="my-name">User</p>
+                        <p class="text-[10px] text-muted uppercase">Manager</p>
                     </div>
                 </div>
-                <div class="flex flex-col gap-1">
-                    <button onclick="app.logout()" class="flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors w-full text-left">
-                        <i class="fa-solid fa-arrow-right-from-bracket w-4"></i> Đăng xuất
-                    </button>
-                    <a href="/" class="flex items-center gap-2 px-2 py-1.5 rounded text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors w-full text-left">
-                        <i class="fa-solid fa-house w-4"></i> Về trang chủ
-                    </a>
-                </div>
+                <button onclick="app.logout()" class="text-xs text-red-400 hover:text-red-300 text-left mt-2"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> Đăng xuất</button>
+                <a href="/" class="text-xs text-muted hover:text-white text-left"><i class="fa-solid fa-house mr-1"></i> Về trang chủ</a>
             </div>
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 w-full max-w-7xl mx-auto p-4 md:p-8 overflow-y-auto">
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto h-screen bg-background">
             
             <!-- Tab Logs -->
-            <div id="tab-logs" class="view-tab block animate-in fade-in slide-in-from-bottom-2 duration-500">
-                <div class="mb-6">
-                    <h2 class="text-2xl font-bold tracking-tight">Nhật ký hoạt động</h2>
-                    <p class="text-sm text-muted-foreground mt-1">Theo dõi các thay đổi do Admin/Manager thực hiện trên hệ thống.</p>
-                </div>
+            <div id="tab-logs" class="view-tab hidden">
+                <h2 class="text-2xl font-bold mb-2">Nhật ký hoạt động</h2>
+                <p class="text-sm text-muted mb-6">Theo dõi các thay đổi do Admin/Manager thực hiện trên hệ thống.</p>
                 
-                <div class="table-wrapper">
-                    <table class="table-shadcn">
-                        <thead class="bg-muted/50">
-                            <tr>
-                                <th class="w-[150px]">Thời gian</th>
-                                <th class="w-[150px]">Người thực hiện</th>
-                                <th class="w-[150px]">Hành động</th>
-                                <th class="w-[200px]">Mục tiêu (ID)</th>
-                                <th>Chi tiết</th>
-                            </tr>
-                        </thead>
-                        <tbody id="logs-tbody">
-                            <tr><td colspan="5" class="h-24 text-center text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang tải dữ liệu...</td></tr>
-                        </tbody>
-                    </table>
+                <div class="bg-card border border-border rounded-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table-shadcn w-full">
+                            <thead>
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th>Admin/Manager</th>
+                                    <th>Hành động</th>
+                                    <th>Mục tiêu (ID)</th>
+                                    <th>Chi tiết</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <tr><td colspan="5" class="text-center text-muted">Đang tải dữ liệu...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Tab Users -->
-            <div id="tab-users" class="view-tab hidden animate-in fade-in slide-in-from-bottom-2 duration-500">
-                <div class="mb-6">
-                    <h2 class="text-2xl font-bold tracking-tight">Quản lý Thành viên</h2>
-                    <p class="text-sm text-muted-foreground mt-1">Sửa đổi thông tin, Role và Password của mọi thành viên.</p>
-                    <div class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-medium">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Chức năng thay đổi Auth yêu cầu Service Role Key hợp lệ ở Backend.
-                    </div>
-                </div>
+            <div id="tab-users" class="view-tab hidden">
+                <h2 class="text-2xl font-bold mb-2">Quản lý Thành viên</h2>
+                <p class="text-sm text-muted mb-6">Sửa đổi thông tin, Role và Password của mọi thành viên. <span class="text-amber-500"><i class="fa-solid fa-triangle-exclamation"></i> Chức năng thay đổi Auth yêu cầu Service Role Key hợp lệ.</span></p>
 
-                <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
-                    <div class="p-4 border-b border-border flex items-center bg-muted/10">
-                        <div class="relative w-full md:max-w-sm">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm"></i>
-                            <input type="text" id="user-search" placeholder="Tìm kiếm Username..." class="input-shadcn pl-9" oninput="app.filterUsers(this.value)">
-                        </div>
+                <div class="bg-card border border-border rounded-lg overflow-hidden">
+                    <div class="p-4 border-b border-border flex justify-between items-center">
+                        <input type="text" id="user-search" placeholder="Tìm kiếm Username..." class="input-shadcn max-w-xs" oninput="app.filterUsers(this.value)">
                     </div>
-                    <div class="table-wrapper border-0 rounded-none">
-                        <table class="table-shadcn">
-                            <thead class="bg-muted/50">
+                    <div class="overflow-x-auto">
+                        <table class="table-shadcn w-full">
+                            <thead>
                                 <tr>
                                     <th>Username</th>
                                     <th>Role</th>
@@ -282,7 +154,7 @@
                                 </tr>
                             </thead>
                             <tbody id="users-tbody">
-                                <tr><td colspan="4" class="h-24 text-center text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang tải dữ liệu...</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted">Đang tải dữ liệu...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -292,56 +164,289 @@
     </div>
 
     <!-- Modal Edit User -->
-    <div id="user-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-0">
-        <!-- Backdrop -->
-        <div class="absolute inset-0 bg-background/80 backdrop-blur-sm" onclick="app.closeModal()"></div>
-        
-        <!-- Modal Content -->
-        <div class="relative bg-card border border-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
-            <div class="p-6 pb-0">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h3 class="text-lg font-semibold tracking-tight">Chỉnh sửa thành viên</h3>
-                        <p id="edit-user-uuid" class="text-[10px] text-muted-foreground mt-1 font-mono break-all"></p>
-                    </div>
-                    <button onclick="app.closeModal()" class="w-8 h-8 inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-muted transition-colors">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
+    <div id="user-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm items-center justify-center p-4 z-[100]">
+        <div class="bg-card border border-border rounded-lg shadow-2xl w-full max-w-md p-6 relative">
+            <button onclick="app.closeModal()" class="absolute top-4 right-4 text-muted hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-lg font-bold mb-1">Chỉnh sửa thành viên</h3>
+            <p id="edit-user-uuid" class="text-[10px] text-muted mb-6 font-mono"></p>
 
-            <div class="p-6 space-y-4">
+            <div class="space-y-4">
                 <input type="hidden" id="edit-id">
-                <div class="space-y-2">
-                    <label class="text-sm font-medium leading-none">Tên hiển thị (Username)</label>
+                <div>
+                    <label class="text-xs font-medium mb-1.5 block text-muted">Tên hiển thị (Username)</label>
                     <input type="text" id="edit-username" class="input-shadcn">
                 </div>
-                <div class="space-y-2">
-                    <label class="text-sm font-medium leading-none">Quyền (Role)</label>
-                    <select id="edit-role" class="input-shadcn">
+                <div>
+                    <label class="text-xs font-medium mb-1.5 block text-muted">Quyền (Role)</label>
+                    <select id="edit-role" class="input-shadcn [&>option]:bg-card [&>option]:text-white">
                         <option value="user">User (Bình thường)</option>
                         <option value="admin">Admin (Kiểm duyệt viên)</option>
                         <option value="manager">Manager (Quản lý cấp cao)</option>
                     </select>
                 </div>
-                
-                <div class="relative py-2">
-                    <div class="absolute inset-0 flex items-center"><span class="w-full border-t border-border"></span></div>
-                    <div class="relative flex justify-center text-xs uppercase"><span class="bg-card px-2 text-muted-foreground">Bảo mật (Auth)</span></div>
+                <hr class="border-border my-2">
+                <div>
+                    <label class="text-xs font-medium mb-1.5 block text-muted">Email (Supabase Auth)</label>
+                    <input type="email" id="edit-email" class="input-shadcn" placeholder="Nhập để đổi Email...">
                 </div>
+                <div>
+                    <label class="text-xs font-medium mb-1.5 block text-muted">Mật khẩu mới (Bỏ trống nếu không đổi)</label>
+                    <input type="password" id="edit-password" class="input-shadcn" placeholder="••••••••">
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button onclick="app.closeModal()" class="btn-shadcn-outline">Hủy</button>
+                    <button id="btn-save-user" onclick="app.saveUser()" class="btn-shadcn bg-indigo-600 text-white hover:bg-indigo-700">Lưu thay đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                <div class="space-y-2">
-                    <label class="text-sm font-medium leading-none">Email</label>
-                    <input type="email" id="edit-email" class="input-shadcn" placeholder="Nhập để đổi Email mới...">
-                </div>
-                <div class="space-y-2">
-                    <label class="text-sm font-medium leading-none">Mật khẩu mới</label>
-                    <input type="password" id="edit-password" class="input-shadcn" placeholder="Bỏ trống nếu không đổi">
-                </div>
-            </div>
-            
-            <div class="p-6 pt-4 border-t border-border bg-muted/20 flex justify-end gap-2">
-                <button onclick="app.closeModal()" class="btn-shadcn-outline">Hủy</button>
-                <button id="btn-save-user" onclick="app.saveUser()" class="btn-shadcn bg-indigo-600 hover:bg-indigo-700 text-white border-0">Lưu thay đổi</button>
-            </div>
+    <script>
+        // CONFIG SUPABASE
+        const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU'; // Thay KEY anon của bạn
         
+        // Client chuẩn (Anon) để check auth của người đăng nhập
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const app = {
+            currentUser: null,
+            allUsers:[],
+
+            init: async () => {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session) {
+                    await app.checkManagerRole(session.user);
+                } else {
+                    document.getElementById('global-loader').style.display = 'none';
+                    document.getElementById('login-screen').classList.remove('hidden');
+                }
+            },
+
+            login: async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const pass = document.getElementById('login-password').value;
+                const errEl = document.getElementById('login-error');
+                const btn = document.getElementById('btn-login');
+
+                btn.innerText = "Đang đăng nhập..."; errEl.classList.add('hidden');
+                
+                const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+                
+                if (error) {
+                    errEl.innerText = error.message;
+                    errEl.classList.remove('hidden');
+                    btn.innerText = "Đăng nhập";
+                } else {
+                    await app.checkManagerRole(data.user);
+                }
+            },
+
+            checkManagerRole: async (user) => {
+                const { data: profile } = await sb.from('profiles').select('username, role').eq('id', user.id).single();
+                
+                document.getElementById('global-loader').style.display = 'none';
+
+                if (profile && profile.role === 'manager') {
+                    app.currentUser = { ...user, ...profile };
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('dashboard-screen').classList.remove('hidden');
+                    
+                    document.getElementById('my-name').innerText = profile.username;
+                    document.getElementById('my-avatar').innerText = profile.username.charAt(0);
+                    
+                    app.switchTab('logs');
+                } else {
+                    await sb.auth.signOut();
+                    alert("Truy cập bị từ chối: Bạn không phải là Manager.");
+                    document.getElementById('login-screen').classList.remove('hidden');
+                    document.getElementById('btn-login').innerText = "Đăng nhập";
+                }
+            },
+
+            logout: async () => {
+                await sb.auth.signOut();
+                window.location.reload();
+            },
+
+            switchTab: (tabId) => {
+                document.querySelectorAll('.view-tab').forEach(el => el.classList.add('hidden'));
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.remove('bg-border', 'text-white');
+                    el.classList.add('text-muted');
+                });
+
+                document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+                document.getElementById(`nav-${tabId}`).classList.remove('text-muted');
+                document.getElementById(`nav-${tabId}`).classList.add('bg-border', 'text-white');
+
+                if (tabId === 'logs') app.loadLogs();
+                if (tabId === 'users') app.loadUsers();
+            },
+
+            loadLogs: async () => {
+                const tbody = document.getElementById('logs-tbody');
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+
+                const { data, error } = await sb
+                    .from('admin_audit_logs')
+                    .select('*, profiles(username)')
+                    .order('created_at', { ascending: false })
+                    .limit(100);
+
+                if (error || !data || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Không có dữ liệu nhật ký.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.map(log => {
+                    const time = new Date(log.created_at).toLocaleString('vi-VN');
+                    let actionBadge = '';
+                    switch(log.action_type) {
+                        case 'approve_photo': actionBadge = '<span class="text-green-400 bg-green-400/10 px-2 py-1 rounded text-[10px] uppercase font-bold">Duyệt ảnh</span>'; break;
+                        case 'deny_photo': actionBadge = '<span class="text-red-400 bg-red-400/10 px-2 py-1 rounded text-[10px] uppercase font-bold">Từ chối ảnh</span>'; break;
+                        case 'approve_edit_req': actionBadge = '<span class="text-blue-400 bg-blue-400/10 px-2 py-1 rounded text-[10px] uppercase font-bold">Duyệt sửa data</span>'; break;
+                        case 'direct_delete': actionBadge = '<span class="text-red-500 bg-red-500/10 px-2 py-1 rounded text-[10px] uppercase font-bold">Tiêu hủy gốc</span>'; break;
+                        case 'approve_delete_req': actionBadge = '<span class="text-orange-400 bg-orange-400/10 px-2 py-1 rounded text-[10px] uppercase font-bold">Duyệt yêu cầu xóa</span>'; break;
+                        default: actionBadge = `<span class="text-gray-400 bg-gray-400/10 px-2 py-1 rounded text-[10px] uppercase font-bold">${log.action_type}</span>`;
+                    }
+
+                    return `
+                        <tr>
+                            <td class="text-xs text-muted whitespace-nowrap">${time}</td>
+                            <td class="font-medium">${log.profiles?.username || 'Unknown'}</td>
+                            <td>${actionBadge}</td>
+                            <td class="font-mono text-xs text-muted">${log.target_id}</td>
+                            <td class="text-xs text-muted max-w-xs truncate" title='${JSON.stringify(log.details)}'>${JSON.stringify(log.details)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            },
+
+            loadUsers: async () => {
+                const tbody = document.getElementById('users-tbody');
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+
+                // Frontend chỉ lấy `profiles`; phần cập nhật email/mật khẩu sẽ do backend `/api/manager` xử lý.
+                const { data: profiles, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false });
+
+                if (error) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center text-red-500">Lỗi: ${error.message}</td></tr>`;
+                    return;
+                }
+                
+                app.allUsers = profiles;
+                app.renderUsers(profiles);
+            },
+
+            renderUsers: (usersList) => {
+                const tbody = document.getElementById('users-tbody');
+                if (usersList.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Không tìm thấy ai.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = usersList.map(u => {
+                    let roleColor = u.role === 'manager' ? 'text-indigo-400' : (u.role === 'admin' ? 'text-amber-400' : 'text-muted');
+                    return `
+                        <tr>
+                            <td class="font-medium">${u.username}</td>
+                            <td class="uppercase text-[10px] font-bold ${roleColor}">${u.role}</td>
+                            <td class="text-xs text-muted">${new Date(u.created_at).toLocaleDateString('vi-VN')}</td>
+                            <td class="text-right">
+                                <button onclick="app.openModal('${u.id}')" class="btn-shadcn-outline py-1 text-xs"><i class="fa-solid fa-pen-to-square"></i> Sửa</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            },
+
+            filterUsers: (val) => {
+                const q = val.toLowerCase();
+                const filtered = app.allUsers.filter(u => u.username.toLowerCase().includes(q));
+                app.renderUsers(filtered);
+            },
+
+            openModal: async (id) => {
+                const user = app.allUsers.find(u => u.id === id);
+                if (!user) return;
+
+                document.getElementById('edit-id').value = user.id;
+                document.getElementById('edit-username').value = user.username;
+                document.getElementById('edit-role').value = user.role;
+                document.getElementById('edit-user-uuid').innerText = "ID: " + user.id;
+                
+                document.getElementById('edit-email').value = '';
+                document.getElementById('edit-password').value = '';
+
+                document.getElementById('user-modal').classList.add('active');
+            },
+
+            closeModal: () => {
+                document.getElementById('user-modal').classList.remove('active');
+            },
+
+            saveUser: async () => {
+                const id = document.getElementById('edit-id').value;
+                const newUsername = document.getElementById('edit-username').value.trim();
+                const newRole = document.getElementById('edit-role').value;
+                const newEmail = document.getElementById('edit-email').value.trim();
+                const newPass = document.getElementById('edit-password').value;
+                const btn = document.getElementById('btn-save-user');
+
+                if (!newUsername) return alert("Username không được để trống!");
+
+                btn.innerText = "Đang lưu..."; 
+                btn.disabled = true;
+
+                try {
+                    // Lấy token của Manager đang đăng nhập để gửi lên Server xác thực
+                    const { data: { session } } = await sb.auth.getSession();
+                    if (!session) throw new Error("Bạn chưa đăng nhập!");
+
+                    // Gọi tới API Backend của Vercel
+                    const response = await fetch('/api/manager', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            targetUserId: id,
+                            newUsername: newUsername,
+                            newRole: newRole,
+                            newEmail: newEmail,
+                            newPass: newPass,
+                            token: session.access_token // Gửi token để Backend check xem ai đang gọi API
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (!result.success) {
+                        throw new Error(result.error || "Lỗi cập nhật từ máy chủ.");
+                    }
+
+                    // Lưu Log thao tác
+                    await sb.from('admin_audit_logs').insert({
+                        admin_id: app.currentUser.id,
+                        action_type: 'update_user_info',
+                        target_id: id,
+                        details: { username: newUsername, role: newRole, hasChangedEmail: !!newEmail, hasChangedPass: !!newPass }
+                    });
+
+                    alert("Lưu thay đổi thành công!");
+                    app.closeModal();
+                    app.loadUsers();
+
+                } catch (err) {
+                    alert("Lỗi: " + err.message);
+                } finally {
+                    btn.innerText = "Lưu thay đổi"; 
+                    btn.disabled = false;
+                }
+            }
+        };
+
+        window.onload = app.init;
+    </script>
+</body>
+</html>
