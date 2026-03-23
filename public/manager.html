@@ -194,6 +194,12 @@
                     </div>
                     
                     <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-border">
+                            <div class="relative w-full sm:max-w-sm">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm"></i>
+                                <input type="text" id="log-search" placeholder="Tìm kiếm hành động, ID, chi tiết..." class="input-shadcn pl-9" oninput="app.filterLogs(this.value)">
+                            </div>
+                        </div>
                         <div class="table-container">
                             <table class="table-shadcn">
                                 <thead>
@@ -209,6 +215,9 @@
                                     <tr><td colspan="5" class="text-center text-muted-foreground py-8"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải dữ liệu...</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <div id="logs-pagination" class="p-4 border-t border-border flex items-center justify-center">
+                            <!-- Pagination controls will be rendered here -->
                         </div>
                     </div>
                 </div>
@@ -306,6 +315,10 @@
         const app = {
             currentUser: null,
             allUsers:[],
+            allLogs: [],
+            filteredLogs: [],
+            currentLogsPage: 1,
+            logsPerPage: 20,
 
             init: async () => {
                 const { data: { session } } = await sb.auth.getSession();
@@ -390,34 +403,77 @@
                 if (!details) return '-';
                 try {
                     const obj = typeof details === 'string' ? JSON.parse(details) : details;
-                    let html = `<div class="flex flex-col gap-1">`;
+                    let html = `<div class="flex flex-col gap-2">`;
                     for (const [key, value] of Object.entries(obj)) {
-                        const displayValue = (typeof value === 'object' && value !== null) ? JSON.stringify(value) : value;
-                        html += `<span class="text-[13px]"><span class="text-muted-foreground">${key}:</span> <span class="font-medium break-all text-foreground">${displayValue}</span></span>`;
+                        html += `<div><span class="text-sm font-medium text-muted-foreground">${key}:</span>`;
+                        if (typeof value === 'object' && value !== null) {
+                            html += `<pre class="mt-1 bg-secondary/30 p-2.5 rounded-md border border-border"><code class="text-xs text-foreground/90 whitespace-pre-wrap break-all">${JSON.stringify(value, null, 2)}</code></pre>`;
+                        } else {
+                            html += ` <span class="font-medium text-sm break-all text-foreground">${value}</span>`;
+                        }
+                        html += `</div>`;
                     }
                     html += `</div>`;
                     return html;
                 } catch(e) {
-                    return `<span class="text-[13px] text-muted-foreground break-all">${JSON.stringify(details)}</span>`;
+                    return `<span class="text-sm text-muted-foreground break-all">${String(details)}</span>`;
                 }
             },
 
             loadLogs: async () => {
+                if (app.allLogs.length > 0) {
+                    app.filterLogs(document.getElementById('log-search').value);
+                    return;
+                }
                 const tbody = document.getElementById('logs-tbody');
                 tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted-foreground py-8"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải dữ liệu...</td></tr>';
+                document.getElementById('logs-pagination').innerHTML = '';
 
                 const { data, error } = await sb
                     .from('admin_audit_logs')
                     .select('*, profiles(username)')
                     .order('created_at', { ascending: false })
-                    .limit(100);
+                    .limit(2000);
 
-                if (error || !data || data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted-foreground py-8">Không có dữ liệu nhật ký.</td></tr>';
+                if (error) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-destructive py-8">Lỗi: ${error.message}</td></tr>`;
+                    return;
+                }
+                
+                app.allLogs = data;
+                app.filterLogs('');
+            },
+            
+            filterLogs: (query) => {
+                const q = query.toLowerCase().trim();
+                if (!q) {
+                    app.filteredLogs = [...app.allLogs];
+                } else {
+                    app.filteredLogs = app.allLogs.filter(log => {
+                        const searchString = `${log.action_type} ${log.target_id || ''} ${log.profiles?.username || ''} ${JSON.stringify(log.details)}`.toLowerCase();
+                        return searchString.includes(q);
+                    });
+                }
+                app.currentLogsPage = 1;
+                app.renderLogs();
+            },
+
+            renderLogs: () => {
+                const tbody = document.getElementById('logs-tbody');
+                
+                if (app.filteredLogs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted-foreground py-8">Không có dữ liệu nhật ký phù hợp.</td></tr>';
+                    document.getElementById('logs-pagination').innerHTML = '';
                     return;
                 }
 
-                tbody.innerHTML = data.map(log => {
+                const totalPages = Math.ceil(app.filteredLogs.length / app.logsPerPage);
+                app.currentLogsPage = Math.max(1, Math.min(app.currentLogsPage, totalPages));
+                const start = (app.currentLogsPage - 1) * app.logsPerPage;
+                const end = start + app.logsPerPage;
+                const pageLogs = app.filteredLogs.slice(start, end);
+
+                tbody.innerHTML = pageLogs.map(log => {
                     const time = new Date(log.created_at).toLocaleString('vi-VN', {hour: '2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric'});
                     let actionBadge = '';
                     switch(log.action_type) {
@@ -439,6 +495,35 @@
                         </tr>
                     `;
                 }).join('');
+
+                app.renderLogsPagination(totalPages);
+            },
+            
+            renderLogsPagination: (totalPages) => {
+                const container = document.getElementById('logs-pagination');
+                if (totalPages <= 1) {
+                    container.innerHTML = '';
+                    return;
+                }
+                
+                let paginationHTML = '<div class="flex items-center justify-between text-sm w-full max-w-sm">';
+                
+                paginationHTML += `<p class="text-muted-foreground">Trang <span class="font-semibold">${app.currentLogsPage}</span> / <span class="font-semibold">${totalPages}</span></p>`;
+
+                paginationHTML += '<div class="flex items-center gap-2">';
+                const prevDisabled = app.currentLogsPage <= 1;
+                paginationHTML += `<button onclick="app.changeLogsPage(${app.currentLogsPage - 1})" class="btn-shadcn-outline h-8 px-3 text-xs" ${prevDisabled ? 'disabled' : ''}>Trước</button>`;
+
+                const nextDisabled = app.currentLogsPage >= totalPages;
+                paginationHTML += `<button onclick="app.changeLogsPage(${app.currentLogsPage + 1})" class="btn-shadcn-outline h-8 px-3 text-xs" ${nextDisabled ? 'disabled' : ''}>Sau</button>`;
+                paginationHTML += '</div></div>';
+
+                container.innerHTML = paginationHTML;
+            },
+
+            changeLogsPage: (page) => {
+                app.currentLogsPage = page;
+                app.renderLogs();
             },
 
             loadUsers: async () => {
