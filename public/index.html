@@ -2749,8 +2749,23 @@
                     }
 
                     try {
+                        // Snapshot trước khi admin/manager cập nhật trực tiếp.
+                        // Dùng để ghi log audit chính xác "trước/sau".
+                        const beforeSnapshot = {
+                            photo_id: app.currentPhoto.id,
+                            taken_at: app.currentPhoto.taken_at,
+                            license_plate: app.currentPhoto.license_plate,
+                            location: app.currentPhoto.location,
+                            note: app.currentPhoto.note,
+                            operator: app.currentVehicle?.operator,
+                            type: app.currentVehicle?.type,
+                            route_no: app.currentVehicle?.route_no,
+                            model: app.currentVehicle?.model
+                        };
+                        const takenAtChanged = !!(payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at);
+
                         if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin' || app.role === 'manager') {
-                            if (payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at) {
+                            if (takenAtChanged) {
                                 await window.sb.from('photos').update({ taken_at: payload.taken_at }).eq('id', app.currentPhoto.id);
                                 app.currentPhoto.taken_at = payload.taken_at;
                             }
@@ -2774,6 +2789,25 @@
                             }).eq('id', app.currentPhoto.id);
 
                             if (pError) throw pError;
+
+                            const afterSnapshot = {
+                                photo_id: app.currentPhoto.id,
+                                taken_at: takenAtChanged ? payload.taken_at : beforeSnapshot.taken_at,
+                                license_plate: payload.license_plate,
+                                location: payload.location,
+                                note: payload.note,
+                                operator: payload.operator,
+                                type: payload.type,
+                                route_no: payload.route,
+                                model: payload.model
+                            };
+
+                            // Ghi log audit cho hành động "sửa thông tin ảnh lưu trực tiếp".
+                            app.admin.logAction(
+                                'update_photo_info_direct',
+                                app.currentPhoto.id,
+                                { taken_at_changed: takenAtChanged, before: beforeSnapshot, after: afterSnapshot }
+                            );
 
                             app.ui.showAlert("Đã cập nhật dữ liệu thành công!");
 
