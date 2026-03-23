@@ -1869,7 +1869,7 @@
                     
                     app.auth.close();
 
-                    if(app.role === 'admin') {
+                    if(app.role === 'admin' || app.role === 'manager') {
                         document.getElementById('nav-admin').classList.remove('hidden');
                         app.admin.checkNotification();
                     } else {
@@ -1912,8 +1912,8 @@
                             return;
                         }
                         const { data: securityCheck } = await window.sb.from('profiles').select('role').eq('id', app.user.id).single();
-                        if (!securityCheck || securityCheck.role !== 'admin') {
-                            app.ui.showAlert("Truy cập bị từ chối: Bạn không phải là Admin.");
+                        if (!securityCheck || (securityCheck.role !== 'admin' && securityCheck.role !== 'manager')) {
+                            app.ui.showAlert("Truy cập bị từ chối: Bạn không có quyền truy cập.");
                             if(window.location.pathname === '/admin') window.history.pushState({}, '', '/');
                             app.views.switch('home', false);
                             return;
@@ -2465,7 +2465,7 @@
 
                     // Show/hide delete request button
                     deleteBtn.onclick = null; // reset event
-                    if (app.user && app.role === 'admin' && !isPending && app.user.id !== photo.uploader_id) {
+                    if (app.user && (app.role === 'admin' || app.role === 'manager') && !isPending && app.user.id !== photo.uploader_id) {
                         deleteBtn.classList.remove('hidden');
                         deleteBtn.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> Admin: Xóa ảnh này';
                         deleteBtn.classList.remove('bg-white', 'border-red-500', 'text-red-600', 'hover:bg-red-50');
@@ -2699,7 +2699,7 @@
                         notice.classList.remove('hidden');
                         btnLabel.innerText = "Đang sửa...";
 
-                        if(app.role === 'admin') {
+                        if(app.role === 'admin' || app.role === 'manager') {
                             noticeText.innerText = "ADMIN MODE: Bạn đang sửa trực tiếp vào cơ sở dữ liệu.";
                             btnSave.innerText = "Lưu ngay lập tức";
                             document.getElementById('info-plate').readOnly = false;
@@ -2749,14 +2749,14 @@
                     }
 
                     try {
-                        if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin') {
+                        if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin' || app.role === 'manager') {
                             if (payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at) {
                                 await window.sb.from('photos').update({ taken_at: payload.taken_at }).eq('id', app.currentPhoto.id);
                                 app.currentPhoto.taken_at = payload.taken_at;
                             }
                         }
 
-                        if (app.role === 'admin') {
+                        if (app.role === 'admin' || app.role === 'manager') {
                             const { error: vError } = await window.sb.from('vehicles').upsert({
                                 license_plate: payload.license_plate,
                                 operator: payload.operator,
@@ -2835,7 +2835,7 @@
                 },
 
                 checkNotification: async () => {
-                    if (app.role !== 'admin') return;
+                    if (app.role !== 'admin' && app.role !== 'manager') return;
 
                     const total = await app.admin.refreshCounts();
 
@@ -4077,7 +4077,7 @@
                 saveHistory: async () => {
                     if (app.vehicle.tempHistory.length === 0 && !confirm("Danh sách lịch sử đang trống. Bạn có muốn xóa hết lịch sử không?")) return;
 
-                    if(app.role === 'admin') {
+                    if(app.role === 'admin' || app.role === 'manager') {
                         try {
                             await window.sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
 
@@ -4144,7 +4144,7 @@
                     if (actionsDiv.classList.contains('hidden')) {
                         actionsDiv.classList.remove('hidden');
                         btnEdit.innerHTML = '<i class="fa-solid fa-times mr-1"></i> Hủy';
-                        if (app.role === 'admin') {
+                        if (app.role === 'admin' || app.role === 'manager') {
                             document.getElementById('btn-vehicle-save').innerText = "Lưu ngay lập tức";
                         }
                     } else {
@@ -4166,7 +4166,7 @@
                     };
 
                     try {
-                        if (app.role === 'admin') {
+                        if (app.role === 'admin' || app.role === 'manager') {
                             // Admin: Lưu trực tiếp
                             const { error } = await window.sb.from('vehicles')
                                 .update(newData)
@@ -4506,9 +4506,11 @@
 
                 getBadgesHTML: (userId, role) => {
                     let html = '';
-                    // Badge Admin
-                    if (role === 'admin') {
-                        html += `<span class="badge-shiny badge-admin" title="Administrator"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> Admin</span>`;
+                    // Badge Admin/Manager
+                    if (role === 'admin' || role === 'manager') {
+                        const badgeText = role === 'manager' ? 'Manager' : 'Admin';
+                        const badgeTitle = role === 'manager' ? 'Quản lý hệ thống' : 'Administrator';
+                        html += `<span class="badge-shiny badge-admin" title="${badgeTitle}"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> ${badgeText}</span>`;
                     }
                     // Badge Top
                     if (userId && app.topUploaders[userId]) {
