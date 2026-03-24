@@ -421,20 +421,26 @@
 
     <!-- DENY PROMPT MODAL (TỪ CHỐI ẢNH) -->
     <div id="deny-prompt-modal" class="hidden fixed inset-0 z-[5000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-        <div id="deny-prompt-content" class="bg-white rounded-lg shadow-2xl max-w-lg w-full border border-gray-200 overflow-hidden transform transition-all opacity-0 scale-95 flex flex-col max-h-[90vh]">
-            <div class="p-5 border-b border-gray-100 shrink-0 bg-gray-50">
+        <!-- Đổi nền modal thành xám nhạt (bg-gray-50) để làm nổi bật các "đảo" màu trắng bên trong -->
+        <div id="deny-prompt-content" class="bg-gray-50 rounded-xl shadow-2xl max-w-lg w-full border border-gray-200 overflow-hidden transform transition-all opacity-0 scale-95 flex flex-col max-h-[90vh]">
+            
+            <!-- Phần Header -->
+            <div class="p-5 border-b border-gray-200 shrink-0 bg-white rounded-t-xl">
                 <h3 id="deny-prompt-title" class="text-lg font-bold text-red-600 mb-1"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Từ chối ảnh</h3>
-                <p class="text-xs text-gray-500">Vui lòng chọn các lỗi vi phạm hoặc tự nhập lý do.</p>
+                <p class="text-xs text-gray-500">Vui lòng chọn 1 trong 2 phương thức nhập lí do dưới đây.</p>
             </div>
             
-            <div class="p-5 overflow-y-auto space-y-4">
-                <!-- Mục 1: Lí do nhanh -->
-                <div class="border border-gray-200 rounded-md overflow-hidden shadow-sm">
-                    <button type="button" onclick="app.ui.toggleDenySection('quick')" class="w-full bg-white p-3 text-left font-bold text-sm text-black hover:bg-gray-50 transition border-b border-gray-100">
-                        Lí do nhanh
+            <!-- Phần Nội dung (Các Đảo) -->
+            <div class="p-5 overflow-y-auto space-y-5">
+                
+                <!-- Đảo 1: Lí do nhanh -->
+                <div>
+                    <!-- Nút bấm Đảo 1 -->
+                    <button type="button" id="btn-deny-quick" onclick="app.ui.toggleDenySection('quick')" class="w-full bg-black text-white p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-black">
+                        Lí do nhanh (Chọn từ danh sách)
                     </button>
-                    <div id="deny-section-quick" class="p-3 bg-gray-50 space-y-3 max-h-64 overflow-y-auto block">
-                        <!-- Danh sách Checkbox -->
+                    <!-- Nội dung Đảo 1 -->
+                    <div id="deny-section-quick" class="mt-2 p-4 bg-white border border-gray-200 rounded-lg shadow-sm space-y-3 max-h-64 overflow-y-auto block">
                         <label class="flex items-start gap-2 cursor-pointer group">
                             <input type="checkbox" value="Ảnh chụp quá xa, không lấy xe làm chủ thể chính." class="deny-quick-cb mt-0.5 cursor-pointer accent-red-600">
                             <span class="text-xs text-gray-700 group-hover:text-black transition leading-snug">Ảnh chụp quá xa, không lấy xe làm chủ thể chính.</span>
@@ -482,20 +488,24 @@
                     </div>
                 </div>
 
-                <!-- Mục 2: Nhập tay -->
-                <div class="border border-gray-200 rounded-md overflow-hidden shadow-sm">
-                    <button type="button" onclick="app.ui.toggleDenySection('custom')" class="w-full bg-white p-3 text-left font-bold text-sm text-black hover:bg-gray-50 transition border-b border-gray-100">
-                        Tự nhập lí do
+                <!-- Đảo 2: Nhập tay -->
+                <div>
+                    <!-- Nút bấm Đảo 2 -->
+                    <button type="button" id="btn-deny-custom" onclick="app.ui.toggleDenySection('custom')" class="w-full bg-white text-gray-700 p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-gray-300 hover:bg-gray-50 hover:text-black">
+                        Tự nhập lí do cụ thể
                     </button>
-                    <div id="deny-section-custom" class="p-3 hidden bg-gray-50">
-                        <textarea id="deny-custom-input" rows="3" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-red-600 focus:border-transparent outline-none transition-all resize-none" placeholder="Nhập lí do cụ thể..."></textarea>
+                    <!-- Nội dung Đảo 2 -->
+                    <div id="deny-section-custom" class="hidden mt-2 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+                        <textarea id="deny-custom-input" rows="4" class="w-full border border-gray-300 rounded-md p-3 text-sm focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all resize-none" placeholder="Nhập lí do từ chối cụ thể..."></textarea>
                     </div>
                 </div>
+
             </div>
 
-            <div class="bg-white px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse shrink-0 border-t border-gray-200">
-                <button type="button" id="deny-prompt-ok-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">Xác nhận</button>
-                <button type="button" onclick="app.ui.closeDenyPrompt(false)" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">Hủy</button>
+            <!-- Footer Buttons -->
+            <div class="bg-white px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse shrink-0 border-t border-gray-200 rounded-b-xl">
+                <button type="button" id="deny-prompt-ok-btn" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-bold text-white hover:bg-red-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">Xác nhận</button>
+                <button type="button" onclick="app.ui.closeDenyPrompt(false)" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-bold text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">Hủy</button>
             </div>
         </div>
     </div>
@@ -5062,15 +5072,36 @@
                     }, 200);
                 },
 
-                // (Thêm vào ngay bên dưới hàm closePrompt)
                 toggleDenySection: (section) => {
+                    app.activeDenySection = section; // Lưu lại xem đang mở Đảo nào
+                    
                     const quickSection = document.getElementById('deny-section-quick');
                     const customSection = document.getElementById('deny-section-custom');
+                    const btnQuick = document.getElementById('btn-deny-quick');
+                    const btnCustom = document.getElementById('btn-deny-custom');
                     
                     if (section === 'quick') {
-                        quickSection.classList.toggle('hidden');
+                        // Hiện Đảo 1, ẩn Đảo 2
+                        quickSection.classList.remove('hidden');
+                        customSection.classList.add('hidden');
+                        
+                        // Đổi nút 1 thành Đen, nút 2 thành Trắng
+                        btnQuick.className = "w-full bg-black text-white p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-black";
+                        btnCustom.className = "w-full bg-white text-gray-700 p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-gray-300 hover:bg-gray-50 hover:text-black";
+                        
+                        // Xóa dữ liệu của Đảo 2 để tránh rác
+                        document.getElementById('deny-custom-input').value = '';
                     } else if (section === 'custom') {
-                        customSection.classList.toggle('hidden');
+                        // Ẩn Đảo 1, hiện Đảo 2
+                        quickSection.classList.add('hidden');
+                        customSection.classList.remove('hidden');
+                        
+                        // Đổi nút 2 thành Đen, nút 1 thành Trắng
+                        btnQuick.className = "w-full bg-white text-gray-700 p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-gray-300 hover:bg-gray-50 hover:text-black";
+                        btnCustom.className = "w-full bg-black text-white p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-black";
+                        
+                        // Bỏ tích tất cả checkbox của Đảo 1 để tránh rác
+                        document.querySelectorAll('.deny-quick-cb').forEach(cb => cb.checked = false);
                     }
                 },
 
@@ -5081,14 +5112,15 @@
                     const okBtn = document.getElementById('deny-prompt-ok-btn');
                     const customInput = document.getElementById('deny-custom-input');
                     
-                    // Reset nội dung
+                    // Set lại tiêu đề
                     titleEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-2"></i>${titleStr || 'Từ chối ảnh'}`;
+                    
+                    // Reset sạch sẽ dữ liệu cũ
                     customInput.value = '';
                     document.querySelectorAll('.deny-quick-cb').forEach(cb => cb.checked = false);
                     
-                    // Đặt trạng thái ban đầu: Quick Mở, Custom Đóng
-                    document.getElementById('deny-section-quick').classList.remove('hidden');
-                    document.getElementById('deny-section-custom').classList.add('hidden');
+                    // Mặc định luôn bật Đảo 1 (Lí do nhanh) khi vừa mở popup
+                    app.ui.toggleDenySection('quick');
                     
                     modal.classList.remove('hidden');
                     content.classList.remove('modal-content-leave');
@@ -5096,20 +5128,29 @@
                     app.denyPromptCallback = callback;
                     app.ui.lockScroll();
                     
+                    // Khi ấn XÁC NHẬN
                     okBtn.onclick = () => {
-                        const selectedChecks = Array.from(document.querySelectorAll('.deny-quick-cb:checked')).map(cb => cb.value);
-                        const customText = customInput.value.trim();
+                        let reasonString = '';
                         
-                        let finalReasons = [...selectedChecks];
-                        if (customText) finalReasons.push(customText);
-                        
-                        if (finalReasons.length === 0) {
-                            alert("Vui lòng chọn hoặc nhập ít nhất một lý do!");
-                            return;
+                        // KIỂM TRA ĐỘC QUYỀN: Chỉ lấy dữ liệu của cái đang mở
+                        if (app.activeDenySection === 'quick') {
+                            const selectedChecks = Array.from(document.querySelectorAll('.deny-quick-cb:checked')).map(cb => cb.value);
+                            if (selectedChecks.length === 0) {
+                                alert("Vui lòng chọn ít nhất một lý do từ danh sách!");
+                                return;
+                            }
+                            reasonString = selectedChecks.join(' + '); // Nối các lỗi bằng dấu +
+                            
+                        } else if (app.activeDenySection === 'custom') {
+                            const customText = customInput.value.trim();
+                            if (!customText) {
+                                alert("Vui lòng nhập lý do từ chối cụ thể!");
+                                document.getElementById('deny-custom-input').focus();
+                                return;
+                            }
+                            reasonString = customText;
                         }
                         
-                        // Nối các lý do bằng dấu " + "
-                        const reasonString = finalReasons.join(' + ');
                         app.ui.closeDenyPrompt(true, reasonString);
                     };
                 },
