@@ -410,6 +410,30 @@
             <div class="p-5">
                 <h3 id="custom-prompt-title" class="text-lg font-bold text-gray-900 mb-2">Nhập thông tin</h3>
                 <p id="custom-prompt-msg" class="text-sm text-gray-500 mb-3"></p>
+                
+                <!-- START: New Rejection UI -->
+                <div id="rejection-reason-container" class="hidden space-y-2 text-sm">
+                    <!-- Quick Reasons Section -->
+                    <div>
+                        <div id="quick-reasons-header" class="font-semibold text-gray-800 bg-gray-100 p-2.5 rounded-md cursor-pointer hover:bg-gray-200 transition select-none">
+                            [Lí do nhanh]
+                        </div>
+                        <div id="quick-reasons-content" class="p-3 border border-t-0 border-gray-200 rounded-b-md space-y-3">
+                            <!-- Checkbox items will be dynamically inserted here by JS -->
+                        </div>
+                    </div>
+                    <!-- Custom Reason Section -->
+                    <div>
+                        <div id="custom-reason-header" class="font-semibold text-gray-800 bg-gray-100 p-2.5 rounded-md cursor-pointer hover:bg-gray-200 transition select-none">
+                            [Tự nhập lí do]
+                        </div>
+                        <div id="custom-reason-content" class="hidden p-3 border border-t-0 border-gray-200 rounded-b-md">
+                            <textarea id="custom-reason-input" rows="3" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all" placeholder="Nhập lí do cụ thể..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <!-- END: New Rejection UI -->
+
                 <textarea id="custom-prompt-input" rows="3" class="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-all" placeholder="Nhập nội dung..."></textarea>
             </div>
             <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
@@ -1225,6 +1249,19 @@
             currentSearchResults:[],
                         activeAnnouncements:[],
             topUploaders: {},
+            quickRejectReasons: [
+                "Ảnh chụp quá xa, không lấy xe làm chủ thể chính.",
+                "Xe bị cắt xén mất các bộ phận quan trọng (đầu, đuôi, nóc, bánh, gương chiếu hậu).",
+                "Bố cục bị nghiêng lệch hoặc xe bị đẩy quá sát vào các mép ảnh.",
+                "Xe bị che khuất đáng kể bởi phương tiện khác, con người hoặc vật cản (cây cối, cột điện...).",
+                "Không nhìn thấy hoặc không thể đọc được Biển kiểm soát (BKS) bằng mắt thường.",
+                "Ảnh bị mờ, nhòe (do rung tay, sai nét, hoặc mờ do chuyển động - motion blur).",
+                "Chất lượng kỹ thuật kém, bị lóa sáng nghiêm trọng hoặc thiếu sáng.",
+                "Ảnh đã dùng AI upscale hoặc can thiệp làm thay đổi chi tiết xe nguyên bản.",
+                "Ảnh lấy từ nguồn khác, không phải do chính tay bạn chụp (vi phạm bản quyền).",
+                "Ảnh có chèn watermark, logo hoặc chữ ký cá nhân.",
+                "Chụp cận cảnh lộ rõ mặt người (tài xế, hành khách) nhưng chưa làm mờ/che chắn."
+            ],
             newsboard: {
                 data:[],
                 activeIndex: 0,
@@ -5142,5 +5179,121 @@
     <script id="intergram" type="text/javascript" src="https://www.intergram.xyz/js/widget.js"></script>
     <!--End of Intergram Script-->
 
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.app && window.app.ui) {
+            // 1. Store the original function
+            const originalShowPrompt = window.app.ui.showPrompt;
+
+            // 2. Add new helper functions to app.ui
+            window.app.ui.initRejectionUI = () => {
+                const quickReasonsContainer = document.getElementById('quick-reasons-content');
+                const customReasonInput = document.getElementById('custom-reason-input');
+
+                // Check if the content is already populated to avoid re-adding listeners
+                if (quickReasonsContainer.innerHTML.trim() === '') {
+                    quickReasonsContainer.innerHTML = app.quickRejectReasons.map((reason, index) => `
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="reason-${index}" value="${reason}" class="shrink-0 w-4 h-4 rounded border-gray-300 text-black focus:ring-black cursor-pointer">
+                            <label for="reason-${index}" class="text-xs text-gray-700 font-medium cursor-pointer">${reason}</label>
+                        </div>
+                    `).join('');
+
+                    document.querySelectorAll('#quick-reasons-content input[type="checkbox"]').forEach(checkbox => {
+                        checkbox.addEventListener('change', window.app.ui.updateRejectionReason);
+                    });
+                    
+                    customReasonInput.addEventListener('input', window.app.ui.updateRejectionReason);
+                    
+                    const quickHeader = document.getElementById('quick-reasons-header');
+                    const quickContent = document.getElementById('quick-reasons-content');
+                    const customHeader = document.getElementById('custom-reason-header');
+                    const customContent = document.getElementById('custom-reason-content');
+
+                    quickHeader.onclick = () => {
+                        quickContent.classList.toggle('hidden');
+                        if (!quickContent.classList.contains('hidden')) {
+                           customContent.classList.add('hidden');
+                        }
+                    };
+                    customHeader.onclick = () => {
+                        customContent.classList.toggle('hidden');
+                         if (!customContent.classList.contains('hidden')) {
+                           quickContent.classList.add('hidden');
+                        }
+                    };
+                }
+                
+                // Reset UI state every time it's shown
+                document.getElementById('quick-reasons-content').classList.remove('hidden');
+                document.getElementById('custom-reason-content').classList.add('hidden');
+                customReasonInput.value = '';
+                document.querySelectorAll('#quick-reasons-content input[type="checkbox"]').forEach(cb => cb.checked = false);
+                window.app.ui.updateRejectionReason();
+            };
+
+            window.app.ui.updateRejectionReason = () => {
+                const checkedReasons = Array.from(document.querySelectorAll('#quick-reasons-content input[type="checkbox"]:checked'))
+                    .map(cb => cb.value);
+                
+                const customReason = document.getElementById('custom-reason-input').value.trim();
+                
+                let finalReasons = [...checkedReasons];
+                if (customReason) {
+                    finalReasons.push(customReason);
+                }
+                
+                document.getElementById('custom-prompt-input').value = finalReasons.join(' + ');
+            };
+
+            // 3. Overwrite the original showPrompt function
+            window.app.ui.showPrompt = (msg, placeholder = '', callback, options = {}) => {
+                const modal = document.getElementById('custom-prompt-modal');
+                const content = document.getElementById('custom-prompt-content');
+                const titleEl = document.getElementById('custom-prompt-title');
+                const msgEl = document.getElementById('custom-prompt-msg');
+                const okBtn = document.getElementById('custom-prompt-ok-btn');
+                const rejectionContainer = document.getElementById('rejection-reason-container');
+                const defaultInput = document.getElementById('custom-prompt-input');
+
+                titleEl.innerText = options.title || 'Nhập thông tin';
+                msgEl.innerText = msg;
+                defaultInput.placeholder = placeholder;
+                defaultInput.value = '';
+
+                if (options.isReject) {
+                    rejectionContainer.classList.remove('hidden');
+                    defaultInput.style.display = 'none';
+                    window.app.ui.initRejectionUI();
+                } else {
+                    rejectionContainer.classList.add('hidden');
+                    defaultInput.style.display = 'block';
+                }
+
+                okBtn.onclick = () => {
+                    if (options.isReject) {
+                        window.app.ui.updateRejectionReason();
+                    }
+                    const value = defaultInput.value;
+                    if (options.required && !value.trim()) {
+                        window.app.ui.showAlert("Vui lòng không để trống trường này.");
+                        return;
+                    }
+                    window.app.ui.closePrompt(() => callback(value));
+                };
+
+                modal.classList.remove('hidden');
+                window.app.ui.lockScroll();
+
+                content.classList.remove('opacity-0', 'scale-95');
+                setTimeout(() => {
+                        content.classList.add('opacity-100', 'scale-100');
+                        if (!options.isReject) defaultInput.focus();
+                }, 10);
+            };
+        }
+    });
+    </script>
 </body>
 </html>
