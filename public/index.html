@@ -39,6 +39,7 @@
                 backgrounds:[
                     { url: 'https://i.postimg.cc/RhfxYJTw/IMG-8120.jpg', author: 'finn', link: '/user/finn' },
                     { url: 'https://i.postimg.cc/CLQb7ZQ4/IMG-8111.jpg', author: 'finn', link: '/user/finn' },
+                    { url: 'https://i.postimg.cc/SKrYPgdT/IMG-8588.jpg', author: 'finn', link: '/user/finn' }, // Ảnh mới thêm
                     { url: 'https://i.postimg.cc/cLgZtJ20/IMG-0417.avif', author: 'koro21ABno1fan', link: '/user/koro21ABno1fan' },
                     { url: 'https://i.postimg.cc/8zJDfC91/IMG-4693.avif', author: 'koro21ABno1fan', link: '/user/koro21ABno1fan' },
                     { url: 'https://i.postimg.cc/K8kF3YwF/IMG-6028.avif', author: 'koro21ABno1fan', link: '/user/koro21ABno1fan' }
@@ -675,7 +676,13 @@
                 <form id="auth-form" class="space-y-5" @submit.prevent="app.auth.mode = mode; app.auth.submitForm($event)">
                     
                     <!-- Username -->
-                    <div x-show="mode === 'register'" x-cloak>
+                    <div x-show="mode === 'register'" x-cloak
+                         x-transition:enter="transition ease-out duration-300 origin-top"
+                         x-transition:enter-start="opacity-0 -translate-y-3 scale-95"
+                         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                         x-transition:leave="transition ease-in duration-200 origin-top"
+                         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                         x-transition:leave-end="opacity-0 -translate-y-3 scale-95">
                         <label class="block text-sm font-semibold text-vbs-dark mb-1.5 drop-shadow-sm">Tên hiển thị</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-black"><i class="fa-solid fa-user w-4 h-4 mt-1 text-center"></i></span>
@@ -726,9 +733,11 @@
         </div>
 
         <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 w-max max-w-[90vw]">
-            <div class="bg-white/60 backdrop-blur-md border border-white/70 px-5 py-2.5 rounded-full shadow-[0_8px_16px_rgba(0,0,0,0.15)] text-xs sm:text-sm font-medium text-vbs-dark flex items-center gap-1.5 transition-all hover:bg-white/80">
+            <div class="bg-white/60 backdrop-blur-md border border-white/70 px-5 py-2.5 rounded-full shadow-[0_8px_16px_rgba(0,0,0,0.15)] text-xs sm:text-sm font-medium text-vbs-dark flex items-center justify-center flex-wrap gap-1.5 transition-all hover:bg-white/80">
                 <span>Ảnh nền bởi</span>
                 <a :href="currentBg.link" class="font-bold hover:underline decoration-2 underline-offset-2" x-text="currentBg.author"></a>
+                <span>trên</span>
+                <span class="font-watermark font-extrabold italic tracking-wider text-[11px] sm:text-[13px] mt-[1px]">VNBUSARCHIVE</span>
             </div>
         </div>
     </div>
@@ -4107,7 +4116,10 @@
                         return;
                     }
 
-                    const captchaResponse = grecaptcha.getResponse();
+                    // Trỏ đích danh vào cái recaptcha nằm trong form upload
+                    const uploadRecaptchaNode = document.querySelector('#upload-form .g-recaptcha-response');
+                    const captchaResponse = uploadRecaptchaNode ? uploadRecaptchaNode.value : '';
+
                     if (!captchaResponse) {
                         return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
                     }
