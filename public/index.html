@@ -222,6 +222,7 @@
             100% { left: 200%; }
         }
         .badge-admin { background: linear-gradient(135deg, #eab308, #ca8a04); }
+        .badge-manager { background: linear-gradient(135deg, #4f46e5, #a855f7); }
         .badge-top1 { background: linear-gradient(135deg, #fbbf24, #b45309); }
         .badge-top2 { background: linear-gradient(135deg, #9ca3af, #4b5563); }
         .badge-top3 { background: linear-gradient(135deg, #d97706, #78350f); }
@@ -4543,9 +4544,10 @@
                     let html = '';
                     // Badge Admin/Manager
                     if (role === 'admin' || role === 'manager') {
+                        const badgeClass = role === 'manager' ? 'badge-manager' : 'badge-admin';
                         const badgeText = role === 'manager' ? 'Manager' : 'Admin';
                         const badgeTitle = role === 'manager' ? 'Quản lý hệ thống' : 'Administrator';
-                        html += `<span class="badge-shiny badge-admin" title="${badgeTitle}"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> ${badgeText}</span>`;
+                        html += `<span class="badge-shiny ${badgeClass}" title="${badgeTitle}"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> ${badgeText}</span>`;
                     }
                     // Badge Top
                     if (userId && app.topUploaders[userId]) {
