@@ -2529,181 +2529,196 @@
                 },
 
                 loadDetail: async (photoId) => {
-                    if (window.location.pathname !== `/photo/${photoId}`) {
-                        window.location.href = `/photo/${photoId}`;
-                        return;
-                    }
+                    try {
+                        if (window.location.pathname !== `/photo/${photoId}`) {
+                            window.location.href = `/photo/${photoId}`;
+                            return;
+                        }
 
-                    const { data: photo } = await window.sb
-                        .from('photos')
-                        .select(`*, profiles(id, username, avatar_url, role), vehicles(*)`)
-                        .eq('id', photoId)
-                        .single();
+                        const { data: photo, error } = await window.sb
+                            .from('photos')
+                            .select(`*, profiles(id, username, avatar_url, role), vehicles(*)`)
+                            .eq('id', photoId)
+                            .single();
 
-                    if (!photo) return app.views.loadHome();
-
-                    app.currentPhoto = photo;
-                    app.currentPlate = photo.license_plate;
-                    const v = photo.vehicles;
-                    app.currentVehicle = v;
-
-                    // --- THEO DÕI SỞ THÍCH NGƯỜI DÙNG LƯU VÀO CACHE ---
-                    if (v) {
-                        try {
-                            let prefs = JSON.parse(localStorage.getItem('vnbus_prefs') || '{"routes":{}, "ops":{}, "models":{}}');
-                            if (v.route_no && v.route_no !== '---') prefs.routes[v.route_no] = (prefs.routes[v.route_no] || 0) + 1;
-                            if (v.operator && v.operator !== '---') prefs.ops[v.operator] = (prefs.ops[v.operator] || 0) + 1;
-                            if (v.model && v.model !== '---') prefs.models[v.model] = (prefs.models[v.model] || 0) + 1;
-                            localStorage.setItem('vnbus_prefs', JSON.stringify(prefs));
-                        } catch(e) {}
-                    }
-                    // -------------------------------------------------
-
-                    const isDenied = photo.status === 'denied';
-                    const isPending = photo.status === 'pending';
-                    
-                    if (isPending) {
-                        if (!app.user || app.user.id !== photo.uploader_id) {
-                            app.ui.showAlert("Bạn không có quyền xem ảnh đang chờ duyệt này.");
+                        if (error) {
+                            console.error("Error loading photo:", error);
+                            app.ui.showAlert("Không thể tải ảnh: " + error.message);
                             return app.views.loadHome();
                         }
-                    }
-                    
-                    if (isDenied) {
-                        if (!app.user || app.user.id !== photo.uploader_id) {
-                            app.ui.showAlert("Bạn không có quyền xem ảnh bị từ chối này.");
+
+                        if (!photo) {
+                            app.ui.showAlert("Không tìm thấy ảnh này.");
                             return app.views.loadHome();
                         }
-                        document.getElementById('denial-reason-box').classList.remove('hidden');
-                        document.getElementById('denial-reason-text').innerText = photo.denial_reason || 'Không rõ lý do';
-                    } else {
-                        document.getElementById('denial-reason-box').classList.add('hidden');
-                    }
 
-                    const views = isDenied ? 0 : ((photo.views || 0) + 1);
+                        app.currentPhoto = photo;
+                        app.currentPlate = photo.license_plate;
+                        const v = photo.vehicles;
+                        app.currentVehicle = v;
 
-                    if (!isDenied) {
-                        await window.sb.from('photos').update({ views: views }).eq('id', photoId);
-                    }
+                        // --- THEO DÕI SỞ THÍCH NGƯỜI DÙNG LƯU VÀO CACHE ---
+                        if (v) {
+                            try {
+                                let prefs = JSON.parse(localStorage.getItem('vnbus_prefs') || '{"routes":{}, "ops":{}, "models":{}}');
+                                if (v.route_no && v.route_no !== '---') prefs.routes[v.route_no] = (prefs.routes[v.route_no] || 0) + 1;
+                                if (v.operator && v.operator !== '---') prefs.ops[v.operator] = (prefs.ops[v.operator] || 0) + 1;
+                                if (v.model && v.model !== '---') prefs.models[v.model] = (prefs.models[v.model] || 0) + 1;
+                                localStorage.setItem('vnbus_prefs', JSON.stringify(prefs));
+                            } catch(e) {}
+                        }
+                        // -------------------------------------------------
 
-                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || 'Đã bị xóa'}`;
-                    document.title = `${photo.license_plate} - ${v?.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
-                    document.getElementById('crumb-model').innerText = photo.license_plate;
-                    
-                    // SỬ DỤNG PROXY ĐỂ LOAD NHANH & BẤM VÀO ĐỂ PHÓNG TO
-                    const imgEl = document.getElementById('detail-img');
-                    const proxyUrl = app.utils.getProxiedUrl(photo.url);
-                    
-                    imgEl.src = proxyUrl;
-                    imgEl.title = "Nhấn vào ảnh để phóng to toàn màn hình";
-                    imgEl.style.cursor = 'zoom-in';
-                    
-                    // Tận dụng luôn hàm Zoom của Admin cho người dùng bình thường
-                    imgEl.onclick = () => {
-                        app.admin.openZoom(proxyUrl);
-                    };
-                    
-                    const uploaderName = photo.profiles?.username || 'Ẩn danh';
-                    document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${uploaderName}</strong>`;
-
-                    app.edit.cancel();
-
-                    document.getElementById('info-plate').value = photo.license_plate;
-                    document.getElementById('info-operator').value = v?.operator || 'Đã bị xóa';
-                    document.getElementById('info-type').value = v?.type || '---';
-                    document.getElementById('info-route').value = v?.route_no || 'Đã bị xóa';
-                    document.getElementById('info-model').value = v?.model || 'Đã bị xóa';
-                    document.getElementById('info-location').value = photo.location || '---';
-                    document.getElementById('info-note').value = photo.note || '---';
-
-                    const displayDate = photo.taken_at || photo.created_at;
-                    document.getElementById('info-date').value = displayDate ? displayDate.split('T')[0] : '';
-
-                    document.getElementById('info-camera').value = photo.camera_model || 'N/A';
-                    document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
-
-                    const statUploaderEl = document.getElementById('stat-uploader');
-                    const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
-
-                    if(photo.profiles?.avatar_url) {
-                        statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
-                    } else {
-                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
-                    }
-                    statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderName);
-
-                    document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
-                    document.getElementById('stat-views').innerText = views;
-
-                    let realLikeCount = 0;
-                    const { count } = await window.sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
-                    realLikeCount = isDenied ? 0 : (count || 0);
-
-                    document.getElementById('stat-likes').innerText = realLikeCount;
-
-                    let isLikedByMe = false;
-                    if(app.user) {
-                         const { data: likeData } = await window.sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle();
-                         if(likeData) isLikedByMe = true;
-                    }
-
-                    const likeBtn = document.getElementById('btn-like');
-                    const deleteBtn = document.getElementById('btn-request-delete');
-
-                    if(isLikedByMe || isDenied) {
-                        likeBtn.classList.replace('bg-black', 'bg-gray-400');
-                        likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
-                        likeBtn.disabled = isDenied;
-                    } else {
-                        likeBtn.classList.replace('bg-gray-400', 'bg-black');
-                        likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
-                        likeBtn.disabled = false;
-                    }
-
-                    // Show/hide delete request button
-                    deleteBtn.onclick = null; // reset event
-                    if (app.user && (app.role === 'admin' || app.role === 'manager') && !isPending && app.user.id !== photo.uploader_id) {
-                        deleteBtn.classList.remove('hidden');
-                        deleteBtn.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> Admin: Xóa ảnh này';
-                        deleteBtn.classList.remove('bg-white', 'border-red-500', 'text-red-600', 'hover:bg-red-50');
-                        deleteBtn.classList.add('bg-red-600', 'border-red-600', 'text-white', 'hover:bg-red-700');
-                        deleteBtn.onclick = () => {
-                            app.ui.showDenyPrompt("ADMIN - Xóa ảnh này", async (reason) => {
-                                try {
-                                    await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', photo.id);
-                                    await app.notifications.add(photo.uploader_id, `Ảnh ${photo.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
-                                    app.admin.logAction('admin_delete_from_detail', photo.id, { plate: photo.license_plate, reason: reason });
-                                    app.ui.showAlert("Đã tiêu hủy ảnh thành công!", () => app.views.loadHome());
-                                } catch(e) { app.ui.showAlert("Lỗi: " + e.message); }
-                            });
-                        };
-                    } else if (app.user && app.user.id === photo.uploader_id) {
-                        deleteBtn.classList.remove('hidden');
+                        const isDenied = photo.status === 'denied';
+                        const isPending = photo.status === 'pending';
+                        
                         if (isPending) {
-                            deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh (Đang chờ duyệt)';
-                            deleteBtn.classList.replace('border-red-500', 'border-gray-500');
-                            deleteBtn.classList.replace('text-red-600', 'text-gray-600');
-                            deleteBtn.classList.replace('hover:bg-red-50', 'hover:bg-gray-50');
-                        } else {
-                            deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh';
-                            deleteBtn.classList.replace('border-gray-500', 'border-red-500');
-                            deleteBtn.classList.replace('text-gray-600', 'text-red-600');
-                            deleteBtn.classList.replace('hover:bg-gray-50', 'hover:bg-red-50');
+                            if (!app.user || app.user.id !== photo.uploader_id) {
+                                app.ui.showAlert("Bạn không có quyền xem ảnh đang chờ duyệt này.");
+                                return app.views.loadHome();
+                            }
                         }
-                        deleteBtn.onclick = () => app.photo.requestDelete();
-                    } else {
-                        deleteBtn.classList.add('hidden');
-                    }
+                        
+                        if (isDenied) {
+                            if (!app.user || app.user.id !== photo.uploader_id) {
+                                app.ui.showAlert("Bạn không có quyền xem ảnh bị từ chối này.");
+                                return app.views.loadHome();
+                            }
+                            document.getElementById('denial-reason-box').classList.remove('hidden');
+                            document.getElementById('denial-reason-text').innerText = photo.denial_reason || 'Không rõ lý do';
+                        } else {
+                            document.getElementById('denial-reason-box').classList.add('hidden');
+                        }
 
-                    const historyPlate = v?.license_plate || photo.license_plate;
-                    app.views.loadHistory(historyPlate);
+                        const views = isDenied ? 0 : ((photo.views || 0) + 1);
 
-                    app.views.switch('detail', false);
+                        if (!isDenied) {
+                            await window.sb.from('photos').update({ views: views }).eq('id', photoId);
+                        }
 
-                    if (photo.location && photo.location !== '---') {
-                        app.utils.showDetailMap(photo.location);
-                    } else {
-                        document.getElementById('detail-map').style.display = 'none';
+                        document.getElementById('detail-title').innerText = `${photo.license_plate} - ${v?.operator || 'Đã bị xóa'}`;
+                        document.title = `${photo.license_plate} - ${v?.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
+                        document.getElementById('crumb-model').innerText = photo.license_plate;
+                        
+                        // SỬ DỤNG PROXY ĐỂ LOAD NHANH & BẤM VÀO ĐỂ PHÓNG TO
+                        const imgEl = document.getElementById('detail-img');
+                        const proxyUrl = app.utils.getProxiedUrl(photo.url);
+                        
+                        imgEl.src = proxyUrl;
+                        imgEl.title = "Nhấn vào ảnh để phóng to toàn màn hình";
+                        imgEl.style.cursor = 'zoom-in';
+                        
+                        // Tận dụng luôn hàm Zoom của Admin cho người dùng bình thường
+                        imgEl.onclick = () => {
+                            app.admin.openZoom(proxyUrl);
+                        };
+                        
+                        const uploaderName = photo.profiles?.username || 'Ẩn danh';
+                        document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${uploaderName}</strong>`;
+
+                        app.edit.cancel();
+
+                        document.getElementById('info-plate').value = photo.license_plate;
+                        document.getElementById('info-operator').value = v?.operator || 'Đã bị xóa';
+                        document.getElementById('info-type').value = v?.type || '---';
+                        document.getElementById('info-route').value = v?.route_no || 'Đã bị xóa';
+                        document.getElementById('info-model').value = v?.model || 'Đã bị xóa';
+                        document.getElementById('info-location').value = photo.location || '---';
+                        document.getElementById('info-note').value = photo.note || '---';
+
+                        const displayDate = photo.taken_at || photo.created_at;
+                        document.getElementById('info-date').value = displayDate ? displayDate.split('T')[0] : '';
+
+                        document.getElementById('info-camera').value = photo.camera_model || 'N/A';
+                        document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
+
+                        const statUploaderEl = document.getElementById('stat-uploader');
+                        const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
+
+                        if(photo.profiles?.avatar_url) {
+                            statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
+                        } else {
+                            statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
+                        }
+                        statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderName);
+
+                        document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
+                        document.getElementById('stat-views').innerText = views;
+
+                        let realLikeCount = 0;
+                        const { count } = await window.sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
+                        realLikeCount = isDenied ? 0 : (count || 0);
+
+                        document.getElementById('stat-likes').innerText = realLikeCount;
+
+                        let isLikedByMe = false;
+                        if(app.user) {
+                             const { data: likeData } = await window.sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle();
+                             if(likeData) isLikedByMe = true;
+                        }
+
+                        const likeBtn = document.getElementById('btn-like');
+                        const deleteBtn = document.getElementById('btn-request-delete');
+
+                        if(isLikedByMe || isDenied) {
+                            likeBtn.classList.replace('bg-black', 'bg-gray-400');
+                            likeBtn.innerHTML = isDenied ? 'Ảnh đã bị từ chối' : '<i class="fa-solid fa-check"></i> Đã thích';
+                            likeBtn.disabled = isDenied;
+                        } else {
+                            likeBtn.classList.replace('bg-gray-400', 'bg-black');
+                            likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
+                            likeBtn.disabled = false;
+                        }
+
+                        // Show/hide delete request button
+                        deleteBtn.onclick = null; // reset event
+                        if (app.user && (app.role === 'admin' || app.role === 'manager') && !isPending && app.user.id !== photo.uploader_id) {
+                            deleteBtn.classList.remove('hidden');
+                            deleteBtn.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> Admin: Xóa ảnh này';
+                            deleteBtn.classList.remove('bg-white', 'border-red-500', 'text-red-600', 'hover:bg-red-50');
+                            deleteBtn.classList.add('bg-red-600', 'border-red-600', 'text-white', 'hover:bg-red-700');
+                            deleteBtn.onclick = () => {
+                                app.ui.showDenyPrompt("ADMIN - Xóa ảnh này", async (reason) => {
+                                    try {
+                                        await window.sb.from('photos').update({ status: 'denied', denial_reason: reason }).eq('id', photo.id);
+                                        await app.notifications.add(photo.uploader_id, `Ảnh ${photo.license_plate} của bạn đã bị Admin xóa. Lý do: ${reason}`);
+                                        app.admin.logAction('admin_delete_from_detail', photo.id, { plate: photo.license_plate, reason: reason });
+                                        app.ui.showAlert("Đã tiêu hủy ảnh thành công!", () => app.views.loadHome());
+                                    } catch(e) { app.ui.showAlert("Lỗi: " + e.message); }
+                                });
+                            };
+                        } else if (app.user && app.user.id === photo.uploader_id) {
+                            deleteBtn.classList.remove('hidden');
+                            if (isPending) {
+                                deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh (Đang chờ duyệt)';
+                                deleteBtn.classList.replace('border-red-500', 'border-gray-500');
+                                deleteBtn.classList.replace('text-red-600', 'text-gray-600');
+                                deleteBtn.classList.replace('hover:bg-red-50', 'hover:bg-gray-50');
+                            } else {
+                                deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh';
+                                deleteBtn.classList.replace('border-gray-500', 'border-red-500');
+                                deleteBtn.classList.replace('text-gray-600', 'text-red-600');
+                                deleteBtn.classList.replace('hover:bg-gray-50', 'hover:bg-red-50');
+                            }
+                            deleteBtn.onclick = () => app.photo.requestDelete();
+                        } else {
+                            deleteBtn.classList.add('hidden');
+                        }
+
+                        const historyPlate = v?.license_plate || photo.license_plate;
+                        app.views.loadHistory(historyPlate);
+
+                        app.views.switch('detail', false);
+
+                        if (photo.location && photo.location !== '---') {
+                            app.utils.showDetailMap(photo.location);
+                        } else {
+                            document.getElementById('detail-map').style.display = 'none';
+                        }
+                    } catch (err) {
+                        console.error("Error in loadDetail:", err);
+                        app.ui.showAlert("Đã xảy ra lỗi khi tải ảnh: " + err.message);
+                        app.views.loadHome();
                     }
                 },
 
