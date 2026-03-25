@@ -1575,7 +1575,9 @@
                                 data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
                         </div>
 
-                        <p id="auth-msg" class="text-xs text-center text-red-600 font-bold bg-white/80 backdrop-blur px-2 py-1 rounded-md empty:hidden shadow-sm"></p>
+                        <p id="auth-msg"
+                            class="text-xs text-center text-red-600 font-bold bg-white/80 backdrop-blur px-2 py-1 rounded-md empty:hidden shadow-sm">
+                        </p>
 
                         <button type="submit" id="auth-submit-btn"
                             class="w-full bg-vbs-dark text-white font-bold py-3.5 rounded-xl hover:bg-black transition-colors shadow-xl shadow-black/20 mt-2 flex justify-center items-center gap-2">
@@ -1940,7 +1942,7 @@
                         <div class="bg-white border border-vbs-border rounded-lg overflow-hidden shadow-sm">
                             <table class="history-table">
                                 <thead>
-                                    <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ngày áp dụng</th><th>Ghi chú</th></tr>
+                                    <tr><th>BKS</th><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr>
                                 </thead>
                                 <tbody id="history-list"></tbody>
                             </table>
@@ -3782,7 +3784,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 loadHistory: async (plate) => {
                     document.getElementById('history-edit-ui').classList.add('hidden');
                     const tbody = document.getElementById('history-list');
-                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
 
                     const { data: history } = await window.sb
                         .from('vehicle_history')
@@ -3809,7 +3811,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         parsedHistory.forEach(h => {
                             let displayPlate = h.license_plate;
                             let displayNote = h.note || '';
-                            let displayDate = h.effective_date ? new Date(h.effective_date).toLocaleDateString('vi-VN') : '-';
 
                             const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
                             if (match) {
@@ -3823,13 +3824,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     <td class="font-bold">${displayPlate}</td>
                                     <td>${h.operator}</td>
                                     <td>${h.route || '-'}</td>
-                                    <td class="text-xs font-semibold text-blue-600">${displayDate}</td>
                                     <td class="text-xs text-gray-500">${displayNote}</td>
                                 </tr>
                             `;
                         });
                     } else {
-                        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
                     }
                     if (document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                 },
@@ -3903,11 +3903,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (historyData.length > 0) {
                             historyHTML = `
                                 <table class="history-table">
-                                    <thead><tr><th>Đơn vị</th><th>Tuyến</th><th>Ngày áp dụng</th><th>Ghi chú</th></tr></thead>
+                                    <thead><tr><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr></thead>
                                     <tbody>
                                         ${historyData.map(h => {
                                             let displayNote = h.note || '';
-                                            let displayDate = h.effective_date ? new Date(h.effective_date).toLocaleDateString('vi-VN') : '-';
                                             
                                             const oldBksMatch = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
                                             let bksHtml = '';
@@ -3921,7 +3920,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                             <tr>
                                                 <td class="font-bold">${h.operator}${bksHtml}</td>
                                                 <td class="font-bold">${h.route || '-'}</td>
-                                                <td class="text-xs font-semibold text-blue-600">${displayDate}</td>
                                                 <td class="text-xs text-gray-500">${displayNote}</td>
                                             </tr>`;
                                         }).join('')}
