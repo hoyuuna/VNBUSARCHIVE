@@ -39,17 +39,43 @@
         document.addEventListener('alpine:init', () => {
             Alpine.data('authForm', () => ({
                 mode: 'login',
-                backgrounds: [
-                    { url: 'https://i.postimg.cc/RhfxYJTw/IMG-8120.jpg', author: 'finn', link: '/user/finn' },
-                    { url: 'https://i.postimg.cc/CLQb7ZQ4/IMG-8111.jpg', author: 'finn', link: '/user/finn' },
-                    { url: 'https://i.postimg.cc/SKrYPgdT/IMG-8588.jpg', author: 'finn', link: '/user/finn' }, // Ảnh mới thêm
-                    { url: 'https://i.postimg.cc/cLgZtJ20/IMG-0417.avif', author: 'koro21ABno1fan', link: '/user/koro21ABno1fan' },
-                    { url: 'https://i.postimg.cc/8zJDfC91/IMG-4693.avif', author: 'koro21ABno1fan', link: '/user/koro21ABno1fan' },
-                    { url: 'https://i.postimg.cc/K8kF3YwF/IMG-6028.avif', author: 'koro21ABno1fan', link: '/user/koro21ABno1fan' }
+                backgrounds:[
+                    // UUID của finn
+                    { url: 'https://i.postimg.cc/RhfxYJTw/IMG-8120.jpg', authorId: 'b073ffb7-4df3-40bc-a83b-619192979c15' },
+                    { url: 'https://i.postimg.cc/CLQb7ZQ4/IMG-8111.jpg', authorId: 'b073ffb7-4df3-40bc-a83b-619192979c15' },
+                    { url: 'https://i.postimg.cc/SKrYPgdT/IMG-8588.jpg', authorId: 'b073ffb7-4df3-40bc-a83b-619192979c15' },
+                    // UUID của koro21ABno1fan
+                    { url: 'https://i.postimg.cc/cLgZtJ20/IMG-0417.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' },
+                    { url: 'https://i.postimg.cc/8zJDfC91/IMG-4693.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' },
+                    { url: 'https://i.postimg.cc/K8kF3YwF/IMG-6028.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' }
                 ],
-                currentBg: {},
-                init() {
-                    this.currentBg = this.backgrounds[Math.floor(Math.random() * this.backgrounds.length)];
+                currentBg: { url: '', author: 'Đang tải...', link: '#' },
+                
+                async init() {
+                    // 1. Chọn ngẫu nhiên 1 ảnh
+                    const selectedBg = this.backgrounds[Math.floor(Math.random() * this.backgrounds.length)];
+                    
+                    // Hiển thị ảnh ngay lập tức, chữ để "Đang tải..."
+                    this.currentBg = { url: selectedBg.url, author: 'Đang tải...', link: '#' };
+
+                    // 2. Lấy username hiện tại từ Database dựa trên UUID
+                    try {
+                        const { data, error } = await window.sb
+                            .from('profiles')
+                            .select('username')
+                            .eq('id', selectedBg.authorId)
+                            .single();
+
+                        if (!error && data && data.username) {
+                            // Cập nhật lại tên và link theo tên mới nhất
+                            this.currentBg.author = data.username;
+                            this.currentBg.link = `/user/${encodeURIComponent(data.username)}`;
+                        } else {
+                            this.currentBg.author = 'Người dùng ẩn danh';
+                        }
+                    } catch (err) {
+                        this.currentBg.author = 'Người dùng ẩn danh';
+                    }
                 }
             }));
         });
