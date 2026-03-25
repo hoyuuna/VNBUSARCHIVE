@@ -1543,6 +1543,7 @@
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-black"><i
                                         class="fa-solid fa-user w-4 h-4 mt-1 text-center"></i></span>
                                 <input type="text" id="auth-username" maxlength="20" placeholder="Nh?p tên c?a b?n"
+                                    autocomplete="username"
                                     class="w-full border border-white/80 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-vbs-dark focus:ring-1 focus:ring-vbs-dark transition-colors text-sm bg-white/80 backdrop-blur-md placeholder-gray-500 shadow-inner">
                             </div>
                         </div>
@@ -1554,6 +1555,7 @@
                                 <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-black"><i
                                         class="fa-solid fa-envelope w-4 h-4 mt-1 text-center"></i></span>
                                 <input type="email" id="auth-email" required placeholder="example@email.com"
+                                    autocomplete="username"
                                     class="w-full border border-white/80 pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:border-vbs-dark focus:ring-1 focus:ring-vbs-dark transition-colors text-sm bg-white/80 backdrop-blur-md placeholder-gray-500 shadow-inner">
                             </div>
                         </div>
@@ -2350,6 +2352,8 @@
 
                                 <form id="change-pass-form"
                                     class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
+                                    <input type="email" id="cp-username" name="username" autocomplete="username"
+                                        class="hidden" tabindex="-1" aria-hidden="true">
                                     <div>
                                         <label class="text-[10px] font-bold uppercase text-gray-500">M?t kh?u cu</label>
                                         <input type="password" id="cp-old" autocomplete="current-password"
@@ -2932,7 +2936,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     if (notifs && notifs.length > 0) {
-                        notifHTML += notifs.map(n => `
+                        notifHTML += DOMPurify.sanitize(notifs.map(n => `
                             <div class="notif-item ${!n.is_read ? 'unread' : ''}">
                                 <p class="text-gray-800">${n.message}</p>
                                 <p class="notif-time">${new Date(n.created_at).toLocaleString('vi-VN')}</p>
@@ -5985,6 +5989,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     window.location.href = '/';
                 },
                 changePassword: async () => {
+                    const usernameField = document.getElementById('cp-username');
+                    if (usernameField) usernameField.value = app.user?.email || '';
                     const newPass = document.getElementById('cp-new').value;
                     if (!newPass || newPass.length < 6) return app.ui.showAlert("M?t kh?u m?i ph?i ít nh?t 6 ký t?.");
                     const { error } = await window.sb.auth.updateUser({ password: newPass });
@@ -6563,3 +6569,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 </body>
 
 </html>
+
+
+
+
+
+
