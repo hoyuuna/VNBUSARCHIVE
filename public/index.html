@@ -47,35 +47,54 @@
                     // UUID của koro21ABno1fan
                     { url: 'https://i.postimg.cc/cLgZtJ20/IMG-0417.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' },
                     { url: 'https://i.postimg.cc/8zJDfC91/IMG-4693.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' },
-                    { url: 'https://i.postimg.cc/K8kF3YwF/IMG-6028.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' }
+                    { url: 'https://i.postimg.cc/K8kF3YwF/IMG-6028.avif', authorId: '723187ab-4859-4e70-9088-b3d18a95cad0' },
+                    // UUID của 211f5d63-15f6-48ae-a02a-06e14f5d5796
+                    { url: 'https://i.postimg.cc/mZvwC0ZH/IMG-4330.avif', authorId: '211f5d63-15f6-48ae-a02a-06e14f5d5796' },
+                    { url: 'https://i.postimg.cc/05Mn68vr/IMG-4345.avif', authorId: '211f5d63-15f6-48ae-a02a-06e14f5d5796' },
+                    { url: 'https://i.postimg.cc/59YgHxJ6/IMG-4730.avif', authorId: '211f5d63-15f6-48ae-a02a-06e14f5d5796' }
                 ],
                 currentBg: { url: '', author: 'Đang tải...', link: '#' },
+                authorCache: {}, // Bộ nhớ đệm để không query Supabase liên tục
                 
                 async init() {
-                    // 1. Chọn ngẫu nhiên 1 ảnh
-                    const selectedBg = this.backgrounds[Math.floor(Math.random() * this.backgrounds.length)];
-                    
-                    // Hiển thị ảnh ngay lập tức, chữ để "Đang tải..."
-                    this.currentBg = { url: selectedBg.url, author: 'Đang tải...', link: '#' };
+                    // Tách logic đổi ảnh thành 1 hàm riêng
+                    const changeBackground = async () => {
+                        const selectedBg = this.backgrounds[Math.floor(Math.random() * this.backgrounds.length)];
+                        
+                        // Hiển thị ảnh ngay lập tức
+                        this.currentBg = { url: selectedBg.url, author: 'Đang tải...', link: '#' };
 
-                    // 2. Lấy username hiện tại từ Database dựa trên UUID
-                    try {
-                        const { data, error } = await window.sb
-                            .from('profiles')
-                            .select('username')
-                            .eq('id', selectedBg.authorId)
-                            .single();
-
-                        if (!error && data && data.username) {
-                            // Cập nhật lại tên và link theo tên mới nhất
-                            this.currentBg.author = data.username;
-                            this.currentBg.link = `/user/${encodeURIComponent(data.username)}`;
+                        // Kiểm tra xem author này đã có trong cache chưa
+                        if (this.authorCache[selectedBg.authorId]) {
+                            this.currentBg.author = this.authorCache[selectedBg.authorId];
+                            this.currentBg.link = `/user/${encodeURIComponent(this.currentBg.author)}`;
                         } else {
-                            this.currentBg.author = 'Người dùng ẩn danh';
+                            // Nếu chưa có thì mới gọi DB
+                            try {
+                                const { data, error } = await window.sb
+                                    .from('profiles')
+                                    .select('username')
+                                    .eq('id', selectedBg.authorId)
+                                    .single();
+
+                                if (!error && data && data.username) {
+                                    this.authorCache[selectedBg.authorId] = data.username; // Lưu vào cache
+                                    this.currentBg.author = data.username;
+                                    this.currentBg.link = `/user/${encodeURIComponent(data.username)}`;
+                                } else {
+                                    this.currentBg.author = 'Người dùng ẩn danh';
+                                }
+                            } catch (err) {
+                                this.currentBg.author = 'Người dùng ẩn danh';
+                            }
                         }
-                    } catch (err) {
-                        this.currentBg.author = 'Người dùng ẩn danh';
-                    }
+                    };
+
+                    // 1. Chạy lần đầu tiên khi web vừa load
+                    await changeBackground();
+
+                    // 2. Tự động đổi ảnh mỗi 30 giây (30000ms) 
+                    setInterval(changeBackground, 30000); 
                 }
             }));
         });
