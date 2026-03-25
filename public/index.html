@@ -2786,6 +2786,33 @@
 
                         // Render Lịch sử trực tiếp từ DB
                         const historyData = historyRes.data ||[];
+                        
+                        // --- XỬ LÝ TUYẾN/ĐƠN VỊ HIỆN TẠI CLIENT-SIDE TỪ ẢNH TAKEN_AT MỚI NHẤT ---
+                        let currentRouteClientSide = vehicle.route_no || '';
+                        let currentOpClientSide = vehicle.operator || '';
+                        
+                        if (historyData.length > 0) {
+                            let latestDateMs = 0;
+                            let latestHistoryItem = historyData[historyData.length - 1]; // Fallback là lịch sử cuối
+                            
+                            // Quét toàn bộ lịch sử để tìm mục có ngày "Từ ngày:" mới nhất
+                            historyData.forEach(h => {
+                                const match = h.note ? h.note.match(/Từ ngày: (\d{1,2}\/\d{1,2}\/\d{4})/) : null;
+                                if (match) {
+                                    const parts = match[1].split('/');
+                                    const ms = new Date(parts[2], parts[1] - 1, parts[0]).getTime();
+                                    if (ms > latestDateMs) {
+                                        latestDateMs = ms;
+                                        latestHistoryItem = h;
+                                    }
+                                }
+                            });
+                            
+                            currentRouteClientSide = latestHistoryItem.route || currentRouteClientSide;
+                            currentOpClientSide = latestHistoryItem.operator || currentOpClientSide;
+                        }
+                        // ------------------------------------------------------------------------
+
                         let historyHTML = '<p class="text-xs text-gray-500">Chưa có lịch sử hoạt động.</p>';
                         if (historyData.length > 0) {
                             historyHTML = `
@@ -2823,11 +2850,11 @@
                                         <div class="space-y-3">
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Đơn vị vận hành</label>
-                                                <input type="text" id="vehicle-edit-operator" value="${vehicle.operator}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                                <input type="text" id="vehicle-edit-operator" value="${currentOpClientSide}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
                                             </div>
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Tuyến hiện tại</label>
-                                                <input type="text" id="vehicle-edit-route" value="${vehicle.route_no || ''}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                                <input type="text" id="vehicle-edit-route" value="${currentRouteClientSide}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
                                             </div>
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Dòng xe</label>
@@ -3371,14 +3398,21 @@
 
                         await window.sb.from('photos').update({ license_plate: plate, note: note, location: location, status: 'approved' }).eq('id', id);
                         
-                        // TỰ ĐỘNG HÓA LỊCH SỬ THÔNG MINH
-                        // 1. Lấy mục lịch sử cuối cùng của xe này
+                        // Get photo data for taken_at
+                        const { data: photoData } = await window.sb.from('photos').select('taken_at').eq('id', id).single();
+                        const photo = photoData || {};
+                        
+                        // TỰ ĐỘNG HÓA LỊCH SỬ THÔNG MINH (THEO TAKEN_AT)
                         const { data: currentHistory } = await window.sb.from('vehicle_history')
                             .select('*').eq('license_plate', plate).order('display_order', { ascending: false }).limit(1);
 
                         const latestHist = currentHistory && currentHistory.length > 0 ? currentHistory[0] : null;
+                        
+                        // Parse ngày chụp (taken_at)
+                        const takenDateObj = photo.taken_at ? new Date(photo.taken_at) : new Date();
+                        const formattedTakenDate = takenDateObj.toLocaleDateString('vi-VN'); // Format: DD/MM/YYYY
 
-                        // 2. Nếu lịch sử trống, hoặc Đơn vị/Tuyến khác biệt so với lần ghi nhận cuối cùng -> Cập nhật thêm 1 dòng
+                        // Nếu lịch sử trống, hoặc Đơn vị/Tuyến khác biệt -> Tạo dòng lịch sử độc lập mới
                         if (!latestHist || latestHist.operator !== op || latestHist.route !== route) {
                             const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
                             const newOrder = count || 0;
@@ -3388,13 +3422,34 @@
                                 operator: op,
                                 route: route,
                                 display_order: newOrder,
-                                note: `Ghi nhận tự động từ ảnh duyệt ngày ${new Date().toLocaleDateString('vi-VN')}` 
+                                note: `Từ ngày: ${formattedTakenDate}` 
                             });
+                        } else {
+                            // Cùng tuyến, cùng đơn vị -> Ưu tiên giữ ngày đầu tiên (cũ nhất)
+                            const match = latestHist.note ? latestHist.note.match(/Từ ngày: (\d{1,2}\/\d{1,2}\/\d{4})/) : null;
+                            if (match) {
+                                const parts = match[1].split('/');
+                                const oldDateObj = new Date(parts[2], parts[1] - 1, parts[0]);
+                                
+                                // Nếu ảnh này chụp TRƯỚC ngày đã lưu -> Cập nhật lùi ngày lại để lấy mốc sớm nhất
+                                if (takenDateObj < oldDateObj) {
+                                    await window.sb.from('vehicle_history').update({
+                                        note: `Từ ngày: ${formattedTakenDate}` 
+                                    }).eq('id', latestHist.id);
+                                }
+                            } else {
+                                // Format cũ hoặc rỗng -> Ghi đè format chuẩn mới
+                                await window.sb.from('vehicle_history').update({
+                                    note: `Từ ngày: ${formattedTakenDate}` 
+                                }).eq('id', latestHist.id);
+                            }
                         }
 
                         await app.notifications.add(uploaderId, `Ảnh ${plate} của bạn đã được duyệt.`);
                         app.admin.logAction('approve_photo', id, { plate: plate, operator: op });
                         app.admin.loadTab('photos');
+                    }
+                    catch (err) { 
 
                     } catch (err) { 
                         app.ui.showAlert("Lỗi: " + err.message); 
