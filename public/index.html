@@ -3758,35 +3758,48 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 loadHistory: async (plate) => {
                     document.getElementById('history-edit-ui').classList.add('hidden');
                     const tbody = document.getElementById('history-list');
-                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i></td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
 
                     const { data: history } = await window.sb
                         .from('vehicle_history')
                         .select('*')
-                        .eq('license_plate', plate)
-                        .order('display_order', { ascending: true });
+                        .eq('license_plate', plate);
 
-                    app.vehicle.currentHistoryData = history || [];
+                    // Tự động Parse dữ liệu cũ (Text) sang Ngày thật & sắp xếp tăng dần
+                    let parsedHistory = (history || []).map(h => {
+                        if (!h.effective_date && h.note) {
+                            const dateMatch = h.note.match(/Từ ngày:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+                            if (dateMatch) {
+                                const parts = dateMatch[1].split('/');
+                                h.effective_date = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                                h.note = h.note.replace(dateMatch[0], '').trim();
+                            }
+                        }
+                        return h;
+                    }).sort((a, b) => new Date(a.effective_date || '1970-01-01') - new Date(b.effective_date || '1970-01-01'));
+
+                    app.vehicle.currentHistoryData = parsedHistory;
                     tbody.innerHTML = '';
 
-                    if (app.vehicle.currentHistoryData.length > 0) {
-                        app.vehicle.currentHistoryData.forEach(h => {
+                    if (parsedHistory.length > 0) {
+                        parsedHistory.forEach(h => {
                             let displayPlate = h.license_plate;
                             let displayNote = h.note || '';
-                            let applyDate = h.apply_date || '';
+                            let displayDate = h.effective_date ? new Date(h.effective_date).toLocaleDateString('vi-VN') : '-';
 
                             const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
                             if (match) {
                                 displayPlate = match[1];
                                 displayNote = displayNote.replace(match[0], '').trim();
                             }
+                            displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
 
                             tbody.innerHTML += `
                                 <tr>
                                     <td class="font-bold">${displayPlate}</td>
                                     <td>${h.operator}</td>
                                     <td>${h.route || '-'}</td>
-                                    <td class="text-xs text-gray-500">${applyDate}</td>
+                                    <td class="text-xs font-semibold text-blue-600">${displayDate}</td>
                                     <td class="text-xs text-gray-500">${displayNote}</td>
                                 </tr>
                             `;
@@ -3794,14 +3807,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } else {
                         tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
                     }
-                    
-                    // Reset new item inputs
-                    if (document.getElementById('hist-new-plate')) {
-                        document.getElementById('hist-new-plate').value = plate;
-                        document.getElementById('hist-new-op').value = '';
-                        document.getElementById('hist-new-route').value = '';
-                        document.getElementById('hist-new-date').value = '';
-                    }
+                    if (document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                 },
 
                 loadContact: () => {
@@ -3842,49 +3848,86 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0] : null;
 
                         // Render Lịch sử trực tiếp từ DB
-                        const historyData = historyRes.data || [];
+                        let rawHistory = historyRes.data || [];
+                        
+                        // Parse dữ liệu cũ & Sắp xếp tự động theo ngày
+                        let historyData = rawHistory.map(h => {
+                            if (!h.effective_date && h.note) {
+                                const dateMatch = h.note.match(/Từ ngày:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+                                if (dateMatch) {
+                                    const parts = dateMatch[1].split('/');
+                                    h.effective_date = `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                                    h.note = h.note.replace(dateMatch[0], '').trim();
+                                }
+                            }
+                            return h;
+                        }).sort((a, b) => new Date(a.effective_date || '1970-01-01') - new Date(b.effective_date || '1970-01-01'));
 
-                        // --- XỬ LÝ TUYẾN/ĐƠN VỊ HIỆN TẠI CLIENT-SIDE TỪ ẢNH TAKEN_AT MỚI NHẤT ---
+                        app.currentPlate = vehicle.license_plate;
+                        app.vehicle.currentHistoryData = historyData;
+
+                        // Tìm Tuyến & Đơn vị hiện tại (Mục cuối cùng sau khi sắp xếp = Mới nhất)
                         let currentRouteClientSide = vehicle.route_no || '';
                         let currentOpClientSide = vehicle.operator || '';
-
                         if (historyData.length > 0) {
-                            let latestDateMs = 0;
-                            let latestHistoryItem = historyData[historyData.length - 1]; // Fallback là lịch sử cuối
-
-                            // Quét toàn bộ lịch sử để tìm mục có ngày "Từ ngày:" mới nhất
-                            historyData.forEach(h => {
-                                const match = h.note ? h.note.match(/Từ ngày: (\d{1,2}\/\d{1,2}\/\d{4})/) : null;
-                                if (match) {
-                                    const parts = match[1].split('/');
-                                    const ms = new Date(parts[2], parts[1] - 1, parts[0]).getTime();
-                                    if (ms > latestDateMs) {
-                                        latestDateMs = ms;
-                                        latestHistoryItem = h;
-                                    }
-                                }
-                            });
-
-                            currentRouteClientSide = latestHistoryItem.route || currentRouteClientSide;
-                            currentOpClientSide = latestHistoryItem.operator || currentOpClientSide;
+                            const latest = historyData[historyData.length - 1];
+                            currentRouteClientSide = latest.route || currentRouteClientSide;
+                            currentOpClientSide = latest.operator || currentOpClientSide;
                         }
-                        // ------------------------------------------------------------------------
 
                         let historyHTML = '<p class="text-xs text-gray-500">Chưa có lịch sử hoạt động.</p>';
                         if (historyData.length > 0) {
                             historyHTML = `
                                 <table class="history-table">
-                                    <thead><tr><th>Đơn vị</th><th>Tuyến</th><th>Ghi chú</th></tr></thead>
+                                    <thead><tr><th>Đơn vị</th><th>Tuyến</th><th>Ngày áp dụng</th><th>Ghi chú</th></tr></thead>
                                     <tbody>
-                                        ${historyData.map(h => `
+                                        ${historyData.map(h => {
+                                            let displayNote = h.note || '';
+                                            let displayDate = h.effective_date ? new Date(h.effective_date).toLocaleDateString('vi-VN') : '-';
+                                            
+                                            const oldBksMatch = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
+                                            let bksHtml = '';
+                                            if (oldBksMatch) {
+                                                bksHtml = `<br><span class="text-[10px] bg-gray-100 px-1 rounded border">BKS cũ: ${oldBksMatch[1]}</span>`;
+                                                displayNote = displayNote.replace(oldBksMatch[0], '').trim();
+                                            }
+                                            displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
+
+                                            return `
                                             <tr>
-                                                <td class="font-bold">${h.operator}</td>
+                                                <td class="font-bold">${h.operator}${bksHtml}</td>
                                                 <td class="font-bold">${h.route || '-'}</td>
-                                                <td class="text-xs text-gray-500">${h.note || ''}</td>
-                                            </tr>`).join('')}
+                                                <td class="text-xs font-semibold text-blue-600">${displayDate}</td>
+                                                <td class="text-xs text-gray-500">${displayNote}</td>
+                                            </tr>`;
+                                        }).join('')}
                                     </tbody>
                                 </table>`;
                         }
+
+                        // UI sửa lịch sử trang Hồ sơ Xe
+                        const editHistoryUI = `
+                            <div id="veh-history-edit-ui" class="hidden mt-4 bg-amber-50 p-4 border border-amber-200 rounded-lg">
+                                <div class="flex justify-between items-center mb-3">
+                                    <h4 class="font-bold text-sm text-amber-900">Sửa trực tiếp danh sách</h4>
+                                    <span class="text-[10px] font-bold text-amber-700 bg-amber-200 px-2 py-1 rounded">Tự động sắp xếp theo ngày</span>
+                                </div>
+                                <div id="veh-sortable-history" class="space-y-2 mb-4"></div>
+                                
+                                <h4 class="font-bold text-xs text-amber-900 mt-4 mb-2 border-t border-amber-200 pt-3">Thêm mốc lịch sử mới</h4>
+                                <div class="flex gap-2 flex-wrap">
+                                    <input type="date" id="veh-hist-new-date" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white text-gray-700" title="Ngày áp dụng">
+                                    <input type="text" id="veh-hist-new-op" placeholder="Đơn vị vận hành" class="border border-amber-200 p-2 text-xs w-[25%] rounded bg-white">
+                                    <input type="text" id="veh-hist-new-route" placeholder="Số tuyến" class="border border-amber-200 p-2 text-xs w-[15%] rounded bg-white">
+                                    <input type="text" id="veh-hist-new-note" placeholder="Ghi chú (BKS cũ...)" class="border border-amber-200 p-2 text-xs flex-1 rounded bg-white">
+                                    <button onclick="app.vehicle.addHistoryItem('veh-')" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold hover:bg-green-700 transition">Thêm</button>
+                                </div>
+                                <div class="mt-4 pt-3 border-t border-amber-200 flex justify-end gap-3">
+                                    <button onclick="app.vehicle.toggleEditHistory('veh-')" class="text-xs text-gray-500 hover:text-black font-medium">Hủy bỏ</button>
+                                    <button onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition">Lưu dữ liệu / Gửi yêu cầu</button>
+                                </div>
+                            </div>
+                        `;
 
                         // Render danh sách ảnh
                         let photosHTML = '<p class="text-xs text-gray-500">Chưa có ảnh nào cho xe này.</p>';
@@ -3932,8 +3975,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     <div class="bg-white border border-vbs-border shadow-sm rounded-lg">
                                         <div class="bg-gray-50 px-4 py-3 border-b border-vbs-border font-bold text-sm text-black uppercase flex justify-between items-center">
                                             <span>Lịch sử hoạt động</span>
+                                            <button onclick="app.vehicle.toggleEditHistory('veh-')" class="text-[10px] bg-white border border-gray-200 text-black px-2 py-1 rounded hover:bg-gray-100 transition shadow-sm"><i class="fa-solid fa-pen"></i> Sửa Lịch Sử</button>
                                         </div>
-                                        <div class="p-4">${historyHTML}</div>
+                                        <div class="p-4">
+                                            ${historyHTML}
+                                            ${editHistoryUI}
+                                        </div>
                                     </div>
                                     
                                     <div>
@@ -4459,45 +4506,27 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const { data: photoData } = await window.sb.from('photos').select('taken_at').eq('id', id).single();
                         const photo = photoData || {};
 
-                        // TỰ ĐỘNG HÓA LỊCH SỬ THÔNG MINH (THEO TAKEN_AT)
+                        // TỰ ĐỘNG HÓA LỊCH SỬ (THEO TAKEN_AT LƯU VÀO EFFECTIVE_DATE)
                         const { data: currentHistory } = await window.sb.from('vehicle_history')
-                            .select('*').eq('license_plate', plate).order('display_order', { ascending: false }).limit(1);
+                            .select('*').eq('license_plate', plate).order('effective_date', { ascending: false }).limit(1);
 
                         const latestHist = currentHistory && currentHistory.length > 0 ? currentHistory[0] : null;
-
-                        // Parse ngày chụp (taken_at)
                         const takenDateObj = photo.taken_at ? new Date(photo.taken_at) : new Date();
-                        const formattedTakenDate = takenDateObj.toLocaleDateString('vi-VN'); // Format: DD/MM/YYYY
+                        const takenDateString = takenDateObj.toISOString().split('T')[0]; // Format YYYY-MM-DD
 
-                        // Nếu lịch sử trống, hoặc Đơn vị/Tuyến khác biệt -> Tạo dòng lịch sử độc lập mới
                         if (!latestHist || latestHist.operator !== op || latestHist.route !== route) {
                             const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                            const newOrder = count || 0;
-
                             await window.sb.from('vehicle_history').insert({
-                                license_plate: plate,
-                                operator: op,
-                                route: route,
-                                display_order: newOrder,
-                                note: `Từ ngày: ${formattedTakenDate}`
+                                license_plate: plate, operator: op, route: route,
+                                display_order: count || 0,
+                                effective_date: takenDateString
                             });
                         } else {
                             // Cùng tuyến, cùng đơn vị -> Ưu tiên giữ ngày đầu tiên (cũ nhất)
-                            const match = latestHist.note ? latestHist.note.match(/Từ ngày: (\d{1,2}\/\d{1,2}\/\d{4})/) : null;
-                            if (match) {
-                                const parts = match[1].split('/');
-                                const oldDateObj = new Date(parts[2], parts[1] - 1, parts[0]);
-
-                                // Nếu ảnh này chụp TRƯỚC ngày đã lưu -> Cập nhật lùi ngày lại để lấy mốc sớm nhất
-                                if (takenDateObj < oldDateObj) {
-                                    await window.sb.from('vehicle_history').update({
-                                        note: `Từ ngày: ${formattedTakenDate}`
-                                    }).eq('id', latestHist.id);
-                                }
-                            } else {
-                                // Format cũ hoặc rỗng -> Ghi đè format chuẩn mới
+                            const oldDateObj = latestHist.effective_date ? new Date(latestHist.effective_date) : new Date();
+                            if (takenDateObj < oldDateObj || !latestHist.effective_date) {
                                 await window.sb.from('vehicle_history').update({
-                                    note: `Từ ngày: ${formattedTakenDate}`
+                                    effective_date: takenDateString
                                 }).eq('id', latestHist.id);
                             }
                         }
@@ -4574,12 +4603,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
                         // --------------------------------------------------------
                         else {
-                            // History request (Giữ nguyên new_data của user gửi lên)
+                            // History request
                             const d = req.new_data;
                             await window.sb.from('vehicle_history').delete().eq('license_plate', req.license_plate);
                             if (d.history_items && d.history_items.length > 0) {
                                 const newItems = d.history_items.map((item, index) => ({
-                                    license_plate: req.license_plate, operator: item.operator, route: item.route, note: item.note, display_order: index
+                                    license_plate: req.license_plate, 
+                                    operator: item.operator, 
+                                    route: item.route, 
+                                    note: item.note, 
+                                    effective_date: item.effective_date || null,
+                                    display_order: index
                                 }));
                                 await window.sb.from('vehicle_history').insert(newItems);
                             }
@@ -5309,157 +5343,144 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
             vehicle: {
                 currentHistoryData: [],
-                tempHistory: [],
+                tempHistory:[],
+                currentHistoryPrefix: '',
 
                 cleanupVehicle: async (plate) => {
                     if (!plate) return;
                     try {
-                        const { data, error } = await window.sb.from('photos')
-                            .select('id')
-                            .eq('license_plate', plate)
-                            .in('status', ['approved', 'pending'])
-                            .limit(1);
-
+                        const { data, error } = await window.sb.from('photos').select('id').eq('license_plate', plate).in('status', ['approved', 'pending']).limit(1);
                         if (!error && (!data || data.length === 0)) {
                             await window.sb.from('vehicles').delete().eq('license_plate', plate);
                             await window.sb.from('vehicle_history').delete().eq('license_plate', plate);
                         }
-                    } catch (err) {
-                        console.error("Cleanup vehicle error:", err);
-                    }
+                    } catch (err) {}
                 },
 
-                toggleEditHistory: () => {
-                    if (!app.user) return app.auth.check();
-                    const ui = document.getElementById('history-edit-ui');
+                toggleEditHistory: (prefix = '') => {
+                    if(!app.user) return app.auth.check();
+                    app.vehicle.currentHistoryPrefix = prefix;
+                    const ui = document.getElementById(prefix + 'history-edit-ui');
 
-                    if (ui.classList.contains('hidden')) {
+                    if(ui.classList.contains('hidden')) {
                         ui.classList.remove('hidden');
+                        // Copy dữ liệu ra temp để sửa
                         app.vehicle.tempHistory = JSON.parse(JSON.stringify(app.vehicle.currentHistoryData));
-                        app.vehicle.renderEditList();
+                        app.vehicle.renderEditList(prefix);
                     } else {
                         ui.classList.add('hidden');
-                        app.vehicle.tempHistory = [];
-                        document.getElementById('sortable-history').innerHTML = '';
+                        app.vehicle.tempHistory =[];
+                        document.getElementById(prefix + 'sortable-history').innerHTML = '';
                     }
                 },
 
-                renderEditList: () => {
-                    const ul = document.getElementById('sortable-history');
-                    ul.innerHTML = '';
+                // Hàm sắp xếp tự động dựa trên effective_date
+                sortTempHistory: () => {
+                    app.vehicle.tempHistory.sort((a, b) => {
+                        const dateA = a.effective_date ? new Date(a.effective_date).getTime() : 0;
+                        const dateB = b.effective_date ? new Date(b.effective_date).getTime() : 0;
+                        return dateA - dateB; // Cũ nhất nằm trên, mới nhất rớt xuống dưới
+                    });
+                },
+
+                renderEditList: (prefix = app.vehicle.currentHistoryPrefix) => {
+                    app.vehicle.sortTempHistory();
+                    const container = document.getElementById(prefix + 'sortable-history');
+                    container.innerHTML = '';
 
                     app.vehicle.tempHistory.forEach((h, index) => {
-                        let displayPlate = h.license_plate;
-                        const match = (h.note || '').match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
-                        if (match) displayPlate = match[1];
-
-                        const li = document.createElement('li');
-                        li.className = "draggable-item bg-white p-2 border border-gray-200 text-xs flex justify-between items-center group rounded";
-                        li.dataset.index = index;
-                        li.innerHTML = `
-                            <span>
-                                <b>${h.operator}</b> (${h.route || '?'})
-                                <span class="text-gray-500 italic"> - ${displayPlate}</span>
-                            </span>
-                            <div class="flex items-center gap-3">
-                                <button type="button" onclick="app.vehicle.removeHistoryItem(${index})" class="text-red-500 hover:text-red-700 font-bold px-1">&times;</button>
-                                <i class="fa-solid fa-bars text-gray-400 cursor-move"></i>
-                            </div>`;
-                        ul.appendChild(li);
-                    });
-
-                    new Sortable(ul, {
-                        animation: 150,
-                        ghostClass: 'sortable-ghost',
-                        onEnd: (evt) => {
-                            const newOrder = [];
-                            const items = ul.querySelectorAll('li');
-                            items.forEach(item => {
-                                const oldIndex = parseInt(item.dataset.index);
-                                newOrder.push(app.vehicle.tempHistory[oldIndex]);
-                            });
-                            app.vehicle.tempHistory = newOrder;
-                            app.vehicle.renderEditList();
-                        }
+                        const div = document.createElement('div');
+                        div.className = "flex gap-2 items-center bg-white p-2 border border-gray-200 rounded text-xs hover:border-amber-400 transition";
+                        div.innerHTML = `
+                            <input type="date" value="${h.effective_date || ''}" onchange="app.vehicle.updateHistoryItem(${index}, 'effective_date', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded text-gray-700 w-[18%] outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="text" value="${h.operator}" placeholder="Đơn vị" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[25%] outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="text" value="${h.route || ''}" placeholder="Tuyến" onchange="app.vehicle.updateHistoryItem(${index}, 'route', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[15%] outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="text" value="${h.note || ''}" placeholder="Ghi chú (BKS cũ...)" onchange="app.vehicle.updateHistoryItem(${index}, 'note', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded flex-1 outline-none focus:ring-1 focus:ring-amber-500">
+                            <button type="button" onclick="app.vehicle.removeHistoryItem(${index}, '${prefix}')" class="text-red-500 hover:text-white hover:bg-red-500 rounded px-2 py-1 font-bold transition ml-1 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                        `;
+                        container.appendChild(div);
                     });
                 },
 
-                addHistoryItem: () => {
-                    const inputPlate = document.getElementById('hist-new-plate').value.toUpperCase();
-                    const op = document.getElementById('hist-new-op').value;
-                    const route = document.getElementById('hist-new-route').value;
+                updateHistoryItem: (index, field, value, prefix) => {
+                    app.vehicle.tempHistory[index][field] = value;
+                    // Nếu sửa Ngày, tự động render lại để nhảy lên xuống đúng thứ tự
+                    if (field === 'effective_date') {
+                        app.vehicle.renderEditList(prefix);
+                    }
+                },
 
-                    if (!inputPlate || !op) return app.ui.showAlert("Vui lòng nhập BKS và Đơn vị!");
+                addHistoryItem: (prefix = '') => {
+                    const dateVal = document.getElementById(prefix + 'hist-new-date').value;
+                    const op = document.getElementById(prefix + 'hist-new-op').value;
+                    const route = document.getElementById(prefix + 'hist-new-route').value;
+                    const note = document.getElementById(prefix + 'hist-new-note') ? document.getElementById(prefix + 'hist-new-note').value : '';
 
-                    let finalNote = '';
-                    if (inputPlate !== app.currentPlate) finalNote = `BKS cũ: ${inputPlate}`;
+                    if(!dateVal || !op) return app.ui.showAlert("Vui lòng nhập Ngày áp dụng và Đơn vị vận hành!");
 
                     app.vehicle.tempHistory.push({
-                        license_plate: inputPlate,
+                        license_plate: app.currentPlate,
+                        effective_date: dateVal,
                         operator: op,
                         route: route,
-                        note: finalNote
+                        note: note
                     });
 
-                    document.getElementById('hist-new-op').value = '';
-                    document.getElementById('hist-new-route').value = '';
-                    app.vehicle.renderEditList();
+                    document.getElementById(prefix + 'hist-new-date').value = '';
+                    document.getElementById(prefix + 'hist-new-op').value = '';
+                    document.getElementById(prefix + 'hist-new-route').value = '';
+                    if(document.getElementById(prefix + 'hist-new-note')) document.getElementById(prefix + 'hist-new-note').value = '';
+                    
+                    app.vehicle.renderEditList(prefix);
                 },
 
-                removeHistoryItem: (index) => {
-                    app.ui.showAlert(
-                        "Xóa dòng này khỏi danh sách lịch sử?",
-                        () => {
-                            app.vehicle.tempHistory.splice(index, 1);
-                            app.vehicle.renderEditList();
-                        },
-                        () => { console.log("Hủy"); },
-                        { countdown: true, btnOkText: "Xóa", btnCancelText: "Hủy bỏ", title: "Xác nhận" }
-                    );
+                removeHistoryItem: (index, prefix) => {
+                    app.vehicle.tempHistory.splice(index, 1);
+                    app.vehicle.renderEditList(prefix);
                 },
 
                 saveHistory: async () => {
                     if (app.vehicle.tempHistory.length === 0 && !confirm("Danh sách lịch sử đang trống. Bạn có muốn xóa hết lịch sử không?")) return;
 
-                    if (app.role === 'admin' || app.role === 'manager') {
+                    // Chuẩn hóa dữ liệu trước khi gửi
+                    app.vehicle.sortTempHistory();
+                    const payload = app.vehicle.tempHistory.map((h, i) => ({
+                        license_plate: app.currentPlate,
+                        operator: h.operator,
+                        route: h.route,
+                        note: h.note,
+                        effective_date: h.effective_date || null,
+                        display_order: i
+                    }));
+
+                    if(app.role === 'admin' || app.role === 'manager') {
                         try {
                             await window.sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
+                            if (payload.length > 0) await window.sb.from('vehicle_history').insert(payload);
 
-                            const toInsert = app.vehicle.tempHistory.map((h, i) => ({
-                                license_plate: app.currentPlate,
-                                operator: h.operator,
-                                route: h.route,
-                                note: h.note,
-                                display_order: i
-                            }));
-
-                            if (toInsert.length > 0) {
-                                await window.sb.from('vehicle_history').insert(toInsert);
-                            }
-
-                            app.ui.showAlert("Đã lưu lịch sử hoạt động thành công!");
-                            app.views.loadHistory(app.currentPlate);
+                            app.ui.showAlert("Đã lưu lịch sử hoạt động thành công!", () => {
+                                if (window.location.pathname.startsWith('/vehicle/')) {
+                                    app.views.loadVehiclePage(app.currentPlate);
+                                } else {
+                                    app.views.loadHistory(app.currentPlate);
+                                }
+                            });
                         } catch (err) {
                             app.ui.showAlert("Lỗi khi lưu: " + err.message);
                         }
-                    }
-                    else {
+                    } else {
                         try {
                             const reqData = {
                                 requester_id: app.user.id,
                                 license_plate: app.currentPlate,
-                                new_data: {
-                                    request_type: 'update_history',
-                                    history_items: app.vehicle.tempHistory
-                                },
+                                new_data: { request_type: 'update_history', history_items: payload },
                                 status: 'pending'
                             };
-
                             const { error } = await window.sb.from('edit_requests').insert(reqData);
                             if (error) throw error;
 
                             app.ui.showAlert("Yêu cầu cập nhật lịch sử đã được gửi và chờ Admin duyệt.");
-                            app.vehicle.toggleEditHistory();
+                            app.vehicle.toggleEditHistory(app.vehicle.currentHistoryPrefix);
                         } catch (err) {
                             app.ui.showAlert("Lỗi gửi yêu cầu: " + err.message);
                         }
@@ -5468,8 +5489,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 toggleVehiclePageEdit: (plate) => {
                     if (!app.user) return app.auth.check();
-
-                    const fields = ['vehicle-edit-operator', 'vehicle-edit-model', 'vehicle-edit-note'];
+                    const fields =['vehicle-edit-operator', 'vehicle-edit-model', 'vehicle-edit-note'];
                     const btnEdit = document.getElementById('btn-vehicle-edit');
                     const actionsDiv = document.getElementById('vehicle-edit-actions');
 
@@ -5477,20 +5497,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const input = document.getElementById(id);
                         input.readOnly = !input.readOnly;
                         if (!input.readOnly) {
-                            input.classList.add('bg-white', 'focus:ring-2', 'focus:ring-black');
-                            input.classList.remove('bg-gray-50', 'cursor-not-allowed');
+                             input.classList.add('bg-white', 'focus:ring-2', 'focus:ring-black');
+                             input.classList.remove('bg-gray-50', 'cursor-not-allowed');
                         } else {
-                            input.classList.remove('bg-white', 'focus:ring-2', 'focus:ring-black');
-                            input.classList.add('bg-gray-50', 'cursor-not-allowed');
+                             input.classList.remove('bg-white', 'focus:ring-2', 'focus:ring-black');
+                             input.classList.add('bg-gray-50', 'cursor-not-allowed');
                         }
                     });
 
                     if (actionsDiv.classList.contains('hidden')) {
                         actionsDiv.classList.remove('hidden');
                         btnEdit.innerHTML = '<i class="fa-solid fa-times mr-1"></i> Hủy';
-                        if (app.role === 'admin' || app.role === 'manager') {
-                            document.getElementById('btn-vehicle-save').innerText = "Lưu ngay lập tức";
-                        }
+                        if (app.role === 'admin' || app.role === 'manager') document.getElementById('btn-vehicle-save').innerText = "Lưu ngay lập tức";
                     } else {
                         actionsDiv.classList.add('hidden');
                         btnEdit.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1"></i> Sửa thông tin xe';
@@ -5504,42 +5522,24 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     const newData = {
                         operator: document.getElementById('vehicle-edit-operator').value.trim(),
-                        route_no: document.getElementById('vehicle-edit-route').value.trim(),
                         model: document.getElementById('vehicle-edit-model').value.trim(),
                         note: document.getElementById('vehicle-edit-note').value.trim()
                     };
 
                     try {
                         if (app.role === 'admin' || app.role === 'manager') {
-                            // Admin: Lưu trực tiếp
-                            const { error } = await window.sb.from('vehicles')
-                                .update(newData)
-                                .eq('license_plate', plate);
+                            const { error } = await window.sb.from('vehicles').update(newData).eq('license_plate', plate);
                             if (error) throw error;
-                            app.ui.showAlert("Đã cập nhật thông tin xe thành công!", () => {
-                                app.views.loadVehiclePage(plate); // Tải lại trang để thấy thay đổi
-                            });
+                            app.ui.showAlert("Đã cập nhật thông tin xe thành công!", () => { app.views.loadVehiclePage(plate); });
                         } else {
-                            // User: Gửi yêu cầu duyệt
                             const { error } = await window.sb.from('edit_requests').insert({
-                                requester_id: app.user.id,
-                                license_plate: plate,
-                                new_data: {
-                                    ...newData,
-                                    request_type: 'update_vehicle_details'
-                                },
-                                status: 'pending'
+                                requester_id: app.user.id, license_plate: plate, new_data: { ...newData, request_type: 'update_vehicle_details' }, status: 'pending'
                             });
                             if (error) throw error;
                             app.ui.showAlert("Đã gửi yêu cầu chỉnh sửa và đang chờ Admin duyệt.");
-                            app.vehicle.toggleVehiclePageEdit(plate); // Thoát chế độ edit
+                            app.vehicle.toggleVehiclePageEdit(plate); 
                         }
-                    } catch (err) {
-                        app.ui.showAlert("Lỗi: " + err.message);
-                    } finally {
-                        btnSave.disabled = false;
-                        btnSave.innerHTML = 'Gửi yêu cầu';
-                    }
+                    } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btnSave.disabled = false; btnSave.innerHTML = 'Gửi yêu cầu'; }
                 }
             },
 
