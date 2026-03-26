@@ -27,6 +27,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -2538,7 +2539,8 @@
                     document.getElementById('news-title').innerText = item.title || 'Thông báo';
 
                     const contentHtml = marked.parse(item.content || '');
-                    document.getElementById('news-body').innerHTML = contentHtml;
+                    // SỬ DỤNG DOMPURIFY Ở ĐÂY CHO MARKDOWN
+                    document.getElementById('news-body').innerHTML = DOMPurify.sanitize(contentHtml);
 
                     app.newsboard.renderSidebar();
 
@@ -2933,7 +2935,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (notifs && notifs.length > 0) {
                         notifHTML += notifs.map(n => `
                             <div class="notif-item ${!n.is_read ? 'unread' : ''}">
-                                <p class="text-gray-800">${n.message}</p>
+                                <p class="text-gray-800">${app.utils.cleanText(n.message)}</p>
                                 <p class="notif-time">${new Date(n.created_at).toLocaleString('vi-VN')}</p>
                             </div>
                         `).join('');
@@ -3033,13 +3035,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (!uError && usersData && usersData.length > 0) {
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
-                                const avatarSrc = user.avatar_url || DEFAULT_AVATAR;
+                                const avatarSrc = user.avatar_url ? user.avatar_url.replace(/"/g, '&quot;') : DEFAULT_AVATAR;
+                                const safeUsername = app.utils.cleanText(user.username);
                                 const userBadges = app.utils.getBadgesHTML(user.id, user.role);
                                 cardsHTML += `
-                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
+                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${safeUsername}')">
                                         <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
                                         <div class="overflow-hidden">
-                                            <div class="font-bold text-black text-sm flex items-center truncate">${user.username} ${userBadges}</div>
+                                            <div class="font-bold text-black text-sm flex items-center truncate">${safeUsername} ${userBadges}</div>
                                             <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
                                         </div>
                                     </div>
@@ -3057,12 +3060,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                         if (vData && vData.length > 0) {
                             for (const v of vData) {
+                                const safePlate = app.utils.cleanText(v.license_plate);
+                                const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
+                                const safeOp = app.utils.cleanText(v.operator);
                                 cardsHTML += `
-                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${v.license_plate}')">
+                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${safePlate}')">
                                         <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>
                                         <div class="overflow-hidden">
-                                            <div class="font-bold text-black text-sm truncate">${v.license_plate}</div>
-                                            <div class="text-xs text-gray-500 truncate" title="${v.model || 'Chưa rõ Model'} - ${v.operator}">${v.model || 'Chưa rõ Model'} - ${v.operator}</div>
+                                            <div class="font-bold text-black text-sm truncate">${safePlate}</div>
+                                            <div class="text-xs text-gray-500 truncate" title="${safeModel} - ${safeOp}">${safeModel} - ${safeOp}</div>
                                         </div>
                                     </div>
                                 `;
@@ -3080,7 +3086,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         .select('*, profiles(id, username, avatar_url, role), vehicles(*)')
                         .eq('status', 'approved')
                         .order('taken_at', { ascending: false, nullsFirst: false })
-                        .order('created_at', { ascending: false });
+                        .order('created_at', { ascending: false })
+                        .limit(500);
 
                     if (error) throw error;
 
@@ -3258,10 +3265,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     if (topPhotos && topPhotos.length > 0) {
                         const main = topPhotos[0];
+                        const safeMainPlate = app.utils.cleanText(main.license_plate);
+                        const safeMainUser = app.utils.cleanText(main.profiles?.username);
                         heroMain.innerHTML = `
                             <img src="${app.utils.getProxiedUrl(main.url)}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-12">
-                                <p class="text-white font-bold text-lg tracking-tight flex items-center flex-wrap gap-y-1">${main.license_plate} - ${main.profiles?.username}</p>
+                                <p class="text-white font-bold text-lg tracking-tight flex items-center flex-wrap gap-y-1">${safeMainPlate} - ${safeMainUser}</p>
                                 <p class="text-gray-300 text-xs mt-1"><i class="fa-solid fa-eye mr-1"></i> ${main.views || 0} lượt xem</p>
                             </div>
                         `;
@@ -3432,16 +3441,20 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 },
 
                 renderPhotoCard: (p) => {
+                    const safePlate = app.utils.cleanText(p.license_plate);
+                    const safeOp = app.utils.cleanText(p.vehicles?.operator || 'Đã bị xóa');
+                    const safeUser = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
+
                     return `
                         <div class="bg-white border border-vbs-border hover:shadow-md cursor-pointer rounded-md overflow-hidden transition-all" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-100">
                                 <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
                             <div class="p-3">
-                                <div class="font-bold text-sm text-black">${p.license_plate}</div>
-                                <div class="text-xs text-gray-600 font-semibold truncate">${p.vehicles?.operator || 'Đã bị xóa'}</div>
+                                <div class="font-bold text-sm text-black">${safePlate}</div>
+                                <div class="text-xs text-gray-600 font-semibold truncate">${safeOp}</div>
                                 <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
-                                    <span>${p.profiles?.username || 'Ẩn danh'}</span>
+                                    <span>${safeUser}</span>
                                     <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
                                 </div>
                             </div>
@@ -3686,8 +3699,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.admin.openZoom(proxyUrl);
                     };
 
-                    const uploaderName = photo.profiles?.username || 'Ẩn danh';
-                    document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${uploaderName}</strong>`;
+                    const safeUploaderName = app.utils.cleanText(photo.profiles?.username || 'Ẩn danh');
+                    document.getElementById('detail-copyright').innerHTML = `Bản quyền &copy; <strong>${safeUploaderName}</strong>`;
 
                     app.edit.cancel();
 
@@ -3708,12 +3721,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const statUploaderEl = document.getElementById('stat-uploader');
                     const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
 
+                    const safeAvatar = photo.profiles?.avatar_url ? photo.profiles.avatar_url.replace(/"/g, '&quot;') : DEFAULT_AVATAR;
+
                     if (photo.profiles?.avatar_url) {
-                        statUploaderEl.innerHTML = `<img src="${photo.profiles.avatar_url}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
+                        statUploaderEl.innerHTML = `<img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
                     } else {
-                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${uploaderName} ${badges}`;
+                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
                     }
-                    statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderName);
+                    statUploaderEl.onclick = () => app.views.loadUserProfile(photo.profiles?.username);
 
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
                     document.getElementById('stat-views').innerText = views;
@@ -3828,12 +3843,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             }
                             displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
 
+                            const safePlate = app.utils.cleanText(displayPlate);
+                            const safeOp = app.utils.cleanText(h.operator);
+                            const safeRoute = app.utils.cleanText(h.route || '-');
+                            const safeNote = app.utils.cleanText(displayNote);
+
                             tbody.innerHTML += `
                                 <tr>
-                                    <td class="font-bold">${displayPlate}</td>
-                                    <td>${h.operator}</td>
-                                    <td>${h.route || '-'}</td>
-                                    <td class="text-xs text-gray-500">${displayNote}</td>
+                                    <td class="font-bold">${safePlate}</td>
+                                    <td>${safeOp}</td>
+                                    <td>${safeRoute}</td>
+                                    <td class="text-xs text-gray-500">${safeNote}</td>
                                 </tr>
                             `;
                         });
@@ -4315,18 +4335,20 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
                             content.innerHTML = photos.map(p => {
-                                const op = p.vehicles?.operator || '';
+                                const op = app.utils.cleanText(p.vehicles?.operator);
                                 const type = p.vehicles?.type || 'bus';
-                                const route = p.vehicles?.route_no || '';
-                                const model = p.vehicles?.model || '';
-                                const location = p.location || '';
-                                const note = p.note || '';
+                                const route = app.utils.cleanText(p.vehicles?.route_no);
+                                const model = app.utils.cleanText(p.vehicles?.model);
+                                const location = app.utils.cleanText(p.location);
+                                const note = app.utils.cleanText(p.note);
+                                const safeUsername = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
+                                const safePlate = app.utils.cleanText(p.license_plate);
 
                                 return `
                                 <div class="admin-card overflow-visible">
                                     <div class="admin-card-header">
-                                        <span class="font-bold text-sm">${p.license_plate}</span>
-                                        <span class="text-xs text-gray-500">${p.profiles?.username || 'Ẩn danh'}</span>
+                                        <span class="font-bold text-sm">${safePlate}</span>
+                                        <span class="text-xs text-gray-500">${safeUsername}</span>
                                     </div>
                                     <div class="relative h-40 bg-gray-200">
                                         <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
@@ -4335,7 +4357,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     <div class="admin-card-body">
                                         <p class="text-[10px] text-gray-500 mb-2"><b>Ngày chụp:</b> ${p.taken_at ? p.taken_at.split('T')[0] : 'Không rõ'} | <b>Camera:</b> ${p.camera_model}</p>
                                         <div class="grid grid-cols-2 gap-2 mb-2">
-                                            <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${p.license_plate}" class="admin-input uppercase"></div>
+                                            <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${safePlate}" class="admin-input uppercase"></div>
                                             <div>
                                                 <span class="admin-label">Đơn vị</span>
                                                 <div class="relative">
@@ -4414,8 +4436,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                             html += deleteReqs.map(req => {
                                 const photo = photoMap[req.new_data.photo_id];
-                                const username = userMap[req.requester_id] || 'Ẩn danh';
-                                const userReason = req.new_data.reason || 'Không có lý do';
+                                const username = app.utils.cleanText(userMap[req.requester_id] || 'Ẩn danh');
+                                const userReason = app.utils.cleanText(req.new_data.reason || 'Không có lý do');
 
                                 return `
                                 <div class="admin-card overflow-visible">
@@ -4462,29 +4484,29 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     const tagNew = '<span class="text-red-500 font-bold ml-1 text-[9px]">[MỚI]</span>';
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-blue-600">SỬA THÔNG TIN</span><span class="text-xs text-gray-500">${username}</span></div>
+                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-blue-600">SỬA THÔNG TIN</span><span class="text-xs text-gray-500">${app.utils.cleanText(username)}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <div class="grid grid-cols-2 gap-2 mb-2">
-                                                <div><span class="admin-label">BKS ${d.license_plate !== curV.license_plate ? tagNew : ''}</span><input type="text" id="req-plate-${r.id}" value="${d.license_plate}" class="admin-input font-bold uppercase"></div>
+                                                <div><span class="admin-label">BKS ${d.license_plate !== curV.license_plate ? tagNew : ''}</span><input type="text" id="req-plate-${r.id}" value="${app.utils.escapeAttr(d.license_plate)}" class="admin-input font-bold uppercase"></div>
                                                 <div>
                                                     <span class="admin-label">Đơn vị ${d.operator !== curV.operator ? tagNew : ''}</span>
                                                     <div class="relative">
-                                                        <input type="text" id="req-op-${r.id}" value="${d.operator}" class="admin-input" oninput="app.utils.triggerSuggestion('req-op-${r.id}', 'req-sug-op-${r.id}', this.value, 'operator')">
+                                                        <input type="text" id="req-op-${r.id}" value="${app.utils.escapeAttr(d.operator)}" class="admin-input" oninput="app.utils.triggerSuggestion('req-op-${r.id}', 'req-sug-op-${r.id}', this.value, 'operator')">
                                                         <div id="req-sug-op-${r.id}" class="suggestion-box"></div>
                                                     </div>
                                                 </div>
                                                 <div>
                                                     <span class="admin-label">Model ${d.model !== curV.model ? tagNew : ''}</span>
                                                     <div class="relative">
-                                                        <input type="text" id="req-model-${r.id}" value="${d.model || ''}" class="admin-input" oninput="app.utils.triggerSuggestion('req-model-${r.id}', 'req-sug-model-${r.id}', this.value, 'model')">
+                                                        <input type="text" id="req-model-${r.id}" value="${app.utils.escapeAttr(d.model || '')}" class="admin-input" oninput="app.utils.triggerSuggestion('req-model-${r.id}', 'req-sug-model-${r.id}', this.value, 'model')">
                                                         <div id="req-sug-model-${r.id}" class="suggestion-box"></div>
                                                     </div>
                                                 </div>
-                                                <div><span class="admin-label">Tuyến ${d.route !== curV.route_no ? tagNew : ''}</span><input type="text" id="req-route-${r.id}" value="${d.route || ''}" class="admin-input"></div>
+                                                <div><span class="admin-label">Tuyến ${d.route !== curV.route_no ? tagNew : ''}</span><input type="text" id="req-route-${r.id}" value="${app.utils.escapeAttr(d.route || '')}" class="admin-input"></div>
                                             </div>
                                             <div class="mb-2"><span class="admin-label">Loại xe ${d.type !== curV.type ? tagNew : ''}</span><select id="req-type-${r.id}" class="admin-input"><option value="bus" ${d.type === 'bus' ? 'selected' : ''}>Xe buýt</option><option value="coach" ${d.type === 'coach' ? 'selected' : ''}>Xe khách</option></select></div>
-                                            <div class="mb-2"><span class="admin-label">Vị trí (Chỉ cập nhật ảnh này)</span><input type="text" id="req-loc-${r.id}" value="${d.location || ''}" class="admin-input"></div>
-                                            <div class="mb-2"><span class="admin-label">Note (Chỉ cập nhật ảnh này)</span><textarea id="req-note-${r.id}" class="admin-input">${d.note || ''}</textarea></div>
+                                            <div class="mb-2"><span class="admin-label">Vị trí (Chỉ cập nhật ảnh này)</span><input type="text" id="req-loc-${r.id}" value="${app.utils.escapeAttr(d.location || '')}" class="admin-input"></div>
+                                            <div class="mb-2"><span class="admin-label">Note (Chỉ cập nhật ảnh này)</span><textarea id="req-note-${r.id}" class="admin-input">${app.utils.cleanText(d.note || '')}</textarea></div>
                                             
                                             <div class="flex gap-2 mt-3">
                                                 <button onclick="app.admin.approveReq('${r.id}', this, 'info')" class="flex-1 bg-green-600 text-white py-1.5 font-bold rounded hover:bg-green-700">DUYỆT</button>
@@ -5423,10 +5445,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const div = document.createElement('div');
                         div.className = "flex gap-2 items-center bg-white p-2 border border-gray-200 rounded text-xs hover:border-amber-400 transition";
                         div.innerHTML = `
-                            <input type="date" value="${h.effective_date || ''}" onchange="app.vehicle.updateHistoryItem(${index}, 'effective_date', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded text-gray-700 w-[18%] outline-none focus:ring-1 focus:ring-amber-500">
-                            <input type="text" value="${h.operator}" placeholder="Đơn vị" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[25%] outline-none focus:ring-1 focus:ring-amber-500">
-                            <input type="text" value="${h.route || ''}" placeholder="Tuyến" onchange="app.vehicle.updateHistoryItem(${index}, 'route', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[15%] outline-none focus:ring-1 focus:ring-amber-500">
-                            <input type="text" value="${h.note || ''}" placeholder="Ghi chú (BKS cũ...)" onchange="app.vehicle.updateHistoryItem(${index}, 'note', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded flex-1 outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="date" value="${app.utils.escapeAttr(h.effective_date || '')}" onchange="app.vehicle.updateHistoryItem(${index}, 'effective_date', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded text-gray-700 w-[18%] outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="text" value="${app.utils.escapeAttr(h.operator)}" placeholder="Đơn vị" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[25%] outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="text" value="${app.utils.escapeAttr(h.route || '')}" placeholder="Tuyến" onchange="app.vehicle.updateHistoryItem(${index}, 'route', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[15%] outline-none focus:ring-1 focus:ring-amber-500">
+                            <input type="text" value="${app.utils.escapeAttr(h.note || '')}" placeholder="Ghi chú (BKS cũ...)" onchange="app.vehicle.updateHistoryItem(${index}, 'note', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded flex-1 outline-none focus:ring-1 focus:ring-amber-500">
                             <button type="button" onclick="app.vehicle.removeHistoryItem(${index}, '${prefix}')" class="text-red-500 hover:text-white hover:bg-red-500 rounded px-2 py-1 font-bold transition ml-1 shrink-0"><i class="fa-solid fa-trash"></i></button>
                         `;
                         container.appendChild(div);
@@ -5575,6 +5597,23 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             utils: {
+                // --- THÊM HÀM NÀY ĐỂ LÀM SẠCH DỮ LIỆU ---
+                cleanText: (str) => {
+                    if (!str) return '';
+                    return DOMPurify.sanitize(str, { ALLOWED_TAGS: [] });
+                },
+                // --- THÊM HÀM NÀY ĐỂ BẢO VỆ CÁC THẺ INPUT ---
+                escapeAttr: (str) => {
+                    if (!str) return '';
+                    return String(str)
+                        .replace(/&/g, '&amp;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                },
+                // ----------------------------------------
+
                 // --- THÊM HÀM NÀY VÀO ĐẦU UTILS ---
                 getProxiedUrl: (url) => {
                     if (!url) return '';
@@ -5840,9 +5879,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (data && data.length > 0) {
                             const uniqueVals = [...new Set(data.map(item => item[field]).filter(Boolean))];
                             if (uniqueVals.length > 0) {
-                                box.innerHTML = uniqueVals.map(v =>
-                                    `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${v}'; document.getElementById('${suggestionId}').classList.remove('active');">${v}</div>`
-                                ).join('');
+                                box.innerHTML = uniqueVals.map(v => {
+                                    const safeHTML = app.utils.cleanText(v);
+                                    const safeJS = v.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                                    return `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${safeJS}'; document.getElementById('${suggestionId}').classList.remove('active');">${safeHTML}</div>`;
+                                }).join('');
                                 box.classList.add('active');
                             } else { box.classList.remove('active'); }
                         } else { box.classList.remove('active'); }
