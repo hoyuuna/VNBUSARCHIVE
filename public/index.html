@@ -3760,9 +3760,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     // Show/hide delete request button
                     deleteBtn.onclick = null; // reset event
-                    if (app.user && (app.role === 'admin' || app.role === 'manager') && !isPending && app.user.id !== photo.uploader_id) {
+                    if (app.user && app.role === 'manager' && !isPending && app.user.id !== photo.uploader_id) {
                         deleteBtn.classList.remove('hidden');
-                        deleteBtn.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> Admin: Xóa ảnh này';
+                        deleteBtn.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> Manager: Xóa ảnh này';
                         deleteBtn.classList.remove('bg-white', 'border-red-500', 'text-red-600', 'hover:bg-red-50');
                         deleteBtn.classList.add('bg-red-600', 'border-red-600', 'text-white', 'hover:bg-red-700');
                         deleteBtn.onclick = () => {
@@ -4382,39 +4382,46 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                         ${(() => {
                                         const isOwnPhoto = p.uploader_id === app.user.id;
                                         const canApprove = !isOwnPhoto || app.role === 'manager';
+                                        const canDeny = app.role === 'manager';
 
-                                        let actionButtons = '';
+                                        let actionButtons = '<div class="flex gap-2 mt-2">';
+                                        
                                         if (canApprove) {
-                                            actionButtons = `
-                                                <div class="flex gap-2 mt-2">
-                                                    <button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-green-600 text-white py-1.5 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>
-                                                    <button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>
-                                                </div>`;
+                                            actionButtons += `<button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-green-600 text-white py-1.5 text-xs font-bold rounded hover:bg-green-700">DUYỆT</button>`;
                                         } else {
-                                            actionButtons = `
-                                                <div class="mt-2 flex">
-                                                    <div class="flex-1 bg-gray-100 text-gray-400 py-1.5 text-xs font-bold rounded text-center border border-gray-200 cursor-not-allowed">
-                                                        <i class="fa-solid fa-lock mr-1"></i> Không thể tự duyệt ảnh của mình
-                                                    </div>
-                                                </div>`;
+                                            actionButtons += `<div class="flex-1 bg-gray-100 text-gray-400 py-1.5 text-xs font-bold rounded text-center border border-gray-200 cursor-not-allowed">
+                                                <i class="fa-solid fa-lock mr-1"></i> Không thể tự duyệt
+                                            </div>`;
                                         }
+
+                                        if (canDeny) {
+                                            actionButtons += `<button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>`;
+                                        }
+
+                                        actionButtons += '</div>';
                                         return actionButtons;
                                     })()}
                                     </div>
                                 </div>`
                             }).join('');
                         } else if (tab === 'delete') {
-                            let html = `
-                            <div class="col-span-full mb-6 p-5 bg-red-50 border border-red-200 rounded-lg shadow-sm">
-                                <h3 class="font-bold text-sm mb-3 text-red-700 uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Admin Xóa ảnh trực tiếp</h3>
-                                <div class="flex flex-col md:flex-row gap-3">
-                                    <input type="text" id="adm-direct-delete-id" placeholder="ID ảnh hoặc Link ảnh..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
-                                    <input type="text" id="adm-direct-delete-reason" placeholder="Lý do xóa..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
-                                    <button onclick="app.admin.directDeleteInput(this)" class="bg-red-600 text-white px-6 py-2.5 font-bold rounded-md hover:bg-red-700 transition whitespace-nowrap">Xóa Ngay</button>
+                            let html = '';
+                            
+                            // Chỉ Manager mới thấy khung xóa trực tiếp
+                            if (app.role === 'manager') {
+                                html += `
+                                <div class="col-span-full mb-6 p-5 bg-red-50 border border-red-200 rounded-lg shadow-sm">
+                                    <h3 class="font-bold text-sm mb-3 text-red-700 uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Manager Xóa ảnh trực tiếp</h3>
+                                    <div class="flex flex-col md:flex-row gap-3">
+                                        <input type="text" id="adm-direct-delete-id" placeholder="ID ảnh hoặc Link ảnh..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
+                                        <input type="text" id="adm-direct-delete-reason" placeholder="Lý do xóa..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
+                                        <button onclick="app.admin.directDeleteInput(this)" class="bg-red-600 text-white px-6 py-2.5 font-bold rounded-md hover:bg-red-700 transition whitespace-nowrap">Xóa Ngay</button>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-span-full"><h3 class="font-bold text-sm mb-3 uppercase border-b pb-2">Danh sách user yêu cầu xóa</h3></div>
-                            `;
+                                `;
+                            }
+                            
+                            html += '<div class="col-span-full"><h3 class="font-bold text-sm mb-3 uppercase border-b pb-2">Danh sách user yêu cầu xóa</h3></div>';
 
                             let { data: reqs, error } = await window.sb.from('edit_requests').select('*').eq('status', 'pending');
                             if (error) throw error;
@@ -4594,6 +4601,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
                 },
                 denyPhoto: async (id, uploaderId, btn) => {
+                    if (app.role !== 'manager') {
+                        return app.ui.showAlert("Chỉ Manager mới có quyền từ chối/xóa ảnh!");
+                    }
                     if (app.user.id === uploaderId && app.role !== 'manager') {
                         return app.ui.showAlert("Bạn không thể tự duyệt/xóa ảnh của mình ở bước này!");
                     }
@@ -4678,6 +4688,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                 },
                 directDeleteInput: async (btn) => {
+                    if (app.role !== 'manager') return app.ui.showAlert("Chỉ Manager mới có quyền sử dụng tính năng này!");
                     const input = document.getElementById('adm-direct-delete-id').value.trim();
                     const reason = document.getElementById('adm-direct-delete-reason').value.trim();
 
