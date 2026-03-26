@@ -1596,7 +1596,7 @@
                             <button type="button" x-show="mode === 'forgot'" x-cloak @click="mode = 'login'"
                                 class="text-sm font-bold text-vbs-dark hover:underline transition-colors drop-shadow-sm">&larr;
                                 Quay lại đăng nhập</button>
-                            <button type="button" x-show="mode !== 'forgot'" onclick="app.views.loadHome()"
+                            <button type="button" x-show="mode !== 'forgot'" onclick="window.location.href = '/'"
                                 class="text-xs font-semibold text-vbs-dark/70 hover:text-vbs-dark transition-colors drop-shadow-sm">&larr;
                                 Quay lại trang chủ</button>
                         </div>
