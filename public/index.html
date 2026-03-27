@@ -3933,12 +3933,27 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.vehicle.currentHistoryData = historyData;
 
                         // Tìm Tuyến & Đơn vị hiện tại (Mục cuối cùng sau khi sắp xếp = Mới nhất)
+                        const specialRoutes =['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
                         let currentRouteClientSide = vehicle.route_no || '';
                         let currentOpClientSide = vehicle.operator || '';
+
+                        // Nếu tuyến gốc đang lưu 1 trong 3 trạng thái thì tạm thời xóa trắng
+                        if (specialRoutes.includes(currentRouteClientSide)) {
+                            currentRouteClientSide = '';
+                        }
+
                         if (historyData.length > 0) {
                             const latest = historyData[historyData.length - 1];
-                            currentRouteClientSide = latest.route || currentRouteClientSide;
                             currentOpClientSide = latest.operator || currentOpClientSide;
+                            
+                            // Đi ngược lịch sử từ mới nhất về cũ nhất để tìm ra "số tuyến thực sự" cuối cùng
+                            for (let i = historyData.length - 1; i >= 0; i--) {
+                                const hRoute = historyData[i].route;
+                                if (hRoute && hRoute !== '---' && !specialRoutes.includes(hRoute)) {
+                                    currentRouteClientSide = hRoute;
+                                    break; // Đã tìm thấy tuyến hợp lệ gần nhất, thoát vòng lặp
+                                }
+                            }
                         }
 
                         let historyHTML = '<p class="text-xs text-gray-500">Chưa có lịch sử hoạt động.</p>';
@@ -4821,10 +4836,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 existingVehiclesList:[],
                 checkModelWarning: () => {
                     const warningEl = document.getElementById('model-warning-msg');
-                    if (!warningEl) return;
+                    const plateInput = document.getElementById('up-plate');
+                    const modelInput = document.getElementById('up-model');
+                    
+                    if (!warningEl || !plateInput || !modelInput) return;
 
-                    const rawPlate = document.getElementById('up-plate').value.replace(/[^A-Z0-9-]/gi, '').toUpperCase();
-                    const currentModel = document.getElementById('up-model').value.trim().toLowerCase();
+                    const rawPlate = plateInput.value.replace(/[^A-Z0-9-]/gi, '').toUpperCase();
+                    const currentModel = modelInput.value.trim().toLowerCase();
 
                     // Nếu chưa nhập đủ thông tin thì ẩn cảnh báo
                     if (!rawPlate || !currentModel) {
@@ -4850,12 +4868,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     // Đối chiếu với Model của chiếc xe nguyên bản (không có hậu tố)
+                    // Dùng includes để bao quát cả trường hợp user gõ tắt (VD: Gốc là Thaco BC095, gõ BC095 vẫn báo)
                     const baseVehicle = existingVehicles.find(v => v.license_plate === basePlate);
-                    if (baseVehicle && baseVehicle.model && baseVehicle.model.toLowerCase() === currentModel) {
-                        warningEl.classList.remove('hidden'); // Trùng Model -> Hiện cảnh báo đỏ
-                    } else {
-                        warningEl.classList.add('hidden');
+                    if (baseVehicle && baseVehicle.model) {
+                        const baseModelLower = baseVehicle.model.toLowerCase();
+                        if (baseModelLower === currentModel || baseModelLower.includes(currentModel) || currentModel.includes(baseModelLower)) {
+                            warningEl.classList.remove('hidden'); // Trùng hoặc gần trùng Model -> Hiện cảnh báo đỏ
+                            return;
+                        }
                     }
+                    
+                    warningEl.classList.add('hidden');
                 },
 
                 initMap: () => {
@@ -5063,6 +5086,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             5000
                         );
                         app.upload.existingVehiclesList = existingVehicles || [];
+                        app.upload.checkModelWarning && app.upload.checkModelWarning();
 
                         // Tìm các hậu tố đã tồn tại trong DB
                         let existingSuffixes = [];
@@ -5988,7 +6012,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 box.innerHTML = uniqueVals.map(v => {
                                     const safeHTML = app.utils.cleanText(v);
                                     const safeJS = v.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                                    return `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${safeJS}'; document.getElementById('${suggestionId}').classList.remove('active');">${safeHTML}</div>`;
+                                    return `<div class="suggestion-item" onmousedown="event.preventDefault(); const inp = document.getElementById('${inputId}'); inp.value = '${safeJS}'; document.getElementById('${suggestionId}').classList.remove('active'); inp.dispatchEvent(new Event('input')); inp.dispatchEvent(new Event('change'));">${safeHTML}</div>`;
                                 }).join('');
                                 box.classList.add('active');
                             } else { box.classList.remove('active'); }
