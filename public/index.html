@@ -2226,7 +2226,7 @@
                                             x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model'); app.upload.checkModelWarning && app.upload.checkModelWarning()">
                                         <div id="up-model-suggestions" class="suggestion-box"></div>
                                     </div>
-                                    <p id="model-warning-msg" class="hidden text-[11px] mt-1 text-red-600 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> TỪ TỪ ĐÃ! Bạn có chắc đây là hai xe khác nhau không? Có thể nó chỉ đổi tuyến/đơn vị vận hành.</p>
+                                    <p id="model-warning-msg" class="hidden text-[11px] mt-1 text-red-600 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> TỪ TỪ ĐÃ! Bạn chắc chắc đây là hai xe khác nhau không? Có thể nó chỉ đổi tuyến/đơn vị vận hành.</p>
                                 </div>
                                 <div>
                                     <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp
@@ -4423,7 +4423,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                         ${(() => {
                                         const isOwnPhoto = p.uploader_id === app.user.id;
                                         const canApprove = !isOwnPhoto || app.role === 'manager';
-                                        const canDeny = app.role === 'manager';
+                                        const canDeny = !isOwnPhoto || app.role === 'manager'; // Admin cũng được từ chối, trừ ảnh của chính mình
 
                                         let actionButtons = '<div class="flex gap-2 mt-2">';
                                         
@@ -4436,7 +4436,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                         }
 
                                         if (canDeny) {
-                                            actionButtons += `<button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">XÓA</button>`;
+                                            actionButtons += `<button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-red-600 text-white py-1.5 text-xs font-bold rounded hover:bg-red-700">TỪ CHỐI</button>`;
                                         }
 
                                         actionButtons += '</div>';
@@ -4653,11 +4653,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
                 },
                 denyPhoto: async (id, uploaderId, btn) => {
-                    if (app.role !== 'manager') {
-                        return app.ui.showAlert("Chỉ Manager mới có quyền từ chối/xóa ảnh!");
+                    if (app.role !== 'manager' && app.role !== 'admin') {
+                        return app.ui.showAlert("Chỉ Admin/Manager mới có quyền từ chối ảnh!");
                     }
                     if (app.user.id === uploaderId && app.role !== 'manager') {
-                        return app.ui.showAlert("Bạn không thể tự duyệt/xóa ảnh của mình ở bước này!");
+                        return app.ui.showAlert("Bạn không thể tự từ chối ảnh của chính mình!");
                     }
                     app.ui.showDenyPrompt("Từ chối ảnh", (reason) => {
                         if (!reason.trim()) {
@@ -4678,7 +4678,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                                 app.admin.loadTab('photos');
                             }
-                            catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "XÓA"; btn.disabled = false; btn.classList.remove('btn-loading'); }
+                            catch (err) { app.ui.showAlert("Lỗi: " + err.message); } finally { btn.innerText = "TỪ CHỐI"; btn.disabled = false; btn.classList.remove('btn-loading'); }
                         })();
                     });
                 },
@@ -4777,6 +4777,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 },
 
                 approveDeleteReq: async (reqId, photoId, requesterId, userReason, btn) => {
+                    if (app.role !== 'manager') {
+                        return app.ui.showAlert("Chỉ Manager mới có quyền duyệt lệnh xóa ảnh khỏi hệ thống!");
+                    }
                     btn.innerText = "Đang xử lý...";
                     btn.disabled = true;
                     btn.classList.add('btn-loading');
