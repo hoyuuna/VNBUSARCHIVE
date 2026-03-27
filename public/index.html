@@ -1902,8 +1902,15 @@
                                     </tr>
                                     <tr>
                                         <td class="label">Tuyến</td>
-                                        <td class="value-cell"><input type="text" id="info-route"
-                                                class="info-input clickable-search" readonly></td>
+                                        <td class="value-cell" x-data>
+                                            <div class="relative w-full h-full">
+                                                <input type="text" id="info-route" autocomplete="off"
+                                                    class="info-input clickable-search" readonly
+                                                    onfocus="if(!this.readOnly) app.utils.triggerRouteSuggestion('info-route', 'info-route-suggestions', this.value)"
+                                                    oninput="app.utils.triggerRouteSuggestion('info-route', 'info-route-suggestions', this.value)">
+                                                <div id="info-route-suggestions" class="suggestion-box"></div>
+                                            </div>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td class="label">Dòng xe (Model)</td>
@@ -2201,8 +2208,13 @@
                                 <div>
                                     <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase"
                                         id="lbl-route">Số tuyến<span class="text-red-500">*</span></label>
-                                    <input type="text" id="up-route"
-                                        class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
+                                    <div class="relative w-full">
+                                        <input type="text" id="up-route" autocomplete="off"
+                                            onfocus="app.utils.triggerRouteSuggestion('up-route', 'up-route-suggestions', this.value)"
+                                            oninput="app.utils.triggerRouteSuggestion('up-route', 'up-route-suggestions', this.value)"
+                                            class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition">
+                                        <div id="up-route-suggestions" class="suggestion-box"></div>
+                                    </div>
                                 </div>
                                 <div x-data>
                                     <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Dòng xe
@@ -2211,9 +2223,10 @@
                                         <input type="text" id="up-model" placeholder="VD: Thaco Mobihome"
                                             class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black focus:border-transparent outline-none transition"
                                             autocomplete="off"
-                                            x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model')">
+                                            x-on:input.debounce.300ms="app.utils.triggerSuggestion('up-model', 'up-model-suggestions', $el.value, 'model'); app.upload.checkModelWarning && app.upload.checkModelWarning()">
                                         <div id="up-model-suggestions" class="suggestion-box"></div>
                                     </div>
+                                    <p id="model-warning-msg" class="hidden text-[11px] mt-1 text-red-600 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> TỪ TỪ ĐÃ! Bạn chắc chắc đây là hai xe khác nhau không? Có thể nó chỉ đổi tuyến/đơn vị vận hành.</p>
                                 </div>
                                 <div>
                                     <label class="text-xs text-gray-500 font-bold block mb-1.5 uppercase">Vị trí chụp
@@ -4005,7 +4018,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                             </div>
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Tuyến hiện tại</label>
-                                                <input type="text" id="vehicle-edit-route" value="${currentRouteClientSide}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                                <div class="relative">
+                                                    <input type="text" id="vehicle-edit-route" value="${currentRouteClientSide}" autocomplete="off" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed w-full" readonly onfocus="if(!this.readOnly) app.utils.triggerRouteSuggestion('vehicle-edit-route', 'veh-sug-route', this.value)" oninput="app.utils.triggerRouteSuggestion('vehicle-edit-route', 'veh-sug-route', this.value)">
+                                                    <div id="veh-sug-route" class="suggestion-box"></div>
+                                                </div>
                                             </div>
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Dòng xe</label>
@@ -4191,6 +4207,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                             app.ui.showAlert("Đã cập nhật dữ liệu thành công!");
 
+                            if (beforeSnapshot.license_plate !== payload.license_plate) {
+                                await app.vehicle.cleanupVehicle(beforeSnapshot.license_plate);
+                            }
+
                             app.currentPhoto.license_plate = payload.license_plate;
                             app.currentPhoto.location = payload.location;
                             app.currentPhoto.note = payload.note;
@@ -4366,7 +4386,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                                 </div>
                                             </div>
                                             <div><span class="admin-label">Loại xe</span><select id="adm-p-type-${p.id}" class="admin-input"><option value="bus" ${type === 'bus' ? 'selected' : ''}>Xe buýt</option><option value="coach" ${type === 'coach' ? 'selected' : ''}>Xe khách</option></select></div>
-                                            <div><span class="admin-label">Tuyến</span><input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input"></div>
+                                            <div>
+                                                <span class="admin-label">Tuyến</span>
+                                                <div class="relative">
+                                                    <input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input" autocomplete="off" onfocus="app.utils.triggerRouteSuggestion('adm-p-route-${p.id}', 'adm-sug-route-${p.id}', this.value)" oninput="app.utils.triggerRouteSuggestion('adm-p-route-${p.id}', 'adm-sug-route-${p.id}', this.value)">
+                                                    <div id="adm-sug-route-${p.id}" class="suggestion-box"></div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="grid grid-cols-2 gap-2 mb-2">
                                             <div>
@@ -4509,7 +4535,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                                         <div id="req-sug-model-${r.id}" class="suggestion-box"></div>
                                                     </div>
                                                 </div>
-                                                <div><span class="admin-label">Tuyến ${d.route !== curV.route_no ? tagNew : ''}</span><input type="text" id="req-route-${r.id}" value="${app.utils.escapeAttr(d.route || '')}" class="admin-input"></div>
+                                                <div>
+                                                    <span class="admin-label">Tuyến ${d.route !== curV.route_no ? tagNew : ''}</span>
+                                                    <div class="relative">
+                                                        <input type="text" id="req-route-${r.id}" value="${app.utils.escapeAttr(d.route || '')}" class="admin-input" autocomplete="off" onfocus="app.utils.triggerRouteSuggestion('req-route-${r.id}', 'req-sug-route-${r.id}', this.value)" oninput="app.utils.triggerRouteSuggestion('req-route-${r.id}', 'req-sug-route-${r.id}', this.value)">
+                                                        <div id="req-sug-route-${r.id}" class="suggestion-box"></div>
+                                                    </div>
+                                                </div>
                                             </div>
                                             <div class="mb-2"><span class="admin-label">Loại xe ${d.type !== curV.type ? tagNew : ''}</span><select id="req-type-${r.id}" class="admin-input"><option value="bus" ${d.type === 'bus' ? 'selected' : ''}>Xe buýt</option><option value="coach" ${d.type === 'coach' ? 'selected' : ''}>Xe khách</option></select></div>
                                             <div class="mb-2"><span class="admin-label">Vị trí (Chỉ cập nhật ảnh này)</span><input type="text" id="req-loc-${r.id}" value="${app.utils.escapeAttr(d.location || '')}" class="admin-input"></div>
@@ -4567,27 +4599,32 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const photo = photoData || {};
 
                         // TỰ ĐỘNG HÓA LỊCH SỬ (THEO TAKEN_AT LƯU VÀO EFFECTIVE_DATE)
-                        const { data: currentHistory } = await window.sb.from('vehicle_history')
-                            .select('*').eq('license_plate', plate).order('effective_date', { ascending: false }).limit(1);
+                        const specialRoutes =['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
+                        const isSpecialRoute = specialRoutes.includes(route);
 
-                        const latestHist = currentHistory && currentHistory.length > 0 ? currentHistory[0] : null;
-                        const takenDateObj = photo.taken_at ? new Date(photo.taken_at) : new Date();
-                        const takenDateString = takenDateObj.toISOString().split('T')[0]; // Format YYYY-MM-DD
+                        if (!isSpecialRoute) {
+                            const { data: currentHistory } = await window.sb.from('vehicle_history')
+                                .select('*').eq('license_plate', plate).order('effective_date', { ascending: false }).limit(1);
 
-                        if (!latestHist || latestHist.operator !== op || latestHist.route !== route) {
-                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                            await window.sb.from('vehicle_history').insert({
-                                license_plate: plate, operator: op, route: route,
-                                display_order: count || 0,
-                                effective_date: takenDateString
-                            });
-                        } else {
-                            // Cùng tuyến, cùng đơn vị -> Ưu tiên giữ ngày đầu tiên (cũ nhất)
-                            const oldDateObj = latestHist.effective_date ? new Date(latestHist.effective_date) : new Date();
-                            if (takenDateObj < oldDateObj || !latestHist.effective_date) {
-                                await window.sb.from('vehicle_history').update({
+                            const latestHist = currentHistory && currentHistory.length > 0 ? currentHistory[0] : null;
+                            const takenDateObj = photo.taken_at ? new Date(photo.taken_at) : new Date();
+                            const takenDateString = takenDateObj.toISOString().split('T')[0]; // Format YYYY-MM-DD
+
+                            if (!latestHist || latestHist.operator !== op || latestHist.route !== route) {
+                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
+                                await window.sb.from('vehicle_history').insert({
+                                    license_plate: plate, operator: op, route: route,
+                                    display_order: count || 0,
                                     effective_date: takenDateString
-                                }).eq('id', latestHist.id);
+                                });
+                            } else {
+                                // Cùng tuyến, cùng đơn vị -> Ưu tiên giữ ngày đầu tiên (cũ nhất)
+                                const oldDateObj = latestHist.effective_date ? new Date(latestHist.effective_date) : new Date();
+                                if (takenDateObj < oldDateObj || !latestHist.effective_date) {
+                                    await window.sb.from('vehicle_history').update({
+                                        effective_date: takenDateString
+                                    }).eq('id', latestHist.id);
+                                }
                             }
                         }
 
@@ -4654,6 +4691,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     license_plate: plate, note: note, location: loc
                                 }).eq('id', req.new_data.photo_id);
                                 if (pError) throw pError;
+                            }
+
+                            if (req.license_plate !== plate) {
+                                await app.vehicle.cleanupVehicle(req.license_plate);
                             }
                         }
                         // --- THÊM LOGIC MỚI ĐỂ DUYỆT THÔNG TIN TỪ TRANG XE ---
@@ -4777,6 +4818,46 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             upload: {
+                existingVehiclesList:[],
+                checkModelWarning: () => {
+                    const warningEl = document.getElementById('model-warning-msg');
+                    if (!warningEl) return;
+
+                    const rawPlate = document.getElementById('up-plate').value.replace(/[^A-Z0-9-]/gi, '').toUpperCase();
+                    const currentModel = document.getElementById('up-model').value.trim().toLowerCase();
+
+                    // Nếu chưa nhập đủ thông tin thì ẩn cảnh báo
+                    if (!rawPlate || !currentModel) {
+                        warningEl.classList.add('hidden');
+                        return;
+                    }
+
+                    // Nếu không phải là biển có hậu tố (-1, -2...) thì bỏ qua
+                    const parts = rawPlate.split('-');
+                    if (parts.length < 2) {
+                        warningEl.classList.add('hidden');
+                        return;
+                    }
+
+                    const basePlate = parts[0];
+                    const existingVehicles = app.upload.existingVehiclesList ||[];
+
+                    // Nếu chiếc xe định danh này (-1, -2) đã thực sự tồn tại trong DB, bỏ qua cảnh báo
+                    const exactVehicle = existingVehicles.find(v => v.license_plate === rawPlate);
+                    if (exactVehicle) {
+                        warningEl.classList.add('hidden');
+                        return;
+                    }
+
+                    // Đối chiếu với Model của chiếc xe nguyên bản (không có hậu tố)
+                    const baseVehicle = existingVehicles.find(v => v.license_plate === basePlate);
+                    if (baseVehicle && baseVehicle.model && baseVehicle.model.toLowerCase() === currentModel) {
+                        warningEl.classList.remove('hidden'); // Trùng Model -> Hiện cảnh báo đỏ
+                    } else {
+                        warningEl.classList.add('hidden');
+                    }
+                },
+
                 initMap: () => {
                     app.uploadMap = L.map('upload-map').setView([10.762622, 106.660172], 13);
                     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -4981,6 +5062,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             window.sb.from('vehicles').select('*').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
+                        app.upload.existingVehiclesList = existingVehicles || [];
 
                         // Tìm các hậu tố đã tồn tại trong DB
                         let existingSuffixes = [];
@@ -5861,6 +5943,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             mapEl.style.display = 'none';
                         }
                     } catch (e) { mapEl.style.display = 'none'; }
+                },
+
+                triggerRouteSuggestion: (inputId, suggestionId, query) => {
+                    const box = document.getElementById(suggestionId);
+                    if (!box) return;
+                    const staticList = ['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
+                    // Nếu rỗng thì hiện tất cả, nếu nhập chữ thì lọc ra
+                    const filtered = query.length === 0 ? staticList : staticList.filter(v => v.toLowerCase().includes(query.toLowerCase()));
+
+                    if (filtered.length > 0) {
+                        box.innerHTML = filtered.map(v => `<div class="suggestion-item" onmousedown="event.preventDefault(); document.getElementById('${inputId}').value = '${v}'; document.getElementById('${suggestionId}').classList.remove('active');">${v}</div>`).join('');
+                        box.classList.add('active');
+                    } else { box.classList.remove('active'); }
                 },
 
                 triggerSuggestion: async (inputId, suggestionId, query, field = 'model') => {
