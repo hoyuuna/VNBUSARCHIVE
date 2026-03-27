@@ -2517,12 +2517,13 @@
                 activeIndex: 0,
                 init: async () => {
                     try {
-                        const res = await fetch('/announcement.json');
-                        if (!res.ok) return;
+                        // Fetch latest announcements from Discord via Vercel function
+                        const res = await fetch('/api/news');
+                        if (!res.ok) throw new Error("Không thể tải bảng tin");
                         const data = await res.json();
 
                         if (Array.isArray(data) && data.length > 0) {
-                            app.newsboard.data = data;
+                            app.newsboard.data = data.sort((a, b) => b.id.localeCompare(a.id));
                             app.newsboard.renderSidebar();
                             app.newsboard.renderContent(0);
 
