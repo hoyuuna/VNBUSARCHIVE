@@ -5299,12 +5299,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 e.target.value = ''; URL.revokeObjectURL(url); return;
                             }
 
+                            // --- THÊM CHECK TỐI THIỂU 1080P Ở ĐÂY ---
+                            if (h < 1080) {
+                                app.ui.showAlert(`Độ phân giải ảnh quá thấp (${w}x${h}). Yêu cầu kích thước tối thiểu đạt chuẩn 1080p (Chiều cao ảnh phải ≥ 1080px).`);
+                                e.target.value = ''; URL.revokeObjectURL(url); return;
+                            }
+                            // ----------------------------------------
+
                             const ratio = w / h;
-                            const validRatios = [16 / 9, 3 / 2, 4 / 3];
+                            const validRatios =[16 / 9, 3 / 2, 4 / 3];
                             const isValid = validRatios.some(r => Math.abs(ratio - r) < 0.05);
 
                             if (!isValid) {
-                                app.ui.showAlert("Tỉ lệ ảnh không đúng quy định (Phải là 16:9, 3:2 hoặc 4:3).");
+                                app.ui.showAlert(`Tỉ lệ ảnh không đúng quy định (Tỉ lệ hiện tại: ${(w/h).toFixed(2)}). Phải là 16:9, 3:2 hoặc 4:3.`);
                                 e.target.value = ''; URL.revokeObjectURL(url); return;
                             }
 
