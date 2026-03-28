@@ -3357,20 +3357,22 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     try {
                         let prefs = JSON.parse(localStorage.getItem('vnbus_prefs'));
-                        if (!prefs) return recSection.classList.add('hidden');
-
-                        // Lấy ra Top 1 cho từng hạng mục
+                        
+                        // Lấy ra Top 1 lịch sử xem cho từng hạng mục từ localStorage
                         const getTop = (obj) => Object.keys(obj).reduce((a, b) => obj[a] > obj[b] ? a : b, '');
-                        const topRoute = getTop(prefs.routes || {});
-                        const topOp = getTop(prefs.ops || {});
-                        const topModel = getTop(prefs.models || {});
+                        const topRoute = prefs ? getTop(prefs.routes || {}) : null;
+                        const topOp = prefs ? getTop(prefs.ops || {}) : null;
+                        const topModel = prefs ? getTop(prefs.models || {}) : null;
 
-                        if (!topRoute && !topOp && !topModel) return recSection.classList.add('hidden');
+                        // Nếu không đăng nhập và cũng không có lịch sử duyệt thì ẩn luôn
+                        if (!app.user && !topRoute && !topOp && !topModel) {
+                            return recSection.classList.add('hidden');
+                        }
 
                         recSection.classList.remove('hidden');
                         recGrid.innerHTML = '<div class="col-span-full text-center py-2 text-xs font-bold text-gray-700"><i class="fa-solid fa-spinner fa-spin"></i> Đang chọn lọc...</div>';
 
-                        // Lấy 100 ảnh mới nhất
+                        // Lấy 100 ảnh mới nhất đã duyệt
                         const { data: recentPhotos } = await window.sb
                             .from('photos')
                             .select('*, vehicles(*)')
@@ -3380,26 +3382,106 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                         if (!recentPhotos || recentPhotos.length === 0) return recSection.classList.add('hidden');
 
-                        // Lọc các ảnh khớp với ít nhất 1 điều kiện
-                        let matched = recentPhotos.filter(p => {
-                            const v = p.vehicles;
-                            if (!v) return false;
-                            return (topRoute && v.route_no === topRoute) ||
-                                (topOp && v.operator === topOp) ||
-                                (topModel && v.model === topModel);
-                        });
+                        let matched =[];
 
-                        // Lọc trùng ID
-                        matched = Array.from(new Map(matched.map(item => [item.id, item])).values());
+                        if (!app.user) {
+                            // ==============================================
+                            // LOGIC 1: KHI CHƯA ĐĂNG NHẬP (GIỮ NGUYÊN NHƯ CŨ)
+                            // ==============================================
+                            matched = recentPhotos.filter(p => {
+                                const v = p.vehicles;
+                                if (!v) return false;
+                                return (topRoute && v.route_no === topRoute) ||
+                                    (topOp && v.operator === topOp) ||
+                                    (topModel && v.model === topModel);
+                            });
 
-                        // Đảo ngẫu nhiên và lấy tối đa 8 ảnh
-                        matched = matched.sort(() => 0.5 - Math.random()).slice(0, 8);
+                            // Lọc trùng ID, đảo ngẫu nhiên và lấy 8 ảnh
+                            matched = Array.from(new Map(matched.map(item => [item.id, item])).values());
+                            matched = matched.sort(() => 0.5 - Math.random()).slice(0, 8);
+                        } else {
+                            // ==============================================
+                            // LOGIC 2: KHI ĐÃ ĐĂNG NHẬP (CÓ TÍNH ĐIỂM ƯU TIÊN)
+                            // ==============================================
+                            let likedRoutes = new Set();
+                            let likedOps = new Set();
+                            let likedModels = new Set();
+                            let likedPhotoIds = new Set();
+
+                            // Lấy danh sách ảnh user đã Like từ DB
+                            const { data: likedData } = await window.sb.from('photo_likes').select('photo_id').eq('user_id', app.user.id);
+                            const likedIds = likedData ? likedData.map(l => l.photo_id) :[];
+
+                            if (likedIds.length > 0) {
+                                likedIds.forEach(id => likedPhotoIds.add(id));
+                                
+                                // Truy xuất thông tin (Tuyến, Đơn vị, Model) của các ảnh đã like
+                                const { data: likedPhotos } = await window.sb
+                                    .from('photos')
+                                    .select('vehicles(route_no, operator, model)')
+                                    .in('id', likedIds);
+                                    
+                                if (likedPhotos) {
+                                    likedPhotos.forEach(p => {
+                                        if (p.vehicles) {
+                                            if (p.vehicles.route_no && p.vehicles.route_no !== '---') likedRoutes.add(p.vehicles.route_no);
+                                            if (p.vehicles.operator && p.vehicles.operator !== '---') likedOps.add(p.vehicles.operator);
+                                            if (p.vehicles.model && p.vehicles.model !== '---') likedModels.add(p.vehicles.model);
+                                        }
+                                    });
+                                }
+                            }
+
+                            // Nếu user chưa like gì và cũng không có LocalStorage thì ẩn
+                            if (likedIds.length === 0 && !topRoute && !topOp && !topModel) {
+                                return recSection.classList.add('hidden');
+                            }
+
+                            // Quét và chấm điểm 100 ảnh mới nhất
+                            let scoredPhotos =[];
+                            recentPhotos.forEach(p => {
+                                // Bỏ qua ảnh user đã thả tim rồi (để luôn gợi ý ảnh mới mẻ)
+                                if (likedPhotoIds.has(p.id)) return; 
+
+                                const v = p.vehicles;
+                                if (!v) return;
+
+                                let score = 0;
+                                
+                                // 1 ĐIỂM: Dành cho các thông số hiện tại có sẵn trong LocalStorage
+                                if (topRoute && v.route_no === topRoute) score += 1;
+                                if (topOp && v.operator === topOp) score += 1;
+                                if (topModel && v.model === topModel) score += 1;
+
+                                // 2 ĐIỂM: Dành cho các thông số ưu tiên mà User đã thả tim
+                                if (v.route_no && likedRoutes.has(v.route_no)) score += 2;
+                                if (v.operator && likedOps.has(v.operator)) score += 2;
+                                if (v.model && likedModels.has(v.model)) score += 2;
+
+                                if (score > 0) {
+                                    p._score = score;
+                                    scoredPhotos.push(p);
+                                }
+                            });
+
+                            // Lọc trùng ID
+                            scoredPhotos = Array.from(new Map(scoredPhotos.map(item => [item.id, item])).values());
+                            
+                            // Sắp xếp theo điểm giảm dần. Nếu bằng điểm thì xáo trộn ngẫu nhiên để không bị lặp.
+                            scoredPhotos.sort((a, b) => {
+                                if (b._score !== a._score) return b._score - a._score;
+                                return 0.5 - Math.random();
+                            });
+
+                            // Lấy 8 ảnh cao điểm nhất
+                            matched = scoredPhotos.slice(0, 8);
+                        }
 
                         if (matched.length === 0) return recSection.classList.add('hidden');
 
                         recGrid.innerHTML = matched.map(p => `
                             <div class="relative group cursor-pointer aspect-square rounded-md overflow-hidden shadow-sm hover:shadow-lg transition-all border border-white/40" onclick="app.views.loadDetail(${p.id})">
-                                <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-2 text-white">
                                     <div class="text-[10px] font-bold truncate tracking-wide">${p.license_plate}</div>
                                 </div>
@@ -3407,6 +3489,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         `).join('');
 
                     } catch (e) {
+                        console.error("Recommend logic error:", e);
                         recSection.classList.add('hidden');
                     }
                 },
