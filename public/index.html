@@ -2328,7 +2328,7 @@
                                     <div class="flex gap-1">
                                         <input type="text" id="avatar-url-input" placeholder="Link .png / .jpg"
                                             class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
-                                        <button onclick="app.auth.updateAvatar()"
+                                        <button id="update-avatar-btn" onclick="app.auth.updateAvatar()"
                                             class="bg-black text-white px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition"
                                             title="Lưu"><i class="fa-solid fa-check"></i></button>
                                         <button onclick="app.auth.resetAvatar()"
@@ -2481,7 +2481,7 @@
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
 
-        const DEFAULT_AVATAR = 'https://wsrv.nl/?url=https://i.postimg.cc/t43kKTM3/Them-tieu-de-(12).png&we';
+        const DEFAULT_AVATAR = 'https://wsrv.nl/?url=https://files.catbox.moe/zzh1q1.png&we';
 
         window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -6257,23 +6257,84 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (error) app.ui.showAlert(error.message);
                     else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
                 },
-                updateAvatar: async () => {
+                updateAvatar: () => {
                     if (!app.user) return;
-                    const url = document.getElementById('avatar-url-input').value.trim();
-                    if (!url) return app.ui.showAlert("Vui lòng nhập link ảnh.");
-                    if (url.toLowerCase().includes('.gif')) return app.ui.showAlert("Hệ thống không hỗ trợ ảnh GIF làm avatar.");
-                    if (!url.match(/\.(jpeg|jpg|png)(\?.*)?$/i)) return app.ui.showAlert("Link ảnh không hợp lệ. Vui lòng sử dụng link có đuôi .png, .jpg hoặc .jpeg");
 
-                    try {
-                        const { error } = await window.sb.from('profiles').update({ avatar_url: url }).eq('id', app.user.id);
-                        if (error) throw error;
+                    // Lấy nút để hiện trạng thái tải
+                    const updateAvatarBtn = document.getElementById('update-avatar-btn');
 
-                        app.ui.showAlert("Cập nhật Avatar thành công!");
-                        document.getElementById('avatar-url-input').value = '';
-                        app.views.loadAccount();
-                    } catch (err) {
-                        app.ui.showAlert("Lỗi khi cập nhật Avatar: " + err.message);
-                    }
+                    // Tạo một input file ẩn để mở hộp thoại chọn ảnh
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/jpeg, image/png, image/webp';
+                    
+                    fileInput.onchange = async (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+
+                        // Giới hạn dung lượng < 3MB
+                        if (file.size > 3 * 1024 * 1024) {
+                            return app.utils.showToast('Ảnh quá lớn! Vui lòng chọn ảnh dưới 3MB.', 'error');
+                        }
+
+                        const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
+                        if (updateAvatarBtn) {
+                            updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...';
+                            updateAvatarBtn.disabled = true;
+                        }
+                        app.utils.showToast('Đang tải ảnh lên...', 'info');
+
+                        try {
+                            // Chuyển file thành Base64 để gửi lên API
+                            const reader = new FileReader();
+                            reader.readAsDataURL(file);
+                            reader.onload = async () => {
+                                const base64Image = reader.result;
+
+                                // Gọi API upload (gửi kèm cờ isAvatar: true)
+                                const res = await fetch('/api/upload', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        imageBase64: base64Image,
+                                        userId: app.user.id,
+                                        isAvatar: true // Bật cờ này để API biết là upload Avatar
+                                    })
+                                });
+
+                                const data = await res.json();
+                                
+                                if (data.success) {
+                                    app.user.user_metadata.avatar_url = data.url;
+                                    
+                                    // Cập nhật lại UI hiển thị ngay lập tức (dùng link proxy để load nhanh)
+                                    const proxiedUrl = app.utils.getProxiedUrl(data.url);
+                                    const avatarImg = document.getElementById('acc-avatar-img');
+                                    const avatarIcon = document.getElementById('acc-avatar-icon');
+                                    if (avatarImg && avatarIcon) {
+                                        avatarImg.src = proxiedUrl;
+                                        avatarImg.classList.remove('hidden');
+                                        avatarIcon.classList.add('hidden');
+                                    }
+                                    
+                                    app.utils.showToast('Cập nhật ảnh đại diện thành công!', 'success');
+                                } else {
+                                    throw new Error(data.error || 'Lỗi upload');
+                                }
+                            };
+                        } catch (error) {
+                            console.error('Avatar update error:', error);
+                            app.utils.showToast('Cập nhật thất bại: ' + error.message, 'error');
+                        } finally {
+                            if (updateAvatarBtn) {
+                                updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-check"></i>';
+                                updateAvatarBtn.disabled = false;
+                            }
+                        }
+                    };
+                    
+                    // Kích hoạt việc chọn file
+                    fileInput.click();
                 },
 
                 resetAvatar: async () => {
