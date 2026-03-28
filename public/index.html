@@ -6273,17 +6273,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             return app.ui.showAlert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 3MB.');
                         }
 
+                        // Lấy text cũ và Disable nút ngay lập tức
                         const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
                         if (updateAvatarBtn) {
-                            updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên...';
+                            updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang upload...';
                             updateAvatarBtn.disabled = true;
+                            updateAvatarBtn.classList.add('opacity-50', 'cursor-not-allowed');
                         }
 
-                        try {
-                            // Chuyển file thành Base64 để gửi lên API
-                            const reader = new FileReader();
-                            reader.readAsDataURL(file);
-                            reader.onload = async () => {
+                        // Đọc file
+                        const reader = new FileReader();
+                        reader.readAsDataURL(file);
+                        
+                        // Xử lý gửi API nằm trong onload
+                        reader.onload = async () => {
+                            try {
                                 const base64Image = reader.result;
 
                                 // Gọi API upload (gửi kèm cờ isAvatar: true)
@@ -6300,6 +6304,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 const data = await res.json();
                                 
                                 if (data.success) {
+                                    // Đảm bảo object user_metadata tồn tại
+                                    app.user.user_metadata = app.user.user_metadata || {};
                                     app.user.user_metadata.avatar_url = data.url;
                                     
                                     // Cập nhật lại UI hiển thị ngay lập tức
@@ -6316,16 +6322,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 } else {
                                     throw new Error(data.error || 'Lỗi upload');
                                 }
-                            };
-                        } catch (error) {
-                            console.error('Avatar update error:', error);
-                            app.ui.showAlert('Cập nhật thất bại: ' + error.message);
-                        } finally {
-                            if (updateAvatarBtn) {
-                                updateAvatarBtn.innerHTML = btnOriginalText || '<i class=\"fa-solid fa-upload\"></i> Tải ảnh lên';
-                                updateAvatarBtn.disabled = false;
+                            } catch (error) {
+                                console.error('Avatar update error:', error);
+                                app.ui.showAlert('Cập nhật thất bại: ' + error.message);
+                            } finally {
+                                // Chỉ mở lại nút sau khi toàn bộ quá trình API đã trả kết quả
+                                if (updateAvatarBtn) {
+                                    updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload"></i> Tải ảnh lên';
+                                    updateAvatarBtn.disabled = false;
+                                    updateAvatarBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                                }
                             }
-                        }
+                        };
                     };
                     
                     // Kích hoạt việc chọn file
@@ -6875,7 +6883,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             introMessage: 'Xin chào! 👋 Chúng tôi có thể giúp gì cho bạn hôm nay? 😁',
             autoResponse: 'Cảm ơn bạn đã liên hệ VNBUSARCHIVE 😆 Bạn sẽ nhận được phản hồi từ admin sớm!',
             autoNoResponse: 'Uh oh, có vẻ chưa có admin nào online cả 😦 Bạn đợi chút nhé!',
-            mainColor: "#000000",
+            mainColor: "#00ACF0",
             alwaysUseFloatingButton: true
         };
     </script>
