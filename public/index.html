@@ -1118,7 +1118,7 @@
     <!-- LOADING SCREEN -->
     <div id="loading-screen">
         <div class="brand-container">
-            <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE Logo" class="logo">
+            <img src="https://wsrv.nl/?url=https://files.catbox.moe/crxvn6.png&we" alt="VNBUSARCHIVE Logo" class="logo" decoding="async">
             <div class="text-wrapper">
                 <div class="text-inner"><span>VNBUSARCHIVE</span></div>
             </div>
@@ -1493,7 +1493,7 @@
                 <div class="p-8 md:p-10">
                     <!-- Header -->
                     <div class="flex items-center justify-center gap-3 mb-8">
-                        <img src="https://files.catbox.moe/crxvn6.png" alt="Logo" class="h-10 drop-shadow-sm">
+                        <img src="https://wsrv.nl/?url=https://files.catbox.moe/crxvn6.png&we" alt="Logo" class="h-10 drop-shadow-sm" loading="lazy" decoding="async">
                         <h1
                             class="font-watermark font-extrabold italic text-2xl tracking-tight text-vbs-dark mt-1 drop-shadow-sm">
                             VNBUSARCHIVE
@@ -1622,8 +1622,8 @@
                 class="w-full max-w-7xl bg-white/80 backdrop-blur-md border border-white/20 shadow-island rounded-2xl pointer-events-auto transition-all duration-300">
                 <div class="flex flex-wrap md:flex-nowrap justify-between items-center px-4 py-2 md:h-16">
                     <a href="/" class="flex items-center gap-2 cursor-pointer md:mb-0 mr-auto no-underline shrink-0">
-                        <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE"
-                            class="h-8 md:h-10 w-auto object-contain">
+                        <img src="https://wsrv.nl/?url=https://files.catbox.moe/crxvn6.png&we" alt="VNBUSARCHIVE"
+                            class="h-8 md:h-10 w-auto object-contain" decoding="async">
                     </a>
 
                     <nav
@@ -2305,7 +2305,7 @@
                             <div
                                 class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl text-gray-400 border border-gray-200 overflow-hidden relative group">
                                 <i id="acc-avatar-icon" class="fa-solid fa-user"></i>
-                                <img id="acc-avatar-img" src="" class="hidden w-full h-full object-cover z-10">
+                                <img id="acc-avatar-img" src="" loading="lazy" decoding="async" class="hidden w-full h-full object-cover z-10">
                             </div>
                             <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
                             <p id="acc-email" class="text-sm text-gray-500 mb-2">...</p>
@@ -2452,8 +2452,8 @@
                 <!-- Cụm Logo và Bản quyền -->
                 <div class="flex flex-col items-center md:items-start gap-1">
                     <div class="flex items-center gap-2">
-                        <img src="https://files.catbox.moe/crxvn6.png" alt="VNBUSARCHIVE Logo"
-                            class="h-8 md:h-10 w-auto object-contain">
+                        <img src="https://wsrv.nl/?url=https://files.catbox.moe/crxvn6.png&we" alt="VNBUSARCHIVE Logo"
+                            class="h-8 md:h-10 w-auto object-contain" loading="lazy" decoding="async">
                         <span class="font-extrabold italic text-lg md:text-xl tracking-wider text-black"
                             style="font-family: 'Montserrat', sans-serif;">VNBUSARCHIVE</span>
                     </div>
@@ -2481,7 +2481,7 @@
         const SUPABASE_URL = 'https://odhbctmncpvftxhqgfri.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kaGJjdG1uY3B2ZnR4aHFnZnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc0MjgzNTIsImV4cCI6MjA4MzAwNDM1Mn0.MW9wwTy8mHfllPit-Ed1qOA8wStNTkwjTFrNR-NWmmU';
 
-        const DEFAULT_AVATAR = 'https://i.postimg.cc/t43kKTM3/Them-tieu-de-(12).png';
+        const DEFAULT_AVATAR = 'https://wsrv.nl/?url=https://i.postimg.cc/t43kKTM3/Them-tieu-de-(12).png&we';
 
         window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -3049,12 +3049,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (!uError && usersData && usersData.length > 0) {
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
-                                const avatarSrc = user.avatar_url ? user.avatar_url.replace(/"/g, '&quot;') : DEFAULT_AVATAR;
+                                // Dùng proxy để tối ưu avatar
+                                const rawAvatar = user.avatar_url ? user.avatar_url.replace(/"/g, '&quot;') : null;
+                                const avatarSrc = rawAvatar ? app.utils.getProxiedUrl(rawAvatar) : DEFAULT_AVATAR;
                                 const safeUsername = app.utils.cleanText(user.username);
                                 const userBadges = app.utils.getBadgesHTML(user.id, user.role);
                                 cardsHTML += `
                                     <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${safeUsername}')">
-                                        <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
+                                        <img loading="lazy" decoding="async" src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
                                         <div class="overflow-hidden">
                                             <div class="font-bold text-black text-sm flex items-center truncate">${safeUsername} ${userBadges}</div>
                                             <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
@@ -3523,7 +3525,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             avatarImg.classList.remove('hidden');
                             avatarIcon.classList.add('hidden');
                         };
-                        avatarImg.src = profile.avatar_url;
+                        avatarImg.src = app.utils.getProxiedUrl(profile.avatar_url);
                         avatarImg.classList.remove('hidden');
                         avatarIcon.classList.add('hidden');
                     } else {
@@ -3735,12 +3737,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const statUploaderEl = document.getElementById('stat-uploader');
                     const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
 
-                    const safeAvatar = photo.profiles?.avatar_url ? photo.profiles.avatar_url.replace(/"/g, '&quot;') : DEFAULT_AVATAR;
+                    const safeAvatar = photo.profiles?.avatar_url ? app.utils.getProxiedUrl(photo.profiles.avatar_url.replace(/"/g, '&quot;')) : DEFAULT_AVATAR;
 
                     if (photo.profiles?.avatar_url) {
-                        statUploaderEl.innerHTML = `<img src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
+                        statUploaderEl.innerHTML = `<img loading="lazy" decoding="async" src="${safeAvatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
                     } else {
-                        statUploaderEl.innerHTML = `<img src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
+                        statUploaderEl.innerHTML = `<img loading="lazy" decoding="async" src="${DEFAULT_AVATAR}" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
                     }
                     statUploaderEl.onclick = () => app.views.loadUserProfile(photo.profiles?.username);
 
