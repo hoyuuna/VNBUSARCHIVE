@@ -5612,7 +5612,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 cleanupVehicle: async (plate) => {
                     if (!plate) return;
                     try {
-                        const { data, error } = await window.sb.from('photos').select('id').eq('license_plate', plate).in('status', ['approved', 'pending']).limit(1);
+                        // SỬA Ở ĐÂY: Quét toàn bộ ảnh (bao gồm cả denied)
+                        // Nếu xe vẫn còn ảnh denied thì không được xóa xe, để tránh bị xóa dây chuyền.
+                        const { data, error } = await window.sb.from('photos').select('id').eq('license_plate', plate).limit(1);
                         if (!error && (!data || data.length === 0)) {
                             await window.sb.from('vehicles').delete().eq('license_plate', plate);
                             await window.sb.from('vehicle_history').delete().eq('license_plate', plate);
