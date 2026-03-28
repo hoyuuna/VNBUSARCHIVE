@@ -6,7 +6,8 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
     try {
-        const { imageBase64, metadata, userId } = req.body;
+        // Thêm isAvatar vào destructuring
+        const { imageBase64, metadata, userId, isAvatar } = req.body;
 
         const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
         const buffer = Buffer.from(base64Data, 'base64');
@@ -14,7 +15,7 @@ export default async function handler(req, res) {
 
         const formData = new FormData();
         formData.append('reqtype', 'fileupload');
-        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2');
+        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Hash Catbox của bạn
         formData.append('fileToUpload', blob, 'image.jpg');
 
         const cbRes = await fetch('https://catbox.moe/user/api.php', {
@@ -28,6 +29,24 @@ export default async function handler(req, res) {
             throw new Error(publicUrl || 'Lỗi upload lên Catbox');
         }
 
+        // ==========================================
+        // NẾU LÀ UPLOAD AVATAR: Lưu vào bảng profiles và dừng lại
+        // ==========================================
+        if (isAvatar) {
+            const { error: profileErr } = await supabase
+                .from('profiles')
+                .update({ avatar_url: publicUrl })
+                .eq('id', userId);
+            
+            if (profileErr) throw profileErr;
+
+            // Trả về URL thẳng cho Frontend cập nhật UI
+            return res.status(200).json({ success: true, url: publicUrl });
+        }
+
+        // ==========================================
+        // NẾU LÀ ĐĂNG ẢNH XE: Chạy tiếp logic cũ
+        // ==========================================
         const { error: vError } = await supabase
             .from('vehicles')
             .upsert({
@@ -51,7 +70,7 @@ export default async function handler(req, res) {
                 status: 'pending',
                 camera_model: metadata.camera_model,
                 exif_params: metadata.exif_params,
-                taken_at: metadata.taken_at // <--- ĐÃ FIX LỖI Ở ĐÂY: Thêm trường ngày chụp vào DB
+                taken_at: metadata.taken_at
             })
             .select()
             .single();
