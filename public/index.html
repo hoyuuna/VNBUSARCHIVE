@@ -2323,20 +2323,17 @@
                                     nhật Avatar</button>
                                 <div id="change-avatar-form"
                                     class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
-                                    <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">URL ảnh
-                                        Avatar mới</label>
-                                    <div class="flex gap-1">
-                                        <input type="text" id="avatar-url-input" placeholder="Link .png / .jpg"
-                                            class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
+                                    <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Ảnh đại diện mới</label>
+                                    <div class="flex gap-2">
                                         <button id="update-avatar-btn" onclick="app.auth.updateAvatar()"
-                                            class="bg-black text-white px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition"
-                                            title="Lưu"><i class="fa-solid fa-check"></i></button>
+                                            class="flex-1 bg-black text-white px-3 py-2 text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm">
+                                            <i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên từ máy
+                                        </button>
                                         <button onclick="app.auth.resetAvatar()"
-                                            class="bg-gray-200 text-gray-700 px-2 py-1.5 text-xs font-bold rounded hover:bg-gray-300 transition"
+                                            class="bg-gray-200 text-gray-700 px-3 py-2 text-xs font-bold rounded hover:bg-gray-300 transition shadow-sm"
                                             title="Reset về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
                                     </div>
-                                    <p class="text-[9px] text-gray-400 mt-1 italic">Không hỗ trợ tải lên trực tiếp hoặc
-                                        .gif</p>
+                                    <p class="text-[9px] text-gray-400 mt-1 italic">Hỗ trợ .jpg, .png, .webp (Dưới 3MB)</p>
                                 </div>
 
                                 <!-- NÚT & FORM ĐỔI USERNAME -->
@@ -6260,7 +6257,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 updateAvatar: () => {
                     if (!app.user) return;
 
-                    // Lấy nút để hiện trạng thái tải
                     const updateAvatarBtn = document.getElementById('update-avatar-btn');
 
                     // Tạo một input file ẩn để mở hộp thoại chọn ảnh
@@ -6274,15 +6270,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                         // Giới hạn dung lượng < 3MB
                         if (file.size > 3 * 1024 * 1024) {
-                            return app.utils.showToast('Ảnh quá lớn! Vui lòng chọn ảnh dưới 3MB.', 'error');
+                            return app.ui.showAlert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 3MB.');
                         }
 
                         const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
                         if (updateAvatarBtn) {
-                            updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...';
+                            updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải lên...';
                             updateAvatarBtn.disabled = true;
                         }
-                        app.utils.showToast('Đang tải ảnh lên...', 'info');
 
                         try {
                             // Chuyển file thành Base64 để gửi lên API
@@ -6298,7 +6293,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     body: JSON.stringify({
                                         imageBase64: base64Image,
                                         userId: app.user.id,
-                                        isAvatar: true // Bật cờ này để API biết là upload Avatar
+                                        isAvatar: true
                                     })
                                 });
 
@@ -6307,7 +6302,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 if (data.success) {
                                     app.user.user_metadata.avatar_url = data.url;
                                     
-                                    // Cập nhật lại UI hiển thị ngay lập tức (dùng link proxy để load nhanh)
+                                    // Cập nhật lại UI hiển thị ngay lập tức
                                     const proxiedUrl = app.utils.getProxiedUrl(data.url);
                                     const avatarImg = document.getElementById('acc-avatar-img');
                                     const avatarIcon = document.getElementById('acc-avatar-icon');
@@ -6317,17 +6312,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                         avatarIcon.classList.add('hidden');
                                     }
                                     
-                                    app.utils.showToast('Cập nhật ảnh đại diện thành công!', 'success');
+                                    app.ui.showAlert('Cập nhật ảnh đại diện thành công!');
                                 } else {
                                     throw new Error(data.error || 'Lỗi upload');
                                 }
                             };
                         } catch (error) {
                             console.error('Avatar update error:', error);
-                            app.utils.showToast('Cập nhật thất bại: ' + error.message, 'error');
+                            app.ui.showAlert('Cập nhật thất bại: ' + error.message);
                         } finally {
                             if (updateAvatarBtn) {
-                                updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-check"></i>';
+                                updateAvatarBtn.innerHTML = btnOriginalText || '<i class=\"fa-solid fa-upload\"></i> Tải ảnh lên';
                                 updateAvatarBtn.disabled = false;
                             }
                         }
@@ -6880,7 +6875,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             introMessage: 'Xin chào! 👋 Chúng tôi có thể giúp gì cho bạn hôm nay? 😁',
             autoResponse: 'Cảm ơn bạn đã liên hệ VNBUSARCHIVE 😆 Bạn sẽ nhận được phản hồi từ admin sớm!',
             autoNoResponse: 'Uh oh, có vẻ chưa có admin nào online cả 😦 Bạn đợi chút nhé!',
-            mainColor: "#00ACF0",
+            mainColor: "#000000",
             alwaysUseFloatingButton: true
         };
     </script>
