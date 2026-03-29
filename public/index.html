@@ -1771,7 +1771,14 @@
                             duyệt</span></div>
                 </div>
 
-                <div id="search-profile-cards" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+                <div id="search-profile-cards" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-3">
+                </div>
+                <!-- THÊM CONTAINER NÚT XEM THÊM THẺ KẾT QUẢ Ở ĐÂY -->
+                <div id="load-more-cards-container" class="text-center mb-6 hidden">
+                    <button onclick="app.views.loadMoreSearchCards()"
+                        class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">
+                        Xem thêm kết quả <i class="fa-solid fa-chevron-down ml-1"></i>
+                    </button>
                 </div>
 
                 <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -2510,6 +2517,8 @@
             suggestionTimeouts: {},
             suggestionControllers: {},
             currentSearchResults: [],
+            currentSearchCards: [],
+            loadedSearchCardsCount: 0,
             activeAnnouncements: [],
             topUploaders: {},
             newsboard: {
@@ -3022,6 +3031,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 const profileCardsContainer = document.getElementById('search-profile-cards');
                 profileCardsContainer.innerHTML = '';
                 profileCardsContainer.classList.add('hidden');
+                document.getElementById('load-more-cards-container')?.classList.add('hidden');
+                app.currentSearchCards = [];
+                app.loadedSearchCardsCount = 0;
 
                 let filterName = "Tất cả";
                 const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
@@ -3037,7 +3049,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
 
                 try {
-                    let cardsHTML = '';
+                    let cards = [];
 
                     // Lọc theo người đăng
                     if (filterType === 'uploader' || filterType === 'all') {
@@ -3055,7 +3067,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 const avatarSrc = rawAvatar ? app.utils.getProxiedUrl(rawAvatar) : DEFAULT_AVATAR;
                                 const safeUsername = app.utils.cleanText(user.username);
                                 const userBadges = app.utils.getBadgesHTML(user.id, user.role);
-                                cardsHTML += `
+                                cards.push(`
                                     <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${safeUsername}')">
                                         <img loading="lazy" decoding="async" src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
                                         <div class="overflow-hidden">
@@ -3063,7 +3075,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                             <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
                                         </div>
                                     </div>
-                                `;
+                                `);
                             }
                         }
                     }
@@ -3080,7 +3092,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 const safePlate = app.utils.cleanText(v.license_plate);
                                 const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
                                 const safeOp = app.utils.cleanText(v.operator);
-                                cardsHTML += `
+                                cards.push(`
                                     <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${safePlate}')">
                                         <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>
                                         <div class="overflow-hidden">
@@ -3088,15 +3100,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                             <div class="text-xs text-gray-500 truncate" title="${safeModel} - ${safeOp}">${safeModel} - ${safeOp}</div>
                                         </div>
                                     </div>
-                                `;
+                                `);
                             }
                         }
                     }
 
-                    if (cardsHTML) {
-                        profileCardsContainer.innerHTML = cardsHTML;
-                        profileCardsContainer.classList.remove('hidden');
-                    }
+                    app.currentSearchCards = cards;
+                    app.views.loadMoreSearchCards(true);
 
                     const { data: allPhotos, error } = await window.sb
                         .from('photos')
@@ -3266,6 +3276,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     document.getElementById('btn-clear-search').classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
                     document.getElementById('search-profile-cards').classList.add('hidden');
+                    document.getElementById('load-more-cards-container')?.classList.add('hidden');
                     app.search.setFilter('all', false);
 
                     app.loadedCount = 0;
@@ -3492,6 +3503,39 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } catch (e) {
                         console.error("Recommend logic error:", e);
                         recSection.classList.add('hidden');
+                    }
+                },
+
+                loadMoreSearchCards: (isInitial = false) => {
+                    const container = document.getElementById('search-profile-cards');
+                    const btnContainer = document.getElementById('load-more-cards-container');
+                    if (!container || !btnContainer) return;
+
+                    if (isInitial) {
+                        app.loadedSearchCardsCount = 0;
+                        container.innerHTML = '';
+                    }
+
+                    const start = app.loadedSearchCardsCount || 0;
+                    const limit = isInitial ? 4 : 12;
+                    const end = start + limit;
+
+                    const cardsToRender = app.currentSearchCards.slice(start, end);
+
+                    if (cardsToRender.length > 0) {
+                        container.innerHTML += cardsToRender.join('');
+                        container.classList.remove('hidden');
+
+                        app.loadedSearchCardsCount = start + cardsToRender.length;
+
+                        if (app.loadedSearchCardsCount >= app.currentSearchCards.length) {
+                            btnContainer.classList.add('hidden');
+                        } else {
+                            btnContainer.classList.remove('hidden');
+                        }
+                    } else if (isInitial) {
+                        container.classList.add('hidden');
+                        btnContainer.classList.add('hidden');
                     }
                 },
 
@@ -3986,7 +4030,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         // Gọi 3 luồng: Lấy thông tin xe, Lấy ảnh, Lấy lịch sử từ DB
                         const [vehicleRes, allPhotosRes, historyRes] = await Promise.all([
                             window.sb.from('vehicles').select('*').eq('license_plate', plate).single(),
-                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(operator, route_no)`).eq('license_plate', plate).eq('status', 'approved').order('taken_at', { ascending: false }),
+                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(operator, route_no)`)
+                                .eq('license_plate', plate)
+                                .eq('status', 'approved')
+                                .order('taken_at', { ascending: false, nullsFirst: false })
+                                .order('created_at', { ascending: false }),
                             window.sb.from('vehicle_history').select('*').eq('license_plate', plate).order('display_order', { ascending: true })
                         ]);
 
