@@ -1601,6 +1601,11 @@
                                 Quay lại trang chủ</button>
                         </div>
                     </form>
+
+                    <p class="text-[11px] text-gray-500 font-medium leading-relaxed drop-shadow-sm">
+                        Bằng việc sử dụng website, bạn đã mặc định đồng ý với<br>
+                        <a href="https://github.com/hoyuuna/VNBUSARCHIVE/blob/main/Policy.md" target="_blank" class="text-gray-600 font-bold underline decoration-gray-400 hover:text-black hover:decoration-black transition-colors">chính sách của chúng tôi</a>.
+                    </p>
                 </div>
             </div>
 
@@ -1808,8 +1813,7 @@
             <div id="detail" class="view-section">
                 <div
                     class="text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm inline-flex items-center gap-2">
-                    <span onclick="app.views.switch('home')"
-                        class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
+                    <span class="crumb-back cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
                     <i class="fa-solid fa-chevron-right text-[10px]"></i>
                     <span id="crumb-model" class="font-bold text-black">...</span>
                 </div>
@@ -2041,8 +2045,7 @@
                 <div class="max-w-3xl mx-auto">
                     <div
                         class="text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm inline-flex items-center gap-2">
-                        <span onclick="app.views.switch('home')"
-                            class="cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
+                        <span class="crumb-back cursor-pointer hover:text-black font-medium transition-colors">Trang chủ</span>
                         <i class="fa-solid fa-chevron-right text-[10px]"></i>
                         <span class="font-bold text-black">Liên hệ hỗ trợ</span>
                     </div>
@@ -2661,6 +2664,7 @@
                 }
 
                 window.onpopstate = () => app.handleRoute();
+                app.utils.updateBreadcrumbs();
                 app.handleRoute();
 
                 document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
@@ -3041,7 +3045,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             .from('profiles')
                             .select('id, username, avatar_url, role')
                             .ilike('username', `%${query}%`)
-                            .limit(5);
+                            .limit(999999);
 
                         if (!uError && usersData && usersData.length > 0) {
                             for (const user of usersData) {
@@ -3069,7 +3073,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const { data: vData } = await window.sb.from('vehicles')
                             .select('*')
                             .or(`license_plate.ilike.%${query}%,model.ilike.%${query}%,operator.ilike.%${query}%`)
-                            .limit(5);
+                            .limit(999999);
 
                         if (vData && vData.length > 0) {
                             for (const v of vData) {
@@ -3100,7 +3104,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         .eq('status', 'approved')
                         .order('taken_at', { ascending: false, nullsFirst: false })
                         .order('created_at', { ascending: false })
-                        .limit(500);
+                        .limit(999999);
 
                     if (error) throw error;
 
@@ -5809,6 +5813,32 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             utils: {
+                updateBreadcrumbs: () => {
+                    let backName = "Trang chủ";
+                    let backUrl = "/";
+                    try {
+                        const referrer = document.referrer;
+                        if (referrer && referrer.startsWith(window.location.origin)) {
+                            const url = new URL(referrer);
+                            const path = url.pathname;
+                            backUrl = referrer;
+
+                            if (path === '/profile') backName = "Hồ sơ";
+                            else if (path.startsWith('/user/')) backName = "Hồ sơ (" + decodeURIComponent(path.split('/')[2]) + ")";
+                            else if (path.startsWith('/search') || path === '/search') backName = "Tìm kiếm";
+                            else if (path === '/upload') backName = "Đăng tải";
+                            else if (path === '/admin') backName = "Quản trị";
+                            else if (path.startsWith('/vehicle/')) backName = "Hồ sơ xe (" + decodeURIComponent(path.split('/')[2]) + ")";
+                            else if (path.startsWith('/photo/')) backName = "Quay lại ảnh";
+                        }
+                    } catch (e) { }
+
+                    document.querySelectorAll('.crumb-back').forEach(el => {
+                        el.innerText = backName;
+                        el.onclick = () => { window.location.href = backUrl; };
+                    });
+                },
+
                 // --- THÊM HÀM NÀY ĐỂ LÀM SẠCH DỮ LIỆU ---
                 cleanText: (str) => {
                     if (!str) return '';
