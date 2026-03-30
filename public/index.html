@@ -2992,19 +2992,8 @@
                     });
 
                 window.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'hidden') {
-                        const isUploading = document.getElementById('upload').classList.contains('active');
-                        if (isUploading) {
-                            app.ui.showAlert("Kết nối bị ngắt do chuyển tab hoặc không hoạt động. Vui lòng tải lại trang để đảm bảo upload ổn định.", () => {
-                                window.location.reload();
-                            });
-                        } else {
-                            app.ui.showAlert("Kết nối bị ngắt do chuyển tab hoặc không hoạt động. Web có thể hoạt động không ổn định. Bấm Đồng ý để tải lại trang, hoặc Hủy để tiếp tục sử dụng.",
-                                () => { window.location.reload(); },
-                                () => { console.log("User chose to ignore disconnect"); }
-                            );
-                        }
-                    } else if (document.visibilityState === 'visible') {
+                    // Chỉ cần khôi phục lại các thành phần khi người dùng quay lại tab, không hiển thị popup
+                    if (document.visibilityState === 'visible') {
                         if (!app.isReinitializing) {
                             app.reinitializeComponents();
                         }
