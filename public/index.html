@@ -2977,17 +2977,7 @@
                             console.log('🔌 Connected to Realtime');
                         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
                             console.error('🔌 Realtime Error:', err);
-                            const isUploading = document.getElementById('upload').classList.contains('active');
-                            if (isUploading) {
-                                app.ui.showAlert("Kết nối bị ngắt do lỗi mạng. Vui lòng tải lại trang để đảm bảo upload ổn định.", () => {
-                                    window.location.reload();
-                                });
-                            } else {
-                                app.ui.showAlert("Kết nối bị ngắt do lỗi mạng. Web có thể hoạt động không ổn định. Bấm Đồng ý để tải lại trang, hoặc Hủy để tiếp tục sử dụng.",
-                                    () => { window.location.reload(); },
-                                    () => { console.log("User chose to ignore disconnect"); }
-                                );
-                            }
+                            // Popup thông báo đã được tắt theo yêu cầu; chỉ log lỗi để debug.
                         }
                     });
 
