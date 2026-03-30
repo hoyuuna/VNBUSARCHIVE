@@ -2462,6 +2462,24 @@
                                 </div>
                             </div>
 
+                            <!-- ISLAND TỈ LỆ DUYỆT ẢNH -->
+                            <!-- Dòng comment này để Tailwind CDN sinh ra đủ CSS: from-green-100 from-red-100 text-green-600 text-red-600 -->
+                            <div id="approval-rate-island" class="hidden mt-4 relative overflow-hidden bg-white border border-vbs-border rounded-lg shadow-sm flex items-center p-3 sm:p-4">
+                                <!-- Phông nền hắt sáng từ viền trái -->
+                                <div id="approval-gradient" class="absolute top-0 left-0 h-full w-32 bg-gradient-to-r to-transparent pointer-events-none transition-colors duration-500"></div>
+                                
+                                <!-- Nội dung bên trái: Phần trăm -->
+                                <div class="relative z-10 shrink-0 w-20 sm:w-24 text-center pr-3 sm:pr-4 border-r border-gray-100">
+                                    <span id="approval-rate-value" class="text-3xl sm:text-4xl font-black tracking-tighter">0%</span>
+                                </div>
+                                
+                                <!-- Nội dung bên phải: Text -->
+                                <div class="relative z-10 flex-1 text-[10px] sm:text-[11px] text-gray-500 leading-relaxed pl-3 sm:pl-4 font-medium">
+                                    <p class="mb-1">Dữ liệu tham khảo, có thể sẽ thay đổi nếu bạn đã từng yêu cầu xóa ảnh.</p>
+                                    <p>Admin sẽ không dựa vào dữ liệu này để đình chỉ bạn.</p>
+                                </div>
+                            </div>
+
                             <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800" id="profile-photos-title">
                                 Ảnh của bạn</h4>
                             <div id="my-photos-grid" class="profile-photo-grid">
@@ -3918,6 +3936,42 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     document.getElementById('my-stat-photos').innerText = photos.length;
                     document.getElementById('my-stat-views').innerText = totalViews;
                     document.getElementById('my-stat-likes').innerText = totalLikes;
+
+                    // TÍNH TOÁN VÀ HIỂN THỊ TỈ LỆ DUYỆT ẢNH
+                    const approvalIsland = document.getElementById('approval-rate-island');
+                    if (isOwnProfile && photos.length > 0) {
+                        const approvedCount = photos.filter(p => p.status === 'approved').length;
+                        const deniedCount = photos.filter(p => p.status === 'denied').length;
+                        const processedCount = approvedCount + deniedCount;
+                        
+                        // Chỉ hiển thị nếu đã có ảnh được xử lý (tránh trường hợp chỉ có ảnh pending)
+                        if (processedCount > 0) {
+                            const rate = Math.round((approvedCount / processedCount) * 100);
+                            const rateValueEl = document.getElementById('approval-rate-value');
+                            const gradientEl = document.getElementById('approval-gradient');
+                            
+                            rateValueEl.innerText = `${rate}%`;
+                            
+                            // Reset các class màu cũ
+                            rateValueEl.classList.remove('text-green-600', 'text-red-600');
+                            gradientEl.classList.remove('from-green-100', 'from-red-100');
+                            
+                            // Đổ màu theo tỉ lệ (>= 85% là xanh, ngược lại là đỏ)
+                            if (rate >= 85) {
+                                rateValueEl.classList.add('text-green-600');
+                                gradientEl.classList.add('from-green-100');
+                            } else {
+                                rateValueEl.classList.add('text-red-600');
+                                gradientEl.classList.add('from-red-100');
+                            }
+                            
+                            approvalIsland.classList.remove('hidden');
+                        } else {
+                            approvalIsland.classList.add('hidden');
+                        }
+                    } else if (approvalIsland) {
+                        approvalIsland.classList.add('hidden'); // Ẩn nếu xem tài khoản người khác
+                    }
 
                     if (isOwnProfile) {
                         const likedGrid = document.getElementById('liked-photos-grid');
