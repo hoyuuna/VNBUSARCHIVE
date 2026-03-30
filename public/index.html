@@ -33,6 +33,8 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 
@@ -1193,6 +1195,31 @@
             </div>
         </div>
 
+        <!-- CROP MODAL -->
+        <div id="crop-modal" class="hidden fixed inset-0 z-[7000] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-4">
+            <div class="bg-white w-full max-w-4xl rounded-xl shadow-2xl flex flex-col overflow-hidden transform transition-all">
+                <div class="p-3 md:p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                    <h3 class="font-bold text-sm md:text-base uppercase text-black"><i class="fa-solid fa-crop-simple mr-2"></i> Cắt ảnh</h3>
+                    <button onclick="app.crop.close()" class="text-gray-500 hover:text-red-600 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="w-full bg-[#121212] relative flex items-center justify-center" style="height: 60vh; min-height: 300px;">
+                    <img id="crop-image" src="" style="max-width: 100%; max-height: 100%; display: block;">
+                </div>
+                <div class="p-4 bg-white border-t border-gray-200 flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <div id="crop-ratios" class="flex flex-wrap gap-2 w-full sm:w-auto justify-center">
+                        <span class="text-xs font-bold text-gray-500 self-center hidden sm:inline-block mr-1">Tỉ lệ:</span>
+                        <button type="button" onclick="app.crop.setRatio(16/9)" class="crop-ratio-btn px-3 py-1.5 text-xs border border-gray-300 rounded hover:bg-gray-100 font-bold transition" data-ratio="1.7777777777777777">16:9</button>
+                        <button type="button" onclick="app.crop.setRatio(3/2)" class="crop-ratio-btn px-3 py-1.5 text-xs border border-gray-300 rounded hover:bg-gray-100 font-bold transition" data-ratio="1.5">3:2</button>
+                        <button type="button" onclick="app.crop.setRatio(4/3)" class="crop-ratio-btn px-3 py-1.5 text-xs border border-gray-300 rounded hover:bg-gray-100 font-bold transition" data-ratio="1.3333333333333333">4:3</button>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto justify-end">
+                        <button type="button" onclick="app.crop.close()" class="px-5 py-2.5 bg-gray-100 border border-gray-300 text-gray-700 text-xs font-bold rounded-md hover:bg-gray-200 transition">Hủy</button>
+                        <button type="button" onclick="app.crop.apply()" class="px-5 py-2.5 bg-black text-white text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm"><i class="fa-solid fa-check mr-1"></i> Áp dụng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- CUSTOM PROMPT MODAL -->
         <div id="custom-prompt-modal"
             class="hidden fixed inset-0 z-[5000] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2157,6 +2184,11 @@
                                                 class="text-[11px] bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 px-2 py-1 rounded shadow-sm font-bold transition">
                                                 <i class="fa-solid fa-droplet-slash mr-1"></i> Che vật thể (0/3)
                                             </button>
+                                            <!-- Nút cắt ảnh -->
+                                            <button type="button" id="btn-crop-image" onclick="app.crop.open('main')"
+                                                class="text-[11px] bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 px-2 py-1 rounded shadow-sm font-bold transition">
+                                                <i class="fa-solid fa-crop-simple mr-1"></i> Cắt ảnh
+                                            </button>
                                         </div>
                                         <p class="text-[10px] text-gray-500 italic mt-1">* Nhấn vào chữ <b>&copy;
                                                 Tên</b> hoặc <b>Khung làm mờ</b> để kéo thả vị trí. Ở góc dưới phải
@@ -2521,6 +2553,177 @@
             loadedSearchCardsCount: 0,
             activeAnnouncements: [],
             topUploaders: {},
+            crop: {
+                cropper: null,
+                mode: 'main', // 'main' (ảnh xe) hoặc 'avatar'
+                originalFile: null,
+
+                open: (mode, file = null) => {
+                    app.crop.mode = mode;
+                    app.crop.originalFile = file || app.rawFile;
+                    
+                    if (!app.crop.originalFile) return;
+
+                    const url = URL.createObjectURL(app.crop.originalFile);
+                    const img = document.getElementById('crop-image');
+                    
+                    const modal = document.getElementById('crop-modal');
+                    const ratioContainer = document.getElementById('crop-ratios');
+                    
+                    modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+
+                    // Đợi load ảnh để lấy đúng kích thước gốc
+                    img.onload = () => {
+                        if (app.crop.cropper) {
+                            app.crop.cropper.destroy();
+                        }
+
+                        if (mode === 'main') {
+                            ratioContainer.classList.remove('hidden');
+                            
+                            // Tính tự động và chọn Preset gần giống với tỷ lệ ảnh gốc nhất
+                            const w = img.naturalWidth;
+                            const h = img.naturalHeight;
+                            const ratio = w / h;
+                            
+                            let targetRatio = 16/9;
+                            let minDiff = Math.abs(ratio - 16/9);
+                            
+                            [3/2, 4/3].forEach(r => {
+                                if (Math.abs(ratio - r) < minDiff) {
+                                    minDiff = Math.abs(ratio - r);
+                                    targetRatio = r;
+                                }
+                            });
+
+                            app.crop.cropper = new Cropper(img, {
+                                aspectRatio: targetRatio,
+                                viewMode: 1, // Không cho crop box vượt qua khỏi ảnh
+                                autoCropArea: 1,
+                            });
+                            app.crop.updateRatioButtons(targetRatio);
+
+                        } else if (mode === 'avatar') {
+                            ratioContainer.classList.add('hidden'); // Ẩn chọn tỉ lệ
+                            app.crop.cropper = new Cropper(img, {
+                                aspectRatio: 1, // Bắt buộc 1:1 hình vuông
+                                viewMode: 1,
+                                autoCropArea: 1,
+                            });
+                        }
+                    };
+                    img.src = url;
+                },
+
+                setRatio: (ratio) => {
+                    if (app.crop.cropper) {
+                        app.crop.cropper.setAspectRatio(ratio);
+                        app.crop.updateRatioButtons(ratio);
+                    }
+                },
+
+                updateRatioButtons: (activeRatio) => {
+                    document.querySelectorAll('.crop-ratio-btn').forEach(btn => {
+                        const r = parseFloat(btn.dataset.ratio);
+                        if (Math.abs(r - activeRatio) < 0.01) {
+                            btn.classList.add('bg-black', 'text-white', 'border-black');
+                            btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
+                        } else {
+                            btn.classList.remove('bg-black', 'text-white', 'border-black');
+                            btn.classList.add('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
+                        }
+                    });
+                },
+
+                close: () => {
+                    document.getElementById('crop-modal').classList.add('hidden');
+                    if (app.crop.cropper) {
+                        app.crop.cropper.destroy();
+                        app.crop.cropper = null;
+                    }
+                    app.ui.unlockScroll();
+                },
+
+                apply: () => {
+                    if (!app.crop.cropper) return;
+
+                    const btn = document.querySelector('#crop-modal button:last-child');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang cắt...';
+                    btn.disabled = true;
+
+                    setTimeout(() => {
+                        const canvas = app.crop.cropper.getCroppedCanvas({
+                            imageSmoothingEnabled: true,
+                            imageSmoothingQuality: 'high',
+                        });
+
+                        if (app.crop.mode === 'main') {
+                            const h = canvas.height;
+                            const w = canvas.width;
+
+                            // Check lại yêu cầu chất lượng (Cao >= 1080) sau khi cắt
+                            if (h < 1080) {
+                                app.ui.showAlert(`Ảnh sau khi cắt có độ phân giải quá thấp (${w}x${h}). Yêu cầu chiều cao tối thiểu 1080px.`);
+                                btn.innerHTML = originalText;
+                                btn.disabled = false;
+                                return;
+                            }
+
+                            canvas.toBlob((blob) => {
+                                if (app.crop.originalFile && app.crop.originalFile.name) {
+                                    blob.name = app.crop.originalFile.name;
+                                } else {
+                                    blob.name = 'cropped_image.jpg';
+                                }
+                                
+                                app.rawFile = blob;
+                                const url = URL.createObjectURL(blob);
+                                const previewImg = document.getElementById('preview-img');
+                                previewImg.src = url;
+
+                                // Reset các vùng làm mờ và Watermark về trung tâm
+                                document.querySelectorAll('.blur-panel').forEach(p => p.remove());
+                                if (app.upload.updateBlurBtn) app.upload.updateBlurBtn();
+                                
+                                app.wmState = { x: 0.5, y: 0.5, color: 'white' };
+                                const chkWmBlack = document.getElementById('chk-wm-black');
+                                if (chkWmBlack) chkWmBlack.checked = false;
+                                if (app.upload.toggleColor) app.upload.toggleColor(false);
+                                
+                                const wmDrag = document.getElementById('draggable-watermark');
+                                if (wmDrag) {
+                                    wmDrag.style.top = '50%';
+                                    wmDrag.style.left = '50%';
+                                    wmDrag.style.transform = 'translate(-50%, -50%)';
+                                }
+
+                                app.crop.close();
+                                btn.innerHTML = originalText;
+                                btn.disabled = false;
+                            }, 'image/jpeg', 0.95);
+
+                        } else if (app.crop.mode === 'avatar') {
+                            canvas.toBlob(async (blob) => {
+                                if (blob.size > 3 * 1024 * 1024) {
+                                    app.ui.showAlert('Ảnh sau khi cắt vẫn quá lớn (>3MB)! Vui lòng chọn ảnh/vùng nhỏ hơn.');
+                                    btn.innerHTML = originalText;
+                                    btn.disabled = false;
+                                    return;
+                                }
+
+                                app.crop.close();
+                                btn.innerHTML = originalText;
+                                btn.disabled = false;
+
+                                // Upload trực tiếp ngay sau khi có blob avatar
+                                app.auth.uploadAvatarBlob(blob);
+                            }, 'image/jpeg', 0.9);
+                        }
+                    }, 50);
+                }
+            },
             newsboard: {
                 data: [],
                 activeIndex: 0,
@@ -6337,9 +6540,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 updateAvatar: () => {
                     if (!app.user) return;
 
-                    const updateAvatarBtn = document.getElementById('update-avatar-btn');
-
-                    // Tạo một input file ẩn để mở hộp thoại chọn ảnh
                     const fileInput = document.createElement('input');
                     fileInput.type = 'file';
                     fileInput.accept = 'image/jpeg, image/png, image/webp';
@@ -6348,76 +6548,67 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const file = e.target.files[0];
                         if (!file) return;
 
-                        // Giới hạn dung lượng < 3MB
-                        if (file.size > 3 * 1024 * 1024) {
-                            return app.ui.showAlert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 3MB.');
-                        }
-
-                        // Lấy text cũ và Disable nút ngay lập tức
-                        const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
-                        if (updateAvatarBtn) {
-                            updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang upload...';
-                            updateAvatarBtn.disabled = true;
-                            updateAvatarBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                        }
-
-                        // Đọc file
-                        const reader = new FileReader();
-                        reader.readAsDataURL(file);
-                        
-                        // Xử lý gửi API nằm trong onload
-                        reader.onload = async () => {
-                            try {
-                                const base64Image = reader.result;
-
-                                // Gọi API upload (gửi kèm cờ isAvatar: true)
-                                const res = await fetch('/api/upload', {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({
-                                        imageBase64: base64Image,
-                                        userId: app.user.id,
-                                        isAvatar: true
-                                    })
-                                });
-
-                                const data = await res.json();
-                                
-                                if (data.success) {
-                                    // Đảm bảo object user_metadata tồn tại
-                                    app.user.user_metadata = app.user.user_metadata || {};
-                                    app.user.user_metadata.avatar_url = data.url;
-                                    
-                                    // Cập nhật lại UI hiển thị ngay lập tức
-                                    const proxiedUrl = app.utils.getProxiedUrl(data.url);
-                                    const avatarImg = document.getElementById('acc-avatar-img');
-                                    const avatarIcon = document.getElementById('acc-avatar-icon');
-                                    if (avatarImg && avatarIcon) {
-                                        avatarImg.src = proxiedUrl;
-                                        avatarImg.classList.remove('hidden');
-                                        avatarIcon.classList.add('hidden');
-                                    }
-                                    
-                                    app.ui.showAlert('Cập nhật ảnh đại diện thành công!');
-                                } else {
-                                    throw new Error(data.error || 'Lỗi upload');
-                                }
-                            } catch (error) {
-                                console.error('Avatar update error:', error);
-                                app.ui.showAlert('Cập nhật thất bại: ' + error.message);
-                            } finally {
-                                // Chỉ mở lại nút sau khi toàn bộ quá trình API đã trả kết quả
-                                if (updateAvatarBtn) {
-                                    updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload"></i> Tải ảnh lên';
-                                    updateAvatarBtn.disabled = false;
-                                    updateAvatarBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                                }
-                            }
-                        };
+                        // Thay vì upload thẳng, tự động mở trình crop tỉ lệ 1:1 cho avatar
+                        app.crop.open('avatar', file); 
                     };
                     
-                    // Kích hoạt việc chọn file
                     fileInput.click();
+                },
+                uploadAvatarBlob: async (blob) => {
+                    const updateAvatarBtn = document.getElementById('update-avatar-btn');
+                    const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
+                    if (updateAvatarBtn) {
+                        updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang upload...';
+                        updateAvatarBtn.disabled = true;
+                        updateAvatarBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+
+                    const reader = new FileReader();
+                    reader.readAsDataURL(blob);
+                    
+                    reader.onload = async () => {
+                        try {
+                            const base64Image = reader.result;
+                            const res = await fetch('/api/upload', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    imageBase64: base64Image,
+                                    userId: app.user.id,
+                                    isAvatar: true
+                                })
+                            });
+
+                            const data = await res.json();
+                            
+                            if (data.success) {
+                                app.user.user_metadata = app.user.user_metadata || {};
+                                app.user.user_metadata.avatar_url = data.url;
+                                
+                                const proxiedUrl = app.utils.getProxiedUrl(data.url);
+                                const avatarImg = document.getElementById('acc-avatar-img');
+                                const avatarIcon = document.getElementById('acc-avatar-icon');
+                                if (avatarImg && avatarIcon) {
+                                    avatarImg.src = proxiedUrl;
+                                    avatarImg.classList.remove('hidden');
+                                    avatarIcon.classList.add('hidden');
+                                }
+                                
+                                app.ui.showAlert('Cập nhật ảnh đại diện thành công!');
+                            } else {
+                                throw new Error(data.error || 'Lỗi upload');
+                            }
+                        } catch (error) {
+                            console.error('Avatar update error:', error);
+                            app.ui.showAlert('Cập nhật thất bại: ' + error.message);
+                        } finally {
+                            if (updateAvatarBtn) {
+                                updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên từ máy';
+                                updateAvatarBtn.disabled = false;
+                                updateAvatarBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            }
+                        }
+                    };
                 },
 
                 resetAvatar: async () => {
