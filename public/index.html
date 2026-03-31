@@ -2464,19 +2464,22 @@
 
                             <!-- ISLAND TỈ LỆ DUYỆT ẢNH -->
                             <!-- Dòng comment này để Tailwind CDN sinh ra đủ CSS: from-green-100 from-red-100 text-green-600 text-red-600 -->
-                            <div id="approval-rate-island" class="hidden mt-4 relative overflow-hidden bg-white border border-vbs-border rounded-lg shadow-sm flex items-center p-3 sm:p-4">
-                                <!-- Phông nền hắt sáng từ viền trái -->
-                                <div id="approval-gradient" class="absolute top-0 left-0 h-full w-32 bg-gradient-to-r to-transparent pointer-events-none transition-colors duration-500"></div>
-                                
-                                <!-- Nội dung bên trái: Phần trăm -->
-                                <div class="relative z-10 shrink-0 w-20 sm:w-24 text-center pr-3 sm:pr-4 border-r border-gray-100">
-                                    <span id="approval-rate-value" class="text-3xl sm:text-4xl font-black tracking-tighter">0%</span>
-                                </div>
-                                
-                                <!-- Nội dung bên phải: Text -->
-                                <div class="relative z-10 flex-1 text-[10px] sm:text-[11px] text-gray-500 leading-relaxed pl-3 sm:pl-4 font-medium">
-                                    <p class="mb-1">Dữ liệu tham khảo, có thể sẽ thay đổi nếu bạn đã từng yêu cầu xóa ảnh.</p>
-                                    <p>Admin sẽ không dựa vào dữ liệu này để đình chỉ bạn.</p>
+                            <div id="approval-rate-island" class="hidden mt-4 relative overflow-hidden bg-white border border-vbs-border rounded-lg shadow-sm p-3 sm:p-4">
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 relative z-10">Tỉ lệ duyệt ảnh</p>
+                                <div class="flex items-center">
+                                    <!-- Phông nền hắt sáng từ viền trái -->
+                                    <div id="approval-gradient" class="absolute top-0 left-0 h-full w-32 bg-gradient-to-r to-transparent pointer-events-none transition-colors duration-500"></div>
+                                    
+                                    <!-- Nội dung bên trái: Phần trăm -->
+                                    <div class="relative z-10 shrink-0 w-20 sm:w-24 text-center pr-3 sm:pr-4 border-r border-gray-100">
+                                        <span id="approval-rate-value" class="text-3xl sm:text-4xl font-black tracking-tighter">0%</span>
+                                    </div>
+                                    
+                                    <!-- Nội dung bên phải: Text -->
+                                    <div class="relative z-10 flex-1 text-[10px] sm:text-[11px] text-gray-500 leading-relaxed pl-3 sm:pl-4 font-medium">
+                                        <p class="mb-1">Dữ liệu tham khảo, có thể sẽ thay đổi nếu bạn đã từng yêu cầu xóa ảnh.</p>
+                                        <p>Admin sẽ không dựa vào dữ liệu này để đình chỉ bạn.</p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -2571,6 +2574,9 @@
             loadedSearchCardsCount: 0,
             activeAnnouncements: [],
             topUploaders: {},
+            profilePage: 1,
+            PROFILE_PAGE_SIZE: 20,
+            _profilePhotosCache: [],
             crop: {
                 cropper: null,
                 mode: 'main', // 'main' (ảnh xe) hoặc 'avatar'
@@ -2741,6 +2747,47 @@
                         }
                     }, 50);
                 }
+            },
+            renderProfilePage: (photos, page) => {
+                const size = app.PROFILE_PAGE_SIZE;
+                const total = photos.length;
+                const totalPages = Math.ceil(total / size);
+                const slice = photos.slice((page - 1) * size, page * size);
+
+                const grid = document.getElementById('my-photos-grid');
+                if (!grid) return;
+
+                grid.innerHTML = slice.map(p => `
+                    <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail('${p.id}')">
+                        <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" alt="${app.utils.cleanText(p.license_plate)}">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] font-bold px-2 py-1 truncate">
+                            ${app.utils.cleanText(p.license_plate)} · ${p.status === 'pending' ? '⏳' : p.status === 'denied' ? '❌' : ''}
+                        </div>
+                    </div>
+                `).join('') || '<p class="text-xs text-gray-400 col-span-full">Chưa có ảnh nào.</p>';
+
+                let pagerEl = document.getElementById('profile-pager');
+                if (!pagerEl) {
+                    pagerEl = document.createElement('div');
+                    pagerEl.id = 'profile-pager';
+                    grid.parentNode.insertBefore(pagerEl, grid.nextSibling);
+                }
+
+                if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
+
+                let pages = '';
+                for (let i = 1; i <= totalPages; i++) {
+                    pages += `<button onclick="app.profilePage=${i}; app.renderProfilePage(app._profilePhotosCache, ${i})"
+                        class="px-3 py-1.5 text-xs font-bold rounded border transition ${i === page
+                            ? 'bg-black text-white border-black'
+                            : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">${i}</button>`;
+                }
+                pagerEl.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 mt-4">
+                        ${pages}
+                    </div>
+                    <p class="text-center text-[10px] text-gray-400 mt-1">Trang ${page}/${totalPages} · ${total} ảnh</p>
+                `;
             },
             newsboard: {
                 data: [],
@@ -3552,9 +3599,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             routeCount = uniqueRoutes.size;
                         }
 
-                        document.getElementById('db-stat-photos').innerText = photoCount || 0;
-                        document.getElementById('db-stat-vehicles').innerText = vehicleCount || 0;
-                        document.getElementById('db-stat-routes').innerText = routeCount || 0;
+                        document.getElementById('db-stat-photos').innerText = app.utils.formatCompact(photoCount || 0);
+                        document.getElementById('db-stat-vehicles').innerText = app.utils.formatCompact(vehicleCount || 0);
+                        document.getElementById('db-stat-routes').innerText = app.utils.formatCompact(routeCount || 0);
                     } catch (e) {
                         console.error("Lỗi tải thông kê:", e);
                     }
@@ -3900,7 +3947,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     grid.innerHTML = '';
 
                     if (photos.length === 0) {
+                        app._profilePhotosCache = [];
+                        app.profilePage = 1;
                         grid.innerHTML = isOwnProfile ? '<p class="text-xs text-gray-500 col-span-4">Bạn chưa đăng ảnh nào.</p>' : '<p class="text-xs text-gray-500 col-span-4">Người dùng này chưa có ảnh nào được duyệt.</p>';
+                        const pagerEl = document.getElementById('profile-pager');
+                        if (pagerEl) pagerEl.innerHTML = '';
                     } else {
                         const photoIds = photos.map(p => p.id);
 
@@ -3913,29 +3964,16 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             if (p.status !== 'denied') {
                                 totalViews += (p.views || 0);
                             }
-
-                            let statusBadge = '';
-                            if (isOwnProfile) {
-                                if (p.status === 'pending') statusBadge = '<span class="absolute top-0 right-0 bg-yellow-500 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đang chờ duyệt</span>';
-                                else if (p.status === 'denied') statusBadge = '<span class="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đã từ chối</span>';
-                                else statusBadge = '<span class="absolute top-0 right-0 bg-green-600 text-white text-[10px] px-1.5 py-0.5 font-bold rounded-bl-md">Đã được duyệt</span>';
-                            }
-
-                            grid.innerHTML += `
-                                <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                                    <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
-                                    ${statusBadge}
-                                    <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                                        ${p.license_plate} (${p.status === 'denied' ? 0 : (p.views || 0)})
-                                    </div>
-                                </div>
-                            `;
                         });
+
+                        app._profilePhotosCache = photos;
+                        app.profilePage = 1;
+                        app.renderProfilePage(photos, 1);
                     }
 
-                    document.getElementById('my-stat-photos').innerText = photos.length;
-                    document.getElementById('my-stat-views').innerText = totalViews;
-                    document.getElementById('my-stat-likes').innerText = totalLikes;
+                    document.getElementById('my-stat-photos').innerText = app.utils.formatCompact(photos.length);
+                    document.getElementById('my-stat-views').innerText = app.utils.formatCompact(totalViews);
+                    document.getElementById('my-stat-likes').innerText = app.utils.formatCompact(totalLikes);
 
                     // TÍNH TOÁN VÀ HIỂN THỊ TỈ LỆ DUYỆT ẢNH
                     const approvalIsland = document.getElementById('approval-rate-island');
@@ -5435,8 +5473,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 checkPlate: async (val) => {
                     const rawPlate = val.replace(/[^A-Z0-9-]/gi, '').toUpperCase();
-                    // Cho phép BKS gốc và tùy chọn hậu tố -1, -2, -3...
-                    const regex = /^([0-9]{2}[A-Z]{1,2}[0-9]{4,5}|\d{2}LD\d{4,5}|T\d{6})(-[1-9][0-9]*)?$/;
+                    // Cho phép BKS gốc và tùy chọn hậu tố -1, -2, -3... (bao gồm biển tạm T1234567)
+                    const regex = /^([0-9]{2}[A-Z]{1,2}[0-9]{4,5}|[0-9]{2}LD[0-9]{4,5}|T[0-9]{7})(-[0-9]+)?$/i;
                     const msg = document.getElementById('plate-msg');
 
                     if (!regex.test(rawPlate)) {
@@ -6097,6 +6135,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             utils: {
+                formatCompact: (num) => {
+                    if (!num && num !== 0) return '0';
+                    num = parseInt(num);
+                    if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'T';
+                    if (num >= 1_000_000)     return (num / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'Tr';
+                    if (num >= 1_000)         return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'N';
+                    return num.toString();
+                },
                 updateBreadcrumbs: () => {
                     let backName = "Trang chủ";
                     let backUrl = "/";
