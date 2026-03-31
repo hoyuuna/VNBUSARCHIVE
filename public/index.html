@@ -2757,14 +2757,21 @@
                 const grid = document.getElementById('my-photos-grid');
                 if (!grid) return;
 
-                grid.innerHTML = slice.map(p => `
-                    <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail('${p.id}')">
-                        <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" alt="${app.utils.cleanText(p.license_plate)}">
-                        <div class="absolute bottom-0 left-0 right-0 bg-black/50 text-white text-[10px] font-bold px-2 py-1 truncate">
-                            ${app.utils.cleanText(p.license_plate)} · ${p.status === 'pending' ? '⏳' : p.status === 'denied' ? '❌' : ''}
+                grid.innerHTML = slice.map(p => {
+                    const statusTag = p.status === 'pending'
+                        ? ' <span class="opacity-75">⏳</span>'
+                        : p.status === 'denied'
+                        ? ' <span class="opacity-75">❌</span>'
+                        : ' <span class="opacity-75">✅</span>';
+                    return `
+                        <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail('${p.id}')">
+                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" alt="${app.utils.cleanText(p.license_plate)}">
+                            <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                                ${app.utils.cleanText(p.license_plate)}${statusTag}
+                            </div>
                         </div>
-                    </div>
-                `).join('') || '<p class="text-xs text-gray-400 col-span-full">Chưa có ảnh nào.</p>';
+                    `;
+                }).join('') || '<p class="text-xs text-gray-400 col-span-full">Chưa có ảnh nào.</p>';
 
                 let pagerEl = document.getElementById('profile-pager');
                 if (!pagerEl) {
