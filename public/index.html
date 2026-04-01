@@ -6377,74 +6377,105 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (!container) return;
                     if (totalPages <= 1) { container.innerHTML = ''; return; }
 
-                    const getPageList = (cur, total) => {
-                        const delta = 2;
-                        const pages = [];
-                        const left = Math.max(2, cur - delta);
-                        const right = Math.min(total - 1, cur + delta);
+                    // --- Tính danh sách trang cần hiện ---
+                    const delta = 2;
+                    const middle = [];
 
-                        pages.push(1);
-                        if (left > 2) pages.push('dots');
-                        for (let i = left; i <= right; i++) pages.push(i);
-                        if (right < total - 1) pages.push('dots');
-                        if (total > 1) pages.push(total);
-                        return pages;
-                    };
+                    for (let i = Math.max(2, currentPage - delta); i <= Math.min(totalPages - 1, currentPage + delta); i++) {
+                        middle.push(i);
+                    }
 
-                    const pageList = getPageList(currentPage, totalPages);
+                    // Thêm "..." nếu có khoảng cách
+                    const leftDots  = middle.length > 0 && middle[0] > 2;
+                    const rightDots = middle.length > 0 && middle[middle.length - 1] < totalPages - 1;
 
-                    let html = '<div class="pagination-wrap">';
-                    html += `<button class="page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-xs"></i></button>`;
+                    // Tổng hợp mảng hiển thị
+                    const range = [1];
+                    if (leftDots)  range.push('..._left');
+                    range.push(...middle);
+                    if (rightDots) range.push('..._right');
+                    if (totalPages > 1) range.push(totalPages);
 
-                    pageList.forEach((p, idx) => {
-                        if (p === 'dots') {
-                            html += `<span class="page-btn dots" data-key="${idx}">···</span>`;
+                    // --- Render ---
+                    const wrap = document.createElement('div');
+                    wrap.className = 'pagination-wrap';
+
+                    // Nút Trang trước
+                    const prevBtn = document.createElement('button');
+                    prevBtn.className = 'page-btn';
+                    prevBtn.innerHTML = '<i class="fa-solid fa-chevron-left text-xs"></i>';
+                    prevBtn.disabled = currentPage === 1;
+                    prevBtn.addEventListener('click', () => onPageChange(currentPage - 1));
+                    wrap.appendChild(prevBtn);
+
+                    // Các nút trang + dấu ...
+                    range.forEach((p) => {
+                        if (typeof p === 'string' && p.startsWith('...')) {
+                            // Nút "..." có thể click để nhảy trang
+                            const dotsBtn = document.createElement('button');
+                            dotsBtn.className = 'page-btn dots';
+                            dotsBtn.innerHTML = '•••';
+                            dotsBtn.style.cursor = 'pointer';
+                            dotsBtn.title = 'Nhảy đến trang bất kỳ';
+
+                            dotsBtn.addEventListener('click', function () {
+                                // Thay thế nút ... bằng ô nhập trang
+                                const jumpWrap = document.createElement('span');
+                                jumpWrap.className = 'page-jump-wrap';
+
+                                const input = document.createElement('input');
+                                input.type = 'number';
+                                input.className = 'page-jump-input';
+                                input.min = 1;
+                                input.max = totalPages;
+                                input.placeholder = '#';
+
+                                const goBtn = document.createElement('button');
+                                goBtn.className = 'page-jump-btn';
+                                goBtn.textContent = '→';
+
+                                const doJump = () => {
+                                    const val = parseInt(input.value);
+                                    if (val >= 1 && val <= totalPages) onPageChange(val);
+                                };
+
+                                goBtn.addEventListener('click', doJump);
+                                input.addEventListener('keydown', (e) => { if (e.key === 'Enter') doJump(); });
+                                // Click ra ngoài → khôi phục lại dấu ...
+                                input.addEventListener('blur', () => {
+                                    setTimeout(() => {
+                                        if (!jumpWrap.contains(document.activeElement)) {
+                                            jumpWrap.replaceWith(dotsBtn);
+                                        }
+                                    }, 150);
+                                });
+
+                                jumpWrap.appendChild(input);
+                                jumpWrap.appendChild(goBtn);
+                                dotsBtn.replaceWith(jumpWrap);
+                                input.focus();
+                            });
+
+                            wrap.appendChild(dotsBtn);
                         } else {
-                            const active = p === currentPage ? ' active' : '';
-                            html += `<button class="page-btn${active}" data-page="${p}">${p}</button>`;
+                            const btn = document.createElement('button');
+                            btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+                            btn.textContent = p;
+                            if (p !== currentPage) btn.addEventListener('click', () => onPageChange(p));
+                            wrap.appendChild(btn);
                         }
                     });
 
-                    html += `<button class="page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-xs"></i></button>`;
-                    html += `<div class="page-jump-wrap">
-                                <input type="number" class="page-jump-input" id="${containerId}-jump-input" min="1" max="${totalPages}" placeholder="${currentPage}">
-                                <button class="page-jump-btn" data-jump="true">Đến</button>
-                             </div>`;
-                    html += '</div>';
+                    // Nút Trang sau
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'page-btn';
+                    nextBtn.innerHTML = '<i class="fa-solid fa-chevron-right text-xs"></i>';
+                    nextBtn.disabled = currentPage === totalPages;
+                    nextBtn.addEventListener('click', () => onPageChange(currentPage + 1));
+                    wrap.appendChild(nextBtn);
 
-                    container.innerHTML = html;
-
-                    const fireChange = (page) => {
-                        if (page < 1 || page > totalPages) return;
-                        if (typeof onPageChange === 'function') onPageChange(page);
-                    };
-
-                    container.querySelectorAll('[data-page]').forEach(btn => {
-                        if (btn.disabled) return;
-                        btn.addEventListener('click', () => {
-                            const page = parseInt(btn.dataset.page);
-                            if (!isNaN(page)) fireChange(page);
-                        });
-                    });
-
-                    const jumpInput = document.getElementById(`${containerId}-jump-input`);
-                    const jumpBtn = container.querySelector('[data-jump="true"]');
-
-                    if (jumpBtn) {
-                        jumpBtn.addEventListener('click', () => {
-                            const val = parseInt(jumpInput?.value);
-                            if (!isNaN(val)) fireChange(val);
-                        });
-                    }
-
-                    if (jumpInput) {
-                        jumpInput.addEventListener('keydown', (e) => {
-                            if (e.key === 'Enter') {
-                                const val = parseInt(jumpInput.value);
-                                if (!isNaN(val)) fireChange(val);
-                            }
-                        });
-                    }
+                    container.innerHTML = '';
+                    container.appendChild(wrap);
                 },
                 updateBreadcrumbs: () => {
                     let backName = "Trang chủ";
