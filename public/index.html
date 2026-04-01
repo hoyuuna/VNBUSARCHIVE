@@ -2867,19 +2867,20 @@
 
                 if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
 
-                let pages = '';
-                for (let i = 1; i <= totalPages; i++) {
-                    pages += `<button onclick="app.profilePage=${i}; app.renderProfilePage(app._profilePhotosCache, ${i})"
-                        class="px-3 py-1.5 text-xs font-bold rounded border transition ${i === page
-                            ? 'bg-black text-white border-black'
-                            : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">${i}</button>`;
-                }
+                // Tạo một thẻ div chứa phân trang và text hiển thị tổng số trang/ảnh
                 pagerEl.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-center gap-1.5 mt-4">
-                        ${pages}
-                    </div>
-                    <p class="text-center text-[10px] text-gray-400 mt-1">Trang ${page}/${totalPages} · ${total} ảnh</p>
+                    <div id="profile-pagination-container" class="mt-4 w-full"></div>
+                    <p class="text-center text-[10px] text-gray-400 mt-3">Trang ${page}/${totalPages} · ${total} ảnh</p>
                 `;
+
+                // Gọi hàm phân trang chuyên nghiệp có sẵn trong app.utils
+                app.utils.renderPagination('profile-pagination-container', page, totalPages, (newPage) => {
+                    app.profilePage = newPage;
+                    app.renderProfilePage(app._profilePhotosCache, newPage);
+                    
+                    // Tùy chọn: Cuộn nhẹ lên khu vực ảnh khi chuyển trang
+                    document.getElementById('profile-photos-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
             },
             newsboard: {
                 data: [],
