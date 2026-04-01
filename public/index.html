@@ -2007,7 +2007,7 @@
                                 <input type="text" id="hist-new-plate" placeholder="BKS" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white">
                                 <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border border-amber-200 p-2 text-xs w-[22%] rounded bg-white">
                                 <input type="text" id="hist-new-route" placeholder="Tuyến" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white">
-                                <input type="date" id="hist-new-date" class="border border-amber-200 p-2 text-xs w-[22%] rounded bg-white text-gray-600" title="Ngày áp dụng" required>
+                                <input type="date" id="hist-new-date" class="border border-amber-200 p-2 text-xs w-[22%] rounded bg-white text-gray-600" title="Ngày áp dụng">
                                 <button id="btn-hist-add" onclick="app.vehicle.addHistoryItem('')" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold hover:bg-green-700 transition flex-1">Thêm</button>
                             </div>
                             <div class="mt-4 pt-3 border-t border-amber-200 flex justify-end gap-3">
@@ -3382,9 +3382,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const results = allPhotos.filter(p => {
                         const plate = (p.license_plate || '').toLowerCase();
                         const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
-                        const op = (p.operator || p.vehicles?.operator || '').toLowerCase();
-                        const route = (p.route_no || p.vehicles?.route_no || '').toLowerCase();
-                        const model = (p.model || p.vehicles?.model || '').toLowerCase();
+                        const op = (p.vehicles?.operator || '').toLowerCase();
+                        const route = (p.vehicles?.route_no || '').toLowerCase();
+                        const model = (p.vehicles?.model || '').toLowerCase();
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
 
@@ -3658,12 +3658,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             // ==============================================
                             matched = recentPhotos.filter(p => {
                                 const v = p.vehicles;
-                                const route = p.route_no || v?.route_no;
-                                const opv = p.operator || v?.operator;
-                                const model = p.model || v?.model;
-                                return (topRoute && route === topRoute) ||
-                                    (topOp && opv === topOp) ||
-                                    (topModel && model === topModel);
+                                if (!v) return false;
+                                return (topRoute && v.route_no === topRoute) ||
+                                    (topOp && v.operator === topOp) ||
+                                    (topModel && v.model === topModel);
                             });
 
                             // Lọc trùng ID, đảo ngẫu nhiên và lấy 8 ảnh
@@ -3714,22 +3712,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 if (likedPhotoIds.has(p.id)) return; 
 
                                 const v = p.vehicles;
-                                const route = p.route_no || v?.route_no;
-                                const opv = p.operator || v?.operator;
-                                const model = p.model || v?.model;
-                                if (!route && !opv && !model) return;
+                                if (!v) return;
 
                                 let score = 0;
                                 
                                 // 1 ĐIỂM: Dành cho các thông số hiện tại có sẵn trong LocalStorage
-                                if (topRoute && route === topRoute) score += 1;
-                                if (topOp && opv === topOp) score += 1;
-                                if (topModel && model === topModel) score += 1;
+                                if (topRoute && v.route_no === topRoute) score += 1;
+                                if (topOp && v.operator === topOp) score += 1;
+                                if (topModel && v.model === topModel) score += 1;
 
                                 // 2 ĐIỂM: Dành cho các thông số ưu tiên mà User đã thả tim
-                                if (route && likedRoutes.has(route)) score += 2;
-                                if (opv && likedOps.has(opv)) score += 2;
-                                if (model && likedModels.has(model)) score += 2;
+                                if (v.route_no && likedRoutes.has(v.route_no)) score += 2;
+                                if (v.operator && likedOps.has(v.operator)) score += 2;
+                                if (v.model && likedModels.has(v.model)) score += 2;
 
                                 if (score > 0) {
                                     p._score = score;
@@ -3847,7 +3842,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 renderPhotoCard: (p) => {
                     const safePlate = app.utils.cleanText(p.license_plate);
-                    const safeOp = app.utils.cleanText(p.operator || p.vehicles?.operator || 'Đã bị xóa');
+                    const safeOp = app.utils.cleanText(p.vehicles?.operator || 'Đã bị xóa');
                     const safeUser = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
 
                     return `
@@ -4047,7 +4042,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                                         <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
                                         <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                                            ${p.license_plate} - ${(p.operator || p.vehicles?.operator || 'N/A')}
+                                            ${p.license_plate} - ${p.vehicles?.operator || 'N/A'}
                                         </div>
                                     </div>
                                 `).join('');
@@ -4425,7 +4420,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 
                                 <h4 class="font-bold text-xs text-amber-900 mt-4 mb-2 border-t border-amber-200 pt-3">Thêm mốc lịch sử mới</h4>
                                 <div class="flex gap-2 flex-wrap">
-                                    <input type="date" id="veh-hist-new-date" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white text-gray-700" title="Ngày áp dụng" required>
+                                    <input type="date" id="veh-hist-new-date" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white text-gray-700" title="Ngày áp dụng">
                                     <input type="text" id="veh-hist-new-op" placeholder="Đơn vị vận hành" class="border border-amber-200 p-2 text-xs w-[25%] rounded bg-white">
                                     <input type="text" id="veh-hist-new-route" placeholder="Số tuyến" class="border border-amber-200 p-2 text-xs w-[15%] rounded bg-white">
                                     <input type="text" id="veh-hist-new-note" placeholder="Ghi chú (BKS cũ...)" class="border border-amber-200 p-2 text-xs flex-1 rounded bg-white">
@@ -6021,7 +6016,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             plate: valPlate.replace(/[^A-Z0-9-]/gi, '').toUpperCase(),
                             operator: valOp,
                             type: document.getElementById('up-type').value,
-                            route_no: valRoute,
+                            route: valRoute,
                             model: valModel,
                             location: valLoc,
                             note: document.getElementById('up-note').value,
