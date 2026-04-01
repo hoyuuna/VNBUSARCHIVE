@@ -3382,9 +3382,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const results = allPhotos.filter(p => {
                         const plate = (p.license_plate || '').toLowerCase();
                         const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
-                        const op = (p.vehicles?.operator || '').toLowerCase();
-                        const route = (p.vehicles?.route_no || '').toLowerCase();
-                        const model = (p.vehicles?.model || '').toLowerCase();
+                        const op = (p.operator || p.vehicles?.operator || '').toLowerCase();
+                        const route = (p.route_no || p.vehicles?.route_no || '').toLowerCase();
+                        const model = (p.model || p.vehicles?.model || '').toLowerCase();
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
 
@@ -3842,7 +3842,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 renderPhotoCard: (p) => {
                     const safePlate = app.utils.cleanText(p.license_plate);
-                    const safeOp = app.utils.cleanText(p.vehicles?.operator || 'Đã bị xóa');
+                    const safeOp = app.utils.cleanText(p.operator || p.vehicles?.operator || 'Đã bị xóa');
                     const safeUser = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
 
                     return `
@@ -4042,7 +4042,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                                         <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
                                         <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                                            ${p.license_plate} - ${p.vehicles?.operator || 'N/A'}
+                                            ${p.license_plate} - ${p.operator || p.vehicles?.operator || 'N/A'}
                                         </div>
                                     </div>
                                 `).join('');
@@ -4829,10 +4829,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
                             content.innerHTML = photos.map(p => {
-                                const op = app.utils.cleanText(p.vehicles?.operator);
-                                const type = p.vehicles?.type || 'bus';
-                                const route = app.utils.cleanText(p.vehicles?.route_no);
-                                const model = app.utils.cleanText(p.vehicles?.model);
+                                const op = app.utils.cleanText(p.operator || p.vehicles?.operator || '');
+                                const type = p.type || p.vehicles?.type || 'bus';
+                                const route = app.utils.cleanText(p.route_no || p.vehicles?.route_no || '');
+                                const model = app.utils.cleanText(p.model || p.vehicles?.model || '');
                                 const location = app.utils.cleanText(p.location);
                                 const note = app.utils.cleanText(p.note);
                                 const safeUsername = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
