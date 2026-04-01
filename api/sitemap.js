@@ -50,10 +50,11 @@ async function fetchAllData(table, select, conditions = {}) {
 
 export default async function handler(req, res) {
   try {
-    // NÂNG CẤP VŨ TRỤ: Lấy TẤT CẢ các cột có ích cho SEO từ bảng photos
+    // FIX QUAN TRỌNG: Dùng Supabase Join để kéo luôn dữ liệu từ bảng vehicles sang.
+    // Lấy các cột ở photos, đồng thời lấy route_no, operator, model, type từ bảng vehicles thông qua license_plate
     const photos = await fetchAllData(
       'photos', 
-      'id, url, license_plate, location, note, route_no, operator, type, model', 
+      'id, url, license_plate, location, note, route_no, operator, type, model, vehicles(route_no, operator, model, type)', 
       { column: 'status', value: 'approved' }
     );
     const vehicles = await fetchAllData('vehicles', 'license_plate');
@@ -68,18 +69,27 @@ export default async function handler(req, res) {
     `;
 
     photos.forEach(p => {
-      // 1. GÓI GHÉM TIÊU ĐỀ (Title): Xe buýt [Biển số] - Tuyến [Tuyến] - [Loại xe]
+      // Ưu tiên lấy dữ liệu từ bảng photos (nếu có ghi đè), nếu rỗng thì lấy từ bảng vehicles gốc
+      const vData = p.vehicles || {}; // Tránh lỗi undefined nếu không match được xe
+      const routeInfo = p.route_no || vData.route_no;
+      const operatorInfo = p.operator || vData.operator;
+      const modelInfo = p.model || vData.model;
+      
+      // 1. GÓI GHÉM TIÊU ĐỀ (Title): Xe buýt [Biển số] - Tuyến [Tuyến] - [Model xe]
       let titleParts = [`Xe buýt ${p.license_plate}`];
-      if (p.route_no) titleParts.push(`Tuyến ${p.route_no}`);
-      if (p.model) titleParts.push(p.model);
-      const title = titleParts.join(' - '); // Ví dụ: Xe buýt 29B-123.45 - Tuyến 01 - Thaco TB120S
+      if (routeInfo) titleParts.push(`Tuyến ${routeInfo}`);
+      if (modelInfo) titleParts.push(modelInfo);
+      const title = titleParts.join(' - '); 
 
-      // 2. GÓI GHÉM MÔ TẢ (Caption): Đơn vị vận hành, loại xe, ghi chú...
+      // 2. GÓI GHÉM MÔ TẢ (Caption): Đơn vị vận hành, Model xe, ghi chú...
       let captionParts = [];
-      if (p.operator) captionParts.push(`Đơn vị vận hành: ${p.operator}`);
-      if (p.type) captionParts.push(`Loại xe: ${p.type}`);
+      if (operatorInfo) captionParts.push(`Đơn vị vận hành: ${operatorInfo}`);
+      
+      // Đã đổi từ Loại xe thành Model xe theo yêu cầu
+      if (modelInfo) captionParts.push(`Model xe: ${modelInfo}`); 
+      
       if (p.note) captionParts.push(`Ghi chú: ${p.note}`);
-      const caption = captionParts.join('. '); // Ví dụ: Đơn vị vận hành: VinBus. Loại xe: Xe điện.
+      const caption = captionParts.join('. '); 
 
       xml += `
       <url>
@@ -94,7 +104,7 @@ export default async function handler(req, res) {
       </url>`;
     });
 
-    // Sitemap cho trang thông tin xe (giữ nguyên)
+    // Sitemap cho trang thông tin xe 
     vehicles.forEach(v => {
       xml += `
       <url>
