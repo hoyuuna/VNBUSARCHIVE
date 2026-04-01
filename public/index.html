@@ -387,6 +387,91 @@
             object-fit: cover;
         }
 
+        /* --- PAGINATION --- */
+        .pagination-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid #e4e4e7;
+            border-radius: 6px;
+            background: #fff;
+            color: #09090b;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .page-btn:hover:not(:disabled) {
+            background: #f4f4f5;
+            border-color: #a1a1aa;
+        }
+        .page-btn.active {
+            background: #09090b;
+            color: #fff;
+            border-color: #09090b;
+        }
+        .page-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .page-btn.dots {
+            border: none;
+            background: none;
+            cursor: default;
+            color: #71717a;
+            letter-spacing: 1px;
+        }
+        .page-jump-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 4px;
+        }
+        .page-jump-input {
+            width: 48px;
+            height: 34px;
+            border: 1px solid #e4e4e7;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            outline: none;
+            transition: border 0.15s;
+            color: #09090b;
+        }
+        .page-jump-input:focus {
+            border-color: #09090b;
+        }
+        .page-jump-btn {
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid #e4e4e7;
+            border-radius: 6px;
+            background: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #09090b;
+            transition: all 0.15s;
+        }
+        .page-jump-btn:hover {
+            background: #09090b;
+            color: #fff;
+            border-color: #09090b;
+        }
+
         .admin-card {
             background: white;
             border: 1px solid #e4e4e7;
@@ -6280,6 +6365,80 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (num >= 1_000_000)     return (num / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'Tr';
                     if (num >= 1_000)         return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'N';
                     return num.toString();
+                },
+                renderPagination: (containerId, currentPage, totalPages, onPageChange) => {
+                    const container = document.getElementById(containerId);
+                    if (!container) return;
+                    if (totalPages <= 1) { container.innerHTML = ''; return; }
+
+                    const getPageList = (cur, total) => {
+                        const delta = 2;
+                        const pages = [];
+                        const left = Math.max(2, cur - delta);
+                        const right = Math.min(total - 1, cur + delta);
+
+                        pages.push(1);
+                        if (left > 2) pages.push('dots');
+                        for (let i = left; i <= right; i++) pages.push(i);
+                        if (right < total - 1) pages.push('dots');
+                        if (total > 1) pages.push(total);
+                        return pages;
+                    };
+
+                    const pageList = getPageList(currentPage, totalPages);
+
+                    let html = '<div class="pagination-wrap">';
+                    html += `<button class="page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left text-xs"></i></button>`;
+
+                    pageList.forEach((p, idx) => {
+                        if (p === 'dots') {
+                            html += `<span class="page-btn dots" data-key="${idx}">···</span>`;
+                        } else {
+                            const active = p === currentPage ? ' active' : '';
+                            html += `<button class="page-btn${active}" data-page="${p}">${p}</button>`;
+                        }
+                    });
+
+                    html += `<button class="page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-right text-xs"></i></button>`;
+                    html += `<div class="page-jump-wrap">
+                                <input type="number" class="page-jump-input" id="${containerId}-jump-input" min="1" max="${totalPages}" placeholder="${currentPage}">
+                                <button class="page-jump-btn" data-jump="true">Đến</button>
+                             </div>`;
+                    html += '</div>';
+
+                    container.innerHTML = html;
+
+                    const fireChange = (page) => {
+                        if (page < 1 || page > totalPages) return;
+                        if (typeof onPageChange === 'function') onPageChange(page);
+                    };
+
+                    container.querySelectorAll('[data-page]').forEach(btn => {
+                        if (btn.disabled) return;
+                        btn.addEventListener('click', () => {
+                            const page = parseInt(btn.dataset.page);
+                            if (!isNaN(page)) fireChange(page);
+                        });
+                    });
+
+                    const jumpInput = document.getElementById(`${containerId}-jump-input`);
+                    const jumpBtn = container.querySelector('[data-jump="true"]');
+
+                    if (jumpBtn) {
+                        jumpBtn.addEventListener('click', () => {
+                            const val = parseInt(jumpInput?.value);
+                            if (!isNaN(val)) fireChange(val);
+                        });
+                    }
+
+                    if (jumpInput) {
+                        jumpInput.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') {
+                                const val = parseInt(jumpInput.value);
+                                if (!isNaN(val)) fireChange(val);
+                            }
+                        });
+                    }
                 },
                 updateBreadcrumbs: () => {
                     let backName = "Trang chủ";
