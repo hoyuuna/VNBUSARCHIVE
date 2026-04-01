@@ -4576,6 +4576,33 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     try {
+                        const takenAtChanged = !!(payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at);
+
+                        // THÊM: Kiểm tra trùng lặp ngày nếu có đổi ngày chụp hoặc đổi biển số
+                        if (takenAtChanged || payload.license_plate !== app.currentPhoto.license_plate) {
+                            const targetDate = payload.taken_at || app.currentPhoto.taken_at;
+                            if (targetDate) {
+                                const datePart = targetDate.split('T')[0];
+                                const { data: existingPhotos, error: checkErr } = await window.sb
+                                    .from('photos')
+                                    .select('id, taken_at')
+                                    .eq('uploader_id', app.currentPhoto.uploader_id)
+                                    .eq('license_plate', payload.license_plate)
+                                    .neq('id', app.currentPhoto.id)
+                                    .neq('status', 'denied');
+
+                                if (!checkErr && existingPhotos && existingPhotos.length > 0) {
+                                    const isDuplicateDate = existingPhotos.some(p => p.taken_at && p.taken_at.split('T')[0] === datePart);
+                                    if (isDuplicateDate) {
+                                        const displayDate = datePart.split('-').reverse().join('/');
+                                        app.ui.showAlert(`Lỗi: Tài khoản này đã có ảnh của xe <b>${payload.license_plate}</b> vào ngày <b>${displayDate}</b> rồi. Không thể đổi thành ngày/biển số này để tránh trùng lặp 1 xe/1 ngày.`);
+                                        btn.innerText = originalText; btn.disabled = false;
+                                        return;
+                                    }
+                                }
+                            }
+                        }
+
                         // Snapshot trước khi admin/manager cập nhật trực tiếp.
                         // Dùng để ghi log audit chính xác "trước/sau".
                         const beforeSnapshot = {
@@ -4589,7 +4616,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             route_no: app.currentVehicle?.route_no,
                             model: app.currentVehicle?.model
                         };
-                        const takenAtChanged = !!(payload.taken_at && payload.taken_at !== app.currentPhoto.taken_at);
 
                         if (app.user.id === app.currentPhoto.uploader_id || app.role === 'admin' || app.role === 'manager') {
                             if (takenAtChanged) {
@@ -5861,6 +5887,31 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     if (!captchaResponse) {
                         return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
+                    }
+
+                    // THÊM: Kiểm tra trùng ngày chụp với cùng 1 xe của người dùng hiện tại
+                    try {
+                        const cleanPlate = valPlate.replace(/[^A-Z0-9-]/gi, '').toUpperCase();
+                        const { data: existingPhotos, error: checkErr } = await window.sb
+                            .from('photos')
+                            .select('taken_at')
+                            .eq('uploader_id', app.user.id)
+                            .eq('license_plate', cleanPlate)
+                            .neq('status', 'denied');
+
+                        if (!checkErr && existingPhotos && existingPhotos.length > 0) {
+                            const isDuplicateDate = existingPhotos.some(p => {
+                                if (!p.taken_at) return false;
+                                return p.taken_at.split('T')[0] === valDate;
+                            });
+
+                            if (isDuplicateDate) {
+                                const displayDate = valDate.split('-').reverse().join('/');
+                                return app.ui.showAlert(`Từ chối: Bạn đã có ảnh của xe <b>${cleanPlate}</b> chụp vào ngày <b>${displayDate}</b> trong hệ thống (chờ duyệt hoặc đã duyệt).<br><br>Theo quy định, một người không thể upload 2 ảnh cùng 1 xe nếu chụp trong cùng 1 ngày.`);
+                            }
+                        }
+                    } catch (err) {
+                        console.error("Lỗi kiểm tra trùng lặp ngày:", err);
                     }
 
                     const btn = document.getElementById('btn-submit');
