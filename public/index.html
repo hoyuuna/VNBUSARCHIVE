@@ -3933,7 +3933,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     return `
                         <div class="bg-white border border-vbs-border hover:shadow-md cursor-pointer rounded-md overflow-hidden transition-all" onclick="app.views.loadDetail(${p.id})">
                             <div class="aspect-[3/2] overflow-hidden bg-gray-100">
-                                <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                                <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" alt="Hình ảnh xe buýt ${safePlate} - ${safeOp}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
                             </div>
                             <div class="p-3">
                                 <div class="font-bold text-sm text-black">${safePlate}</div>
@@ -4202,7 +4202,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     document.getElementById('detail-title').innerText = `${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'}`;
-                    document.title = `${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
+                    const pageTitle = `${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
+                    const pageDesc = `Ảnh chụp chi tiết xe buýt/xe khách ${photo.license_plate} thuộc đơn vị ${snapshot.operator}, dòng xe ${snapshot.model}.`;
+                    const pageImg = app.utils.getProxiedUrl(photo.url);
+                    app.utils.updateMetaTags(pageTitle, pageDesc, pageImg);
                     document.getElementById('crumb-model').innerText = photo.license_plate;
 
                     // SỬ DỤNG PROXY ĐỂ LOAD NHANH & BẤM VÀO ĐỂ PHÓNG TO
@@ -4210,6 +4213,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const proxyUrl = app.utils.getProxiedUrl(photo.url);
 
                     imgEl.src = proxyUrl;
+                    imgEl.alt = `Hình ảnh xe buýt ${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'}`;
                     imgEl.title = "Nhấn vào ảnh để phóng to toàn màn hình";
                     imgEl.style.cursor = 'zoom-in';
 
@@ -4419,9 +4423,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             return;
                         }
 
-                        document.title = `Hồ sơ xe ${vehicle.license_plate} | VNBUSARCHIVE`;
+                        const pageTitle = `Hồ sơ xe ${vehicle.license_plate} | VNBUSARCHIVE`;
+                        const pageDesc = `Lịch sử hoạt động và thư viện ảnh của xe ${vehicle.license_plate} - ${vehicle.operator}`;
                         const allPhotos = allPhotosRes.data || [];
                         const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0] : null;
+                        app.utils.updateMetaTags(pageTitle, pageDesc, topPhoto ? app.utils.getProxiedUrl(topPhoto.url) : 'https://files.catbox.moe/ddvw49.png');
 
                         // Render Lịch sử trực tiếp từ DB
                         let rawHistory = historyRes.data || [];
@@ -6491,6 +6497,25 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         return `https://wsrv.nl/?url=${encodeURIComponent(url)}&we`;
                     }
                     return url;
+                },
+                // -----------------------------------
+                // --- CẬP NHẬT META TAGS CHO SEO ---
+                updateMetaTags: (title, description, imageUrl) => {
+                    document.title = title;
+                    
+                    // Cập nhật Meta Description
+                    let metaDesc = document.querySelector('meta[name="description"]');
+                    if (metaDesc) metaDesc.setAttribute("content", description);
+
+                    // Cập nhật Open Graph (Facebook/Zalo - dù bot MXH không chạy JS nhưng vẫn tốt cho SEO)
+                    let ogTitle = document.querySelector('meta[property="og:title"]');
+                    if (ogTitle) ogTitle.setAttribute("content", title);
+                    
+                    let ogDesc = document.querySelector('meta[property="og:description"]');
+                    if (ogDesc) ogDesc.setAttribute("content", description);
+                    
+                    let ogImage = document.querySelector('meta[property="og:image"]');
+                    if (ogImage && imageUrl) ogImage.setAttribute("content", imageUrl);
                 },
                 // -----------------------------------
                 promiseWithTimeout: (promise, ms = 3000) => {
