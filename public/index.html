@@ -5365,7 +5365,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 warningEl = document.createElement('div');
                                 warningEl.id = 'duplicate-warning-msg';
                                 warningEl.className = 'text-red-600 font-bold text-sm mb-3';
-                                warningEl.innerHTML = `⚠️ <b>Trùng lặp:</b> Bạn đã có ảnh xe <b>${cleanPlate}</b> chụp ngày <b>${valDate.split('-').reverse().join('/')}</b>. Vui lòng không upload 2 ảnh cùng 1 xe trong cùng 1 ngày.`;
+                                warningEl.innerHTML = `⚠️ <b>Trùng lặp:</b> Bạn đã có ảnh xe <b>${cleanPlate}</b> chụp ngày <b>${valDate.split('-').reverse().join('/')}</b>. Vui lòng không upload 2 ảnh cùng 1 xe trong cùng 1 ngày chụp.`;
                                 // Chèn ngay trước nút Gửi
                                 btnSubmit.parentNode.insertBefore(warningEl, btnSubmit);
                             }
