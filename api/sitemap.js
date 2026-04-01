@@ -1,10 +1,20 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Dùng đúng tên biến môi trường trong ảnh của bạn
 const supabase = createClient(
   process.env.SUPABASE_URL, 
   process.env.SUPABASE_ANON_KEY
 );
+
+// Hàm chống lỗi XML cực kỳ quan trọng khi gộp nhiều dữ liệu text
+const escapeXML = (str) => {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+};
 
 async function fetchAllData(table, select, conditions = {}) {
   let allData = [];
@@ -40,25 +50,61 @@ async function fetchAllData(table, select, conditions = {}) {
 
 export default async function handler(req, res) {
   try {
-    const photos = await fetchAllData('photos', 'id', { column: 'status', value: 'approved' });
+    // NÂNG CẤP VŨ TRỤ: Lấy TẤT CẢ các cột có ích cho SEO từ bảng photos
+    const photos = await fetchAllData(
+      'photos', 
+      'id, url, license_plate, location, note, route_no, operator, type, model', 
+      { column: 'status', value: 'approved' }
+    );
     const vehicles = await fetchAllData('vehicles', 'license_plate');
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      <url><loc>https://vnbusarchive.qzz.io/</loc><priority>1.0</priority></url>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+            xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+      <url>
+        <loc>https://vnbusarchive.qzz.io/</loc>
+        <priority>1.0</priority>
+      </url>
     `;
 
     photos.forEach(p => {
-      xml += `<url><loc>https://vnbusarchive.qzz.io/photo/${p.id}</loc><priority>0.8</priority></url>`;
+      // 1. GÓI GHÉM TIÊU ĐỀ (Title): Xe buýt [Biển số] - Tuyến [Tuyến] - [Loại xe]
+      let titleParts = [`Xe buýt ${p.license_plate}`];
+      if (p.route_no) titleParts.push(`Tuyến ${p.route_no}`);
+      if (p.model) titleParts.push(p.model);
+      const title = titleParts.join(' - '); // Ví dụ: Xe buýt 29B-123.45 - Tuyến 01 - Thaco TB120S
+
+      // 2. GÓI GHÉM MÔ TẢ (Caption): Đơn vị vận hành, loại xe, ghi chú...
+      let captionParts = [];
+      if (p.operator) captionParts.push(`Đơn vị vận hành: ${p.operator}`);
+      if (p.type) captionParts.push(`Loại xe: ${p.type}`);
+      if (p.note) captionParts.push(`Ghi chú: ${p.note}`);
+      const caption = captionParts.join('. '); // Ví dụ: Đơn vị vận hành: VinBus. Loại xe: Xe điện.
+
+      xml += `
+      <url>
+        <loc>https://vnbusarchive.qzz.io/photo/${p.id}</loc>
+        <priority>0.8</priority>
+        <image:image>
+          <image:loc>${escapeXML(p.url)}</image:loc>
+          <image:title>${escapeXML(title)}</image:title>
+          ${caption ? `<image:caption>${escapeXML(caption)}</image:caption>` : ''}
+          ${p.location ? `<image:geo_location>${escapeXML(p.location)}</image:geo_location>` : ''}
+        </image:image>
+      </url>`;
     });
 
+    // Sitemap cho trang thông tin xe (giữ nguyên)
     vehicles.forEach(v => {
-      xml += `<url><loc>https://vnbusarchive.qzz.io/vehicle/${encodeURIComponent(v.license_plate)}</loc><priority>0.9</priority></url>`;
+      xml += `
+      <url>
+        <loc>https://vnbusarchive.qzz.io/vehicle/${encodeURIComponent(v.license_plate)}</loc>
+        <priority>0.9</priority>
+      </url>`;
     });
 
-    xml += `</urlset>`;
+    xml += `\n    </urlset>`;
 
-    // Set cache 24h để tiết kiệm request cho database của bạn
     res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=43200');
     res.setHeader('Content-Type', 'text/xml');
     
