@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-// [TÙY CHỌN QUAN TRỌNG] Nếu bạn deploy trên Vercel bằng Next.js, 
-// Dòng này tăng thời gian sống của API lên 60 giây (mặc định Vercel Free chỉ cho 10s là timeout)
+// 🚀 [QUAN TRỌNG VỚI VERCEL] Tăng giới hạn thời gian chạy API lên 60s 
+// (Giúp tránh lỗi 504 Timeout của Vercel Free)
 export const maxDuration = 60; 
 
 const supabase = createClient(
@@ -9,7 +9,7 @@ const supabase = createClient(
   process.env.SUPABASE_ANON_KEY
 );
 
-// Hàm chống lỗi XML (Giữ nguyên - Rất nhanh rồi)
+// Hàm chống lỗi XML (Bắt buộc để không rớt sitemap khi có ký tự đặc biệt như & < >)
 const escapeXML = (str) => {
   if (!str) return '';
   return String(str)
@@ -20,39 +20,51 @@ const escapeXML = (str) => {
     .replace(/'/g, '&apos;');
 };
 
-// Hàm làm sạch biển số để hiển thị Tiêu đề ảnh (Giữ nguyên)
+// Hàm làm sạch biển số để hiển thị Tiêu đề ảnh đẹp (Bỏ hậu tố -1, -2...)
 const cleanLicensePlateForDisplay = (plate) => {
   if (!plate) return '';
   return plate.replace(/-\d+$/, '');
 };
 
-// Hàm lấy data theo Batch (Vòng lặp)
+// 🚀 HÀM MỚI: Kéo data theo kỹ thuật "Parallel Pagination" siêu tốc
 async function fetchAllData(table, select, conditions = {}) {
-  let allData = [];
-  let from = 0;
-  const step = 1000;
-  let hasMore = true;
+  const step = 1000; // Giới hạn số dòng mỗi lần lấy của Supabase API
 
-  while (hasMore) {
+  // BƯỚC 1: Hỏi DB xem có tổng cộng bao nhiêu dòng thỏa mãn điều kiện (Rất nhanh vì không tải data)
+  let countQuery = supabase.from(table).select('*', { count: 'exact', head: true });
+  if (conditions.column && conditions.value !== undefined) {
+    countQuery = countQuery.eq(conditions.column, conditions.value);
+  }
+  
+  const { count, error: countError } = await countQuery;
+  
+  if (countError || count === null) {
+    console.error(`Lỗi đếm số lượng bảng ${table}:`, countError);
+    return [];
+  }
+
+  if (count === 0) return [];
+
+  // BƯỚC 2: Chuẩn bị mảng các truy vấn để chạy CÙNG MỘT LÚC
+  const promises = [];
+  for (let from = 0; from < count; from += step) {
     let query = supabase.from(table).select(select).range(from, from + step - 1);
-    
-    if (conditions.column && conditions.value) {
+    if (conditions.column && conditions.value !== undefined) {
       query = query.eq(conditions.column, conditions.value);
     }
+    promises.push(query); // Đẩy vào mảng chờ
+  }
 
-    const { data, error } = await query;
+  // BƯỚC 3: Bắn tất cả truy vấn vào Supabase CÙNG 1 THỜI ĐIỂM
+  const results = await Promise.all(promises);
 
-    if (error) {
-      console.error(`Lỗi lấy dữ liệu ${table}:`, error);
-      break;
-    }
-
-    if (data && data.length > 0) {
-      allData.push(...data); // Dùng push spread nhanh hơn concat
-      from += step;
-      if (data.length < step) hasMore = false; 
-    } else {
-      hasMore = false;
+  // BƯỚC 4: Gộp tất cả data từ các luồng trả về thành 1 mảng duy nhất
+  let allData = [];
+  for (const res of results) {
+    if (res.error) {
+      console.error(`Lỗi khi lấy 1 phần dữ liệu bảng ${table}:`, res.error);
+    } else if (res.data) {
+      allData.push(...res.data);
     }
   }
 
@@ -61,19 +73,19 @@ async function fetchAllData(table, select, conditions = {}) {
 
 export default async function handler(req, res) {
   try {
-    // 🚀 TỐI ƯU 1: CHẠY SONG SONG 2 TRUY VẤN
-    // Thay vì mất 4s (2s cho photos + 2s cho vehicles), bây giờ chỉ mất tổng 2s.
+    // 🚀 TỐI ƯU: Kéo data 2 bảng Photos và Vehicles CÙNG MỘT LÚC
     const [photos, vehicles] = await Promise.all([
       fetchAllData(
         'photos', 
         'id, url, license_plate, location, note, route_no, operator, type, model, vehicles(route_no, operator, model, type)', 
         { column: 'status', value: 'approved' }
       ),
-      fetchAllData('vehicles', 'license_plate')
+      // Nếu sau này bạn chỉ muốn sitemap index xe đang hoạt động, đổi dòng dưới thành: 
+      // fetchAllData('vehicles', 'license_plate', { column: 'is_active', value: true })
+      fetchAllData('vehicles', 'license_plate') 
     ]);
 
-    // 🚀 TỐI ƯU 2: SỬ DỤNG MẢNG (ARRAY) ĐỂ BUILD XML THAY VÌ CỘNG CHUỖI (+=)
-    // Giúp server không bị treo RAM khi xử lý hàng chục ngàn URL
+    // 🚀 TỐI ƯU: Sử dụng Array.push() thay vì String (+=) để tránh tràn RAM server
     const xmlChunks = [];
 
     xmlChunks.push(`<?xml version="1.0" encoding="UTF-8"?>
@@ -84,13 +96,15 @@ export default async function handler(req, res) {
         <priority>1.0</priority>
       </url>`);
 
-    // Duyệt danh sách Photos
+    // 1. Duyệt danh sách Photos (Xử lý Tiêu đề ảnh ẩn hậu tố -1)
     photos.forEach(p => {
+      // Ưu tiên lấy dữ liệu từ bảng photos, nếu rỗng thì lấy từ bảng vehicles được Join
       const vData = p.vehicles || {}; 
       const routeInfo = p.route_no || vData.route_no;
       const operatorInfo = p.operator || vData.operator;
       const modelInfo = p.model || vData.model;
       
+      // Cắt đuôi -1, -2 chỉ cho mục đích HIỂN THỊ TITLE ẢNH
       const displayPlate = cleanLicensePlateForDisplay(p.license_plate);
       
       let titleParts = [`Xe buýt ${displayPlate}`];
@@ -117,7 +131,7 @@ export default async function handler(req, res) {
       </url>`);
     });
 
-    // Duyệt danh sách Vehicles (Giữ nguyên Link chứa biển định danh -1, -2)
+    // 2. Duyệt danh sách Vehicles (GIỮ NGUYÊN hậu tố -1, -2 cho URL gốc)
     vehicles.forEach(v => {
       xmlChunks.push(`
       <url>
@@ -126,15 +140,19 @@ export default async function handler(req, res) {
       </url>`);
     });
 
+    // Đóng thẻ sitemap
     xmlChunks.push(`\n    </urlset>`);
 
-    // Ép mảng thành 1 chuỗi Text duy nhất cực nhanh
+    // Gộp mảng thành chuỗi XML hoàn chỉnh
     const finalXML = xmlChunks.join(''); 
 
-    // Gửi headers Cache (Rất quan trọng để bot Google không bắt server tính toán lại liên tục)
-    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=43200');
+    // 🚀 TỐI ƯU: Header Cache cực mạnh (Sitemap Tĩnh hóa trên CDN Edge)
+    // stale-while-revalidate=86400 -> Ép Server lưu lại kết quả này trên RAM toàn cầu trong 24 tiếng.
+    // Lần gọi đầu mất 1s, các lần gọi sau Googlebot đọc mất 0.05s.
+    res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
     res.setHeader('Content-Type', 'text/xml');
     
+    // Xuất ra XML cho bot
     res.status(200).send(finalXML);
 
   } catch (error) {
