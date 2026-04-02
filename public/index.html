@@ -2660,8 +2660,9 @@
             activeAnnouncements: [],
             topUploaders: {},
             profilePage: 1,
-            PROFILE_PAGE_SIZE: 20,
+            likedPage: 1,
             _profilePhotosCache: [],
+            _likedPhotosCache: [],
             crop: {
                 cropper: null,
                 mode: 'main', // 'main' (ảnh xe) hoặc 'avatar'
@@ -2852,7 +2853,7 @@
                         <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail('${p.id}')">
                             <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" alt="${app.utils.cleanText(p.license_plate)}">
                             <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                                ${app.utils.cleanText(p.license_plate)}${statusTag}
+                                ${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}${statusTag}
                             </div>
                         </div>
                     `;
@@ -2880,6 +2881,44 @@
                     
                     // Tùy chọn: Cuộn nhẹ lên khu vực ảnh khi chuyển trang
                     document.getElementById('profile-photos-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            },
+            renderLikedPage: (photos, page) => {
+                const size = app.PROFILE_PAGE_SIZE;
+                const total = photos.length;
+                const totalPages = Math.ceil(total / size);
+                const slice = photos.slice((page - 1) * size, page * size);
+
+                const grid = document.getElementById('liked-photos-grid');
+                if (!grid) return;
+
+                grid.innerHTML = slice.map(p => `
+                    <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
+                        <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
+                            ${app.utils.displayPlate(p.license_plate)} - ${p.operator || p.vehicles?.operator || 'N/A'}
+                        </div>
+                    </div>
+                `).join('') || '<p class="text-xs text-gray-400 col-span-full">Chưa có ảnh nào.</p>';
+
+                let pagerEl = document.getElementById('liked-pager');
+                if (!pagerEl) {
+                    pagerEl = document.createElement('div');
+                    pagerEl.id = 'liked-pager';
+                    grid.parentNode.insertBefore(pagerEl, grid.nextSibling);
+                }
+
+                if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
+
+                pagerEl.innerHTML = `
+                    <div id="liked-pagination-container" class="mt-4 w-full"></div>
+                    <p class="text-center text-[10px] text-gray-400 mt-3">Trang ${page}/${totalPages} · ${total} ảnh</p>
+                `;
+
+                app.utils.renderPagination('liked-pagination-container', page, totalPages, (newPage) => {
+                    app.likedPage = newPage;
+                    app.renderLikedPage(app._likedPhotosCache, newPage);
+                    document.getElementById('acc-liked-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
             },
             newsboard: {
@@ -3431,7 +3470,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                         if (vData && vData.length > 0) {
                             for (const v of vData) {
-                                const safePlate = app.utils.cleanText(v.license_plate);
+                                const safePlate = app.utils.displayPlate(app.utils.cleanText(v.license_plate));
                                 const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
                                 const safeOp = app.utils.cleanText(v.operator);
                                 cards.push(`
@@ -3635,7 +3674,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     if (topPhotos && topPhotos.length > 0) {
                         const main = topPhotos[0];
-                        const safeMainPlate = app.utils.cleanText(main.license_plate);
+                        const safeMainPlate = app.utils.displayPlate(app.utils.cleanText(main.license_plate));
                         const safeMainUser = app.utils.cleanText(main.profiles?.username);
                         heroMain.innerHTML = `
                             <img src="${app.utils.getProxiedUrl(main.url)}" class="w-full h-[400px] object-cover block hover:scale-105 transition-transform duration-700">
@@ -3837,7 +3876,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             <div class="relative group cursor-pointer aspect-square rounded-md overflow-hidden shadow-sm hover:shadow-lg transition-all border border-white/40" onclick="app.views.loadDetail(${p.id})">
                                 <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 to-transparent p-2 text-white">
-                                    <div class="text-[10px] font-bold truncate tracking-wide">${p.license_plate}</div>
+                                    <div class="text-[10px] font-bold truncate tracking-wide">${app.utils.displayPlate(p.license_plate)}</div>
                                 </div>
                             </div>
                         `).join('');
@@ -3927,7 +3966,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 },
 
                 renderPhotoCard: (p) => {
-                    const safePlate = app.utils.cleanText(p.license_plate);
+                    const safePlate = app.utils.displayPlate(app.utils.cleanText(p.license_plate));
                     const safeOp = app.utils.cleanText(p.operator || p.vehicles?.operator || 'Đã bị xóa');
                     const safeUser = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
 
@@ -4114,7 +4153,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const likedIds = likedData ? likedData.map(l => l.photo_id) : [];
 
                         if (likedIds.length === 0) {
+                            app._likedPhotosCache = [];
+                            app.likedPage = 1;
                             likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Bạn chưa thích ảnh nào.</p>';
+                            const likedPagerEl = document.getElementById('liked-pager');
+                            if (likedPagerEl) likedPagerEl.innerHTML = '';
                         } else {
                             const { data: likedPhotos } = await window.sb
                                 .from('photos')
@@ -4122,16 +4165,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 .in('id', likedIds);
 
                             if (!likedPhotos || likedPhotos.length === 0) {
+                                app._likedPhotosCache = [];
+                                app.likedPage = 1;
                                 likedGrid.innerHTML = '<p class="text-xs text-gray-500 col-span-4">Không tìm thấy dữ liệu.</p>';
+                                const likedPagerEl = document.getElementById('liked-pager');
+                                if (likedPagerEl) likedPagerEl.innerHTML = '';
                             } else {
-                                likedGrid.innerHTML = likedPhotos.map(p => `
-                                    <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
-                                        <img loading="lazy" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
-                                        <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                                            ${p.license_plate} - ${p.operator || p.vehicles?.operator || 'N/A'}
-                                        </div>
-                                    </div>
-                                `).join('');
+                                app._likedPhotosCache = likedPhotos;
+                                app.likedPage = 1;
+                                app.renderLikedPage(likedPhotos, 1);
                             }
                         }
                     }
@@ -4202,19 +4244,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         await window.sb.from('photos').update({ views: views }).eq('id', photoId);
                     }
 
-                    document.getElementById('detail-title').innerText = `${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'}`;
-                    const pageTitle = `${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
-                    const pageDesc = `Ảnh chụp chi tiết xe buýt/xe khách ${photo.license_plate} thuộc đơn vị ${snapshot.operator}, dòng xe ${snapshot.model}.`;
+                    document.getElementById('detail-title').innerText = `${app.utils.displayPlate(photo.license_plate)} - ${snapshot.operator || 'Đã bị xóa'}`;
+                    const pageTitle = `${app.utils.displayPlate(photo.license_plate)} - ${snapshot.operator || 'Đã bị xóa'} | VNBUSARCHIVE`;
+                    const pageDesc = `Ảnh chụp chi tiết xe buýt/xe khách ${app.utils.displayPlate(photo.license_plate)} thuộc đơn vị ${snapshot.operator}, dòng xe ${snapshot.model}.`;
                     const pageImg = app.utils.getProxiedUrl(photo.url);
                     app.utils.updateMetaTags(pageTitle, pageDesc, pageImg);
-                    document.getElementById('crumb-model').innerText = photo.license_plate;
+                    document.getElementById('crumb-model').innerText = app.utils.displayPlate(photo.license_plate);
 
                     // SỬ DỤNG PROXY ĐỂ LOAD NHANH & BẤM VÀO ĐỂ PHÓNG TO
                     const imgEl = document.getElementById('detail-img');
                     const proxyUrl = app.utils.getProxiedUrl(photo.url);
 
                     imgEl.src = proxyUrl;
-                    imgEl.alt = `Hình ảnh xe buýt ${photo.license_plate} - ${snapshot.operator || 'Đã bị xóa'}`;
+                    imgEl.alt = `Hình ảnh xe buýt ${app.utils.displayPlate(photo.license_plate)} - ${snapshot.operator || 'Đã bị xóa'}`;
                     imgEl.title = "Nhấn vào ảnh để phóng to toàn màn hình";
                     imgEl.style.cursor = 'zoom-in';
 
@@ -4538,7 +4580,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     
                                     <div class="bg-white border border-vbs-border shadow-sm rounded-lg p-4">
                                         <div class="flex justify-between items-start mb-4 pb-3 border-b">
-                                            <h2 class="text-2xl font-bold uppercase text-black tracking-tight">${vehicle.license_plate}</h2>
+                                            <h2 class="text-2xl font-bold uppercase text-black tracking-tight">${app.utils.displayPlate(vehicle.license_plate)}</h2>
                                             <button id="btn-vehicle-edit" onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="text-xs text-black hover:bg-gray-100 bg-white px-3 py-1.5 border border-gray-200 rounded-md transition shadow-sm font-medium">
                                                  <i class="fa-solid fa-pen-to-square mr-1"></i> Sửa thông tin
                                             </button>
@@ -4928,7 +4970,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 const location = app.utils.cleanText(p.location);
                                 const note = app.utils.cleanText(p.note);
                                 const safeUsername = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
-                                const safePlate = app.utils.cleanText(p.license_plate);
+                                const safePlate = app.utils.displayPlate(app.utils.cleanText(p.license_plate));
 
                                 return `
                                 <div class="admin-card overflow-visible">
@@ -6508,6 +6550,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 cleanText: (str) => {
                     if (!str) return '';
                     return DOMPurify.sanitize(str, { ALLOWED_TAGS: [] });
+                },
+                displayPlate: (plate) => {
+                    if (!plate) return '';
+                    return plate.replace(/-\d+$/, '');
                 },
                 // --- THÊM HÀM NÀY ĐỂ BẢO VỆ CÁC THẺ INPUT ---
                 escapeAttr: (str) => {
