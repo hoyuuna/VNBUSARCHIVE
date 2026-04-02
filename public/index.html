@@ -2659,6 +2659,7 @@
             loadedSearchCardsCount: 0,
             activeAnnouncements: [],
             topUploaders: {},
+            PROFILE_PAGE_SIZE: 12,
             profilePage: 1,
             likedPage: 1,
             _profilePhotosCache: [],
@@ -3470,14 +3471,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                         if (vData && vData.length > 0) {
                             for (const v of vData) {
-                                const safePlate = app.utils.displayPlate(app.utils.cleanText(v.license_plate));
+                                const rawPlate = app.utils.cleanText(v.license_plate);
+                                const displayPlate = app.utils.displayPlate(rawPlate);
                                 const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
                                 const safeOp = app.utils.cleanText(v.operator);
                                 cards.push(`
-                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${safePlate}')">
+                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${rawPlate}')">
                                         <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>
                                         <div class="overflow-hidden">
-                                            <div class="font-bold text-black text-sm truncate">${safePlate}</div>
+                                            <div class="font-bold text-black text-sm truncate">${displayPlate}</div>
                                             <div class="text-xs text-gray-500 truncate" title="${safeModel} - ${safeOp}">${safeModel} - ${safeOp}</div>
                                         </div>
                                     </div>
