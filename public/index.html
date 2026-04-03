@@ -6211,6 +6211,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             throw new Error(errorDetail || 'Máy chủ từ chối yêu cầu Upload.');
                         }
 
+                        // THÊM: Verify ảnh có load được không qua wsrv.nl
+                        if (result.url) {
+                            const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(result.url)}&we`;
+                            try {
+                                const checkRes = await fetch(proxyUrl, { method: 'HEAD', cache: 'no-cache' });
+                                if (!checkRes.ok || checkRes.status === 404) {
+                                    throw new Error('Upload thành công nhưng ảnh không truy cập được (HTTP ' + checkRes.status + ')');
+                                }
+                            } catch (verifyErr) {
+                                throw new Error('Không thể xác minh ảnh: ' + (verifyErr.message || 'Ảnh trả về lỗi 404'));
+                            }
+                        }
+
                         // Gọi hàm giao diện Thành Công
                         app.ui.updateUploadSuccess();
 
@@ -7111,6 +7124,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             const data = await res.json();
                             
                             if (data.success) {
+                                // Verify avatar image via wsrv.nl proxy
+                                if (data.url) {
+                                    const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(data.url)}&we`;
+                                    try {
+                                        const checkRes = await fetch(proxyUrl, { method: 'HEAD', cache: 'no-cache' });
+                                        if (!checkRes.ok || checkRes.status === 404) {
+                                            throw new Error('Upload thành công nhưng ảnh không truy cập được (HTTP ' + checkRes.status + ')');
+                                        }
+                                    } catch (verifyErr) {
+                                        throw new Error('Không thể xác minh ảnh: ' + (verifyErr.message || 'Ảnh trả về lỗi 404'));
+                                    }
+                                }
+                                
                                 app.user.user_metadata = app.user.user_metadata || {};
                                 app.user.user_metadata.avatar_url = data.url;
                                 
