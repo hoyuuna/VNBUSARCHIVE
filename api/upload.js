@@ -45,20 +45,20 @@ export default async function handler(req, res) {
         }
 
         // ==========================================
-        // NẾU LÀ ĐĂNG ẢNH XE: Chạy tiếp logic cũ
+        // NẾU LÀ ĐĂNG ẢNH XE: Chạy logic theo Schema MỚI
         // ==========================================
+        
+        // 1. Lưu "Xác Xe" vào bảng vehicles (chỉ chứa BKS và Model)
         const { error: vError } = await supabase
             .from('vehicles')
             .upsert({
                 license_plate: metadata.plate,
-                operator: metadata.operator,
-                type: metadata.type,
-                route_no: metadata.route,
-                model: metadata.model
+                model: metadata.model // <-- model ở lại bảng xe
             }, { onConflict: 'license_plate' });
 
         if (vError) throw vError;
 
+        // 2. Lưu "Lịch sử chuyến/Hình ảnh" vào bảng photos
         const { data: photoData, error: dbError } = await supabase
             .from('photos')
             .insert({
@@ -70,13 +70,20 @@ export default async function handler(req, res) {
                 status: 'pending',
                 camera_model: metadata.camera_model,
                 exif_params: metadata.exif_params,
-                taken_at: metadata.taken_at
+                taken_at: metadata.taken_at,
+                // --- 3 TRƯỜNG MỚI ĐƯỢC DỜI TỪ VEHICLES SANG PHOTOS ---
+                operator: metadata.operator,
+                route_no: metadata.route,
+                type: metadata.type
             })
             .select()
             .single();
 
         if (dbError) throw dbError;
 
+        // ==========================================
+        // THÔNG BÁO DISCORD
+        // ==========================================
         if (process.env.DISCORD_PRIVATE_WEBHOOK_URL) {
             await fetch(process.env.DISCORD_PRIVATE_WEBHOOK_URL, {
                 method: 'POST',
