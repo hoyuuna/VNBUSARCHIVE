@@ -4280,7 +4280,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     document.getElementById('info-plate').value = photo.license_plate;
                     document.getElementById('info-operator').value = snapshot.operator || 'Đã bị xóa';
-                    document.getElementById('info-type').value = snapshot.type || '---';
+                    // document.getElementById('info-type').value = snapshot.type || '---';
                     document.getElementById('info-route').value = snapshot.route_no || 'Đã bị xóa';
                     document.getElementById('info-model').value = snapshot.model || 'Đã bị xóa';
                     document.getElementById('info-location').value = photo.location || '---';
@@ -4703,7 +4703,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const payload = {
                         license_plate: document.getElementById('info-plate').value.replace(/[^A-Z0-9-]/gi, '').toUpperCase(),
                         operator: document.getElementById('info-operator').value,
-                        type: document.getElementById('info-type').value,
+                        type: 'bus', // default
                         route: document.getElementById('info-route').value,
                         model: document.getElementById('info-model').value,
                         location: document.getElementById('info-location').value,
@@ -4711,7 +4711,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         taken_at: document.getElementById('info-date').value
                     };
 
-                    if (!payload.license_plate || !payload.operator || !payload.type || !payload.route || !payload.model || !payload.location) {
+                    if (!payload.license_plate || !payload.operator || !payload.route || !payload.model || !payload.location) {
                         app.ui.showAlert("Vui lòng nhập đầy đủ thông tin (trừ ghi chú)!");
                         btn.innerText = originalText; btn.disabled = false;
                         return;
