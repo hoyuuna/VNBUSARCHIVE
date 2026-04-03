@@ -4478,17 +4478,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const allPhotos = allPhotosRes.data || [];
                         const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0] : null;
 
-                        // Tìm Tuyến & Đơn vị hiện tại từ ảnh taken_at mới nhất (bỏ qua tuyến đặc biệt)
+                        // Tìm Tuyến & Đơn vị hiện tại từ ảnh taken_at mới nhất (bỏ qua tuyến đặc biệt cho route, giữ nguyên operator)
                         const specialRoutes = ['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
                         let currentRouteClientSide = '';
                         let currentOpClientSide = '';
 
-                        for (const p of allPhotos) {
-                            const r = (p.route_no || '').trim();
+                        if (allPhotos.length > 0) {
+                            const latestPhoto = allPhotos[0]; // ảnh mới nhất
+                            currentOpClientSide = latestPhoto.operator || '';
+                            const r = (latestPhoto.route_no || '').trim();
                             if (r && !specialRoutes.includes(r)) {
                                 currentRouteClientSide = r;
-                                currentOpClientSide = p.operator || '';
-                                break;
                             }
                         }
 
