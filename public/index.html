@@ -4768,24 +4768,22 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
 
                         if (app.role === 'admin' || app.role === 'manager') {
+                            // Schema mới: chỉ lưu license_plate và model vào vehicles
                             const { error: vError } = await window.sb.from('vehicles').upsert({
                                 license_plate: payload.license_plate,
-                                operator: payload.operator,
-                                type: payload.type,
-                                route_no: payload.route,
                                 model: payload.model
                             }, { onConflict: 'license_plate' });
 
                             if (vError) throw vError;
 
+                            // Lưu operator, type, route_no vào photos (model đã được lưu vào vehicles)
                             const { error: pError } = await window.sb.from('photos').update({
                                 license_plate: payload.license_plate,
                                 location: payload.location,
                                 note: payload.note,
                                 operator: payload.operator,
                                 type: payload.type,
-                                route_no: payload.route,
-                                model: payload.model
+                                route_no: payload.route
                             }).eq('id', app.currentPhoto.id);
 
                             if (pError) throw pError;
@@ -6404,13 +6402,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
 
                     const newData = {
-                        operator: document.getElementById('vehicle-edit-operator').value.trim(),
                         model: document.getElementById('vehicle-edit-model').value.trim(),
                         note: document.getElementById('vehicle-edit-note').value.trim()
                     };
 
                     try {
                         if (app.role === 'admin' || app.role === 'manager') {
+                            // Schema mới: chỉ update model cho vehicles
                             const { error } = await window.sb.from('vehicles').update(newData).eq('license_plate', plate);
                             if (error) throw error;
                             app.ui.showAlert("Đã cập nhật thông tin xe thành công!", () => { app.views.loadVehiclePage(plate); });
