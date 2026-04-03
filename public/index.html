@@ -29,7 +29,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -1689,10 +1689,10 @@
                                 mật khẩu?</button>
                         </div>
 
-                        <!-- reCAPTCHA -->
+                        <!-- Cloudflare Turnstile -->
                         <div class="flex justify-center mt-2">
-                            <div class="g-recaptcha transform scale-90 sm:scale-100 origin-center"
-                                data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
+                            <div class="cf-turnstile transform scale-90 sm:scale-100 origin-center"
+                                data-sitekey="0x4AAAAAAC0MVeewmy6kwkTF"></div>
                         </div>
 
                         <p id="auth-msg" class="text-xs text-center text-red-600 font-bold bg-white/80 backdrop-blur px-2 py-1 rounded-md empty:hidden shadow-sm"></p>
@@ -2384,7 +2384,7 @@
                             </div>
                         </div>
 
-                        <div class="g-recaptcha" data-sitekey="6Le3y0AsAAAAAF22gIHpJK3OEDqTabRV3afqyYTp"></div>
+                        <div class="cf-turnstile" data-sitekey="0x4AAAAAAC0MVeewmy6kwkTF"></div>
 
                         <div class="pt-6 border-t border-gray-200">
                             <button type="submit" id="btn-submit"
@@ -6123,12 +6123,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         return;
                     }
 
-                    // Trỏ đích danh vào cái recaptcha nằm trong form upload
-                    const uploadRecaptchaNode = document.querySelector('#upload-form .g-recaptcha-response');
-                    const captchaResponse = uploadRecaptchaNode ? uploadRecaptchaNode.value : '';
+                    // Trỏ đích danh vào cái Turnstile nằm trong form upload
+                    const uploadTurnstileNode = document.querySelector('#upload-form [name="cf-turnstile-response"]');
+                    const captchaResponse = uploadTurnstileNode ? uploadTurnstileNode.value : '';
 
                     if (!captchaResponse) {
-                        return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
+                        return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Turnstile).");
                     }
 
                     // THÊM: Kiểm tra trùng ngày chụp với cùng 1 xe của người dùng hiện tại
@@ -6995,12 +6995,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 submitForm: async (e) => {
                     e.preventDefault();
 
-                    // Xử lý reCAPTCHA (Tránh nhầm với recaptcha ở trang upload)
-                    const authRecaptchaNode = document.querySelector('#auth .g-recaptcha-response');
-                    const captchaResponse = authRecaptchaNode ? authRecaptchaNode.value : '';
+                    // Xử lý Cloudflare Turnstile (Tránh nhầm với captcha ở trang upload)
+                    const authTurnstileNode = document.querySelector('#auth [name="cf-turnstile-response"]');
+                    const captchaResponse = authTurnstileNode ? authTurnstileNode.value : '';
 
                     if (!captchaResponse) {
-                        return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Recaptcha).");
+                        return app.ui.showAlert("Vui lòng xác nhận 'Tôi không phải là người máy' (Turnstile).");
                     }
 
                     const email = document.getElementById('auth-email').value.trim();
@@ -7050,8 +7050,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (errorMsg.includes('Password should be at least')) errorMsg = 'Mật khẩu phải từ 6 ký tự trở lên.';
                         msgEl.innerText = errorMsg;
 
-                        // Reset recaptcha nếu lỗi để user có thể thử lại
-                        if (window.grecaptcha) grecaptcha.reset();
+                        // Reset Turnstile nếu lỗi để user có thể thử lại
+                        if (window.turnstile) {
+                            const widget = document.querySelector('#auth .cf-turnstile');
+                            if (widget && widget.id) turnstile.reset(widget.id);
+                            else turnstile.reset();
+                        }
                     } finally {
                         btn.disabled = false;
                         btn.innerHTML = originalHTML; // Khôi phục lại UI ban đầu của Alpine
