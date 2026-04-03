@@ -6,9 +6,39 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
     try {
-        // Thêm isAvatar vào destructuring
-        const { imageBase64, metadata, userId, isAvatar } = req.body;
+        // 1. Thêm biến captchaToken vào destructuring
+        const { imageBase64, metadata, userId, isAvatar, captchaToken } = req.body;
 
+        // ==========================================
+        // XÁC THỰC CLOUDFLARE TURNSTILE (Thay thế reCAPTCHA)
+        // ==========================================
+        if (!captchaToken) {
+            return res.status(400).json({ success: false, error: 'Thiếu mã xác thực (Captcha).' });
+        }
+
+        const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            // Dùng chung process.env.CAPTCHA_SECRET
+            body: `secret=${process.env.CAPTCHA_SECRET}&response=${captchaToken}`,
+        });
+
+        const verifyData = await verifyRes.json();
+
+        if (!verifyData.success) {
+            console.error('Turnstile verification failed:', verifyData['error-codes']);
+            return res.status(400).json({ 
+                success: false, 
+                error: 'Xác thực Cloudflare Turnstile thất bại! Vui lòng thử lại.' 
+            });
+        }
+        // ==========================================
+        // KẾT THÚC XÁC THỰC CAPTCHA
+        // ==========================================
+
+        // Xử lý ảnh base64
         const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
         const buffer = Buffer.from(base64Data, 'base64');
         const blob = new Blob([buffer], { type: 'image/jpeg' });
