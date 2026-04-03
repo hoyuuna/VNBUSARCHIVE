@@ -3725,7 +3725,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     try {
                         const { count: photoCount } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'approved');
-                        const { count: vehicleCount } = await window.sb.from('vehicles').select('id', { count: 'exact', head: true });
+                        const { data: vehicleData } = await window.sb.from('photos').select('license_plate');
+                        let vehicleCount = 0;
+                        if (vehicleData) {
+                            const uniquePlates = new Set();
+                            vehicleData.forEach(v => {
+                                if (v.license_plate) uniquePlates.add(v.license_plate.trim().toUpperCase());
+                            });
+                            vehicleCount = uniquePlates.size;
+                        }
                         const { data: routeData } = await window.sb.from('photos').select('route_no');
 
                         let routeCount = 0;
