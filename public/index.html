@@ -5788,6 +5788,25 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             document.getElementById('up-type').value = exactVehicle.type || 'bus';
                             document.getElementById('up-model').value = exactVehicle.model || '';
 
+                            // Lấy operator và route_no từ ảnh gần nhất của xe
+                            const { data: latestPhoto } = await window.sb
+                                .from('photos')
+                                .select('operator, route_no')
+                                .eq('license_plate', rawPlate)
+                                .eq('status', 'approved')
+                                .order('taken_at', { ascending: false, nullsFirst: false })
+                                .order('created_at', { ascending: false })
+                                .limit(1)
+                                .single();
+                            
+                            if (latestPhoto) {
+                                document.getElementById('up-operator').value = latestPhoto.operator || '';
+                                document.getElementById('up-route').value = latestPhoto.route_no || '';
+                            } else {
+                                document.getElementById('up-operator').value = '';
+                                document.getElementById('up-route').value = '';
+                            }
+
                             ['up-model'].forEach(id => {
                                 document.getElementById(id).readOnly = true;
                                 document.getElementById(id).classList.add('bg-gray-100');
