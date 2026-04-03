@@ -4478,19 +4478,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const allPhotos = allPhotosRes.data || [];
                         const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0] : null;
 
-                        // Tìm Tuyến & Đơn vị hiện tại từ bảng Photos (ảnh có taken_at mới nhất)
-                        const specialRoutes = ['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
+                        // Tìm Tuyến & Đơn vị hiện tại từ ảnh taken_at mới nhất
                         let currentRouteClientSide = '';
                         let currentOpClientSide = '';
 
-                        // allPhotos đã sort theo taken_at desc, duyệt từ đầu để tìm ảnh có tuyến hợp lệ
-                        for (const p of allPhotos) {
-                            const r = (p.route_no || '').trim();
-                            if (r && r !== '---' && !specialRoutes.includes(r)) {
-                                currentRouteClientSide = r;
-                                currentOpClientSide = p.operator || '';
-                                break;
-                            }
+                        if (allPhotos.length > 0) {
+                            const latestPhoto = allPhotos[0]; // ảnh mới nhất (đã sort by taken_at desc)
+                            currentRouteClientSide = latestPhoto.route_no || '';
+                            currentOpClientSide = latestPhoto.operator || '';
                         }
 
                         const pageDesc = `Lịch sử hoạt động và thư viện ảnh của xe ${vehicle.license_plate}${currentOpClientSide ? ' - ' + currentOpClientSide : ''}`;
