@@ -2900,7 +2900,7 @@
                     <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail(${p.id})">
                         <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" class="w-full h-full object-cover">
                         <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                            ${app.utils.displayPlate(p.license_plate)} - ${p.operator || p.vehicles?.operator || 'N/A'}
+                            ${app.utils.displayPlate(p.license_plate)} - ${p.operator || 'N/A'}
                         </div>
                     </div>
                 `).join('') || '<p class="text-xs text-gray-400 col-span-full">Chưa có ảnh nào.</p>';
@@ -3477,13 +3477,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 const rawPlate = app.utils.cleanText(v.license_plate);
                                 const displayPlate = app.utils.displayPlate(rawPlate);
                                 const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
-                                const safeOp = app.utils.cleanText(v.operator);
                                 cards.push(`
                                     <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${rawPlate}')">
                                         <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>
                                         <div class="overflow-hidden">
                                             <div class="font-bold text-black text-sm truncate">${displayPlate}</div>
-                                            <div class="text-xs text-gray-500 truncate" title="${safeModel} - ${safeOp}">${safeModel} - ${safeOp}</div>
+                                            <div class="text-xs text-gray-500 truncate" title="${safeModel}">${safeModel}</div>
                                         </div>
                                     </div>
                                 `);
@@ -3512,9 +3511,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const results = allPhotos.filter(p => {
                         const plate = (p.license_plate || '').toLowerCase();
                         const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
-                        const op = (p.operator || p.vehicles?.operator || '').toLowerCase();
-                        const route = (p.route_no || p.vehicles?.route_no || '').toLowerCase();
-                        const model = (p.model || p.vehicles?.model || '').toLowerCase();
+                        const op = (p.operator || '').toLowerCase();
+                        const route = (p.route_no || '').toLowerCase();
+                        const model = (p.vehicles?.model || '').toLowerCase();
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
 
@@ -3727,7 +3726,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     try {
                         const { count: photoCount } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('status', 'approved');
                         const { count: vehicleCount } = await window.sb.from('vehicles').select('*', { count: 'exact', head: true });
-                        const { data: routeData } = await window.sb.from('vehicles').select('route_no');
+                        const { data: routeData } = await window.sb.from('photos').select('route_no');
 
                         let routeCount = 0;
                         if (routeData) {
@@ -3771,9 +3770,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         recGrid.innerHTML = '<div class="col-span-full text-center py-2 text-xs font-bold text-gray-700"><i class="fa-solid fa-spinner fa-spin"></i> Đang chọn lọc...</div>';
 
                         // Lấy 100 ảnh mới nhất đã duyệt
+                        // operator, route_no từ photos; model từ vehicles
                         const { data: recentPhotos } = await window.sb
                             .from('photos')
-                            .select('*, vehicles(*)')
+                            .select('*, vehicles(model)')
                             .eq('status', 'approved')
                             .order('created_at', { ascending: false })
                             .limit(100);
@@ -3787,11 +3787,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             // LOGIC 1: KHI CHƯA ĐĂNG NHẬP (GIỮ NGUYÊN NHƯ CŨ)
                             // ==============================================
                             matched = recentPhotos.filter(p => {
-                                const v = p.vehicles;
-                                if (!v) return false;
-                                return (topRoute && v.route_no === topRoute) ||
-                                    (topOp && v.operator === topOp) ||
-                                    (topModel && v.model === topModel);
+                                const route = p.route_no || '';
+                                const op = p.operator || '';
+                                const model = p.vehicles?.model || '';
+                                return (topRoute && route === topRoute) ||
+                                    (topOp && op === topOp) ||
+                                    (topModel && model === topModel);
                             });
 
                             // Lọc trùng ID, đảo ngẫu nhiên và lấy 8 ảnh
@@ -3814,18 +3815,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 likedIds.forEach(id => likedPhotoIds.add(id));
                                 
                                 // Truy xuất thông tin (Tuyến, Đơn vị, Model) của các ảnh đã like
+                                // operator, route_no từ photos; model từ vehicles
                                 const { data: likedPhotos } = await window.sb
                                     .from('photos')
-                                    .select('vehicles(route_no, operator, model)')
+                                    .select('*, vehicles(model)')
                                     .in('id', likedIds);
-                                    
+                                
                                 if (likedPhotos) {
                                     likedPhotos.forEach(p => {
-                                        if (p.vehicles) {
-                                            if (p.vehicles.route_no && p.vehicles.route_no !== '---') likedRoutes.add(p.vehicles.route_no);
-                                            if (p.vehicles.operator && p.vehicles.operator !== '---') likedOps.add(p.vehicles.operator);
-                                            if (p.vehicles.model && p.vehicles.model !== '---') likedModels.add(p.vehicles.model);
-                                        }
+                                        if (p.route_no && p.route_no !== '---') likedRoutes.add(p.route_no);
+                                        if (p.operator && p.operator !== '---') likedOps.add(p.operator);
+                                        if (p.vehicles?.model && p.vehicles.model !== '---') likedModels.add(p.vehicles.model);
                                     });
                                 }
                             }
@@ -3841,20 +3841,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 // Bỏ qua ảnh user đã thả tim rồi (để luôn gợi ý ảnh mới mẻ)
                                 if (likedPhotoIds.has(p.id)) return; 
 
-                                const v = p.vehicles;
-                                if (!v) return;
+                                const route = p.route_no || '';
+                                const op = p.operator || '';
+                                const model = p.vehicles?.model || '';
 
                                 let score = 0;
                                 
                                 // 1 ĐIỂM: Dành cho các thông số hiện tại có sẵn trong LocalStorage
-                                if (topRoute && v.route_no === topRoute) score += 1;
-                                if (topOp && v.operator === topOp) score += 1;
-                                if (topModel && v.model === topModel) score += 1;
+                                if (topRoute && route === topRoute) score += 1;
+                                if (topOp && op === topOp) score += 1;
+                                if (topModel && model === topModel) score += 1;
 
                                 // 2 ĐIỂM: Dành cho các thông số ưu tiên mà User đã thả tim
-                                if (v.route_no && likedRoutes.has(v.route_no)) score += 2;
-                                if (v.operator && likedOps.has(v.operator)) score += 2;
-                                if (v.model && likedModels.has(v.model)) score += 2;
+                                if (route && likedRoutes.has(route)) score += 2;
+                                if (op && likedOps.has(op)) score += 2;
+                                if (model && likedModels.has(model)) score += 2;
 
                                 if (score > 0) {
                                     p._score = score;
@@ -3972,7 +3973,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 renderPhotoCard: (p) => {
                     const safePlate = app.utils.displayPlate(app.utils.cleanText(p.license_plate));
-                    const safeOp = app.utils.cleanText(p.operator || p.vehicles?.operator || 'Đã bị xóa');
+                    const safeOp = app.utils.cleanText(p.operator || 'Đã bị xóa');
                     const safeUser = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
 
                     return `
@@ -4203,12 +4204,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     app.currentPhoto = photo;
                     app.currentPlate = photo.license_plate;
                     const v = photo.vehicles;
-                    // Ưu tiên dữ liệu snapshot lưu trong photos (trạng thái tại thời điểm chụp)
+                    // Schema mới: operator và route_no từ photos, model từ vehicles
                     const snapshot = {
-                        operator: photo.operator || v?.operator,
+                        operator: photo.operator,
                         type: photo.type || v?.type,
-                        route_no: photo.route_no || v?.route_no,
-                        model: photo.model || v?.model
+                        route_no: photo.route_no,
+                        model: v?.model
                     };
                     app.currentVehicle = { ...v, ...snapshot };
 
@@ -4459,7 +4460,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         // Gọi 3 luồng: Lấy thông tin xe, Lấy ảnh, Lấy lịch sử từ DB
                         const [vehicleRes, allPhotosRes, historyRes] = await Promise.all([
                             window.sb.from('vehicles').select('*').eq('license_plate', plate).single(),
-                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(operator, route_no)`)
+                            window.sb.from('photos').select(`*, profiles(id, username, role), vehicles(model)`)
                                 .eq('license_plate', plate)
                                 .eq('status', 'approved')
                                 .order('taken_at', { ascending: false, nullsFirst: false })
@@ -4474,7 +4475,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
 
                         const pageTitle = `Hồ sơ xe ${vehicle.license_plate} | VNBUSARCHIVE`;
-                        const pageDesc = `Lịch sử hoạt động và thư viện ảnh của xe ${vehicle.license_plate} - ${vehicle.operator}`;
+                        const pageDesc = `Lịch sử hoạt động và thư viện ảnh của xe ${vehicle.license_plate}${currentOpClientSide ? ' - ' + currentOpClientSide : ''}`;
                         const allPhotos = allPhotosRes.data || [];
                         const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0] : null;
                         app.utils.updateMetaTags(pageTitle, pageDesc, topPhoto ? app.utils.getProxiedUrl(topPhoto.url) : 'https://files.catbox.moe/ddvw49.png');
@@ -4511,13 +4512,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 currentOpClientSide = p.operator || '';
                                 break;
                             }
-                        }
-
-                        // Fallback: nếu không có ảnh hợp lệ, dùng vehicle table
-                        if (!currentRouteClientSide) {
-                            currentRouteClientSide = vehicle.route_no || '';
-                            if (specialRoutes.includes(currentRouteClientSide)) currentRouteClientSide = '';
-                            currentOpClientSide = vehicle.operator || '';
                         }
 
                         let historyHTML = '<p class="text-xs text-gray-500">Chưa có lịch sử hoạt động.</p>';
@@ -4963,15 +4957,16 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     try {
                         if (tab === 'photos') {
-                            const { data: photos, error } = await window.sb.from('photos').select('*, profiles(username), vehicles(*)').eq('status', 'pending');
+                            // operator, route_no từ photos; model từ vehicles
+                            const { data: photos, error } = await window.sb.from('photos').select('*, profiles(username), vehicles(model)').eq('status', 'pending');
                             if (error) throw error;
                             if (!photos || photos.length === 0) { content.innerHTML = '<p class="p-4">Không có ảnh nào chờ duyệt.</p>'; return; }
 
                             content.innerHTML = photos.map(p => {
-                                const op = app.utils.cleanText(p.operator || p.vehicles?.operator || '');
-                                const type = p.type || p.vehicles?.type || 'bus';
-                                const route = app.utils.cleanText(p.route_no || p.vehicles?.route_no || '');
-                                const model = app.utils.cleanText(p.model || p.vehicles?.model || '');
+                                const op = app.utils.cleanText(p.operator || '');
+                                const type = p.type || 'bus';
+                                const route = app.utils.cleanText(p.route_no || '');
+                                const model = app.utils.cleanText(p.vehicles?.model || '');
                                 const location = app.utils.cleanText(p.location);
                                 const note = app.utils.cleanText(p.note);
                                 const safeUsername = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
@@ -5202,10 +5197,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const note = document.getElementById(`adm-p-note-${id}`).value.trim();
 
                         const { error: vError } = await window.sb.from('vehicles')
-                            .upsert({ license_plate: plate, operator: op, type: type, route_no: route, model: model }, { onConflict: 'license_plate' });
+                            .upsert({ license_plate: plate, model: model }, { onConflict: 'license_plate' });
                         if (vError) throw vError;
 
-                        // Lưu snapshot thông tin xe vào ảnh để tránh phụ thuộc vào trạng thái hiện tại của vehicles
+                        // Lưu snapshot thông tin xe vào ảnh (operator/route_no gắn với ảnh, model gắn với xe)
                         await window.sb.from('photos').update({
                             license_plate: plate,
                             note: note,
@@ -5213,8 +5208,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             status: 'approved',
                             operator: op,
                             type: type,
-                            route_no: route,
-                            model: model
+                            route_no: route
                         }).eq('id', id);
 
                         // Get photo data for taken_at
@@ -5304,20 +5298,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             const loc = document.getElementById(`req-loc-${id}`).value;
                             const note = document.getElementById(`req-note-${id}`).value;
 
+                            // Chỉ lưu license_plate và model vào vehicles (operator/route_no gắn với ảnh)
                             const { error: vError } = await window.sb.from('vehicles').upsert({
-                                license_plate: plate, operator: op, type: type, route_no: route, model: model
+                                license_plate: plate, model: model
                             }, { onConflict: 'license_plate' });
                             if (vError) throw vError;
 
                             if (req.new_data.photo_id) {
+                                // Lưu snapshot operator/route_no vào photos
                                 const { error: pError } = await window.sb.from('photos').update({
                                     license_plate: plate,
                                     note: note,
                                     location: loc,
                                     operator: op,
                                     type: type,
-                                    route_no: route,
-                                    model: model
+                                    route_no: route
                                 }).eq('id', req.new_data.photo_id);
                                 if (pError) throw pError;
                             }
@@ -5329,8 +5324,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         // --- THÊM LOGIC MỚI ĐỂ DUYỆT THÔNG TIN TỪ TRANG XE ---
                         else if (req.new_data.request_type === 'update_vehicle_details') {
                             const d = req.new_data;
+                            // Chỉ update model cho vehicles (operator/route_no gắn với từng ảnh)
                             const { error } = await window.sb.from('vehicles')
-                                .update({ operator: d.operator, model: d.model, note: d.note })
+                                .update({ model: d.model, note: d.note })
                                 .eq('license_plate', req.license_plate);
                             if (error) throw error;
                         }
@@ -5787,10 +5783,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (exactVehicle) {
                             app.vehicleLocked = true;
                             app.currentVehicle = exactVehicle;
-                            document.getElementById('up-operator').value = exactVehicle.operator;
-                            document.getElementById('up-type').value = exactVehicle.type;
-                            document.getElementById('up-model').value = exactVehicle.model;
-                            document.getElementById('up-route').value = exactVehicle.route_no || '';
+                            // operator và route_no được lấy từ ảnh gần nhất, không lấy từ vehicles
+                            document.getElementById('up-type').value = exactVehicle.type || 'bus';
+                            document.getElementById('up-model').value = exactVehicle.model || '';
 
                             ['up-model'].forEach(id => {
                                 document.getElementById(id).readOnly = true;
