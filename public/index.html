@@ -4278,19 +4278,27 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     app.edit.cancel();
 
-                    document.getElementById('info-plate').value = photo.license_plate;
-                    document.getElementById('info-operator').value = snapshot.operator || 'Đã bị xóa';
-                    // document.getElementById('info-type').value = snapshot.type || '---';
-                    document.getElementById('info-route').value = snapshot.route_no || 'Đã bị xóa';
-                    document.getElementById('info-model').value = snapshot.model || 'Đã bị xóa';
-                    document.getElementById('info-location').value = photo.location || '---';
-                    document.getElementById('info-note').value = photo.note || '---';
+                    const elInfoPlate = document.getElementById('info-plate');
+                    const elInfoOperator = document.getElementById('info-operator');
+                    const elInfoRoute = document.getElementById('info-route');
+                    const elInfoModel = document.getElementById('info-model');
+                    const elInfoLocation = document.getElementById('info-location');
+                    const elInfoNote = document.getElementById('info-note');
+                    const elInfoDate = document.getElementById('info-date');
+                    const elInfoCamera = document.getElementById('info-camera');
+                    const elInfoExif = document.getElementById('info-exif-params');
+
+                    if (elInfoPlate) elInfoPlate.value = photo.license_plate;
+                    if (elInfoOperator) elInfoOperator.value = snapshot.operator || 'Đã bị xóa';
+                    if (elInfoRoute) elInfoRoute.value = snapshot.route_no || 'Đã bị xóa';
+                    if (elInfoModel) elInfoModel.value = snapshot.model || 'Đã bị xóa';
+                    if (elInfoLocation) elInfoLocation.value = photo.location || '---';
+                    if (elInfoNote) elInfoNote.value = photo.note || '---';
 
                     const displayDate = photo.taken_at || photo.created_at;
-                    document.getElementById('info-date').value = displayDate ? displayDate.split('T')[0] : '';
-
-                    document.getElementById('info-camera').value = photo.camera_model || 'N/A';
-                    document.getElementById('info-exif-params').value = photo.exif_params || 'N/A';
+                    if (elInfoDate) elInfoDate.value = displayDate ? displayDate.split('T')[0] : '';
+                    if (elInfoCamera) elInfoCamera.value = photo.camera_model || 'N/A';
+                    if (elInfoExif) elInfoExif.value = photo.exif_params || 'N/A';
 
                     const statUploaderEl = document.getElementById('stat-uploader');
                     const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
