@@ -3511,8 +3511,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         return;
                     }
 
-                    const normalizedQuery = normalizeForSearch(query);
-
                     const results = allPhotos.filter(p => {
                         const plate = normalizeForSearch(p.license_plate || '');
                         const currentPlate = normalizeForSearch(p.vehicles?.license_plate || '');
@@ -3521,9 +3519,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const model = (p.vehicles?.model || '').toLowerCase();
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
+                        const searchQuery = normalizeForSearch(query);
 
                         if (filterType === 'plate') {
-                            return plate.includes(normalizedQuery) || currentPlate.includes(normalizedQuery);
+                            return plate.includes(searchQuery) || currentPlate.includes(searchQuery);
                         } else if (filterType === 'route') {
                             return route.includes(query);
                         } else if (filterType === 'operator') {
@@ -3535,7 +3534,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         } else if (filterType === 'camera') {
                             return camera.includes(query);
                         } else {
-                            return plate.includes(normalizedQuery) || currentPlate.includes(normalizedQuery) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
+                            return plate.includes(searchQuery) || currentPlate.includes(searchQuery) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
                         }
                     });
 
