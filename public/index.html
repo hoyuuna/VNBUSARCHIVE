@@ -3476,13 +3476,35 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 return vPlate.includes(normalizedQuery) || vModel.includes(query);
                             });
                             
+                            // Lấy tất cả ảnh approved để tìm ảnh cho xe
+                            const { data: allApprovedPhotos } = await window.sb.from('photos')
+                                .select('id, license_plate, url')
+                                .eq('status', 'approved')
+                                .limit(999999);
+                            
+                            // Map license_plate -> ảnh đầu tiên
+                            const plateToPhoto = {};
+                            if (allApprovedPhotos) {
+                                for (const p of allApprovedPhotos) {
+                                    const pPlate = normalizeForSearch(p.license_plate || '');
+                                    if (pPlate && !plateToPhoto[pPlate]) {
+                                        plateToPhoto[pPlate] = p;
+                                    }
+                                }
+                            }
+                            
                             for (const v of filteredVehicles) {
                                 const rawPlate = app.utils.cleanText(v.license_plate);
                                 const displayPlate = app.utils.displayPlate(rawPlate);
                                 const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
+                                const vPlateKey = normalizeForSearch(rawPlate);
+                                const firstPhoto = plateToPhoto[vPlateKey];
+                                const photoImg = firstPhoto 
+                                    ? `<img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(firstPhoto.url)}" class="w-12 h-12 rounded-md object-cover bg-gray-100 shrink-0">`
+                                    : `<div class="w-12 h-12 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>`;
                                 cards.push(`
                                     <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${rawPlate}')">
-                                        <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid fa-bus"></i></div>
+                                        ${photoImg}
                                         <div class="overflow-hidden">
                                             <div class="font-bold text-black text-sm truncate">${displayPlate}</div>
                                             <div class="text-xs text-gray-500 truncate" title="${safeModel}">${safeModel}</div>
