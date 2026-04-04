@@ -3458,25 +3458,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     // Lọc thẻ Xe (Dành cho Search Biển số, Model)
-                    const normalizeForSearch = (str) => {
-                        if (!str) return '';
-                        return str.toLowerCase().replace(/-/g, '').replace(/\s+/g, '');
-                    };
-                    const normalizedQuery = normalizeForSearch(query);
-                    
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         const { data: vData } = await window.sb.from('vehicles')
                             .select('*')
+                            .or(`license_plate.ilike.%${query}%,model.ilike.%${query}%`)
                             .limit(999999);
 
                         if (vData && vData.length > 0) {
-                            const filteredVehicles = vData.filter(v => {
-                                const vPlate = normalizeForSearch(v.license_plate || '');
-                                const vModel = (v.model || '').toLowerCase();
-                                return vPlate.includes(normalizedQuery) || vModel.includes(query);
-                            });
-                            
-                            for (const v of filteredVehicles) {
+                            for (const v of vData) {
                                 const rawPlate = app.utils.cleanText(v.license_plate);
                                 const displayPlate = app.utils.displayPlate(rawPlate);
                                 const safeModel = app.utils.cleanText(v.model || 'Chưa rõ Model');
@@ -3512,17 +3501,16 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     const results = allPhotos.filter(p => {
-                        const plate = normalizeForSearch(p.license_plate || '');
-                        const currentPlate = normalizeForSearch(p.vehicles?.license_plate || '');
+                        const plate = (p.license_plate || '').toLowerCase();
+                        const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
                         const op = (p.operator || '').toLowerCase();
                         const route = (p.route_no || '').toLowerCase();
                         const model = (p.vehicles?.model || '').toLowerCase();
                         const uploader = (p.profiles?.username || '').toLowerCase();
                         const camera = (p.camera_model || '').toLowerCase();
-                        const searchQuery = normalizeForSearch(query);
 
                         if (filterType === 'plate') {
-                            return plate.includes(searchQuery) || currentPlate.includes(searchQuery);
+                            return plate.includes(query) || currentPlate.includes(query);
                         } else if (filterType === 'route') {
                             return route.includes(query);
                         } else if (filterType === 'operator') {
@@ -3534,7 +3522,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         } else if (filterType === 'camera') {
                             return camera.includes(query);
                         } else {
-                            return plate.includes(searchQuery) || currentPlate.includes(searchQuery) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
+                            return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
                         }
                     });
 
@@ -7735,3 +7723,4 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 </body>
 
 </html>
+            
