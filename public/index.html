@@ -3504,15 +3504,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     let photoQuery = window.sb
                         .from('photos')
                         .select('*, profiles!inner(id, username, avatar_url, role), vehicles(model)')
-                        .eq('status', 'approved')
-                        .order('taken_at', { ascending: false, nullsFirst: false })
-                        .order('created_at', { ascending: false });
+                        .eq('status', 'approved');
 
-                    if (filterType === 'plate') {
-                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%`);
-                    } else if (filterType === 'absolute_route') {
+                    if (filterType === 'absolute_route') {
                         const prefix = new URLSearchParams(window.location.search).get('prefix') || '';
                         photoQuery = photoQuery.eq('route_no', query).ilike('license_plate', `${prefix}%`);
+                    } else if (filterType === 'plate') {
+                        photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
                     } else if (filterType === 'route') {
                         photoQuery = photoQuery.ilike('route_no', `%${query}%`);
                     } else if (filterType === 'operator') {
@@ -3524,10 +3522,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } else if (filterType === 'camera') {
                         photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
                     } else {
-                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,profiles.username.ilike.%${query}%,vehicles.model.ilike.%${query}%,camera_model.ilike.%${query}%`);
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`);
                     }
 
-                    const { data: results, error } = await photoQuery.limit(500);
+                    const { data: results, error } = await photoQuery
+                        .order('taken_at', { ascending: false, nullsFirst: false })
+                        .order('created_at', { ascending: false })
+                        .limit(500);
 
                     if (error) throw error;
 
