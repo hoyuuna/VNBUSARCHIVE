@@ -3485,48 +3485,34 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     app.currentSearchCards = cards;
                     app.views.loadMoreSearchCards(true);
 
-                    const { data: allPhotos, error } = await window.sb
+                    let photoQuery = window.sb
                         .from('photos')
-                        .select('*, profiles(id, username, avatar_url, role), vehicles(model)')
+                        .select('*, profiles!inner(id, username, avatar_url, role), vehicles(model)')
                         .eq('status', 'approved')
                         .order('taken_at', { ascending: false, nullsFirst: false })
-                        .order('created_at', { ascending: false })
-                        .limit(999999);
+                        .order('created_at', { ascending: false });
+
+                    if (filterType === 'plate') {
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%`);
+                    } else if (filterType === 'route') {
+                        photoQuery = photoQuery.ilike('route_no', `%${query}%`);
+                    } else if (filterType === 'operator') {
+                        photoQuery = photoQuery.ilike('operator', `%${query}%`);
+                    } else if (filterType === 'model') {
+                        photoQuery = photoQuery.ilike('vehicles.model', `%${query}%`);
+                    } else if (filterType === 'uploader') {
+                        photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
+                    } else if (filterType === 'camera') {
+                        photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
+                    } else {
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,profiles.username.ilike.%${query}%,vehicles.model.ilike.%${query}%,camera_model.ilike.%${query}%`);
+                    }
+
+                    const { data: results, error } = await photoQuery.limit(500);
 
                     if (error) throw error;
 
-                    if (!allPhotos) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào.</div>';
-                        return;
-                    }
-
-                    const results = allPhotos.filter(p => {
-                        const plate = (p.license_plate || '').toLowerCase();
-                        const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
-                        const op = (p.operator || '').toLowerCase();
-                        const route = (p.route_no || '').toLowerCase();
-                        const model = (p.vehicles?.model || '').toLowerCase();
-                        const uploader = (p.profiles?.username || '').toLowerCase();
-                        const camera = (p.camera_model || '').toLowerCase();
-
-                        if (filterType === 'plate') {
-                            return plate.includes(query) || currentPlate.includes(query);
-                        } else if (filterType === 'route') {
-                            return route.includes(query);
-                        } else if (filterType === 'operator') {
-                            return op.includes(query);
-                        } else if (filterType === 'model') {
-                            return model.includes(query);
-                        } else if (filterType === 'uploader') {
-                            return uploader.includes(query);
-                        } else if (filterType === 'camera') {
-                            return camera.includes(query);
-                        } else {
-                            return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
-                        }
-                    });
-
-                    if (results.length === 0) {
+                    if (!results || results.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào trùng khớp.</div>';
                         return;
                     }
@@ -7723,4 +7709,3 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 </body>
 
 </html>
-            
