@@ -3395,7 +3395,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             handleSearch: async () => {
-                const query = document.getElementById('search-input').value.trim().toLowerCase();
+                const query = document.getElementById('search-input').value.trim();
                 const clearBtn = document.getElementById('btn-clear-search');
                 const filterType = app.currentFilter;
 
@@ -3406,7 +3406,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 const currentParams = new URLSearchParams(window.location.search);
                 if (!window.location.pathname.includes('/search') || currentParams.get('q') !== query || currentParams.get('filter') !== filterType) {
-                    window.location.href = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
+                    let url = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
+                    const prefix = currentParams.get('prefix');
+                    if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
+                    window.location.href = url;
                     return;
                 }
 
@@ -3425,17 +3428,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 let filterName = "Tất cả";
                 if (filterType === 'absolute_route') {
-                    const provincePrefix = new URLSearchParams(window.location.search).get('prefix') || '';
-                    filterName = `Tuyến ${document.getElementById('search-input').value} (Khu vực ${provincePrefix})`;
+                    const p = currentParams.get('prefix') || '';
+                    filterName = `Tuyến chính xác (Tỉnh ${p})`;
                 } else {
                     const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
                     if (filterEl) filterName = filterEl.innerText;
                 }
 
-                // Dùng phương thức textContent để chống XSS (mã hóa thẻ HTML thành văn bản thuần)
-                const safeQuery = document.createElement('div');
-                safeQuery.textContent = query;
-                document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${safeQuery.textContent}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
+                document.getElementById('grid-title').innerHTML = `Kết quả tìm kiếm: "${app.utils.cleanText(query)}" <span class="text-gray-500 font-normal text-xs ml-2">(Lọc theo: ${filterName})</span>`;
                 clearBtn.classList.remove('hidden');
 
                 const grid = document.getElementById('photo-grid');
@@ -3444,7 +3444,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 try {
                     let cards = [];
 
-                    // Lọc theo người đăng
                     if (filterType === 'uploader' || filterType === 'all') {
                         const { data: usersData, error: uError } = await window.sb
                             .from('profiles')
@@ -3455,7 +3454,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         if (!uError && usersData && usersData.length > 0) {
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
-                                // Dùng proxy để tối ưu avatar
                                 const rawAvatar = user.avatar_url ? user.avatar_url.replace(/"/g, '&quot;') : null;
                                 const avatarSrc = rawAvatar ? app.utils.getProxiedUrl(rawAvatar) : DEFAULT_AVATAR;
                                 const safeUsername = app.utils.cleanText(user.username);
@@ -3473,7 +3471,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
                     }
 
-                    // Lọc thẻ Xe (Dành cho Search Biển số, Model)
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         const { data: vData } = await window.sb.from('vehicles')
                             .select('*')
@@ -3503,11 +3500,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     let photoQuery = window.sb
                         .from('photos')
-                        .select('*, profiles!inner(id, username, avatar_url, role), vehicles!inner(model)')
+                        .select('*, profiles(id, username, avatar_url, role), vehicles(model)')
                         .eq('status', 'approved');
 
                     if (filterType === 'absolute_route') {
-                        const prefix = new URLSearchParams(window.location.search).get('prefix') || '';
+                        const prefix = currentParams.get('prefix') || '';
                         photoQuery = photoQuery.eq('route_no', query).ilike('license_plate', `${prefix}%`);
                     } else if (filterType === 'plate') {
                         photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
@@ -3516,13 +3513,19 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } else if (filterType === 'operator') {
                         photoQuery = photoQuery.ilike('operator', `%${query}%`);
                     } else if (filterType === 'model') {
-                        photoQuery = photoQuery.ilike('vehicles.model', `%${query}%`);
-                    } else if (filterType === 'uploader') {
-                        photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
-                    } else if (filterType === 'camera') {
-                        photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
-                    } else {
-                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%,vehicles.model.ilike.%${query}%,profiles.username.ilike.%${query}%`);
+                        const { data: vData } = await window.sb.from('vehicles').select('license_plate').ilike('model', `%${query}%`);
+                        const plates = vData ? vData.map(v => v.license_plate) : [];
+                        photoQuery = photoQuery.in('license_plate', plates);
+                    } else if (filterType === 'all') {
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`);
+
+                        const { data: vDataAll } = await window.sb.from('vehicles').select('license_plate').ilike('model', `%${query}%`);
+                        if (vDataAll && vDataAll.length > 0) {
+                            const platesAll = vDataAll.map(v => v.license_plate);
+                            photoQuery = window.sb.from('photos').select('*, profiles(id, username, avatar_url, role), vehicles(model)')
+                                .eq('status', 'approved')
+                                .or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%`);
+                        }
                     }
 
                     const { data: results, error } = await photoQuery
@@ -3530,28 +3533,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         .order('created_at', { ascending: false })
                         .limit(500);
 
-                    if (error && error.message.includes('failed to parse logic tree')) {
-                        console.warn("Fallback search activated due to logic tree error");
-                        const fallbackQuery = window.sb.from('photos').select('*, profiles!inner(id, username, avatar_url, role), vehicles!inner(model)').eq('status', 'approved');
-                        const { data: fallbackData } = await fallbackQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%`).limit(100);
-                        app.currentSearchResults = fallbackData || [];
-                    } else {
-                        if (error) throw error;
-                        app.currentSearchResults = results || [];
-                    }
+                    if (error) throw error;
 
-                    if (!app.currentSearchResults || app.currentSearchResults.length === 0) {
+                    if (!results || results.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào trùng khớp.</div>';
                         return;
                     }
 
+                    app.currentSearchResults = results;
                     app.loadedCount = 0;
                     grid.innerHTML = '';
                     app.views.loadMorePhotos();
 
                 } catch (err) {
                     console.error(err);
-                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-red-500">Lỗi khi tìm kiếm: ' + err.message + '</div>';
+                    grid.innerHTML = `<div class="col-span-full text-center py-10 text-red-500">Lỗi hệ thống: ${err.message}</div>`;
                 }
             },
 
