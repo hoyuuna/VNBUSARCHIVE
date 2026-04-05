@@ -3506,26 +3506,29 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (filterType === 'absolute_route') {
                         const prefix = currentParams.get('prefix') || '';
                         photoQuery = photoQuery.eq('route_no', query).ilike('license_plate', `${prefix}%`);
+                    } else if (filterType === 'plate') {
+                        photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
+                    } else if (filterType === 'route') {
+                        photoQuery = photoQuery.ilike('route_no', `%${query}%`);
+                    } else if (filterType === 'operator') {
+                        photoQuery = photoQuery.ilike('operator', `%${query}%`);
+                    } else if (filterType === 'uploader') {
+                        photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
+                    } else if (filterType === 'camera') {
+                        photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
                     } else {
-                        if (filterType === 'plate') {
-                            photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
-                        } else if (filterType === 'route') {
-                            photoQuery = photoQuery.ilike('route_no', `%${query}%`);
-                        } else if (filterType === 'operator') {
-                            photoQuery = photoQuery.ilike('operator', `%${query}%`);
-                        } else if (filterType === 'model') {
-                            photoQuery = photoQuery.ilike('vehicles.model', `%${query}%`);
-                        } else if (filterType === 'uploader') {
-                            photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
-                        } else if (filterType === 'camera') {
-                            photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
+                        const { data: vData } = await window.sb.from('vehicles')
+                            .select('license_plate')
+                            .or(`model.ilike.%${query}%,license_plate.ilike.%${query}%`);
+                        
+                        const plates = vData ? vData.map(v => v.license_plate) : [];
+
+                        if (filterType === 'model') {
+                            photoQuery = photoQuery.in('license_plate', plates);
                         } else {
-                            const { data: vData } = await window.sb.from('vehicles').select('license_plate').ilike('model', `%${query}%`);
-                            const plates = vData ? vData.map(v => v.license_plate) : [];
-                            
                             let orConditions = `license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`;
                             if (plates.length > 0) {
-                                orConditions += `,license_plate.in.(${plates.join(',')})`;
+                                orConditions += `,license_plate.in.(${plates.map(p => `"${p}"`).join(',')})`;
                             }
                             photoQuery = photoQuery.or(orConditions);
                         }
