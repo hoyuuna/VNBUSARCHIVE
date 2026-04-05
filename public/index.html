@@ -3092,13 +3092,17 @@
                     const el = document.getElementById(id);
                     el.addEventListener('click', function () {
                         if (this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
-                            // --- THAY ĐỔI LOGIC: Nếu là biển số thì chuyển đến trang xe ---
                             if (id === 'info-plate') {
                                 window.location.href = `/vehicle/${encodeURIComponent(this.value)}`;
-                            } else {
+                            } 
+                            else if (id === 'info-route') {
+                                const plateValue = document.getElementById('info-plate').value;
+                                const provinceCode = plateValue ? plateValue.substring(0, 2) : '';
+                                app.searchRedirect(this.value, 'absolute_route', provinceCode);
+                            } 
+                            else {
                                 app.searchRedirect(this.value, fieldMap[id]);
                             }
-                            // -----------------------------------------------------------------
                         }
                     });
                 });
@@ -3263,7 +3267,12 @@
                 } else if (path.startsWith('/search')) {
                     const q = searchParams.get('q');
                     const filter = searchParams.get('filter') || 'all';
-                    app.search.setFilter(filter, false);
+                    
+                    if (filter === 'absolute_route') {
+                        app.currentFilter = 'absolute_route';
+                    } else {
+                        app.search.setFilter(filter, false);
+                    }
 
                     if (q) {
                         document.getElementById('search-input').value = decodeURIComponent(q);
@@ -3276,8 +3285,10 @@
                 }
             },
 
-            searchRedirect: (query, filterType = 'all') => {
-                window.location.href = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
+            searchRedirect: (query, filterType = 'all', prefix = '') => {
+                let url = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
+                if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
+                window.location.href = url;
             },
 
             notifications: {
@@ -3413,8 +3424,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 app.loadedSearchCardsCount = 0;
 
                 let filterName = "Tất cả";
-                const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
-                if (filterEl) filterName = filterEl.innerText;
+                if (filterType === 'absolute_route') {
+                    const provincePrefix = new URLSearchParams(window.location.search).get('prefix') || '';
+                    filterName = `Tuyến ${document.getElementById('search-input').value} (Khu vực ${provincePrefix})`;
+                } else {
+                    const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
+                    if (filterEl) filterName = filterEl.innerText;
+                }
 
                 // Dùng phương thức textContent để chống XSS (mã hóa thẻ HTML thành văn bản thuần)
                 const safeQuery = document.createElement('div');
@@ -3485,48 +3501,37 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     app.currentSearchCards = cards;
                     app.views.loadMoreSearchCards(true);
 
-                    const { data: allPhotos, error } = await window.sb
+                    let photoQuery = window.sb
                         .from('photos')
-                        .select('*, profiles(id, username, avatar_url, role), vehicles(model)')
+                        .select('*, profiles!inner(id, username, avatar_url, role), vehicles(model)')
                         .eq('status', 'approved')
                         .order('taken_at', { ascending: false, nullsFirst: false })
-                        .order('created_at', { ascending: false })
-                        .limit(999999);
+                        .order('created_at', { ascending: false });
+
+                    if (filterType === 'plate') {
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%`);
+                    } else if (filterType === 'absolute_route') {
+                        const prefix = new URLSearchParams(window.location.search).get('prefix') || '';
+                        photoQuery = photoQuery.eq('route_no', query).ilike('license_plate', `${prefix}%`);
+                    } else if (filterType === 'route') {
+                        photoQuery = photoQuery.ilike('route_no', `%${query}%`);
+                    } else if (filterType === 'operator') {
+                        photoQuery = photoQuery.ilike('operator', `%${query}%`);
+                    } else if (filterType === 'model') {
+                        photoQuery = photoQuery.ilike('vehicles.model', `%${query}%`);
+                    } else if (filterType === 'uploader') {
+                        photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
+                    } else if (filterType === 'camera') {
+                        photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
+                    } else {
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,profiles.username.ilike.%${query}%,vehicles.model.ilike.%${query}%,camera_model.ilike.%${query}%`);
+                    }
+
+                    const { data: results, error } = await photoQuery.limit(500);
 
                     if (error) throw error;
 
-                    if (!allPhotos) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào.</div>';
-                        return;
-                    }
-
-                    const results = allPhotos.filter(p => {
-                        const plate = (p.license_plate || '').toLowerCase();
-                        const currentPlate = (p.vehicles?.license_plate || '').toLowerCase();
-                        const op = (p.operator || '').toLowerCase();
-                        const route = (p.route_no || '').toLowerCase();
-                        const model = (p.vehicles?.model || '').toLowerCase();
-                        const uploader = (p.profiles?.username || '').toLowerCase();
-                        const camera = (p.camera_model || '').toLowerCase();
-
-                        if (filterType === 'plate') {
-                            return plate.includes(query) || currentPlate.includes(query);
-                        } else if (filterType === 'route') {
-                            return route.includes(query);
-                        } else if (filterType === 'operator') {
-                            return op.includes(query);
-                        } else if (filterType === 'model') {
-                            return model.includes(query);
-                        } else if (filterType === 'uploader') {
-                            return uploader.includes(query);
-                        } else if (filterType === 'camera') {
-                            return camera.includes(query);
-                        } else {
-                            return plate.includes(query) || currentPlate.includes(query) || op.includes(query) || route.includes(query) || uploader.includes(query) || model.includes(query) || camera.includes(query);
-                        }
-                    });
-
-                    if (results.length === 0) {
+                    if (!results || results.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào trùng khớp.</div>';
                         return;
                     }
@@ -7723,4 +7728,3 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 </body>
 
 </html>
-            
