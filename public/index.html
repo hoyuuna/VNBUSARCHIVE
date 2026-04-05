@@ -3445,24 +3445,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     let cards = [];
 
                     if (filterType === 'uploader' || filterType === 'all') {
-                        const { data: usersData, error: uError } = await window.sb
+                        const { data: usersData } = await window.sb
                             .from('profiles')
                             .select('id, username, avatar_url, role')
-                            .ilike('username', `%${query}%`)
-                            .limit(999999);
+                            .ilike('username', `%${query}%`);
 
-                        if (!uError && usersData && usersData.length > 0) {
+                        if (usersData && usersData.length > 0) {
                             for (const user of usersData) {
                                 const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
-                                const rawAvatar = user.avatar_url ? user.avatar_url.replace(/"/g, '&quot;') : null;
-                                const avatarSrc = rawAvatar ? app.utils.getProxiedUrl(rawAvatar) : DEFAULT_AVATAR;
-                                const safeUsername = app.utils.cleanText(user.username);
+                                const avatarSrc = user.avatar_url ? app.utils.getProxiedUrl(user.avatar_url) : DEFAULT_AVATAR;
                                 const userBadges = app.utils.getBadgesHTML(user.id, user.role);
                                 cards.push(`
-                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${safeUsername}')">
-                                        <img loading="lazy" decoding="async" src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
+                                    <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${user.username}')">
+                                        <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100">
                                         <div class="overflow-hidden">
-                                            <div class="font-bold text-black text-sm flex items-center truncate">${safeUsername} ${userBadges}</div>
+                                            <div class="font-bold text-black text-sm flex items-center truncate">${user.username} ${userBadges}</div>
                                             <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
                                         </div>
                                     </div>
@@ -3498,9 +3495,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     app.currentSearchCards = cards;
                     app.views.loadMoreSearchCards(true);
 
+                    const profileSelect = (filterType === 'uploader') ? 'profiles!inner(id, username, role)' : 'profiles(id, username, role)';
                     let photoQuery = window.sb
                         .from('photos')
-                        .select('*, profiles(id, username, avatar_url, role), vehicles(model)')
+                        .select(`*, ${profileSelect}, vehicles(model)`)
                         .eq('status', 'approved');
 
                     if (filterType === 'absolute_route') {
@@ -3512,26 +3510,26 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         photoQuery = photoQuery.ilike('route_no', `%${query}%`);
                     } else if (filterType === 'operator') {
                         photoQuery = photoQuery.ilike('operator', `%${query}%`);
-                    } else if (filterType === 'uploader') {
-                        photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
                     } else if (filterType === 'camera') {
                         photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
-                    } else {
-                        const { data: vData } = await window.sb.from('vehicles')
-                            .select('license_plate')
-                            .or(`model.ilike.%${query}%,license_plate.ilike.%${query}%`);
-                        
+                    } else if (filterType === 'uploader') {
+                        photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
+                    } else if (filterType === 'model') {
+                        const { data: vData } = await window.sb.from('vehicles').select('license_plate').ilike('model', `%${query}%`);
                         const plates = vData ? vData.map(v => v.license_plate) : [];
+                        photoQuery = photoQuery.in('license_plate', plates);
+                    } else {
+                        const { data: vData } = await window.sb.from('vehicles').select('license_plate').ilike('model', `%${query}%`);
+                        const plates = vData ? vData.map(v => v.license_plate) : [];
+                        
+                        const { data: uData } = await window.sb.from('profiles').select('id').ilike('username', `%${query}%`);
+                        const uploaderIds = uData ? uData.map(u => u.id) : [];
 
-                        if (filterType === 'model') {
-                            photoQuery = photoQuery.in('license_plate', plates);
-                        } else {
-                            let orConditions = `license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`;
-                            if (plates.length > 0) {
-                                orConditions += `,license_plate.in.(${plates.map(p => `"${p}"`).join(',')})`;
-                            }
-                            photoQuery = photoQuery.or(orConditions);
-                        }
+                        let orConditions = `license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`;
+                        if (plates.length > 0) orConditions += `,license_plate.in.(${plates.join(',')})`;
+                        if (uploaderIds.length > 0) orConditions += `,uploader_id.in.(${uploaderIds.join(',')})`;
+                        
+                        photoQuery = photoQuery.or(orConditions);
                     }
 
                     const { data: results, error } = await photoQuery
@@ -3542,7 +3540,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (error) throw error;
 
                     if (!results || results.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào trùng khớp.</div>';
+                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào trùng khớp.</div>';
                         return;
                     }
 
@@ -3553,7 +3551,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 } catch (err) {
                     console.error(err);
-                    grid.innerHTML = `<div class="col-span-full text-center py-10 text-red-500">Lỗi: ${err.message}</div>`;
+                    grid.innerHTML = `<div class="col-span-full text-center py-10 text-red-500">Lỗi hệ thống: ${err.message}</div>`;
                 }
             },
 
