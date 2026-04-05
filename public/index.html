@@ -3461,8 +3461,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
                     }
 
-                    // Lọc thẻ Xe (Dành cho Search Biển số, Model, Operator)
-                    if (filterType === 'plate' || filterType === 'model' || filterType === 'operator' || filterType === 'all') {
+                    // Lọc thẻ Xe (Dành cho Search Biển số, Model, Operator) - KHÔNG bao gồm 'all' để tránh trùng lặp
+                    if (filterType === 'plate' || filterType === 'model' || filterType === 'operator') {
                         let vQuery = window.sb.from('vehicles').select('*').limit(999999);
                         if (filterType === 'plate') {
                             vQuery = vQuery.ilike('license_plate', `%${query}%`);
@@ -3518,6 +3518,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
                     } else if (filterType === 'operator') {
                         photoQuery = photoQuery.ilike('operator', `%${query}%`);
+                    } else if (filterType === 'model') {
+                        photoQuery = photoQuery.ilike('vehicles.model', `%${query}%`);
                     } else if (filterType === 'uploader') {
                         photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
                     } else {
