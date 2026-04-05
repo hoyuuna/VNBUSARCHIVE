@@ -3493,19 +3493,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         .order('created_at', { ascending: false });
 
                     if (filterType === 'plate') {
-                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%`);
+                        photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
                     } else if (filterType === 'route') {
                         photoQuery = photoQuery.ilike('route_no', `%${query}%`);
                     } else if (filterType === 'operator') {
                         photoQuery = photoQuery.ilike('operator', `%${query}%`);
-                    } else if (filterType === 'model') {
-                        photoQuery = photoQuery.ilike('vehicles.model', `%${query}%`);
                     } else if (filterType === 'uploader') {
                         photoQuery = photoQuery.ilike('profiles.username', `%${query}%`);
-                    } else if (filterType === 'camera') {
-                        photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
                     } else {
-                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,vehicles.license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,profiles.username.ilike.%${query}%,vehicles.model.ilike.%${query}%,camera_model.ilike.%${query}%`);
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`);
                     }
 
                     const { data: results, error } = await photoQuery.limit(500);
