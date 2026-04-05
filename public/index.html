@@ -3503,7 +3503,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     let photoQuery = window.sb
                         .from('photos')
-                        .select('*, profiles!inner(id, username, avatar_url, role), vehicles(model)')
+                        .select('*, profiles!inner(id, username, avatar_url, role), vehicles!inner(model)')
                         .eq('status', 'approved');
 
                     if (filterType === 'absolute_route') {
@@ -3522,7 +3522,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } else if (filterType === 'camera') {
                         photoQuery = photoQuery.ilike('camera_model', `%${query}%`);
                     } else {
-                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`);
+                        photoQuery = photoQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%,vehicles.model.ilike.%${query}%,profiles.username.ilike.%${query}%`);
                     }
 
                     const { data: results, error } = await photoQuery
@@ -3530,14 +3530,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         .order('created_at', { ascending: false })
                         .limit(500);
 
-                    if (error) throw error;
+                    if (error && error.message.includes('failed to parse logic tree')) {
+                        console.warn("Fallback search activated due to logic tree error");
+                        const fallbackQuery = window.sb.from('photos').select('*, profiles!inner(id, username, avatar_url, role), vehicles!inner(model)').eq('status', 'approved');
+                        const { data: fallbackData } = await fallbackQuery.or(`license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%`).limit(100);
+                        app.currentSearchResults = fallbackData || [];
+                    } else {
+                        if (error) throw error;
+                        app.currentSearchResults = results || [];
+                    }
 
-                    if (!results || results.length === 0) {
+                    if (!app.currentSearchResults || app.currentSearchResults.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả nào trùng khớp.</div>';
                         return;
                     }
 
-                    app.currentSearchResults = results;
                     app.loadedCount = 0;
                     grid.innerHTML = '';
                     app.views.loadMorePhotos();
