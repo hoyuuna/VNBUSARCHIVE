@@ -3092,13 +3092,13 @@
                     const el = document.getElementById(id);
                     el.addEventListener('click', function () {
                         if (this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
-                            // --- THAY ĐỔI LOGIC: Nếu là biển số thì chuyển đến trang xe ---
                             if (id === 'info-plate') {
                                 window.location.href = `/vehicle/${encodeURIComponent(this.value)}`;
+                            } else if (id === 'info-route') {
+                                app.searchRedirect(this.value, 'absolute_route');
                             } else {
                                 app.searchRedirect(this.value, fieldMap[id]);
                             }
-                            // -----------------------------------------------------------------
                         }
                     });
                 });
@@ -3413,8 +3413,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 app.loadedSearchCardsCount = 0;
 
                 let filterName = "Tất cả";
-                const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
-                if (filterEl) filterName = filterEl.innerText;
+                if (filterType === 'absolute_route') {
+                    filterName = "Tuyến chính xác";
+                } else {
+                    const filterEl = document.querySelector(`.filter-item[data-filter="${filterType}"] span`);
+                    if (filterEl) filterName = filterEl.innerText;
+                }
 
                 // Dùng phương thức textContent để chống XSS (mã hóa thẻ HTML thành văn bản thuần)
                 const safeQuery = document.createElement('div');
@@ -3457,12 +3461,20 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         }
                     }
 
-                    // Lọc thẻ Xe (Dành cho Search Biển số, Model)
-                    if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
-                        const { data: vData } = await window.sb.from('vehicles')
-                            .select('*')
-                            .or(`license_plate.ilike.%${query}%,model.ilike.%${query}%`)
-                            .limit(999999);
+                    // Lọc thẻ Xe (Dành cho Search Biển số, Model, Operator)
+                    if (filterType === 'plate' || filterType === 'model' || filterType === 'operator' || filterType === 'all') {
+                        let vQuery = window.sb.from('vehicles').select('*').limit(999999);
+                        if (filterType === 'plate') {
+                            vQuery = vQuery.ilike('license_plate', `%${query}%`);
+                        } else if (filterType === 'model') {
+                            vQuery = vQuery.ilike('model', `%${query}%`);
+                        } else if (filterType === 'operator') {
+                            vQuery = vQuery.ilike('operator', `%${query}%`);
+                        } else {
+                            vQuery = vQuery.or(`license_plate.ilike.%${query}%,model.ilike.%${query}%`);
+                        }
+
+                        const { data: vData } = await vQuery;
 
                         if (vData && vData.length > 0) {
                             for (const v of vData) {
@@ -3496,6 +3508,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
                     } else if (filterType === 'route') {
                         photoQuery = photoQuery.ilike('route_no', `%${query}%`);
+                    } else if (filterType === 'absolute_route') {
+                        const queryUpper = query.toUpperCase();
+                        const provinceCode = queryUpper.replace(/[^0-9]/g, '').substring(0, 2);
+                        if (provinceCode && /^[0-9]{2}$/.test(provinceCode)) {
+                            photoQuery = photoQuery.or(`route_no.eq.${queryUpper},license_plate.ilike.${provinceCode}%`);
+                        } else {
+                            photoQuery = photoQuery.eq('route_no', queryUpper);
+                        }
                     } else if (filterType === 'operator') {
                         photoQuery = photoQuery.ilike('operator', `%${query}%`);
                     } else if (filterType === 'uploader') {
