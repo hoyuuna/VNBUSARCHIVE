@@ -6297,16 +6297,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             throw new Error(errorDetail || 'Máy chủ từ chối yêu cầu Upload.');
                         }
 
-                        // THÊM: Verify ảnh có load được không qua wsrv.nl
+                        // KIỂM TRA ẢNH CHÍNH XÁC BẰNG DOM (CHỐNG CATBOX FAKE 404)
                         if (result.url) {
-                            const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(result.url)}&we`;
                             try {
-                                const checkRes = await fetch(proxyUrl, { method: 'HEAD', cache: 'no-cache' });
-                                if (!checkRes.ok || checkRes.status === 404) {
-                                    throw new Error('Upload thành công nhưng ảnh không truy cập được (HTTP ' + checkRes.status + ')');
-                                }
+                                await app.utils.verifyImageLoaded(result.url, 3);
                             } catch (verifyErr) {
-                                throw new Error('Không thể xác minh ảnh: ' + (verifyErr.message || 'Ảnh trả về lỗi 404'));
+                                throw new Error('Upload bị lỗi máy chủ (Catbox). Ảnh không thể hiển thị. Vui lòng thử lại.');
                             }
                         }
 
@@ -6541,6 +6537,32 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (num >= 1_000_000)     return (num / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'Tr';
                     if (num >= 1_000)         return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'N';
                     return num.toString();
+                },
+                verifyImageLoaded: async (url, maxRetries = 3) => {
+                    const delay = (ms) => new Promise(res => setTimeout(res, ms));
+
+                    for (let i = 0; i < maxRetries; i++) {
+                        try {
+                            await new Promise((resolve, reject) => {
+                                const img = new Image();
+                                const cacheBuster = url.includes('?') ? '&cb=' : '?cb=';
+                                img.src = url + cacheBuster + new Date().getTime();
+
+                                img.onload = () => {
+                                    if (img.naturalWidth > 10) resolve(true);
+                                    else reject(new Error("File ảnh bị hỏng hoặc trống."));
+                                };
+
+                                img.onerror = () => {
+                                    reject(new Error("Lỗi máy chủ lưu trữ (404 / Bị chặn)."));
+                                };
+                            });
+                            return true;
+                        } catch (e) {
+                            if (i === maxRetries - 1) throw e;
+                            await delay(1500);
+                        }
+                    }
                 },
                 renderPagination: (containerId, currentPage, totalPages, onPageChange) => {
                     const container = document.getElementById(containerId);
@@ -7214,16 +7236,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             const data = await res.json();
                             
                             if (data.success) {
-                                // Verify avatar image via wsrv.nl proxy
+                                // KIỂM TRA AVATAR BẰNG DOM (CHỐNG CATBOX FAKE 404)
                                 if (data.url) {
-                                    const proxyUrl = `https://wsrv.nl/?url=${encodeURIComponent(data.url)}&we`;
                                     try {
-                                        const checkRes = await fetch(proxyUrl, { method: 'HEAD', cache: 'no-cache' });
-                                        if (!checkRes.ok || checkRes.status === 404) {
-                                            throw new Error('Upload thành công nhưng ảnh không truy cập được (HTTP ' + checkRes.status + ')');
-                                        }
+                                        await app.utils.verifyImageLoaded(data.url, 3);
                                     } catch (verifyErr) {
-                                        throw new Error('Không thể xác minh ảnh: ' + (verifyErr.message || 'Ảnh trả về lỗi 404'));
+                                        throw new Error('Lỗi máy chủ lưu trữ (Catbox). Không thể tải avatar lên.');
                                     }
                                 }
                                 
