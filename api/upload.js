@@ -6,33 +6,34 @@ export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
     try {
-        // 1. Thêm biến captchaToken vào destructuring
         const { imageBase64, metadata, userId, isAvatar, captchaToken } = req.body;
 
         // ==========================================
-        // XÁC THỰC CLOUDFLARE TURNSTILE (Thay thế reCAPTCHA)
+        // XÁC THỰC CLOUDFLARE TURNSTILE
         // ==========================================
-        if (!captchaToken) {
-            return res.status(400).json({ success: false, error: 'Thiếu mã xác thực (Captcha).' });
-        }
+        // SỬA Ở ĐÂY: Chỉ yêu cầu Captcha nếu KHÔNG PHẢI là up Avatar
+        if (!isAvatar) {
+            if (!captchaToken) {
+                return res.status(400).json({ success: false, error: 'Thiếu mã xác thực (Captcha).' });
+            }
 
-        const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            // Dùng chung process.env.CAPTCHA_SECRET
-            body: `secret=${process.env.CAPTCHA_SECRET}&response=${captchaToken}`,
-        });
-
-        const verifyData = await verifyRes.json();
-
-        if (!verifyData.success) {
-            console.error('Turnstile verification failed:', verifyData['error-codes']);
-            return res.status(400).json({ 
-                success: false, 
-                error: 'Xác thực Cloudflare Turnstile thất bại! Vui lòng thử lại.' 
+            const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `secret=${process.env.CAPTCHA_SECRET}&response=${captchaToken}`,
             });
+
+            const verifyData = await verifyRes.json();
+
+            if (!verifyData.success) {
+                console.error('Turnstile verification failed:', verifyData['error-codes']);
+                return res.status(400).json({ 
+                    success: false, 
+                    error: 'Xác thực Cloudflare Turnstile thất bại! Vui lòng thử lại.' 
+                });
+            }
         }
         // ==========================================
         // KẾT THÚC XÁC THỰC CAPTCHA
