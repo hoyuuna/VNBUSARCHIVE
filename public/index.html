@@ -1975,6 +1975,17 @@
                             </p>
                         </div>
 
+                        <!-- CODE THÊM MỚI: BOX TRẠNG THÁI CHỜ DUYỆT (MÀU VÀNG) -->
+                        <div id="pending-status-box" class="hidden bg-yellow-50 p-4 rounded-md border border-yellow-200 mt-4 mb-6 shadow-sm">
+                            <div class="flex items-center gap-2 text-yellow-800 font-bold text-sm mb-1">
+                                <i class="fa-solid fa-clock text-lg"></i>
+                                <span>Ảnh đang chờ duyệt</span>
+                            </div>
+                            <p class="text-xs text-yellow-700 ml-6">
+                                Ảnh của bạn đang trong trạng thái chờ duyệt, thường mất khoảng vài tiếng để có kết quả. Nếu bạn thay đổi ý định có thể xóa ngay lập tức mà không cần yêu cầu qua admin.
+                            </p>
+                        </div>
+
                         <div class="bg-white mb-6 relative rounded-lg border border-vbs-border p-4 shadow-sm">
                             <div class="absolute top-0 right-0 m-4 flex gap-2 z-10">
                                 <button id="btn-toggle-edit" onclick="app.edit.toggleInlineEdit()"
@@ -2562,7 +2573,16 @@
 
                             <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-gray-800" id="profile-photos-title">
                                 Ảnh của bạn</h4>
-                            <div id="my-photos-grid" class="profile-photo-grid">
+
+                            <!-- CODE THÊM MỚI: Cụm nút Filter -->
+                            <div id="profile-photo-filters" class="hidden flex gap-2 mb-4 overflow-x-auto pb-1">
+                                <button onclick="app.views.filterProfilePhotos('all')" id="btn-filter-all" class="px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black">Tất cả</button>
+                                <button onclick="app.views.filterProfilePhotos('approved')" id="btn-filter-approved" class="px-3 py-1.5 bg-white text-gray-600 text-xs font-bold rounded hover:bg-gray-50 transition whitespace-nowrap border border-gray-300">Đã duyệt</button>
+                                <button onclick="app.views.filterProfilePhotos('pending')" id="btn-filter-pending" class="px-3 py-1.5 bg-white text-gray-600 text-xs font-bold rounded hover:bg-gray-50 transition whitespace-nowrap border border-gray-300">Chờ duyệt</button>
+                                <button onclick="app.views.filterProfilePhotos('denied')" id="btn-filter-denied" class="px-3 py-1.5 bg-white text-gray-600 text-xs font-bold rounded hover:bg-gray-50 transition whitespace-nowrap border border-gray-300">Từ chối</button>
+                            </div>
+
+                            <div id="my-photo-grid" class="profile-photo-grid">
                                 <p class="text-xs text-gray-500">Đang tải...</p>
                             </div>
 
@@ -2655,6 +2675,7 @@
             profilePage: 1,
             likedPage: 1,
             _profilePhotosCache: [],
+            _currentFilteredProfilePhotos: [],
             _likedPhotosCache: [],
             _isOwnProfile: false,
             crop: {
@@ -2873,7 +2894,7 @@
                 // Gọi hàm phân trang chuyên nghiệp có sẵn trong app.utils
                 app.utils.renderPagination('profile-pagination-container', page, totalPages, (newPage) => {
                     app.profilePage = newPage;
-                    app.renderProfilePage(app._profilePhotosCache, newPage);
+                    app.renderProfilePage(app._currentFilteredProfilePhotos || app._profilePhotosCache, newPage);
                     
                     // Tùy chọn: Cuộn nhẹ lên khu vực ảnh khi chuyển trang
                     document.getElementById('profile-photos-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3405,7 +3426,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 }
 
                 const currentParams = new URLSearchParams(window.location.search);
-                if (!window.location.pathname.includes('/search') || currentParams.get('q') !== query || currentParams.get('filter') !== filterType) {
+                let filterFromUrl = currentParams.get('filter') || 'all';
+                
+                if (filterFromUrl === 'absolute_route') {
+                    app.currentFilter = 'absolute_route';
+                }
+                
+                if (!window.location.pathname.includes('/search') || currentParams.get('q') !== query || filterFromUrl !== filterType) {
                     let url = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
                     const prefix = currentParams.get('prefix');
                     if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
@@ -3592,6 +3619,31 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             views: {
+                filterProfilePhotos: (status) => {
+                    // Reset giao diện các nút
+                    const btns = ['all', 'approved', 'pending', 'denied'];
+                    btns.forEach(btnId => {
+                        const el = document.getElementById('btn-filter-' + btnId);
+                        if (el) {
+                            if (btnId === status) {
+                                el.className = "px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black";
+                            } else {
+                                el.className = "px-3 py-1.5 bg-white text-gray-600 text-xs font-bold rounded hover:bg-gray-50 transition whitespace-nowrap border border-gray-300";
+                            }
+                        }
+                    });
+
+                    // Lọc dữ liệu từ cache gốc
+                    let filtered = app._profilePhotosCache || [];
+                    if (status !== 'all') {
+                        filtered = filtered.filter(p => p.status === status);
+                    }
+
+                    // Cập nhật lại mảng hiển thị và render từ trang 1
+                    app._currentFilteredProfilePhotos = filtered;
+                    app.profilePage = 1;
+                    app.renderProfilePage(filtered, 1);
+                },
                 switch: async (id, updateUrl = true) => {
                     if (id === 'home' && window.location.pathname !== '/' && !window.location.pathname.startsWith('/search')) {
                         window.location.href = '/';
@@ -4121,8 +4173,22 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         });
 
                         app._profilePhotosCache = photos;
+                        app._currentFilteredProfilePhotos = photos;
                         app.profilePage = 1;
-                        app.renderProfilePage(photos, 1);
+                        
+                        // Nếu là trang của mình thì hiện nút Filter và reset về All
+                        const filterContainer = document.getElementById('profile-photo-filters');
+                        if (filterContainer) {
+                            if (isOwnProfile) {
+                                filterContainer.classList.remove('hidden');
+                                app.views.filterProfilePhotos('all');
+                            } else {
+                                filterContainer.classList.add('hidden');
+                                app.renderProfilePage(photos, 1);
+                            }
+                        } else {
+                            app.renderProfilePage(photos, 1);
+                        }
                     }
 
                     document.getElementById('my-stat-photos').innerText = app.utils.formatCompact(photos.length);
@@ -4257,6 +4323,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         document.getElementById('denial-reason-text').innerText = photo.denial_reason || 'Không rõ lý do';
                     } else {
                         document.getElementById('denial-reason-box').classList.add('hidden');
+                    }
+
+                    // Xử lý Box Vàng chờ duyệt
+                    if (isPending) {
+                        document.getElementById('pending-status-box').classList.remove('hidden');
+                    } else {
+                        document.getElementById('pending-status-box').classList.add('hidden');
                     }
 
                     const views = isDenied ? 0 : ((photo.views || 0) + 1);
