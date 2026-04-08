@@ -2872,20 +2872,20 @@
                     if (app._isOwnProfile) {
                         if (p.status === 'approved') {
                             cardStyleClasses += " !border-2 !border-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)] hover:shadow-[0_0_14px_rgba(34,197,94,0.8)] hover:z-10";
-                            textHtml = `<span class="block truncate font-bold text-green-300 drop-shadow-md">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
+                            textHtml = `<span class="block truncate font-bold drop-shadow-md">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
                         } 
                         else if (p.status === 'pending') {
                             cardStyleClasses += " !border-2 !border-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.5)] hover:shadow-[0_0_14px_rgba(250,204,21,0.8)] hover:z-10";
                             textHtml = `
-                                <span class="block truncate group-hover:hidden text-yellow-100">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
-                                <span class="hidden truncate group-hover:block text-yellow-300 font-bold drop-shadow-md tracking-wide">Đang chờ duyệt...</span>
+                                <span class="block truncate group-hover:hidden">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
+                                <span class="hidden truncate group-hover:block font-bold drop-shadow-md tracking-wide">Đang chờ duyệt...</span>
                             `;
                         } 
                         else if (p.status === 'denied') {
                             cardStyleClasses += " !border-2 !border-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] hover:shadow-[0_0_14px_rgba(239,68,68,0.8)] hover:z-10";
                             textHtml = `
-                                <span class="block truncate group-hover:hidden text-red-100">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
-                                <span class="hidden truncate group-hover:block text-red-400 font-bold drop-shadow-md tracking-wide">Đã bị từ chối</span>
+                                <span class="block truncate group-hover:hidden">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
+                                <span class="hidden truncate group-hover:block font-bold drop-shadow-md tracking-wide">Đã bị từ chối</span>
                             `;
                         }
                     }
