@@ -2864,18 +2864,37 @@
                 if (!grid) return;
 
                 grid.innerHTML = slice.map(p => {
-                    const statusTag = app._isOwnProfile
-                        ? (p.status === 'pending'
-                            ? ' <span class="opacity-75">⏳</span>'
-                            : p.status === 'denied'
-                            ? ' <span class="opacity-75">❌</span>'
-                            : ' <span class="opacity-75">✅</span>')
-                        : '';
+                    // Mặc định CSS class và Text
+                    let cardStyleClasses = "profile-photo-item cursor-pointer group transition-all duration-300 relative";
+                    let textHtml = `<span class="block truncate">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
+
+                    // Nếu là xem Profile của chính mình thì mới áp dụng Glow và Hover text
+                    if (app._isOwnProfile) {
+                        if (p.status === 'approved') {
+                            cardStyleClasses += " !border-2 !border-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)] hover:shadow-[0_0_14px_rgba(34,197,94,0.8)] hover:z-10";
+                            textHtml = `<span class="block truncate font-bold text-green-300 drop-shadow-md">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
+                        } 
+                        else if (p.status === 'pending') {
+                            cardStyleClasses += " !border-2 !border-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.5)] hover:shadow-[0_0_14px_rgba(250,204,21,0.8)] hover:z-10";
+                            textHtml = `
+                                <span class="block truncate group-hover:hidden text-yellow-100">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
+                                <span class="hidden truncate group-hover:block text-yellow-300 font-bold drop-shadow-md tracking-wide">Đang chờ duyệt...</span>
+                            `;
+                        } 
+                        else if (p.status === 'denied') {
+                            cardStyleClasses += " !border-2 !border-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)] hover:shadow-[0_0_14px_rgba(239,68,68,0.8)] hover:z-10";
+                            textHtml = `
+                                <span class="block truncate group-hover:hidden text-red-100">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
+                                <span class="hidden truncate group-hover:block text-red-400 font-bold drop-shadow-md tracking-wide">Đã bị từ chối</span>
+                            `;
+                        }
+                    }
+
                     return `
-                        <div class="profile-photo-item cursor-pointer" onclick="app.views.loadDetail('${p.id}')">
-                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" alt="${app.utils.cleanText(p.license_plate)}">
-                            <div class="absolute bottom-0 left-0 bg-black/60 text-white text-[10px] w-full p-1.5 truncate backdrop-blur-sm">
-                                ${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}${statusTag}
+                        <div class="${cardStyleClasses}" onclick="app.views.loadDetail('${p.id}')">
+                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url)}" alt="${app.utils.cleanText(p.license_plate)}" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 bg-black/70 text-white text-[10px] w-full p-1.5 backdrop-blur-sm transition-all duration-300">
+                                ${textHtml}
                             </div>
                         </div>
                     `;
@@ -2901,7 +2920,7 @@
                     app.profilePage = newPage;
                     app.renderProfilePage(app._currentFilteredProfilePhotos || app._profilePhotosCache, newPage);
                     
-                    // Tùy chọn: Cuộn nhẹ lên khu vực ảnh khi chuyển trang
+                    // Cuộn nhẹ lên khu vực ảnh khi chuyển trang
                     document.getElementById('profile-photos-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 });
             },
