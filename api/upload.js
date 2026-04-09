@@ -11,7 +11,6 @@ export default async function handler(req, res) {
         // ==========================================
         // XÁC THỰC CLOUDFLARE TURNSTILE
         // ==========================================
-        // SỬA Ở ĐÂY: Chỉ yêu cầu Captcha nếu KHÔNG PHẢI là up Avatar
         if (!isAvatar) {
             if (!captchaToken) {
                 return res.status(400).json({ success: false, error: 'Thiếu mã xác thực (Captcha).' });
@@ -39,26 +38,70 @@ export default async function handler(req, res) {
         // KẾT THÚC XÁC THỰC CAPTCHA
         // ==========================================
 
-        // Xử lý ảnh base64
+        // ==========================================
+        // XỬ LÝ ẢNH & UPLOAD CATBOX MỚI
+        // ==========================================
         const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
         const buffer = Buffer.from(base64Data, 'base64');
-        const blob = new Blob([buffer], { type: 'image/jpeg' });
+        
+        // 1. KIỂM TRA DUNG LƯỢNG ẢNH
+        console.log(`[DEBUG] Kích thước ảnh: ${buffer.length} bytes`);
+        if (buffer.length === 0) {
+            throw new Error('Ảnh tải lên bị rỗng (0 bytes). Vui lòng thử chọn lại ảnh.');
+        }
 
         const formData = new FormData();
         formData.append('reqtype', 'fileupload');
-        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Hash Catbox của bạn
-        formData.append('fileToUpload', blob, 'image.jpg');
+        
+        // CHÚ Ý: Đã bật lại userhash. Nếu log vẫn báo lỗi "Catbox trả về chuỗi rỗng", 
+        // bạn hãy thử comment (//) dòng bên dưới lại để test xem tài khoản catbox có bị khoá không.
+        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); 
 
+        // 2. FIX LỖI NODE.JS FORMDATA
+        // Trong môi trường Node.js 18+ (Vercel), dùng class File tốt hơn Blob để tránh bị thiếu dữ liệu khi gửi qua FormData
+        try {
+            const file = new File([buffer], 'image.jpg', { type: 'image/jpeg' });
+            formData.append('fileToUpload', file);
+        } catch (e) {
+            // Fallback an toàn nếu Node.js server là phiên bản cũ
+            const blob = new Blob([buffer], { type: 'image/jpeg' });
+            formData.append('fileToUpload', blob, 'image.jpg');
+        }
+
+        console.log('[DEBUG] Bắt đầu gọi API Catbox...');
         const cbRes = await fetch('https://catbox.moe/user/api.php', {
             method: 'POST',
-            body: formData
+            body: formData,
+            headers: {
+                'Accept': 'text/plain' 
+            }
         });
 
-        const publicUrl = await cbRes.text();
+        const responseText = await cbRes.text();
 
-        if (!publicUrl.startsWith('http')) {
-            throw new Error(publicUrl || 'Lỗi upload lên Catbox');
+        // 3. XỬ LÝ CÁC LOẠI LỖI TỪ CATBOX
+        if (!cbRes.ok) {
+            console.error('=== [CATBOX UPLOAD ERROR - HTTP] ===');
+            console.error(`Status: ${cbRes.status} ${cbRes.statusText}`);
+            throw new Error('Lỗi máy chủ lưu trữ ảnh không phản hồi. Vui lòng thử lại.');
         }
+
+        if (!responseText || responseText.trim() === '') {
+            console.error('=== [CATBOX ERROR] === Catbox trả về chuỗi rỗng! (Nguyên nhân do Userhash bị chặn hoặc định dạng FormData trên server)');
+            throw new Error('Máy chủ lưu trữ từ chối ảnh. Vui lòng thử lại sau.');
+        }
+
+        if (!responseText.startsWith('http')) {
+            console.error('===[CATBOX UPLOAD ERROR - LOGIC] ===');
+            console.error(`Expected URL, but received:`, responseText);
+            throw new Error(`Lỗi máy chủ lưu trữ: ${responseText}`);
+        }
+
+        const publicUrl = responseText.trim();
+        console.log(`[DEBUG] Upload Catbox thành công: ${publicUrl}`);
+        // ==========================================
+        // KẾT THÚC UPLOAD CATBOX
+        // ==========================================
 
         // ==========================================
         // NẾU LÀ UPLOAD AVATAR: Lưu vào bảng profiles và dừng lại
@@ -134,7 +177,10 @@ export default async function handler(req, res) {
         return res.status(200).json({ success: true });
 
     } catch (error) {
-        console.error('Upload error:', error);
-        return res.status(500).json({ success: false, error: error.message });
+        // In ra log server dòng lỗi chính xác
+        console.error('[System Error Handler]:', error.message);
+        
+        // Trả về Frontend một thông báo mượt mà
+        return res.status(500).json({ success: false, error: error.message || 'Lỗi hệ thống không xác định.' });
     }
 }
