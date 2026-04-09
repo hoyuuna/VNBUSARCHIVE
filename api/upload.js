@@ -18,11 +18,11 @@ export default async function handler(req, res) {
         // Khởi tạo client BÊN TRONG handler để gán Token của user thực hiện request
         const supabase = createClient(
             process.env.SUPABASE_URL, 
-            process.env.SUPABASE_KEY, // Vẫn là ANON KEY an toàn
+            process.env.SUPABASE_KEY,
             {
                 global: {
                     headers: {
-                        Authorization: authHeader // Nhét vé thông hành vào đây
+                        Authorization: authHeader
                     }
                 }
             }
@@ -66,7 +66,6 @@ export default async function handler(req, res) {
             throw new Error('Ảnh tải lên bị rỗng (0 bytes). Vui lòng thử chọn lại ảnh.');
         }
 
-        // Cắt bỏ dữ liệu thừa trong Memory Pool của Node.js
         const cleanArrayBuffer = buffer.buffer.slice(
             buffer.byteOffset, 
             buffer.byteOffset + buffer.byteLength
@@ -75,13 +74,13 @@ export default async function handler(req, res) {
         let publicUrl = '';
 
         // ==========================================
-        // 4. ƯU TIÊN 1: UPLOAD LÊN CATBOX
+        // 4. ƯU TIÊN 1: UPLOAD LÊN CATBOX & KIỂM TRA LINK ẢO
         // ==========================================
         try {
             console.log('[DEBUG] Bắt đầu gọi API Catbox...');
             const formData = new FormData();
             formData.append('reqtype', 'fileupload');
-            formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Mã userhash Catbox của bạn
+            formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Mã userhash Catbox
 
             const blob = new Blob([cleanArrayBuffer], { type: 'image/jpeg' });
             formData.append('fileToUpload', blob, 'image.jpg');
@@ -99,17 +98,26 @@ export default async function handler(req, res) {
             if (!responseText.startsWith('http')) throw new Error(`Catbox Logic Error: ${responseText}`);
 
             publicUrl = responseText.trim();
-            console.log(`[DEBUG] Upload Catbox thành công: ${publicUrl}`);
+            console.log(`[DEBUG] Catbox đã trả về link: ${publicUrl}. Đang kiểm tra link ảo...`);
+
+            // ---> THÊM MỚI: BẮT QUẢ TANG CATBOX <---
+            // Dùng method HEAD để Ping thử xem ảnh có thật sự tồn tại trên Server Catbox không
+            const checkPing = await fetch(publicUrl, { method: 'HEAD' });
+            if (!checkPing.ok) {
+                // Nếu Catbox trả link nhưng ping lỗi (404, 502), ném lỗi để chạy sang Supabase Fallback
+                throw new Error(`Catbox sinh link ảo (HTTP ${checkPing.status}). Ép chuyển sang Fallback!`);
+            }
+
+            console.log(`[DEBUG] Link Catbox xịn (Sống 100%): ${publicUrl}`);
 
         } catch (catboxError) {
-            console.error('===[CATBOX UPLOAD LỖI - CHUYỂN SANG SUPABASE] ===');
-            console.error('Chi tiết lỗi Catbox:', catboxError.message);
+            console.error('===[CATBOX LỖI HOẶC TRẢ LINK ẢO - CHUYỂN SANG SUPABASE] ===');
+            console.error('Chi tiết:', catboxError.message);
 
             // ==========================================
             // 5. FALLBACK: UPLOAD LÊN SUPABASE STORAGE
             // ==========================================
             try {
-                // Đặt tên file ngẫu nhiên chống trùng (VD: vehicles/16999999-12345.jpg)
                 const uniqueId = Math.round(Math.random() * 1e9);
                 const folder = isAvatar ? 'avatars' : 'vehicles';
                 const fileName = `${folder}/${Date.now()}-${uniqueId}.jpg`;
@@ -123,11 +131,8 @@ export default async function handler(req, res) {
                         upsert: false
                     });
 
-                if (storageError) {
-                    throw storageError;
-                }
+                if (storageError) throw storageError;
 
-                // Lấy URL Public từ Supabase
                 const { data: publicUrlData } = supabase.storage
                     .from(SUPABASE_BUCKET_NAME)
                     .getPublicUrl(fileName);
@@ -138,7 +143,6 @@ export default async function handler(req, res) {
             } catch (supabaseError) {
                 console.error('=== [SUPABASE STORAGE UPLOAD CŨNG LỖI] ===');
                 console.error(supabaseError);
-                // Nếu cả 2 đều chết => Báo lỗi cho người dùng
                 throw new Error('Máy chủ lưu trữ ảnh đang bảo trì. Cả Catbox và hệ thống dự phòng đều không phản hồi.');
             }
         }
@@ -154,14 +158,13 @@ export default async function handler(req, res) {
             
             if (profileErr) throw profileErr;
 
+            // TRẢ VỀ CHO FRONTEND (Lúc này chắc chắn 100% publicUrl là link sống)
             return res.status(200).json({ success: true, url: publicUrl });
         }
 
         // ==========================================
         // 7. NẾU LÀ ĐĂNG ẢNH XE: Chạy logic DB Schema
         // ==========================================
-        
-        // 7.1. Lưu "Xác Xe" vào bảng vehicles (BKS và Model)
         const { error: vError } = await supabase
             .from('vehicles')
             .upsert({
@@ -171,7 +174,6 @@ export default async function handler(req, res) {
 
         if (vError) throw vError;
 
-        // 7.2. Lưu "Lịch sử chuyến/Hình ảnh" vào bảng photos
         const { data: photoData, error: dbError } = await supabase
             .from('photos')
             .insert({
@@ -197,11 +199,10 @@ export default async function handler(req, res) {
         // 8. THÔNG BÁO DISCORD
         // ==========================================
         if (process.env.DISCORD_PRIVATE_WEBHOOK_URL) {
-            // Xác định xem URL đang dùng là của Supabase (Dự phòng) hay Catbox
             const isFallback = publicUrl.includes('supabase'); 
             const sourceText = isFallback ? '(Dự phòng Supabase)' : '(Catbox)';
 
-            await fetch(process.env.DISCORD_PRIVATE_WEBHOOK_URL, {
+            fetch(process.env.DISCORD_PRIVATE_WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -210,14 +211,14 @@ export default async function handler(req, res) {
                         title: `📥 ẢNH MỚI CHỜ DUYỆT ${sourceText}`,
                         description: `**BKS:** ${metadata.plate}\n**Máy:** ${metadata.camera_model}\n**Ngày chụp:** ${metadata.taken_at || 'Không rõ'}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
                         thumbnail: { url: publicUrl },
-                        // Màu: Đỏ (15158332) nếu Catbox lỗi, Vàng (16776960) nếu Catbox bình thường
                         color: isFallback ? 15158332 : 16776960 
                     }]
                 })
-            });
+            }).catch(e => console.error('Lỗi gửi Discord:', e)); // Bỏ await để ko block luồng trả về
         }
 
-        return res.status(200).json({ success: true });
+        // TRẢ VỀ CHO FRONTEND (Lúc này chắc chắn 100% publicUrl là link sống)
+        return res.status(200).json({ success: true, url: publicUrl });
 
     } catch (error) {
         console.error('[System Error Handler]:', error.message);
