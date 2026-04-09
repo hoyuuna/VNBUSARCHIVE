@@ -1773,10 +1773,17 @@
                             </div>
                         </div>
 
-                        <a href="/profile" class="nav-link">
-                            <i class="fa-solid fa-circle-user md:mr-1"></i> <span id="nav-username"
-                                class="hidden md:inline">Tài khoản</span>
-                        </a>
+                        <!-- Thay thế nút Tài khoản cũ thành cụm này -->
+                        <div class="relative" id="user-menu-container">
+                            <button onclick="app.ui.toggleUserMenu()" class="nav-link relative flex items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-circle-user md:mr-1"></i>
+                                <span id="nav-username" class="hidden md:inline font-bold text-black">Tài khoản</span>
+                                <i class="fa-solid fa-chevron-down text-[10px] hidden md:inline"></i>
+                            </button>
+                            <div id="user-dropdown" class="hidden absolute top-full right-0 mt-3 w-48 bg-white border border-gray-200 rounded-lg shadow-xl z-60 overflow-hidden">
+                                <!-- JS sẽ render các nút dựa vào trạng thái đăng nhập -->
+                            </div>
+                        </div>
                         <a href="/admin" id="nav-admin"
                             class="hidden nav-link text-red-600 transition-colors duration-200">
                             <i id="nav-admin-icon" class="fa-solid fa-shield-halved md:mr-1"></i> <span
@@ -1843,6 +1850,82 @@
                 </div>
             </div>
         </header>
+
+        <!-- SETTINGS MODAL -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-[4000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-6">
+            <div id="settings-content" class="bg-white rounded-xl shadow-2xl w-full max-w-3xl md:h-[60vh] min-h-[400px] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95">
+                
+                <!-- Phần Header Trắng -->
+                <div class="bg-white border-b border-gray-200 p-4 flex justify-between items-center shrink-0">
+                    <h2 class="font-bold text-lg text-black uppercase tracking-tight"><i class="fa-solid fa-user-gear mr-2 text-gray-500"></i>Cài đặt tài khoản</h2>
+                    <button onclick="app.settings.close()" class="text-gray-400 hover:text-red-500 transition text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Phần Nội dung chia 2 cột -->
+                <div class="flex flex-col md:flex-row flex-1 overflow-hidden bg-gray-50">
+                    <!-- Sidebar bên trái -->
+                    <div class="w-full md:w-1/3 bg-white border-b md:border-b-0 md:border-r border-gray-200 p-3 flex flex-col gap-2 shrink-0">
+                        <button onclick="app.settings.switchTab('profile')" id="set-tab-profile" class="text-left px-4 py-3 rounded-md font-bold text-sm transition-colors bg-black text-white shadow-sm border border-black"><i class="fa-solid fa-user-pen w-5 text-center mr-1"></i> Tùy chỉnh hồ sơ</button>
+                        <button onclick="app.settings.switchTab('security')" id="set-tab-security" class="text-left px-4 py-3 rounded-md font-bold text-sm transition-colors bg-white text-gray-600 hover:bg-gray-50 border border-gray-200"><i class="fa-solid fa-shield-halved w-5 text-center mr-1"></i> Bảo mật</button>
+                    </div>
+
+                    <!-- Nội dung bên phải -->
+                    <div class="w-full md:w-2/3 p-5 md:p-8 overflow-y-auto bg-gray-50 relative">
+                        
+                        <!-- TAB: Tùy chỉnh hồ sơ -->
+                        <div id="set-content-profile" class="space-y-6 block">
+                            <!-- Đổi Avatar -->
+                            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-sm text-black mb-4 uppercase tracking-wide">Ảnh đại diện</h3>
+                                <div class="flex items-center gap-4">
+                                    <img id="set-avatar-img" src="" class="w-20 h-20 rounded-full object-cover border border-gray-200 bg-gray-100 shadow-inner">
+                                    <div class="flex flex-col gap-2 flex-1">
+                                        <div class="flex gap-2">
+                                            <button id="set-update-avatar-btn" onclick="app.auth.updateAvatar()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm"><i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên</button>
+                                            <button onclick="app.auth.resetAvatar()" class="bg-gray-100 text-gray-700 px-3 py-2 text-xs font-bold rounded-md hover:bg-gray-200 border border-gray-300 transition" title="Xóa ảnh về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
+                                        </div>
+                                        <p class="text-[10px] text-gray-500 font-medium mt-1">Hỗ trợ .jpg, .png, .webp (Dưới 3MB)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Đổi Username -->
+                            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-sm text-black mb-3 uppercase tracking-wide">Đổi Username</h3>
+                                <p class="text-xs text-gray-500 mb-3 leading-relaxed">Tên hiển thị công khai trên hồ sơ của bạn. Tên đăng nhập email vẫn được giữ nguyên.</p>
+                                <div class="flex gap-2">
+                                    <input type="text" id="set-new-username" placeholder="Nhập Username mới" maxlength="20" class="flex-1 border border-gray-300 p-2 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                    <button onclick="app.auth.changeUsername()" class="bg-black text-white px-5 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Lưu</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB: Bảo mật -->
+                        <div id="set-content-security" class="space-y-6 hidden">
+                             <!-- Đổi mật khẩu -->
+                             <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-sm text-black mb-3 uppercase tracking-wide">Đổi mật khẩu</h3>
+                                <div class="space-y-3">
+                                    <input type="password" id="set-cp-new" placeholder="Nhập mật khẩu mới (Tối thiểu 6 ký tự)" class="w-full border border-gray-300 p-2 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                    <button onclick="app.auth.changePassword()" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Cập nhật mật khẩu mới</button>
+                                </div>
+                            </div>
+                            
+                            <!-- UUID -->
+                            <div class="bg-red-50 p-5 rounded-lg border border-red-200 shadow-sm">
+                                <h3 class="font-bold text-sm text-red-600 mb-2 uppercase tracking-wide"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Mã định danh (UUID)</h3>
+                                <p class="text-[11px] text-red-700 font-medium mb-3">Mã này dùng để Admin tra cứu hỗ trợ. <b class="text-black">Tuyệt đối không gửi cho người lạ.</b></p>
+                                <div class="flex gap-2">
+                                    <input type="text" id="set-uuid-input" readonly class="w-full border border-red-200 p-2 text-xs rounded-md bg-white font-mono text-center cursor-not-allowed text-red-800 focus:outline-none">
+                                    <button onclick="app.auth.copyUUID()" id="set-copy-uuid" class="bg-red-600 text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-red-700 transition shadow-sm" title="Copy mã"><i class="fa-solid fa-copy"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div class="h-28 md:h-24"></div>
 
@@ -2226,7 +2309,7 @@
                         <div class="mt-4 text-right">
                             <a href="https://github.com/hoyuuna/VNBUSARCHIVE/blob/main/Requirements.md" target="_blank"
                                 class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold hover:bg-gray-800 transition shadow-sm text-[11px] uppercase tracking-wide">
-                                <i class="fa-brands fa-github text-sm"></i> Xem chi tiết
+                                <i class="fa-brands fa-github text-sm"></i> Xem chi tiết trên GitHub
                             </a>
                         </div>
                     </div>
@@ -2449,91 +2532,6 @@
                                 class="hidden mx-auto text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition mb-4">
                                 <i class="fa-solid fa-headset"></i> Liên hệ hỗ trợ
                             </button>
-
-                            <div id="acc-private-controls" class="mt-4 pt-4 border-t border-gray-100 hidden">
-                                <!-- NÚT & FORM CẬP NHẬT AVATAR -->
-                                <button
-                                    onclick="document.getElementById('change-avatar-form').classList.toggle('hidden')"
-                                    class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Cập
-                                    nhật Avatar</button>
-                                <div id="change-avatar-form"
-                                    class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
-                                    <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Ảnh đại diện mới</label>
-                                    <div class="flex gap-2">
-                                        <button id="update-avatar-btn" onclick="app.auth.updateAvatar()"
-                                            class="flex-1 bg-black text-white px-3 py-2 text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm">
-                                            <i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên từ máy
-                                        </button>
-                                        <button onclick="app.auth.resetAvatar()"
-                                            class="bg-gray-200 text-gray-700 px-3 py-2 text-xs font-bold rounded hover:bg-gray-300 transition shadow-sm"
-                                            title="Reset về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
-                                    </div>
-                                    <p class="text-[9px] text-gray-400 mt-1 italic">Hỗ trợ .jpg, .png, .webp (Dưới 3MB)</p>
-                                </div>
-
-                                <!-- NÚT & FORM ĐỔI USERNAME -->
-                                <button
-                                    onclick="document.getElementById('change-username-form').classList.toggle('hidden')"
-                                    class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi
-                                    Username</button>
-                                <div id="change-username-form"
-                                    class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
-                                    <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Username
-                                        mới</label>
-                                    <div class="flex gap-1">
-                                        <input type="text" id="new-username-input" placeholder="Nhập Username mới"
-                                            maxlength="20"
-                                            class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
-                                        <button onclick="app.auth.changeUsername()"
-                                            class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Lưu</button>
-                                    </div>
-                                </div>
-
-                                <button onclick="document.getElementById('change-pass-form').classList.toggle('hidden')"
-                                    class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Đổi
-                                    mật khẩu</button>
-
-                                <form id="change-pass-form"
-                                    class="hidden space-y-3 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
-                                    <div>
-                                        <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu cũ</label>
-                                        <input type="password" id="cp-old" autocomplete="current-password"
-                                            class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
-                                    </div>
-                                    <div>
-                                        <label class="text-[10px] font-bold uppercase text-gray-500">Mật khẩu
-                                            mới</label>
-                                        <input type="password" id="cp-new" autocomplete="new-password"
-                                            class="w-full border border-gray-300 p-1.5 text-xs rounded bg-white">
-                                    </div>
-                                    <button type="button" onclick="app.auth.changePassword()"
-                                        class="w-full bg-black text-white py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition">Lưu
-                                        mật khẩu mới</button>
-                                </form>
-
-                                <button onclick="app.auth.showUUID()"
-                                    class="w-full bg-white border border-gray-300 text-gray-700 py-2 text-xs font-bold rounded-md mb-3 hover:bg-gray-50 transition">Hiện
-                                    UUID</button>
-
-                                <div id="show-uuid-form"
-                                    class="hidden space-y-2 text-left mb-4 bg-gray-50 p-3 rounded-md border border-gray-200">
-                                    <label class="text-[10px] font-bold uppercase text-gray-500 block mb-1">Mã định danh
-                                        (UUID)</label>
-                                    <div class="flex gap-1">
-                                        <input type="text" id="user-uuid-input" readonly
-                                            class="w-full border border-gray-300 p-1.5 text-xs rounded bg-gray-100 text-gray-600 font-mono text-center cursor-not-allowed selection:bg-gray-300">
-                                        <button onclick="app.auth.copyUUID()" id="btn-copy-uuid"
-                                            class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded hover:bg-gray-800 transition"
-                                            title="Copy"><i class="fa-solid fa-copy"></i></button>
-                                    </div>
-                                    <p class="text-[9px] text-red-500 mt-1 italic font-bold">Lưu ý: Chỉ chia sẻ mã này
-                                        cho Admin qua các kênh hỗ trợ chính thức.</p>
-                                </div>
-
-                                <button onclick="app.auth.logout()"
-                                    class="w-full text-red-600 hover:bg-red-50 py-2 text-sm rounded-md border border-transparent hover:border-red-100 transition font-medium mt-2">Đăng
-                                    xuất</button>
-                            </div>
                         </div>
                     </div>
                     <div class="w-full md:w-3/4">
@@ -3181,6 +3179,12 @@
                     if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
                         notifDropdown.classList.remove('active');
                     }
+
+                    const userMenuDropdown = document.getElementById('user-dropdown');
+                    const userMenuContainer = document.getElementById('user-menu-container');
+                    if (userMenuDropdown && userMenuContainer && !userMenuDropdown.contains(e.target) && !userMenuContainer.contains(e.target)) {
+                        userMenuDropdown.classList.add('hidden');
+                    }
                 });
 
                 app.upload.initMap();
@@ -3415,6 +3419,61 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 }
             },
 
+            settings: {
+                open: () => {
+                    if(!app.user) return;
+                    const modal = document.getElementById('settings-modal');
+                    const content = document.getElementById('settings-content');
+                    
+                    document.getElementById('set-uuid-input').value = app.user.id;
+                    const avatarImg = document.getElementById('set-avatar-img');
+                    const avatarUrl = app.user.user_metadata?.avatar_url;
+                    avatarImg.src = avatarUrl ? app.utils.getProxiedUrl(avatarUrl) : DEFAULT_AVATAR;
+                    
+                    app.ui.toggleUserMenu(false);
+
+                    modal.classList.remove('hidden');
+                    app.ui.lockScroll();
+                    setTimeout(() => {
+                        content.classList.remove('opacity-0', 'scale-95');
+                        content.classList.add('opacity-100', 'scale-100');
+                    }, 10);
+                    
+                    app.settings.switchTab('profile');
+                },
+                close: () => {
+                    const modal = document.getElementById('settings-modal');
+                    const content = document.getElementById('settings-content');
+                    content.classList.remove('opacity-100', 'scale-100');
+                    content.classList.add('opacity-0', 'scale-95');
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        app.ui.unlockScroll();
+                    }, 200);
+                },
+                switchTab: (tab) => {
+                    const btnProfile = document.getElementById('set-tab-profile');
+                    const btnSecurity = document.getElementById('set-tab-security');
+                    const contentProfile = document.getElementById('set-content-profile');
+                    const contentSecurity = document.getElementById('set-content-security');
+
+                    const activeClass = "text-left px-4 py-3 rounded-md font-bold text-sm transition-colors bg-black text-white shadow-sm border border-black";
+                    const inactiveClass = "text-left px-4 py-3 rounded-md font-bold text-sm transition-colors bg-white text-gray-600 hover:bg-gray-50 border border-gray-200";
+
+                    if(tab === 'profile') {
+                        btnProfile.className = activeClass;
+                        btnSecurity.className = inactiveClass;
+                        contentProfile.classList.remove('hidden');
+                        contentSecurity.classList.add('hidden');
+                    } else {
+                        btnSecurity.className = activeClass;
+                        btnProfile.className = inactiveClass;
+                        contentSecurity.classList.remove('hidden');
+                        contentProfile.classList.add('hidden');
+                    }
+                }
+            },
+
             search: {
                 toggleFilter: () => {
                     document.getElementById('search-filter-menu').classList.toggle('active');
@@ -3608,15 +3667,25 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
             setUser: async (user) => {
                 app.user = user;
+                const dropdown = document.getElementById('user-dropdown');
+
                 if (user) {
                     const name = user.user_metadata.username;
-
                     try {
                         const { data: profile } = await window.sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
                         app.role = profile?.role || 'user';
                     } catch (e) { app.role = 'user'; }
 
                     document.getElementById('nav-username').innerText = name;
+                    document.getElementById('nav-username').classList.remove('text-black');
+                    document.getElementById('nav-username').classList.add('text-black');
+
+                    // Render Dropdown Đã đăng nhập
+                    dropdown.innerHTML = `
+                        <a href="/profile" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-address-card w-5 text-center mr-1"></i> Hồ sơ của tôi</a>
+                        <button onclick="app.settings.open()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-gear w-5 text-center mr-1"></i> Cài đặt tài khoản</button>
+                        <button onclick="app.auth.logout()" class="w-full text-left block px-4 py-3 text-sm text-red-600 hover:bg-red-50 font-bold"><i class="fa-solid fa-right-from-bracket w-5 text-center mr-1"></i> Đăng xuất</button>
+                    `;
 
                     app.auth.close();
 
@@ -3631,13 +3700,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     window.sb.channel('public:notifications')
                         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` }, payload => {
                             app.notifications.fetch();
-                        })
-                        .subscribe();
+                        }).subscribe();
 
                 } else {
                     document.getElementById('nav-username').innerText = 'Tài khoản';
                     document.getElementById('nav-admin').classList.add('hidden');
                     app.role = 'user';
+                    
+                    // Render Dropdown Chưa đăng nhập
+                    dropdown.innerHTML = `
+                        <a href="/auth" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-arrow-right-to-bracket w-5 text-center mr-1"></i> Đăng nhập</a>
+                        <a href="/auth" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-bold"><i class="fa-solid fa-user-plus w-5 text-center mr-1"></i> Tạo tài khoản</a>
+                    `;
                     app.notifications.fetch();
                 }
             },
@@ -4140,18 +4214,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         avatarIcon.classList.add('hidden');
                     }
 
-                    const privateControls = document.getElementById('acc-private-controls');
                     const likedSection = document.getElementById('acc-liked-section');
                     const reportBtn = document.getElementById('btn-report-profile');
 
                     if (isOwnProfile) {
-                        privateControls.classList.remove('hidden');
                         likedSection.classList.remove('hidden');
                         reportBtn.classList.add('hidden');
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ HOẠT ĐỘNG";
                         document.getElementById('profile-photos-title').innerText = "Ảnh của bạn";
                     } else {
-                        privateControls.classList.add('hidden');
                         likedSection.classList.add('hidden');
                         reportBtn.classList.remove('hidden');
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ CỦA " + profile.username.toUpperCase();
@@ -7229,11 +7300,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     window.location.href = '/';
                 },
                 changePassword: async () => {
-                    const newPass = document.getElementById('cp-new').value;
+                    const newPass = document.getElementById('set-cp-new').value;
                     if (!newPass || newPass.length < 6) return app.ui.showAlert("Mật khẩu mới phải ít nhất 6 ký tự.");
                     const { error } = await window.sb.auth.updateUser({ password: newPass });
                     if (error) app.ui.showAlert(error.message);
-                    else { app.ui.showAlert("Đã đổi mật khẩu!"); document.getElementById('change-pass-form').classList.add('hidden'); }
+                    else { 
+                        app.ui.showAlert("Đã đổi mật khẩu!"); 
+                        document.getElementById('set-cp-new').value = '';
+                    }
                 },
                 updateAvatar: () => {
                     if (!app.user) return;
@@ -7253,7 +7327,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     fileInput.click();
                 },
                 uploadAvatarBlob: async (blob) => {
-                    const updateAvatarBtn = document.getElementById('update-avatar-btn');
+                    const updateAvatarBtn = document.getElementById('set-update-avatar-btn');
                     const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
                     if (updateAvatarBtn) {
                         updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang upload...';
@@ -7301,6 +7375,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     avatarIcon.classList.add('hidden');
                                 }
                                 
+                                // Update avatar in Settings modal
+                                const setAvatarImg = document.getElementById('set-avatar-img');
+                                if(setAvatarImg) setAvatarImg.src = proxiedUrl;
+                                
                                 app.ui.showAlert('Cập nhật ảnh đại diện thành công!');
                             } else {
                                 throw new Error(data.error || 'Lỗi upload');
@@ -7333,7 +7411,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 changeUsername: () => {
                     if (!app.user) return;
-                    const newName = document.getElementById('new-username-input').value.trim();
+                    const newName = document.getElementById('set-new-username').value.trim();
 
                     if (!newName) return app.ui.showAlert("Vui lòng nhập Username mới.");
                     if (newName.length < 3) return app.ui.showAlert("Username phải dài từ 3 ký tự trở lên.");
@@ -7356,7 +7434,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 await window.sb.auth.updateUser({ data: { username: newName } });
 
                                 app.ui.showAlert("Đổi Username thành công!");
-                                document.getElementById('new-username-input').value = '';
+                                document.getElementById('set-new-username').value = '';
                                 document.getElementById('nav-username').innerText = newName;
                                 app.views.loadAccount();
                             } catch (err) {
@@ -7404,21 +7482,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 },
 
                 copyUUID: () => {
-                    const uuidInput = document.getElementById('user-uuid-input');
-                    const copyBtn = document.getElementById('btn-copy-uuid');
+                    const uuidInput = document.getElementById('set-uuid-input');
+                    const copyBtn = document.getElementById('set-copy-uuid');
 
                     if (!uuidInput.value) return;
 
                     navigator.clipboard.writeText(uuidInput.value).then(() => {
                         const originalHTML = copyBtn.innerHTML;
                         copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
-                        copyBtn.classList.replace('bg-black', 'bg-green-600');
-                        copyBtn.classList.replace('hover:bg-gray-800', 'hover:bg-green-700');
+                        copyBtn.classList.replace('bg-red-600', 'bg-green-600');
+                        copyBtn.classList.replace('hover:bg-red-700', 'hover:bg-green-700');
 
                         setTimeout(() => {
                             copyBtn.innerHTML = originalHTML;
-                            copyBtn.classList.replace('bg-green-600', 'bg-black');
-                            copyBtn.classList.replace('hover:bg-green-700', 'hover:bg-gray-800');
+                            copyBtn.classList.replace('bg-green-600', 'bg-red-600');
+                            copyBtn.classList.replace('hover:bg-green-700', 'hover:bg-red-700');
                         }, 2000);
                     }).catch(() => {
                         app.ui.showAlert("Trình duyệt không hỗ trợ copy tự động. Vui lòng bôi đen và copy thủ công.");
@@ -7843,7 +7921,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     app.ui.unlockScroll();
                 },
                 lockScroll: () => document.body.classList.add('no-scroll'),
-                unlockScroll: () => document.body.classList.remove('no-scroll')
+                unlockScroll: () => document.body.classList.remove('no-scroll'),
+                toggleUserMenu: (forceClose = null) => {
+                    const menu = document.getElementById('user-dropdown');
+                    if (forceClose === false) {
+                        menu.classList.add('hidden');
+                    } else {
+                        menu.classList.toggle('hidden');
+                    }
+                }
             }
         };
 
