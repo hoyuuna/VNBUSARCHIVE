@@ -11,7 +11,6 @@ export default async function handler(req, res) {
         // ==========================================
         // XÁC THỰC CLOUDFLARE TURNSTILE
         // ==========================================
-        // SỬA Ở ĐÂY: Chỉ yêu cầu Captcha nếu KHÔNG PHẢI là up Avatar
         if (!isAvatar) {
             if (!captchaToken) {
                 return res.status(400).json({ success: false, error: 'Thiếu mã xác thực (Captcha).' });
@@ -49,16 +48,42 @@ export default async function handler(req, res) {
         formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Hash Catbox của bạn
         formData.append('fileToUpload', blob, 'image.jpg');
 
+        // ==========================================
+        // UPLOAD LÊN CATBOX VỚI ERROR LOG CHI TIẾT
+        // ==========================================
         const cbRes = await fetch('https://catbox.moe/user/api.php', {
             method: 'POST',
             body: formData
         });
 
-        const publicUrl = await cbRes.text();
+        const responseText = await cbRes.text();
 
-        if (!publicUrl.startsWith('http')) {
-            throw new Error(publicUrl || 'Lỗi upload lên Catbox');
+        // 1. Lỗi từ cấp độ HTTP (ví dụ: 502 Bad Gateway, 413 Payload Too Large)
+        if (!cbRes.ok) {
+            console.error('=== [CATBOX UPLOAD ERROR - HTTP] ===');
+            console.error(`Status: ${cbRes.status} ${cbRes.statusText}`);
+            console.error(`Headers:`, Object.fromEntries(cbRes.headers.entries()));
+            console.error(`Response Body (first 500 chars):`, responseText.substring(0, 500));
+            console.error('====================================');
+            
+            // Ném lỗi chung chung cho UI
+            throw new Error('Không thể kết nối đến máy chủ lưu trữ ảnh. Vui lòng thử lại sau.');
         }
+
+        // 2. Lỗi logic từ Catbox (HTTP 200 nhưng trả về thông báo lỗi thay vì link ảnh)
+        if (!responseText.startsWith('http')) {
+            console.error('=== [CATBOX UPLOAD ERROR - LOGIC] ===');
+            console.error(`Expected URL, but received:`, responseText);
+            console.error('=====================================');
+            
+            // Ném lỗi chung chung cho UI
+            throw new Error('Đã xảy ra lỗi khi lưu trữ ảnh (Dữ liệu trả về không hợp lệ).');
+        }
+
+        const publicUrl = responseText;
+        // ==========================================
+        // KẾT THÚC UPLOAD CATBOX
+        // ==========================================
 
         // ==========================================
         // NẾU LÀ UPLOAD AVATAR: Lưu vào bảng profiles và dừng lại
@@ -134,7 +159,10 @@ export default async function handler(req, res) {
         return res.status(200).json({ success: true });
 
     } catch (error) {
-        console.error('Upload error:', error);
-        return res.status(500).json({ success: false, error: error.message });
+        // Log lỗi tổng (có thể là lỗi DB, lỗi logic đã throw ở trên...)
+        console.error('[System Error Handler]:', error.message);
+        
+        // UI người dùng chỉ nhận được error.message do mình setup ở trên (rất thân thiện)
+        return res.status(500).json({ success: false, error: error.message || 'Lỗi hệ thống không xác định.' });
     }
 }
