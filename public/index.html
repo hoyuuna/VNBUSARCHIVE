@@ -1852,36 +1852,39 @@
 
         <!-- SETTINGS MODAL -->
         <div id="settings-modal" class="hidden fixed inset-0 z-[4000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-6">
-            <div id="settings-content" class="bg-white rounded-xl shadow-2xl w-full max-w-3xl h-[85vh] md:h-[75vh] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95">
+            <!-- Đã thêm h-[85vh] md:h-[60vh] giống hệt bảng tin -->
+            <div id="settings-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl h-[85vh] md:h-[60vh] min-h-[400px] border border-gray-200 flex flex-col overflow-hidden transform transition-all opacity-0 scale-95 relative z-50">
                 
                 <!-- Phần Header Trắng -->
-                <div class="bg-white border-b border-gray-200 p-4 flex justify-between items-center shrink-0">
-                    <h2 class="font-bold text-lg text-black uppercase tracking-tight"><i class="fa-solid fa-user-gear mr-2 text-gray-500"></i>Cài đặt tài khoản</h2>
+                <div class="bg-white border-b border-gray-200 p-3 md:p-4 flex justify-between items-center shrink-0 rounded-t-2xl">
+                    <h2 class="font-bold text-base md:text-lg text-black uppercase tracking-tight"><i class="fa-solid fa-user-gear mr-2 text-gray-500"></i>Cài đặt tài khoản</h2>
                     <button onclick="app.settings.close()" class="text-gray-400 hover:text-red-500 transition text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
-                <!-- Phần Nội dung chia 2 cột -->
-                <div class="flex flex-col md:flex-row flex-1 overflow-hidden bg-gray-50">
-                    <!-- Sidebar bên trái -->
-                    <div class="w-24 md:w-1/3 bg-white border-r border-gray-200 p-2 md:p-3 flex flex-col gap-1 md:gap-2 shrink-0 overflow-y-auto">
-                        <button onclick="app.settings.switchTab('profile')" id="set-tab-profile" class="text-left px-2 md:px-4 py-2 md:py-3 rounded-md font-bold text-xs md:text-sm transition-colors bg-black text-white shadow-sm border border-black"><i class="fa-solid fa-user-pen w-4 md:w-5 text-center mr-1"></i><span class="hidden md:inline">Tùy chỉnh hồ sơ</span></button>
-                        <button onclick="app.settings.switchTab('security')" id="set-tab-security" class="text-left px-2 md:px-4 py-2 md:py-3 rounded-md font-bold text-xs md:text-sm transition-colors bg-white text-gray-600 hover:bg-gray-50 border border-gray-200"><i class="fa-solid fa-shield-halved w-4 md:w-5 text-center mr-1"></i><span class="hidden md:inline">Bảo mật</span></button>
+                <!-- Phần Nội dung chia 2 cột (Cơ chế cuộn giống bảng tin) -->
+                <div class="flex flex-col md:flex-row flex-1 overflow-hidden bg-gray-50 rounded-b-2xl">
+                    
+                    <!-- Sidebar (Trên mobile sẽ nằm ngang, trên PC nằm dọc) -->
+                    <div class="w-full md:w-1/3 bg-white border-b md:border-b-0 md:border-r border-gray-200 p-2 md:p-3 flex flex-row md:flex-col gap-2 shrink-0 overflow-x-auto">
+                        <!-- Lưu ý các class flex-1 md:flex-none để hiển thị đều 2 nút trên mobile -->
+                        <button onclick="app.settings.switchTab('profile')" id="set-tab-profile" class="text-center md:text-left whitespace-nowrap flex-1 md:flex-none px-4 py-2.5 md:py-3 rounded-md font-bold text-xs md:text-sm transition-colors bg-black text-white shadow-sm border border-black"><i class="fa-solid fa-user-pen md:w-5 text-center mr-1"></i> Tùy chỉnh hồ sơ</button>
+                        <button onclick="app.settings.switchTab('security')" id="set-tab-security" class="text-center md:text-left whitespace-nowrap flex-1 md:flex-none px-4 py-2.5 md:py-3 rounded-md font-bold text-xs md:text-sm transition-colors bg-white text-gray-600 hover:bg-gray-50 border border-gray-200"><i class="fa-solid fa-shield-halved md:w-5 text-center mr-1"></i> Bảo mật</button>
                     </div>
 
-                    <!-- Nội dung bên phải -->
-                    <div class="w-2/3 p-3 md:p-8 overflow-y-auto bg-gray-50 relative">
+                    <!-- Nội dung bên phải (Cho phép cuộn độc lập) -->
+                    <div class="w-full md:w-2/3 p-4 md:p-8 overflow-y-auto bg-gray-50 relative flex-1">
                         
                         <!-- TAB: Tùy chỉnh hồ sơ -->
-                        <div id="set-content-profile" class="space-y-6 block">
+                        <div id="set-content-profile" class="space-y-4 md:space-y-6 block">
                             <!-- Đổi Avatar -->
-                            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-                                <h3 class="font-bold text-sm text-black mb-4 uppercase tracking-wide">Ảnh đại diện</h3>
-                                <div class="flex items-center gap-4">
-                                    <img id="set-avatar-img" src="" class="w-20 h-20 rounded-full object-cover border border-gray-200 bg-gray-100 shadow-inner">
-                                    <div class="flex flex-col gap-2 flex-1">
-                                        <div class="flex gap-2">
-                                            <button id="set-update-avatar-btn" onclick="app.auth.updateAvatar()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm"><i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên</button>
-                                            <button onclick="app.auth.resetAvatar()" class="bg-gray-100 text-gray-700 px-3 py-2 text-xs font-bold rounded-md hover:bg-gray-200 border border-gray-300 transition" title="Xóa ảnh về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
+                            <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-xs md:text-sm text-black mb-3 md:mb-4 uppercase tracking-wide">Ảnh đại diện</h3>
+                                <div class="flex flex-col sm:flex-row items-center gap-4">
+                                    <img id="set-avatar-img" src="" class="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border border-gray-200 bg-gray-100 shadow-inner shrink-0">
+                                    <div class="flex flex-col gap-2 w-full text-center sm:text-left">
+                                        <div class="flex gap-2 justify-center sm:justify-start">
+                                            <button id="set-update-avatar-btn" onclick="app.auth.updateAvatar()" class="flex-1 sm:flex-none bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm"><i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên</button>
+                                            <button onclick="app.auth.resetAvatar()" class="bg-gray-100 text-gray-700 px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-200 border border-gray-300 transition shrink-0" title="Xóa ảnh về mặc định"><i class="fa-solid fa-rotate-left"></i></button>
                                         </div>
                                         <p class="text-[10px] text-gray-500 font-medium mt-1">Hỗ trợ .jpg, .png, .webp (Dưới 3MB)</p>
                                     </div>
@@ -1889,40 +1892,35 @@
                             </div>
                             
                             <!-- Đổi Username -->
-                            <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-                                <h3 class="font-bold text-sm text-black mb-3 uppercase tracking-wide">Đổi Username</h3>
-                                <p class="text-xs text-gray-500 mb-3 leading-relaxed">Tên hiển thị công khai trên hồ sơ của bạn. Tên đăng nhập email vẫn được giữ nguyên.</p>
-                                <div class="flex gap-2">
-                                    <input type="text" id="set-new-username" placeholder="Nhập Username mới" maxlength="20" class="flex-1 border border-gray-300 p-2 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
-                                    <button onclick="app.auth.changeUsername()" class="bg-black text-white px-5 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Lưu</button>
+                            <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-xs md:text-sm text-black mb-2 uppercase tracking-wide">Đổi Username</h3>
+                                <p class="text-[11px] md:text-xs text-gray-500 mb-3 leading-relaxed">Tên hiển thị công khai trên hồ sơ của bạn. Tên đăng nhập email vẫn được giữ nguyên.</p>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="set-new-username" placeholder="Nhập Username mới" maxlength="20" class="w-full sm:flex-1 border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                    <button onclick="app.auth.changeUsername()" class="w-full sm:w-auto bg-black text-white px-6 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm shrink-0">Lưu</button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- TAB: Bảo mật -->
-                        <div id="set-content-security" class="space-y-6 hidden">
+                        <div id="set-content-security" class="space-y-4 md:space-y-6 hidden">
                              <!-- Đổi mật khẩu -->
-                             <div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
-                                <h3 class="font-bold text-sm text-black mb-3 uppercase tracking-wide">Đổi mật khẩu</h3>
+                             <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-xs md:text-sm text-black mb-3 uppercase tracking-wide">Đổi mật khẩu</h3>
                                 <div class="space-y-3">
-                                    <input type="password" id="set-cp-old" placeholder="Nhập mật khẩu hiện tại" class="w-full border border-gray-300 p-2 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
-                                    <input type="password" id="set-cp-new" placeholder="Nhập mật khẩu mới (Tối thiểu 6 ký tự)" class="w-full border border-gray-300 p-2 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                    <input type="password" id="set-cp-new" placeholder="Nhập mật khẩu mới (Tối thiểu 6 ký tự)" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
                                     <button onclick="app.auth.changePassword()" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Cập nhật mật khẩu mới</button>
                                 </div>
                             </div>
                             
                             <!-- UUID -->
-                            <div class="bg-red-50 p-5 rounded-lg border border-red-200 shadow-sm">
-                                <h3 class="font-bold text-sm text-red-600 mb-2 uppercase tracking-wide"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Mã định danh (UUID)</h3>
-                                <p class="text-[11px] text-red-700 font-medium mb-3">Mã này dùng để Admin tra cứu hỗ trợ. <b class="text-black">Tuyệt đối không gửi cho người lạ.</b></p>
+                            <div class="bg-red-50 p-4 md:p-5 rounded-lg border border-red-200 shadow-sm">
+                                <h3 class="font-bold text-xs md:text-sm text-red-600 mb-2 uppercase tracking-wide"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Mã định danh (UUID)</h3>
+                                <p class="text-[10px] md:text-[11px] text-red-700 font-medium mb-3">Mã này dùng để Admin tra cứu hỗ trợ. <b class="text-black">Tuyệt đ��i không gửi cho người lạ.</b></p>
                                 <div class="flex gap-2">
-                                    <!-- Đổi thành type="password" để che giấu -->
-                                    <input type="password" id="set-uuid-input" readonly class="w-full border border-red-200 p-2 text-xs rounded-md bg-white font-mono text-center cursor-not-allowed text-red-800 focus:outline-none tracking-widest">
-                                    
-                                    <!-- Nút Xem (Mắt) -->
-                                    <button onclick="app.auth.revealUUID()" id="set-reveal-uuid" class="bg-white border border-red-200 text-red-600 px-3 py-2 text-xs font-bold rounded-md hover:bg-red-50 transition shadow-sm" title="Hiển thị mã"><i class="fa-solid fa-eye"></i></button>
-                                    
-                                    <button onclick="app.auth.copyUUID()" id="set-copy-uuid" class="bg-red-600 text-white px-3 py-2 text-xs font-bold rounded-md hover:bg-red-700 transition shadow-sm" title="Copy mã"><i class="fa-solid fa-copy"></i></button>
+                                    <input type="password" id="set-uuid-input" readonly class="w-full border border-red-200 p-2.5 text-xs rounded-md bg-white font-mono text-center cursor-not-allowed text-red-800 focus:outline-none tracking-widest">
+                                    <button onclick="app.auth.revealUUID()" id="set-reveal-uuid" class="bg-white border border-red-200 text-red-600 px-3 py-2.5 text-xs font-bold rounded-md hover:bg-red-50 transition shadow-sm shrink-0" title="Hiển thị mã"><i class="fa-solid fa-eye"></i></button>
+                                    <button onclick="app.auth.copyUUID()" id="set-copy-uuid" class="bg-red-600 text-white px-3 py-2.5 text-xs font-bold rounded-md hover:bg-red-700 transition shadow-sm shrink-0" title="Copy mã"><i class="fa-solid fa-copy"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -3482,22 +3480,31 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const contentProfile = document.getElementById('set-content-profile');
                     const contentSecurity = document.getElementById('set-content-security');
 
-                    const activeClass = "text-left px-2 md:px-4 py-2 md:py-3 rounded-md font-bold text-xs md:text-sm transition-colors bg-black text-white shadow-sm border border-black";
-                    const inactiveClass = "text-left px-2 md:px-4 py-2 md:py-3 rounded-md font-bold text-xs md:text-sm transition-colors bg-white text-gray-600 hover:bg-gray-50 border border-gray-200";
+                    const activeClasses = ['bg-black', 'text-white', 'border-black', 'shadow-sm'];
+                    const inactiveClasses = ['bg-white', 'text-gray-600', 'hover:bg-gray-50', 'border-gray-200'];
 
                     if(tab === 'profile') {
-                        btnProfile.className = activeClass;
-                        btnSecurity.className = inactiveClass;
+                        btnProfile.classList.remove(...inactiveClasses);
+                        btnProfile.classList.add(...activeClasses);
+                        btnSecurity.classList.remove(...activeClasses);
+                        btnSecurity.classList.add(...inactiveClasses);
+                        
                         contentProfile.classList.remove('hidden');
+                        contentProfile.classList.add('block');
                         contentSecurity.classList.add('hidden');
+                        contentSecurity.classList.remove('block');
                     } else {
-                        btnSecurity.className = activeClass;
-                        btnProfile.className = inactiveClass;
+                        btnSecurity.classList.remove(...inactiveClasses);
+                        btnSecurity.classList.add(...activeClasses);
+                        btnProfile.classList.remove(...activeClasses);
+                        btnProfile.classList.add(...inactiveClasses);
+                        
                         contentSecurity.classList.remove('hidden');
+                        contentSecurity.classList.add('block');
                         contentProfile.classList.add('hidden');
+                        contentProfile.classList.remove('block');
                     }
-                    
-                    // Close UUID when switching tabs
+
                     const uuidInput = document.getElementById('set-uuid-input');
                     const revealBtn = document.getElementById('set-reveal-uuid');
                     uuidInput.type = 'password';
