@@ -1778,10 +1778,8 @@
                             <button onclick="app.ui.toggleUserMenu()" class="nav-link relative flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-circle-user md:mr-1"></i>
                                 <span id="nav-username" class="hidden md:inline">Tài khoản</span>
-                                <!-- Bỏ class hidden trên icon, thêm margin nhẹ -->
-                                <i class="fa-solid fa-chevron-down text-[10px] ml-0.5 mt-0.5"></i>
                             </button>
-                            <div id="user-dropdown" class="hidden absolute top-full right-0 mt-3 w-48 bg-white border border-gray-200 rounded-lg shadow-xl z-60 overflow-hidden">
+                            <div id="user-dropdown" class="hidden absolute top-auto bottom-full right-0 mb-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl z-[100] overflow-hidden">
                                 <!-- JS sẽ render các nút dựa vào trạng thái đăng nhập -->
                             </div>
                         </div>
@@ -3426,16 +3424,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             settings: {
-                open: () => {
+                open: async () => {
                     if(!app.user) return;
                     const modal = document.getElementById('settings-modal');
                     const content = document.getElementById('settings-content');
                     
-                    // Render Avatar hiện tại
-                    const avatarImg = document.getElementById('set-avatar-img');
-                    const avatarUrl = app.user.user_metadata?.avatar_url;
-                    avatarImg.src = avatarUrl ? app.utils.getProxiedUrl(avatarUrl) : DEFAULT_AVATAR;
-
                     // Render UUID (Mặc định bị che)
                     const uuidInput = document.getElementById('set-uuid-input');
                     uuidInput.value = app.user.id;
@@ -3454,6 +3447,23 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }, 10);
                     
                     app.settings.switchTab('profile');
+
+                    const avatarImg = document.getElementById('set-avatar-img');
+                    try {
+                        const { data: profile } = await window.sb.from('profiles').select('avatar_url').eq('id', app.user.id).single();
+                        if (profile && profile.avatar_url) {
+                            const safeUrl = profile.avatar_url.replace(/"/g, '');
+                            avatarImg.src = app.utils.getProxiedUrl(safeUrl);
+                        } else {
+                            avatarImg.src = DEFAULT_AVATAR;
+                        }
+                    } catch (e) {
+                        avatarImg.src = app.user.user_metadata?.avatar_url ? app.utils.getProxiedUrl(app.user.user_metadata.avatar_url) : DEFAULT_AVATAR;
+                    }
+                    
+                    avatarImg.onerror = () => {
+                        avatarImg.src = DEFAULT_AVATAR;
+                    };
                 },
                 close: () => {
                     const modal = document.getElementById('settings-modal');
