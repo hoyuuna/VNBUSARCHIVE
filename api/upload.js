@@ -1,15 +1,37 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+// Tên bucket mặc định trên Supabase
+const SUPABASE_BUCKET_NAME = 'images'; 
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') return res.status(405).send('Method Not Allowed');
 
     try {
+        // ==========================================
+        // 1. XÁC THỰC BẢO MẬT BẰNG TOKEN (RLS - Dùng ANON KEY)
+        // ==========================================
+        const authHeader = req.headers.authorization;
+        if (!authHeader) {
+            return res.status(401).json({ success: false, error: 'Chưa xác thực. Thiếu Token đăng nhập từ Client.' });
+        }
+
+        // Khởi tạo client BÊN TRONG handler để gán Token của user thực hiện request
+        const supabase = createClient(
+            process.env.SUPABASE_URL, 
+            process.env.SUPABASE_KEY, // Vẫn là ANON KEY an toàn
+            {
+                global: {
+                    headers: {
+                        Authorization: authHeader // Nhét vé thông hành vào đây
+                    }
+                }
+            }
+        );
+
         const { imageBase64, metadata, userId, isAvatar, captchaToken } = req.body;
 
         // ==========================================
-        // XÁC THỰC CLOUDFLARE TURNSTILE
+        // 2. XÁC THỰC CLOUDFLARE TURNSTILE (Bỏ qua nếu là đổi Avatar)
         // ==========================================
         if (!isAvatar) {
             if (!captchaToken) {
@@ -18,9 +40,7 @@ export default async function handler(req, res) {
 
             const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: `secret=${process.env.CAPTCHA_SECRET}&response=${captchaToken}`,
             });
 
@@ -34,12 +54,9 @@ export default async function handler(req, res) {
                 });
             }
         }
-        // ==========================================
-        // KẾT THÚC XÁC THỰC CAPTCHA
-        // ==========================================
 
         // ==========================================
-        // XỬ LÝ ẢNH & UPLOAD CATBOX MỚI (FIX LỖI ẢNH HỎNG)
+        // 3. XỬ LÝ ẢNH BASE64 & SÁT KHUẨN BỘ NHỚ
         // ==========================================
         const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
         const buffer = Buffer.from(base64Data, 'base64');
@@ -49,58 +66,85 @@ export default async function handler(req, res) {
             throw new Error('Ảnh tải lên bị rỗng (0 bytes). Vui lòng thử chọn lại ảnh.');
         }
 
-        // --- BƯỚC QUAN TRỌNG NHẤT: SÁT KHUẨN BỘ NHỚ ---
-        // Lấy đúng phần byte của ảnh từ Memory Pool của Node.js, loại bỏ rác đệm
+        // Cắt bỏ dữ liệu thừa trong Memory Pool của Node.js
         const cleanArrayBuffer = buffer.buffer.slice(
             buffer.byteOffset, 
             buffer.byteOffset + buffer.byteLength
         );
 
-        const formData = new FormData();
-        formData.append('reqtype', 'fileupload');
-        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Mã userhash của bạn
+        let publicUrl = '';
 
-        // Dùng Blob kết hợp với ArrayBuffer sạch đã được lọc
-        const blob = new Blob([cleanArrayBuffer], { type: 'image/jpeg' });
-        formData.append('fileToUpload', blob, 'image.jpg');
+        // ==========================================
+        // 4. ƯU TIÊN 1: UPLOAD LÊN CATBOX
+        // ==========================================
+        try {
+            console.log('[DEBUG] Bắt đầu gọi API Catbox...');
+            const formData = new FormData();
+            formData.append('reqtype', 'fileupload');
+            formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Mã userhash Catbox của bạn
 
-        console.log('[DEBUG] Bắt đầu gọi API Catbox...');
-        const cbRes = await fetch('https://catbox.moe/user/api.php', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'Accept': 'text/plain' 
+            const blob = new Blob([cleanArrayBuffer], { type: 'image/jpeg' });
+            formData.append('fileToUpload', blob, 'image.jpg');
+
+            const cbRes = await fetch('https://catbox.moe/user/api.php', {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'text/plain' }
+            });
+
+            const responseText = await cbRes.text();
+
+            if (!cbRes.ok) throw new Error(`Catbox HTTP Status: ${cbRes.status} ${cbRes.statusText}`);
+            if (!responseText || responseText.trim() === '') throw new Error('Catbox trả về chuỗi rỗng');
+            if (!responseText.startsWith('http')) throw new Error(`Catbox Logic Error: ${responseText}`);
+
+            publicUrl = responseText.trim();
+            console.log(`[DEBUG] Upload Catbox thành công: ${publicUrl}`);
+
+        } catch (catboxError) {
+            console.error('===[CATBOX UPLOAD LỖI - CHUYỂN SANG SUPABASE] ===');
+            console.error('Chi tiết lỗi Catbox:', catboxError.message);
+
+            // ==========================================
+            // 5. FALLBACK: UPLOAD LÊN SUPABASE STORAGE
+            // ==========================================
+            try {
+                // Đặt tên file ngẫu nhiên chống trùng (VD: vehicles/16999999-12345.jpg)
+                const uniqueId = Math.round(Math.random() * 1e9);
+                const folder = isAvatar ? 'avatars' : 'vehicles';
+                const fileName = `${folder}/${Date.now()}-${uniqueId}.jpg`;
+
+                console.log(`[DEBUG] Bắt đầu Upload lên Supabase Storage... (${fileName})`);
+
+                const { data: storageData, error: storageError } = await supabase.storage
+                    .from(SUPABASE_BUCKET_NAME)
+                    .upload(fileName, cleanArrayBuffer, {
+                        contentType: 'image/jpeg',
+                        upsert: false
+                    });
+
+                if (storageError) {
+                    throw storageError;
+                }
+
+                // Lấy URL Public từ Supabase
+                const { data: publicUrlData } = supabase.storage
+                    .from(SUPABASE_BUCKET_NAME)
+                    .getPublicUrl(fileName);
+
+                publicUrl = publicUrlData.publicUrl;
+                console.log(`[DEBUG] Upload Supabase Storage (Fallback) thành công: ${publicUrl}`);
+
+            } catch (supabaseError) {
+                console.error('=== [SUPABASE STORAGE UPLOAD CŨNG LỖI] ===');
+                console.error(supabaseError);
+                // Nếu cả 2 đều chết => Báo lỗi cho người dùng
+                throw new Error('Máy chủ lưu trữ ảnh đang bảo trì. Cả Catbox và hệ thống dự phòng đều không phản hồi.');
             }
-        });
-
-        const responseText = await cbRes.text();
-
-        // XỬ LÝ CÁC LOẠI LỖI TỪ CATBOX
-        if (!cbRes.ok) {
-            console.error('=== [CATBOX UPLOAD ERROR - HTTP] ===');
-            console.error(`Status: ${cbRes.status} ${cbRes.statusText}`);
-            throw new Error('Lỗi máy chủ lưu trữ ảnh không phản hồi. Vui lòng thử lại.');
         }
 
-        if (!responseText || responseText.trim() === '') {
-            console.error('===[CATBOX ERROR] === Catbox trả về chuỗi rỗng! (Nguyên nhân do Userhash bị chặn hoặc định dạng FormData trên server)');
-            throw new Error('Máy chủ lưu trữ từ chối ảnh. Vui lòng thử lại sau.');
-        }
-
-        if (!responseText.startsWith('http')) {
-            console.error('===[CATBOX UPLOAD ERROR - LOGIC] ===');
-            console.error(`Expected URL, but received:`, responseText);
-            throw new Error(`Lỗi máy chủ lưu trữ: ${responseText}`);
-        }
-
-        const publicUrl = responseText.trim();
-        console.log(`[DEBUG] Upload Catbox thành công: ${publicUrl}`);
         // ==========================================
-        // KẾT THÚC UPLOAD CATBOX
-        // ==========================================
-
-        // ==========================================
-        // NẾU LÀ UPLOAD AVATAR: Lưu vào bảng profiles và dừng lại
+        // 6. NẾU LÀ UPLOAD AVATAR: Lưu DB và dừng lại
         // ==========================================
         if (isAvatar) {
             const { error: profileErr } = await supabase
@@ -110,25 +154,24 @@ export default async function handler(req, res) {
             
             if (profileErr) throw profileErr;
 
-            // Trả về URL thẳng cho Frontend cập nhật UI
             return res.status(200).json({ success: true, url: publicUrl });
         }
 
         // ==========================================
-        // NẾU LÀ ĐĂNG ẢNH XE: Chạy logic theo Schema MỚI
+        // 7. NẾU LÀ ĐĂNG ẢNH XE: Chạy logic DB Schema
         // ==========================================
         
-        // 1. Lưu "Xác Xe" vào bảng vehicles (chỉ chứa BKS và Model)
+        // 7.1. Lưu "Xác Xe" vào bảng vehicles (BKS và Model)
         const { error: vError } = await supabase
             .from('vehicles')
             .upsert({
                 license_plate: metadata.plate,
-                model: metadata.model // <-- model ở lại bảng xe
+                model: metadata.model
             }, { onConflict: 'license_plate' });
 
         if (vError) throw vError;
 
-        // 2. Lưu "Lịch sử chuyến/Hình ảnh" vào bảng photos
+        // 7.2. Lưu "Lịch sử chuyến/Hình ảnh" vào bảng photos
         const { data: photoData, error: dbError } = await supabase
             .from('photos')
             .insert({
@@ -141,7 +184,6 @@ export default async function handler(req, res) {
                 camera_model: metadata.camera_model,
                 exif_params: metadata.exif_params,
                 taken_at: metadata.taken_at,
-                // --- 3 TRƯỜNG MỚI ĐƯỢC DỜI TỪ VEHICLES SANG PHOTOS ---
                 operator: metadata.operator,
                 route_no: metadata.route,
                 type: metadata.type
@@ -152,19 +194,24 @@ export default async function handler(req, res) {
         if (dbError) throw dbError;
 
         // ==========================================
-        // THÔNG BÁO DISCORD
+        // 8. THÔNG BÁO DISCORD
         // ==========================================
         if (process.env.DISCORD_PRIVATE_WEBHOOK_URL) {
+            // Xác định xem URL đang dùng là của Supabase (Dự phòng) hay Catbox
+            const isFallback = publicUrl.includes('supabase'); 
+            const sourceText = isFallback ? '(Dự phòng Supabase)' : '(Catbox)';
+
             await fetch(process.env.DISCORD_PRIVATE_WEBHOOK_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     username: "VBS Logger",
                     embeds:[{
-                        title: "📥 ẢNH MỚI CHỜ DUYỆT (Catbox)",
+                        title: `📥 ẢNH MỚI CHỜ DUYỆT ${sourceText}`,
                         description: `**BKS:** ${metadata.plate}\n**Máy:** ${metadata.camera_model}\n**Ngày chụp:** ${metadata.taken_at || 'Không rõ'}\n**User:** ${metadata.username}\nID: ${photoData.id}`,
                         thumbnail: { url: publicUrl },
-                        color: 16776960
+                        // Màu: Đỏ (15158332) nếu Catbox lỗi, Vàng (16776960) nếu Catbox bình thường
+                        color: isFallback ? 15158332 : 16776960 
                     }]
                 })
             });
@@ -173,10 +220,7 @@ export default async function handler(req, res) {
         return res.status(200).json({ success: true });
 
     } catch (error) {
-        // In ra log server dòng lỗi chính xác
         console.error('[System Error Handler]:', error.message);
-        
-        // Trả về Frontend một thông báo mượt mà
         return res.status(500).json({ success: false, error: error.message || 'Lỗi hệ thống không xác định.' });
     }
 }
