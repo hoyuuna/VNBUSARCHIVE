@@ -2209,28 +2209,28 @@
                         class="text-2xl font-bold font-logo mb-6 border-b border-gray-200 pb-4 uppercase tracking-tight">
                         Đăng tải ảnh</h2>
 
-                    <div class="bg-blue-50 p-5 mb-8 text-xs text-blue-900 border border-blue-100 rounded-md">
-                        <h3 class="font-bold mb-2 text-sm"><i class="fa-solid fa-circle-info mr-1"></i> QUY ĐỊNH UPLOAD
+                    <!-- BẮT ĐẦU: KHUNG RENDER MARKDOWN TỪ GITHUB -->
+                    <div class="bg-gray-50 p-5 mb-8 border border-gray-200 rounded-md shadow-inner">
+                        <h3 class="font-bold mb-3 text-sm uppercase text-black border-b border-gray-200 pb-2 tracking-wide">
+                            <i class="fa-solid fa-book text-blue-600 mr-1"></i> QUY ĐỊNH UPLOAD
                         </h3>
-                        <ul class="list-disc pl-5 space-y-1.5 mt-2 text-blue-800">
-                            <li><strong>Đúng chủ đề:</strong> Chỉ chấp nhận ảnh xe buýt hoạt động tại Việt Nam.</li>
-                            <li><strong>Đúng chủ thể:</strong> Xe buýt phải là đối tượng chính, không bị che khuất
-                                nghiêm trọng.</li>
-                            <li><strong>Tôn trọng quyền riêng tư:</strong> Xin phép nếu ảnh có người xuất hiện rõ mặt.
-                            </li>
-                            <li><strong>Ảnh gốc:</strong> Chỉ đăng ảnh do chính bạn chụp.</li>
-                            <li><strong>Không watermark:</strong> Hệ thống sẽ tự động đóng dấu bản quyền.</li>
-                            <li><strong>Chất lượng ảnh:</strong> Ảnh rõ nét, không upscale AI.</li>
-                            <li><strong>Tỉ lệ ảnh:</strong> Bắt buộc 16:9, 3:2 hoặc 4:3 (Ngang).</li>
-                            <li><strong>Metadata:</strong> Ảnh bắt buộc phải chứa thông tin EXIF.</li>
-                        </ul>
+                        
+                        <!-- Khung cuộn nội dung -->
+                        <div id="upload-rules-content" class="markdown-body pr-3 overflow-y-auto max-h-[350px] mb-4 text-sm bg-white p-4 border border-gray-200 rounded shadow-sm">
+                            <div class="text-center text-gray-500 py-8">
+                                <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-black"></i>
+                                <p>Đang tải quy định từ máy chủ...</p>
+                            </div>
+                        </div>
+
                         <div class="mt-4 text-right">
                             <a href="https://github.com/hoyuuna/VNBUSARCHIVE/blob/main/Requirements.md" target="_blank"
-                                class="inline-flex items-center gap-1.5 bg-blue-600 text-white px-3 py-1.5 rounded-md font-bold hover:bg-blue-700 transition shadow-sm text-[11px] uppercase tracking-wide">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem chi tiết yêu cầu
+                                class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold hover:bg-gray-800 transition shadow-sm text-[11px] uppercase tracking-wide">
+                                <i class="fa-brands fa-github text-sm"></i> Xem chi tiết trên GitHub
                             </a>
                         </div>
                     </div>
+                    <!-- KẾT THÚC: KHUNG RENDER MARKDOWN -->
 
                     <form id="upload-form" class="space-y-6">
                         <div class="bg-gray-50 border border-gray-200 p-5 rounded-md">
@@ -3703,6 +3703,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const searchBox = document.getElementById('header-search-box');
                     if (id === 'upload') {
                         searchBox.classList.add('hidden');
+                        app.upload.fetchRequirements();
                         setTimeout(() => app.uploadMap.invalidateSize(), 200);
                     } else {
                         searchBox.classList.remove('hidden');
@@ -5566,6 +5567,25 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             upload: {
+                // Tự động kéo markdown yêu cầu upload từ GitHub
+                fetchRequirements: async () => {
+                    const container = document.getElementById('upload-rules-content');
+                    if (!container || container.dataset.loaded === 'true') return;
+
+                    try {
+                        const res = await fetch('https://raw.githubusercontent.com/hoyuuna/VNBUSARCHIVE/refs/heads/main/Requirements.md');
+                        if (!res.ok) throw new Error('Network error');
+                        const text = await res.text();
+                        
+                        // Parse markdown và đóng gói an toàn bằng DOMPurify
+                        const html = DOMPurify.sanitize(marked.parse(text));
+                        container.innerHTML = html;
+                        container.dataset.loaded = 'true';
+                    } catch (e) {
+                        container.innerHTML = '<p class="text-red-500 font-bold py-4 text-center"><i class="fa-solid fa-triangle-exclamation"></i> Không thể tải nội dung tự động. Vui lòng nhấn "Xem chi tiết trên GitHub" bên dưới.</p>';
+                    }
+                },
+
                 existingVehiclesList:[],
                 checkModelWarning: () => {
                     const warningEl = document.getElementById('model-warning-msg');
