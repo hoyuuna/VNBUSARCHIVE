@@ -6427,9 +6427,16 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             exif_params: app.currentExif.params
                         };
 
+                        // Lấy Token của user
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        const token = session?.access_token;
+
                         const response = await fetch('/api/upload', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            headers: { 
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
                             body: JSON.stringify({
                                 imageBase64: base64data,
                                 metadata: metadata,
@@ -7412,9 +7419,17 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     reader.onload = async () => {
                         try {
                             const base64Image = reader.result;
+                            
+                            // Lấy Token của user
+                            const { data: { session } } = await window.sb.auth.getSession();
+                            const token = session?.access_token;
+
                             const res = await fetch('/api/upload', {
                                 method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
+                                headers: { 
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${token}`
+                                },
                                 body: JSON.stringify({
                                     imageBase64: base64Image,
                                     userId: app.user.id,
