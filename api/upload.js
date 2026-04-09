@@ -39,34 +39,30 @@ export default async function handler(req, res) {
         // ==========================================
 
         // ==========================================
-        // XỬ LÝ ẢNH & UPLOAD CATBOX MỚI
+        // XỬ LÝ ẢNH & UPLOAD CATBOX MỚI (FIX LỖI ẢNH HỎNG)
         // ==========================================
         const base64Data = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
         const buffer = Buffer.from(base64Data, 'base64');
         
-        // 1. KIỂM TRA DUNG LƯỢNG ẢNH
-        console.log(`[DEBUG] Kích thước ảnh: ${buffer.length} bytes`);
+        console.log(`[DEBUG] Kích thước ảnh gốc: ${buffer.length} bytes`);
         if (buffer.length === 0) {
             throw new Error('Ảnh tải lên bị rỗng (0 bytes). Vui lòng thử chọn lại ảnh.');
         }
 
+        // --- BƯỚC QUAN TRỌNG NHẤT: SÁT KHUẨN BỘ NHỚ ---
+        // Lấy đúng phần byte của ảnh từ Memory Pool của Node.js, loại bỏ rác đệm
+        const cleanArrayBuffer = buffer.buffer.slice(
+            buffer.byteOffset, 
+            buffer.byteOffset + buffer.byteLength
+        );
+
         const formData = new FormData();
         formData.append('reqtype', 'fileupload');
-        
-        // CHÚ Ý: Đã bật lại userhash. Nếu log vẫn báo lỗi "Catbox trả về chuỗi rỗng", 
-        // bạn hãy thử comment (//) dòng bên dưới lại để test xem tài khoản catbox có bị khoá không.
-        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); 
+        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Mã userhash của bạn
 
-        // 2. FIX LỖI NODE.JS FORMDATA
-        // Trong môi trường Node.js 18+ (Vercel), dùng class File tốt hơn Blob để tránh bị thiếu dữ liệu khi gửi qua FormData
-        try {
-            const file = new File([buffer], 'image.jpg', { type: 'image/jpeg' });
-            formData.append('fileToUpload', file);
-        } catch (e) {
-            // Fallback an toàn nếu Node.js server là phiên bản cũ
-            const blob = new Blob([buffer], { type: 'image/jpeg' });
-            formData.append('fileToUpload', blob, 'image.jpg');
-        }
+        // Dùng Blob kết hợp với ArrayBuffer sạch đã được lọc
+        const blob = new Blob([cleanArrayBuffer], { type: 'image/jpeg' });
+        formData.append('fileToUpload', blob, 'image.jpg');
 
         console.log('[DEBUG] Bắt đầu gọi API Catbox...');
         const cbRes = await fetch('https://catbox.moe/user/api.php', {
@@ -79,7 +75,7 @@ export default async function handler(req, res) {
 
         const responseText = await cbRes.text();
 
-        // 3. XỬ LÝ CÁC LOẠI LỖI TỪ CATBOX
+        // XỬ LÝ CÁC LOẠI LỖI TỪ CATBOX
         if (!cbRes.ok) {
             console.error('=== [CATBOX UPLOAD ERROR - HTTP] ===');
             console.error(`Status: ${cbRes.status} ${cbRes.statusText}`);
@@ -87,7 +83,7 @@ export default async function handler(req, res) {
         }
 
         if (!responseText || responseText.trim() === '') {
-            console.error('=== [CATBOX ERROR] === Catbox trả về chuỗi rỗng! (Nguyên nhân do Userhash bị chặn hoặc định dạng FormData trên server)');
+            console.error('===[CATBOX ERROR] === Catbox trả về chuỗi rỗng! (Nguyên nhân do Userhash bị chặn hoặc định dạng FormData trên server)');
             throw new Error('Máy chủ lưu trữ từ chối ảnh. Vui lòng thử lại sau.');
         }
 
