@@ -1777,8 +1777,9 @@
                         <div class="relative" id="user-menu-container">
                             <button onclick="app.ui.toggleUserMenu()" class="nav-link relative flex items-center gap-1 cursor-pointer">
                                 <i class="fa-solid fa-circle-user md:mr-1"></i>
-                                <span id="nav-username" class="hidden md:inline font-bold text-black">Tài khoản</span>
-                                <i class="fa-solid fa-chevron-down text-[10px] hidden md:inline"></i>
+                                <span id="nav-username" class="hidden md:inline">Tài khoản</span>
+                                <!-- Bỏ class hidden trên icon, thêm margin nhẹ -->
+                                <i class="fa-solid fa-chevron-down text-[10px] ml-0.5 mt-0.5"></i>
                             </button>
                             <div id="user-dropdown" class="hidden absolute top-full right-0 mt-3 w-48 bg-white border border-gray-200 rounded-lg shadow-xl z-60 overflow-hidden">
                                 <!-- JS sẽ render các nút dựa vào trạng thái đăng nhập -->
@@ -1916,8 +1917,13 @@
                                 <h3 class="font-bold text-sm text-red-600 mb-2 uppercase tracking-wide"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Mã định danh (UUID)</h3>
                                 <p class="text-[11px] text-red-700 font-medium mb-3">Mã này dùng để Admin tra cứu hỗ trợ. <b class="text-black">Tuyệt đối không gửi cho người lạ.</b></p>
                                 <div class="flex gap-2">
-                                    <input type="text" id="set-uuid-input" readonly class="w-full border border-red-200 p-2 text-xs rounded-md bg-white font-mono text-center cursor-not-allowed text-red-800 focus:outline-none">
-                                    <button onclick="app.auth.copyUUID()" id="set-copy-uuid" class="bg-red-600 text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-red-700 transition shadow-sm" title="Copy mã"><i class="fa-solid fa-copy"></i></button>
+                                    <!-- Đổi thành type="password" để che giấu -->
+                                    <input type="password" id="set-uuid-input" readonly class="w-full border border-red-200 p-2 text-xs rounded-md bg-white font-mono text-center cursor-not-allowed text-red-800 focus:outline-none tracking-widest">
+                                    
+                                    <!-- Nút Xem (Mắt) -->
+                                    <button onclick="app.auth.revealUUID()" id="set-reveal-uuid" class="bg-white border border-red-200 text-red-600 px-3 py-2 text-xs font-bold rounded-md hover:bg-red-50 transition shadow-sm" title="Hiển thị mã"><i class="fa-solid fa-eye"></i></button>
+                                    
+                                    <button onclick="app.auth.copyUUID()" id="set-copy-uuid" class="bg-red-600 text-white px-3 py-2 text-xs font-bold rounded-md hover:bg-red-700 transition shadow-sm" title="Copy mã"><i class="fa-solid fa-copy"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -3425,10 +3431,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const modal = document.getElementById('settings-modal');
                     const content = document.getElementById('settings-content');
                     
-                    document.getElementById('set-uuid-input').value = app.user.id;
+                    // Render Avatar hiện tại
                     const avatarImg = document.getElementById('set-avatar-img');
                     const avatarUrl = app.user.user_metadata?.avatar_url;
                     avatarImg.src = avatarUrl ? app.utils.getProxiedUrl(avatarUrl) : DEFAULT_AVATAR;
+
+                    // Render UUID (Mặc định bị che)
+                    const uuidInput = document.getElementById('set-uuid-input');
+                    uuidInput.value = app.user.id;
+                    uuidInput.type = 'password';
+                    uuidInput.classList.add('tracking-widest');
+                    document.getElementById('set-reveal-uuid').innerHTML = '<i class="fa-solid fa-eye"></i>';
+                    if (app.auth.uuidTimeout) clearTimeout(app.auth.uuidTimeout);
                     
                     app.ui.toggleUserMenu(false);
 
@@ -3677,8 +3691,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } catch (e) { app.role = 'user'; }
 
                     document.getElementById('nav-username').innerText = name;
-                    document.getElementById('nav-username').classList.remove('text-black');
-                    document.getElementById('nav-username').classList.add('text-black');
 
                     // Render Dropdown Đã đăng nhập
                     dropdown.innerHTML = `
@@ -7214,6 +7226,30 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
             auth: {
                 mode: 'login', // Đồng bộ với AlpineJS
+                uuidTimeout: null,
+
+                revealUUID: () => {
+                    const uuidInput = document.getElementById('set-uuid-input');
+                    const revealBtn = document.getElementById('set-reveal-uuid');
+
+                    if (uuidInput.type === 'password') {
+                        uuidInput.type = 'text';
+                        uuidInput.classList.remove('tracking-widest');
+                        revealBtn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+
+                        if (app.auth.uuidTimeout) clearTimeout(app.auth.uuidTimeout);
+                        app.auth.uuidTimeout = setTimeout(() => {
+                            uuidInput.type = 'password';
+                            uuidInput.classList.add('tracking-widest');
+                            revealBtn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+                        }, 3000);
+                    } else {
+                        uuidInput.type = 'password';
+                        uuidInput.classList.add('tracking-widest');
+                        revealBtn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+                        if (app.auth.uuidTimeout) clearTimeout(app.auth.uuidTimeout);
+                    }
+                },
 
                 submitForm: async (e) => {
                     e.preventDefault();
