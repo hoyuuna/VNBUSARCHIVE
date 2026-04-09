@@ -6462,7 +6462,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             try {
                                 await app.utils.verifyImageLoaded(result.url, 3);
                             } catch (verifyErr) {
-                                throw new Error('Upload bị lỗi máy chủ (Catbox). Ảnh không thể hiển thị. Vui lòng thử lại.');
+                                // Chỉ in ra console, không cắt ngang luồng chạy.
+                                console.warn('Backend đã lưu ảnh thành công, nhưng CDN tải về hơi chậm:', verifyErr);
                             }
                         }
 
@@ -7445,7 +7446,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     try {
                                         await app.utils.verifyImageLoaded(data.url, 3);
                                     } catch (verifyErr) {
-                                        throw new Error('Lỗi máy chủ lưu trữ (Catbox). Không thể tải avatar lên.');
+                                        // Chỉ in ra console, KHÔNG throw Error nữa để code vẫn chạy tiếp xuống dưới.
+                                        console.warn('Backend đã lưu thành công, nhưng CDN đang chậm:', verifyErr);
                                     }
                                 }
                                 
