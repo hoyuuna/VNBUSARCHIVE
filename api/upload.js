@@ -43,44 +43,65 @@ export default async function handler(req, res) {
         const buffer = Buffer.from(base64Data, 'base64');
         const blob = new Blob([buffer], { type: 'image/jpeg' });
 
-        const formData = new FormData();
-        formData.append('reqtype', 'fileupload');
-        formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Hash Catbox của bạn
-        formData.append('fileToUpload', blob, 'image.jpg');
+        // ==========================================
+        // HÀM HỖ TRỢ UPLOAD CATBOX (ĐỂ TÁI SỬ DỤNG)
+        // ==========================================
+        const uploadToCatbox = async (includeUserHash) => {
+            const formData = new FormData();
+            formData.append('reqtype', 'fileupload');
+            
+            if (includeUserHash) {
+                formData.append('userhash', '3d9a3be664059fa1c68d3d1f2'); // Hash Catbox của bạn
+            }
+            
+            formData.append('fileToUpload', blob, 'image.jpg');
+
+            const cbRes = await fetch('https://catbox.moe/user/api.php', {
+                method: 'POST',
+                body: formData
+            });
+
+            const responseText = await cbRes.text();
+
+            // 1. Lỗi từ cấp độ HTTP (ví dụ: 502 Bad Gateway, 413 Payload Too Large)
+            if (!cbRes.ok) {
+                throw new Error(`[HTTP ERROR] Status: ${cbRes.status} ${cbRes.statusText} | Body: ${responseText.substring(0, 500)}`);
+            }
+
+            // 2. Lỗi logic từ Catbox (HTTP 200 nhưng trả về thông báo lỗi thay vì link ảnh)
+            if (!responseText.startsWith('http')) {
+                throw new Error(`[LOGIC ERROR] Expected URL, but received: ${responseText}`);
+            }
+
+            return responseText; // Trả về public URL
+        };
 
         // ==========================================
-        // UPLOAD LÊN CATBOX VỚI ERROR LOG CHI TIẾT
+        // THỰC THI UPLOAD LÊN CATBOX CÓ RETRY
         // ==========================================
-        const cbRes = await fetch('https://catbox.moe/user/api.php', {
-            method: 'POST',
-            body: formData
-        });
+        let publicUrl = '';
 
-        const responseText = await cbRes.text();
+        try {
+            // Lần 1: Cố gắng upload CÓ userhash
+            publicUrl = await uploadToCatbox(true);
+        } catch (firstError) {
+            console.error('=== [CATBOX UPLOAD LẦN 1 THẤT BẠI (CÓ USERHASH)] ===');
+            console.error(firstError.message);
+            console.error('-> Đang thử lại tự động KHÔNG CÓ userhash...');
+            console.error('====================================================');
 
-        // 1. Lỗi từ cấp độ HTTP (ví dụ: 502 Bad Gateway, 413 Payload Too Large)
-        if (!cbRes.ok) {
-            console.error('=== [CATBOX UPLOAD ERROR - HTTP] ===');
-            console.error(`Status: ${cbRes.status} ${cbRes.statusText}`);
-            console.error(`Headers:`, Object.fromEntries(cbRes.headers.entries()));
-            console.error(`Response Body (first 500 chars):`, responseText.substring(0, 500));
-            console.error('====================================');
-            
-            // Ném lỗi chung chung cho UI
-            throw new Error('Không thể kết nối đến máy chủ lưu trữ ảnh. Vui lòng thử lại sau.');
+            try {
+                // Lần 2: Thử lại KHÔNG CÓ userhash
+                publicUrl = await uploadToCatbox(false);
+            } catch (secondError) {
+                console.error('=== [CATBOX UPLOAD LẦN 2 THẤT BẠI (KHÔNG USERHASH)] ===');
+                console.error(secondError.message);
+                console.error('=======================================================');
+                
+                // Ném lỗi chung chung cho UI sau khi cả 2 lần đều thất bại
+                throw new Error('Không thể kết nối đến máy chủ lưu trữ ảnh. Vui lòng thử lại sau.');
+            }
         }
-
-        // 2. Lỗi logic từ Catbox (HTTP 200 nhưng trả về thông báo lỗi thay vì link ảnh)
-        if (!responseText.startsWith('http')) {
-            console.error('=== [CATBOX UPLOAD ERROR - LOGIC] ===');
-            console.error(`Expected URL, but received:`, responseText);
-            console.error('=====================================');
-            
-            // Ném lỗi chung chung cho UI
-            throw new Error('Đã xảy ra lỗi khi lưu trữ ảnh (Dữ liệu trả về không hợp lệ).');
-        }
-
-        const publicUrl = responseText;
         // ==========================================
         // KẾT THÚC UPLOAD CATBOX
         // ==========================================
