@@ -4816,7 +4816,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const topPhoto = allPhotos.length > 0 ? allPhotos.slice().sort((a, b) => (b.views || 0) - (a.views || 0))[0] : null;
 
                         // Tìm Tuyến & Đơn vị hiện tại từ ảnh taken_at mới nhất (bỏ qua tuyến đặc biệt cho route, giữ nguyên operator)
-                        const specialRoutes = ['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
+                        const specialRoutes = ['Dừng hoạt động', 'Ngoài giờ hoạt động', 'Chưa hoạt động'];
                         let currentRouteClientSide = '';
                         let currentOpClientSide = '';
 
@@ -5555,7 +5555,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const photo = photoData || {};
 
                         // TỰ ĐỘNG HÓA LỊCH SỬ (THEO TAKEN_AT LƯU VÀO EFFECTIVE_DATE)
-                        const specialRoutes =['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
+                        const specialRoutes =['Dừng hoạt động', 'Ngoài giờ hoạt động', 'Chưa hoạt động'];
                         const isSpecialRoute = specialRoutes.includes(route);
 
                         if (!isSpecialRoute) {
@@ -7247,7 +7247,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     const box = document.getElementById(suggestionId);
                     if (!box) return;
 
-                    const staticList = ['Dừng hoạt động', 'Tạm thời dừng hoạt động', 'Chưa hoạt động'];
+                    const staticList = ['Dừng hoạt động', 'Ngoài giờ hoạt động', 'Chưa hoạt động'];
                     
                     // Nếu có query, tìm thêm trong DB từ bảng photos
                     let dbRoutes = [];
