@@ -1904,14 +1904,15 @@
 
                         <!-- TAB: Bảo mật -->
                         <div id="set-content-security" class="space-y-4 md:space-y-6 hidden">
-                             <!-- Đổi mật khẩu -->
-                             <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
-                                <h3 class="font-bold text-xs md:text-sm text-black mb-3 uppercase tracking-wide">Đổi mật khẩu</h3>
-                                <div class="space-y-3">
-                                    <input type="password" id="set-cp-new" placeholder="Nhập mật khẩu mới (Tối thiểu 6 ký tự)" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
-                                    <button onclick="app.auth.changePassword()" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Cập nhật mật khẩu mới</button>
-                                </div>
-                            </div>
+                              <!-- Đổi mật khẩu -->
+                              <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
+                                 <h3 class="font-bold text-xs md:text-sm text-black mb-3 uppercase tracking-wide">Đổi mật khẩu</h3>
+                                 <div class="space-y-3">
+                                     <input type="password" id="set-cp-old" placeholder="Nhập mật khẩu hiện tại" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                     <input type="password" id="set-cp-new" placeholder="Nhập mật khẩu mới (Tối thiểu 6 ký tự)" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                     <button onclick="app.auth.changePassword()" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Cập nhật mật khẩu mới</button>
+                                 </div>
+                             </div>
                             
                             <!-- UUID -->
                             <div class="bg-red-50 p-4 md:p-5 rounded-lg border border-red-200 shadow-sm">
