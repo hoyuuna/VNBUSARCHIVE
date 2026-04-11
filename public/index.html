@@ -2214,12 +2214,12 @@
                             <h4 class="font-bold text-sm mb-2 text-amber-900">Chỉnh sửa lịch sử (Mới nhất bên dưới)</h4>
                             <p class="text-[10px] text-amber-700 mb-3">Kéo thả để sắp xếp lại. Thay đổi chỉ được lưu khi bấm "Lưu thay đổi". Để sửa một mục đã có, hãy bấm Xóa nó đi và Thêm lại.</p>
                             <ul id="sortable-history" class="space-y-2 mb-4"></ul>
-                            <div class="flex gap-2 border-t border-amber-200 pt-3 flex-wrap">
-                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white">
-                                <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border border-amber-200 p-2 text-xs w-[22%] rounded bg-white">
-                                <input type="text" id="hist-new-route" placeholder="Tuyến" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white">
-                                <input type="date" id="hist-new-date" class="border border-amber-200 p-2 text-xs w-[22%] rounded bg-white text-gray-600" title="Ngày áp dụng">
-                                <button id="btn-hist-add" onclick="app.vehicle.addHistoryItem('')" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold hover:bg-green-700 transition flex-1">Thêm</button>
+                            <div class="flex flex-wrap sm:flex-nowrap gap-2 border-t border-amber-200 pt-3">
+                                <input type="text" id="hist-new-plate" placeholder="BKS" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-full sm:w-[18%] rounded bg-white">
+                                <input type="text" id="hist-new-op" placeholder="Đơn vị" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-[48%] sm:w-[22%] rounded bg-white">
+                                <input type="text" id="hist-new-route" placeholder="Tuyến" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-[48%] sm:w-[18%] rounded bg-white">
+                                <input type="date" id="hist-new-date" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-full sm:w-[22%] rounded bg-white text-gray-600" title="Ngày áp dụng">
+                                <button id="btn-hist-add" onclick="app.vehicle.addHistoryItem('')" class="bg-green-600 text-white p-2 text-xs rounded font-bold hover:bg-green-700 transition w-full sm:flex-1">Thêm Mới</button>
                             </div>
                             <div class="mt-4 pt-3 border-t border-amber-200 flex justify-end gap-3">
                                 <button onclick="app.vehicle.toggleEditHistory('')" class="text-xs text-gray-500 hover:text-black font-medium">Hủy bỏ</button>
@@ -3782,7 +3782,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         const { data: uData } = await window.sb.from('profiles').select('id').ilike('username', `%${query}%`);
                         const uploaderIds = uData ? uData.map(u => u.id) : [];
 
-                        let orConditions = `license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%`;
+                        let orConditions = `license_plate.ilike.%${query}%,operator.ilike.%${query}%,route_no.ilike.%${query}%,camera_model.ilike.%${query}%,note.ilike.%${query}%`;
                         if (plates.length > 0) orConditions += `,license_plate.in.(${plates.join(',')})`;
                         if (uploaderIds.length > 0) orConditions += `,uploader_id.in.(${uploaderIds.join(',')})`;
                         
@@ -4889,12 +4889,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 <div id="veh-sortable-history" class="space-y-2 mb-4"></div>
                                 
                                 <h4 class="font-bold text-xs text-amber-900 mt-4 mb-2 border-t border-amber-200 pt-3">Thêm mốc lịch sử mới</h4>
-                                <div class="flex gap-2 flex-wrap">
-                                    <input type="date" id="veh-hist-new-date" class="border border-amber-200 p-2 text-xs w-[18%] rounded bg-white text-gray-700" title="Ngày áp dụng">
-                                    <input type="text" id="veh-hist-new-op" placeholder="Đơn vị vận hành" class="border border-amber-200 p-2 text-xs w-[25%] rounded bg-white">
-                                    <input type="text" id="veh-hist-new-route" placeholder="Số tuyến" class="border border-amber-200 p-2 text-xs w-[15%] rounded bg-white">
-                                    <input type="text" id="veh-hist-new-note" placeholder="Ghi chú (BKS cũ...)" class="border border-amber-200 p-2 text-xs flex-1 rounded bg-white">
-                                    <button onclick="app.vehicle.addHistoryItem('veh-')" class="bg-green-600 text-white px-3 py-1 text-xs rounded font-bold hover:bg-green-700 transition">Thêm</button>
+                                <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                                    <input type="date" id="veh-hist-new-date" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-full sm:w-[18%] rounded bg-white text-gray-700" title="Ngày áp dụng">
+                                    <input type="text" id="veh-hist-new-op" placeholder="Đơn vị vận hành" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-[48%] sm:w-[25%] rounded bg-white">
+                                    <input type="text" id="veh-hist-new-route" placeholder="Số tuyến" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-[48%] sm:w-[15%] rounded bg-white">
+                                    <input type="text" id="veh-hist-new-note" placeholder="Ghi chú (BKS cũ...)" class="border border-amber-200 p-2 sm:p-1.5 text-xs w-full sm:flex-1 rounded bg-white">
+                                    <button onclick="app.vehicle.addHistoryItem('veh-')" class="bg-green-600 text-white p-2 text-xs rounded font-bold hover:bg-green-700 transition w-full sm:w-auto">Thêm Mới</button>
                                 </div>
                                 <div class="mt-4 pt-3 border-t border-amber-200 flex justify-end gap-3">
                                     <button onclick="app.vehicle.toggleEditHistory('veh-')" class="text-xs text-gray-500 hover:text-black font-medium">Hủy bỏ</button>
@@ -5142,6 +5142,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                 app.currentPhoto.id,
                                 { taken_at_changed: takenAtChanged, before: beforeSnapshot, after: afterSnapshot }
                             );
+
+                            if (takenAtChanged || beforeSnapshot.operator !== payload.operator || beforeSnapshot.route_no !== payload.route) {
+                                await app.vehicle.syncHistoryOnPhotoEdit(
+                                    payload.license_plate,
+                                    takenAtChanged ? payload.taken_at : beforeSnapshot.taken_at,
+                                    { operator: beforeSnapshot.operator, route_no: beforeSnapshot.route_no },
+                                    { operator: payload.operator, route_no: payload.route }
+                                );
+                            }
 
                             app.ui.showAlert("Đã cập nhật dữ liệu thành công!");
 
@@ -5644,7 +5653,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             if (vError) throw vError;
 
                             if (req.new_data.photo_id) {
-                                // Lưu snapshot operator/route_no vào photos
+                                const { data: oldP } = await window.sb.from('photos').select('operator, route_no, taken_at').eq('id', req.new_data.photo_id).single();
+
                                 const { error: pError } = await window.sb.from('photos').update({
                                     license_plate: plate,
                                     note: note,
@@ -5654,6 +5664,15 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                     route_no: route
                                 }).eq('id', req.new_data.photo_id);
                                 if (pError) throw pError;
+
+                                if (oldP && oldP.taken_at) {
+                                    await app.vehicle.syncHistoryOnPhotoEdit(
+                                        plate,
+                                        oldP.taken_at,
+                                        { operator: oldP.operator, route_no: oldP.route_no },
+                                        { operator: op, route_no: route }
+                                    );
+                                }
                             }
 
                             if (req.license_plate !== plate) {
@@ -6646,24 +6665,49 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     app.vehicle.tempHistory.forEach((h, index) => {
                         const div = document.createElement('div');
-                        div.className = "flex gap-2 items-center bg-white p-2 border border-gray-200 rounded text-xs hover:border-amber-400 transition";
+                        div.className = "flex flex-wrap sm:flex-nowrap gap-2 items-center bg-white p-3 border border-gray-200 rounded-md text-xs hover:border-amber-400 transition mb-2";
                         div.innerHTML = `
-                            <input type="date" value="${app.utils.escapeAttr(h.effective_date || '')}" onchange="app.vehicle.updateHistoryItem(${index}, 'effective_date', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded text-gray-700 w-[18%] outline-none focus:ring-1 focus:ring-amber-500">
-                            <input type="text" value="${app.utils.escapeAttr(h.operator)}" placeholder="Đơn vị" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[25%] outline-none focus:ring-1 focus:ring-amber-500">
-                            <input type="text" value="${app.utils.escapeAttr(h.route || '')}" placeholder="Tuyến" onchange="app.vehicle.updateHistoryItem(${index}, 'route', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded w-[15%] outline-none focus:ring-1 focus:ring-amber-500">
-                            <input type="text" value="${app.utils.escapeAttr(h.note || '')}" placeholder="Ghi chú (BKS cũ...)" onchange="app.vehicle.updateHistoryItem(${index}, 'note', this.value, '${prefix}')" class="border border-gray-300 p-1.5 rounded flex-1 outline-none focus:ring-1 focus:ring-amber-500">
-                            <button type="button" onclick="app.vehicle.removeHistoryItem(${index}, '${prefix}')" class="text-red-500 hover:text-white hover:bg-red-500 rounded px-2 py-1 font-bold transition ml-1 shrink-0"><i class="fa-solid fa-trash"></i></button>
+                            <div class="w-full sm:w-[18%] flex items-center">
+                                <span class="sm:hidden font-bold text-gray-500 w-14">Ngày:</span>
+                                <input type="date" value="${app.utils.escapeAttr(h.effective_date || '')}" onchange="app.vehicle.updateHistoryItem(${index}, 'effective_date', this.value, '${prefix}')" class="border border-gray-300 p-2 sm:p-1.5 rounded text-gray-700 w-full outline-none focus:ring-1 focus:ring-amber-500">
+                            </div>
+                            <div class="w-[48%] sm:w-[25%]">
+                                <input type="text" value="${app.utils.escapeAttr(h.operator)}" placeholder="Đơn vị" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="border border-gray-300 p-2 sm:p-1.5 rounded w-full outline-none focus:ring-1 focus:ring-amber-500">
+                            </div>
+                            <div class="w-[48%] sm:w-[15%]">
+                                <input type="text" value="${app.utils.escapeAttr(h.route || '')}" placeholder="Tuyến" onchange="app.vehicle.updateHistoryItem(${index}, 'route', this.value, '${prefix}')" class="border border-gray-300 p-2 sm:p-1.5 rounded w-full outline-none focus:ring-1 focus:ring-amber-500">
+                            </div>
+                            <div class="w-full sm:flex-1">
+                                <input type="text" value="${app.utils.escapeAttr(h.note || '')}" placeholder="Ghi chú (BKS cũ...)" onchange="app.vehicle.updateHistoryItem(${index}, 'note', this.value, '${prefix}')" class="border border-gray-300 p-2 sm:p-1.5 rounded w-full outline-none focus:ring-1 focus:ring-amber-500">
+                            </div>
+                            <div class="w-full sm:w-auto flex justify-end gap-1 border-t sm:border-0 border-gray-100 pt-2 sm:pt-0 mt-1 sm:mt-0">
+                                <button type="button" onclick="app.vehicle.duplicateHistoryItem(${index}, '${prefix}')" class="text-blue-500 hover:text-white hover:bg-blue-500 border border-blue-100 rounded px-3 sm:px-2 py-1.5 font-bold transition flex-1 sm:flex-none text-center" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
+                                <button type="button" onclick="app.vehicle.removeHistoryItem(${index}, '${prefix}')" class="text-red-500 hover:text-white hover:bg-red-500 border border-red-100 rounded px-3 sm:px-2 py-1.5 font-bold transition flex-1 sm:flex-none text-center" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                            </div>
                         `;
                         container.appendChild(div);
                     });
+
+                    if (app.vehicle.tempHistory.length > 0) {
+                        const latest = app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1];
+                        const opInput = document.getElementById(prefix + 'hist-new-op');
+                        const routeInput = document.getElementById(prefix + 'hist-new-route');
+                        if (opInput && !opInput.value) opInput.value = latest.operator || '';
+                        if (routeInput && !routeInput.value) routeInput.value = latest.route || '';
+                    }
                 },
 
                 updateHistoryItem: (index, field, value, prefix) => {
                     app.vehicle.tempHistory[index][field] = value;
-                    // Nếu sửa Ngày, tự động render lại để nhảy lên xuống đúng thứ tự
                     if (field === 'effective_date') {
                         app.vehicle.renderEditList(prefix);
                     }
+                },
+
+                duplicateHistoryItem: (index, prefix) => {
+                    const item = app.vehicle.tempHistory[index];
+                    app.vehicle.tempHistory.push({ ...item });
+                    app.vehicle.renderEditList(prefix);
                 },
 
                 addHistoryItem: (prefix = '') => {
@@ -6683,8 +6727,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     });
 
                     document.getElementById(prefix + 'hist-new-date').value = '';
-                    document.getElementById(prefix + 'hist-new-op').value = '';
-                    document.getElementById(prefix + 'hist-new-route').value = '';
                     if(document.getElementById(prefix + 'hist-new-note')) document.getElementById(prefix + 'hist-new-note').value = '';
                     
                     app.vehicle.renderEditList(prefix);
@@ -6698,8 +6740,16 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 saveHistory: async () => {
                     if (app.vehicle.tempHistory.length === 0 && !confirm("Danh sách lịch sử đang trống. Bạn có muốn xóa hết lịch sử không?")) return;
 
-                    // Chuẩn hóa dữ liệu trước khi gửi
                     app.vehicle.sortTempHistory();
+
+                    for (let i = 1; i < app.vehicle.tempHistory.length; i++) {
+                        const prev = app.vehicle.tempHistory[i - 1];
+                        const curr = app.vehicle.tempHistory[i];
+                        if (prev.operator === curr.operator && prev.route === curr.route && prev.note === curr.note) {
+                            return app.ui.showAlert(`Lỗi: Có 2 mốc lịch sử cạnh nhau có thông tin (Đơn vị, Tuyến, Ghi chú) giống hệt nhau. Hệ thống đã chặn để tránh rác dữ liệu. Vui lòng gộp chung hoặc xóa bớt 1 mục.`);
+                        }
+                    }
+
                     const payload = app.vehicle.tempHistory.map((h, i) => ({
                         license_plate: app.currentPlate,
                         operator: h.operator,
@@ -6741,6 +6791,61 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             app.ui.showAlert("Lỗi gửi yêu cầu: " + err.message);
                         }
                     }
+                },
+
+                syncHistoryOnPhotoEdit: async (plate, takenAtIso, oldData, newData) => {
+                    if (!takenAtIso) return;
+                    if (oldData.operator === newData.operator && oldData.route_no === newData.route_no) return;
+                    
+                    const targetDate = takenAtIso.split('T')[0];
+
+                    try {
+                        const { data: history } = await window.sb.from('vehicle_history').select('*').eq('license_plate', plate);
+                        let histForDate = history ? history.filter(h => h.effective_date === targetDate) : [];
+
+                        const { data: photos } = await window.sb.from('photos').select('id, operator, route_no')
+                            .eq('license_plate', plate)
+                            .like('taken_at', `${targetDate}%`)
+                            .eq('status', 'approved');
+
+                        const otherPhotos = photos ? photos.filter(p => !(p.operator === newData.operator && p.route_no === newData.route_no)) : [];
+
+                        if (histForDate.length > 0) {
+                            if (otherPhotos.length > 0) {
+                                const existingNewHist = histForDate.find(h => h.operator === newData.operator && h.route === newData.route_no);
+                                if (!existingNewHist) {
+                                    await window.sb.from('vehicle_history').insert({
+                                        license_plate: plate,
+                                        effective_date: targetDate,
+                                        operator: newData.operator,
+                                        route: newData.route_no,
+                                        display_order: 999 
+                                    });
+                                }
+                            } else {
+                                const histToUpdate = histForDate.find(h => h.operator === oldData.operator && h.route === oldData.route_no);
+                                if (histToUpdate) {
+                                    await window.sb.from('vehicle_history').update({
+                                        operator: newData.operator,
+                                        route: newData.route_no
+                                    }).eq('id', histToUpdate.id);
+                                } else {
+                                    await window.sb.from('vehicle_history').update({
+                                        operator: newData.operator,
+                                        route: newData.route_no
+                                    }).eq('id', histForDate[0].id);
+                                }
+                            }
+                        } else {
+                            await window.sb.from('vehicle_history').insert({
+                                license_plate: plate,
+                                effective_date: targetDate,
+                                operator: newData.operator,
+                                route: newData.route_no,
+                                display_order: 999
+                            });
+                        }
+                    } catch (e) { console.error("Lỗi sync lịch sử:", e); }
                 },
 
                 toggleVehiclePageEdit: (plate) => {
