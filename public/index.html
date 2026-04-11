@@ -4340,6 +4340,10 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     const targetUserId = profile.id;
 
+                    if (Object.keys(app.topUploaders).length === 0) {
+                        await app.utils.fetchTopUploaders();
+                    }
+
                     const badges = app.utils.getBadgesHTML(profile.id, profile.role);
                     document.getElementById('acc-name').innerHTML = `${profile.username} ${badges}`;
                     document.getElementById('acc-email').innerText = isOwnProfile ? app.user.email : '';
@@ -4630,6 +4634,11 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (elInfoExif) elInfoExif.value = photo.exif_params || 'N/A';
 
                     const statUploaderEl = document.getElementById('stat-uploader');
+
+                    if (Object.keys(app.topUploaders).length === 0) {
+                        await app.utils.fetchTopUploaders();
+                    }
+
                     const badges = app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role);
 
                     const safeAvatar = photo.profiles?.avatar_url ? app.utils.getProxiedUrl(photo.profiles.avatar_url.replace(/"/g, '&quot;')) : DEFAULT_AVATAR;
@@ -7429,26 +7438,26 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 /* --- CODE THÊM VÀO: TÍNH TOP VÀ RENDER BADGE --- */
                 fetchTopUploaders: async () => {
-                    // Lấy tất cả uploader_id của ảnh đã duyệt để đếm
-                    const { data, error } = await window.sb
-                        .from('photos')
-                        .select('uploader_id')
-                        .eq('status', 'approved');
+                    try {
+                        const { data, error } = await window.sb
+                            .from('photos')
+                            .select('uploader_id')
+                            .eq('status', 'approved');
 
-                    if (error || !data) return;
+                        if (error || !data) return;
 
-                    const counts = {};
-                    data.forEach(p => {
-                        if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1;
-                    });
+                        const counts = {};
+                        data.forEach(p => {
+                            if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1;
+                        });
 
-                    // Sắp xếp giảm dần theo số lượng
-                    const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
-                    app.topUploaders = {};
-                    if (sorted.length > 0) app.topUploaders[sorted[0][0]] = 1; // Top 1
-                    if (sorted.length > 1) app.topUploaders[sorted[1][0]] = 2; // Top 2
-                    if (sorted.length > 2) app.topUploaders[sorted[2][0]] = 3; // Top 3
+                        app.topUploaders = {};
+                        if (sorted.length > 0) app.topUploaders[sorted[0][0]] = 1;
+                        if (sorted.length > 1) app.topUploaders[sorted[1][0]] = 2;
+                        if (sorted.length > 2) app.topUploaders[sorted[2][0]] = 3;
+                    } catch (e) { console.log("Lỗi tải Top:", e); }
                 },
 
                 getBadgesHTML: (userId, role) => {
