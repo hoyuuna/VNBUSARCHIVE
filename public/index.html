@@ -6967,10 +6967,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.vehicleLocked = false;
                         document.getElementById('plate-msg').innerText = '';
                         
-                        if (window.turnstile) {
-                            try {
+                        const uploadTurnstileContainer = document.querySelector('#upload .cf-turnstile');
+                        if (uploadTurnstileContainer && window.turnstile) {
+                            const widgetId = uploadTurnstileContainer.getAttribute('data-widget-id');
+                            if (widgetId) {
+                                window.turnstile.reset(widgetId);
+                            } else {
                                 window.turnstile.reset();
-                            } catch(e) {}
+                            }
                         }
                     }
 
