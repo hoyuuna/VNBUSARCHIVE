@@ -3153,7 +3153,7 @@
 
                 window.onpopstate = () => app.handleRoute();
                 app.utils.updateBreadcrumbs();
-                app.utils.loadProvinceData();
+                await app.utils.loadProvinceData();
                 app.handleRoute();
 
                 document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
