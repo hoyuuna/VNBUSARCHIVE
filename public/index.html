@@ -6969,11 +6969,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         
                         const uploadTurnstileContainer = document.querySelector('#upload .cf-turnstile');
                         if (uploadTurnstileContainer && window.turnstile) {
-                            const widgetId = uploadTurnstileContainer.getAttribute('data-widget-id');
-                            if (widgetId) {
-                                window.turnstile.reset(widgetId);
+                            const input = uploadTurnstileContainer.querySelector('input[name="cf-turnstile-response"]');
+                            let realWidgetId = null;
+                            
+                            if (input && input.id) {
+                                const match = input.id.match(/cf-chl-widget-(.*?)_response/);
+                                if (match) realWidgetId = match[1];
+                            }
+                            
+                            if (realWidgetId) {
+                                window.turnstile.reset(realWidgetId);
                             } else {
-                                window.turnstile.reset();
+                                window.turnstile.reset(uploadTurnstileContainer);
                             }
                         }
                     }
@@ -7671,9 +7678,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                         // Reset Turnstile nếu lỗi để user có thể thử lại
                         if (window.turnstile) {
-                            const widget = document.querySelector('#auth .cf-turnstile');
-                            if (widget && widget.id) turnstile.reset(widget.id);
-                            else turnstile.reset();
+                            const authTurnstileContainer = document.querySelector('#auth .cf-turnstile');
+                            if (authTurnstileContainer) {
+                                const input = authTurnstileContainer.querySelector('input[name="cf-turnstile-response"]');
+                                let realWidgetId = null;
+                                if (input && input.id) {
+                                    const match = input.id.match(/cf-chl-widget-(.*?)_response/);
+                                    if (match) realWidgetId = match[1];
+                                }
+                                
+                                if (realWidgetId) window.turnstile.reset(realWidgetId);
+                                else window.turnstile.reset(authTurnstileContainer);
+                            }
                         }
                     } finally {
                         btn.disabled = false;
