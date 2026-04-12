@@ -3153,6 +3153,7 @@
 
                 window.onpopstate = () => app.handleRoute();
                 app.utils.updateBreadcrumbs();
+                app.utils.loadProvinceData();
                 app.handleRoute();
 
                 document.getElementById('up-file').addEventListener('change', app.upload.handleFileSelect);
@@ -3760,7 +3761,9 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     if (filterType === 'absolute_route') {
                         const prefix = currentParams.get('prefix') || '';
-                        photoQuery = photoQuery.eq('route_no', query).ilike('license_plate', `${prefix}%`);
+                        const relatedPrefixes = app.utils.getRelatedPrefixes(prefix);
+                        const prefixOrCond = relatedPrefixes.map(p => `license_plate.ilike.${p}%`).join(',');
+                        photoQuery = photoQuery.eq('route_no', query).or(prefixOrCond);
                     } else if (filterType === 'plate') {
                         photoQuery = photoQuery.ilike('license_plate', `%${query}%`);
                     } else if (filterType === 'route') {
@@ -4944,7 +4947,14 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                             </div>
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Dòng xe</label>
-                                                <input type="text" id="vehicle-edit-model" value="${vehicle.model || ''}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
+                                                <div class="relative">
+                                                    <input type="text" id="vehicle-edit-model" value="${vehicle.model || ''}" autocomplete="off" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed w-full" readonly oninput="app.utils.triggerSuggestion('vehicle-edit-model', 'veh-sug-model', this.value, 'model')">
+                                                    <div id="veh-sug-model" class="suggestion-box"></div>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Nơi đăng ký</label>
+                                                <input type="text" value="${app.utils.getProvinceFromPlate(vehicle.license_plate)}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 text-gray-700 font-bold cursor-not-allowed" readonly>
                                             </div>
                                             <div>
                                                 <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Ghi chú chung về xe</label>
@@ -6914,6 +6924,28 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             utils: {
+                provinceData: [],
+                loadProvinceData: async () => {
+                    try {
+                        const res = await fetch('/licence-no.json');
+                        if (res.ok) {
+                            app.utils.provinceData = await res.json();
+                        }
+                    } catch (e) { console.warn("Không thể tải licence-no.json", e); }
+                },
+                getProvinceFromPlate: (plate) => {
+                    if (!plate || !app.utils.provinceData.length) return 'Không xác định';
+                    if (plate.startsWith('T')) return 'Biển tạm';
+                    if (/^[A-Z]{2}/.test(plate.substring(0, 2))) return 'Biển quân đội / Ngoại giao';
+                    const prefix = plate.substring(0, 2);
+                    const province = app.utils.provinceData.find(p => p.ky_hieu.includes(prefix));
+                    return province ? province.ten : 'Không xác định';
+                },
+                getRelatedPrefixes: (prefix) => {
+                    if (!app.utils.provinceData.length) return [prefix];
+                    const province = app.utils.provinceData.find(p => p.ky_hieu.includes(prefix));
+                    return province ? province.ky_hieu : [prefix];
+                },
                 formatCompact: (num) => {
                     if (!num && num !== 0) return '0';
                     num = parseInt(num);
