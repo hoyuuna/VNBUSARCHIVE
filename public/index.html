@@ -1907,6 +1907,20 @@
 
                         <!-- TAB: Bảo mật -->
                         <div id="set-content-security" class="space-y-4 md:space-y-6 hidden">
+    
+                            <!-- Đổi Email -->
+                            <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
+                                <h3 class="font-bold text-xs md:text-sm text-black mb-2 uppercase tracking-wide">Đổi Email</h3>
+                                <p class="text-[11px] md:text-xs text-gray-500 mb-3 leading-relaxed">
+                                    Bạn cần xác nhận mật khẩu để đổi email. Sau khi cập nhật, Supabase sẽ gửi 1 link xác nhận đến email mới. Bạn đang dùng: <b id="set-current-email" class="text-black">...</b>
+                                </p>
+                                <div class="space-y-3">
+                                    <input type="email" id="set-ce-new" placeholder="Nhập địa chỉ email mới" autocomplete="off" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                    <input type="password" id="set-ce-password" placeholder="Nhập mật khẩu hiện tại để xác nhận" autocomplete="off" class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-2 focus:ring-black outline-none transition">
+                                    <button onclick="app.auth.changeEmail(this)" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Gửi yêu cầu đổi Email</button>
+                                </div>
+                            </div>
+
                               <!-- Đổi mật khẩu -->
                               <div class="bg-white p-4 md:p-5 rounded-lg border border-gray-200 shadow-sm">
                                  <h3 class="font-bold text-xs md:text-sm text-black mb-3 uppercase tracking-wide">Đổi mật khẩu</h3>
@@ -2569,7 +2583,6 @@
                                 <img id="acc-avatar-img" src="" loading="lazy" decoding="async" class="hidden w-full h-full object-cover z-10">
                             </div>
                             <h2 id="acc-name" class="font-bold text-lg text-black mb-1">...</h2>
-                            <p id="acc-email" class="text-sm text-gray-500 mb-2">...</p>
 
                             <button id="btn-report-profile" onclick="app.views.loadContact()"
                                 class="hidden mx-auto text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition mb-4">
@@ -3496,6 +3509,13 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     modal.classList.remove('hidden');
                     app.ui.lockScroll();
+                    
+                    // Hiển thị email hiện tại vào UI đổi email
+                    if (app.user && app.user.email) {
+                        const currentEmailEl = document.getElementById('set-current-email');
+                        if (currentEmailEl) currentEmailEl.innerText = app.user.email;
+                    }
+
                     setTimeout(() => {
                         content.classList.remove('opacity-0', 'scale-95');
                         content.classList.add('opacity-100', 'scale-100');
@@ -4372,7 +4392,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     const badges = app.utils.getBadgesHTML(profile.id, profile.role);
                     document.getElementById('acc-name').innerHTML = `${profile.username} ${badges}`;
-                    document.getElementById('acc-email').innerText = isOwnProfile ? app.user.email : '';
 
                     const avatarIcon = document.getElementById('acc-avatar-icon');
                     const avatarImg = document.getElementById('acc-avatar-img');
@@ -4981,7 +5000,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                                                 </div>
                                             </div>
                                             <div>
-                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Nơi đăng ký</label>
+                                                <label class="text-xs text-gray-500 font-bold block mb-1 uppercase">Đăng ký tại</label>
                                                 <input type="text" value="${app.utils.getProvinceFromPlate(vehicle.license_plate)}" class="info-input p-2 border border-gray-200 rounded-md bg-gray-50 cursor-not-allowed" readonly>
                                             </div>
                                             <div>
@@ -7728,6 +7747,53 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.ui.showAlert("Đã đổi mật khẩu!"); 
                         document.getElementById('set-cp-old').value = '';
                         document.getElementById('set-cp-new').value = '';
+                    }
+                },
+                changeEmail: async (btn) => {
+                    if (!app.user) return;
+                    
+                    const newEmail = document.getElementById('set-ce-new').value.trim();
+                    const password = document.getElementById('set-ce-password').value;
+
+                    if (!newEmail) return app.ui.showAlert("Vui lòng nhập địa chỉ email mới.");
+                    if (!password) return app.ui.showAlert("Vui lòng nhập mật khẩu hiện tại để xác nhận.");
+                    if (newEmail === app.user.email) return app.ui.showAlert("Email mới không được trùng với email hiện tại.");
+
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(newEmail)) return app.ui.showAlert("Định dạng email không hợp lệ.");
+
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                    btn.disabled = true;
+
+                    try {
+                        // 1. Xác thực lại người dùng bằng mật khẩu hiện tại
+                        const currentEmail = app.user.email;
+                        const { error: signInError } = await window.sb.auth.signInWithPassword({ email: currentEmail, password: password });
+                        
+                        if (signInError) {
+                            throw new Error("Mật khẩu hiện tại không đúng.");
+                        }
+
+                        // 2. Gửi yêu cầu đổi email lên Supabase
+                        const { error: updateError } = await window.sb.auth.updateUser({ email: newEmail });
+                        
+                        if (updateError) {
+                            throw updateError;
+                        }
+
+                        app.ui.showAlert(`Thành công! Vui lòng kiểm tra hộp thư của <b>${newEmail}</b> và bấm vào link để xác nhận việc đổi email.`);
+                        document.getElementById('set-ce-new').value = '';
+                        document.getElementById('set-ce-password').value = '';
+                        
+                    } catch (err) {
+                        let msg = err.message;
+                        if (msg.includes('already registered')) msg = "Email này đã được sử dụng bởi một tài khoản khác.";
+                        if (msg.includes('rate limit')) msg = "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau.";
+                        app.ui.showAlert("Lỗi: " + msg);
+                    } finally {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
                     }
                 },
                 updateAvatar: () => {
