@@ -1708,7 +1708,7 @@
                             <button type="button" x-show="mode === 'forgot'" x-cloak @click="mode = 'login'"
                                 class="text-sm font-bold text-vbs-dark hover:underline transition-colors drop-shadow-sm">&larr;
                                 Quay lại đăng nhập</button>
-                            <button type="button" x-show="mode !== 'forgot'" onclick="window.location.href = '/'"
+                            <button type="button" x-show="mode !== 'forgot'" onclick="app.utils.navigate('/')"
                                 class="text-xs font-semibold text-vbs-dark/70 hover:text-vbs-dark transition-colors drop-shadow-sm">&larr;
                                 Quay lại trang chủ</button>
                         </div>
@@ -3177,7 +3177,7 @@
                     el.addEventListener('click', function () {
                         if (this.readOnly && this.value && this.value !== '---' && this.value !== 'N/A') {
                             if (id === 'info-plate') {
-                                window.location.href = `/vehicle/${encodeURIComponent(this.value)}`;
+                                app.utils.navigate(`/vehicle/${encodeURIComponent(this.value)}`);
                             } 
                             else if (id === 'info-route') {
                                 const plateValue = document.getElementById('info-plate').value;
@@ -3285,6 +3285,14 @@
                         }
                     }
                 });
+
+                document.body.addEventListener('click', e => {
+                    const a = e.target.closest('a');
+                    if (a && a.getAttribute('href') && a.getAttribute('href').startsWith('/') && !a.getAttribute('target')) {
+                        e.preventDefault();
+                        app.utils.navigate(a.getAttribute('href'));
+                    }
+                });
             },
 
             reinitializeComponents: async () => {
@@ -3329,11 +3337,15 @@
             },
 
             handleRoute: () => {
+                app.utils.cleanupState();
+
                 const path = window.location.pathname;
                 const searchParams = new URLSearchParams(window.location.search);
 
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
                 if (path === '/auth') {
-                    if (app.user) window.location.href = '/';
+                    if (app.user) app.utils.navigate('/');
                     else app.views.switch('auth', false);
                 } else if (path === '/profile') {
                     app.views.loadAccount();
@@ -3373,12 +3385,14 @@
                 } else {
                     app.views.switch('home', false);
                 }
+                
+                app.utils.updateBreadcrumbs();
             },
 
             searchRedirect: (query, filterType = 'all', prefix = '') => {
                 let url = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
                 if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
-                window.location.href = url;
+                app.utils.navigate(url);
             },
 
             notifications: {
@@ -3652,7 +3666,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 const filterType = app.currentFilter;
 
                 if (!query) {
-                    if (window.location.pathname !== '/') window.location.href = '/';
+                    if (window.location.pathname !== '/') app.utils.navigate('/');
                     return app.views.loadHome();
                 }
 
@@ -3667,7 +3681,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     let url = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
                     const prefix = currentParams.get('prefix');
                     if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
-                    window.location.href = url;
+                    app.utils.navigate(url);
                     return;
                 }
 
@@ -3894,21 +3908,21 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 },
                 switch: async (id, updateUrl = true) => {
                     if (id === 'home' && window.location.pathname !== '/' && !window.location.pathname.startsWith('/search')) {
-                        window.location.href = '/';
+                        app.utils.navigate('/');
                         return;
                     }
                     if (id === 'upload' && window.location.pathname !== '/upload') {
-                        window.location.href = '/upload';
+                        app.utils.navigate('/upload');
                         return;
                     }
                     if (id === 'admin' && window.location.pathname !== '/admin') {
-                        window.location.href = '/admin';
+                        app.utils.navigate('/admin');
                         return;
                     }
 
                     if (id === 'admin') {
                         if (!app.user) {
-                            window.location.href = '/auth';
+                            app.utils.navigate('/auth');
                             return;
                         }
                         const { data: securityCheck } = await window.sb.from('profiles').select('role').eq('id', app.user.id).single();
@@ -3934,7 +3948,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
 
                     if (id === 'upload' && !app.user) {
-                        window.location.href = '/auth';
+                        app.utils.navigate('/auth');
                     }
 
                     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -3954,7 +3968,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 },
 
                 loadUserProfile: (username) => {
-                    window.location.href = `/user/${encodeURIComponent(username)}`;
+                    app.utils.navigate(`/user/${encodeURIComponent(username)}`);
                 },
 
                 loadHome: async () => {
@@ -4313,18 +4327,18 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     if (!targetUsername) {
                         if (!app.user) {
-                            window.location.href = '/auth';
+                            app.utils.navigate('/auth');
                             return;
                         }
                         targetUsername = app.user.user_metadata.username;
                         isOwnProfile = true;
                         if (window.location.pathname !== '/profile') {
-                            window.location.href = '/profile';
+                            app.utils.navigate('/profile');
                             return;
                         }
                     } else {
                         if (window.location.pathname !== `/user/${encodeURIComponent(targetUsername)}`) {
-                            window.location.href = `/user/${encodeURIComponent(targetUsername)}`;
+                            app.utils.navigate(`/user/${encodeURIComponent(targetUsername)}`);
                             return;
                         }
                         isOwnProfile = (app.user && app.user.user_metadata.username === targetUsername);
@@ -4518,7 +4532,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 loadDetail: async (photoId) => {
                     if (window.location.pathname !== `/photo/${photoId}`) {
-                        window.location.href = `/photo/${photoId}`;
+                        app.utils.navigate(`/photo/${photoId}`);
                         return;
                     }
 
@@ -4788,7 +4802,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 loadContact: () => {
                     if (window.location.pathname !== '/contact') {
-                        window.location.href = '/contact';
+                        app.utils.navigate('/contact');
                         return;
                     }
                     document.title = 'Liên hệ hỗ trợ | VNBUSARCHIVE';
@@ -4797,7 +4811,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 loadVehiclePage: async (plate) => {
                     if (window.location.pathname !== `/vehicle/${encodeURIComponent(plate)}`) {
-                        window.location.href = `/vehicle/${encodeURIComponent(plate)}`;
+                        app.utils.navigate(`/vehicle/${encodeURIComponent(plate)}`);
                         return;
                     }
 
@@ -6924,6 +6938,38 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
             },
 
             utils: {
+                navigate: (url) => {
+                    if (window.location.pathname + window.location.search === url) return;
+                    window.history.pushState({}, '', url);
+                    app.handleRoute();
+                },
+
+                cleanupState: () => {
+                    if (document.getElementById('upload-form')) {
+                        document.getElementById('upload-form').reset();
+                        app.upload.removeImage();
+                        document.getElementById('locked-msg')?.classList.add('hidden');
+                        app.vehicleLocked = false;
+                        document.getElementById('plate-msg').innerText = '';
+                    }
+
+                    app.ui.closeUploadProgress();
+                    app.ui.closeAlert(false);
+                    app.ui.closePrompt(false);
+                    app.ui.closeUploadInfo();
+                    if(app.crop && app.crop.close) app.crop.close();
+                    if(app.docs && app.docs.close) app.docs.close();
+                    if(app.settings && app.settings.close) app.settings.close();
+                    
+                    document.getElementById('search-filter-menu')?.classList.remove('active');
+                    document.getElementById('notification-dropdown')?.classList.remove('active');
+                    app.ui.toggleUserMenu(false);
+
+                    if (app.edit && app.edit.isEditing) app.edit.cancel();
+                    
+                    app.ui.unlockScroll();
+                },
+
                 provinceData: [],
                 loadProvinceData: async () => {
                     try {
@@ -7107,7 +7153,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     document.querySelectorAll('.crumb-back').forEach(el => {
                         el.innerText = backName;
-                        el.onclick = () => { window.location.href = backUrl; };
+                        el.onclick = () => { app.utils.navigate(backUrl); };
                     });
                 },
 
@@ -7568,7 +7614,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             if (error) throw error;
 
                             await app.setUser(data.user);
-                            app.ui.showAlert("Đăng nhập thành công!", () => { window.location.href = '/'; });
+                            app.ui.showAlert("Đăng nhập thành công!", () => { app.utils.navigate('/'); });
 
                         } else if (app.auth.mode === 'register') {
                             const username = document.getElementById('auth-username').value.trim();
@@ -7583,7 +7629,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                             if (error) throw error;
 
-                            app.ui.showAlert("Đăng ký thành công! Đang chuyển hướng...", () => { window.location.href = '/'; });
+                            app.ui.showAlert("Đăng ký thành công! Đang chuyển hướng...", () => { app.utils.navigate('/'); });
                             if (data.session) await app.setUser(data.user);
 
                         } else if (app.auth.mode === 'forgot') {
@@ -7612,7 +7658,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 check: () => {
                     // Chuyển hướng đến Auth Page thay vì bật Popup
-                    window.location.href = '/auth';
+                    app.utils.navigate('/auth');
                 },
 
                 close: () => {
@@ -7622,7 +7668,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                 logout: async () => {
                     await window.sb.auth.signOut();
-                    window.location.href = '/';
+                    app.utils.navigate('/');
                 },
                 changePassword: async () => {
                     const oldPass = document.getElementById('set-cp-old').value;
@@ -8211,8 +8257,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     desc.innerText = 'Ảnh sẽ xuất hiện sau khi được admin duyệt!';
 
                     actions.innerHTML = `
-                        <button onclick="window.location.href = '/upload';" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
-                        <button onclick="window.location.href = '/';" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                        <button onclick="app.utils.navigate('/upload');" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
+                        <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
                     `;
                     actions.classList.remove('hidden');
                 },
@@ -8252,8 +8298,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     errorBox.classList.remove('hidden');
 
                     actions.innerHTML = `
-                        <button onclick="window.location.href = '/upload';" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Thử lại</button>
-                        <button onclick="window.location.href = '/';" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                        <button onclick="app.utils.navigate('/upload');" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Thử lại</button>
+                        <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
                     `;
                     actions.classList.remove('hidden');
                 },
