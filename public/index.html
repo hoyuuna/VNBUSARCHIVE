@@ -1202,6 +1202,9 @@
 
 <body class="antialiased">
 
+    <!-- THANH LOADING TOP BAR (Giống GitHub) -->
+    <div id="top-loading-bar" class="fixed top-0 left-0 h-1 bg-black z-[9999] transition-all duration-300 ease-out w-0 opacity-0 pointer-events-none shadow-[0_0_10px_rgba(0,0,0,0.5)]"></div>
+
     <!-- LOADING SCREEN -->
     <div id="loading-screen">
         <div class="brand-container">
@@ -3337,6 +3340,7 @@
             },
 
             handleRoute: () => {
+                app.loadingBar.start();
                 app.utils.cleanupState();
 
                 const path = window.location.pathname;
@@ -3827,6 +3831,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     console.error(err);
                     grid.innerHTML = `<div class="col-span-full text-center py-10 text-red-500">Lỗi hệ thống: ${err.message}</div>`;
                 }
+                app.loadingBar.finish();
             },
 
             setUser: async (user) => {
@@ -3965,6 +3970,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.admin.refreshCounts();
                         app.admin.loadTab(app.adminTab);
                     }
+
+                    app.loadingBar.finish();
                 },
 
                 loadUserProfile: (username) => {
@@ -4074,6 +4081,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
 
                     app.newsboard.checkAndShow();
                     app.views.loadRecommendations(); // Chạy hàm đề xuất
+                    app.loadingBar.finish();
                 },
 
                 loadRecommendations: async () => {
@@ -4528,6 +4536,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             }
                         }
                     }
+
+                    app.loadingBar.finish();
                 },
 
                 loadDetail: async (photoId) => {
@@ -4740,6 +4750,8 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     } else {
                         document.getElementById('detail-map').style.display = 'none';
                     }
+
+                    app.loadingBar.finish();
                 },
 
                 loadHistory: async (plate) => {
@@ -4807,6 +4819,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     }
                     document.title = 'Liên hệ hỗ trợ | VNBUSARCHIVE';
                     app.views.switch('contact', false);
+                    app.loadingBar.finish();
                 },
 
                 loadVehiclePage: async (plate) => {
@@ -5001,6 +5014,7 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                             </div>
                         `;
                         container.innerHTML = html;
+                        app.loadingBar.finish();
 
                     } catch (err) {
                         console.error("Lỗi khi tải trang xe:", err);
@@ -7891,6 +7905,48 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         app.ui.showAlert("Trình duyệt không hỗ trợ copy tự động. Vui lòng bôi đen và copy thủ công.");
                         uuidInput.select();
                     });
+                }
+            },
+
+            loadingBar: {
+                interval: null,
+                start: () => {
+                    const bar = document.getElementById('top-loading-bar');
+                    if (!bar) return;
+                    
+                    clearInterval(app.loadingBar.interval);
+                    
+                    bar.style.transition = 'none';
+                    bar.style.width = '0%';
+                    bar.style.opacity = '1';
+                    
+                    void bar.offsetWidth; 
+                    
+                    bar.style.transition = 'width 0.4s ease, opacity 0.4s ease';
+                    bar.style.width = '20%';
+                    
+                    let progress = 20;
+                    app.loadingBar.interval = setInterval(() => {
+                        progress += Math.random() * 10;
+                        if (progress > 85) progress = 85; 
+                        bar.style.width = progress + '%';
+                    }, 500);
+                },
+                finish: () => {
+                    const bar = document.getElementById('top-loading-bar');
+                    if (!bar) return;
+                    
+                    clearInterval(app.loadingBar.interval);
+                    
+                    bar.style.width = '100%';
+                    
+                    setTimeout(() => {
+                        bar.style.opacity = '0';
+                        setTimeout(() => {
+                            bar.style.transition = 'none';
+                            bar.style.width = '0%';
+                        }, 400); 
+                    }, 300); 
                 }
             },
 
