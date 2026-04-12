@@ -6966,6 +6966,12 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                         document.getElementById('locked-msg')?.classList.add('hidden');
                         app.vehicleLocked = false;
                         document.getElementById('plate-msg').innerText = '';
+                        
+                        if (window.turnstile) {
+                            try {
+                                window.turnstile.reset();
+                            } catch(e) {}
+                        }
                     }
 
                     app.ui.closeUploadProgress();
