@@ -1752,29 +1752,10 @@
                             <i class="fa-brands fa-discord md:mr-1"></i> <span class="hidden md:inline">Discord</span>
                         </a>
 
-                        <div class="relative" id="notification-container">
-                            <button onclick="app.notifications.toggle()" class="nav-link relative">
-                                <i class="fa-solid fa-bell md:mr-1"></i>
-                                <span class="hidden md:inline">Thông báo</span>
-                                <span id="notif-badge" class="badge-count">0</span>
-                            </button>
-                            <div id="notification-dropdown" class="notification-dropdown">
-                                <div
-                                    class="p-3 border-b border-gray-100 font-bold text-xs uppercase text-gray-500 flex justify-between items-center">
-                                    <span>Thông báo</span>
-                                    <div class="flex gap-3">
-                                        <button onclick="app.newsboard.open()"
-                                            class="text-[10px] text-green-600 hover:underline flex items-center gap-1"><i
-                                                class="fa-solid fa-newspaper"></i> Mở bảng tin</button>
-                                        <button onclick="app.notifications.markAllRead()"
-                                            class="text-[10px] text-blue-600 hover:underline">Đã đọc tất cả</button>
-                                    </div>
-                                </div>
-                                <div id="notif-list" class="max-h-64 overflow-y-auto">
-                                    <div class="p-4 text-center text-gray-400 text-xs">Không có thông báo mới</div>
-                                </div>
-                            </div>
-                        </div>
+                        <button onclick="app.newsboard.open()" class="nav-link relative cursor-pointer">
+                            <i class="fa-solid fa-bell md:mr-1"></i>
+                            <span class="hidden md:inline">Bảng tin</span>
+                        </button>
 
                         <!-- Thay thế nút Tài khoản cũ thành cụm này -->
                         <div class="relative" id="user-menu-container">
@@ -3099,7 +3080,6 @@
                         content.classList.add('opacity-100', 'scale-100');
                     }, 10);
 
-                    document.getElementById('notification-dropdown').classList.remove('active');
                 },
                 close: () => {
                     const modal = document.getElementById('newsboard-modal');
@@ -3230,12 +3210,6 @@
                             box.classList.remove('active');
                         }
                     });
-
-                    const notifDropdown = document.getElementById('notification-dropdown');
-                    const notifBtn = document.getElementById('notification-container');
-                    if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
-                        notifDropdown.classList.remove('active');
-                    }
 
                     const userMenuDropdown = document.getElementById('user-dropdown');
                     const userMenuContainer = document.getElementById('user-menu-container');
@@ -3413,68 +3387,7 @@
             },
 
             notifications: {
-                toggle: () => {
-                    document.getElementById('notification-dropdown').classList.toggle('active');
-                },
                 fetch: async () => {
-                    let notifHTML = '';
-
-                    /*
-if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
-    app.activeAnnouncements.forEach(item => {
-         notifHTML += `
-            <div class="notif-item bg-yellow-50 border-l-4 border-yellow-400">
-                <a href="${item.link_url}" target="_blank" class="block">
-                    <p class="text-gray-800 font-bold text-xs"><i class="fa-solid fa-bullhorn mr-1 text-yellow-600"></i> ${item.name || 'Thông báo hệ thống'}</p>
-                    <img src="${item.image_url}" class="mt-2 rounded-md w-full h-auto object-cover">
-                </a>
-            </div>`;
-    });
-}
-*/
-
-                    if (!app.user) {
-                        const list = document.getElementById('notif-list');
-                        if (notifHTML) list.innerHTML = notifHTML;
-                        else list.innerHTML = '<div class="p-4 text-center text-gray-400 text-xs">Không có thông báo mới</div>';
-                        document.getElementById('notif-badge').style.display = 'none';
-                        return;
-                    }
-
-                    const { data: notifs } = await window.sb
-                        .from('notifications')
-                        .select('*')
-                        .eq('user_id', app.user.id)
-                        .order('created_at', { ascending: false })
-                        .limit(50);
-
-                    const list = document.getElementById('notif-list');
-                    const badge = document.getElementById('notif-badge');
-
-                    if ((!notifs || notifs.length === 0) && !notifHTML) {
-                        list.innerHTML = '<div class="p-4 text-center text-gray-400 text-xs">Không có thông báo mới</div>';
-                        badge.style.display = 'none';
-                        return;
-                    }
-
-                    const unreadCount = notifs ? notifs.filter(n => !n.is_read).length : 0;
-                    if (unreadCount > 0) {
-                        badge.innerText = unreadCount > 9 ? '9+' : unreadCount;
-                        badge.style.display = 'block';
-                    } else {
-                        badge.style.display = 'none';
-                    }
-
-                    if (notifs && notifs.length > 0) {
-                        notifHTML += notifs.map(n => `
-                            <div class="notif-item ${!n.is_read ? 'unread' : ''}">
-                                <p class="text-gray-800">${app.utils.cleanText(n.message)}</p>
-                                <p class="notif-time">${new Date(n.created_at).toLocaleString('vi-VN')}</p>
-                            </div>
-                        `).join('');
-                    }
-
-                    list.innerHTML = notifHTML;
                 },
                 markAllRead: async () => {
                     if (!app.user) return;
@@ -6865,52 +6778,46 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if (oldData.operator === newData.operator && oldData.route_no === newData.route_no) return;
                     
                     const targetDate = takenAtIso.split('T')[0];
+                    const specialRoutes = ['Dừng hoạt động', 'Ngoài giờ hoạt động', 'Chưa hoạt động'];
+                    const isSpecial = specialRoutes.includes(newData.route_no);
 
                     try {
-                        const { data: history } = await window.sb.from('vehicle_history').select('*').eq('license_plate', plate);
-                        let histForDate = history ? history.filter(h => h.effective_date === targetDate) : [];
-
                         const { data: photos } = await window.sb.from('photos').select('id, operator, route_no')
                             .eq('license_plate', plate)
                             .like('taken_at', `${targetDate}%`)
                             .eq('status', 'approved');
 
-                        const otherPhotos = photos ? photos.filter(p => !(p.operator === newData.operator && p.route_no === newData.route_no)) : [];
+                        const otherNormalPhotos = photos ? photos.filter(p => !specialRoutes.includes(p.route_no)) : [];
 
-                        if (histForDate.length > 0) {
-                            if (otherPhotos.length > 0) {
-                                const existingNewHist = histForDate.find(h => h.operator === newData.operator && h.route === newData.route_no);
-                                if (!existingNewHist) {
-                                    await window.sb.from('vehicle_history').insert({
-                                        license_plate: plate,
-                                        effective_date: targetDate,
-                                        operator: newData.operator,
-                                        route: newData.route_no,
-                                        display_order: 999 
-                                    });
-                                }
+                        if (isSpecial) {
+                            if (otherNormalPhotos.length > 0) {
+                                const fallback = otherNormalPhotos[0];
+                                await window.sb.from('vehicle_history').update({
+                                    operator: fallback.operator,
+                                    route: fallback.route_no
+                                }).eq('license_plate', plate).eq('effective_date', targetDate);
                             } else {
-                                const histToUpdate = histForDate.find(h => h.operator === oldData.operator && h.route === oldData.route_no);
-                                if (histToUpdate) {
-                                    await window.sb.from('vehicle_history').update({
-                                        operator: newData.operator,
-                                        route: newData.route_no
-                                    }).eq('id', histToUpdate.id);
-                                } else {
-                                    await window.sb.from('vehicle_history').update({
-                                        operator: newData.operator,
-                                        route: newData.route_no
-                                    }).eq('id', histForDate[0].id);
-                                }
+                                await window.sb.from('vehicle_history').delete()
+                                    .eq('license_plate', plate).eq('effective_date', targetDate);
                             }
                         } else {
-                            await window.sb.from('vehicle_history').insert({
-                                license_plate: plate,
-                                effective_date: targetDate,
-                                operator: newData.operator,
-                                route: newData.route_no,
-                                display_order: 999
-                            });
+                            const { data: history } = await window.sb.from('vehicle_history')
+                                .select('*').eq('license_plate', plate).eq('effective_date', targetDate);
+
+                            if (history && history.length > 0) {
+                                await window.sb.from('vehicle_history').update({
+                                    operator: newData.operator,
+                                    route: newData.route_no
+                                }).eq('id', history[0].id);
+                            } else {
+                                await window.sb.from('vehicle_history').insert({
+                                    license_plate: plate,
+                                    effective_date: targetDate,
+                                    operator: newData.operator,
+                                    route: newData.route_no,
+                                    display_order: 999
+                                });
+                            }
                         }
                     } catch (e) { console.error("Lỗi sync lịch sử:", e); }
                 },
@@ -7013,7 +6920,6 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                     if(app.settings && app.settings.close) app.settings.close();
                     
                     document.getElementById('search-filter-menu')?.classList.remove('active');
-                    document.getElementById('notification-dropdown')?.classList.remove('active');
                     app.ui.toggleUserMenu(false);
 
                     if (app.edit && app.edit.isEditing) app.edit.cancel();
@@ -7568,15 +7474,27 @@ if (app.activeAnnouncements && app.activeAnnouncements.length > 0) {
                 /* --- CODE THÊM VÀO: TÍNH TOP VÀ RENDER BADGE --- */
                 fetchTopUploaders: async () => {
                     try {
-                        const { data, error } = await window.sb
-                            .from('photos')
-                            .select('uploader_id')
-                            .eq('status', 'approved');
+                        let allUploaders = [];
+                        let from = 0;
+                        let step = 999;
+                        let fetchMore = true;
 
-                        if (error || !data) return;
+                        while (fetchMore) {
+                            const { data, error } = await window.sb
+                                .from('photos')
+                                .select('uploader_id')
+                                .eq('status', 'approved')
+                                .range(from, from + step);
+
+                            if (error || !data) break;
+                            allUploaders.push(...data);
+                            
+                            if (data.length <= step) fetchMore = false;
+                            from += step + 1;
+                        }
 
                         const counts = {};
-                        data.forEach(p => {
+                        allUploaders.forEach(p => {
                             if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1;
                         });
 
