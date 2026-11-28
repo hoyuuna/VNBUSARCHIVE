@@ -103,7 +103,8 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
     border-color: #3f3f46 !important;
     color: #ffffff !important;
 }
-.info-table td:not(:last-child), .info-table th:not(:last-child) {
+.info-table td:not(:last-child), .info-table th:not(:last-child),
+.data-table td:not(:last-child), .data-table th:not(:last-child) {
     border-right: 1px solid #3f3f46 !important;
 }
 /* Bo góc các ô đầu/cuối để không đè lên viền bo tròn của wrapper */
