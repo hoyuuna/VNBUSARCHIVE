@@ -493,6 +493,21 @@ Object.assign(window.app, {
                         return no1 === no2;
                     };
                     try {
+                        let historyPlate = plate;
+                        const { data: vehMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
+                        const mergedMatch = vehMeta && vehMeta.note ? vehMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
+                        if (mergedMatch && mergedMatch[1]) {
+                            historyPlate = mergedMatch[1];
+                        } else {
+                            const { data: linkedHist } = await window.sb.from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', plate)
+                                .neq('license_plate', plate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) historyPlate = linkedHist.license_plate;
+                        }
+
                         const { data: photos } = await window.sb.from('photos').select('id, operator, route_no, borrowed_route')
                             .eq('license_plate', plate)
                             .like('taken_at', `${targetDate}%`)
@@ -504,15 +519,15 @@ Object.assign(window.app, {
                                 await window.sb.from('vehicle_history').update({
                                     operator: fallback.operator,
                                     route: fallback.borrowed_route || fallback.route_no
-                                }).eq('license_plate', plate).eq('effective_date', targetDate);
+                                }).eq('license_plate', historyPlate).eq('effective_date', targetDate);
                             } else {
                                 await window.sb.from('vehicle_history').delete()
-                                    .eq('license_plate', plate).eq('effective_date', targetDate);
+                                    .eq('license_plate', historyPlate).eq('effective_date', targetDate);
                             }
                         } else {
                             let { data: allHistory } = await window.sb.from('vehicle_history')
                                 .select('*')
-                                .eq('license_plate', plate)
+                                .eq('license_plate', historyPlate)
                                 .order('effective_date', { ascending: true });
                             allHistory = allHistory || [];
 
@@ -576,14 +591,16 @@ Object.assign(window.app, {
                                         // Nếu có các mốc sau targetDate hoặc ảnh được chụp trong quá khứ (< today) và H_cov lưu tuyến cũ:
                                         // Giữ nguyên mốc cũ và tạo mốc mới cho hôm nay để không làm mất lịch sử tuyến cũ!
                                         if (hasNewerMilestones || (targetDate < todayStr && oldData && oldData.route_no && isSameRoute(H_cov.route, oldData.route_no))) {
-                                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                                            await window.sb.from('vehicle_history').insert({
-                                                license_plate: plate,
+                                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                                            const insRow = {
+                                                license_plate: historyPlate,
                                                 effective_date: todayStr,
                                                 operator: op,
                                                 route: route,
                                                 display_order: count || 0
-                                            });
+                                            };
+                                            if (historyPlate !== plate) insRow.plate = plate;
+                                            await window.sb.from('vehicle_history').insert(insRow);
                                             needInsert = false;
                                         } else {
                                             await window.sb.from('vehicle_history').update({
@@ -625,20 +642,22 @@ Object.assign(window.app, {
                             }
 
                             if (needInsert) {
-                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                                await window.sb.from('vehicle_history').insert({
-                                    license_plate: plate,
+                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                                const insRow = {
+                                    license_plate: historyPlate,
                                     effective_date: targetDate,
                                     operator: op,
                                     route: route,
                                     display_order: count || 0
-                                });
+                                };
+                                if (historyPlate !== plate) insRow.plate = plate;
+                                await window.sb.from('vehicle_history').insert(insRow);
                             }
 
                             // 2. Chống phân mảnh: Tự động gộp các mốc liền kề có cùng số tuyến
                             let { data: freshHistory } = await window.sb.from('vehicle_history')
                                 .select('*')
-                                .eq('license_plate', plate)
+                                .eq('license_plate', historyPlate)
                                 .order('effective_date', { ascending: true });
                             freshHistory = freshHistory || [];
                             for (let i = 1; i < freshHistory.length; i++) {
@@ -652,7 +671,7 @@ Object.assign(window.app, {
                                 }
                             }
                         }
-                        await app.vehicle.cleanupVehicle(plate);
+                        await app.vehicle.cleanupVehicle(historyPlate);
                     } catch (e) { console.error("Lỗi sync lịch sử:", e); }
                 },
                 requestSplit: (currentPlate, oldPlate) => {

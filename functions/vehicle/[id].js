@@ -14,6 +14,31 @@ export async function onRequest(context) {
     let imageUrl = 'https://www.vnbusarchive.io.vn/img/banner.jpg';
     
     if (env.SUPABASE_URL && env.SUPABASE_KEY) {
+        try {
+            const vQuery = new URLSearchParams({
+                select: 'note',
+                license_plate: `eq.${plate}`,
+                limit: '1'
+            });
+            const vRes = await fetch(`${env.SUPABASE_URL}/rest/v1/vehicles?${vQuery.toString()}`, {
+                headers: {
+                    'apikey': env.SUPABASE_KEY,
+                    'Authorization': `Bearer ${env.SUPABASE_KEY}`,
+                    'Accept': 'application/json',
+                    'Referer': 'https://www.vnbusarchive.io.vn/',
+                    'x-vnba-source': 'pages-internal'
+                }
+            });
+            if (vRes.ok) {
+                const vData = await vRes.json();
+                const vNote = vData && vData[0] && vData[0].note ? vData[0].note : '';
+                const mergedMatch = vNote.match(/\[MERGED_INTO:([^\]]+)\]/);
+                if (mergedMatch && mergedMatch[1] && mergedMatch[1] !== plate) {
+                    return Response.redirect(`https://www.vnbusarchive.io.vn/vehicle/${encodeURIComponent(mergedMatch[1])}`, 301);
+                }
+            }
+        } catch (e) {}
+
         const query = new URLSearchParams({
             select: 'url, operator, route_no, vehicles(model)',
             license_plate: `eq.${plate}`,

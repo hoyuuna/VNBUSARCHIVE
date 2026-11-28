@@ -287,9 +287,33 @@ export async function onRequestPost(context) {
             }
 
             if (!isSpecialRoute(route) && !isStoppedRoute(route)) {
+                // Xác định hồ sơ chính nếu biển số này đã được gộp vào xe khác ([MERGED_INTO:...] hoặc vehicle_history.plate)
+                let historyPlate = plate;
+                const { data: vehMeta } = await sbAdmin.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
+                const mergedMatch = vehMeta && vehMeta.note ? vehMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
+                if (mergedMatch && mergedMatch[1]) {
+                    historyPlate = mergedMatch[1];
+                } else {
+                    const { data: linkedHist } = await sbAdmin.from('vehicle_history')
+                        .select('license_plate')
+                        .eq('plate', plate)
+                        .neq('license_plate', plate)
+                        .limit(1)
+                        .maybeSingle();
+                    if (linkedHist && linkedHist.license_plate) {
+                        historyPlate = linkedHist.license_plate;
+                        const oldNote = (vehMeta && vehMeta.note) ? vehMeta.note : '';
+                        if (!oldNote.includes(`[MERGED_INTO:${historyPlate}]`)) {
+                            await sbAdmin.from('vehicles')
+                                .update({ note: `${oldNote} [MERGED_INTO:${historyPlate}]`.trim() })
+                                .eq('license_plate', plate);
+                        }
+                    }
+                }
+
                 // Lấy lịch sử theo thứ tự TĂNG DẦN (cũ nhất -> mới nhất)
                 let { data: currentHistory } = await sbAdmin.from('vehicle_history')
-                    .select('*').eq('license_plate', plate).order('effective_date', { ascending: true });
+                    .select('*').eq('license_plate', historyPlate).order('effective_date', { ascending: true });
 
                 currentHistory = currentHistory || [];
 
@@ -367,17 +391,21 @@ export async function onRequestPost(context) {
                 }
 
                 if (needInsert) {
-                    const { count } = await sbAdmin.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                    await sbAdmin.from('vehicle_history').insert({
-                        license_plate: plate, operator: op, route: route,
+                    const { count } = await sbAdmin.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                    const insertHist = {
+                        license_plate: historyPlate, operator: op, route: route,
                         display_order: count || 0,
                         effective_date: takenDateString
-                    });
+                    };
+                    if (historyPlate !== plate) {
+                        insertHist.plate = plate;
+                    }
+                    await sbAdmin.from('vehicle_history').insert(insertHist);
                 }
 
                 // 2. Chống Race-Condition & Tự động gộp dữ liệu trùng lặp liền kề
                 let { data: freshHistory } = await sbAdmin.from('vehicle_history')
-                    .select('*').eq('license_plate', plate).order('effective_date', { ascending: true });
+                    .select('*').eq('license_plate', historyPlate).order('effective_date', { ascending: true });
                 
                 freshHistory = freshHistory || [];
                 for (let i = 1; i < freshHistory.length; i++) {
