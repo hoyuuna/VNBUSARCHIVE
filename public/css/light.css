@@ -3,19 +3,19 @@
 ========================================== */
 
 :root {
-    --bg-body-color: #fdfcf8;
+    --bg-body-color: #f4f4f5;
 }
 
-/* 1. Nền cố định như quyển vở */
+/* 1. Nền phẳng xám nhẹ */
 body, body.theme-light {
-    background-color: #fdfcf8 !important; 
+    background-color: #f4f4f5 !important; 
     background-image: none !important;
     color: #18181b !important;
 }
 
 /* KHỚP MÀN HÌNH LOADING */
 #loading-screen {
-    background-color: #fdfcf8 !important; 
+    background-color: #f4f4f5 !important; 
     background-image: none !important;
 }
 

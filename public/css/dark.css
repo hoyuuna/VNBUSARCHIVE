@@ -4,17 +4,17 @@
 ========================================== */
 
 :root, html.theme-dark, body.theme-dark {
-    --bg-body-color: #121212;
+    --bg-body-color: #09090b;
 }
 
 /* 1. XỬ LÝ NỀN VÀ MÀU CHỮ CƠ BẢN (KHÔNG DÙNG LỆNH CÀN QUÉT GÂY LỖI) */
 body, body.theme-dark, body.theme-light {
-    background-color: #121212 !important; 
+    background-color: #09090b !important; 
     background-image: none !important;
     color: #ffffff !important;
 }
 
-#loading-screen { background-color: #121212 !important; background-image: none !important; }
+#loading-screen { background-color: #09090b !important; background-image: none !important; }
 
 /* Ép dứt điểm các khối layout đang bị trắng thành Đen Thuần */
 .bg-white, .bg-gray-50, .bg-gray-100, .bg-zinc-50, .bg-zinc-100 {
@@ -51,7 +51,7 @@ polygon[stroke="#dc2626"] {
 
 circle[fill="var(--bg-body-color, #fdfcf8)"],
 polygon[fill="var(--bg-body-color, #fdfcf8)"] {
-    fill: #121212 !important;
+    fill: #09090b !important;
 }
 
 circle[fill="white"] {
