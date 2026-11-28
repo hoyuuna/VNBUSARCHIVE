@@ -1065,24 +1065,33 @@ body.theme-dark .leaflet-popup-content {
     line-height: normal !important;
 }
 
-/* ===== 3D MECHANICAL TACTILE BUTTONS & OPTION CARDS (DARK MODE) ===== */
-button.border:not(.filter-menu button):not(.dropdown-menu button):not(#user-dropdown button):not(footer button):not(.leaflet-control-container button),
-a.border:not(.filter-menu a):not(.dropdown-menu a):not(#user-dropdown a):not(footer a):not(.leaflet-control-container a),
-button.bg-black:not(.filter-menu button):not(.dropdown-menu button),
-a.bg-black:not(.filter-menu a):not(.dropdown-menu a),
-.pref-option,
-.page-btn:not(.dots),
-.route-selector-item,
-.selected-route-card,
-.donate-preset-btn,
-#adm-photo-grid-toggle-bar button,
-#set-menu-main button,
-#set-menu-account button,
-#set-menu-docs button,
-#newsboard-toc button,
-#btn-crop-toggle-ruler,
-#btn-toggle-ruler,
-.custom-cb-box {
+/* ===== 3D MECHANICAL TACTILE BUTTONS & CLICKABLE BOXES (DARK MODE) ===== */
+:is(
+    button.border,
+    button.bg-black,
+    button[class*="bg-"]:not(.bg-transparent),
+    a.border,
+    a.bg-black,
+    a[class*="bg-"]:not(.bg-transparent),
+    div[onclick]:not([id$="-modal"]),
+    div.cursor-pointer:not([id$="-modal"]),
+    .pref-option,
+    .page-btn:not(.dots),
+    .route-selector-item,
+    .selected-route-card,
+    .donate-preset-btn,
+    .supporter-modal-user-box,
+    #home-supporters-action-card,
+    #adm-photo-grid-toggle-bar button,
+    #set-menu-main button,
+    #set-menu-account button,
+    #set-menu-docs button,
+    #newsboard-toc button,
+    #btn-crop-toggle-ruler,
+    #btn-toggle-ruler,
+    .custom-cb-box,
+    .caret-transparent
+):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline) {
     border-width: 1.5px !important;
     border-color: #52525b !important;
     box-shadow: 0 3px 0 0 #27272a !important;
@@ -1090,57 +1099,72 @@ a.bg-black:not(.filter-menu a):not(.dropdown-menu a),
 }
 
 /* Trạng thái đang bật / đã chọn: nổi khối sáng rõ trên đế 3D */
-button.bg-black:not(.filter-menu button):not(.dropdown-menu button),
-a.bg-black:not(.filter-menu a):not(.dropdown-menu a),
-.pref-option.bg-black,
-.page-btn.active,
-.selected-route-card,
-.donate-preset-btn.border-black,
-#adm-photo-grid-toggle-bar button.bg-black,
-#set-menu-main button.bg-black,
-#set-menu-account button.bg-black,
-#set-menu-docs button.bg-black,
-#newsboard-toc button.bg-black,
-#btn-crop-toggle-ruler.bg-black,
-.custom-cb-input:checked ~ .custom-cb-box {
+:is(
+    button.bg-black,
+    a.bg-black,
+    .pref-option.bg-black,
+    .page-btn.active,
+    .selected-route-card,
+    .donate-preset-btn.border-black,
+    #home-supporters-action-card,
+    #adm-photo-grid-toggle-bar button.bg-black,
+    #set-menu-main button.bg-black,
+    #set-menu-account button.bg-black,
+    #set-menu-docs button.bg-black,
+    #newsboard-toc button.bg-black,
+    #btn-crop-toggle-ruler.bg-black,
+    .custom-cb-input:checked ~ .custom-cb-box
+):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *) {
     border-color: #a1a1aa !important;
     box-shadow: 0 3px 0 0 #52525b !important;
 }
 
 /* Hiệu ứng nhấn lún cơ học (:active) */
-button.border:not(:disabled):not(.filter-menu button):not(.dropdown-menu button):not(#user-dropdown button):not(footer button):not(.leaflet-control-container button):active,
-a.border:not(.filter-menu a):not(.dropdown-menu a):not(#user-dropdown a):not(footer a):not(.leaflet-control-container a):active,
-button.bg-black:not(:disabled):not(.filter-menu button):not(.dropdown-menu button):active,
-a.bg-black:not(.filter-menu a):not(.dropdown-menu a):active,
-.pref-option:active,
-.page-btn:not(.dots):not(:disabled):active,
-.route-selector-item:active,
-.selected-route-card:active,
-.donate-preset-btn:active,
-#adm-photo-grid-toggle-bar button:active,
-#set-menu-main button:active,
-#set-menu-account button:active,
-#set-menu-docs button:active,
-#newsboard-toc button:active,
-#btn-crop-toggle-ruler:active,
-#btn-toggle-ruler:active,
+:is(
+    button.border,
+    button.bg-black,
+    button[class*="bg-"]:not(.bg-transparent),
+    a.border,
+    a.bg-black,
+    a[class*="bg-"]:not(.bg-transparent),
+    div[onclick]:not([id$="-modal"]),
+    div.cursor-pointer:not([id$="-modal"]),
+    .pref-option,
+    .page-btn:not(.dots),
+    .route-selector-item,
+    .selected-route-card,
+    .donate-preset-btn,
+    .supporter-modal-user-box,
+    #home-supporters-action-card,
+    #adm-photo-grid-toggle-bar button,
+    #set-menu-main button,
+    #set-menu-account button,
+    #set-menu-docs button,
+    #newsboard-toc button,
+    #btn-crop-toggle-ruler,
+    #btn-toggle-ruler,
+    .caret-transparent
+):not(:disabled):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline):active,
 label:active .custom-cb-box {
     transform: translateY(2px) !important;
     box-shadow: 0 1px 0 0 #27272a !important;
 }
 
-button.bg-black:not(:disabled):not(.filter-menu button):not(.dropdown-menu button):active,
-a.bg-black:not(.filter-menu a):not(.dropdown-menu a):active,
-.pref-option.bg-black:active,
-.page-btn.active:not(:disabled):active,
-.selected-route-card:active,
-.donate-preset-btn.border-black:active,
-#adm-photo-grid-toggle-bar button.bg-black:active,
-#set-menu-main button.bg-black:active,
-#set-menu-account button.bg-black:active,
-#set-menu-docs button.bg-black:active,
-#newsboard-toc button.bg-black:active,
-#btn-crop-toggle-ruler.bg-black:active,
+:is(
+    button.bg-black,
+    a.bg-black,
+    .pref-option.bg-black,
+    .page-btn.active,
+    .selected-route-card,
+    .donate-preset-btn.border-black,
+    #home-supporters-action-card,
+    #adm-photo-grid-toggle-bar button.bg-black,
+    #set-menu-main button.bg-black,
+    #set-menu-account button.bg-black,
+    #set-menu-docs button.bg-black,
+    #newsboard-toc button.bg-black,
+    #btn-crop-toggle-ruler.bg-black
+):not(:disabled):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):active,
 label:active .custom-cb-input:checked ~ .custom-cb-box {
     box-shadow: 0 1px 0 0 #52525b !important;
 }
