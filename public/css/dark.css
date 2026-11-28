@@ -10,10 +10,7 @@
 /* 1. XỬ LÝ NỀN VÀ MÀU CHỮ CƠ BẢN (KHÔNG DÙNG LỆNH CÀN QUÉT GÂY LỖI) */
 body, body.theme-dark, body.theme-light {
     background-color: #121212 !important; 
-    background-image: 
-        linear-gradient(#333333 1px, transparent 1px),
-        linear-gradient(90deg, #333333 1px, transparent 1px) !important;
-    background-size: 20px 20px !important;
+    background-image: none !important;
     color: #ffffff !important;
 }
 
