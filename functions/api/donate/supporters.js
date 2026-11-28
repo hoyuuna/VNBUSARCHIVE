@@ -26,8 +26,12 @@ export async function onRequestGet(context) {
     }
 
     try {
-        const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY);
-        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : sb;
+        const sbOpts = {
+            global: { headers: { Origin: 'https://www.vnbusarchive.io.vn', Referer: 'https://www.vnbusarchive.io.vn/', 'User-Agent': 'Mozilla/5.0 (compatible; VNBUSARCHIVE-Pages/1.0)' } },
+            auth: { persistSession: false }
+        };
+        const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY, sbOpts);
+        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, sbOpts) : sb;
 
         // Fetch top 50 paid donations (recent supporters list)
         const { data: supporters, error: dbErr } = await sbAdmin

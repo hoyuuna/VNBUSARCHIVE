@@ -90,8 +90,12 @@ export async function onRequestPost(context) {
 
         // 3. Process payment success: ensure money is ALWAYS credited in DB
         if ((code === '00' || code === 0) && data && data.orderCode) {
-            const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY);
-            const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : sb;
+            const sbOpts = {
+                global: { headers: { Origin: 'https://www.vnbusarchive.io.vn', Referer: 'https://www.vnbusarchive.io.vn/', 'User-Agent': 'Mozilla/5.0 (compatible; VNBUSARCHIVE-Pages/1.0)' } },
+                auth: { persistSession: false }
+            };
+            const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY, sbOpts);
+            const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, sbOpts) : sb;
 
             const orderCode = Number(data.orderCode);
             const { data: updateRes, error: upErr } = await sbAdmin

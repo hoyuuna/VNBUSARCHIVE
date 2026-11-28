@@ -45,8 +45,10 @@ export async function onRequestPost(context) {
         const authHeader = request.headers.get('authorization') || request.headers.get('Authorization');
         const token = authHeader ? authHeader.replace(/^Bearer\s+/i, '').trim() : null;
 
-        const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY);
-        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : sb;
+        const sbHeaders = { Origin: 'https://www.vnbusarchive.io.vn', Referer: 'https://www.vnbusarchive.io.vn/', 'User-Agent': 'Mozilla/5.0 (compatible; VNBUSARCHIVE-Pages/1.0)' };
+        const sbOpts = { global: { headers: sbHeaders }, auth: { persistSession: false } };
+        const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY, sbOpts);
+        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, sbOpts) : sb;
 
         let user = null;
         if (token) {
@@ -83,7 +85,7 @@ export async function onRequestPost(context) {
         // Choose appropriate client for update
         const clientToUpdate = env.SUPABASE_SERVICE_ROLE_KEY 
             ? sbAdmin 
-            : (token ? createClient(env.SUPABASE_URL, env.SUPABASE_KEY, { global: { headers: { Authorization: `Bearer ${token}` } } }) : sb);
+            : (token ? createClient(env.SUPABASE_URL, env.SUPABASE_KEY, { global: { headers: { ...sbHeaders, Authorization: `Bearer ${token}` } }, auth: { persistSession: false } }) : sb);
 
         const { error: upErr } = await clientToUpdate
             .from('donations')
