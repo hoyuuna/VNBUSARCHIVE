@@ -81,7 +81,7 @@
 - **Table Vertical Dividers & Double Border Prevention (Thanh dọc bảng & Chống đè nét):**
   * Bảng `.info-table` và `.data-table` luôn phải có thanh phân cách dọc giữa các cột (`border-right: 1px solid #d4d4d8` ở Light Mode và `1px solid #3f3f46` ở Dark Mode trên `td:not(:last-child), th:not(:last-child)`).
   * Khi áp dụng viền cho các phần tử liền kề, luôn kiểm tra cấu trúc DOM để tránh "đè nét" (2px border do hai phần tử cạnh nhau đều có viền `1px`, xử lý bằng `border-top: none` hoặc `border-bottom: none` ở hàng cuối).
-  * Khung/card tĩnh không bấm được dùng viền phẳng `1px solid #d4d4d8` ở Light Mode hoặc `#3f3f46` ở Dark Mode, không đổ bóng.
+  * Khung/card tĩnh, `header > div`, `footer`, bảng (`.info-table`, `.data-table`, `.history-table`), popup và dropdown dùng viền phẳng `1px solid #d4d4d8` (Light) hoặc `#3f3f46` (Dark) **kèm đổ bóng nổi khối** (soft shadow + đáy cứng `2px–3px`, Dark Mode thêm `inset 0 1px 0 rgba(255,255,255,0.06–0.08)` để tách lớp khỏi nền `#09090b`).
 ## No More Supabase
 - The project no longer uses Supabase. It uses a custom middleware in /temp/api-middleware which proxies to a self-hosted PostgREST and Postgres database.
 - DO NOT ask the user to open the Supabase Dashboard.

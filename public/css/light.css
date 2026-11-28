@@ -19,9 +19,17 @@ body, body.theme-light {
     background-image: none !important;
 }
 
-/* Biến các thẻ có shadow thành thẻ phẳng CÓ VIỀN */
+/* Đổ bóng nổi khối cho các thẻ, header, footer, popup, dropdown (Light Mode) */
+.shadow-sm, .shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\], .info-table, .data-table, .history-table, .stat-item, .admin-card {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.07), 0 2px 0 0 #e4e4e7 !important;
+}
+.shadow-md, .shadow-lg, .shadow-island, header > div, footer {
+    box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.1), 0 3px 0 0 #d4d4d8 !important;
+}
+.shadow-xl, .shadow-2xl {
+    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.16), 0 3px 0 0 #d4d4d8 !important;
+}
 .shadow-2xl, .shadow-xl, .shadow-lg, .shadow-md, .shadow-sm, .shadow-island, .shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\] {
-    box-shadow: none !important;
     border: 1px solid #d4d4d8 !important;
 }
 
@@ -34,7 +42,7 @@ body, body.theme-light {
 #route-path-editor-content, #route-stop-edit-content {
     background-color: #ffffff !important;
     border: 1px solid #d4d4d8 !important;
-    box-shadow: none !important;
+    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.16), 0 3px 0 0 #d4d4d8 !important;
 }
 
 /* 3. Khôi phục màu nền tĩnh cho TOÀN BỘ các class kính mờ khác */
@@ -61,7 +69,7 @@ body, body.theme-light {
     border: 1px solid #d4d4d8 !important;
     background-color: #ffffff !important;
     border-radius: 8px !important;
-    box-shadow: none !important;
+    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.14), 0 2px 0 0 #d4d4d8 !important;
 }
 
 /* FIX BẢNG MẤT NÉT GÓC */
