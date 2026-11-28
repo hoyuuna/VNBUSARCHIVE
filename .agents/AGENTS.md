@@ -60,9 +60,31 @@
 - **Rule:** UNDER NO CIRCUMSTANCES are you allowed to design a custom style/component without notifying or asking the user first.
 - **Rule:** NEVER use native browser modals like `alert()` or `confirm()`. ALWAYS use the custom UI modal `app.ui.showAlert(msg, okCallback, cancelCallback, options)` for showing alerts and confirmations.
 
-## Flat UI & Border Rules (NEW INVARIANT)
-- **100% Flat UI:** The system now strictly uses a Flat UI design. There should be NO transparent glassmorphism, NO gray borders (`border-gray-200/300`), NO soft backgrounds for modals, and NO shadow depth. Everything must use solid `1px solid #18181b` (black) borders and pure white (`#ffffff`) backgrounds for popup/modal bodies.
-- **Double Border Prevention (Đè Nét):** When applying borders to components, BE EXTREMELY CAREFUL to avoid "double borders" (2px thick borders caused by two adjacent elements both having 1px borders, e.g., a header with `border-b` sitting on top of an image wrapper with `border-t`, or a wrapper with a border enclosing a child image that also has a border). You MUST carefully inspect the DOM structure and apply `border-top: none` or similar CSS overrides to eliminate overlapping borders (chống đè nét).
+## Tactile Monochrome UI & Border Rules (UPDATED INVARIANT)
+- **No Checkered Grid Background (Nền phẳng đơn sắc):** Đã bỏ hoàn toàn nền kẻ ca rô (`background-image: none`).
+  * **Dark Mode (`public/css/dark.css`):** Nền trang dùng `#09090b` (đen sâu gần đen thuần), các card/bảng/popup dùng `#000000` (hoặc `#18181b` cho vùng phụ).
+  * **Light Mode (`public/css/light.css`):** Nền trang dùng `#f4f4f5` (xám rất nhẹ), các card/bảng/popup dùng `#ffffff` để tách lớp sạch sẽ.
+- **No White Borders in Dark Mode (Khai tử luật viền trắng):** Tuyệt đối KHÔNG dùng viền trắng (`#ffffff` / `border-white`) trong Dark Mode.
+  * Viền khung, card, bảng, popup, input thường: `#3f3f46` (`zinc-700`).
+  * Đường ngăn cách nội bộ trong dropdown/suggestion: `#27272a` (`zinc-800`).
+  * Viền ô/nút có thể bấm và checkbox chưa chọn: `#52525b` (`zinc-600`).
+  * Trạng thái `:focus` của input hoặc hover khung: `#71717a` (`zinc-500`).
+  * Viền của nút/thẻ đang bật (active/inverted trong Dark Mode): `#a1a1aa` (`zinc-400`).
+  * Các hộp cảnh báo màu (đỏ/vàng/xanh lá/xanh dương) dùng viền tối đồng màu (`#7f1d1d`, `#713f12`, `#14532d`, `#1e3a8a`), không dùng viền trắng.
+- **3D Mechanical Tactile UI (Nổi khối 3D cơ học — Trường hợp áp dụng & loại trừ):**
+  * **Trường hợp ÁP DỤNG (`border-width: 1.5px`, đổ bóng đáy cứng `0 3px 0 0`, khi nhấn `:active` lún `translateY(2px)` + bóng còn `0 1px 0 0`):**
+    - Mọi nút dạng hộp (`button.border`, `button.bg-black`, `button[class*="bg-"]:not(.bg-transparent)`), thẻ link dạng hộp (`a.border`, `a[class*="bg-"]`).
+    - Mọi ô/thẻ bấm được (`div[onclick]`, `div.cursor-pointer`), ô chọn tuyến `.caret-transparent`, `.pref-option`, `.route-selector-item`, `.selected-route-card`, `.donate-preset-btn`, `.supporter-modal-user-box`, `#home-supporters-action-card`, `.page-btn:not(.dots)`, `.custom-cb-box`, các nút tab Settings/Newsboard/Admin/Crop ruler.
+    - **Trạng thái đang bật / đã chọn (Active/Selected):** Nổi khối rõ trên đế 3D (Light Mode: nền đen chữ trắng, viền `#18181b`, bóng đáy `#3f3f46`; Dark Mode: nền trắng chữ đen, viền `#a1a1aa`, bóng đáy `#52525b`).
+    - **Trạng thái `:disabled`:** Tắt hiệu ứng 3D (`box-shadow: none`, `transform: none`).
+  * **Trường hợp LOẠI TRỪ (KHÔNG áp dụng 3D):**
+    - Nút/link inline không có nền/viền hộp, `.underline`, `.nav-link`, `#nav-admin`, `footer *`, `#header-search-box button`.
+    - Dropdown và gợi ý tìm kiếm (`.filter-menu *`, `.dropdown-menu *`, `#user-dropdown *`, `.suggestion-box *`).
+    - Backdrop modal (`[id$="-modal"]`) và control/popup bản đồ Leaflet (`.leaflet-control-container *`, `.leaflet-popup *`).
+    - Ô nhập liệu thường (`input`, `textarea`, `select` không phải `.caret-transparent`), bảng dữ liệu (`.info-table`, `.data-table`, `.history-table`), và các khung/card tĩnh không bấm được (dùng viền phẳng `1px solid #18181b` ở Light Mode hoặc `#3f3f46` ở Dark Mode, không đổ bóng).
+- **Table Vertical Dividers & Double Border Prevention (Thanh dọc bảng & Chống đè nét):**
+  * Bảng `.info-table` luôn phải có thanh phân cách dọc giữa các cột (`border-right: 1px solid #18181b` ở Light Mode và `1px solid #3f3f46` ở Dark Mode trên `td:not(:last-child), th:not(:last-child)`).
+  * Khi áp dụng viền cho các phần tử liền kề, luôn kiểm tra cấu trúc DOM để tránh "đè nét" (2px border do hai phần tử cạnh nhau đều có viền `1px`, xử lý bằng `border-top: none` hoặc `border-bottom: none` ở hàng cuối).
 ## No More Supabase
 - The project no longer uses Supabase. It uses a custom middleware in /temp/api-middleware which proxies to a self-hosted PostgREST and Postgres database.
 - DO NOT ask the user to open the Supabase Dashboard.

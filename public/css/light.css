@@ -88,6 +88,9 @@ body, body.theme-light {
 .info-table td, .info-table th, .data-table td, .data-table th, .history-table td, .history-table th {
     border-color: #18181b !important; 
 }
+.info-table td:not(:last-child), .info-table th:not(:last-child) {
+    border-right: 1px solid #18181b !important;
+}
 .info-table tr:last-child td, .data-table tr:last-child td, .history-table tr:last-child td {
     border-bottom: none !important; 
 }
