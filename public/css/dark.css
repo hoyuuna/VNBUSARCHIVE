@@ -34,13 +34,13 @@ body, body.theme-dark, body.theme-light {
 /* 2. ÉP BORDER TOÀN HỆ THỐNG THÀNH TRẮNG TINH */
 .shadow-2xl, .shadow-xl, .shadow-lg, .shadow-md, .shadow-sm, .shadow-island, .shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\] {
     box-shadow: none !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 .rounded-3xl, .rounded-2xl, .rounded-xl, .rounded-lg { border-radius: 8px !important; }
 .rounded-full { border-radius: 9999px !important; }
 
-.border-white, .border-white\/20, .border-white\/30, .border-gray-100, .border-gray-200, .border-gray-300, .border-gray-400, .border-gray-500, .border-gray-600, .border-gray-700, .border-gray-800, .border-vbs-border, .border-\[\#e4e4e7\], .border-black, .border-zinc-200, .border-zinc-300 {
-    border-color: #ffffff !important;
+.border-white, .dark\:border-white, .border-white\/20, .border-white\/30, .border-gray-100, .border-gray-200, .border-gray-300, .border-gray-400, .border-gray-500, .border-gray-600, .border-gray-700, .border-gray-800, .border-vbs-border, .border-\[\#e4e4e7\], .border-black, .border-zinc-200, .border-zinc-300 {
+    border-color: #3f3f46 !important;
 }
 
 polygon[stroke="black"] {
@@ -74,7 +74,7 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 .bg-black {
     background-color: #ffffff !important;
     color: #000000 !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
     font-weight: 600 !important;
 }
 /* Ép icon bên trong nút chính thành đen */
@@ -103,7 +103,7 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 /* Ép màu nền đen và chữ trắng tới từng ô dữ liệu */
 .info-table td, .info-table th, .history-table td, .history-table th, .data-table td, .data-table th {
     background-color: #000000 !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
     color: #ffffff !important;
 }
 /* Bo góc các ô đầu/cuối để không đè lên viền bo tròn của wrapper */
@@ -115,8 +115,8 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 .info-table tr:last-child td, .data-table tr:last-child td, .history-table tr:last-child td { border-bottom: none !important; }
 /* Thêm border-top cho tfoot trong history-table để có đường kẻ phân cách */
 .history-table tfoot td {
-    border-top: 1px solid #ffffff !important;
-    border-bottom: 1px solid #ffffff !important;
+    border-top: 1px solid #3f3f46 !important;
+    border-bottom: 1px solid #3f3f46 !important;
 }
 /* Wrapper bọc bảng: đổi màu viền trắng, giữ border-radius */
 
@@ -124,7 +124,7 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 .history-table tr:hover, .data-table tr:hover, .info-table tr:hover {
     background-color: #27272a !important; 
 }
-.stat-item { border-color: #ffffff !important; color: #ffffff !important; background-color: #000000 !important; }
+.stat-item { border-color: #3f3f46 !important; color: #ffffff !important; background-color: #000000 !important; }
 
 
 /* BẮT BUỘC NỀN KHUNG MÃ QR KỂ CẢ DARK MODE VẪN PHẢI LÀ NỀN TRẮNG TINH */
@@ -160,7 +160,7 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 #advanced-filter-content, #achievement-content, #operator-edit-content, #model-edit-content,
 #route-edit-content, #route-selector-content, #route-delete-content, #fav-photo-content, #manager-edit-content, #email-verify-content, #bio-edit-content,
 #route-path-editor-content, #route-stop-edit-content {
-    background-color: #000000 !important; border-color: #ffffff !important; box-shadow: none !important; color: #ffffff !important;
+    background-color: #000000 !important; border-color: #3f3f46 !important; box-shadow: none !important; color: #ffffff !important;
 }
 
 .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20,
@@ -169,10 +169,10 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 }
 
 .suggestion-box, .filter-menu, #user-dropdown, .dropdown-menu {
-    border-color: #ffffff !important; background-color: #000000 !important; border-radius: 8px !important; box-shadow: none !important; color: #ffffff !important;
+    border-color: #3f3f46 !important; background-color: #000000 !important; border-radius: 8px !important; box-shadow: none !important; color: #ffffff !important;
 }
 .suggestion-box .suggestion-item, .filter-menu button, .filter-menu a, #user-dropdown a, #user-dropdown button, .dropdown-menu button, .dropdown-menu a {
-    border-bottom-color: #ffffff !important; border-radius: 0 !important; margin: 0 !important; color: #ffffff !important;
+    border-bottom-color: #27272a !important; border-radius: 0 !important; margin: 0 !important; color: #ffffff !important;
 }
 .suggestion-box .suggestion-item:last-child, .filter-menu button:last-child, .filter-menu a:last-child, #user-dropdown a:last-child, #user-dropdown button:last-child, .dropdown-menu button:last-child, .dropdown-menu a:last-child {
     border-bottom: none !important;
@@ -181,28 +181,28 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
 
 /* 6. Ô NHẬP (INPUTS) */
 input, textarea, select {
-    outline: none !important; background-color: #000000 !important; color: #ffffff !important; border-color: #ffffff !important;
+    outline: none !important; background-color: #000000 !important; color: #ffffff !important; border-color: #3f3f46 !important;
 }
 input:focus, textarea:focus, select:focus {
-    border-color: #ffffff !important; box-shadow: none !important; outline: none !important;
+    border-color: #71717a !important; box-shadow: none !important; outline: none !important;
 }
 
 
 /* 7. AUTH PAGE ĐĂNG NHẬP */
 #auth .bg-white\/70, #auth .bg-white\/80 { background-color: #000000 !important; backdrop-filter: none !important; }
-#auth .border.border-white\/80, #auth .border.border-white\/60, #auth .border.border-white\/70 { border-color: #ffffff !important; }
-#auth input { background-color: #000000 !important; border-color: #ffffff !important; color: #ffffff !important; }
-#auth #auth-msg { background-color: #000000 !important; border-color: #ffffff !important; color: #ffffff !important; }
-#auth .rounded-3xl.bg-white\/70 { background-color: #000000 !important; border-color: #ffffff !important; box-shadow: none !important; }
+#auth .border.border-white\/80, #auth .border.border-white\/60, #auth .border.border-white\/70 { border-color: #3f3f46 !important; }
+#auth input { background-color: #000000 !important; border-color: #3f3f46 !important; color: #ffffff !important; }
+#auth #auth-msg { background-color: #000000 !important; border-color: #3f3f46 !important; color: #ffffff !important; }
+#auth .rounded-3xl.bg-white\/70 { background-color: #000000 !important; border-color: #3f3f46 !important; box-shadow: none !important; }
 #auth .shadow-\[0_8px_32px_0_rgba\(0\,0\,0\,0\.2\)\] { box-shadow: none !important; }
 #auth .bg-white\/60 { background-color: #000000 !important; }
-#auth .bg-white\/60.border.border-white\/70 { background-color: #1a1a1a !important; border-color: #ffffff !important; }
-#auth .border.border-gray-300\/80 { border-color: #ffffff !important; }
+#auth .bg-white\/60.border.border-white\/70 { background-color: #1a1a1a !important; border-color: #3f3f46 !important; }
+#auth .border.border-gray-300\/80 { border-color: #3f3f46 !important; }
 
 
 /* 8. CÁC THÀNH PHẦN CHI TIẾT KHÁC */
 #btn-type-bus.bg-black .icon-bg, #btn-type-coach.bg-black .icon-bg { background-color: rgba(0, 0, 0, 0.15) !important; } 
-#preview-container { border-color: #ffffff !important; }
+#preview-container { border-color: #3f3f46 !important; }
 #zoom-toolbar button:not(.bg-black) { color: #ffffff !important; }
 #zoom-toolbar button:not(.bg-black):hover { color: #a1a1aa !important; }
 #zoom-toolbar button.bg-black i, #zoom-toolbar button.bg-black span { color: #000000 !important; }
@@ -216,7 +216,7 @@ input:focus, textarea:focus, select:focus {
 .group-hover\:text-black:hover, .group:hover .group-hover\:text-black, .hover\:text-black:hover { color: #ffffff !important; }
 
 
-#fav-photo-content { border-color: #ffffff !important; }
+#fav-photo-content { border-color: #3f3f46 !important; }
 .wm-draggable, .wm-draggable * { color: inherit !important; }
 .wm-draggable.wm-black, .wm-draggable.wm-black * { color: #ffffff !important; }
 .footer-text-left, .footer-text-right, #preview-footer-copy { color: white !important; }
@@ -230,29 +230,29 @@ input:focus, textarea:focus, select:focus {
 
 
 /* 9. BẢNG TIN HỆ THỐNG & CÀI ĐẶT */
-#newsboard-content .border-gray-200\/50, #settings-content .border-gray-200\/50, #achievement-content .border-gray-200\/50, #newsboard-content .border-gray-200, #settings-content .border-gray-200, #achievement-content .border-gray-200, #newsboard-content .border-gray-300, #settings-content .border-gray-300, #achievement-content .border-gray-300, #newsboard-toc, #set-menu-main { border-color: #ffffff !important; }
-#newsboard-content .border-b, #newsboard-content .border-r, #settings-content .border-b, #settings-content .border-r { border-color: #ffffff !important; }
+#newsboard-content .border-gray-200\/50, #settings-content .border-gray-200\/50, #achievement-content .border-gray-200\/50, #newsboard-content .border-gray-200, #settings-content .border-gray-200, #achievement-content .border-gray-200, #newsboard-content .border-gray-300, #settings-content .border-gray-300, #achievement-content .border-gray-300, #newsboard-toc, #set-menu-main { border-color: #3f3f46 !important; }
+#newsboard-content .border-b, #newsboard-content .border-r, #settings-content .border-b, #settings-content .border-r { border-color: #3f3f46 !important; }
 #set-menu-main button, #set-menu-account button, #set-menu-docs button { color: #ffffff !important; }
 
 #newsboard-content .bg-white\/30, #newsboard-content .bg-gray-50\/30, #settings-content .bg-white\/30, #settings-content .bg-gray-50\/30 { background-color: #000000 !important; }
 
 /* Trạng thái Active trong bảng tin / Cài đặt -> Trắng chữ đen */
 #newsboard-toc .bg-black, #set-menu-main button.bg-black, #set-menu-docs button.bg-black, #set-menu-account button.bg-black {
-    background-color: #ffffff !important; color: #000000 !important; border-color: #ffffff !important;
+    background-color: #ffffff !important; color: #000000 !important; border-color: #3f3f46 !important;
 }
 
 
 /* 10. CHI TIẾT ẢNH & ADMIN / MANAGER VIEWS */
 
-.border-gray-200\/60 { border-color: #ffffff !important; }
-#fav-photo-preview-img { border-color: #ffffff !important; }
-#up-model-preview .border-gray-300 { border-color: #ffffff !important; }
+.border-gray-200\/60 { border-color: #3f3f46 !important; }
+#fav-photo-preview-img { border-color: #3f3f46 !important; }
+#up-model-preview .border-gray-300 { border-color: #3f3f46 !important; }
 
-#admin .border-gray-300, #admin button.border-gray-300, #admin .border-gray-200, #admin button.border-gray-200 { border-color: #ffffff !important; }
+#admin .border-gray-300, #admin button.border-gray-300, #admin .border-gray-200, #admin button.border-gray-200 { border-color: #3f3f46 !important; }
 #admin button.bg-black { background-color: #ffffff !important; color: #000000 !important; }
 
 #adm-photo-grid-toggle-bar button, #adm-tab-requests, #adm-tab-delete, #adm-tab-comments, #adm-tab-manager {
-    border-color: #ffffff !important; background-color: #000000 !important; color: #ffffff !important;
+    border-color: #3f3f46 !important; background-color: #000000 !important; color: #ffffff !important;
 }
 #adm-photo-grid-toggle-bar button:hover i { color: #ffffff !important; }
 #adm-photo-grid-toggle-bar button.bg-black {
@@ -276,7 +276,7 @@ input:focus, textarea:focus, select:focus {
     align-items: center !important;
     justify-content: center !important;
     overflow: hidden !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 @media (max-width: 639px) {
     #btn-crop-toggle-ruler {
@@ -332,34 +332,34 @@ input:focus, textarea:focus, select:focus {
 }
 
 #admin input, #admin select, #admin textarea, .admin-card-header, #admin-content .border-gray-200, #admin .bg-gray-100.border-gray-200 {
-    border-color: #ffffff !important; background-color: #000000 !important; color: #ffffff !important;
+    border-color: #3f3f46 !important; background-color: #000000 !important; color: #ffffff !important;
 }
 
-#manager-edit-content .border-gray-200\/50, #manager-edit-content .border-gray-200, #manager-edit-content .border-gray-300, #manager-edit-content .border-gray-300\/80 { border-color: #ffffff !important; }
-#manager-edit-content button.border-gray-200, #manager-edit-content .bg-gray-50.border-gray-200 { border-color: #ffffff !important; background-color: #000000 !important; }
+#manager-edit-content .border-gray-200\/50, #manager-edit-content .border-gray-200, #manager-edit-content .border-gray-300, #manager-edit-content .border-gray-300\/80 { border-color: #3f3f46 !important; }
+#manager-edit-content button.border-gray-200, #manager-edit-content .bg-gray-50.border-gray-200 { border-color: #3f3f46 !important; background-color: #000000 !important; }
 #manager-edit-content .bg-white\/60 { background-color: #000000 !important; }
-#manager-blur-container { border-color: #ffffff !important; }
-#btn-manager-add-blur { border-color: #ffffff !important; background-color: #000000 !important; color: #ffffff !important; }
+#manager-blur-container { border-color: #3f3f46 !important; }
+#btn-manager-add-blur { border-color: #3f3f46 !important; background-color: #000000 !important; color: #ffffff !important; }
 
-.admin-card { border-color: #ffffff !important; box-shadow: none !important; background-color: #000000 !important; } .admin-card-body { background-color: #000000 !important; }
-.admin-card-header { border-bottom-color: #ffffff !important; }
-.admin-input { border-color: #ffffff !important; }
-#admin-content .border-gray-200, #admin-content .border-y { border-color: #ffffff !important; }
+.admin-card { border-color: #3f3f46 !important; box-shadow: none !important; background-color: #000000 !important; } .admin-card-body { background-color: #000000 !important; }
+.admin-card-header { border-bottom-color: #27272a !important; }
+.admin-input { border-color: #3f3f46 !important; }
+#admin-content .border-gray-200, #admin-content .border-y { border-color: #3f3f46 !important; }
 #admin-content .border-y { border-top: none !important; }
 
 #set-menu-account button.border-transparent, #set-menu-docs button.border-transparent {
-    border-color: #ffffff !important; background-color: #000000 !important; color: #ffffff !important;
+    border-color: #3f3f46 !important; background-color: #000000 !important; color: #ffffff !important;
 }
 
 /* 11. PHÂN TRANG (PAGINATION) */
-.page-btn { border-color: #ffffff !important; background-color: #000000 !important; color: #ffffff !important; }
+.page-btn { border-color: #3f3f46 !important; background-color: #000000 !important; color: #ffffff !important; }
 .page-btn.active { background-color: #ffffff !important; color: #000000 !important; }
 .page-btn.dots { border: none !important; background: transparent !important; color: #ffffff !important; }/* ====== NEW FIXES APPENDED ====== */
 /* Fix double borders */
 #header-search-box input { border: none !important; }
 
 /* Stat items and DB Stats values */
-.stat-item { background-color: #000000 !important; border-color: #ffffff !important; color: #ffffff !important; }
+.stat-item { background-color: #000000 !important; border-color: #3f3f46 !important; color: #ffffff !important; }
 .stat-value, .stat-value i { color: #ffffff !important; }
 
 /* Route Trapezoid Icon Fill */
@@ -395,11 +395,11 @@ body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator {
 .admin-card-header { background-color: #000000 !important; }
 /* Force border on shadows like light.css */
 .shadow-2xl, .shadow-xl, .shadow-lg, .shadow-md, .shadow-sm, .shadow-island, .shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\] {
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 /* Fix Dropdown borders and text colors */
 .suggestion-box, .filter-menu, #user-dropdown, .dropdown-menu {
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 .suggestion-box *, .filter-menu *, #user-dropdown *, .dropdown-menu * {
     color: #ffffff !important;
@@ -410,22 +410,22 @@ body.theme-dark input[type="date"]::-webkit-calendar-picker-indicator {
     color: #000000 !important;
 }
 /* Dark Mode Inline Alerts (Soft Backgrounds, Tinted Borders, Pastel Text/Icons) */
-.bg-red-50, .bg-red-100 { background-color: #450a0a !important; border: 1px solid #ffffff !important; color: #fca5a5 !important; }
+.bg-red-50, .bg-red-100 { background-color: #450a0a !important; border: 1px solid #7f1d1d !important; color: #fca5a5 !important; }
 
 .bg-red-50 *, .bg-red-100 * { color: #fca5a5 !important; }
 .text-red-600:not(#nav-admin):not(#nav-admin *), .text-red-500:not(#nav-admin):not(#nav-admin *) { color: #f87171 !important; }
 
-.bg-yellow-50, .bg-yellow-100, .bg-orange-50, .bg-orange-100, .bg-amber-50, .bg-amber-100 { background-color: #422006 !important; border: 1px solid #ffffff !important; color: #fde047 !important; }
+.bg-yellow-50, .bg-yellow-100, .bg-orange-50, .bg-orange-100, .bg-amber-50, .bg-amber-100 { background-color: #422006 !important; border: 1px solid #713f12 !important; color: #fde047 !important; }
 .bg-yellow-50 *, .bg-yellow-100 *, .bg-orange-50 *, .bg-orange-100 *, .bg-amber-50 *, .bg-amber-100 * { color: #fde047 !important; }
 
-.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { background-color: #052e16 !important; border: 1px solid #ffffff !important; color: #86efac !important; }
+.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { background-color: #052e16 !important; border: 1px solid #14532d !important; color: #86efac !important; }
 .bg-green-50 *, .bg-green-100 *, .bg-emerald-50 *, .bg-emerald-100 * { color: #86efac !important; }
 
-.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { background-color: #172554 !important; border: 1px solid #ffffff !important; color: #93c5fd !important; }
+.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { background-color: #172554 !important; border: 1px solid #1e3a8a !important; color: #93c5fd !important; }
 .bg-blue-50 *, .bg-blue-100 *, .bg-indigo-50 *, .bg-indigo-100 * { color: #93c5fd !important; }
 
 /* Fix Góp ý cải thiện ảnh - Dark Mode */
-#denial-improvement-box { background-color: #000000 !important; border-color: #ffffff !important; }
+#denial-improvement-box { background-color: #000000 !important; border-color: #3f3f46 !important; }
 #denial-improvement-box summary .absolute.inset-0 { background: linear-gradient(to right, #3d0020, #0d1b4b) !important; opacity: 1 !important; }
 #denial-improvement-box.group[open] summary .absolute.inset-0,
 #denial-improvement-box details[open] summary .absolute.inset-0 { opacity: 0 !important; }
@@ -446,7 +446,7 @@ details#denial-improvement-box[open] summary i.fa-chevron-right { color: #ffffff
 
 
 /* Revert Rejection / Status Report Colors Fix */
-#denial-reason-box { background-color: #450a0a !important; border-color: #ffffff !important; }
+#denial-reason-box { background-color: #450a0a !important; border-color: #7f1d1d !important; }
 #denial-reason-box, #denial-reason-box * { color: #ef4444 !important; }
 
 /* Fix Dropdown hover items background turning white */
@@ -506,7 +506,7 @@ button.bg-black:hover, a.bg-black:hover {
 
 /* Trở lại cấu trúc gốc cho chi tiết ảnh: Container có viền trắng, ảnh có viền trắng, footer có viền trắng */
 #detail .img-wrapper {
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 
 /* Selected state for dropdowns in Dark Mode */
@@ -538,7 +538,7 @@ button.bg-black:hover, a.bg-black:hover {
     color: #000000 !important;
 }
 #achievement-content .group:hover .group-hover\:border-black {
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 
 /* Footer redesign — Dark Mode */
@@ -559,13 +559,13 @@ footer .text-gray-400.cursor-not-allowed { color: #52525b !important; }
 /* Help page — icon circles (dark): nền xám đậm + viền trắng */
 .help-icon-circle {
     background-color: #3f3f46 !important;
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 
 /* Denial Discord Helper Box (Dark Mode) */
 #denial-discord-box {
     background-color: #000000 !important;
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 #denial-discord-box p {
     color: #f4f4f5 !important;
@@ -591,7 +591,7 @@ footer .text-gray-400.cursor-not-allowed { color: #52525b !important; }
 }
 #crop-mode-slider {
     background-color: #27272a !important;
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 /* ===== RANGE SLIDERS (Dark Mode: ruột đen, viền trắng) ===== */
 input[type="range"],
@@ -617,7 +617,7 @@ html.theme-dark .vnbus-slider::-webkit-slider-thumb {
     height: 20px;
     border-radius: 50%;
     background: #000000 !important;
-    border: 2px solid #ffffff !important;
+    border: 2px solid #71717a !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     cursor: grab;
 }
@@ -629,7 +629,7 @@ body.theme-dark .vnbus-slider::-webkit-slider-thumb:active,
 html.theme-dark .vnbus-slider::-webkit-slider-thumb:active {
     cursor: grabbing;
     background: #000000 !important;
-    border: 2px solid #ffffff !important;
+    border: 2px solid #71717a !important;
     box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.15) !important;
 }
 input[type="range"]::-moz-range-thumb,
@@ -642,7 +642,7 @@ html.theme-dark .vnbus-slider::-moz-range-thumb {
     height: 20px;
     border-radius: 50%;
     background: #000000 !important;
-    border: 2px solid #ffffff !important;
+    border: 2px solid #71717a !important;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
     cursor: grab;
 }
@@ -654,7 +654,7 @@ body.theme-dark .vnbus-slider::-moz-range-thumb:active,
 html.theme-dark .vnbus-slider::-moz-range-thumb:active {
     cursor: grabbing;
     background: #000000 !important;
-    border: 2px solid #ffffff !important;
+    border: 2px solid #71717a !important;
     box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.15) !important;
 }
 
@@ -663,7 +663,7 @@ html.theme-dark .vnbus-slider::-moz-range-thumb:active {
 body.theme-dark .custom-cb-box,
 html.theme-dark .custom-cb-box {
     background-color: #18181b !important;
-    border: 1.5px solid #ffffff !important;
+    border: 1.5px solid #52525b !important;
 }
 .custom-cb-input:hover ~ .custom-cb-box,
 label:hover .custom-cb-box,
@@ -671,14 +671,14 @@ body.theme-dark .custom-cb-input:hover ~ .custom-cb-box,
 html.theme-dark .custom-cb-input:hover ~ .custom-cb-box,
 body.theme-dark label:hover .custom-cb-box,
 html.theme-dark label:hover .custom-cb-box {
-    border-color: #ffffff !important;
+    border-color: #71717a !important;
     background-color: #27272a !important;
 }
 .custom-cb-input:checked ~ .custom-cb-box,
 body.theme-dark .custom-cb-input:checked ~ .custom-cb-box,
 html.theme-dark .custom-cb-input:checked ~ .custom-cb-box {
     background-color: #ffffff !important;
-    border-color: #ffffff !important;
+    border-color: #71717a !important;
     color: #000000 !important;
 }
 .custom-cb-box i,
@@ -714,7 +714,7 @@ body.theme-dark .admin-hist-box,
 html.theme-dark .admin-hist-box,
 body.theme-dark #histogram-panel,
 html.theme-dark #histogram-panel {
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
     background-color: #000000 !important;
 }
 .hist-canvas-box,
@@ -727,7 +727,7 @@ html.theme-dark .hist-canvas-box {
 body.theme-dark .hist-grid-line,
 html.theme-dark .hist-grid-line {
     background-color: #ffffff !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 .hist-loading-overlay,
 body.theme-dark .hist-loading-overlay,
@@ -754,7 +754,7 @@ html.theme-dark .route-selector-item {
 body.theme-dark .route-selector-item:hover,
 html.theme-dark .route-selector-item:hover {
     background-color: #18181b !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 .route-selector-item .text-gray-800,
 body.theme-dark .route-selector-item .text-gray-800,
@@ -811,7 +811,7 @@ body.theme-dark .selected-route-card,
 html.theme-dark .selected-route-card {
     background-color: #ffffff !important;
     color: #000000 !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 .selected-route-card span:not(.route-status-badge),
 .selected-route-card i,
@@ -856,7 +856,7 @@ html.theme-dark .selected-route-card a:hover {
 body.theme-dark .filter-menu .sticky,
 html.theme-dark .filter-menu .sticky {
     background-color: #000000 !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 
 /* Route Selector Inputs Caret & Cursor */
@@ -922,7 +922,7 @@ body.theme-dark [id^="req-h-route-"] {
 #donate-anonymous-toggle:checked + div,
 #donation-item-anon-toggle:checked + div {
     background-color: #ffffff !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 
 #donate-anonymous-toggle:checked + div::after,
@@ -933,19 +933,19 @@ body.theme-dark [id^="req-h-route-"] {
 body.theme-dark .donate-preset-btn.border-black {
     background-color: #ffffff !important;
     color: #000000 !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 
 body.theme-dark #modal-donation-history > div {
     background-color: #000000 !important;
-    border: 1px solid #ffffff !important;
+    border: 1px solid #3f3f46 !important;
 }
 
 /* Inverted Supporters Action Card (Dark Mode: White background with black text) */
 html.theme-dark #home-supporters-action-card,
 body.theme-dark #home-supporters-action-card {
     background-color: #ffffff !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
     color: #000000 !important;
 }
 
@@ -974,14 +974,14 @@ body.theme-dark #home-supporters-action-card .supporter-action-icon i {
 html.theme-dark .supporter-modal-user-box:hover,
 body.theme-dark .supporter-modal-user-box:hover {
     background-color: #27272a !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 
 /* Donation Detail Modal Morphing Buttons in Dark Mode */
 html.theme-dark #donation-modal-cancel-wrapper button,
 body.theme-dark #donation-modal-cancel-wrapper button {
     background-color: #000000 !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
     color: #ffffff !important;
 }
 html.theme-dark #donation-modal-cancel-wrapper button:hover,
@@ -992,7 +992,7 @@ body.theme-dark #donation-modal-cancel-wrapper button:hover {
 html.theme-dark #donation-modal-main-btn,
 body.theme-dark #donation-modal-main-btn {
     background-color: #ffffff !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
     color: #000000 !important;
 }
 html.theme-dark #donation-modal-main-btn:hover,
@@ -1018,7 +1018,7 @@ body.theme-dark .vehicle-hero-banner,
 .vehicle-hero-banner {
     background-color: #000000 !important;
     color: #ffffff !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 html.theme-dark .vehicle-hero-banner *,
 body.theme-dark .vehicle-hero-banner * {
@@ -1043,7 +1043,7 @@ body.theme-dark .vehicle-hero-badge,
 html.theme-dark .vehicle-hero-badge:hover,
 body.theme-dark .vehicle-hero-badge:hover {
     background-color: #18181b !important;
-    border-color: #ffffff !important;
+    border-color: #3f3f46 !important;
 }
 
 /* ===== LEAFLET FLAT UI POPUP (DARK MODE) ===== */
@@ -1063,4 +1063,90 @@ html.theme-dark .leaflet-popup-content,
 body.theme-dark .leaflet-popup-content {
     margin: 0 !important;
     line-height: normal !important;
+}
+
+/* ===== 3D MECHANICAL TACTILE BUTTONS & OPTION CARDS (DARK MODE) ===== */
+button.border:not(.filter-menu button):not(.dropdown-menu button):not(#user-dropdown button):not(footer button):not(.leaflet-control-container button),
+a.border:not(.filter-menu a):not(.dropdown-menu a):not(#user-dropdown a):not(footer a):not(.leaflet-control-container a),
+button.bg-black:not(.filter-menu button):not(.dropdown-menu button),
+a.bg-black:not(.filter-menu a):not(.dropdown-menu a),
+.pref-option,
+.page-btn:not(.dots),
+.route-selector-item,
+.selected-route-card,
+.donate-preset-btn,
+#adm-photo-grid-toggle-bar button,
+#set-menu-main button,
+#set-menu-account button,
+#set-menu-docs button,
+#newsboard-toc button,
+#btn-crop-toggle-ruler,
+#btn-toggle-ruler,
+.custom-cb-box {
+    border-width: 1.5px !important;
+    border-color: #52525b !important;
+    box-shadow: 0 3px 0 0 #27272a !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease !important;
+}
+
+/* Trạng thái đang bật / đã chọn: nổi khối sáng rõ trên đế 3D */
+button.bg-black:not(.filter-menu button):not(.dropdown-menu button),
+a.bg-black:not(.filter-menu a):not(.dropdown-menu a),
+.pref-option.bg-black,
+.page-btn.active,
+.selected-route-card,
+.donate-preset-btn.border-black,
+#adm-photo-grid-toggle-bar button.bg-black,
+#set-menu-main button.bg-black,
+#set-menu-account button.bg-black,
+#set-menu-docs button.bg-black,
+#newsboard-toc button.bg-black,
+#btn-crop-toggle-ruler.bg-black,
+.custom-cb-input:checked ~ .custom-cb-box {
+    border-color: #a1a1aa !important;
+    box-shadow: 0 3px 0 0 #52525b !important;
+}
+
+/* Hiệu ứng nhấn lún cơ học (:active) */
+button.border:not(:disabled):not(.filter-menu button):not(.dropdown-menu button):not(#user-dropdown button):not(footer button):not(.leaflet-control-container button):active,
+a.border:not(.filter-menu a):not(.dropdown-menu a):not(#user-dropdown a):not(footer a):not(.leaflet-control-container a):active,
+button.bg-black:not(:disabled):not(.filter-menu button):not(.dropdown-menu button):active,
+a.bg-black:not(.filter-menu a):not(.dropdown-menu a):active,
+.pref-option:active,
+.page-btn:not(.dots):not(:disabled):active,
+.route-selector-item:active,
+.selected-route-card:active,
+.donate-preset-btn:active,
+#adm-photo-grid-toggle-bar button:active,
+#set-menu-main button:active,
+#set-menu-account button:active,
+#set-menu-docs button:active,
+#newsboard-toc button:active,
+#btn-crop-toggle-ruler:active,
+#btn-toggle-ruler:active,
+label:active .custom-cb-box {
+    transform: translateY(2px) !important;
+    box-shadow: 0 1px 0 0 #27272a !important;
+}
+
+button.bg-black:not(:disabled):not(.filter-menu button):not(.dropdown-menu button):active,
+a.bg-black:not(.filter-menu a):not(.dropdown-menu a):active,
+.pref-option.bg-black:active,
+.page-btn.active:not(:disabled):active,
+.selected-route-card:active,
+.donate-preset-btn.border-black:active,
+#adm-photo-grid-toggle-bar button.bg-black:active,
+#set-menu-main button.bg-black:active,
+#set-menu-account button.bg-black:active,
+#set-menu-docs button.bg-black:active,
+#newsboard-toc button.bg-black:active,
+#btn-crop-toggle-ruler.bg-black:active,
+label:active .custom-cb-input:checked ~ .custom-cb-box {
+    box-shadow: 0 1px 0 0 #52525b !important;
+}
+
+button:disabled,
+.page-btn:disabled {
+    box-shadow: none !important;
+    transform: none !important;
 }
