@@ -19987,16 +19987,16 @@ Object.assign(window.app, {
                     }
                     const q = app.upload.currentQuota;
                     if (q && q.limit !== null && q.count >= q.limit) {
-                        items.push(`Chờ lượt đăng ảnh mới (đã đạt giới hạn ${q.limit} ảnh hôm nay)`);
+                        items.push("Chờ lượt đăng ảnh mới");
                     }
                     if (app.upload.isBlockedByModelDuplicate) {
-                        items.push("Sửa dòng xe (xe định danh phụ không được trùng dòng xe với xe khác cùng biển số)");
+                        items.push("Sửa dòng xe không trùng với xe cùng biển số");
                     }
                     if (app.upload.isBlockedByInteriorLimit) {
-                        items.push("Chưa đủ điều kiện đăng ảnh nội thất (tối đa 10% tổng ảnh và cần tối thiểu 10 ảnh đã duyệt)");
+                        items.push("Xe chưa đủ điều kiện đăng ảnh nội thất");
                     }
                     if (document.getElementById('duplicate-warning-msg')) {
-                        items.push("Khắc phục cảnh báo trùng ngày chụp / giới hạn đăng tải của xe");
+                        items.push("Khắc phục cảnh báo trùng ngày chụp / giới hạn đăng tải");
                     }
 
                     const valType = document.getElementById('up-type')?.value || '';
@@ -20011,15 +20011,15 @@ Object.assign(window.app, {
                     const modNoteVal = document.getElementById('up-mod-note')?.value.trim() || '';
                     const faceBlurCb = document.getElementById('up-face-blur-confirm');
 
-                    if (!valType) items.push("Chọn loại xe (Xe Buýt / Xe Khách)");
+                    if (!valType) items.push("Chọn loại xe");
                     if (!valPlate) items.push("Nhập biển kiểm soát");
                     if (!valDate) items.push("Chọn ngày chụp");
                     if (!valRoute) items.push("Chọn mã số tuyến / lộ trình");
                     if (!valOp) items.push("Nhập đơn vị vận hành");
-                    if (!valModel) items.push("Nhập dòng xe (Model)");
+                    if (!valModel) items.push("Nhập dòng xe");
                     if (!valLoc) items.push("Chọn hoặc nhập vị trí chụp");
-                    if (isDocChecked && !modNoteVal) items.push("Nhập ghi chú dành cho kiểm duyệt (khi bật Ảnh tư liệu)");
-                    if (faceBlurCb && !faceBlurCb.checked) items.push("Xác nhận đã làm mờ khuôn mặt ở ô phía trên");
+                    if (isDocChecked && !modNoteVal) items.push("Nhập ghi chú dành cho kiểm duyệt");
+                    if (faceBlurCb && !faceBlurCb.checked) items.push("Xác nhận đã làm mờ khuôn mặt");
 
                     btn.disabled = items.length > 0;
                     if (box && list) {
