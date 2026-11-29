@@ -16,7 +16,7 @@ export async function onRequest(context) {
     if (env.SUPABASE_URL && env.SUPABASE_KEY) {
         try {
             const vQuery = new URLSearchParams({
-                select: 'note',
+                select: 'merged_into',
                 license_plate: `eq.${plate}`,
                 limit: '1'
             });
@@ -31,10 +31,9 @@ export async function onRequest(context) {
             });
             if (vRes.ok) {
                 const vData = await vRes.json();
-                const vNote = vData && vData[0] && vData[0].note ? vData[0].note : '';
-                const mergedMatch = vNote.match(/\[MERGED_INTO:([^\]]+)\]/);
-                if (mergedMatch && mergedMatch[1] && mergedMatch[1] !== plate) {
-                    return Response.redirect(`https://www.vnbusarchive.io.vn/vehicle/${encodeURIComponent(mergedMatch[1])}`, 302);
+                const mergedInto = vData && vData[0] ? vData[0].merged_into : null;
+                if (mergedInto && mergedInto !== plate) {
+                    return Response.redirect(`https://www.vnbusarchive.io.vn/vehicle/${encodeURIComponent(mergedInto)}`, 302);
                 }
             }
         } catch (e) {}

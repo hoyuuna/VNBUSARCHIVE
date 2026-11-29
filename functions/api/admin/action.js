@@ -289,10 +289,9 @@ export async function onRequestPost(context) {
             if (!isSpecialRoute(route) && !isStoppedRoute(route)) {
                 // Xác định hồ sơ chính nếu biển số này đã được gộp vào xe khác ([MERGED_INTO:...] hoặc vehicle_history.plate)
                 let historyPlate = plate;
-                const { data: vehMeta } = await sbAdmin.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
-                const mergedMatch = vehMeta && vehMeta.note ? vehMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
-                if (mergedMatch && mergedMatch[1]) {
-                    historyPlate = mergedMatch[1];
+                const { data: vehMeta } = await sbAdmin.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                if (vehMeta && vehMeta.merged_into && vehMeta.merged_into !== plate) {
+                    historyPlate = vehMeta.merged_into;
                 } else {
                     const { data: linkedHist } = await sbAdmin.from('vehicle_history')
                         .select('license_plate')
@@ -302,12 +301,9 @@ export async function onRequestPost(context) {
                         .maybeSingle();
                     if (linkedHist && linkedHist.license_plate) {
                         historyPlate = linkedHist.license_plate;
-                        const oldNote = (vehMeta && vehMeta.note) ? vehMeta.note : '';
-                        if (!oldNote.includes(`[MERGED_INTO:${historyPlate}]`)) {
-                            await sbAdmin.from('vehicles')
-                                .update({ note: `${oldNote} [MERGED_INTO:${historyPlate}]`.trim() })
-                                .eq('license_plate', plate);
-                        }
+                        await sbAdmin.from('vehicles')
+                            .update({ merged_into: historyPlate })
+                            .eq('license_plate', plate);
                     }
                 }
 

@@ -1031,7 +1031,7 @@ Object.assign(window.app, {
                     const currentSuffix = parts[1] ? parseInt(parts[1]) : 0;
                     try {
                         const { data: existingVehicles } = await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('license_plate, model, note').ilike('license_plate', `${basePlate}%`),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
                         app.upload.existingVehiclesList = existingVehicles || [];
@@ -1066,9 +1066,8 @@ Object.assign(window.app, {
                         let hasApproved = false;
                         let recentPhotos = [];
                         let mergedTargetPlate = null;
-                        if (exactVehicle && exactVehicle.note) {
-                            const mMatch = exactVehicle.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (mMatch && mMatch[1] && mMatch[1] !== rawPlate) mergedTargetPlate = mMatch[1];
+                        if (exactVehicle && exactVehicle.merged_into && exactVehicle.merged_into !== rawPlate) {
+                            mergedTargetPlate = exactVehicle.merged_into;
                         }
                         if (!mergedTargetPlate) {
                             const { data: linkedHist } = await window.sb
@@ -1082,7 +1081,7 @@ Object.assign(window.app, {
                         }
                         const canonicalPlate = mergedTargetPlate || rawPlate;
                         const [mergedIntoCanonRes, canonHistRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${canonicalPlate}]%`),
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', canonicalPlate),
                             window.sb.from('vehicle_history').select('plate').eq('license_plate', canonicalPlate)
                         ]);
                         const linkedPlates = [...new Set([

@@ -4848,18 +4848,18 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const currentPlate = req.license_plate;
                             const targetPlate = d.target_plate;
                             if (targetPlate && currentPlate) {
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', targetPlate).maybeSingle();
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, merged_into').eq('license_plate', targetPlate).maybeSingle();
                                 if (!targetVeh) {
                                     const { data: srcVeh } = await window.sb.from('vehicles').select('model').eq('license_plate', currentPlate).maybeSingle();
                                     const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                         license_plate: targetPlate,
                                         model: srcVeh?.model || null,
-                                        note: null
+                                        note: null,
+                                        merged_into: null
                                     }, { onConflict: 'license_plate' });
                                     if (upVehErr) throw upVehErr;
-                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                    const newNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                    await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', targetPlate);
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                                 }
 
                                 await window.sb.from('vehicle_history')
@@ -4927,36 +4927,33 @@ if (cbQuality) newSubroles.push('quality_aud');
                             if (hasError) {
                                 return app.ui.showAlert("Có lỗi ở mốc thời gian lịch sử! Vui lòng kiểm tra và nhập đúng định dạng DD/MM/YYYY.");
                             }
-                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, note').eq('license_plate', targetPlate).maybeSingle();
+                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
                             if (!targetVeh) {
                                 const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
                                 const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                     license_plate: targetPlate,
                                     model: srcVeh?.model || null,
-                                    note: (srcVeh?.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim() || null
+                                    note: srcVeh?.note || null,
+                                    merged_into: null
                                 }, { onConflict: 'license_plate' });
                                 if (upVehErr) throw upVehErr;
-                            } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                const cleanedTargetNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                await window.sb.from('vehicles').update({ note: cleanedTargetNote }).eq('license_plate', targetPlate);
+                            } else if (targetVeh.merged_into) {
+                                await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                             }
-                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').or(`note.ilike.%[MERGED_INTO:${currentPlate}]%,note.ilike.%[MERGED_INTO:${targetPlate}]%`);
+                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                             if (unmergeCandidates) {
                                 for (const v of unmergeCandidates) {
                                     if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
-                                        const newNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                        await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                     }
                                 }
                             }
                             if (allOldPlates.length > 0) {
-                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', allOldPlates);
+                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                 if (existingOldVehicles && existingOldVehicles.length > 0) {
                                     for (const v of existingOldVehicles) {
-                                        const baseNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                        if (!(v.note || '').includes(`[MERGED_INTO:${targetPlate}]`)) {
-                                            const newNote = (baseNote + ` [MERGED_INTO:${targetPlate}]`).trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        if (v.merged_into !== targetPlate) {
+                                            await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
                                         }
                                     }
                                 }

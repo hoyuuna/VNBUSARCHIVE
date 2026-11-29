@@ -4315,7 +4315,7 @@ cleanupState: () => {
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         cardPromises.push((async () => {
                             try {
-                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, note, photos(type, status)' : 'license_plate, model, note, photos(status)';
+                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, merged_into, photos(type, status)' : 'license_plate, model, merged_into, photos(status)';
                                 let vQuery = window.sb.from('vehicles').select(selectStr).limit(15);
                                 if (filterType === 'plate') {
                                     searchWords.forEach(w => { vQuery = vQuery.ilike('license_plate', `%${app.utils.normalizePlateQuery(w)}%`); });
@@ -4337,7 +4337,6 @@ cleanupState: () => {
                                         const hasApproved = photos.some(p => p.status === 'approved' && (prefType === 'both' || p.type === prefType));
                                         return hasApproved;
                                     });
-                                    // Cũng kiểm tra các xe chưa có ảnh nhưng có lịch sử hoạt động (vd: xe mới đổi BKS)
                                     const noPhotoPlates = vData.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
                                     let histSet = new Set();
                                     if (noPhotoPlates.length > 0) {
@@ -4345,19 +4344,15 @@ cleanupState: () => {
                                         if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
                                     }
                                     const validRaw = vData.filter(v => candidates.includes(v) || histSet.has(v.license_plate));
-                                    const mergedTargets = [...new Set(validRaw.map(v => {
-                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        return (m && m[1] && m[1] !== v.license_plate) ? m[1] : null;
-                                    }).filter(Boolean))];
+                                    const mergedTargets = [...new Set(validRaw.map(v => (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : null).filter(Boolean))];
                                     const targetMap = {};
                                     if (mergedTargets.length > 0) {
-                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model, note').in('license_plate', mergedTargets);
+                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model').in('license_plate', mergedTargets);
                                         if (tData) tData.forEach(t => { targetMap[t.license_plate] = t; });
                                     }
                                     const seenPlates = new Set();
                                     validRaw.forEach(v => {
-                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        const resolvedPlate = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
+                                        const resolvedPlate = (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : v.license_plate;
                                         if (seenPlates.has(resolvedPlate)) return;
                                         seenPlates.add(resolvedPlate);
                                         const resolvedVeh = targetMap[resolvedPlate] || v;
@@ -9155,10 +9150,9 @@ Object.assign(window.app, {
                     if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-gray-400"></i> Đang tải...</td></tr>';
                     let historyPlate = plate;
                     try {
-                        const { data: vMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
-                        const mMatch = vMeta && vMeta.note ? vMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
-                        if (mMatch && mMatch[1]) {
-                            historyPlate = mMatch[1];
+                        const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vMeta && vMeta.merged_into && vMeta.merged_into !== plate) {
+                            historyPlate = vMeta.merged_into;
                         } else {
                             const { data: linkedHist } = await window.sb.from('vehicle_history')
                                 .select('license_plate')
@@ -9273,15 +9267,12 @@ Object.assign(window.app, {
                         app.vehicle.currentPage = 1;
                         const vehSize = app.vehicle.VEHICLE_PAGE_SIZE || 12;
                         const [vehicleRes, historyRes, mergedFromRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', plate).maybeSingle(),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').eq('license_plate', plate).maybeSingle(),
                             window.sb.from('vehicle_history').select('id, license_plate, plate, operator, route, note, effective_date, display_order').eq('license_plate', plate).order('display_order', { ascending: true }),
-                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${plate}]%`)
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', plate)
                         ]);
-                        if (vehicleRes.data && vehicleRes.data.note) {
-                            const match = vehicleRes.data.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (match && match[1] && match[1] !== plate) {
-                                return app.views.loadVehiclePage(match[1], forceRefresh);
-                            }
+                        if (vehicleRes.data && vehicleRes.data.merged_into && vehicleRes.data.merged_into !== plate) {
+                            return app.views.loadVehiclePage(vehicleRes.data.merged_into, forceRefresh);
                         }
                         let effectiveHistory = historyRes.data || [];
                         const mergedPlates = (mergedFromRes.data || []).map(v => v.license_plate).filter(Boolean);
@@ -18434,7 +18425,7 @@ Object.assign(window.app, {
                     const currentSuffix = parts[1] ? parseInt(parts[1]) : 0;
                     try {
                         const { data: existingVehicles } = await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('license_plate, model, note').ilike('license_plate', `${basePlate}%`),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
                         app.upload.existingVehiclesList = existingVehicles || [];
@@ -18469,9 +18460,8 @@ Object.assign(window.app, {
                         let hasApproved = false;
                         let recentPhotos = [];
                         let mergedTargetPlate = null;
-                        if (exactVehicle && exactVehicle.note) {
-                            const mMatch = exactVehicle.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (mMatch && mMatch[1] && mMatch[1] !== rawPlate) mergedTargetPlate = mMatch[1];
+                        if (exactVehicle && exactVehicle.merged_into && exactVehicle.merged_into !== rawPlate) {
+                            mergedTargetPlate = exactVehicle.merged_into;
                         }
                         if (!mergedTargetPlate) {
                             const { data: linkedHist } = await window.sb
@@ -18485,7 +18475,7 @@ Object.assign(window.app, {
                         }
                         const canonicalPlate = mergedTargetPlate || rawPlate;
                         const [mergedIntoCanonRes, canonHistRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${canonicalPlate}]%`),
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', canonicalPlate),
                             window.sb.from('vehicle_history').select('plate').eq('license_plate', canonicalPlate)
                         ]);
                         const linkedPlates = [...new Set([
@@ -23270,37 +23260,34 @@ Object.assign(window.app, {
                             try {
                                 const currentPlate = app.currentPlate;
                                 const allOldPlates = [...new Set([currentPlate, ...payload.map(p => p.plate)].filter(p => p && p !== targetPlate))];
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, note').eq('license_plate', targetPlate).maybeSingle();
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
                                 if (!targetVeh) {
                                     const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
                                     const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                         license_plate: targetPlate,
                                         model: srcVeh?.model || null,
-                                        note: (srcVeh?.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim() || null
+                                        note: srcVeh?.note || null,
+                                        merged_into: null
                                     }, { onConflict: 'license_plate' });
                                     if (upVehErr) throw upVehErr;
-                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                    const cleanedTargetNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                    await window.sb.from('vehicles').update({ note: cleanedTargetNote }).eq('license_plate', targetPlate);
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                                 }
-                                const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').or(`note.ilike.%[MERGED_INTO:${currentPlate}]%,note.ilike.%[MERGED_INTO:${targetPlate}]%`);
+                                const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                                 if (unmergeCandidates) {
                                     for (const v of unmergeCandidates) {
                                         if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
-                                            const newNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                            await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                             app.toast.show('info', 'Đã tách xe', `Hồ sơ xe ${v.license_plate} đã được khôi phục thành hồ sơ độc lập.`);
                                         }
                                     }
                                 }
                                 if (allOldPlates.length > 0) {
-                                    const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', allOldPlates);
+                                    const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                     if (existingOldVehicles && existingOldVehicles.length > 0) {
                                         for (const v of existingOldVehicles) {
-                                            const baseNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                            if (!(v.note || '').includes(`[MERGED_INTO:${targetPlate}]`)) {
-                                                const newNote = (baseNote + ` [MERGED_INTO:${targetPlate}]`).trim();
-                                                await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                            if (v.merged_into !== targetPlate) {
+                                                await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
                                                 app.toast.show('info', 'Đã gộp xe', `Dữ liệu từ xe ${v.license_plate} đã được tự động gộp sang xe ${targetPlate}.`);
                                             }
                                         }
@@ -23371,10 +23358,9 @@ Object.assign(window.app, {
                     };
                     try {
                         let historyPlate = plate;
-                        const { data: vehMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
-                        const mergedMatch = vehMeta && vehMeta.note ? vehMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
-                        if (mergedMatch && mergedMatch[1]) {
-                            historyPlate = mergedMatch[1];
+                        const { data: vehMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vehMeta && vehMeta.merged_into && vehMeta.merged_into !== plate) {
+                            historyPlate = vehMeta.merged_into;
                         } else {
                             const { data: linkedHist } = await window.sb.from('vehicle_history')
                                 .select('license_plate')
@@ -28519,18 +28505,18 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const currentPlate = req.license_plate;
                             const targetPlate = d.target_plate;
                             if (targetPlate && currentPlate) {
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', targetPlate).maybeSingle();
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, merged_into').eq('license_plate', targetPlate).maybeSingle();
                                 if (!targetVeh) {
                                     const { data: srcVeh } = await window.sb.from('vehicles').select('model').eq('license_plate', currentPlate).maybeSingle();
                                     const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                         license_plate: targetPlate,
                                         model: srcVeh?.model || null,
-                                        note: null
+                                        note: null,
+                                        merged_into: null
                                     }, { onConflict: 'license_plate' });
                                     if (upVehErr) throw upVehErr;
-                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                    const newNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                    await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', targetPlate);
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                                 }
 
                                 await window.sb.from('vehicle_history')
@@ -28598,36 +28584,33 @@ if (cbQuality) newSubroles.push('quality_aud');
                             if (hasError) {
                                 return app.ui.showAlert("Có lỗi ở mốc thời gian lịch sử! Vui lòng kiểm tra và nhập đúng định dạng DD/MM/YYYY.");
                             }
-                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, note').eq('license_plate', targetPlate).maybeSingle();
+                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
                             if (!targetVeh) {
                                 const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
                                 const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                     license_plate: targetPlate,
                                     model: srcVeh?.model || null,
-                                    note: (srcVeh?.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim() || null
+                                    note: srcVeh?.note || null,
+                                    merged_into: null
                                 }, { onConflict: 'license_plate' });
                                 if (upVehErr) throw upVehErr;
-                            } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                const cleanedTargetNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                await window.sb.from('vehicles').update({ note: cleanedTargetNote }).eq('license_plate', targetPlate);
+                            } else if (targetVeh.merged_into) {
+                                await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                             }
-                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').or(`note.ilike.%[MERGED_INTO:${currentPlate}]%,note.ilike.%[MERGED_INTO:${targetPlate}]%`);
+                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                             if (unmergeCandidates) {
                                 for (const v of unmergeCandidates) {
                                     if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
-                                        const newNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                        await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                     }
                                 }
                             }
                             if (allOldPlates.length > 0) {
-                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', allOldPlates);
+                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                 if (existingOldVehicles && existingOldVehicles.length > 0) {
                                     for (const v of existingOldVehicles) {
-                                        const baseNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                        if (!(v.note || '').includes(`[MERGED_INTO:${targetPlate}]`)) {
-                                            const newNote = (baseNote + ` [MERGED_INTO:${targetPlate}]`).trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        if (v.merged_into !== targetPlate) {
+                                            await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
                                         }
                                     }
                                 }

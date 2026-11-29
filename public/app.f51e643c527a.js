@@ -2403,12 +2403,13 @@ cleanupState: () => {
                 },
                 formatPlateInput: (el) => {
                     let val = el.value;
-                    const upperVal = val.toUpperCase();
-                    if (val !== upperVal) {
+                    const cleanedVal = val.replace(/\s+/g, '').toUpperCase();
+                    if (val !== cleanedVal) {
                         const start = el.selectionStart;
-                        const end = el.selectionEnd;
-                        el.value = upperVal;
-                        el.setSelectionRange(start, end);
+                        const diff = val.length - cleanedVal.length;
+                        el.value = cleanedVal;
+                        const newPos = Math.max(0, (start || 0) - diff);
+                        el.setSelectionRange(newPos, newPos);
                     }
                 },
                 formatDateInput: (el) => {
@@ -4314,8 +4315,8 @@ cleanupState: () => {
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         cardPromises.push((async () => {
                             try {
-                                let selectStr = app.preference.current !== 'both' ? '*, photos!inner(type, status)' : '*, photos!inner(status)';
-                                let vQuery = window.sb.from('vehicles').select(selectStr).eq('photos.status', 'approved').limit(10);
+                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, merged_into, photos(type, status)' : 'license_plate, model, merged_into, photos(status)';
+                                let vQuery = window.sb.from('vehicles').select(selectStr).limit(15);
                                 if (filterType === 'plate') {
                                     searchWords.forEach(w => { vQuery = vQuery.ilike('license_plate', `%${app.utils.normalizePlateQuery(w)}%`); });
                                 } else if (filterType === 'model') {
@@ -4328,17 +4329,40 @@ cleanupState: () => {
                                         else vQuery = vQuery.or(`model.ilike."%${safeW}%",note.ilike."%${safeW}%"`);
                                     });
                                 }
-                                vQuery = app.preference.applyFilter(vQuery, 'vehicles');
                                 const { data: vData } = await vQuery;
-                                if (vData) {
-                                    vData.forEach(v => {
+                                if (vData && vData.length > 0) {
+                                    const prefType = app.preference.current;
+                                    const candidates = vData.filter(v => {
+                                        const photos = v.photos || [];
+                                        const hasApproved = photos.some(p => p.status === 'approved' && (prefType === 'both' || p.type === prefType));
+                                        return hasApproved;
+                                    });
+                                    const noPhotoPlates = vData.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
+                                    let histSet = new Set();
+                                    if (noPhotoPlates.length > 0) {
+                                        const { data: hRows } = await window.sb.from('vehicle_history').select('license_plate').in('license_plate', noPhotoPlates);
+                                        if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
+                                    }
+                                    const validRaw = vData.filter(v => candidates.includes(v) || histSet.has(v.license_plate));
+                                    const mergedTargets = [...new Set(validRaw.map(v => (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : null).filter(Boolean))];
+                                    const targetMap = {};
+                                    if (mergedTargets.length > 0) {
+                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model').in('license_plate', mergedTargets);
+                                        if (tData) tData.forEach(t => { targetMap[t.license_plate] = t; });
+                                    }
+                                    const seenPlates = new Set();
+                                    validRaw.forEach(v => {
+                                        const resolvedPlate = (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : v.license_plate;
+                                        if (seenPlates.has(resolvedPlate)) return;
+                                        seenPlates.add(resolvedPlate);
+                                        const resolvedVeh = targetMap[resolvedPlate] || v;
                                         const iconClass = (app.preference.current === 'coach') ? 'fa-van-shuttle' : 'fa-bus';
                                         plateCards.push(`
-                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${app.utils.cleanText(v.license_plate)}')">
+                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${app.utils.cleanText(resolvedPlate)}')">
                                                 <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid ${iconClass}"></i></div>
                                                 <div class="overflow-hidden">
-                                                    <div class="font-bold text-black text-sm truncate">${app.utils.displayPlate(app.utils.cleanText(v.license_plate))}</div>
-                                                    <div class="text-xs text-gray-500 truncate" title="${app.utils.cleanText(v.model || '')}">${app.utils.cleanText(v.model || 'Chưa rõ Model')}</div>
+                                                    <div class="font-bold text-black text-sm truncate">${app.utils.displayPlate(app.utils.cleanText(resolvedPlate))}</div>
+                                                    <div class="text-xs text-gray-500 truncate" title="${app.utils.cleanText(resolvedVeh.model || '')}">${app.utils.cleanText(resolvedVeh.model || 'Chưa rõ Model')}</div>
                                                 </div>
                                             </div>
                                         `);
@@ -8893,14 +8917,6 @@ Object.assign(window.app, {
                     if (elInfoModel) elInfoModel.value = snapshot.model || 'Đã bị xóa';
                     if (elInfoLocation) {
                         elInfoLocation.value = photo.location || '---';
-                        const warningEl = document.getElementById('info-interior-warning');
-                        if (warningEl) {
-                            if ((photo.location || '').trim() === 'Chụp trong xe') {
-                                warningEl.classList.remove('hidden');
-                            } else {
-                                warningEl.classList.add('hidden');
-                            }
-                        }
                     }
                     if (elInfoNote) {
                         elInfoNote.value = photo.note || '---';
@@ -9132,12 +9148,27 @@ Object.assign(window.app, {
                     const tableContainer = document.getElementById('history-table-container');
                     const btnContainer = document.getElementById('btn-edit-history-container');
                     if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-gray-400"></i> Đang tải...</td></tr>';
+                    let historyPlate = plate;
+                    try {
+                        const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vMeta && vMeta.merged_into && vMeta.merged_into !== plate) {
+                            historyPlate = vMeta.merged_into;
+                        } else {
+                            const { data: linkedHist } = await window.sb.from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', plate)
+                                .neq('license_plate', plate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) historyPlate = linkedHist.license_plate;
+                        }
+                    } catch (e) {}
                     let isLocked = false;
                     if (tbody && app.currentPhoto && app.currentPhoto.status.startsWith('pending')) {
                         const { count } = await window.sb
                             .from('photos')
                             .select('id', { count: 'exact', head: true })
-                            .eq('license_plate', plate)
+                            .in('license_plate', [...new Set([plate, historyPlate])])
                             .eq('status', 'approved');
                         isLocked = (count || 0) === 0;
                     }
@@ -9159,7 +9190,7 @@ Object.assign(window.app, {
                     const { data: history } = await window.sb
                         .from('vehicle_history')
                         .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
-                        .eq('license_plate', plate);
+                        .eq('license_plate', historyPlate);
                     if (app.currentPlate !== plate) return;
                     let parsedHistory = (history || []).map(h => {
                         if (!h.effective_date && h.note) {
@@ -9235,19 +9266,31 @@ Object.assign(window.app, {
                     try {
                         app.vehicle.currentPage = 1;
                         const vehSize = app.vehicle.VEHICLE_PAGE_SIZE || 12;
-                        const [vehicleRes, historyRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', plate).maybeSingle(),
-                            window.sb.from('vehicle_history').select('id, license_plate, plate, operator, route, note, effective_date, display_order').eq('license_plate', plate).order('display_order', { ascending: true })
+                        const [vehicleRes, historyRes, mergedFromRes] = await Promise.all([
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').eq('license_plate', plate).maybeSingle(),
+                            window.sb.from('vehicle_history').select('id, license_plate, plate, operator, route, note, effective_date, display_order').eq('license_plate', plate).order('display_order', { ascending: true }),
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', plate)
                         ]);
-                        if (vehicleRes.data && vehicleRes.data.note) {
-                            const match = vehicleRes.data.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (match && match[1]) {
-                                app.toast.show('info', 'Chuyển hướng', `Xe ${plate} hiện nay đã là xe ${match[1]}!`);
-                                return app.views.loadVehiclePage(match[1], forceRefresh);
+                        if (vehicleRes.data && vehicleRes.data.merged_into && vehicleRes.data.merged_into !== plate) {
+                            return app.views.loadVehiclePage(vehicleRes.data.merged_into, forceRefresh);
+                        }
+                        let effectiveHistory = historyRes.data || [];
+                        const mergedPlates = (mergedFromRes.data || []).map(v => v.license_plate).filter(Boolean);
+                        if (effectiveHistory.length === 0 && mergedPlates.length > 0) {
+                            const { data: oldHist } = await window.sb.from('vehicle_history')
+                                .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
+                                .in('license_plate', mergedPlates)
+                                .order('display_order', { ascending: true });
+                            if (oldHist && oldHist.length > 0) effectiveHistory = oldHist;
+                        }
+                        if (effectiveHistory.length === 0 && mergedPlates.length === 0) {
+                            const { data: linkedRow } = await window.sb.from('vehicle_history').select('license_plate').eq('plate', plate).limit(1).maybeSingle();
+                            if (linkedRow && linkedRow.license_plate && linkedRow.license_plate !== plate) {
+                                return app.views.loadVehiclePage(linkedRow.license_plate, forceRefresh);
                             }
                         }
-                        const historyPlates = historyRes.data ? historyRes.data.map(h => h.plate).filter(Boolean) : [];
-                        const allPlatesToFetch = [...new Set([plate, ...historyPlates])];
+                        const historyPlates = effectiveHistory.map(h => h.plate).filter(Boolean);
+                        const allPlatesToFetch = [...new Set([plate, ...historyPlates, ...mergedPlates])];
                         let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                                 .in('license_plate', allPlatesToFetch)
                                 .eq('status', 'approved')
@@ -9266,7 +9309,7 @@ Object.assign(window.app, {
                         });
                         let vehicle = vehicleRes.data;
                         if (!vehicle) {
-                            if (allPhotos.length === 0) {
+                            if (allPhotos.length === 0 && effectiveHistory.length === 0 && mergedPlates.length === 0) {
                                 app.ui.showAlert("Không tìm thấy thông tin cho xe này.", () => app.views.loadHome());
                                 return;
                             }
@@ -9290,7 +9333,7 @@ Object.assign(window.app, {
                         const firstPagePhotos = allPhotos.slice(0, vehSize);
                         let topPhoto = null;
                         if (allPhotos.length > 0) {
-                            topPhoto = allPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || allPhotos[0];
+                            topPhoto = allPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || allPhotos[0];
                         }
                         const isCoach = topPhoto && topPhoto.type === 'coach';
                         const topUploader = topPhoto ? app.utils.formatProfileDisplay(topPhoto.profiles) : null;
@@ -9300,7 +9343,7 @@ Object.assign(window.app, {
                         const topUploaderBadges = (topPhoto && topUploader && !topUploader.isBanned)
                             ? app.utils.getBadgesHTML(topPhoto.profiles?.id, topPhoto.profiles?.role, topPhoto.profiles?.subroles)
                             : '';
-                        let rawHistory = historyRes.data || [];
+                        let rawHistory = effectiveHistory;
                         let historyData = rawHistory.map(h => {
                             if (!h.effective_date && h.note) {
                                 const dateMatch = h.note.match(/Từ ngày:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
@@ -9472,7 +9515,7 @@ let currentRouteProvName = null;
                                 <span id="crumb-vehicle-profile" class="font-bold text-black shrink min-w-0 block">${app.utils.displayPlate(vehicle.license_plate)}</span>
                             </div>
                             <div class="vehicle-hero-banner rounded-lg border border-black dark:border-white bg-black text-white relative overflow-hidden mb-3 shadow-sm">
-                                <div class="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-black overflow-hidden flex items-center justify-center">
+                                <div class="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-black overflow-hidden flex items-end justify-center">
                                     ${topPhoto ? `
                                     <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(topPhoto.url, 'vehicle-top.jpg', 'full')}" onerror="app.utils.fallbackHeroImage(this, 'vehiclePhotosCache', 0)" onclick="app.views.loadDetail(${topPhoto.id})" class="absolute inset-0 w-full h-full object-cover object-center block cursor-pointer transition duration-300">
                                     ` : `
@@ -9957,7 +10000,7 @@ let currentRouteProvName = null;
                         app.operator.totalPages = Math.ceil(app.operator.totalCount / opSize);
 
                         // Xử lý Hero Banner & Uploader cho ĐVVH
-                        let opTopPhoto = app.operatorPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.operatorPhotos[0] || null;
+                        let opTopPhoto = app.operatorPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.operatorPhotos[0] || null;
                         if (!opTopPhoto && childOps && childOps.length > 0) {
                             try {
                                 const childNames = childOps.map(c => c.operator_name).filter(Boolean);
@@ -9973,7 +10016,7 @@ let currentRouteProvName = null;
                                     cq = app.preference.applyFilter(cq);
                                     const { data: cData } = await cq;
                                     if (cData && cData.length > 0) {
-                                        opTopPhoto = cData.find(p => (p.location || '').trim() !== 'Chụp trong xe') || cData[0];
+                                        opTopPhoto = cData.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || cData[0];
                                     }
                                 }
                             } catch (e) { console.warn("Lỗi tìm ảnh mới nhất từ ĐVVH con:", e); }
@@ -10904,7 +10947,7 @@ Object.assign(window.app, {
                             let selectStr = col;
                             if (fieldKey === 'license_plate') {
                                 table = 'vehicles';
-                                selectStr = 'license_plate, photos!inner(status)';
+                                selectStr = 'license_plate, note, photos(status)';
                             } else if (fieldKey === 'uploader') {
                                 table = 'profiles';
                                 col = 'username';
@@ -10913,8 +10956,6 @@ Object.assign(window.app, {
                             let sbQuery = window.sb.from(table).select(selectStr);
                             if (table === 'photos') {
                                 sbQuery = sbQuery.eq('status', 'approved').not(col, 'is', null).neq(col, '').neq(col, '---');
-                            } else if (table === 'vehicles') {
-                                sbQuery = sbQuery.eq('photos.status', 'approved');
                             }
                             let normalizedQuery = query.toLowerCase().trim();
                             if (fieldKey === 'license_plate') normalizedQuery = app.utils.normalizePlateQuery(normalizedQuery);
@@ -10922,9 +10963,23 @@ Object.assign(window.app, {
                             const { data } = await sbQuery.limit(30).abortSignal(controller.signal);
                             if (data && data.length > 0) {
                                 const uniqueVals = new Set();
-                                data.forEach(item => {
-                                    if (item[col]) uniqueVals.add(String(item[col]));
-                                });
+                                if (table === 'vehicles') {
+                                    const noPhotoPlates = data.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
+                                    let histSet = new Set();
+                                    if (noPhotoPlates.length > 0) {
+                                        const { data: hRows } = await window.sb.from('vehicle_history').select('license_plate').in('license_plate', noPhotoPlates);
+                                        if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
+                                    }
+                                    data.forEach(item => {
+                                        const hasApproved = (item.photos || []).some(p => p.status === 'approved');
+                                        if (!hasApproved && !histSet.has(item.license_plate)) return;
+                                        if (item.license_plate) uniqueVals.add(String(item.license_plate));
+                                    });
+                                } else {
+                                    data.forEach(item => {
+                                        if (item[col]) uniqueVals.add(String(item[col]));
+                                    });
+                                }
                                 const valList = Array.from(uniqueVals).slice(0, 10);
                                 if (valList.length > 0) {
                                     const html = valList.map(v => {
@@ -10999,7 +11054,11 @@ Object.assign(window.app, {
                             const fetchSugs = async (table, col, label) => {
                                 let selectStr = col;
                                 if (table === 'vehicles') {
-                                    selectStr = `${col}, photos!inner(status, profiles!inner(ban_status)${app.preference.current !== 'both' ? ', type' : ''})`;
+                                    if (col === 'license_plate') {
+                                        selectStr = `${col}, note, photos(status, profiles(ban_status)${app.preference.current !== 'both' ? ', type' : ''})`;
+                                    } else {
+                                        selectStr = `${col}, photos!inner(status, profiles!inner(ban_status)${app.preference.current !== 'both' ? ', type' : ''})`;
+                                    }
                                 }
                                 if (table === 'photos') {
                                     if (col === 'route_no') selectStr = 'route_no, borrowed_route, license_plate, profiles!inner(ban_status)';
@@ -11008,14 +11067,16 @@ Object.assign(window.app, {
                                 let sbQuery = window.sb.from(table).select(selectStr);
                                 if (table === 'photos') {
                                     sbQuery = sbQuery.eq('status', 'approved').filter('profiles.ban_status->>banned', 'neq', 'true').not(col, 'is', null).neq(col, '').neq(col, '---');
-                                } else if (table === 'vehicles') {
+                                } else if (table === 'vehicles' && col !== 'license_plate') {
                                     sbQuery = sbQuery.eq('photos.status', 'approved').filter('photos.profiles.ban_status->>banned', 'neq', 'true');
                                 }
                                 searchWords.forEach(word => {
                                     if (col === 'license_plate') sbQuery = sbQuery.ilike(col, `%${app.utils.normalizePlateQuery(word)}%`);
                                     else sbQuery = sbQuery.ilike(col, `%${word}%`);
                                 });
-                                sbQuery = app.preference.applyFilter(sbQuery, table);
+                                if (table !== 'vehicles' || col !== 'license_plate') {
+                                    sbQuery = app.preference.applyFilter(sbQuery, table);
+                                }
                                 let data = [];
                                 if (table === 'photos' && col === 'operator') {
                                     let infoQuery = window.sb.from('operator_info').select('operator_name');
@@ -11087,7 +11148,20 @@ Object.assign(window.app, {
                                         vals = [...new Set(vals)];
                                     }
                                     if (col === 'license_plate') {
-                                        const basePlates = vals.filter(p => !/-\d+$/.test(p));
+                                        const prefType = app.preference.current;
+                                        const noPhotoPlates = data.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
+                                        let histSet = new Set();
+                                        if (noPhotoPlates.length > 0) {
+                                            const { data: hRows } = await window.sb.from('vehicle_history').select('license_plate').in('license_plate', noPhotoPlates);
+                                            if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
+                                        }
+                                        const resolvedList = [];
+                                        data.forEach(v => {
+                                            const hasApproved = (v.photos || []).some(p => p.status === 'approved' && !p.profiles?.ban_status?.banned && (prefType === 'both' || p.type === prefType));
+                                            if (!hasApproved && !histSet.has(v.license_plate)) return;
+                                            if (v.license_plate) resolvedList.push(v.license_plate.trim());
+                                        });
+                                        const basePlates = resolvedList.filter(p => !/-\d+$/.test(p));
                                         const uniqueBases = [...new Set(basePlates.map(p => p.replace(/-\d+$/, '')))];
                                         return uniqueBases.map(val => ({ text: val, label }));
                                     }
@@ -12083,8 +12157,12 @@ Object.assign(window.app, {
                 } else if (topic === 'policy_violation') {
                     if (data.status !== 'approved') throw new Error("Chỉ có thể báo cáo các tác phẩm đã được duyệt trên hệ thống.");
                 }
+                const proxyUrl = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
+                    throw new Error("Ảnh đã bị xóa khỏi hệ thống.");
+                }
                 app.contact.currentPreviewId = photoId;
-                imgEl.src = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                imgEl.src = proxyUrl;
                 document.getElementById('contact-preview-plate').innerText = app.utils.displayPlate(data.license_plate);
                 document.getElementById('contact-preview-op').innerText = data.operator || 'N/A';
             } catch (err) {
@@ -12124,8 +12202,12 @@ Object.assign(window.app, {
                 if (!app.user || data.uploader_id !== app.user.id) {
                     throw new Error("Đây không phải là ảnh do bạn đăng tải! Vui lòng chỉ chọn link ảnh của chính bạn trên hệ thống.");
                 }
+                const proxyUrl = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
+                    throw new Error("Ảnh đã bị xóa khỏi hệ thống.");
+                }
                 app.contact.currentOrigPreviewId = photoId;
-                if (imgEl) imgEl.src = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                if (imgEl) imgEl.src = proxyUrl;
                 document.getElementById('contact-orig-preview-plate').innerText = app.utils.displayPlate(data.license_plate);
                 document.getElementById('contact-orig-preview-op').innerText = data.operator || 'N/A';
             } catch (err) {
@@ -13710,7 +13792,7 @@ Object.assign(window.app, {
                         app.model.totalPages = Math.ceil(app.model.totalCount / mdlSize);
 
                         // Xử lý Hero Banner & Uploader cho Dòng xe
-                        const mdlTopPhoto = app.model.modelPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.model.modelPhotos[0] || null;
+                        const mdlTopPhoto = app.model.modelPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.model.modelPhotos[0] || null;
                         const mdlBanner = document.getElementById('model-hero-banner');
                         const mdlHeroImg = document.getElementById('model-hero-img');
                         const mdlPlaceholder = document.getElementById('model-hero-placeholder');
@@ -14195,7 +14277,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         app.route.totalPages = Math.ceil(app.route.totalCount / app.route.ROUTE_PAGE_SIZE);
 
                         // Xử lý Hero Banner & Uploader cho Tuyến xe
-                        const rteTopPhoto = app.route.routePhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.route.routePhotos[0] || null;
+                        const rteTopPhoto = app.route.routePhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.route.routePhotos[0] || null;
                         const rteBanner = document.getElementById('route-hero-banner');
                         const rteHeroImg = document.getElementById('route-hero-img');
                         const rtePlaceholder = document.getElementById('route-hero-placeholder');
@@ -14384,8 +14466,17 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         
                         document.getElementById('rte-stat-vehicles').innerText = app.utils.formatCompact(activeVehiclesCount);
                         
-                        // Xác định danh sách đơn vị vận hành và dòng xe hiển thị
-                        let dominantOps = Object.keys(activeOpCounts).sort((a, b) => activeOpCounts[b] - activeOpCounts[a]);
+                        // Xác định đơn vị vận hành và dòng xe hiển thị: Chỉ lấy từ ảnh mới nhất trên tuyến
+                        let dominantOps = [];
+                        if (app.route.routePhotos && app.route.routePhotos.length > 0) {
+                            const latestPhotoWithOp = app.route.routePhotos.find(p => {
+                                const op = p.operator?.trim();
+                                return op && op !== '---' && op !== 'N/A';
+                            });
+                            if (latestPhotoWithOp) {
+                                dominantOps = [latestPhotoWithOp.operator.trim()];
+                            }
+                        }
                         
                         // Dòng xe trong route: Chỉ lấy dòng xe của ảnh mới nhất trên tuyến
                         let dominantModels = [];
@@ -14394,18 +14485,6 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                             if (latestPhotoWithModel) {
                                 dominantModels = [latestPhotoWithModel.vehicles.model.trim()];
                             }
-                        }
-                        
-                        // Nếu không có xe nào đang hoạt động (ví dụ tuyến đã ngừng hoặc thiếu lịch sử), lấy đơn vị vận hành theo dữ liệu ảnh của tuyến làm dự phòng
-                        if (dominantOps.length === 0 && app.route.routePhotos.length > 0) {
-                            const fallbackOpCounts = {};
-                            app.route.routePhotos.forEach(p => {
-                                const op = p.operator?.trim();
-                                if (op && op !== '---' && op !== 'N/A') {
-                                    fallbackOpCounts[op] = (fallbackOpCounts[op] || 0) + 1;
-                                }
-                            });
-                            dominantOps = Object.keys(fallbackOpCounts).sort((a, b) => fallbackOpCounts[b] - fallbackOpCounts[a]);
                         }
                         
                         renderInfoValue(opEl, dominantOps, op => app.utils.navigate('/operator/' + encodeURIComponent(op)));
@@ -17629,6 +17708,7 @@ Object.assign(window.app, {
                             if (canOverwriteModel) { modelInput.value = ''; app.upload.autoFilledData.model = ''; }
                         }
                     } catch (e) { console.error("Lỗi Auto-fill đơn vị vận hành:", e); }
+                    finally { app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist(); }
                 },
                  applyPreferenceUI: () => {
                     const warningEl = document.getElementById('upload-pref-warning');
@@ -17787,10 +17867,8 @@ Object.assign(window.app, {
                         warningEl.classList.remove('flex');
                         if (app.upload.isBlockedByModelDuplicate) {
                             app.upload.isBlockedByModelDuplicate = false;
-                            if (btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !document.getElementById('duplicate-warning-msg')) {
-                                btnSubmit.disabled = false;
-                            }
                         }
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     };
                     if (!rawPlate || !currentModel) { resetWarning(); return; }
                     const parts = rawPlate.split('-');
@@ -17811,6 +17889,7 @@ Object.assign(window.app, {
                     if (duplicateVehicle) {
                         app.upload.isBlockedByModelDuplicate = true;
                         if (btnSubmit) btnSubmit.disabled = true;
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                         warningEl.innerHTML = `
                             <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5 text-sm"></i>
                             <p class="text-[11px] font-bold text-red-700 leading-snug m-0">
@@ -17833,6 +17912,11 @@ Object.assign(window.app, {
                     const valDate = dateInput.value;
                     const oldWarning = document.getElementById('duplicate-warning-msg');
                     if (oldWarning) oldWarning.remove();
+                    const interiorAlertEl = document.getElementById('up-interior-alert');
+                    const interiorAlertMsg = document.getElementById('up-interior-alert-msg');
+                    if (interiorAlertEl) interiorAlertEl.classList.add('hidden');
+                    app.upload.isBlockedByInteriorLimit = false;
+
                     if (!document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !app.upload.isBlockedByModelDuplicate) {
                         btnSubmit.disabled = false;
                     }
@@ -17848,17 +17932,19 @@ Object.assign(window.app, {
                         const startOfNextMonth = new Date(Date.UTC(year, month + 1, 1, 0, 0, 0)).toISOString();
 
                         // Đếm số ảnh của xe này đang nằm trong hàng đợi tải lên cục bộ trong tháng hiện tại
-                        const queuedCount = (app.upload.uploadQueue || []).filter(item => item.plate === cleanPlate).length;
+                        const linkedPlates = (app.upload.linkedPlatesMap && app.upload.linkedPlatesMap[cleanPlate]) ? app.upload.linkedPlatesMap[cleanPlate] : [cleanPlate];
+                        const queuedCount = (app.upload.uploadQueue || []).filter(item => linkedPlates.includes(item.plate)).length;
 
                         const valLocation = document.getElementById('up-location').value.trim();
                         const isInterior = valLocation === 'Chụp trong xe';
+                        const isDocChecked = document.getElementById('up-is-documentary')?.checked || false;
 
                         const [monthRes, dateRes, vehicleApprovedRes] = await Promise.all([
                             window.sb
                                 .from('photos')
                                 .select('id', { count: 'exact' })
                                 .eq('uploader_id', app.user.id)
-                                .eq('license_plate', cleanPlate)
+                                .in('license_plate', linkedPlates)
                                 .neq('status', 'denied')
                                 .gte('created_at', startOfMonth)
                                 .lt('created_at', startOfNextMonth),
@@ -17866,38 +17952,30 @@ Object.assign(window.app, {
                                 .from('photos')
                                 .select('taken_at, location')
                                 .eq('uploader_id', app.user.id)
-                                .eq('license_plate', cleanPlate)
+                                .in('license_plate', linkedPlates)
                                 .neq('status', 'denied') : Promise.resolve({ data: [] }),
-                            isInterior ? window.sb
+                            (isInterior && !isDocChecked) ? window.sb
                                 .from('photos')
                                 .select('id, location')
-                                .eq('license_plate', cleanPlate)
+                                .in('license_plate', linkedPlates)
                                 .eq('status', 'approved') : Promise.resolve({ data: [] })
                         ]);
 
                         if (myToken !== app.upload._dupToken) return;
 
-                        if (isInterior) {
+                        if (isInterior && !isDocChecked) {
                             const approvedPhotos = vehicleApprovedRes.data || [];
                             const totalApproved = approvedPhotos.length;
                             const approvedInterior = approvedPhotos.filter(p => (p.location || '').trim() === 'Chụp trong xe').length;
                             const maxInteriorAllowed = Math.floor(totalApproved / 10);
 
                             if (totalApproved < 10 || approvedInterior >= maxInteriorAllowed) {
+                                app.upload.isBlockedByInteriorLimit = true;
                                 btnSubmit.disabled = true;
-                                const existing = document.getElementById('duplicate-warning-msg');
-                                if (existing) return;
-                                const warningEl = document.createElement('div');
-                                warningEl.id = 'duplicate-warning-msg';
-                                warningEl.className = 'mt-3 p-3 bg-red-50 border border-red-200 rounded-lg shadow-sm flex items-start gap-2.5 fade-zoom-in';
-                                warningEl.innerHTML = `
-                                    <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5 text-sm"></i>
-                                    <p class="text-[11px] font-bold text-red-700 leading-snug m-0">
-                                        Không thể đăng ảnh nội thất: Xe này hiện có ${totalApproved} ảnh đã duyệt (${approvedInterior} ảnh nội thất). Ảnh nội thất chỉ được chiếm tối đa 10% tổng số ảnh của xe (cần tối thiểu 10 ảnh đã duyệt cho ảnh nội thất đầu tiên, 20 ảnh cho ảnh thứ 2).
-                                    </p>
-                                `;
-                                const plateContainer = plateInput.closest('div[x-data]') || plateInput.parentElement;
-                                plateContainer.appendChild(warningEl);
+                                if (interiorAlertEl && interiorAlertMsg) {
+                                    interiorAlertMsg.innerText = `Chưa đủ điều kiện đăng ảnh nội thất: Ảnh nội thất chỉ được chiếm tối đa 10% tổng số ảnh của xe và cần tối thiểu 10 ảnh đã duyệt cho ảnh đầu tiên.`;
+                                    interiorAlertEl.classList.remove('hidden');
+                                }
                                 return;
                             }
                         }
@@ -17949,11 +18027,14 @@ Object.assign(window.app, {
                         }
                     } catch (err) {
                         console.error("Lỗi realtime kiểm tra giới hạn xe:", err);
+                    } finally {
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     }
                 },
                 toggleInsideVehicle: (checked) => {
                     const locInput = document.getElementById('up-location');
                     const warningEl = document.getElementById('up-interior-warning');
+                    const interiorAlertEl = document.getElementById('up-interior-alert');
                     if (checked) {
                         locInput.value = 'Chụp trong xe';
                         locInput.disabled = true;
@@ -17962,6 +18043,8 @@ Object.assign(window.app, {
                         if (locInput.value === 'Chụp trong xe') locInput.value = '';
                         locInput.disabled = false;
                         if (warningEl) warningEl.classList.add('hidden');
+                        if (interiorAlertEl) interiorAlertEl.classList.add('hidden');
+                        app.upload.isBlockedByInteriorLimit = false;
                     }
                     app.upload.checkDuplicateRealtime();
                 },
@@ -18258,6 +18341,11 @@ Object.assign(window.app, {
                 },
                 updateBlurBtn: () => {
                     const count = document.querySelectorAll('.blur-panel').length;
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+                    if (faceBlurCb) {
+                        faceBlurCb.checked = count > 0;
+                    }
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     const btn = document.getElementById('btn-add-blur');
                     if (btn) {
                         btn.innerHTML = `<i class="fa-solid fa-droplet-slash"></i> Làm mờ`;
@@ -18300,7 +18388,7 @@ Object.assign(window.app, {
                         const btnCoach = document.getElementById('btn-type-coach');
                         if(btnBus) btnBus.classList.remove('opacity-60', 'opacity-80', 'cursor-not-allowed');
                         if(btnCoach) btnCoach.classList.remove('opacity-60', 'opacity-80', 'cursor-not-allowed');
-                        if(btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600')) btnSubmit.disabled = false;
+                        if(btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !app.upload.isBlockedByInteriorLimit) btnSubmit.disabled = false;
                     };
                     if (rawPlate.startsWith('80')) {
                         unlockUI();
@@ -18337,7 +18425,7 @@ Object.assign(window.app, {
                     const currentSuffix = parts[1] ? parseInt(parts[1]) : 0;
                     try {
                         const { data: existingVehicles } = await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('license_plate, model').ilike('license_plate', `${basePlate}%`),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
                         app.upload.existingVehiclesList = existingVehicles || [];
@@ -18368,21 +18456,59 @@ Object.assign(window.app, {
                                 return;
                             }
                         }
-                        const exactVehicle = existingVehicles?.find(v => v.license_plate === rawPlate);
+                        let exactVehicle = existingVehicles?.find(v => v.license_plate === rawPlate);
                         let hasApproved = false;
                         let recentPhotos = [];
-                        if (exactVehicle) {
-                            const { data } = await window.sb
-                                .from('photos')
-                                .select('operator, route_no, borrowed_route, type, taken_at, created_at')
-                                .eq('license_plate', rawPlate)
-                                .eq('status', 'approved')
-                                .order('taken_at', { ascending: false, nullsFirst: false })
-                                .order('created_at', { ascending: false })
-                                .limit(50);
-                            recentPhotos = data || [];
-                            hasApproved = recentPhotos.length > 0;
+                        let mergedTargetPlate = null;
+                        if (exactVehicle && exactVehicle.merged_into && exactVehicle.merged_into !== rawPlate) {
+                            mergedTargetPlate = exactVehicle.merged_into;
                         }
+                        if (!mergedTargetPlate) {
+                            const { data: linkedHist } = await window.sb
+                                .from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', rawPlate)
+                                .neq('license_plate', rawPlate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) mergedTargetPlate = linkedHist.license_plate;
+                        }
+                        const canonicalPlate = mergedTargetPlate || rawPlate;
+                        const [mergedIntoCanonRes, canonHistRes] = await Promise.all([
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', canonicalPlate),
+                            window.sb.from('vehicle_history').select('plate').eq('license_plate', canonicalPlate)
+                        ]);
+                        const linkedPlates = [...new Set([
+                            rawPlate,
+                            canonicalPlate,
+                            ...(mergedIntoCanonRes.data || []).map(v => v.license_plate),
+                            ...(canonHistRes.data || []).map(h => h.plate)
+                        ].filter(Boolean))];
+                        app.upload.linkedPlatesMap = app.upload.linkedPlatesMap || {};
+                        app.upload.linkedPlatesMap[rawPlate] = linkedPlates;
+
+                        if (!exactVehicle && canonicalPlate !== rawPlate) {
+                            const { data: canonVeh } = await window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', canonicalPlate).maybeSingle();
+                            if (canonVeh) exactVehicle = canonVeh;
+                        }
+                        if (exactVehicle && !exactVehicle.model && linkedPlates.length > 1) {
+                            const { data: linkedModelVeh } = await window.sb.from('vehicles').select('model').in('license_plate', linkedPlates).not('model', 'is', null).neq('model', '').limit(1).maybeSingle();
+                            if (linkedModelVeh && linkedModelVeh.model) exactVehicle.model = linkedModelVeh.model;
+                        }
+                        if (!exactVehicle && linkedPlates.length > 1) {
+                            const { data: linkedVeh } = await window.sb.from('vehicles').select('license_plate, model, note').in('license_plate', linkedPlates).limit(1).maybeSingle();
+                            if (linkedVeh) exactVehicle = linkedVeh;
+                        }
+                        const { data: linkedPhotosData } = await window.sb
+                            .from('photos')
+                            .select('operator, route_no, borrowed_route, type, taken_at, created_at')
+                            .in('license_plate', linkedPlates)
+                            .eq('status', 'approved')
+                            .order('taken_at', { ascending: false, nullsFirst: false })
+                            .order('created_at', { ascending: false })
+                            .limit(50);
+                        recentPhotos = linkedPhotosData || [];
+                        hasApproved = recentPhotos.length > 0;
                         if (exactVehicle && hasApproved) {
                             app.vehicleLocked = true;
                             app.currentVehicle = exactVehicle;
@@ -18418,7 +18544,7 @@ Object.assign(window.app, {
                                             if(btnCoach) btnCoach.classList.remove('opacity-50', 'pointer-events-none');
                                             app.upload.selectType(dbType, true);
                                             const submitBtn = document.getElementById('btn-submit');
-                                            if(submitBtn && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600')) submitBtn.disabled = false;
+                                            if(submitBtn && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !app.upload.isBlockedByInteriorLimit) submitBtn.disabled = false;
                                         },
                                         () => {
                                             const submitBtn = document.getElementById('btn-submit');
@@ -18445,7 +18571,7 @@ Object.assign(window.app, {
                             const { data: shootersData } = await window.sb
                                 .from('photos')
                                 .select('profiles(username, ban_status)')
-                                .eq('license_plate', rawPlate)
+                                .in('license_plate', linkedPlates)
                                 .eq('status', 'approved');
                             let shootersText = "";
                             if (shootersData && shootersData.length > 0) {
@@ -18460,7 +18586,10 @@ Object.assign(window.app, {
                                 const links = otherGens.map(v => `<a href="javascript:void(0)" onclick="document.getElementById('up-plate').value='${v.license_plate}'; app.upload.checkPlate('${v.license_plate}')" class="text-blue-600 hover:underline font-bold">${v.license_plate}</a>`).join(' hoặc ');
                                 suggestionHtml = `<span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
                             }
-                            const finalText = [shootersText, suggestionHtml].filter(Boolean).join('<br>');
+                            const mergedNotice = mergedTargetPlate
+                                ? `Biển số này đã được liên kết với hồ sơ xe <b>${app.utils.escapeHtml(mergedTargetPlate)}</b>.`
+                                : '';
+                            const finalText = [mergedNotice, shootersText, suggestionHtml].filter(Boolean).join('<br>');
                             msg.innerHTML = finalText;
                             msg.className = "text-xs mt-1 text-black";
                         } else {
@@ -18473,6 +18602,7 @@ Object.assign(window.app, {
                             app.upload.autoFillOperatorByRoute();
                         }
                         app.upload.checkDuplicateRealtime();
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     } catch (err) {
                         unlockUI();
                         msg.innerText = "Mất kết nối server, vui lòng nhập lại BKS.";
@@ -18525,6 +18655,7 @@ Object.assign(window.app, {
                     activeBtn.querySelector('p').classList.remove('text-gray-500');
                     activeBtn.querySelector('p').classList.add('text-gray-300');
                     app.upload.toggleRoute(type);
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                 },
                 toggleColor: (isBlack) => {
                     app.wmState.color = isBlack ? 'black' : 'white';
@@ -19170,6 +19301,7 @@ Object.assign(window.app, {
                     app.crop.savedState = null;
                     app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                     if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     const upCamera = document.getElementById('up-camera');
                     if (upCamera) upCamera.value = 'N/A';
                     const upExif = document.getElementById('up-exif-params');
@@ -19190,6 +19322,7 @@ Object.assign(window.app, {
                     if (!file) return;
                     app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                     if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     app.upload._faceAutoRun = false;
                     app.crop.sourceImage = null;
                     app.crop.originalFile = null;
@@ -19557,6 +19690,7 @@ Object.assign(window.app, {
                                     if (!isRawFile && !isRawExtracted && h < 1080 && w < 1080) {
                                         app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                                         if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                                         app.ui.showAlert(`Độ phân giải ảnh quá thấp (${w}x${h}). Yêu cầu chiều cao tối thiểu 1080px.`);
                                         const fileInput = document.getElementById('up-file');
                                         if (fileInput) fileInput.value = ''; URL.revokeObjectURL(newUrl); URL.revokeObjectURL(url);
@@ -19600,6 +19734,7 @@ Object.assign(window.app, {
                     } catch (errorMsg) {
                         app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                         if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                         app.ui.showAlert(errorMsg);
                         const fileInput = document.getElementById('up-file');
                         if (fileInput) fileInput.value = ''; 
@@ -19626,6 +19761,7 @@ Object.assign(window.app, {
                     app.upload.basePreviewImage.src = url;
                     document.getElementById('preview-box').classList.remove('hidden');
                     document.getElementById('drop-zone').classList.add('hidden');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     if (app.upload.restoreDropZone) app.upload.restoreDropZone();
                     const previewImg = document.getElementById('preview-img');
                     if (!previewImg) return;
@@ -19922,6 +20058,71 @@ Object.assign(window.app, {
                     document.addEventListener('mouseup', onEnd);
                     document.addEventListener('touchend', onEnd);
                 },
+                updateSubmitChecklist: () => {
+                    const form = document.getElementById('upload-form');
+                    if (form && !form.dataset.checklistBound) {
+                        form.dataset.checklistBound = '1';
+                        const onFormChange = () => app.upload.updateSubmitChecklist();
+                        form.addEventListener('input', onFormChange);
+                        form.addEventListener('change', onFormChange);
+                    }
+                    const btn = document.getElementById('btn-submit');
+                    const box = document.getElementById('up-submit-checklist');
+                    const list = document.getElementById('up-submit-checklist-items');
+                    if (!btn || btn.dataset.submitting === "true") return;
+
+                    const items = [];
+                    if (!app.rawFile) items.push("Chọn ảnh xe để tải lên");
+                    if (app.username && app.utils.isValidUsername && !app.utils.isValidUsername(app.username)) {
+                        items.push("Đổi tên hiển thị hợp lệ trong mục Tài khoản");
+                    }
+                    const q = app.upload.currentQuota;
+                    if (q && q.limit !== null && q.count >= q.limit) {
+                        items.push("Chờ lượt đăng ảnh mới");
+                    }
+                    if (app.upload.isBlockedByModelDuplicate) {
+                        items.push("Sửa dòng xe không trùng với xe cùng biển số");
+                    }
+                    if (app.upload.isBlockedByInteriorLimit) {
+                        items.push("Xe chưa đủ điều kiện đăng ảnh nội thất");
+                    }
+                    if (document.getElementById('duplicate-warning-msg')) {
+                        items.push("Khắc phục cảnh báo trùng ngày chụp / giới hạn đăng tải");
+                    }
+
+                    const valType = document.getElementById('up-type')?.value || '';
+                    const valPlate = document.getElementById('up-plate')?.value.trim() || '';
+                    const valDate = document.getElementById('up-date')?.value || '';
+                    const routeEl = document.getElementById('up-route');
+                    const valRoute = (routeEl?.dataset?.routeName || routeEl?.value || '').trim();
+                    const valOp = document.getElementById('up-operator')?.value.trim() || '';
+                    const valModel = document.getElementById('up-model')?.value.trim() || '';
+                    const valLoc = document.getElementById('up-location')?.value.trim() || '';
+                    const isDocChecked = document.getElementById('up-is-documentary')?.checked || false;
+                    const modNoteVal = document.getElementById('up-mod-note')?.value.trim() || '';
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+
+                    if (!valType) items.push("Chọn loại xe");
+                    if (!valPlate) items.push("Nhập biển kiểm soát");
+                    if (!valDate) items.push("Chọn ngày chụp");
+                    if (!valRoute) items.push("Chọn mã số tuyến / lộ trình");
+                    if (!valOp) items.push("Nhập đơn vị vận hành");
+                    if (!valModel) items.push("Nhập dòng xe");
+                    if (!valLoc) items.push("Chọn hoặc nhập vị trí chụp");
+                    if (isDocChecked && !modNoteVal) items.push("Nhập ghi chú dành cho kiểm duyệt");
+                    if (faceBlurCb && !faceBlurCb.checked) items.push("Xác nhận đã làm mờ khuôn mặt");
+
+                    btn.disabled = items.length > 0;
+                    if (box && list) {
+                        if (items.length > 0) {
+                            list.innerHTML = items.map(t => `<li>${app.utils.escapeHtml(t)}</li>`).join('');
+                            box.classList.remove('hidden');
+                        } else {
+                            list.innerHTML = '';
+                            box.classList.add('hidden');
+                        }
+                    }
+                },
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
@@ -19946,6 +20147,14 @@ Object.assign(window.app, {
                     app.upload.checkModelWarning && app.upload.checkModelWarning();
                     if (app.upload.isBlockedByModelDuplicate) {
                         return app.ui.showAlert("Xe định danh phụ không được trùng dòng xe với xe khác cùng biển kiểm soát.", null, null, { title: "Từ chối tải lên" });
+                    }
+                    if (app.upload.isBlockedByInteriorLimit) {
+                        const alertMsg = document.getElementById('up-interior-alert-msg')?.innerText.trim();
+                        return app.ui.showAlert(alertMsg || "Xe này chưa đủ điều kiện để tải lên ảnh nội thất.", null, null, { title: "Chưa đủ điều kiện" });
+                    }
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+                    if (faceBlurCb && !faceBlurCb.checked) {
+                        return app.ui.showAlert("Vui lòng xác nhận đã làm mờ khuôn mặt của tài xế, hành khách hoặc người đi đường (nếu có) trước khi tải ảnh lên.", null, null, { title: "Chưa xác nhận làm mờ" });
                     }
                     const q = app.upload.currentQuota;
                     if (q.limit !== null && q.count >= q.limit) {
@@ -20344,6 +20553,8 @@ Object.assign(window.app, {
                     } catch (e) {
                         textEl.innerText = "Lỗi kiểm tra giới hạn";
                         textEl.classList.add('text-red-500');
+                    } finally {
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     }
                 },
                 processQueue: async () => {
@@ -21897,7 +22108,7 @@ Object.assign(window.app, {
                         const hoursSinceUpload = (Date.now() - uploadedTime) / (1000 * 60 * 60);
                         if (hoursSinceUpload < 24) {
                             const remainingHours = Math.ceil(24 - hoursSinceUpload);
-                            return app.ui.showAlert(`Ảnh này mới được đăng tải. Bạn chỉ có thể xóa hoặc yêu cầu xóa ảnh sau khi đã trôi qua 24 giờ kể từ lúc đăng (Vui lòng quay lại sau khoảng ${remainingHours} tiếng nữa).`);
+                            return app.ui.showAlert(`Ảnh này mới được đăng tải. Bạn chỉ có thể xóa hoặc yêu cầu xóa ảnh sau khi đã trôi qua 24 giờ kể từ lúc đăng (Vui lòng quay lại sau khoảng ${remainingHours} tiếng nữa). <a href="https://www.vnbusarchive.io.vn/help/1575389370343620640" target="_blank" rel="noopener noreferrer" class="underline font-bold">Tại saooo???</a>`);
                         }
                     }
 
@@ -23029,12 +23240,15 @@ Object.assign(window.app, {
                         if (app.role !== 'admin' && app.role !== 'manager') {
                             try { await app.captcha.request(); } catch (err) { resetBtn(); if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
                         }
+                        const targetPlate = (app.vehicle.tempHistory.length > 0 && app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1].plate && app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1].plate.trim())
+                            ? app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1].plate.trim()
+                            : app.currentPlate;
                         const payload = app.vehicle.tempHistory.map((h, i) => {
                             let ed = h.effective_date || null;
                             if (ed && ed.length > 10) ed = ed.substring(0, 10);
                             return {
-                                license_plate: app.currentPlate,
-                                plate: (h.plate && h.plate.trim()) ? h.plate.trim() : (app.currentPlate || null),
+                                license_plate: targetPlate,
+                                plate: (h.plate && h.plate.trim()) ? h.plate.trim() : (targetPlate || null),
                                 operator: h.operator,
                                 route: h.route,
                                 note: h.note,
@@ -23045,31 +23259,41 @@ Object.assign(window.app, {
                         if(app.role === 'admin' || app.role === 'manager') {
                             try {
                                 const currentPlate = app.currentPlate;
-                                const newHistoryPlates = [...new Set(payload.map(p => p.plate).filter(p => p && p !== currentPlate))];
-                                const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').like('note', `%[MERGED_INTO:${currentPlate}]%`);
+                                const allOldPlates = [...new Set([currentPlate, ...payload.map(p => p.plate)].filter(p => p && p !== targetPlate))];
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
+                                if (!targetVeh) {
+                                    const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
+                                    const { error: upVehErr } = await window.sb.from('vehicles').upsert({
+                                        license_plate: targetPlate,
+                                        model: srcVeh?.model || null,
+                                        note: srcVeh?.note || null,
+                                        merged_into: null
+                                    }, { onConflict: 'license_plate' });
+                                    if (upVehErr) throw upVehErr;
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
+                                }
+                                const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                                 if (unmergeCandidates) {
                                     for (const v of unmergeCandidates) {
-                                        if (!newHistoryPlates.includes(v.license_plate)) {
-                                            const newNote = (v.note || '').replace(`[MERGED_INTO:${currentPlate}]`, '').trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
+                                            await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                             app.toast.show('info', 'Đã tách xe', `Hồ sơ xe ${v.license_plate} đã được khôi phục thành hồ sơ độc lập.`);
                                         }
                                     }
                                 }
-                                if (newHistoryPlates.length > 0) {
-                                    const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', newHistoryPlates);
+                                if (allOldPlates.length > 0) {
+                                    const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                     if (existingOldVehicles && existingOldVehicles.length > 0) {
                                         for (const v of existingOldVehicles) {
-                                            const noteStr = v.note || '';
-                                            if (!noteStr.includes(`[MERGED_INTO:${currentPlate}]`)) {
-                                                const newNote = (noteStr + ` [MERGED_INTO:${currentPlate}]`).trim();
-                                                await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
-                                                app.toast.show('info', 'Đã gộp xe', `Dữ liệu từ xe ${v.license_plate} đã được tự động gộp sang xe này.`);
+                                            if (v.merged_into !== targetPlate) {
+                                                await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
+                                                app.toast.show('info', 'Đã gộp xe', `Dữ liệu từ xe ${v.license_plate} đã được tự động gộp sang xe ${targetPlate}.`);
                                             }
                                         }
                                     }
                                 }
-                                await window.sb.from('vehicle_history').delete().eq('license_plate', app.currentPlate);
+                                await window.sb.from('vehicle_history').delete().in('license_plate', [...new Set([currentPlate, targetPlate])]);
                                 if (payload.length > 0) {
                                     const { error: insErr } = await window.sb.from('vehicle_history').insert(payload);
                                     if (insErr) throw insErr;
@@ -23077,7 +23301,7 @@ Object.assign(window.app, {
                                 app.toast.show('success', 'Đã cập nhật', 'Lịch sử hoạt động của xe đã được lưu thành công.');
                                 app.vehicle.toggleEditHistory(app.vehicle.currentHistoryPrefix);
                                 if (window.location.pathname.startsWith('/vehicle/')) {
-                                    app.views.loadVehiclePage(app.currentPlate, true);
+                                    app.views.loadVehiclePage(targetPlate, true);
                                 } else {
                                     app.views.loadHistory(app.currentPlate);
                                 }
@@ -23133,6 +23357,20 @@ Object.assign(window.app, {
                         return no1 === no2;
                     };
                     try {
+                        let historyPlate = plate;
+                        const { data: vehMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vehMeta && vehMeta.merged_into && vehMeta.merged_into !== plate) {
+                            historyPlate = vehMeta.merged_into;
+                        } else {
+                            const { data: linkedHist } = await window.sb.from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', plate)
+                                .neq('license_plate', plate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) historyPlate = linkedHist.license_plate;
+                        }
+
                         const { data: photos } = await window.sb.from('photos').select('id, operator, route_no, borrowed_route')
                             .eq('license_plate', plate)
                             .like('taken_at', `${targetDate}%`)
@@ -23144,15 +23382,15 @@ Object.assign(window.app, {
                                 await window.sb.from('vehicle_history').update({
                                     operator: fallback.operator,
                                     route: fallback.borrowed_route || fallback.route_no
-                                }).eq('license_plate', plate).eq('effective_date', targetDate);
+                                }).eq('license_plate', historyPlate).eq('effective_date', targetDate);
                             } else {
                                 await window.sb.from('vehicle_history').delete()
-                                    .eq('license_plate', plate).eq('effective_date', targetDate);
+                                    .eq('license_plate', historyPlate).eq('effective_date', targetDate);
                             }
                         } else {
                             let { data: allHistory } = await window.sb.from('vehicle_history')
                                 .select('*')
-                                .eq('license_plate', plate)
+                                .eq('license_plate', historyPlate)
                                 .order('effective_date', { ascending: true });
                             allHistory = allHistory || [];
 
@@ -23216,14 +23454,16 @@ Object.assign(window.app, {
                                         // Nếu có các mốc sau targetDate hoặc ảnh được chụp trong quá khứ (< today) và H_cov lưu tuyến cũ:
                                         // Giữ nguyên mốc cũ và tạo mốc mới cho hôm nay để không làm mất lịch sử tuyến cũ!
                                         if (hasNewerMilestones || (targetDate < todayStr && oldData && oldData.route_no && isSameRoute(H_cov.route, oldData.route_no))) {
-                                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                                            await window.sb.from('vehicle_history').insert({
-                                                license_plate: plate,
+                                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                                            const insRow = {
+                                                license_plate: historyPlate,
                                                 effective_date: todayStr,
                                                 operator: op,
                                                 route: route,
                                                 display_order: count || 0
-                                            });
+                                            };
+                                            if (historyPlate !== plate) insRow.plate = plate;
+                                            await window.sb.from('vehicle_history').insert(insRow);
                                             needInsert = false;
                                         } else {
                                             await window.sb.from('vehicle_history').update({
@@ -23265,20 +23505,22 @@ Object.assign(window.app, {
                             }
 
                             if (needInsert) {
-                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                                await window.sb.from('vehicle_history').insert({
-                                    license_plate: plate,
+                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                                const insRow = {
+                                    license_plate: historyPlate,
                                     effective_date: targetDate,
                                     operator: op,
                                     route: route,
                                     display_order: count || 0
-                                });
+                                };
+                                if (historyPlate !== plate) insRow.plate = plate;
+                                await window.sb.from('vehicle_history').insert(insRow);
                             }
 
                             // 2. Chống phân mảnh: Tự động gộp các mốc liền kề có cùng số tuyến
                             let { data: freshHistory } = await window.sb.from('vehicle_history')
                                 .select('*')
-                                .eq('license_plate', plate)
+                                .eq('license_plate', historyPlate)
                                 .order('effective_date', { ascending: true });
                             freshHistory = freshHistory || [];
                             for (let i = 1; i < freshHistory.length; i++) {
@@ -23292,7 +23534,7 @@ Object.assign(window.app, {
                                 }
                             }
                         }
-                        await app.vehicle.cleanupVehicle(plate);
+                        await app.vehicle.cleanupVehicle(historyPlate);
                     } catch (e) { console.error("Lỗi sync lịch sử:", e); }
                 },
                 requestSplit: (currentPlate, oldPlate) => {
@@ -24052,7 +24294,7 @@ Object.assign(window.app, {
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-bold text-sm">${safePlate || ('Ảnh #' + p.id)}</span>
                                             ${plateKey && plateKey !== '---' && !approvedPlateSet.has(plateKey) ? '<span class="badge-xe-moi"><i class="fa-solid fa-sparkles"></i> XE MỚI</span>' : ''}
-                                            <span id="adm-p-badge-interior-${p.id}" class="badge-noi-that ${isInteriorPhoto ? '' : 'hidden'}"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>
+                                            ${isInteriorPhoto ? `<span id="adm-p-badge-interior-${p.id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>` : ''}
                                             ${p.suspected_exif_fraud ? '<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold ml-1 tracking-wider whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Nghi ngờ gian lận</span>' : ''}
                                         </div>
                                         <span class="text-xs text-gray-500">${safeUsername}</span>
@@ -24540,13 +24782,17 @@ Object.assign(window.app, {
                 },
                 toggleInteriorAdmin: (id, checked) => {
                     const locInput = document.getElementById(`adm-p-location-${id}`);
-                    const badge = document.getElementById(`adm-p-badge-interior-${id}`);
+                    const card = document.getElementById(`adm-photo-card-${id}`);
+                    const headerWrap = card?.querySelector('.admin-card-header .flex.items-center');
+                    let badge = document.getElementById(`adm-p-badge-interior-${id}`);
                     if (checked) {
                         if (locInput) locInput.value = 'Chụp trong xe';
-                        if (badge) badge.classList.remove('hidden');
+                        if (!badge && headerWrap) {
+                            headerWrap.insertAdjacentHTML('beforeend', `<span id="adm-p-badge-interior-${id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>`);
+                        }
                     } else {
                         if (locInput && locInput.value.trim() === 'Chụp trong xe') locInput.value = '';
-                        if (badge) badge.classList.add('hidden');
+                        if (badge) badge.remove();
                     }
                     const orig = app.admin.originalData && app.admin.originalData['photo_' + id];
                     if (locInput) {
@@ -24556,12 +24802,17 @@ Object.assign(window.app, {
                 onLocationInputChange: (id) => {
                     const locInput = document.getElementById(`adm-p-location-${id}`);
                     const cb = document.getElementById(`adm-p-interior-${id}`);
-                    const badge = document.getElementById(`adm-p-badge-interior-${id}`);
+                    const card = document.getElementById(`adm-photo-card-${id}`);
+                    const headerWrap = card?.querySelector('.admin-card-header .flex.items-center');
+                    let badge = document.getElementById(`adm-p-badge-interior-${id}`);
                     const isInt = locInput && locInput.value.trim() === 'Chụp trong xe';
                     if (cb) cb.checked = isInt;
-                    if (badge) {
-                        if (isInt) badge.classList.remove('hidden');
-                        else badge.classList.add('hidden');
+                    if (isInt) {
+                        if (!badge && headerWrap) {
+                            headerWrap.insertAdjacentHTML('beforeend', `<span id="adm-p-badge-interior-${id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>`);
+                        }
+                    } else {
+                        if (badge) badge.remove();
                     }
                 },
                 toggleReqProvMenu: (id, pfx, e) => {
@@ -27595,7 +27846,8 @@ if (cbQuality) newSubroles.push('quality_aud');
 
                         const isInterior = location === 'Chụp trong xe';
                         const cleanPlate = plate ? plate.replace(/[^A-Z0-9-]/gi, '').toUpperCase() : '';
-                        if (isInterior && cleanPlate) {
+                        const isDocPhoto = cardEl?.dataset?.isDoc === 'true' || Boolean(app.admin.originalData?.['photo_' + id]?.is_documentary);
+                        if (isInterior && cleanPlate && !isDocPhoto) {
                             const { data: vehicleApprovedPhotos } = await window.sb
                                 .from('photos')
                                 .select('id, location')
@@ -28017,6 +28269,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const targetProvince = isReqCoach ? null : (provEl ? provEl.value.trim() : (req.new_data.province || (req.new_data.route_name.includes(' - ') ? req.new_data.route_name.split(' - ')[1].trim() : null)));
                             const targetRouteName = (isReqCoach || !targetProvince) ? expectedRouteNo : `${expectedRouteNo} - ${targetProvince}`;
 
+                            const oldRouteName = req.new_data.old_route_name || req.new_data.route_name;
                             if (!desc && !shortPath && !isInactive && !metadataObj) {
                                 const { error: delErr } = await window.sb.from('route_info').delete().eq('route_name', targetRouteName);
                                 if (delErr) throw delErr;
@@ -28049,7 +28302,6 @@ if (cbQuality) newSubroles.push('quality_aud');
                             if (app.route) app.route.cachedRoutes = null;
                             
                             // Nếu đổi tên tuyến hoặc đổi tỉnh thành, di chuyển dữ liệu ảnh & lịch sử từ tuyến cũ sang tuyến mới và xóa tuyến cũ
-                            const oldRouteName = req.new_data.old_route_name || req.new_data.route_name;
                             if (oldRouteName && oldRouteName !== targetRouteName) {
                                 if (app.route && app.route.migrateRouteData) {
                                     await app.route.migrateRouteData(oldRouteName, targetRouteName, expectedRouteNo, targetProvince);
@@ -28253,16 +28505,24 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const currentPlate = req.license_plate;
                             const targetPlate = d.target_plate;
                             if (targetPlate && currentPlate) {
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, merged_into').eq('license_plate', targetPlate).maybeSingle();
+                                if (!targetVeh) {
+                                    const { data: srcVeh } = await window.sb.from('vehicles').select('model').eq('license_plate', currentPlate).maybeSingle();
+                                    const { error: upVehErr } = await window.sb.from('vehicles').upsert({
+                                        license_plate: targetPlate,
+                                        model: srcVeh?.model || null,
+                                        note: null,
+                                        merged_into: null
+                                    }, { onConflict: 'license_plate' });
+                                    if (upVehErr) throw upVehErr;
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
+                                }
+
                                 await window.sb.from('vehicle_history')
                                     .update({ license_plate: targetPlate })
                                     .eq('license_plate', currentPlate)
                                     .eq('plate', targetPlate);
-
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('note').eq('license_plate', targetPlate).maybeSingle();
-                                if (targetVeh && targetVeh.note) {
-                                    const newNote = targetVeh.note.replace(`[MERGED_INTO:${currentPlate}]`, '').trim();
-                                    await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', targetPlate);
-                                }
                             }
                         }
                         else if (reqType === 'history' || reqType === 'update_history' || req.new_data?.request_type === 'update_history') {
@@ -28316,32 +28576,46 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const currentPlate = req.license_plate;
                             // Tự động xóa mốc "Dừng hoạt động" nếu có mốc lịch sử khác sau ngày dừng hoạt động
                             newItems = app.vehicle.autoRemoveStoppedAfterNewer(newItems);
-                            const newHistoryPlates = [...new Set(newItems.map(p => p.plate).filter(p => p && p !== currentPlate))];
+                            const targetPlate = (newItems.length > 0 && newItems[newItems.length - 1].plate && newItems[newItems.length - 1].plate.trim())
+                                ? newItems[newItems.length - 1].plate.trim()
+                                : currentPlate;
+                            newItems = newItems.map(item => ({ ...item, license_plate: targetPlate }));
+                            const allOldPlates = [...new Set([currentPlate, ...newItems.map(p => p.plate)].filter(p => p && p !== targetPlate))];
                             if (hasError) {
                                 return app.ui.showAlert("Có lỗi ở mốc thời gian lịch sử! Vui lòng kiểm tra và nhập đúng định dạng DD/MM/YYYY.");
                             }
-                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').like('note', `%[MERGED_INTO:${currentPlate}]%`);
+                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
+                            if (!targetVeh) {
+                                const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
+                                const { error: upVehErr } = await window.sb.from('vehicles').upsert({
+                                    license_plate: targetPlate,
+                                    model: srcVeh?.model || null,
+                                    note: srcVeh?.note || null,
+                                    merged_into: null
+                                }, { onConflict: 'license_plate' });
+                                if (upVehErr) throw upVehErr;
+                            } else if (targetVeh.merged_into) {
+                                await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
+                            }
+                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                             if (unmergeCandidates) {
                                 for (const v of unmergeCandidates) {
-                                    if (!newHistoryPlates.includes(v.license_plate)) {
-                                        const newNote = (v.note || '').replace(`[MERGED_INTO:${currentPlate}]`, '').trim();
-                                        await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                    if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
+                                        await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                     }
                                 }
                             }
-                            if (newHistoryPlates.length > 0) {
-                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', newHistoryPlates);
+                            if (allOldPlates.length > 0) {
+                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                 if (existingOldVehicles && existingOldVehicles.length > 0) {
                                     for (const v of existingOldVehicles) {
-                                        const noteStr = v.note || '';
-                                        if (!noteStr.includes(`[MERGED_INTO:${currentPlate}]`)) {
-                                            const newNote = (noteStr + ` [MERGED_INTO:${currentPlate}]`).trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        if (v.merged_into !== targetPlate) {
+                                            await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
                                         }
                                     }
                                 }
                             }
-                            const { error: delErr } = await window.sb.from('vehicle_history').delete().eq('license_plate', currentPlate);
+                            const { error: delErr } = await window.sb.from('vehicle_history').delete().in('license_plate', [...new Set([currentPlate, targetPlate])]);
                             if (delErr) throw delErr;
                             if (newItems.length > 0) {
                                 const { error: insErr } = await window.sb.from('vehicle_history').insert(newItems);

@@ -2086,10 +2086,9 @@ Object.assign(window.app, {
                     if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-gray-400"></i> Đang tải...</td></tr>';
                     let historyPlate = plate;
                     try {
-                        const { data: vMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
-                        const mMatch = vMeta && vMeta.note ? vMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
-                        if (mMatch && mMatch[1]) {
-                            historyPlate = mMatch[1];
+                        const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vMeta && vMeta.merged_into && vMeta.merged_into !== plate) {
+                            historyPlate = vMeta.merged_into;
                         } else {
                             const { data: linkedHist } = await window.sb.from('vehicle_history')
                                 .select('license_plate')
@@ -2204,15 +2203,12 @@ Object.assign(window.app, {
                         app.vehicle.currentPage = 1;
                         const vehSize = app.vehicle.VEHICLE_PAGE_SIZE || 12;
                         const [vehicleRes, historyRes, mergedFromRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', plate).maybeSingle(),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').eq('license_plate', plate).maybeSingle(),
                             window.sb.from('vehicle_history').select('id, license_plate, plate, operator, route, note, effective_date, display_order').eq('license_plate', plate).order('display_order', { ascending: true }),
-                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${plate}]%`)
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', plate)
                         ]);
-                        if (vehicleRes.data && vehicleRes.data.note) {
-                            const match = vehicleRes.data.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (match && match[1] && match[1] !== plate) {
-                                return app.views.loadVehiclePage(match[1], forceRefresh);
-                            }
+                        if (vehicleRes.data && vehicleRes.data.merged_into && vehicleRes.data.merged_into !== plate) {
+                            return app.views.loadVehiclePage(vehicleRes.data.merged_into, forceRefresh);
                         }
                         let effectiveHistory = historyRes.data || [];
                         const mergedPlates = (mergedFromRes.data || []).map(v => v.license_plate).filter(Boolean);

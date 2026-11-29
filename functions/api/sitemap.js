@@ -83,7 +83,7 @@ export async function onRequest(context) {
   const supabase = createClient(env.SUPABASE_URL, key);
 
   try {
-    const vehicles = await fetchAllData(supabase, 'vehicles', 'license_plate, note, photos!inner(status)', { column: 'photos.status', value: 'approved' });
+    const vehicles = await fetchAllData(supabase, 'vehicles', 'license_plate, merged_into, photos!inner(status)', { column: 'photos.status', value: 'approved' });
     if (!vehicles || vehicles.length === 0) {
       throw new Error('Sitemap vehicles query returned empty result');
     }
@@ -99,7 +99,7 @@ export async function onRequest(context) {
       </url>`);
 
     vehicles.forEach(v => {
-      if (v && v.license_plate && !(v.note && /\[MERGED_INTO:[^\]]+\]/.test(v.note))) {
+      if (v && v.license_plate && !v.merged_into) {
         xmlChunks.push(`
       <url>
         <loc>${escapeXML(baseUrl)}/vehicle/${encodeURIComponent(v.license_plate)}</loc>

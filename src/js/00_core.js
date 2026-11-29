@@ -4313,7 +4313,7 @@ cleanupState: () => {
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         cardPromises.push((async () => {
                             try {
-                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, note, photos(type, status)' : 'license_plate, model, note, photos(status)';
+                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, merged_into, photos(type, status)' : 'license_plate, model, merged_into, photos(status)';
                                 let vQuery = window.sb.from('vehicles').select(selectStr).limit(15);
                                 if (filterType === 'plate') {
                                     searchWords.forEach(w => { vQuery = vQuery.ilike('license_plate', `%${app.utils.normalizePlateQuery(w)}%`); });
@@ -4335,7 +4335,6 @@ cleanupState: () => {
                                         const hasApproved = photos.some(p => p.status === 'approved' && (prefType === 'both' || p.type === prefType));
                                         return hasApproved;
                                     });
-                                    // Cũng kiểm tra các xe chưa có ảnh nhưng có lịch sử hoạt động (vd: xe mới đổi BKS)
                                     const noPhotoPlates = vData.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
                                     let histSet = new Set();
                                     if (noPhotoPlates.length > 0) {
@@ -4343,19 +4342,15 @@ cleanupState: () => {
                                         if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
                                     }
                                     const validRaw = vData.filter(v => candidates.includes(v) || histSet.has(v.license_plate));
-                                    const mergedTargets = [...new Set(validRaw.map(v => {
-                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        return (m && m[1] && m[1] !== v.license_plate) ? m[1] : null;
-                                    }).filter(Boolean))];
+                                    const mergedTargets = [...new Set(validRaw.map(v => (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : null).filter(Boolean))];
                                     const targetMap = {};
                                     if (mergedTargets.length > 0) {
-                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model, note').in('license_plate', mergedTargets);
+                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model').in('license_plate', mergedTargets);
                                         if (tData) tData.forEach(t => { targetMap[t.license_plate] = t; });
                                     }
                                     const seenPlates = new Set();
                                     validRaw.forEach(v => {
-                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        const resolvedPlate = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
+                                        const resolvedPlate = (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : v.license_plate;
                                         if (seenPlates.has(resolvedPlate)) return;
                                         seenPlates.add(resolvedPlate);
                                         const resolvedVeh = targetMap[resolvedPlate] || v;
