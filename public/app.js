@@ -28519,16 +28519,24 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const currentPlate = req.license_plate;
                             const targetPlate = d.target_plate;
                             if (targetPlate && currentPlate) {
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', targetPlate).maybeSingle();
+                                if (!targetVeh) {
+                                    const { data: srcVeh } = await window.sb.from('vehicles').select('model').eq('license_plate', currentPlate).maybeSingle();
+                                    const { error: upVehErr } = await window.sb.from('vehicles').upsert({
+                                        license_plate: targetPlate,
+                                        model: srcVeh?.model || null,
+                                        note: null
+                                    }, { onConflict: 'license_plate' });
+                                    if (upVehErr) throw upVehErr;
+                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
+                                    const newNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
+                                    await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', targetPlate);
+                                }
+
                                 await window.sb.from('vehicle_history')
                                     .update({ license_plate: targetPlate })
                                     .eq('license_plate', currentPlate)
                                     .eq('plate', targetPlate);
-
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('note').eq('license_plate', targetPlate).maybeSingle();
-                                if (targetVeh && targetVeh.note) {
-                                    const newNote = targetVeh.note.replace(`[MERGED_INTO:${currentPlate}]`, '').trim();
-                                    await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', targetPlate);
-                                }
                             }
                         }
                         else if (reqType === 'history' || reqType === 'update_history' || req.new_data?.request_type === 'update_history') {
