@@ -471,9 +471,7 @@ Object.assign(window.app, {
                                     data.forEach(item => {
                                         const hasApproved = (item.photos || []).some(p => p.status === 'approved');
                                         if (!hasApproved && !histSet.has(item.license_plate)) return;
-                                        const m = (item.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        const resolved = (m && m[1] && m[1] !== item.license_plate) ? m[1] : item.license_plate;
-                                        if (resolved) uniqueVals.add(String(resolved));
+                                        if (item.license_plate) uniqueVals.add(String(item.license_plate));
                                     });
                                 } else {
                                     data.forEach(item => {
@@ -659,9 +657,7 @@ Object.assign(window.app, {
                                         data.forEach(v => {
                                             const hasApproved = (v.photos || []).some(p => p.status === 'approved' && !p.profiles?.ban_status?.banned && (prefType === 'both' || p.type === prefType));
                                             if (!hasApproved && !histSet.has(v.license_plate)) return;
-                                            const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                            const resolved = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
-                                            if (resolved) resolvedList.push(resolved.trim());
+                                            if (v.license_plate) resolvedList.push(v.license_plate.trim());
                                         });
                                         const basePlates = resolvedList.filter(p => !/-\d+$/.test(p));
                                         const uniqueBases = [...new Set(basePlates.map(p => p.replace(/-\d+$/, '')))];

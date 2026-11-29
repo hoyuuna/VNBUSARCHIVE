@@ -10982,9 +10982,7 @@ Object.assign(window.app, {
                                     data.forEach(item => {
                                         const hasApproved = (item.photos || []).some(p => p.status === 'approved');
                                         if (!hasApproved && !histSet.has(item.license_plate)) return;
-                                        const m = (item.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        const resolved = (m && m[1] && m[1] !== item.license_plate) ? m[1] : item.license_plate;
-                                        if (resolved) uniqueVals.add(String(resolved));
+                                        if (item.license_plate) uniqueVals.add(String(item.license_plate));
                                     });
                                 } else {
                                     data.forEach(item => {
@@ -11170,9 +11168,7 @@ Object.assign(window.app, {
                                         data.forEach(v => {
                                             const hasApproved = (v.photos || []).some(p => p.status === 'approved' && !p.profiles?.ban_status?.banned && (prefType === 'both' || p.type === prefType));
                                             if (!hasApproved && !histSet.has(v.license_plate)) return;
-                                            const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                            const resolved = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
-                                            if (resolved) resolvedList.push(resolved.trim());
+                                            if (v.license_plate) resolvedList.push(v.license_plate.trim());
                                         });
                                         const basePlates = resolvedList.filter(p => !/-\d+$/.test(p));
                                         const uniqueBases = [...new Set(basePlates.map(p => p.replace(/-\d+$/, '')))];
@@ -17721,6 +17717,7 @@ Object.assign(window.app, {
                             if (canOverwriteModel) { modelInput.value = ''; app.upload.autoFilledData.model = ''; }
                         }
                     } catch (e) { console.error("Lỗi Auto-fill đơn vị vận hành:", e); }
+                    finally { app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist(); }
                 },
                  applyPreferenceUI: () => {
                     const warningEl = document.getElementById('upload-pref-warning');
@@ -18504,6 +18501,14 @@ Object.assign(window.app, {
                             const { data: canonVeh } = await window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', canonicalPlate).maybeSingle();
                             if (canonVeh) exactVehicle = canonVeh;
                         }
+                        if (exactVehicle && !exactVehicle.model && linkedPlates.length > 1) {
+                            const { data: linkedModelVeh } = await window.sb.from('vehicles').select('model').in('license_plate', linkedPlates).not('model', 'is', null).neq('model', '').limit(1).maybeSingle();
+                            if (linkedModelVeh && linkedModelVeh.model) exactVehicle.model = linkedModelVeh.model;
+                        }
+                        if (!exactVehicle && linkedPlates.length > 1) {
+                            const { data: linkedVeh } = await window.sb.from('vehicles').select('license_plate, model, note').in('license_plate', linkedPlates).limit(1).maybeSingle();
+                            if (linkedVeh) exactVehicle = linkedVeh;
+                        }
                         const { data: linkedPhotosData } = await window.sb
                             .from('photos')
                             .select('operator, route_no, borrowed_route, type, taken_at, created_at')
@@ -18607,6 +18612,7 @@ Object.assign(window.app, {
                             app.upload.autoFillOperatorByRoute();
                         }
                         app.upload.checkDuplicateRealtime();
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     } catch (err) {
                         unlockUI();
                         msg.innerText = "Mất kết nối server, vui lòng nhập lại BKS.";
@@ -18659,6 +18665,7 @@ Object.assign(window.app, {
                     activeBtn.querySelector('p').classList.remove('text-gray-500');
                     activeBtn.querySelector('p').classList.add('text-gray-300');
                     app.upload.toggleRoute(type);
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                 },
                 toggleColor: (isBlack) => {
                     app.wmState.color = isBlack ? 'black' : 'white';
