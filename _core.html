@@ -3173,8 +3173,8 @@ html.theme-dark .ct-icon {
 
 
 
-        <div id="admin-zoom-modal" class="hidden fixed inset-0 z-[4000] flex flex-col items-center justify-center px-4 pt-4 pb-20 md:pb-24 backdrop-blur-md" onclick="app.admin.closeZoom()">
-            <div id="admin-zoom-container" class="relative inline-flex items-center justify-center max-w-full max-h-full transition-transform duration-300 zoom-img-cursor" onclick="event.stopPropagation();">
+        <div id="admin-zoom-modal" class="hidden fixed inset-0 z-[4000] flex flex-col items-center justify-center px-4 pt-4 pb-20 md:pb-24 backdrop-blur-md touch-none" onclick="app.admin.closeZoom()">
+            <div id="admin-zoom-container" class="relative inline-flex items-center justify-center max-w-full max-h-full transition-transform duration-300 zoom-img-cursor touch-none" onclick="event.stopPropagation();">
                 <img id="admin-zoom-img" src="" crossorigin="anonymous" class="max-w-full max-h-full object-contain">
                 <div id="admin-zoom-grid-overlay" class="grid-3x3-overlay hidden">
                     <div class="grid-3x3-line-v" style="left: 33.3333%;"></div>
@@ -7476,14 +7476,21 @@ html.theme-dark .ct-icon {
             let initialZoom = 1;
             let lastTapTime = 0;
             let lastPinchCenter = { x: 0, y: 0 };
+            let touchStartPos = { x: 0, y: 0 };
+            let touchMoved = false;
+            let wasPinching = false;
 
             zoomModal.addEventListener('touchstart', (e) => {
+                if (e.target.closest('#zoom-toolbar, button')) return;
                 zoomImg.classList.remove('modal-content-enter');
                 zoomImg.style.transition = 'none';
                 if (e.touches.length === 2) {
+                    wasPinching = true;
+                    isPanning = false;
+                    lastTapTime = 0;
                     initialDistance = Math.hypot(
-                        e.touches[0].pageX - e.touches[1].pageX,
-                        e.touches[0].pageY - e.touches[1].pageY
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
                     );
                     initialZoom = currentZoom;
                     lastPinchCenter = {
@@ -7491,72 +7498,98 @@ html.theme-dark .ct-icon {
                         y: (e.touches[0].clientY + e.touches[1].clientY) / 2
                     };
                 } else if (e.touches.length === 1) {
-                    const now = Date.now();
-                    if (now - lastTapTime < 300) {
-                        resetZoom();
-                        lastTapTime = 0;
-                        return;
-                    }
-                    lastTapTime = now;
-
+                    touchMoved = false;
+                    touchStartPos = { x: e.touches[0].clientX, y: e.touches[0].clientY };
                     if (currentZoom > 1) {
                         isPanning = true;
-                        startX = e.touches[0].pageX - panX;
-                        startY = e.touches[0].pageY - panY;
+                        startX = e.touches[0].clientX - panX;
+                        startY = e.touches[0].clientY - panY;
                     }
                 }
             }, { passive: false });
 
             zoomModal.addEventListener('touchmove', (e) => {
+                if (e.target.closest('#zoom-toolbar, button')) return;
                 e.preventDefault();
                 if (e.touches.length === 2) {
                     const currentDistance = Math.hypot(
-                        e.touches[0].pageX - e.touches[1].pageX,
-                        e.touches[0].pageY - e.touches[1].pageY
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
                     );
-                    
                     const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
                     const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-                    
+
+                    if (initialDistance <= 0) {
+                        initialDistance = currentDistance || 1;
+                        initialZoom = currentZoom;
+                        lastPinchCenter = { x: cx, y: cy };
+                        return;
+                    }
+
                     const oldZoom = currentZoom;
-                    const zoomAmount = (currentDistance / initialDistance);
-                    currentZoom = initialZoom * zoomAmount;
-                    if (currentZoom < 0.5) currentZoom = 0.5;
-                    if (currentZoom > 10) currentZoom = 10;
-                    
+                    currentZoom = Math.max(0.5, Math.min(10, initialZoom * (currentDistance / initialDistance)));
+
                     if (oldZoom !== currentZoom) {
                         const dx = cx - window.innerWidth / 2;
                         const dy = cy - window.innerHeight / 2;
                         panX = dx - (dx - panX) * (currentZoom / oldZoom);
                         panY = dy - (dy - panY) * (currentZoom / oldZoom);
                     }
-                    
+
                     panX += cx - lastPinchCenter.x;
                     panY += cy - lastPinchCenter.y;
-                    
                     lastPinchCenter = { x: cx, y: cy };
-                    
                     updateTransform();
-                } else if (e.touches.length === 1 && isPanning) {
-                    panX = e.touches[0].pageX - startX;
-                    panY = e.touches[0].pageY - startY;
-                    updateTransform();
-                    startX = e.touches[0].pageX - panX;
-                    startY = e.touches[0].pageY - panY;
+                } else if (e.touches.length === 1) {
+                    if (Math.hypot(e.touches[0].clientX - touchStartPos.x, e.touches[0].clientY - touchStartPos.y) > 6) {
+                        touchMoved = true;
+                    }
+                    if (isPanning) {
+                        panX = e.touches[0].clientX - startX;
+                        panY = e.touches[0].clientY - startY;
+                        updateTransform();
+                        startX = e.touches[0].clientX - panX;
+                        startY = e.touches[0].clientY - panY;
+                    }
                 }
             }, { passive: false });
 
             zoomModal.addEventListener('touchend', (e) => {
+                if (e.target.closest('#zoom-toolbar, button')) return;
                 if (e.touches.length < 2) {
                     initialDistance = 0;
                 }
                 if (e.touches.length === 1 && currentZoom > 1) {
                     isPanning = true;
-                    startX = e.touches[0].pageX - panX;
-                    startY = e.touches[0].pageY - panY;
+                    startX = e.touches[0].clientX - panX;
+                    startY = e.touches[0].clientY - panY;
                 }
                 if (e.touches.length === 0) {
                     isPanning = false;
+                    if (currentZoom < 1) {
+                        resetZoom();
+                    } else if (!wasPinching && !touchMoved) {
+                        const now = Date.now();
+                        if (now - lastTapTime < 280) {
+                            lastTapTime = 0;
+                            if (currentZoom > 1.05) {
+                                resetZoom();
+                            } else {
+                                const tap = e.changedTouches[0];
+                                const dx = tap.clientX - window.innerWidth / 2;
+                                const dy = tap.clientY - window.innerHeight / 2;
+                                const oldZoom = currentZoom;
+                                currentZoom = 2.5;
+                                panX = dx - (dx - panX) * (currentZoom / oldZoom);
+                                panY = dy - (dy - panY) * (currentZoom / oldZoom);
+                                zoomImg.style.transition = 'transform 0.25s ease';
+                                updateTransform();
+                            }
+                        } else {
+                            lastTapTime = now;
+                        }
+                    }
+                    wasPinching = false;
                 }
             });
 
