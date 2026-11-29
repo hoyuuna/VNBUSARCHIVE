@@ -23192,7 +23192,15 @@ Object.assign(window.app, {
                                 const currentPlate = app.currentPlate;
                                 const allOldPlates = [...new Set([currentPlate, ...payload.map(p => p.plate)].filter(p => p && p !== targetPlate))];
                                 const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, note').eq('license_plate', targetPlate).maybeSingle();
-                                if (targetVeh && targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
+                                if (!targetVeh) {
+                                    const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
+                                    const { error: upVehErr } = await window.sb.from('vehicles').upsert({
+                                        license_plate: targetPlate,
+                                        model: srcVeh?.model || null,
+                                        note: (srcVeh?.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim() || null
+                                    }, { onConflict: 'license_plate' });
+                                    if (upVehErr) throw upVehErr;
+                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
                                     const cleanedTargetNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
                                     await window.sb.from('vehicles').update({ note: cleanedTargetNote }).eq('license_plate', targetPlate);
                                 }
