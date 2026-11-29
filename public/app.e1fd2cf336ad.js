@@ -2403,12 +2403,13 @@ cleanupState: () => {
                 },
                 formatPlateInput: (el) => {
                     let val = el.value;
-                    const upperVal = val.toUpperCase();
-                    if (val !== upperVal) {
+                    const cleanedVal = val.replace(/\s+/g, '').toUpperCase();
+                    if (val !== cleanedVal) {
                         const start = el.selectionStart;
-                        const end = el.selectionEnd;
-                        el.value = upperVal;
-                        el.setSelectionRange(start, end);
+                        const diff = val.length - cleanedVal.length;
+                        el.value = cleanedVal;
+                        const newPos = Math.max(0, (start || 0) - diff);
+                        el.setSelectionRange(newPos, newPos);
                     }
                 },
                 formatDateInput: (el) => {
@@ -3701,6 +3702,9 @@ cleanupState: () => {
                                 const opMap = { 'eq': '= Bằng', 'neq': '≠ Khác', 'ilike': 'Chứa', 'not_ilike': 'Không chứa', 'gt': '> Sau', 'gte': '≥ Từ', 'lt': '< Trước', 'lte': '≤ Đến' };
                                 let valDisplay = parts[2];
                                 if (parts[0] === 'type') valDisplay = parts[2] === 'bus' ? 'Xe Buýt' : 'Xe Khách';
+                                else if (parts[0] === 'taken_at' && /^\d{4}-\d{2}-\d{2}$/.test(parts[2])) {
+                                    valDisplay = parts[2].split('-').reverse().join('/');
+                                }
                                 return {
                                     id: Date.now().toString() + Math.random().toString(36).substring(2, 5),
                                     field: parts[0],
@@ -3858,9 +3862,14 @@ cleanupState: () => {
                 }
             },
 
-    searchRedirect: (query, filterType = 'all', prefix = '') => {
+    searchRedirect: (query, filterType = 'all', prefix = '', advancedFilters = []) => {
                 let url = `/search?q=${encodeURIComponent(query)}&filter=${filterType}`;
                 if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
+                if (advancedFilters && advancedFilters.length > 0) {
+                    advancedFilters.forEach(f => {
+                        url += `&f=${encodeURIComponent(`${f.field}:${f.op}:${f.value}`)}`;
+                    });
+                }
                 app.utils.navigate(url);
             },
 
@@ -4982,7 +4991,8 @@ Object.assign(window.app, {
                     'info-plate': 'plate',
                     'info-operator': 'operator',
                     'info-route': 'route',
-                    'info-camera': 'camera'
+                    'info-camera': 'camera',
+                    'info-date': 'date'
                 };
                 Object.keys(fieldMap).forEach(id => {
                     const el = document.getElementById(id);
@@ -5043,6 +5053,9 @@ Object.assign(window.app, {
                                         app.utils.navigate(`/route/${encodeURIComponent(cleanRoute)}`);
                                     }
                                 }
+                            }
+                            else if (id === 'info-date') {
+                                app.searchRedirect('', 'advanced', '', [{ field: 'taken_at', op: 'eq', value: this.value }]);
                             }
                             else {
                                 app.searchRedirect(this.value, fieldMap[id]);
@@ -8881,14 +8894,6 @@ Object.assign(window.app, {
                     if (elInfoModel) elInfoModel.value = snapshot.model || 'Đã bị xóa';
                     if (elInfoLocation) {
                         elInfoLocation.value = photo.location || '---';
-                        const warningEl = document.getElementById('info-interior-warning');
-                        if (warningEl) {
-                            if ((photo.location || '').trim() === 'Chụp trong xe') {
-                                warningEl.classList.remove('hidden');
-                            } else {
-                                warningEl.classList.add('hidden');
-                            }
-                        }
                     }
                     if (elInfoNote) {
                         elInfoNote.value = photo.note || '---';
@@ -9278,7 +9283,7 @@ Object.assign(window.app, {
                         const firstPagePhotos = allPhotos.slice(0, vehSize);
                         let topPhoto = null;
                         if (allPhotos.length > 0) {
-                            topPhoto = allPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || allPhotos[0];
+                            topPhoto = allPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || allPhotos[0];
                         }
                         const isCoach = topPhoto && topPhoto.type === 'coach';
                         const topUploader = topPhoto ? app.utils.formatProfileDisplay(topPhoto.profiles) : null;
@@ -9460,7 +9465,7 @@ let currentRouteProvName = null;
                                 <span id="crumb-vehicle-profile" class="font-bold text-black shrink min-w-0 block">${app.utils.displayPlate(vehicle.license_plate)}</span>
                             </div>
                             <div class="vehicle-hero-banner rounded-lg border border-black dark:border-white bg-black text-white relative overflow-hidden mb-3 shadow-sm">
-                                <div class="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-black overflow-hidden flex items-center justify-center">
+                                <div class="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-black overflow-hidden flex items-end justify-center">
                                     ${topPhoto ? `
                                     <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(topPhoto.url, 'vehicle-top.jpg', 'full')}" onerror="app.utils.fallbackHeroImage(this, 'vehiclePhotosCache', 0)" onclick="app.views.loadDetail(${topPhoto.id})" class="absolute inset-0 w-full h-full object-cover object-center block cursor-pointer transition duration-300">
                                     ` : `
@@ -9945,7 +9950,7 @@ let currentRouteProvName = null;
                         app.operator.totalPages = Math.ceil(app.operator.totalCount / opSize);
 
                         // Xử lý Hero Banner & Uploader cho ĐVVH
-                        let opTopPhoto = app.operatorPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.operatorPhotos[0] || null;
+                        let opTopPhoto = app.operatorPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.operatorPhotos[0] || null;
                         if (!opTopPhoto && childOps && childOps.length > 0) {
                             try {
                                 const childNames = childOps.map(c => c.operator_name).filter(Boolean);
@@ -9961,7 +9966,7 @@ let currentRouteProvName = null;
                                     cq = app.preference.applyFilter(cq);
                                     const { data: cData } = await cq;
                                     if (cData && cData.length > 0) {
-                                        opTopPhoto = cData.find(p => (p.location || '').trim() !== 'Chụp trong xe') || cData[0];
+                                        opTopPhoto = cData.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || cData[0];
                                     }
                                 }
                             } catch (e) { console.warn("Lỗi tìm ảnh mới nhất từ ĐVVH con:", e); }
@@ -10737,7 +10742,13 @@ Object.assign(window.app, {
                         otherFilters.forEach(f => {
                             let dbFld = fld;
                             if (foreignTbl) dbFld = `${foreignTbl}.${fld}`;
-                            if (f.op === 'eq') q = q.eq(dbFld, f.value);
+                            if (f.op === 'eq') {
+                                if (fld === 'taken_at' && /^\d{4}-\d{2}-\d{2}$/.test(f.value)) {
+                                    q = q.gte(dbFld, `${f.value}T00:00:00+00:00`).lte(dbFld, `${f.value}T23:59:59.999+00:00`);
+                                } else {
+                                    q = q.eq(dbFld, f.value);
+                                }
+                            }
                             else if (f.op === 'neq') q = q.neq(dbFld, f.value);
                             else if (f.op === 'ilike') q = q.ilike(dbFld, `%${f.value}%`);
                             else if (f.op === 'not_ilike') q = q.not('ilike', dbFld, `%${f.value}%`);
@@ -12065,8 +12076,12 @@ Object.assign(window.app, {
                 } else if (topic === 'policy_violation') {
                     if (data.status !== 'approved') throw new Error("Chỉ có thể báo cáo các tác phẩm đã được duyệt trên hệ thống.");
                 }
+                const proxyUrl = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
+                    throw new Error("Ảnh đã bị xóa khỏi hệ thống.");
+                }
                 app.contact.currentPreviewId = photoId;
-                imgEl.src = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                imgEl.src = proxyUrl;
                 document.getElementById('contact-preview-plate').innerText = app.utils.displayPlate(data.license_plate);
                 document.getElementById('contact-preview-op').innerText = data.operator || 'N/A';
             } catch (err) {
@@ -12106,8 +12121,12 @@ Object.assign(window.app, {
                 if (!app.user || data.uploader_id !== app.user.id) {
                     throw new Error("Đây không phải là ảnh do bạn đăng tải! Vui lòng chỉ chọn link ảnh của chính bạn trên hệ thống.");
                 }
+                const proxyUrl = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
+                    throw new Error("Ảnh đã bị xóa khỏi hệ thống.");
+                }
                 app.contact.currentOrigPreviewId = photoId;
-                if (imgEl) imgEl.src = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
+                if (imgEl) imgEl.src = proxyUrl;
                 document.getElementById('contact-orig-preview-plate').innerText = app.utils.displayPlate(data.license_plate);
                 document.getElementById('contact-orig-preview-op').innerText = data.operator || 'N/A';
             } catch (err) {
@@ -13692,7 +13711,7 @@ Object.assign(window.app, {
                         app.model.totalPages = Math.ceil(app.model.totalCount / mdlSize);
 
                         // Xử lý Hero Banner & Uploader cho Dòng xe
-                        const mdlTopPhoto = app.model.modelPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.model.modelPhotos[0] || null;
+                        const mdlTopPhoto = app.model.modelPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.model.modelPhotos[0] || null;
                         const mdlBanner = document.getElementById('model-hero-banner');
                         const mdlHeroImg = document.getElementById('model-hero-img');
                         const mdlPlaceholder = document.getElementById('model-hero-placeholder');
@@ -14177,7 +14196,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         app.route.totalPages = Math.ceil(app.route.totalCount / app.route.ROUTE_PAGE_SIZE);
 
                         // Xử lý Hero Banner & Uploader cho Tuyến xe
-                        const rteTopPhoto = app.route.routePhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.route.routePhotos[0] || null;
+                        const rteTopPhoto = app.route.routePhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.route.routePhotos[0] || null;
                         const rteBanner = document.getElementById('route-hero-banner');
                         const rteHeroImg = document.getElementById('route-hero-img');
                         const rtePlaceholder = document.getElementById('route-hero-placeholder');
@@ -14366,8 +14385,17 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         
                         document.getElementById('rte-stat-vehicles').innerText = app.utils.formatCompact(activeVehiclesCount);
                         
-                        // Xác định danh sách đơn vị vận hành và dòng xe hiển thị
-                        let dominantOps = Object.keys(activeOpCounts).sort((a, b) => activeOpCounts[b] - activeOpCounts[a]);
+                        // Xác định đơn vị vận hành và dòng xe hiển thị: Chỉ lấy từ ảnh mới nhất trên tuyến
+                        let dominantOps = [];
+                        if (app.route.routePhotos && app.route.routePhotos.length > 0) {
+                            const latestPhotoWithOp = app.route.routePhotos.find(p => {
+                                const op = p.operator?.trim();
+                                return op && op !== '---' && op !== 'N/A';
+                            });
+                            if (latestPhotoWithOp) {
+                                dominantOps = [latestPhotoWithOp.operator.trim()];
+                            }
+                        }
                         
                         // Dòng xe trong route: Chỉ lấy dòng xe của ảnh mới nhất trên tuyến
                         let dominantModels = [];
@@ -14376,18 +14404,6 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                             if (latestPhotoWithModel) {
                                 dominantModels = [latestPhotoWithModel.vehicles.model.trim()];
                             }
-                        }
-                        
-                        // Nếu không có xe nào đang hoạt động (ví dụ tuyến đã ngừng hoặc thiếu lịch sử), lấy đơn vị vận hành theo dữ liệu ảnh của tuyến làm dự phòng
-                        if (dominantOps.length === 0 && app.route.routePhotos.length > 0) {
-                            const fallbackOpCounts = {};
-                            app.route.routePhotos.forEach(p => {
-                                const op = p.operator?.trim();
-                                if (op && op !== '---' && op !== 'N/A') {
-                                    fallbackOpCounts[op] = (fallbackOpCounts[op] || 0) + 1;
-                                }
-                            });
-                            dominantOps = Object.keys(fallbackOpCounts).sort((a, b) => fallbackOpCounts[b] - fallbackOpCounts[a]);
                         }
                         
                         renderInfoValue(opEl, dominantOps, op => app.utils.navigate('/operator/' + encodeURIComponent(op)));
@@ -15544,6 +15560,19 @@ if (!decodedProvince || decodedProvince.trim() === '') {
 
                     try {
                         if (app.role === 'admin' || app.role === 'manager') {
+                            // Bảo toàn metadata cũ (đặc biệt là route_paths) nếu đã có
+                            const targetQueryName = (app.route.isEditingExisting && app.route.editingOriginalRouteName) ? app.route.editingOriginalRouteName : routeName;
+                            const { data: curRoute } = await window.sb.from('route_info').select('metadata').eq('route_name', targetQueryName).maybeSingle();
+                            let existingMeta = curRoute?.metadata || {};
+                            if (typeof existingMeta === 'string') {
+                                try { existingMeta = JSON.parse(existingMeta); } catch(e) { existingMeta = {}; }
+                            }
+                            const mergedMeta = { ...existingMeta, ...(metadataObj || {}) };
+                            if (existingMeta.route_paths && !mergedMeta.route_paths) {
+                                mergedMeta.route_paths = existingMeta.route_paths;
+                            }
+                            const finalMetadataObj = Object.keys(mergedMeta).length > 0 ? mergedMeta : null;
+
                             const { error: upsertErr } = await window.sb.from('route_info').upsert({
                                 route_name: routeName,
                                 route_no: routeNo,
@@ -15552,7 +15581,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 description: isCoach ? null : (desc || null),
                                 is_inactive: isInactive,
                                 is_special: false,
-                                metadata: metadataObj
+                                metadata: finalMetadataObj
                             }, { onConflict: 'route_name' });
                             if (upsertErr) throw upsertErr;
 
@@ -16202,6 +16231,12 @@ window.app.routePath = {
         setTimeout(() => {
             modal.classList.add('hidden');
             app.ui.unlockScroll();
+            if (app.routePath._previewOriginBackup) {
+                app.routePath.currentRouteData = app.routePath._previewOriginBackup.prevRouteData;
+                app.routePath.currentRouteName = app.routePath._previewOriginBackup.prevRouteName;
+                app.routePath.currentProvince = app.routePath._previewOriginBackup.prevProvince;
+                delete app.routePath._previewOriginBackup;
+            }
         }, 200);
     },
 
@@ -16424,20 +16459,32 @@ window.app.routePath = {
     },
 
     // 2. GIAO DIỆN CHỈNH SỬA (MAP EDITOR)
-    openEditor: () => {
+    openEditor: async () => {
         if (!app.user) return app.auth.check();
 
         const modal = document.getElementById('route-path-editor-modal');
         const content = document.getElementById('route-path-editor-content');
         if (!modal || !content) return;
 
+        const routeName = app.routePath.currentRouteName;
         const titleEl = document.getElementById('rpe-modal-title');
         if (titleEl) {
-            titleEl.innerText = `Lộ trình Tuyến ${app.routePath.currentRouteName || ''}`;
+            titleEl.innerText = `Lộ trình Tuyến ${routeName || ''}`;
         }
 
-        // Sao chép dữ liệu hiện có
+        // Luôn fetch dữ liệu mới nhất từ database để đảm bảo đồng bộ 100% với lộ trình hiện có
         let paths = app.routePath.currentRouteData?.metadata?.route_paths;
+        if (routeName) {
+            try {
+                const { data: latestRoute } = await window.sb.from('route_info').select('*').eq('route_name', routeName).maybeSingle();
+                if (latestRoute) {
+                    app.routePath.currentRouteData = latestRoute;
+                    paths = latestRoute.metadata?.route_paths;
+                }
+            } catch (err) {
+                console.warn("Lỗi tải thông tin lộ trình mới nhất:", err);
+            }
+        }
         if (typeof paths === 'string') {
             try { paths = JSON.parse(paths); } catch(e) { paths = null; }
         }
@@ -16719,6 +16766,18 @@ window.app.routePath = {
             if (lngInput) lngInput.value = defaultLng !== null ? Number(defaultLng).toFixed(6) : '';
             if (waypointChk) waypointChk.checked = false;
             if (manualStraightChk) manualStraightChk.checked = false;
+        }
+
+        // Tự động gợi ý "Điểm dừng #N" khi bật mốc dẫn đường ẩn (waypoint) nếu chưa có tên
+        if (waypointChk) {
+            waypointChk.onchange = () => {
+                if (waypointChk.checked) {
+                    if (nameInput && !nameInput.value.trim()) {
+                        const count = stops.length;
+                        nameInput.value = `Điểm dừng #${count + 1}`;
+                    }
+                }
+            };
         }
 
         modal.classList.remove('hidden');
@@ -17726,10 +17785,8 @@ Object.assign(window.app, {
                         warningEl.classList.remove('flex');
                         if (app.upload.isBlockedByModelDuplicate) {
                             app.upload.isBlockedByModelDuplicate = false;
-                            if (btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !document.getElementById('duplicate-warning-msg')) {
-                                btnSubmit.disabled = false;
-                            }
                         }
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     };
                     if (!rawPlate || !currentModel) { resetWarning(); return; }
                     const parts = rawPlate.split('-');
@@ -17750,6 +17807,7 @@ Object.assign(window.app, {
                     if (duplicateVehicle) {
                         app.upload.isBlockedByModelDuplicate = true;
                         if (btnSubmit) btnSubmit.disabled = true;
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                         warningEl.innerHTML = `
                             <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5 text-sm"></i>
                             <p class="text-[11px] font-bold text-red-700 leading-snug m-0">
@@ -17772,6 +17830,11 @@ Object.assign(window.app, {
                     const valDate = dateInput.value;
                     const oldWarning = document.getElementById('duplicate-warning-msg');
                     if (oldWarning) oldWarning.remove();
+                    const interiorAlertEl = document.getElementById('up-interior-alert');
+                    const interiorAlertMsg = document.getElementById('up-interior-alert-msg');
+                    if (interiorAlertEl) interiorAlertEl.classList.add('hidden');
+                    app.upload.isBlockedByInteriorLimit = false;
+
                     if (!document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !app.upload.isBlockedByModelDuplicate) {
                         btnSubmit.disabled = false;
                     }
@@ -17789,7 +17852,11 @@ Object.assign(window.app, {
                         // Đếm số ảnh của xe này đang nằm trong hàng đợi tải lên cục bộ trong tháng hiện tại
                         const queuedCount = (app.upload.uploadQueue || []).filter(item => item.plate === cleanPlate).length;
 
-                        const [monthRes, dateRes] = await Promise.all([
+                        const valLocation = document.getElementById('up-location').value.trim();
+                        const isInterior = valLocation === 'Chụp trong xe';
+                        const isDocChecked = document.getElementById('up-is-documentary')?.checked || false;
+
+                        const [monthRes, dateRes, vehicleApprovedRes] = await Promise.all([
                             window.sb
                                 .from('photos')
                                 .select('id', { count: 'exact' })
@@ -17803,10 +17870,32 @@ Object.assign(window.app, {
                                 .select('taken_at, location')
                                 .eq('uploader_id', app.user.id)
                                 .eq('license_plate', cleanPlate)
-                                .neq('status', 'denied') : Promise.resolve({ data: [] })
+                                .neq('status', 'denied') : Promise.resolve({ data: [] }),
+                            (isInterior && !isDocChecked) ? window.sb
+                                .from('photos')
+                                .select('id, location')
+                                .eq('license_plate', cleanPlate)
+                                .eq('status', 'approved') : Promise.resolve({ data: [] })
                         ]);
 
                         if (myToken !== app.upload._dupToken) return;
+
+                        if (isInterior && !isDocChecked) {
+                            const approvedPhotos = vehicleApprovedRes.data || [];
+                            const totalApproved = approvedPhotos.length;
+                            const approvedInterior = approvedPhotos.filter(p => (p.location || '').trim() === 'Chụp trong xe').length;
+                            const maxInteriorAllowed = Math.floor(totalApproved / 10);
+
+                            if (totalApproved < 10 || approvedInterior >= maxInteriorAllowed) {
+                                app.upload.isBlockedByInteriorLimit = true;
+                                btnSubmit.disabled = true;
+                                if (interiorAlertEl && interiorAlertMsg) {
+                                    interiorAlertMsg.innerText = `Chưa đủ điều kiện đăng ảnh nội thất: Ảnh nội thất chỉ được chiếm tối đa 10% tổng số ảnh của xe và cần tối thiểu 10 ảnh đã duyệt cho ảnh đầu tiên.`;
+                                    interiorAlertEl.classList.remove('hidden');
+                                }
+                                return;
+                            }
+                        }
 
                         const monthPhotosCount = (monthRes.count || (monthRes.data ? monthRes.data.length : 0)) + queuedCount;
                         if (monthPhotosCount >= 3) {
@@ -17855,11 +17944,14 @@ Object.assign(window.app, {
                         }
                     } catch (err) {
                         console.error("Lỗi realtime kiểm tra giới hạn xe:", err);
+                    } finally {
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     }
                 },
                 toggleInsideVehicle: (checked) => {
                     const locInput = document.getElementById('up-location');
                     const warningEl = document.getElementById('up-interior-warning');
+                    const interiorAlertEl = document.getElementById('up-interior-alert');
                     if (checked) {
                         locInput.value = 'Chụp trong xe';
                         locInput.disabled = true;
@@ -17868,6 +17960,8 @@ Object.assign(window.app, {
                         if (locInput.value === 'Chụp trong xe') locInput.value = '';
                         locInput.disabled = false;
                         if (warningEl) warningEl.classList.add('hidden');
+                        if (interiorAlertEl) interiorAlertEl.classList.add('hidden');
+                        app.upload.isBlockedByInteriorLimit = false;
                     }
                     app.upload.checkDuplicateRealtime();
                 },
@@ -18164,6 +18258,11 @@ Object.assign(window.app, {
                 },
                 updateBlurBtn: () => {
                     const count = document.querySelectorAll('.blur-panel').length;
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+                    if (faceBlurCb) {
+                        faceBlurCb.checked = count > 0;
+                    }
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     const btn = document.getElementById('btn-add-blur');
                     if (btn) {
                         btn.innerHTML = `<i class="fa-solid fa-droplet-slash"></i> Làm mờ`;
@@ -18206,7 +18305,7 @@ Object.assign(window.app, {
                         const btnCoach = document.getElementById('btn-type-coach');
                         if(btnBus) btnBus.classList.remove('opacity-60', 'opacity-80', 'cursor-not-allowed');
                         if(btnCoach) btnCoach.classList.remove('opacity-60', 'opacity-80', 'cursor-not-allowed');
-                        if(btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600')) btnSubmit.disabled = false;
+                        if(btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !app.upload.isBlockedByInteriorLimit) btnSubmit.disabled = false;
                     };
                     if (rawPlate.startsWith('80')) {
                         unlockUI();
@@ -18243,7 +18342,7 @@ Object.assign(window.app, {
                     const currentSuffix = parts[1] ? parseInt(parts[1]) : 0;
                     try {
                         const { data: existingVehicles } = await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('license_plate, model').ilike('license_plate', `${basePlate}%`),
+                            window.sb.from('vehicles').select('license_plate, model, note').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
                         app.upload.existingVehiclesList = existingVehicles || [];
@@ -18274,9 +18373,24 @@ Object.assign(window.app, {
                                 return;
                             }
                         }
-                        const exactVehicle = existingVehicles?.find(v => v.license_plate === rawPlate);
+                        let exactVehicle = existingVehicles?.find(v => v.license_plate === rawPlate);
                         let hasApproved = false;
                         let recentPhotos = [];
+                        let mergedTargetPlate = null;
+                        if (exactVehicle && exactVehicle.note) {
+                            const mMatch = exactVehicle.note.match(/\[MERGED_INTO:([^\]]+)\]/);
+                            if (mMatch && mMatch[1] && mMatch[1] !== rawPlate) mergedTargetPlate = mMatch[1];
+                        }
+                        if (!mergedTargetPlate) {
+                            const { data: linkedHist } = await window.sb
+                                .from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', rawPlate)
+                                .neq('license_plate', rawPlate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) mergedTargetPlate = linkedHist.license_plate;
+                        }
                         if (exactVehicle) {
                             const { data } = await window.sb
                                 .from('photos')
@@ -18288,6 +18402,23 @@ Object.assign(window.app, {
                                 .limit(50);
                             recentPhotos = data || [];
                             hasApproved = recentPhotos.length > 0;
+                        }
+                        if (mergedTargetPlate && (!exactVehicle || !hasApproved)) {
+                            const [targetVehRes, targetPhotosRes] = await Promise.all([
+                                window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', mergedTargetPlate).maybeSingle(),
+                                window.sb.from('photos')
+                                    .select('operator, route_no, borrowed_route, type, taken_at, created_at')
+                                    .eq('license_plate', mergedTargetPlate)
+                                    .eq('status', 'approved')
+                                    .order('taken_at', { ascending: false, nullsFirst: false })
+                                    .order('created_at', { ascending: false })
+                                    .limit(50)
+                            ]);
+                            if (!exactVehicle && targetVehRes.data) exactVehicle = targetVehRes.data;
+                            if (targetPhotosRes.data && targetPhotosRes.data.length > 0) {
+                                recentPhotos = targetPhotosRes.data;
+                                hasApproved = true;
+                            }
                         }
                         if (exactVehicle && hasApproved) {
                             app.vehicleLocked = true;
@@ -18324,7 +18455,7 @@ Object.assign(window.app, {
                                             if(btnCoach) btnCoach.classList.remove('opacity-50', 'pointer-events-none');
                                             app.upload.selectType(dbType, true);
                                             const submitBtn = document.getElementById('btn-submit');
-                                            if(submitBtn && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600')) submitBtn.disabled = false;
+                                            if(submitBtn && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !app.upload.isBlockedByInteriorLimit) submitBtn.disabled = false;
                                         },
                                         () => {
                                             const submitBtn = document.getElementById('btn-submit');
@@ -18366,7 +18497,10 @@ Object.assign(window.app, {
                                 const links = otherGens.map(v => `<a href="javascript:void(0)" onclick="document.getElementById('up-plate').value='${v.license_plate}'; app.upload.checkPlate('${v.license_plate}')" class="text-blue-600 hover:underline font-bold">${v.license_plate}</a>`).join(' hoặc ');
                                 suggestionHtml = `<span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
                             }
-                            const finalText = [shootersText, suggestionHtml].filter(Boolean).join('<br>');
+                            const mergedNotice = mergedTargetPlate
+                                ? `Biển số này đã được liên kết với hồ sơ xe <b>${app.utils.escapeHtml(mergedTargetPlate)}</b>.`
+                                : '';
+                            const finalText = [mergedNotice, shootersText, suggestionHtml].filter(Boolean).join('<br>');
                             msg.innerHTML = finalText;
                             msg.className = "text-xs mt-1 text-black";
                         } else {
@@ -19076,6 +19210,7 @@ Object.assign(window.app, {
                     app.crop.savedState = null;
                     app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                     if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     const upCamera = document.getElementById('up-camera');
                     if (upCamera) upCamera.value = 'N/A';
                     const upExif = document.getElementById('up-exif-params');
@@ -19096,6 +19231,7 @@ Object.assign(window.app, {
                     if (!file) return;
                     app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                     if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     app.upload._faceAutoRun = false;
                     app.crop.sourceImage = null;
                     app.crop.originalFile = null;
@@ -19300,10 +19436,26 @@ Object.assign(window.app, {
                             if (!isNaN(latDec) && !isNaN(lonDec)) {
                                 app.currentGps = { lat: latDec, lon: lonDec };
                                 if (app.map && app.map.getPointInZones) {
-                                    const bannedZone = await app.map.getPointInZones(latDec, lonDec);
-                                    if (bannedZone) {
-                                        app.currentGps = null;
-                                        throw `Ảnh được chụp tại tọa độ thuộc khu vực cấm: <b>${app.utils.escapeHtml(bannedZone.name || 'Vùng cấm')}</b>.<br><br>Hệ thống nghiêm cấm tải lên hình ảnh được chụp tại các địa điểm hạn chế, xí nghiệp, bến bãi nội bộ hoặc khu vực cấm. Vui lòng chọn ảnh khác được chụp tại nơi công cộng.`;
+                                    const matchedZone = await app.map.getPointInZones(latDec, lonDec);
+                                    if (matchedZone) {
+                                        const isSoft = app.map.isSoftLock ? app.map.isSoftLock(matchedZone) : false;
+                                        if (isSoft) {
+                                            // Soft lock: Không chặn, chỉ hiển thị thông báo lưu ý kèm ghi chú admin
+                                            const noteContent = app.map.cleanZoneDescription 
+                                                ? app.map.cleanZoneDescription(matchedZone.description || '') 
+                                                : (matchedZone.description || '').replace(/\[SOFT_LOCK\]\s*/g, '').trim();
+                                            const zoneName = matchedZone.name || 'này';
+                                            const toastMsg = noteContent 
+                                                ? `Khu vực ${zoneName} cần lưu ý: ${noteContent}. Bạn vẫn có thể đăng ảnh nhưng vui lòng đảm bảo tuân thủ an toàn.`
+                                                : `Khu vực ${zoneName} cần lưu ý. Bạn vẫn có thể đăng ảnh nhưng vui lòng đảm bảo tuân thủ an toàn.`;
+                                            if (app.toast && app.toast.show) {
+                                                app.toast.show('warning', 'Lưu ý khu vực', toastMsg, 7000);
+                                            }
+                                        } else {
+                                            // Hard lock: Chặn tải lên
+                                            app.currentGps = null;
+                                            throw `Ảnh được chụp tại tọa độ thuộc khu vực cấm: <b>${app.utils.escapeHtml(matchedZone.name || 'Vùng cấm')}</b>.<br><br>Hệ thống nghiêm cấm tải lên hình ảnh được chụp tại các địa điểm hạn chế, xí nghiệp, bến bãi nội bộ hoặc khu vực cấm. Vui lòng chọn ảnh khác được chụp tại nơi công cộng.`;
+                                        }
                                     }
                                 }
                             }
@@ -19447,6 +19599,7 @@ Object.assign(window.app, {
                                     if (!isRawFile && !isRawExtracted && h < 1080 && w < 1080) {
                                         app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                                         if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                                         app.ui.showAlert(`Độ phân giải ảnh quá thấp (${w}x${h}). Yêu cầu chiều cao tối thiểu 1080px.`);
                                         const fileInput = document.getElementById('up-file');
                                         if (fileInput) fileInput.value = ''; URL.revokeObjectURL(newUrl); URL.revokeObjectURL(url);
@@ -19490,6 +19643,7 @@ Object.assign(window.app, {
                     } catch (errorMsg) {
                         app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                         if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                         app.ui.showAlert(errorMsg);
                         const fileInput = document.getElementById('up-file');
                         if (fileInput) fileInput.value = ''; 
@@ -19516,6 +19670,7 @@ Object.assign(window.app, {
                     app.upload.basePreviewImage.src = url;
                     document.getElementById('preview-box').classList.remove('hidden');
                     document.getElementById('drop-zone').classList.add('hidden');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     if (app.upload.restoreDropZone) app.upload.restoreDropZone();
                     const previewImg = document.getElementById('preview-img');
                     if (!previewImg) return;
@@ -19812,6 +19967,71 @@ Object.assign(window.app, {
                     document.addEventListener('mouseup', onEnd);
                     document.addEventListener('touchend', onEnd);
                 },
+                updateSubmitChecklist: () => {
+                    const form = document.getElementById('upload-form');
+                    if (form && !form.dataset.checklistBound) {
+                        form.dataset.checklistBound = '1';
+                        const onFormChange = () => app.upload.updateSubmitChecklist();
+                        form.addEventListener('input', onFormChange);
+                        form.addEventListener('change', onFormChange);
+                    }
+                    const btn = document.getElementById('btn-submit');
+                    const box = document.getElementById('up-submit-checklist');
+                    const list = document.getElementById('up-submit-checklist-items');
+                    if (!btn || btn.dataset.submitting === "true") return;
+
+                    const items = [];
+                    if (!app.rawFile) items.push("Chọn ảnh xe để tải lên");
+                    if (app.username && app.utils.isValidUsername && !app.utils.isValidUsername(app.username)) {
+                        items.push("Đổi tên hiển thị hợp lệ trong mục Tài khoản");
+                    }
+                    const q = app.upload.currentQuota;
+                    if (q && q.limit !== null && q.count >= q.limit) {
+                        items.push(`Chờ lượt đăng ảnh mới (đã đạt giới hạn ${q.limit} ảnh hôm nay)`);
+                    }
+                    if (app.upload.isBlockedByModelDuplicate) {
+                        items.push("Sửa dòng xe (xe định danh phụ không được trùng dòng xe với xe khác cùng biển số)");
+                    }
+                    if (app.upload.isBlockedByInteriorLimit) {
+                        items.push("Chưa đủ điều kiện đăng ảnh nội thất (tối đa 10% tổng ảnh và cần tối thiểu 10 ảnh đã duyệt)");
+                    }
+                    if (document.getElementById('duplicate-warning-msg')) {
+                        items.push("Khắc phục cảnh báo trùng ngày chụp / giới hạn đăng tải của xe");
+                    }
+
+                    const valType = document.getElementById('up-type')?.value || '';
+                    const valPlate = document.getElementById('up-plate')?.value.trim() || '';
+                    const valDate = document.getElementById('up-date')?.value || '';
+                    const routeEl = document.getElementById('up-route');
+                    const valRoute = (routeEl?.dataset?.routeName || routeEl?.value || '').trim();
+                    const valOp = document.getElementById('up-operator')?.value.trim() || '';
+                    const valModel = document.getElementById('up-model')?.value.trim() || '';
+                    const valLoc = document.getElementById('up-location')?.value.trim() || '';
+                    const isDocChecked = document.getElementById('up-is-documentary')?.checked || false;
+                    const modNoteVal = document.getElementById('up-mod-note')?.value.trim() || '';
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+
+                    if (!valType) items.push("Chọn loại xe (Xe Buýt / Xe Khách)");
+                    if (!valPlate) items.push("Nhập biển kiểm soát");
+                    if (!valDate) items.push("Chọn ngày chụp");
+                    if (!valRoute) items.push("Chọn mã số tuyến / lộ trình");
+                    if (!valOp) items.push("Nhập đơn vị vận hành");
+                    if (!valModel) items.push("Nhập dòng xe (Model)");
+                    if (!valLoc) items.push("Chọn hoặc nhập vị trí chụp");
+                    if (isDocChecked && !modNoteVal) items.push("Nhập ghi chú dành cho kiểm duyệt (khi bật Ảnh tư liệu)");
+                    if (faceBlurCb && !faceBlurCb.checked) items.push("Xác nhận đã làm mờ khuôn mặt ở ô phía trên");
+
+                    btn.disabled = items.length > 0;
+                    if (box && list) {
+                        if (items.length > 0) {
+                            list.innerHTML = items.map(t => `<li>${app.utils.escapeHtml(t)}</li>`).join('');
+                            box.classList.remove('hidden');
+                        } else {
+                            list.innerHTML = '';
+                            box.classList.add('hidden');
+                        }
+                    }
+                },
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
@@ -19822,17 +20042,28 @@ Object.assign(window.app, {
                     }
                     if (!app.rawFile) return app.ui.showAlert("Vui lòng chọn ảnh!");
                     if (app.currentGps && typeof app.currentGps.lat === 'number' && typeof app.currentGps.lon === 'number' && app.map && app.map.getPointInZones) {
-                        const bannedZone = await app.map.getPointInZones(app.currentGps.lat, app.currentGps.lon);
-                        if (bannedZone) {
-                            return app.ui.showAlert(
-                                `Ảnh này có tọa độ GPS nằm trong khu vực cấm: <b>${app.utils.escapeHtml(bannedZone.name || 'Vùng cấm')}</b>.<br><br>Hệ thống nghiêm cấm tải lên hình ảnh được chụp tại các địa điểm này. Vui lòng chọn ảnh khác được chụp tại nơi công cộng.`,
-                                null, null, { title: "Vi phạm ranh giới cấm", isError: true }
-                            );
+                        const matchedZone = await app.map.getPointInZones(app.currentGps.lat, app.currentGps.lon);
+                        if (matchedZone) {
+                            const isSoft = app.map.isSoftLock ? app.map.isSoftLock(matchedZone) : false;
+                            if (!isSoft) {
+                                return app.ui.showAlert(
+                                    `Ảnh này có tọa độ GPS nằm trong khu vực cấm: <b>${app.utils.escapeHtml(matchedZone.name || 'Vùng cấm')}</b>.<br><br>Hệ thống nghiêm cấm tải lên hình ảnh được chụp tại các địa điểm này. Vui lòng chọn ảnh khác được chụp tại nơi công cộng.`,
+                                    null, null, { title: "Vi phạm ranh giới cấm", isError: true }
+                                );
+                            }
                         }
                     }
                     app.upload.checkModelWarning && app.upload.checkModelWarning();
                     if (app.upload.isBlockedByModelDuplicate) {
                         return app.ui.showAlert("Xe định danh phụ không được trùng dòng xe với xe khác cùng biển kiểm soát.", null, null, { title: "Từ chối tải lên" });
+                    }
+                    if (app.upload.isBlockedByInteriorLimit) {
+                        const alertMsg = document.getElementById('up-interior-alert-msg')?.innerText.trim();
+                        return app.ui.showAlert(alertMsg || "Xe này chưa đủ điều kiện để tải lên ảnh nội thất.", null, null, { title: "Chưa đủ điều kiện" });
+                    }
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+                    if (faceBlurCb && !faceBlurCb.checked) {
+                        return app.ui.showAlert("Vui lòng xác nhận đã làm mờ khuôn mặt của tài xế, hành khách hoặc người đi đường (nếu có) trước khi tải ảnh lên.", null, null, { title: "Chưa xác nhận làm mờ" });
                     }
                     const q = app.upload.currentQuota;
                     if (q.limit !== null && q.count >= q.limit) {
@@ -20231,6 +20462,8 @@ Object.assign(window.app, {
                     } catch (e) {
                         textEl.innerText = "Lỗi kiểm tra giới hạn";
                         textEl.classList.add('text-red-500');
+                    } finally {
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     }
                 },
                 processQueue: async () => {
@@ -21784,7 +22017,7 @@ Object.assign(window.app, {
                         const hoursSinceUpload = (Date.now() - uploadedTime) / (1000 * 60 * 60);
                         if (hoursSinceUpload < 24) {
                             const remainingHours = Math.ceil(24 - hoursSinceUpload);
-                            return app.ui.showAlert(`Ảnh này mới được đăng tải. Bạn chỉ có thể xóa hoặc yêu cầu xóa ảnh sau khi đã trôi qua 24 giờ kể từ lúc đăng (Vui lòng quay lại sau khoảng ${remainingHours} tiếng nữa).`);
+                            return app.ui.showAlert(`Ảnh này mới được đăng tải. Bạn chỉ có thể xóa hoặc yêu cầu xóa ảnh sau khi đã trôi qua 24 giờ kể từ lúc đăng (Vui lòng quay lại sau khoảng ${remainingHours} tiếng nữa). <a href="https://www.vnbusarchive.io.vn/help/1575389370343620640" target="_blank" rel="noopener noreferrer" class="underline font-bold">Tại saooo???</a>`);
                         }
                     }
 
@@ -23020,6 +23253,21 @@ Object.assign(window.app, {
                         return no1 === no2;
                     };
                     try {
+                        let historyPlate = plate;
+                        const { data: vehMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
+                        const mergedMatch = vehMeta && vehMeta.note ? vehMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
+                        if (mergedMatch && mergedMatch[1]) {
+                            historyPlate = mergedMatch[1];
+                        } else {
+                            const { data: linkedHist } = await window.sb.from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', plate)
+                                .neq('license_plate', plate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) historyPlate = linkedHist.license_plate;
+                        }
+
                         const { data: photos } = await window.sb.from('photos').select('id, operator, route_no, borrowed_route')
                             .eq('license_plate', plate)
                             .like('taken_at', `${targetDate}%`)
@@ -23031,15 +23279,15 @@ Object.assign(window.app, {
                                 await window.sb.from('vehicle_history').update({
                                     operator: fallback.operator,
                                     route: fallback.borrowed_route || fallback.route_no
-                                }).eq('license_plate', plate).eq('effective_date', targetDate);
+                                }).eq('license_plate', historyPlate).eq('effective_date', targetDate);
                             } else {
                                 await window.sb.from('vehicle_history').delete()
-                                    .eq('license_plate', plate).eq('effective_date', targetDate);
+                                    .eq('license_plate', historyPlate).eq('effective_date', targetDate);
                             }
                         } else {
                             let { data: allHistory } = await window.sb.from('vehicle_history')
                                 .select('*')
-                                .eq('license_plate', plate)
+                                .eq('license_plate', historyPlate)
                                 .order('effective_date', { ascending: true });
                             allHistory = allHistory || [];
 
@@ -23103,14 +23351,16 @@ Object.assign(window.app, {
                                         // Nếu có các mốc sau targetDate hoặc ảnh được chụp trong quá khứ (< today) và H_cov lưu tuyến cũ:
                                         // Giữ nguyên mốc cũ và tạo mốc mới cho hôm nay để không làm mất lịch sử tuyến cũ!
                                         if (hasNewerMilestones || (targetDate < todayStr && oldData && oldData.route_no && isSameRoute(H_cov.route, oldData.route_no))) {
-                                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                                            await window.sb.from('vehicle_history').insert({
-                                                license_plate: plate,
+                                            const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                                            const insRow = {
+                                                license_plate: historyPlate,
                                                 effective_date: todayStr,
                                                 operator: op,
                                                 route: route,
                                                 display_order: count || 0
-                                            });
+                                            };
+                                            if (historyPlate !== plate) insRow.plate = plate;
+                                            await window.sb.from('vehicle_history').insert(insRow);
                                             needInsert = false;
                                         } else {
                                             await window.sb.from('vehicle_history').update({
@@ -23152,20 +23402,22 @@ Object.assign(window.app, {
                             }
 
                             if (needInsert) {
-                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', plate);
-                                await window.sb.from('vehicle_history').insert({
-                                    license_plate: plate,
+                                const { count } = await window.sb.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
+                                const insRow = {
+                                    license_plate: historyPlate,
                                     effective_date: targetDate,
                                     operator: op,
                                     route: route,
                                     display_order: count || 0
-                                });
+                                };
+                                if (historyPlate !== plate) insRow.plate = plate;
+                                await window.sb.from('vehicle_history').insert(insRow);
                             }
 
                             // 2. Chống phân mảnh: Tự động gộp các mốc liền kề có cùng số tuyến
                             let { data: freshHistory } = await window.sb.from('vehicle_history')
                                 .select('*')
-                                .eq('license_plate', plate)
+                                .eq('license_plate', historyPlate)
                                 .order('effective_date', { ascending: true });
                             freshHistory = freshHistory || [];
                             for (let i = 1; i < freshHistory.length; i++) {
@@ -23179,7 +23431,7 @@ Object.assign(window.app, {
                                 }
                             }
                         }
-                        await app.vehicle.cleanupVehicle(plate);
+                        await app.vehicle.cleanupVehicle(historyPlate);
                     } catch (e) { console.error("Lỗi sync lịch sử:", e); }
                 },
                 requestSplit: (currentPlate, oldPlate) => {
@@ -23324,9 +23576,15 @@ Object.assign(window.app, {
                 previewRoutePath: (reqId, dir = 'forward') => {
                     const item = app.admin.routePathPreviewMap?.[reqId];
                     if (!item || !app.routePath) return;
+                    // Sao lưu lại trạng thái trước khi mở preview từ trang admin để khi đóng không ghi đè dữ liệu của tuyến hiện tại
+                    const prevRouteData = app.routePath.currentRouteData;
+                    const prevRouteName = app.routePath.currentRouteName;
+                    const prevProvince = app.routePath.currentProvince;
+
                     app.routePath.currentRouteName = item.routeName || '';
                     app.routePath.currentRouteData = { metadata: { route_paths: item.paths } };
                     app.routePath.viewDirection = dir;
+                    app.routePath._previewOriginBackup = { prevRouteData, prevRouteName, prevProvince };
                     app.routePath.openExpandedView();
                 },
                 toggle3x3Grid: () => {
@@ -23904,8 +24162,9 @@ Object.assign(window.app, {
                     const safePlate = app.utils.cleanText(p.license_plate);
                     const plateKey = (safePlate || '').trim().toUpperCase();
                     const isNewVehicle = Boolean(!plateKey || plateKey === '---' || !approvedPlateSet.has(plateKey));
+                    const isInteriorPhoto = (location || '').trim() === 'Chụp trong xe';
                     if (!app.admin.originalData) app.admin.originalData = {};
-                    app.admin.originalData['photo_' + p.id] = { plate: safePlate, operator: op, type: type, route: route, model: model, location: location, isNewVehicle: isNewVehicle };
+                    app.admin.originalData['photo_' + p.id] = { plate: safePlate, operator: op, type: type, route: route, model: model, location: location, isNewVehicle: isNewVehicle, uploaderId: p.uploader_id, takenAt: p.taken_at ? p.taken_at.split('T')[0] : '' };
                     const tagNew = '<span class="bg-black text-white px-1.5 py-0.5 rounded text-[9px] font-bold ml-1 tracking-wider">MỚI</span>';
                     const opKey = app.utils.cleanText(op || '').trim().toLowerCase();
                     const rawRouteKey = app.utils.cleanText(route || '').trim().toLowerCase();
@@ -23932,6 +24191,7 @@ Object.assign(window.app, {
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-bold text-sm">${safePlate || ('Ảnh #' + p.id)}</span>
                                             ${plateKey && plateKey !== '---' && !approvedPlateSet.has(plateKey) ? '<span class="badge-xe-moi"><i class="fa-solid fa-sparkles"></i> XE MỚI</span>' : ''}
+                                            ${isInteriorPhoto ? `<span id="adm-p-badge-interior-${p.id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>` : ''}
                                             ${p.suspected_exif_fraud ? '<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold ml-1 tracking-wider whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Nghi ngờ gian lận</span>' : ''}
                                         </div>
                                         <span class="text-xs text-gray-500">${safeUsername}</span>
@@ -24032,7 +24292,19 @@ Object.assign(window.app, {
                                                         <div id="adm-sug-model-${p.id}" class="suggestion-box"></div>
                                                     </div>
                                                 </div>
-                                                <div><span class="admin-label">Vị trí</span><input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input" onchange="app.admin.checkDuplicateDateAdmin('${p.id}', '${p.uploader_id}', '${p.taken_at ? p.taken_at.split('T')[0] : ''}')"></div>
+                                                <div>
+                                                    <span class="admin-label">Vị trí</span>
+                                                    <input type="text" id="adm-p-location-${p.id}" value="${location}" class="admin-input" oninput="app.admin.onLocationInputChange('${p.id}')" onchange="app.admin.checkDuplicateDateAdmin('${p.id}', '${p.uploader_id}', '${p.taken_at ? p.taken_at.split('T')[0] : ''}')">
+                                                    <div class="mt-1.5 flex items-center">
+                                                        <label class="flex items-center cursor-pointer group select-none w-max">
+                                                            <input type="checkbox" id="adm-p-interior-${p.id}" class="custom-cb-input sr-only" ${isInteriorPhoto ? 'checked' : ''} onchange="app.admin.toggleInteriorAdmin('${p.id}', this.checked)">
+                                                            <div class="custom-cb-box shrink-0 shadow-sm">
+                                                                <i class="fa-solid fa-check"></i>
+                                                            </div>
+                                                            <span class="text-xs font-semibold text-gray-800 dark:text-gray-200 group-hover:text-black dark:group-hover:text-white transition leading-relaxed pt-0.5 ml-1">Chụp trong xe</span>
+                                                        </label>
+                                                    </div>
+                                                </div>
                                             </div>
 
                                             <div><span class="admin-label">Ghi chú ảnh (Công khai)</span><textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea></div>
@@ -24403,6 +24675,41 @@ Object.assign(window.app, {
                         }
                     } catch (err) {
                         console.error('Lỗi checkDuplicateDateAdmin:', err);
+                    }
+                },
+                toggleInteriorAdmin: (id, checked) => {
+                    const locInput = document.getElementById(`adm-p-location-${id}`);
+                    const card = document.getElementById(`adm-photo-card-${id}`);
+                    const headerWrap = card?.querySelector('.admin-card-header .flex.items-center');
+                    let badge = document.getElementById(`adm-p-badge-interior-${id}`);
+                    if (checked) {
+                        if (locInput) locInput.value = 'Chụp trong xe';
+                        if (!badge && headerWrap) {
+                            headerWrap.insertAdjacentHTML('beforeend', `<span id="adm-p-badge-interior-${id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>`);
+                        }
+                    } else {
+                        if (locInput && locInput.value.trim() === 'Chụp trong xe') locInput.value = '';
+                        if (badge) badge.remove();
+                    }
+                    const orig = app.admin.originalData && app.admin.originalData['photo_' + id];
+                    if (locInput) {
+                        app.admin.checkDuplicateDateAdmin(id, orig?.uploaderId, orig?.takenAt);
+                    }
+                },
+                onLocationInputChange: (id) => {
+                    const locInput = document.getElementById(`adm-p-location-${id}`);
+                    const cb = document.getElementById(`adm-p-interior-${id}`);
+                    const card = document.getElementById(`adm-photo-card-${id}`);
+                    const headerWrap = card?.querySelector('.admin-card-header .flex.items-center');
+                    let badge = document.getElementById(`adm-p-badge-interior-${id}`);
+                    const isInt = locInput && locInput.value.trim() === 'Chụp trong xe';
+                    if (cb) cb.checked = isInt;
+                    if (isInt) {
+                        if (!badge && headerWrap) {
+                            headerWrap.insertAdjacentHTML('beforeend', `<span id="adm-p-badge-interior-${id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>`);
+                        }
+                    } else {
+                        if (badge) badge.remove();
                     }
                 },
                 toggleReqProvMenu: (id, pfx, e) => {
@@ -27433,6 +27740,36 @@ if (cbQuality) newSubroles.push('quality_aud');
                         const note = noteEl ? noteEl.value.trim() : '';
                         const provinceEl = document.getElementById(`adm-p-province-${id}`);
                         const province = provinceEl ? provinceEl.value : '';
+
+                        const isInterior = location === 'Chụp trong xe';
+                        const cleanPlate = plate ? plate.replace(/[^A-Z0-9-]/gi, '').toUpperCase() : '';
+                        const isDocPhoto = cardEl?.dataset?.isDoc === 'true' || Boolean(app.admin.originalData?.['photo_' + id]?.is_documentary);
+                        if (isInterior && cleanPlate && !isDocPhoto) {
+                            const { data: vehicleApprovedPhotos } = await window.sb
+                                .from('photos')
+                                .select('id, location')
+                                .eq('license_plate', cleanPlate)
+                                .eq('status', 'approved');
+
+                            const otherApproved = (vehicleApprovedPhotos || []).filter(p => p.id !== id);
+                            const otherInteriorCount = otherApproved.filter(p => (p.location || '').trim() === 'Chụp trong xe').length;
+                            const totalAfterApprove = otherApproved.length + 1;
+                            const interiorAfterApprove = otherInteriorCount + 1;
+                            const maxAllowed = Math.floor(totalAfterApprove / 10);
+
+                            if (totalAfterApprove < 10 || interiorAfterApprove > maxAllowed) {
+                                if (cardEl && parentEl) {
+                                    if (originalNextSibling && originalNextSibling !== cardEl) parentEl.insertBefore(cardEl, originalNextSibling);
+                                    else parentEl.appendChild(cardEl);
+                                    cardEl.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = false);
+                                    cardEl.style.opacity = '1';
+                                    cardEl.style.pointerEvents = 'auto';
+                                }
+                                btn.innerText = "DUYỆT"; btn.disabled = false; btn.classList.remove('btn-loading');
+                                return app.ui.showAlert(`Không thể duyệt ảnh nội thất: Xe ${cleanPlate} hiện chỉ có ${otherApproved.length} ảnh đã duyệt (${otherInteriorCount} ảnh nội thất). Ảnh nội thất chỉ được chiếm tối đa 10% tổng số ảnh của xe (cần tối thiểu 10 ảnh đã duyệt cho ảnh nội thất đầu tiên, 20 ảnh cho ảnh thứ 2).`);
+                            }
+                        }
+
                         if (plateEl && modelEl && await app.utils.checkModelDuplicatePolicy(plate, model)) {
                             if (cardEl && parentEl) {
                                 if (originalNextSibling && originalNextSibling !== cardEl) parentEl.insertBefore(cardEl, originalNextSibling);
@@ -27829,10 +28166,24 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const targetProvince = isReqCoach ? null : (provEl ? provEl.value.trim() : (req.new_data.province || (req.new_data.route_name.includes(' - ') ? req.new_data.route_name.split(' - ')[1].trim() : null)));
                             const targetRouteName = (isReqCoach || !targetProvince) ? expectedRouteNo : `${expectedRouteNo} - ${targetProvince}`;
 
+                            const oldRouteName = req.new_data.old_route_name || req.new_data.route_name;
                             if (!desc && !shortPath && !isInactive && !metadataObj) {
                                 const { error: delErr } = await window.sb.from('route_info').delete().eq('route_name', targetRouteName);
                                 if (delErr) throw delErr;
                             } else {
+                                // Bảo toàn metadata cũ (đặc biệt là route_paths) nếu đã có
+                                const targetLookupName = (oldRouteName && oldRouteName !== targetRouteName) ? oldRouteName : targetRouteName;
+                                const { data: curRoute } = await window.sb.from('route_info').select('metadata').eq('route_name', targetLookupName).maybeSingle();
+                                let existingMeta = curRoute?.metadata || {};
+                                if (typeof existingMeta === 'string') {
+                                    try { existingMeta = JSON.parse(existingMeta); } catch(e) { existingMeta = {}; }
+                                }
+                                const mergedMeta = { ...existingMeta, ...(metadataObj || {}) };
+                                if (existingMeta.route_paths && !mergedMeta.route_paths) {
+                                    mergedMeta.route_paths = existingMeta.route_paths;
+                                }
+                                const finalMetadataObj = Object.keys(mergedMeta).length > 0 ? mergedMeta : null;
+
                                 const { error: upsertErr } = await window.sb.from('route_info').upsert({
                                     route_name: targetRouteName,
                                     route_no: expectedRouteNo,
@@ -27841,14 +28192,13 @@ if (cbQuality) newSubroles.push('quality_aud');
                                     description: desc || null,
                                     is_inactive: isInactive,
                                     is_special: false,
-                                    metadata: metadataObj
+                                    metadata: finalMetadataObj
                                 }, { onConflict: 'route_name' });
                                 if (upsertErr) throw upsertErr;
                             }
                             if (app.route) app.route.cachedRoutes = null;
                             
                             // Nếu đổi tên tuyến hoặc đổi tỉnh thành, di chuyển dữ liệu ảnh & lịch sử từ tuyến cũ sang tuyến mới và xóa tuyến cũ
-                            const oldRouteName = req.new_data.old_route_name || req.new_data.route_name;
                             if (oldRouteName && oldRouteName !== targetRouteName) {
                                 if (app.route && app.route.migrateRouteData) {
                                     await app.route.migrateRouteData(oldRouteName, targetRouteName, expectedRouteNo, targetProvince);
@@ -27925,6 +28275,17 @@ if (cbQuality) newSubroles.push('quality_aud');
 
                             let metadataObj = Object.keys(metadata).length > 0 ? metadata : null;
                             
+                            // Nếu tuyến đã tồn tại trước đó, bảo toàn route_paths nếu có
+                            const { data: curExistingRoute } = await window.sb.from('route_info').select('metadata').eq('route_name', routeName).maybeSingle();
+                            let existingMeta = curExistingRoute?.metadata || {};
+                            if (typeof existingMeta === 'string') {
+                                try { existingMeta = JSON.parse(existingMeta); } catch(e) { existingMeta = {}; }
+                            }
+                            const mergedMeta = { ...existingMeta, ...(metadataObj || {}) };
+                            if (existingMeta.route_paths && !mergedMeta.route_paths) {
+                                mergedMeta.route_paths = existingMeta.route_paths;
+                            }
+                            const finalMetadataObj = Object.keys(mergedMeta).length > 0 ? mergedMeta : null;
 
                             const { error: upsertErr } = await window.sb.from('route_info').upsert({
                                 route_name: routeName,
@@ -27934,7 +28295,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                 description: desc || null,
                                 is_inactive: isInactive,
                                 is_special: false,
-                                metadata: metadataObj
+                                metadata: finalMetadataObj
                             }, { onConflict: 'route_name' });
                             if (upsertErr) throw upsertErr;
 
@@ -28445,6 +28806,10 @@ app.map = {
               <rect width="10" height="10" fill="rgba(239, 68, 68, 0.2)"/>
               <path d="M-1,1 l2,-2 M0,10 l10,-10 M9,11 l2,-2" stroke="rgba(239, 68, 68, 0.6)" stroke-width="1.5"/>
             </pattern>
+            <pattern id="soft-lock-pattern" patternUnits="userSpaceOnUse" width="10" height="10">
+              <rect width="10" height="10" fill="rgba(234, 179, 8, 0.2)"/>
+              <path d="M-1,1 l2,-2 M0,10 l10,-10 M9,11 l2,-2" stroke="rgba(234, 179, 8, 0.7)" stroke-width="1.5"/>
+            </pattern>
           </defs>
         </svg>
         `;
@@ -28453,6 +28818,7 @@ app.map = {
         const style = document.createElement('style');
         style.innerHTML = `
             .leaflet-interactive.no-photo-zone { fill: url(#no-photo-pattern) !important; fill-opacity: 1 !important; }
+            .leaflet-interactive.soft-lock-zone { fill: url(#soft-lock-pattern) !important; fill-opacity: 1 !important; }
             .leaflet-popup-content-wrapper { background: #ffffff !important; color: #000000 !important; border-radius: 6px !important; border: 1px solid #18181b !important; box-shadow: none !important; padding: 0 !important; }
             .leaflet-popup-tip-container { display: none !important; }
             
@@ -28529,8 +28895,9 @@ app.map = {
                     return;
                 }
                 
-                document.getElementById('map-panel-title').innerText = 'Thêm vùng cấm (Admin)';
+                document.getElementById('map-panel-title').innerText = 'Thêm vùng cấm / lưu ý (Admin)';
                 saveBtn.innerText = 'Lưu Trực Tiếp';
+                this.setPanelLockType(false);
                 
                 // Ẩn nút xóa khi đang thêm mới
                 const deleteBtn = document.getElementById('map-panel-delete-btn');
@@ -28570,10 +28937,11 @@ app.map = {
                     [rectBounds.getSouthEast().lat, rectBounds.getSouthEast().lng]
                 ];
                 
+                const isSoft = !!this._currentPanelIsSoftLock;
                 const poly = L.polygon(polyPoints, {
-                    color: '#ef4444',
+                    color: isSoft ? '#eab308' : '#ef4444',
                     weight: 2,
-                    className: 'no-photo-zone'
+                    className: isSoft ? 'soft-lock-zone' : 'no-photo-zone'
                 });
                 
                 this.addDraftShape(poly);
@@ -28591,6 +28959,63 @@ app.map = {
         
         if (saveBtn) {
             saveBtn.addEventListener('click', () => this.saveDrafts());
+        }
+
+        // Setup Soft Lock / Hard Lock toggle buttons
+        const btnHard = document.getElementById('map-zone-type-hard');
+        const btnSoft = document.getElementById('map-zone-type-soft');
+        if (btnHard && btnSoft) {
+            btnHard.addEventListener('click', () => this.setPanelLockType(false));
+            btnSoft.addEventListener('click', () => this.setPanelLockType(true));
+        }
+    },
+
+    isSoftLock(zone) {
+        if (!zone) return false;
+        if (zone.is_soft_lock === true) return true;
+        const desc = zone.description || '';
+        return desc.startsWith('[SOFT_LOCK]') || desc.includes('[SOFT_LOCK]');
+    },
+
+    cleanZoneDescription(desc) {
+        if (!desc) return '';
+        return desc.replace(/\[SOFT_LOCK\]\s*/g, '').trim();
+    },
+
+    setPanelLockType(isSoft) {
+        this._currentPanelIsSoftLock = !!isSoft;
+        const btnHard = document.getElementById('map-zone-type-hard');
+        const btnSoft = document.getElementById('map-zone-type-soft');
+        const descEl = document.getElementById('map-zone-type-desc');
+        
+        const activeClasses = ['border-black', 'bg-black', 'text-white', 'dark:border-white', 'dark:bg-white', 'dark:text-black'];
+        const inactiveClasses = ['border-gray-300', 'bg-white', 'text-gray-700', 'hover:border-black', 'dark:border-gray-700', 'dark:bg-[#18181b]', 'dark:text-gray-300', 'dark:hover:border-white'];
+
+        if (btnHard && btnSoft) {
+            if (isSoft) {
+                btnHard.classList.remove(...activeClasses);
+                btnHard.classList.add(...inactiveClasses);
+                btnSoft.classList.remove(...inactiveClasses);
+                btnSoft.classList.add(...activeClasses);
+                if (descEl) descEl.innerText = 'Vùng không khuyến cáo: Hiển thị màu vàng, cảnh báo người dùng nhưng KHÔNG chặn tải ảnh lên.';
+            } else {
+                btnSoft.classList.remove(...activeClasses);
+                btnSoft.classList.add(...inactiveClasses);
+                btnHard.classList.remove(...inactiveClasses);
+                btnHard.classList.add(...activeClasses);
+                if (descEl) descEl.innerText = 'Vùng cấm (Hard lock): Hiển thị màu đỏ, CHẶN hoàn toàn việc tải lên ảnh chụp tại đây.';
+            }
+        }
+
+        // Cập nhật màu sắc cho các polygon đang vẽ/draft
+        if (this.currentDraftShapes && this.currentDraftShapes.length > 0) {
+            const color = isSoft ? '#eab308' : '#ef4444';
+            const className = isSoft ? 'soft-lock-zone' : 'no-photo-zone';
+            this.currentDraftShapes.forEach(shape => {
+                if (shape.layer && shape.layer.setStyle) {
+                    shape.layer.setStyle({ color: color, className: className });
+                }
+            });
         }
     },
     
@@ -28845,6 +29270,7 @@ app.map = {
         this.renderDraftList();
         document.getElementById('map-panel-name').value = '';
         document.getElementById('map-panel-desc').value = '';
+        this.setPanelLockType(false);
         
         if (this.editingZoneId) {
             this.editingZoneId = null;
@@ -29019,14 +29445,16 @@ app.map = {
         this.clearDrafts();
         this.editingZoneId = zone.id;
         document.getElementById('map-panel-name').value = zone.name || '';
-        document.getElementById('map-panel-desc').value = zone.description || '';
+        document.getElementById('map-panel-desc').value = this.cleanZoneDescription(zone.description || '');
+        this.setPanelLockType(this.isSoftLock(zone));
         
+        const isSoft = this.isSoftLock(zone);
         const polygons = this.parseZoneBounds(zone.bounds);
         polygons.forEach(polyPoints => {
             const poly = L.polygon(polyPoints, {
-                color: '#ef4444',
+                color: isSoft ? '#eab308' : '#ef4444',
                 weight: 2,
-                className: 'no-photo-zone'
+                className: isSoft ? 'soft-lock-zone' : 'no-photo-zone'
             });
             this.addDraftShape(poly);
         });
@@ -29060,12 +29488,13 @@ app.map = {
             const bounds = zone.bounds;
             if (Array.isArray(bounds) && bounds.length > 0) {
                 const polygons = this.parseZoneBounds(bounds);
+                const isSoft = this.isSoftLock(zone);
                 
                 polygons.forEach(polyPoints => {
                     const poly = L.polygon(polyPoints, {
-                        color: '#ef4444',
+                        color: isSoft ? '#eab308' : '#ef4444',
                         weight: 2,
-                        className: 'no-photo-zone'
+                        className: isSoft ? 'soft-lock-zone' : 'no-photo-zone'
                     });
                     
                     poly.zoneData = zone;
@@ -29079,26 +29508,35 @@ app.map = {
     },
     
     showZoneInfo(zone) {
+        const isSoft = this.isSoftLock(zone);
+        const cleanDesc = this.cleanZoneDescription(zone.description || '');
+        const badge = isSoft 
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-300 dark:bg-yellow-950 dark:text-yellow-300 dark:border-yellow-700 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Vùng không khuyến cáo</span>`
+            : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 border border-red-300 dark:bg-red-950 dark:text-red-300 dark:border-red-700 mb-2"><i class="fa-solid fa-ban"></i> Vùng cấm chụp ảnh</span>`;
+            
         const noteText = 'Vui lòng tuân thủ quy định an ninh và nội quy tại địa điểm chụp. Để tác nghiệp an toàn, bạn nên di chuyển ra các điểm ngắm/vị trí công cộng lân cận ngoài ranh giới này.';
+            
         let msg = `
             <div class="text-left w-full">
+                <div>${badge}</div>
                 <h3 class="font-bold text-lg text-black dark:text-white mb-2">${app.utils.escapeHtml(zone.name)}</h3>
-                <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${app.utils.escapeHtml(zone.description || 'Không có mô tả.')}</p>
+                <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${app.utils.escapeHtml(cleanDesc || 'Không có mô tả.')}</p>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">${noteText}</p>
             </div>
         `;
         
+        const titleText = isSoft ? "Vùng không khuyến cáo" : "Vùng cấm chụp ảnh";
         if (this.isAdmin) {
             app.ui.showAlert(msg, () => {
                 this.editZone(zone);
             }, () => {}, {
-                title: "Vùng cấm/hạn chế chụp ảnh",
+                title: titleText,
                 btnOkText: "Chỉnh sửa",
                 btnCancelText: "Đóng"
             });
         } else {
             app.ui.showAlert(msg, () => {}, null, {
-                title: "Vùng cấm/hạn chế chụp ảnh",
+                title: titleText,
                 btnOkText: "Đóng"
             });
         }
@@ -29108,7 +29546,8 @@ app.map = {
         if (!app.user) return;
         
         const name = document.getElementById('map-panel-name').value.trim();
-        const desc = document.getElementById('map-panel-desc').value.trim();
+        let rawDesc = document.getElementById('map-panel-desc').value.trim();
+        const isSoft = !!this._currentPanelIsSoftLock;
         
         if (!name) {
             app.ui.showAlert('Vui lòng nhập tên khu vực');
@@ -29119,6 +29558,10 @@ app.map = {
             app.ui.showAlert('Vui lòng thêm ít nhất một vùng chọn trên bản đồ');
             return;
         }
+
+        // Đảm bảo prefix [SOFT_LOCK] nếu là soft lock, hoặc loại bỏ nếu là hard lock
+        rawDesc = this.cleanZoneDescription(rawDesc);
+        const desc = isSoft ? (rawDesc ? `[SOFT_LOCK] ${rawDesc}` : '[SOFT_LOCK]') : rawDesc;
         
         // Gộp tất cả các vùng chọn thành mảng polygons
         const allPolygons = this.currentDraftShapes.map(s => {
@@ -29200,12 +29643,30 @@ app.map = {
         document.getElementById('map-loc-name').innerText = name;
         document.getElementById('map-loc-address').innerText = address;
         
-        // Kiểm tra vùng cấm
+        // Kiểm tra vùng cấm / khu vực lưu ý
         const zoneWarning = document.getElementById('map-loc-zone-warning');
         const matchedZone = this.isPointInZones(lat, lon);
         if (zoneWarning) {
             if (matchedZone) {
-                zoneWarning.classList.remove('hidden');
+                const isSoft = this.isSoftLock(matchedZone);
+                zoneWarning.classList.remove('hidden', 'bg-red-50', 'bg-yellow-50', 'dark:bg-red-950/30', 'dark:bg-yellow-950/30');
+                if (isSoft) {
+                    const noteContent = this.cleanZoneDescription(matchedZone.description || '');
+                    const noteMsg = noteContent ? app.utils.escapeHtml(noteContent) : 'Khu vực không khuyến cáo chụp ảnh do yếu tố an toàn/nội bộ. Bạn vẫn có thể đăng ảnh nhưng vui lòng đảm bảo tuân thủ an toàn.';
+                    zoneWarning.classList.add('bg-yellow-50', 'dark:bg-yellow-950/30');
+                    zoneWarning.innerHTML = `
+                        <p class="text-[11px] text-yellow-800 dark:text-yellow-300 font-bold leading-relaxed">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>Khu vực cần lưu ý: ${noteMsg}
+                        </p>
+                    `;
+                } else {
+                    zoneWarning.classList.add('bg-red-50', 'dark:bg-red-950/30');
+                    zoneWarning.innerHTML = `
+                        <p class="text-[11px] text-red-700 dark:text-red-400 font-bold leading-relaxed">
+                            <i class="fa-solid fa-ban mr-1"></i>Vùng cấm chụp ảnh (${app.utils.escapeHtml(matchedZone.name)}): Nghiêm cấm chụp và tải lên ảnh trong khu vực này.
+                        </p>
+                    `;
+                }
             } else {
                 zoneWarning.classList.add('hidden');
             }

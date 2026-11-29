@@ -5492,7 +5492,7 @@ html.theme-dark .ct-icon {
                                         <input type="text" id="up-route" readonly tabindex="3"
                                             placeholder="Nhấp để chọn tuyến xe..."
                                             onfocus="this.blur()"
-                                            onclick="this.blur(); app.route.openSelector({ targetInputId: 'up-route', vehicleType: (document.getElementById('up-type')?.value || (app.upload && app.upload.selectedType) || 'bus'), selectedRoute: this.value ? (this.dataset.routeName || this.value) : '', onSelect: (r) => { const rDisplay = (r.route_name && r.route_name !== r.route_no) ? r.route_name : r.route_no; document.getElementById('up-route').value = r.route_no; document.getElementById('up-route').dataset.routeName = rDisplay; document.getElementById('up-route').dataset.routeNo = r.route_no; app.utils.checkRouteStatus(r.route_no, 'up-operator', 'up-operator-wrapper'); if(app.upload && app.upload.autoFillOperatorByRoute) app.upload.autoFillOperatorByRoute(); } })"
+                                            onclick="this.blur(); app.route.openSelector({ targetInputId: 'up-route', vehicleType: (document.getElementById('up-type')?.value || (app.upload && app.upload.selectedType) || 'bus'), selectedRoute: this.value ? (this.dataset.routeName || this.value) : '', onSelect: (r) => { const rDisplay = (r.route_name && r.route_name !== r.route_no) ? r.route_name : r.route_no; document.getElementById('up-route').value = r.route_no; document.getElementById('up-route').dataset.routeName = rDisplay; document.getElementById('up-route').dataset.routeNo = r.route_no; app.utils.checkRouteStatus(r.route_no, 'up-operator', 'up-operator-wrapper'); if(app.upload && app.upload.autoFillOperatorByRoute) app.upload.autoFillOperatorByRoute(); if(app.upload && app.upload.updateSubmitChecklist) app.upload.updateSubmitChecklist(); } })"
                                             class="w-full border border-gray-300 p-2.5 text-sm rounded-md focus:ring-0 focus:outline-none outline-none transition cursor-pointer bg-white select-none caret-transparent">
 
                                     </div>
@@ -5667,6 +5667,10 @@ html.theme-dark .ct-icon {
                             <button type="submit" id="btn-submit"
                                 class="bg-black text-white px-8 py-3 font-bold uppercase text-sm rounded-md hover:bg-gray-800 transition w-full md:w-auto shadow-sm">Gửi
                                 ảnh</button>
+                            <div id="up-submit-checklist" class="hidden mt-3 bg-white border border-gray-200 rounded-xl p-3.5 shadow-sm text-xs">
+                                <p class="font-bold text-black mb-1.5">Bạn cần làm những thứ sau trước khi gửi ảnh:</p>
+                                <ul id="up-submit-checklist-items" class="list-disc pl-5 space-y-1 text-gray-700 font-medium"></ul>
+                            </div>
                             <p id="up-hoyushot-thanks" class="hidden mt-3 text-xs text-gray-600 dark:text-zinc-300 font-medium leading-relaxed">
                                 Cảm ơn bạn đã ủng hộ tác giả Hoyuuna với dự án app chụp ảnh <a href="https://github.com/hoyuuna/HoyuShot_2/" target="_blank" rel="noopener noreferrer" class="font-bold text-black dark:text-white underline hover:opacity-75 transition">HoyuShot</a> ❤️
                             </p>

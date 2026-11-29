@@ -17785,10 +17785,8 @@ Object.assign(window.app, {
                         warningEl.classList.remove('flex');
                         if (app.upload.isBlockedByModelDuplicate) {
                             app.upload.isBlockedByModelDuplicate = false;
-                            if (btnSubmit && !document.getElementById('upload-quota-text')?.classList.contains('text-red-600') && !document.getElementById('duplicate-warning-msg') && !app.upload.isBlockedByInteriorLimit) {
-                                btnSubmit.disabled = false;
-                            }
                         }
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     };
                     if (!rawPlate || !currentModel) { resetWarning(); return; }
                     const parts = rawPlate.split('-');
@@ -17809,6 +17807,7 @@ Object.assign(window.app, {
                     if (duplicateVehicle) {
                         app.upload.isBlockedByModelDuplicate = true;
                         if (btnSubmit) btnSubmit.disabled = true;
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                         warningEl.innerHTML = `
                             <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5 text-sm"></i>
                             <p class="text-[11px] font-bold text-red-700 leading-snug m-0">
@@ -17945,6 +17944,8 @@ Object.assign(window.app, {
                         }
                     } catch (err) {
                         console.error("Lỗi realtime kiểm tra giới hạn xe:", err);
+                    } finally {
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     }
                 },
                 toggleInsideVehicle: (checked) => {
@@ -18261,6 +18262,7 @@ Object.assign(window.app, {
                     if (faceBlurCb) {
                         faceBlurCb.checked = count > 0;
                     }
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     const btn = document.getElementById('btn-add-blur');
                     if (btn) {
                         btn.innerHTML = `<i class="fa-solid fa-droplet-slash"></i> Làm mờ`;
@@ -19208,6 +19210,7 @@ Object.assign(window.app, {
                     app.crop.savedState = null;
                     app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                     if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     const upCamera = document.getElementById('up-camera');
                     if (upCamera) upCamera.value = 'N/A';
                     const upExif = document.getElementById('up-exif-params');
@@ -19228,6 +19231,7 @@ Object.assign(window.app, {
                     if (!file) return;
                     app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                     if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     app.upload._faceAutoRun = false;
                     app.crop.sourceImage = null;
                     app.crop.originalFile = null;
@@ -19595,6 +19599,7 @@ Object.assign(window.app, {
                                     if (!isRawFile && !isRawExtracted && h < 1080 && w < 1080) {
                                         app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                                         if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                                         app.ui.showAlert(`Độ phân giải ảnh quá thấp (${w}x${h}). Yêu cầu chiều cao tối thiểu 1080px.`);
                                         const fileInput = document.getElementById('up-file');
                                         if (fileInput) fileInput.value = ''; URL.revokeObjectURL(newUrl); URL.revokeObjectURL(url);
@@ -19638,6 +19643,7 @@ Object.assign(window.app, {
                     } catch (errorMsg) {
                         app.currentExif = { camera: 'N/A', params: 'N/A', software: '' };
                         if (app.upload.updateHoyuShotNotice) app.upload.updateHoyuShotNotice('');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                         app.ui.showAlert(errorMsg);
                         const fileInput = document.getElementById('up-file');
                         if (fileInput) fileInput.value = ''; 
@@ -19664,6 +19670,7 @@ Object.assign(window.app, {
                     app.upload.basePreviewImage.src = url;
                     document.getElementById('preview-box').classList.remove('hidden');
                     document.getElementById('drop-zone').classList.add('hidden');
+                    app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     if (app.upload.restoreDropZone) app.upload.restoreDropZone();
                     const previewImg = document.getElementById('preview-img');
                     if (!previewImg) return;
@@ -19959,6 +19966,71 @@ Object.assign(window.app, {
                     };
                     document.addEventListener('mouseup', onEnd);
                     document.addEventListener('touchend', onEnd);
+                },
+                updateSubmitChecklist: () => {
+                    const form = document.getElementById('upload-form');
+                    if (form && !form.dataset.checklistBound) {
+                        form.dataset.checklistBound = '1';
+                        const onFormChange = () => app.upload.updateSubmitChecklist();
+                        form.addEventListener('input', onFormChange);
+                        form.addEventListener('change', onFormChange);
+                    }
+                    const btn = document.getElementById('btn-submit');
+                    const box = document.getElementById('up-submit-checklist');
+                    const list = document.getElementById('up-submit-checklist-items');
+                    if (!btn || btn.dataset.submitting === "true") return;
+
+                    const items = [];
+                    if (!app.rawFile) items.push("Chọn ảnh xe để tải lên");
+                    if (app.username && app.utils.isValidUsername && !app.utils.isValidUsername(app.username)) {
+                        items.push("Đổi tên hiển thị hợp lệ trong mục Tài khoản");
+                    }
+                    const q = app.upload.currentQuota;
+                    if (q && q.limit !== null && q.count >= q.limit) {
+                        items.push(`Chờ lượt đăng ảnh mới (đã đạt giới hạn ${q.limit} ảnh hôm nay)`);
+                    }
+                    if (app.upload.isBlockedByModelDuplicate) {
+                        items.push("Sửa dòng xe (xe định danh phụ không được trùng dòng xe với xe khác cùng biển số)");
+                    }
+                    if (app.upload.isBlockedByInteriorLimit) {
+                        items.push("Chưa đủ điều kiện đăng ảnh nội thất (tối đa 10% tổng ảnh và cần tối thiểu 10 ảnh đã duyệt)");
+                    }
+                    if (document.getElementById('duplicate-warning-msg')) {
+                        items.push("Khắc phục cảnh báo trùng ngày chụp / giới hạn đăng tải của xe");
+                    }
+
+                    const valType = document.getElementById('up-type')?.value || '';
+                    const valPlate = document.getElementById('up-plate')?.value.trim() || '';
+                    const valDate = document.getElementById('up-date')?.value || '';
+                    const routeEl = document.getElementById('up-route');
+                    const valRoute = (routeEl?.dataset?.routeName || routeEl?.value || '').trim();
+                    const valOp = document.getElementById('up-operator')?.value.trim() || '';
+                    const valModel = document.getElementById('up-model')?.value.trim() || '';
+                    const valLoc = document.getElementById('up-location')?.value.trim() || '';
+                    const isDocChecked = document.getElementById('up-is-documentary')?.checked || false;
+                    const modNoteVal = document.getElementById('up-mod-note')?.value.trim() || '';
+                    const faceBlurCb = document.getElementById('up-face-blur-confirm');
+
+                    if (!valType) items.push("Chọn loại xe (Xe Buýt / Xe Khách)");
+                    if (!valPlate) items.push("Nhập biển kiểm soát");
+                    if (!valDate) items.push("Chọn ngày chụp");
+                    if (!valRoute) items.push("Chọn mã số tuyến / lộ trình");
+                    if (!valOp) items.push("Nhập đơn vị vận hành");
+                    if (!valModel) items.push("Nhập dòng xe (Model)");
+                    if (!valLoc) items.push("Chọn hoặc nhập vị trí chụp");
+                    if (isDocChecked && !modNoteVal) items.push("Nhập ghi chú dành cho kiểm duyệt (khi bật Ảnh tư liệu)");
+                    if (faceBlurCb && !faceBlurCb.checked) items.push("Xác nhận đã làm mờ khuôn mặt ở ô phía trên");
+
+                    btn.disabled = items.length > 0;
+                    if (box && list) {
+                        if (items.length > 0) {
+                            list.innerHTML = items.map(t => `<li>${app.utils.escapeHtml(t)}</li>`).join('');
+                            box.classList.remove('hidden');
+                        } else {
+                            list.innerHTML = '';
+                            box.classList.add('hidden');
+                        }
+                    }
                 },
                 submit: async (e) => {
                     e.preventDefault();
@@ -20390,6 +20462,8 @@ Object.assign(window.app, {
                     } catch (e) {
                         textEl.innerText = "Lỗi kiểm tra giới hạn";
                         textEl.classList.add('text-red-500');
+                    } finally {
+                        app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
                     }
                 },
                 processQueue: async () => {
