@@ -382,7 +382,7 @@ Object.assign(window.app, {
                         document.getElementById('mdl-stat-views').innerText = app.utils.formatCompact(totalViews);
                         app.views.modelCurrentPage = 1;
                         const mdlSize = app.views.MODEL_PAGE_SIZE || 12;
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles!inner(model)`, { count: 'exact' })
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles!inner(model)`, { count: 'exact' })
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .eq('vehicles.model', modelName)
@@ -396,7 +396,7 @@ Object.assign(window.app, {
                         app.model.totalPages = Math.ceil(app.model.totalCount / mdlSize);
 
                         // Xử lý Hero Banner & Uploader cho Dòng xe
-                        const mdlTopPhoto = app.model.modelPhotos.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || app.model.modelPhotos[0] || null;
+                        const mdlTopPhoto = app.model.modelPhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.model.modelPhotos[0] || null;
                         const mdlBanner = document.getElementById('model-hero-banner');
                         const mdlHeroImg = document.getElementById('model-hero-img');
                         const mdlPlaceholder = document.getElementById('model-hero-placeholder');
@@ -804,7 +804,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     }
                     
                     try {
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .eq('route_no', decodedRoute);
@@ -881,7 +881,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         app.route.totalPages = Math.ceil(app.route.totalCount / app.route.ROUTE_PAGE_SIZE);
 
                         // Xử lý Hero Banner & Uploader cho Tuyến xe
-                        const rteTopPhoto = app.route.routePhotos.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || app.route.routePhotos[0] || null;
+                        const rteTopPhoto = app.route.routePhotos.find(p => (p.location || '').trim().toLowerCase() !== 'chụp trong xe') || app.route.routePhotos[0] || null;
                         const rteBanner = document.getElementById('route-hero-banner');
                         const rteHeroImg = document.getElementById('route-hero-img');
                         const rtePlaceholder = document.getElementById('route-hero-placeholder');
