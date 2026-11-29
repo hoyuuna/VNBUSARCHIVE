@@ -9241,7 +9241,7 @@ Object.assign(window.app, {
                         }
                         const historyPlates = historyRes.data ? historyRes.data.map(h => h.plate).filter(Boolean) : [];
                         const allPlatesToFetch = [...new Set([plate, ...historyPlates])];
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                                 .in('license_plate', allPlatesToFetch)
                                 .eq('status', 'approved')
                                 .filter('profiles.ban_status->>banned', 'neq', 'true');
@@ -9283,7 +9283,7 @@ Object.assign(window.app, {
                         const firstPagePhotos = allPhotos.slice(0, vehSize);
                         let topPhoto = null;
                         if (allPhotos.length > 0) {
-                            topPhoto = allPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || allPhotos[0];
+                            topPhoto = allPhotos.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || allPhotos[0];
                         }
                         const isCoach = topPhoto && topPhoto.type === 'coach';
                         const topUploader = topPhoto ? app.utils.formatProfileDisplay(topPhoto.profiles) : null;
@@ -9935,7 +9935,7 @@ let currentRouteProvName = null;
                         app.currentOperatorResolved = resolvedOperator;
                         app.views.operatorCurrentPage = 1;
                         const opSize = app.views.OPERATOR_PAGE_SIZE || 12;
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`, { count: 'exact' })
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`, { count: 'exact' })
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .ilike('operator', resolvedOperator)
@@ -9950,12 +9950,12 @@ let currentRouteProvName = null;
                         app.operator.totalPages = Math.ceil(app.operator.totalCount / opSize);
 
                         // Xử lý Hero Banner & Uploader cho ĐVVH
-                        let opTopPhoto = app.operatorPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.operatorPhotos[0] || null;
+                        let opTopPhoto = app.operatorPhotos.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || app.operatorPhotos[0] || null;
                         if (!opTopPhoto && childOps && childOps.length > 0) {
                             try {
                                 const childNames = childOps.map(c => c.operator_name).filter(Boolean);
                                 if (childNames.length > 0) {
-                                    let cq = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                                    let cq = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                                         .eq('status', 'approved')
                                         .filter('profiles.ban_status->>banned', 'neq', 'true')
                                         .in('operator', childNames)
@@ -9966,7 +9966,7 @@ let currentRouteProvName = null;
                                     cq = app.preference.applyFilter(cq);
                                     const { data: cData } = await cq;
                                     if (cData && cData.length > 0) {
-                                        opTopPhoto = cData.find(p => (p.location || '').trim() !== 'Chụp trong xe') || cData[0];
+                                        opTopPhoto = cData.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || cData[0];
                                     }
                                 }
                             } catch (e) { console.warn("Lỗi tìm ảnh mới nhất từ ĐVVH con:", e); }
@@ -13697,7 +13697,7 @@ Object.assign(window.app, {
                         document.getElementById('mdl-stat-views').innerText = app.utils.formatCompact(totalViews);
                         app.views.modelCurrentPage = 1;
                         const mdlSize = app.views.MODEL_PAGE_SIZE || 12;
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles!inner(model)`, { count: 'exact' })
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles!inner(model)`, { count: 'exact' })
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .eq('vehicles.model', modelName)
@@ -13711,7 +13711,7 @@ Object.assign(window.app, {
                         app.model.totalPages = Math.ceil(app.model.totalCount / mdlSize);
 
                         // Xử lý Hero Banner & Uploader cho Dòng xe
-                        const mdlTopPhoto = app.model.modelPhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.model.modelPhotos[0] || null;
+                        const mdlTopPhoto = app.model.modelPhotos.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || app.model.modelPhotos[0] || null;
                         const mdlBanner = document.getElementById('model-hero-banner');
                         const mdlHeroImg = document.getElementById('model-hero-img');
                         const mdlPlaceholder = document.getElementById('model-hero-placeholder');
@@ -14119,7 +14119,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     }
                     
                     try {
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, is_interior, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .eq('route_no', decodedRoute);
@@ -14196,7 +14196,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         app.route.totalPages = Math.ceil(app.route.totalCount / app.route.ROUTE_PAGE_SIZE);
 
                         // Xử lý Hero Banner & Uploader cho Tuyến xe
-                        const rteTopPhoto = app.route.routePhotos.find(p => (p.location || '').trim() !== 'Chụp trong xe') || app.route.routePhotos[0] || null;
+                        const rteTopPhoto = app.route.routePhotos.find(p => !p.is_interior && (p.location || '').trim() !== 'Chụp trong xe') || app.route.routePhotos[0] || null;
                         const rteBanner = document.getElementById('route-hero-banner');
                         const rteHeroImg = document.getElementById('route-hero-img');
                         const rtePlaceholder = document.getElementById('route-hero-placeholder');
@@ -14385,8 +14385,17 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         
                         document.getElementById('rte-stat-vehicles').innerText = app.utils.formatCompact(activeVehiclesCount);
                         
-                        // Xác định danh sách đơn vị vận hành và dòng xe hiển thị
-                        let dominantOps = Object.keys(activeOpCounts).sort((a, b) => activeOpCounts[b] - activeOpCounts[a]);
+                        // Xác định đơn vị vận hành và dòng xe hiển thị: Chỉ lấy từ ảnh mới nhất trên tuyến
+                        let dominantOps = [];
+                        if (app.route.routePhotos && app.route.routePhotos.length > 0) {
+                            const latestPhotoWithOp = app.route.routePhotos.find(p => {
+                                const op = p.operator?.trim();
+                                return op && op !== '---' && op !== 'N/A';
+                            });
+                            if (latestPhotoWithOp) {
+                                dominantOps = [latestPhotoWithOp.operator.trim()];
+                            }
+                        }
                         
                         // Dòng xe trong route: Chỉ lấy dòng xe của ảnh mới nhất trên tuyến
                         let dominantModels = [];
@@ -14395,18 +14404,6 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                             if (latestPhotoWithModel) {
                                 dominantModels = [latestPhotoWithModel.vehicles.model.trim()];
                             }
-                        }
-                        
-                        // Nếu không có xe nào đang hoạt động (ví dụ tuyến đã ngừng hoặc thiếu lịch sử), lấy đơn vị vận hành theo dữ liệu ảnh của tuyến làm dự phòng
-                        if (dominantOps.length === 0 && app.route.routePhotos.length > 0) {
-                            const fallbackOpCounts = {};
-                            app.route.routePhotos.forEach(p => {
-                                const op = p.operator?.trim();
-                                if (op && op !== '---' && op !== 'N/A') {
-                                    fallbackOpCounts[op] = (fallbackOpCounts[op] || 0) + 1;
-                                }
-                            });
-                            dominantOps = Object.keys(fallbackOpCounts).sort((a, b) => fallbackOpCounts[b] - fallbackOpCounts[a]);
                         }
                         
                         renderInfoValue(opEl, dominantOps, op => app.utils.navigate('/operator/' + encodeURIComponent(op)));
