@@ -453,9 +453,6 @@ Object.assign(window.app, {
                                 app.toast.show('success', 'Đã cập nhật', 'Lịch sử hoạt động của xe đã được lưu thành công.');
                                 app.vehicle.toggleEditHistory(app.vehicle.currentHistoryPrefix);
                                 if (window.location.pathname.startsWith('/vehicle/')) {
-                                    if (targetPlate !== currentPlate) {
-                                        app.toast.show('info', 'Chuyển hướng', `Xe ${currentPlate} hiện nay đã là xe ${targetPlate}!`);
-                                    }
                                     app.views.loadVehiclePage(targetPlate, true);
                                 } else {
                                     app.views.loadHistory(app.currentPlate);

@@ -9228,12 +9228,6 @@ Object.assign(window.app, {
                     app.loadingBar.finish();
                 },
                 loadVehiclePage: async (plate, forceRefresh = false) => {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const mergedFrom = urlParams.get('merged_from');
-                    if (mergedFrom && mergedFrom !== plate) {
-                        window.history.replaceState({}, '', `/vehicle/${encodeURIComponent(plate)}`);
-                        app.toast.show('info', 'Chuyển hướng', `Xe ${mergedFrom} hiện nay đã là xe ${plate}!`);
-                    }
                     const decodedPath = decodeURIComponent(window.location.pathname);
                     if (decodedPath !== `/vehicle/${encodeURIComponent(plate)}`) {
                         app.utils.navigate(`/vehicle/${encodeURIComponent(plate)}`);
@@ -9257,8 +9251,13 @@ Object.assign(window.app, {
                         if (vehicleRes.data && vehicleRes.data.note) {
                             const match = vehicleRes.data.note.match(/\[MERGED_INTO:([^\]]+)\]/);
                             if (match && match[1]) {
-                                app.toast.show('info', 'Chuyển hướng', `Xe ${plate} hiện nay đã là xe ${match[1]}!`);
                                 return app.views.loadVehiclePage(match[1], forceRefresh);
+                            }
+                        }
+                        if (!historyRes.data || historyRes.data.length === 0) {
+                            const { data: linkedRow } = await window.sb.from('vehicle_history').select('license_plate').eq('plate', plate).limit(1).maybeSingle();
+                            if (linkedRow && linkedRow.license_plate && linkedRow.license_plate !== plate) {
+                                return app.views.loadVehiclePage(linkedRow.license_plate, forceRefresh);
                             }
                         }
                         const historyPlates = historyRes.data ? historyRes.data.map(h => h.plate).filter(Boolean) : [];
@@ -23235,9 +23234,6 @@ Object.assign(window.app, {
                                 app.toast.show('success', 'Đã cập nhật', 'Lịch sử hoạt động của xe đã được lưu thành công.');
                                 app.vehicle.toggleEditHistory(app.vehicle.currentHistoryPrefix);
                                 if (window.location.pathname.startsWith('/vehicle/')) {
-                                    if (targetPlate !== currentPlate) {
-                                        app.toast.show('info', 'Chuyển hướng', `Xe ${currentPlate} hiện nay đã là xe ${targetPlate}!`);
-                                    }
                                     app.views.loadVehiclePage(targetPlate, true);
                                 } else {
                                     app.views.loadHistory(app.currentPlate);

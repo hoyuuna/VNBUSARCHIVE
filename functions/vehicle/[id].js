@@ -34,7 +34,7 @@ export async function onRequest(context) {
                 const vNote = vData && vData[0] && vData[0].note ? vData[0].note : '';
                 const mergedMatch = vNote.match(/\[MERGED_INTO:([^\]]+)\]/);
                 if (mergedMatch && mergedMatch[1] && mergedMatch[1] !== plate) {
-                    return Response.redirect(`https://www.vnbusarchive.io.vn/vehicle/${encodeURIComponent(mergedMatch[1])}?merged_from=${encodeURIComponent(plate)}`, 302);
+                    return Response.redirect(`https://www.vnbusarchive.io.vn/vehicle/${encodeURIComponent(mergedMatch[1])}`, 302);
                 }
             }
         } catch (e) {}
