@@ -4313,8 +4313,8 @@ cleanupState: () => {
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         cardPromises.push((async () => {
                             try {
-                                let selectStr = app.preference.current !== 'both' ? '*, photos!inner(type, status)' : '*, photos!inner(status)';
-                                let vQuery = window.sb.from('vehicles').select(selectStr).eq('photos.status', 'approved').limit(10);
+                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, note, photos(type, status)' : 'license_plate, model, note, photos(status)';
+                                let vQuery = window.sb.from('vehicles').select(selectStr).limit(15);
                                 if (filterType === 'plate') {
                                     searchWords.forEach(w => { vQuery = vQuery.ilike('license_plate', `%${app.utils.normalizePlateQuery(w)}%`); });
                                 } else if (filterType === 'model') {
@@ -4327,17 +4327,45 @@ cleanupState: () => {
                                         else vQuery = vQuery.or(`model.ilike."%${safeW}%",note.ilike."%${safeW}%"`);
                                     });
                                 }
-                                vQuery = app.preference.applyFilter(vQuery, 'vehicles');
                                 const { data: vData } = await vQuery;
-                                if (vData) {
-                                    vData.forEach(v => {
+                                if (vData && vData.length > 0) {
+                                    const prefType = app.preference.current;
+                                    const candidates = vData.filter(v => {
+                                        const photos = v.photos || [];
+                                        const hasApproved = photos.some(p => p.status === 'approved' && (prefType === 'both' || p.type === prefType));
+                                        return hasApproved;
+                                    });
+                                    // Cũng kiểm tra các xe chưa có ảnh nhưng có lịch sử hoạt động (vd: xe mới đổi BKS)
+                                    const noPhotoPlates = vData.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
+                                    let histSet = new Set();
+                                    if (noPhotoPlates.length > 0) {
+                                        const { data: hRows } = await window.sb.from('vehicle_history').select('license_plate').in('license_plate', noPhotoPlates);
+                                        if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
+                                    }
+                                    const validRaw = vData.filter(v => candidates.includes(v) || histSet.has(v.license_plate));
+                                    const mergedTargets = [...new Set(validRaw.map(v => {
+                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
+                                        return (m && m[1] && m[1] !== v.license_plate) ? m[1] : null;
+                                    }).filter(Boolean))];
+                                    const targetMap = {};
+                                    if (mergedTargets.length > 0) {
+                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model, note').in('license_plate', mergedTargets);
+                                        if (tData) tData.forEach(t => { targetMap[t.license_plate] = t; });
+                                    }
+                                    const seenPlates = new Set();
+                                    validRaw.forEach(v => {
+                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
+                                        const resolvedPlate = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
+                                        if (seenPlates.has(resolvedPlate)) return;
+                                        seenPlates.add(resolvedPlate);
+                                        const resolvedVeh = targetMap[resolvedPlate] || v;
                                         const iconClass = (app.preference.current === 'coach') ? 'fa-van-shuttle' : 'fa-bus';
                                         plateCards.push(`
-                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${app.utils.cleanText(v.license_plate)}')">
+                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${app.utils.cleanText(resolvedPlate)}')">
                                                 <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid ${iconClass}"></i></div>
                                                 <div class="overflow-hidden">
-                                                    <div class="font-bold text-black text-sm truncate">${app.utils.displayPlate(app.utils.cleanText(v.license_plate))}</div>
-                                                    <div class="text-xs text-gray-500 truncate" title="${app.utils.cleanText(v.model || '')}">${app.utils.cleanText(v.model || 'Chưa rõ Model')}</div>
+                                                    <div class="font-bold text-black text-sm truncate">${app.utils.displayPlate(app.utils.cleanText(resolvedPlate))}</div>
+                                                    <div class="text-xs text-gray-500 truncate" title="${app.utils.cleanText(resolvedVeh.model || '')}">${app.utils.cleanText(resolvedVeh.model || 'Chưa rõ Model')}</div>
                                                 </div>
                                             </div>
                                         `);

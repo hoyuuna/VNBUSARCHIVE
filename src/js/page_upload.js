@@ -537,7 +537,8 @@ Object.assign(window.app, {
                         const startOfNextMonth = new Date(Date.UTC(year, month + 1, 1, 0, 0, 0)).toISOString();
 
                         // Đếm số ảnh của xe này đang nằm trong hàng đợi tải lên cục bộ trong tháng hiện tại
-                        const queuedCount = (app.upload.uploadQueue || []).filter(item => item.plate === cleanPlate).length;
+                        const linkedPlates = (app.upload.linkedPlatesMap && app.upload.linkedPlatesMap[cleanPlate]) ? app.upload.linkedPlatesMap[cleanPlate] : [cleanPlate];
+                        const queuedCount = (app.upload.uploadQueue || []).filter(item => linkedPlates.includes(item.plate)).length;
 
                         const valLocation = document.getElementById('up-location').value.trim();
                         const isInterior = valLocation === 'Chụp trong xe';
@@ -548,7 +549,7 @@ Object.assign(window.app, {
                                 .from('photos')
                                 .select('id', { count: 'exact' })
                                 .eq('uploader_id', app.user.id)
-                                .eq('license_plate', cleanPlate)
+                                .in('license_plate', linkedPlates)
                                 .neq('status', 'denied')
                                 .gte('created_at', startOfMonth)
                                 .lt('created_at', startOfNextMonth),
@@ -556,12 +557,12 @@ Object.assign(window.app, {
                                 .from('photos')
                                 .select('taken_at, location')
                                 .eq('uploader_id', app.user.id)
-                                .eq('license_plate', cleanPlate)
+                                .in('license_plate', linkedPlates)
                                 .neq('status', 'denied') : Promise.resolve({ data: [] }),
                             (isInterior && !isDocChecked) ? window.sb
                                 .from('photos')
                                 .select('id, location')
-                                .eq('license_plate', cleanPlate)
+                                .in('license_plate', linkedPlates)
                                 .eq('status', 'approved') : Promise.resolve({ data: [] })
                         ]);
 
@@ -1078,35 +1079,34 @@ Object.assign(window.app, {
                                 .maybeSingle();
                             if (linkedHist && linkedHist.license_plate) mergedTargetPlate = linkedHist.license_plate;
                         }
-                        if (exactVehicle) {
-                            const { data } = await window.sb
-                                .from('photos')
-                                .select('operator, route_no, borrowed_route, type, taken_at, created_at')
-                                .eq('license_plate', rawPlate)
-                                .eq('status', 'approved')
-                                .order('taken_at', { ascending: false, nullsFirst: false })
-                                .order('created_at', { ascending: false })
-                                .limit(50);
-                            recentPhotos = data || [];
-                            hasApproved = recentPhotos.length > 0;
+                        const canonicalPlate = mergedTargetPlate || rawPlate;
+                        const [mergedIntoCanonRes, canonHistRes] = await Promise.all([
+                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${canonicalPlate}]%`),
+                            window.sb.from('vehicle_history').select('plate').eq('license_plate', canonicalPlate)
+                        ]);
+                        const linkedPlates = [...new Set([
+                            rawPlate,
+                            canonicalPlate,
+                            ...(mergedIntoCanonRes.data || []).map(v => v.license_plate),
+                            ...(canonHistRes.data || []).map(h => h.plate)
+                        ].filter(Boolean))];
+                        app.upload.linkedPlatesMap = app.upload.linkedPlatesMap || {};
+                        app.upload.linkedPlatesMap[rawPlate] = linkedPlates;
+
+                        if (!exactVehicle && canonicalPlate !== rawPlate) {
+                            const { data: canonVeh } = await window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', canonicalPlate).maybeSingle();
+                            if (canonVeh) exactVehicle = canonVeh;
                         }
-                        if (mergedTargetPlate && (!exactVehicle || !hasApproved)) {
-                            const [targetVehRes, targetPhotosRes] = await Promise.all([
-                                window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', mergedTargetPlate).maybeSingle(),
-                                window.sb.from('photos')
-                                    .select('operator, route_no, borrowed_route, type, taken_at, created_at')
-                                    .eq('license_plate', mergedTargetPlate)
-                                    .eq('status', 'approved')
-                                    .order('taken_at', { ascending: false, nullsFirst: false })
-                                    .order('created_at', { ascending: false })
-                                    .limit(50)
-                            ]);
-                            if (!exactVehicle && targetVehRes.data) exactVehicle = targetVehRes.data;
-                            if (targetPhotosRes.data && targetPhotosRes.data.length > 0) {
-                                recentPhotos = targetPhotosRes.data;
-                                hasApproved = true;
-                            }
-                        }
+                        const { data: linkedPhotosData } = await window.sb
+                            .from('photos')
+                            .select('operator, route_no, borrowed_route, type, taken_at, created_at')
+                            .in('license_plate', linkedPlates)
+                            .eq('status', 'approved')
+                            .order('taken_at', { ascending: false, nullsFirst: false })
+                            .order('created_at', { ascending: false })
+                            .limit(50);
+                        recentPhotos = linkedPhotosData || [];
+                        hasApproved = recentPhotos.length > 0;
                         if (exactVehicle && hasApproved) {
                             app.vehicleLocked = true;
                             app.currentVehicle = exactVehicle;
@@ -1169,7 +1169,7 @@ Object.assign(window.app, {
                             const { data: shootersData } = await window.sb
                                 .from('photos')
                                 .select('profiles(username, ban_status)')
-                                .eq('license_plate', rawPlate)
+                                .in('license_plate', linkedPlates)
                                 .eq('status', 'approved');
                             let shootersText = "";
                             if (shootersData && shootersData.length > 0) {

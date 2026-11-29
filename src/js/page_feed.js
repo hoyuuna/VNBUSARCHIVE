@@ -2215,14 +2215,21 @@ Object.assign(window.app, {
                             }
                         }
                         let effectiveHistory = historyRes.data || [];
-                        if (effectiveHistory.length === 0 && (!mergedFromRes.data || mergedFromRes.data.length === 0)) {
+                        const mergedPlates = (mergedFromRes.data || []).map(v => v.license_plate).filter(Boolean);
+                        if (effectiveHistory.length === 0 && mergedPlates.length > 0) {
+                            const { data: oldHist } = await window.sb.from('vehicle_history')
+                                .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
+                                .in('license_plate', mergedPlates)
+                                .order('display_order', { ascending: true });
+                            if (oldHist && oldHist.length > 0) effectiveHistory = oldHist;
+                        }
+                        if (effectiveHistory.length === 0 && mergedPlates.length === 0) {
                             const { data: linkedRow } = await window.sb.from('vehicle_history').select('license_plate').eq('plate', plate).limit(1).maybeSingle();
                             if (linkedRow && linkedRow.license_plate && linkedRow.license_plate !== plate) {
                                 return app.views.loadVehiclePage(linkedRow.license_plate, forceRefresh);
                             }
                         }
                         const historyPlates = effectiveHistory.map(h => h.plate).filter(Boolean);
-                        const mergedPlates = (mergedFromRes.data || []).map(v => v.license_plate).filter(Boolean);
                         const allPlatesToFetch = [...new Set([plate, ...historyPlates, ...mergedPlates])];
                         let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                                 .in('license_plate', allPlatesToFetch)
@@ -2276,7 +2283,7 @@ Object.assign(window.app, {
                         const topUploaderBadges = (topPhoto && topUploader && !topUploader.isBanned)
                             ? app.utils.getBadgesHTML(topPhoto.profiles?.id, topPhoto.profiles?.role, topPhoto.profiles?.subroles)
                             : '';
-                        let rawHistory = historyRes.data || [];
+                        let rawHistory = effectiveHistory;
                         let historyData = rawHistory.map(h => {
                             if (!h.effective_date && h.note) {
                                 const dateMatch = h.note.match(/Từ ngày:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);

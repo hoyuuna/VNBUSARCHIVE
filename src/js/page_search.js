@@ -445,7 +445,7 @@ Object.assign(window.app, {
                             let selectStr = col;
                             if (fieldKey === 'license_plate') {
                                 table = 'vehicles';
-                                selectStr = 'license_plate, photos!inner(status)';
+                                selectStr = 'license_plate, note, photos(status)';
                             } else if (fieldKey === 'uploader') {
                                 table = 'profiles';
                                 col = 'username';
@@ -454,8 +454,6 @@ Object.assign(window.app, {
                             let sbQuery = window.sb.from(table).select(selectStr);
                             if (table === 'photos') {
                                 sbQuery = sbQuery.eq('status', 'approved').not(col, 'is', null).neq(col, '').neq(col, '---');
-                            } else if (table === 'vehicles') {
-                                sbQuery = sbQuery.eq('photos.status', 'approved');
                             }
                             let normalizedQuery = query.toLowerCase().trim();
                             if (fieldKey === 'license_plate') normalizedQuery = app.utils.normalizePlateQuery(normalizedQuery);
@@ -463,9 +461,25 @@ Object.assign(window.app, {
                             const { data } = await sbQuery.limit(30).abortSignal(controller.signal);
                             if (data && data.length > 0) {
                                 const uniqueVals = new Set();
-                                data.forEach(item => {
-                                    if (item[col]) uniqueVals.add(String(item[col]));
-                                });
+                                if (table === 'vehicles') {
+                                    const noPhotoPlates = data.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
+                                    let histSet = new Set();
+                                    if (noPhotoPlates.length > 0) {
+                                        const { data: hRows } = await window.sb.from('vehicle_history').select('license_plate').in('license_plate', noPhotoPlates);
+                                        if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
+                                    }
+                                    data.forEach(item => {
+                                        const hasApproved = (item.photos || []).some(p => p.status === 'approved');
+                                        if (!hasApproved && !histSet.has(item.license_plate)) return;
+                                        const m = (item.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
+                                        const resolved = (m && m[1] && m[1] !== item.license_plate) ? m[1] : item.license_plate;
+                                        if (resolved) uniqueVals.add(String(resolved));
+                                    });
+                                } else {
+                                    data.forEach(item => {
+                                        if (item[col]) uniqueVals.add(String(item[col]));
+                                    });
+                                }
                                 const valList = Array.from(uniqueVals).slice(0, 10);
                                 if (valList.length > 0) {
                                     const html = valList.map(v => {
@@ -540,7 +554,11 @@ Object.assign(window.app, {
                             const fetchSugs = async (table, col, label) => {
                                 let selectStr = col;
                                 if (table === 'vehicles') {
-                                    selectStr = `${col}, photos!inner(status, profiles!inner(ban_status)${app.preference.current !== 'both' ? ', type' : ''})`;
+                                    if (col === 'license_plate') {
+                                        selectStr = `${col}, note, photos(status, profiles(ban_status)${app.preference.current !== 'both' ? ', type' : ''})`;
+                                    } else {
+                                        selectStr = `${col}, photos!inner(status, profiles!inner(ban_status)${app.preference.current !== 'both' ? ', type' : ''})`;
+                                    }
                                 }
                                 if (table === 'photos') {
                                     if (col === 'route_no') selectStr = 'route_no, borrowed_route, license_plate, profiles!inner(ban_status)';
@@ -549,14 +567,16 @@ Object.assign(window.app, {
                                 let sbQuery = window.sb.from(table).select(selectStr);
                                 if (table === 'photos') {
                                     sbQuery = sbQuery.eq('status', 'approved').filter('profiles.ban_status->>banned', 'neq', 'true').not(col, 'is', null).neq(col, '').neq(col, '---');
-                                } else if (table === 'vehicles') {
+                                } else if (table === 'vehicles' && col !== 'license_plate') {
                                     sbQuery = sbQuery.eq('photos.status', 'approved').filter('photos.profiles.ban_status->>banned', 'neq', 'true');
                                 }
                                 searchWords.forEach(word => {
                                     if (col === 'license_plate') sbQuery = sbQuery.ilike(col, `%${app.utils.normalizePlateQuery(word)}%`);
                                     else sbQuery = sbQuery.ilike(col, `%${word}%`);
                                 });
-                                sbQuery = app.preference.applyFilter(sbQuery, table);
+                                if (table !== 'vehicles' || col !== 'license_plate') {
+                                    sbQuery = app.preference.applyFilter(sbQuery, table);
+                                }
                                 let data = [];
                                 if (table === 'photos' && col === 'operator') {
                                     let infoQuery = window.sb.from('operator_info').select('operator_name');
@@ -628,7 +648,22 @@ Object.assign(window.app, {
                                         vals = [...new Set(vals)];
                                     }
                                     if (col === 'license_plate') {
-                                        const basePlates = vals.filter(p => !/-\d+$/.test(p));
+                                        const prefType = app.preference.current;
+                                        const noPhotoPlates = data.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
+                                        let histSet = new Set();
+                                        if (noPhotoPlates.length > 0) {
+                                            const { data: hRows } = await window.sb.from('vehicle_history').select('license_plate').in('license_plate', noPhotoPlates);
+                                            if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
+                                        }
+                                        const resolvedList = [];
+                                        data.forEach(v => {
+                                            const hasApproved = (v.photos || []).some(p => p.status === 'approved' && !p.profiles?.ban_status?.banned && (prefType === 'both' || p.type === prefType));
+                                            if (!hasApproved && !histSet.has(v.license_plate)) return;
+                                            const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
+                                            const resolved = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
+                                            if (resolved) resolvedList.push(resolved.trim());
+                                        });
+                                        const basePlates = resolvedList.filter(p => !/-\d+$/.test(p));
                                         const uniqueBases = [...new Set(basePlates.map(p => p.replace(/-\d+$/, '')))];
                                         return uniqueBases.map(val => ({ text: val, label }));
                                     }
