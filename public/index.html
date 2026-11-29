@@ -2269,7 +2269,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1795958126370" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1795962016158" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#18181b' : '#fdfcf8';
 
@@ -7566,9 +7566,7 @@ html.theme-dark .ct-icon {
                 }
                 if (e.touches.length === 0) {
                     isPanning = false;
-                    if (currentZoom < 1) {
-                        resetZoom();
-                    } else if (!wasPinching && !touchMoved) {
+                    if (!wasPinching && !touchMoved) {
                         const now = Date.now();
                         if (now - lastTapTime < 280) {
                             lastTapTime = 0;

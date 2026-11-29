@@ -7566,9 +7566,7 @@ html.theme-dark .ct-icon {
                 }
                 if (e.touches.length === 0) {
                     isPanning = false;
-                    if (currentZoom < 1) {
-                        resetZoom();
-                    } else if (!wasPinching && !touchMoved) {
+                    if (!wasPinching && !touchMoved) {
                         const now = Date.now();
                         if (now - lastTapTime < 280) {
                             lastTapTime = 0;
