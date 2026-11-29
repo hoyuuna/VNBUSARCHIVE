@@ -897,7 +897,7 @@ input:disabled, select:disabled, textarea:disabled {
     #btn-toggle-ruler,
     .custom-cb-box,
     .caret-transparent
-):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline) {
+):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline) {
     border-width: 1.5px !important;
     border-color: #a1a1aa !important;
     box-shadow: 0 3px 0 0 #d4d4d8 !important;
@@ -920,7 +920,7 @@ input:disabled, select:disabled, textarea:disabled {
     #newsboard-toc button.bg-black,
     #btn-crop-toggle-ruler.bg-black,
     .custom-cb-input:checked ~ .custom-cb-box
-):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *) {
+):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *) {
     border-color: #18181b !important;
     box-shadow: 0 3px 0 0 #3f3f46 !important;
 }
@@ -950,7 +950,7 @@ input:disabled, select:disabled, textarea:disabled {
     #btn-crop-toggle-ruler,
     #btn-toggle-ruler,
     .caret-transparent
-):not(:disabled):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline):active,
+):not(:disabled):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline):active,
 label:active .custom-cb-box {
     transform: translateY(2px) !important;
     box-shadow: 0 1px 0 0 #d4d4d8 !important;
@@ -970,7 +970,7 @@ label:active .custom-cb-box {
     #set-menu-docs button.bg-black,
     #newsboard-toc button.bg-black,
     #btn-crop-toggle-ruler.bg-black
-):not(:disabled):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):active,
+):not(:disabled):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):active,
 label:active .custom-cb-input:checked ~ .custom-cb-box {
     box-shadow: 0 1px 0 0 #3f3f46 !important;
 }
