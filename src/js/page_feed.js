@@ -2084,12 +2084,28 @@ Object.assign(window.app, {
                     const tableContainer = document.getElementById('history-table-container');
                     const btnContainer = document.getElementById('btn-edit-history-container');
                     if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-gray-400"></i> Đang tải...</td></tr>';
+                    let historyPlate = plate;
+                    try {
+                        const { data: vMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
+                        const mMatch = vMeta && vMeta.note ? vMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
+                        if (mMatch && mMatch[1]) {
+                            historyPlate = mMatch[1];
+                        } else {
+                            const { data: linkedHist } = await window.sb.from('vehicle_history')
+                                .select('license_plate')
+                                .eq('plate', plate)
+                                .neq('license_plate', plate)
+                                .limit(1)
+                                .maybeSingle();
+                            if (linkedHist && linkedHist.license_plate) historyPlate = linkedHist.license_plate;
+                        }
+                    } catch (e) {}
                     let isLocked = false;
                     if (tbody && app.currentPhoto && app.currentPhoto.status.startsWith('pending')) {
                         const { count } = await window.sb
                             .from('photos')
                             .select('id', { count: 'exact', head: true })
-                            .eq('license_plate', plate)
+                            .in('license_plate', [...new Set([plate, historyPlate])])
                             .eq('status', 'approved');
                         isLocked = (count || 0) === 0;
                     }
@@ -2111,7 +2127,7 @@ Object.assign(window.app, {
                     const { data: history } = await window.sb
                         .from('vehicle_history')
                         .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
-                        .eq('license_plate', plate);
+                        .eq('license_plate', historyPlate);
                     if (app.currentPlate !== plate) return;
                     let parsedHistory = (history || []).map(h => {
                         if (!h.effective_date && h.note) {
@@ -2171,6 +2187,12 @@ Object.assign(window.app, {
                     app.loadingBar.finish();
                 },
                 loadVehiclePage: async (plate, forceRefresh = false) => {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const mergedFrom = urlParams.get('merged_from');
+                    if (mergedFrom && mergedFrom !== plate) {
+                        window.history.replaceState({}, '', `/vehicle/${encodeURIComponent(plate)}`);
+                        app.toast.show('info', 'Chuyển hướng', `Xe ${mergedFrom} hiện nay đã là xe ${plate}!`);
+                    }
                     const decodedPath = decodeURIComponent(window.location.pathname);
                     if (decodedPath !== `/vehicle/${encodeURIComponent(plate)}`) {
                         app.utils.navigate(`/vehicle/${encodeURIComponent(plate)}`);
