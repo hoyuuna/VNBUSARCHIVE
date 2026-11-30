@@ -440,25 +440,29 @@ async function checkGuestNetworkViaIpApi(request) {
     }
 
     const fields = 'status,message,country,countryCode,regionName,city,isp,org,as,mobile,proxy,hosting,query';
-    const ipApiRes = await fetch(`http://ip-api.com/json/${encodeURIComponent(clientIp)}?fields=${fields}`);
+    const rateLimitMsg = 'Đã hết lượt báo cáo ẩn danh hoặc tạm thời không thể xác minh địa chỉ IP. Vui lòng tạo tài khoản / đăng nhập để tiếp tục hoặc thử lại sau.';
+    let ipApiRes;
+    try {
+        ipApiRes = await fetch(`http://ip-api.com/json/${encodeURIComponent(clientIp)}?fields=${fields}`);
+    } catch (e) {
+        return { ok: false, reason: rateLimitMsg };
+    }
     const rlRemain = ipApiRes.headers.get('X-Rl');
     if (rlRemain === '0') {
         console.warn('ip-api.com rate limit reached, X-Ttl:', ipApiRes.headers.get('X-Ttl'));
     }
-    if (!ipApiRes.ok) {
-        return {
-            ok: false,
-            reason: 'Không đủ điều kiện mạng. Hệ thống tạm thời không xác minh được mạng của bạn. Yêu cầu kiểm tra lại kết nối hoặc đăng nhập tài khoản để gửi báo cáo.'
-        };
+    if (ipApiRes.status === 429 || !ipApiRes.ok) {
+        return { ok: false, reason: rateLimitMsg };
     }
 
-    const geo = await ipApiRes.json();
-    if (geo.status !== 'success') {
-        return {
-            ok: false,
-            reason: 'Không đủ điều kiện mạng. Không thể xác minh địa chỉ mạng hiện tại. Yêu cầu sử dụng mạng Wi-Fi gia đình hợp lệ hoặc đăng nhập tài khoản để gửi báo cáo.',
-            geo
-        };
+    let geo;
+    try {
+        geo = await ipApiRes.json();
+    } catch (e) {
+        return { ok: false, reason: rateLimitMsg };
+    }
+    if (!geo || geo.status !== 'success') {
+        return { ok: false, reason: rateLimitMsg, geo };
     }
 
     const reasons = [];

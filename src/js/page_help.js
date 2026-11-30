@@ -407,6 +407,16 @@ Object.assign(window.app, {
                 }
             } catch (e) {
                 console.warn('Lỗi kiểm tra điều kiện mạng:', e);
+                app.contact.networkEligible = false;
+                setAlertStyle(true);
+                if (alertBox && alertText) {
+                    alertText.innerText = 'Đã hết lượt báo cáo ẩn danh hoặc tạm thời không thể xác minh địa chỉ IP. Vui lòng tạo tài khoản / đăng nhập để tiếp tục hoặc thử lại sau.';
+                    alertBox.classList.remove('hidden');
+                }
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
             }
         },
         selectTopic: (value, label, el) => {
