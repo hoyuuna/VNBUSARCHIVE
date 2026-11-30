@@ -2135,7 +2135,7 @@ Object.assign(window.app, {
                     const overlay = document.createElement('div');
                     overlay.className = 'history-guest-overlay text-xs font-semibold text-black dark:text-white leading-snug';
                     overlay.style.cssText = 'position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; text-align: center; z-index: 5;';
-                    overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng kí</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
+                    overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng ký</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
                     const syncPos = () => {
                         const topPx = thead ? thead.offsetHeight : 0;
                         const rowH = blurRow.offsetHeight || 48;
