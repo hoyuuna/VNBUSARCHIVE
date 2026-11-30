@@ -2103,20 +2103,11 @@ Object.assign(window.app, {
                     if (isGuestLimited) {
                         const d = formatRow(rows[rows.length - 1], false);
                         html += `
-                            <tr>
-                                <td colspan="4" style="padding: 0 !important; position: relative; overflow: hidden;">
-                                    <div style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none;">
-                                        <div style="filter: blur(5px); opacity: 0.6; border-left: 4px solid #9ca3af; padding: 10px 12px;" class="grid grid-cols-4 gap-2 text-xs">
-                                            <span class="font-bold truncate">${d.safePlate}</span>
-                                            <span class="truncate">${d.safeOp}</span>
-                                            <span class="truncate">${d.safeRoute}</span>
-                                            <span class="truncate">${d.safeNote || '...'}</span>
-                                        </div>
-                                    </div>
-                                    <div style="position: sticky; left: 0; width: 100%; max-width: calc(100vw - 4rem); min-height: 52px; display: flex; align-items: center; justify-content: center; padding: 8px 12px; text-align: center; white-space: normal; word-break: break-word; z-index: 2;" class="text-xs font-semibold text-black dark:text-white leading-relaxed">
-                                        <span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng kí</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>
-                                    </div>
-                                </td>
+                            <tr class="history-guest-blur-row" style="user-select: none; pointer-events: none;">
+                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid #9ca3af !important;"><div style="filter: blur(4px); opacity: 0.75;">${d.safePlate}</div></td>
+                                <td class="border-r border-gray-200"><div style="filter: blur(4px); opacity: 0.75;">${d.safeOp}</div></td>
+                                <td class="border-r border-gray-200"><div style="filter: blur(4px); opacity: 0.75;">${d.safeRoute}</div></td>
+                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words"><div style="filter: blur(4px); opacity: 0.75;">${app.utils.linkify(d.safeNote)}</div></td>
                             </tr>
                         `;
                     }
@@ -2132,6 +2123,27 @@ Object.assign(window.app, {
                         `;
                     }).join('');
                     return html;
+                },
+                attachHistoryGuestOverlay: (wrapperEl) => {
+                    if (!wrapperEl || !wrapperEl.parentElement) return;
+                    const host = wrapperEl.parentElement;
+                    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+                    host.querySelectorAll('.history-guest-overlay').forEach(el => el.remove());
+                    const blurRow = wrapperEl.querySelector('tr.history-guest-blur-row');
+                    if (!blurRow) return;
+                    const thead = wrapperEl.querySelector('table.history-table thead');
+                    const overlay = document.createElement('div');
+                    overlay.className = 'history-guest-overlay text-xs font-semibold text-black dark:text-white leading-snug';
+                    overlay.style.cssText = 'position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; text-align: center; z-index: 5;';
+                    overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng kí</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
+                    const syncPos = () => {
+                        const topPx = thead ? thead.offsetHeight : 0;
+                        const rowH = blurRow.offsetHeight || 48;
+                        overlay.style.top = `${topPx}px`;
+                        overlay.style.height = `${rowH}px`;
+                    };
+                    host.appendChild(overlay);
+                    requestAnimationFrame(syncPos);
                 },
                 loadHistory: async (plate) => {
                     const btnEditHist = document.getElementById('btn-edit-history');
@@ -2208,6 +2220,7 @@ Object.assign(window.app, {
                     }
                     if(!tbody) return; 
                     tbody.innerHTML = app.views.renderHistoryRows(parsedHistory, plate, hasMoreForGuest);
+                    if (tableContainer) app.views.attachHistoryGuestOverlay(tableContainer.querySelector('.history-table-wrapper'));
                     if (document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                     if (btnEditHist) btnEditHist.disabled = false;
                 },
@@ -2393,18 +2406,20 @@ let currentRouteProvName = null;
                         let historyHTML = '<div class="p-3 text-xs text-gray-500">Chưa có lịch sử hoạt động.</div>';
                         if (historyData.length > 0) {
                             historyHTML = `
-                                <div class="history-table-wrapper">
-                                    <table class="history-table" style="margin-bottom: 0 !important;">
-                                        <thead><tr>
-                                            <th class="border-r border-gray-200" style="border-left: 4px solid #f4f4f5;">BKS</th>
-                                            <th class="border-r border-gray-200">Đơn vị</th>
-                                            <th class="border-r border-gray-200">Tuyến</th>
-                                            <th>Ghi chú</th>
-                                        </tr></thead>
-                                        <tbody>
-                                            ${app.views.renderHistoryRows(historyData, vehicle.license_plate, hasMoreForGuestVeh)}
-                                        </tbody>
-                                    </table>
+                                <div class="relative">
+                                    <div class="history-table-wrapper">
+                                        <table class="history-table" style="margin-bottom: 0 !important;">
+                                            <thead><tr>
+                                                <th class="border-r border-gray-200" style="border-left: 4px solid #f4f4f5;">BKS</th>
+                                                <th class="border-r border-gray-200">Đơn vị</th>
+                                                <th class="border-r border-gray-200">Tuyến</th>
+                                                <th>Ghi chú</th>
+                                            </tr></thead>
+                                            <tbody>
+                                                ${app.views.renderHistoryRows(historyData, vehicle.license_plate, hasMoreForGuestVeh)}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>`;
                         }
                         const editHistoryUI = `
@@ -2572,6 +2587,7 @@ let currentRouteProvName = null;
                             ${loadMoreHtml}
                         `;
                         container.innerHTML = html;
+                        app.views.attachHistoryGuestOverlay(container.querySelector('.history-table-wrapper'));
                         setTimeout(() => {
                             ['vehicle-edit-operator', 'vehicle-edit-route', 'vehicle-edit-model'].forEach(id => {
                                 const el = document.getElementById(id);
