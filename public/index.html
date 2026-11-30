@@ -2269,7 +2269,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796048534158" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796048694051" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#18181b' : '#fdfcf8';
 
@@ -4836,11 +4836,6 @@ html.theme-dark .ct-icon {
                                         </div>
                                     </div>
 
-                                    <div id="contact-guest-ip-alert" class="hidden mt-3 mb-4 p-3.5 bg-yellow-50 border border-yellow-200 rounded-xl flex items-start gap-2.5 text-xs">
-                                        <i class="fa-solid fa-triangle-exclamation text-yellow-600 mt-0.5 shrink-0"></i>
-                                        <p id="contact-guest-ip-alert-text" class="text-yellow-800 font-semibold leading-relaxed m-0"></p>
-                                    </div>
-
                                     <div id="contact-method-input-area">
                                         <div class="flex items-stretch border border-gray-300 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-black shadow-sm transition-all bg-white">
                                             <div class="bg-gray-100 w-10 flex items-center justify-center border-r border-gray-300 text-gray-500 font-black text-sm select-none shrink-0">
@@ -4848,6 +4843,11 @@ html.theme-dark .ct-icon {
                                             </div>
                                             <input type="email" id="contact-method-value" placeholder="Email của tài khoản" class="w-full py-2.5 px-3 text-sm font-medium outline-none text-black bg-transparent disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed">
                                         </div>
+                                    </div>
+
+                                    <div id="contact-guest-ip-alert" class="hidden mt-4 p-3.5 bg-yellow-50 border border-yellow-200 rounded-xl flex items-start gap-2.5 text-xs">
+                                        <i class="fa-solid fa-triangle-exclamation text-yellow-600 mt-0.5 shrink-0"></i>
+                                        <p id="contact-guest-ip-alert-text" class="text-yellow-800 font-semibold leading-relaxed m-0"></p>
                                     </div>
                                     <p class="text-[11px] sm:text-xs text-gray-500 font-medium text-center mt-6 mb-3 leading-relaxed px-2">
                                         <i class="fa-solid fa-circle-info mr-1 text-gray-400"></i> Bạn sẽ nhận được email bản sao của thông tin đã gửi. <strong>Lưu ý:</strong> Các yêu cầu đơn giản có thể sẽ không nhận được phản hồi, tuy nhiên chúng tôi vẫn tiến hành xử lý như thông thường. Vui lòng <strong>KHÔNG</strong> tạo quá nhiều yêu cầu, nếu phát hiện thông tin sai sót, muốn bổ sung hoặc hủy yêu cầu vui lòng phản hồi lại chúng tôi bằng email <a href="mailto:lienhe@vnbusarchive.io.vn" class="underline font-bold text-black hover:text-gray-700">lienhe@vnbusarchive.io.vn</a> cùng với thông tin ID được nêu trong email.
