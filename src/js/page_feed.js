@@ -2074,6 +2074,63 @@ Object.assign(window.app, {
                     app.loadingBar.finish();
                 },
 
+                renderHistoryRows: (rows, fallbackPlate = '') => {
+                    if (!rows || rows.length === 0) {
+                        return '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
+                    }
+                    const formatRow = (h, isLatest) => {
+                        let displayPlate = h.plate || h.license_plate || fallbackPlate;
+                        let displayNote = h.note || '';
+                        const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
+                        if (match) {
+                            displayPlate = match[1];
+                            displayNote = displayNote.replace(match[0], '').trim();
+                        }
+                        displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
+                        const safePlate = app.utils.cleanText(displayPlate);
+                        let safeOp = app.utils.cleanText(h.operator);
+                        if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
+                        const safeRoute = app.utils.cleanText(h.route || '-');
+                        const safeNote = app.utils.cleanText(displayNote);
+                        const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
+                        const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
+                        const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
+                        return { safePlate, safeOp, safeRoute, safeNote, barColor };
+                    };
+                    const isGuestLimited = !app.user && rows.length >= 4;
+                    const visibleRows = isGuestLimited ? rows.slice(-3) : rows;
+                    let html = '';
+                    if (isGuestLimited) {
+                        const d = formatRow(rows[rows.length - 1], false);
+                        html += `
+                            <tr>
+                                <td colspan="4" style="padding: 0 !important; position: relative; overflow: hidden;">
+                                    <div style="filter: blur(5px); opacity: 0.6; user-select: none; pointer-events: none; border-left: 4px solid #9ca3af; padding: 10px 12px;" class="grid grid-cols-4 gap-2 text-xs">
+                                        <span class="font-bold truncate">${d.safePlate}</span>
+                                        <span class="truncate">${d.safeOp}</span>
+                                        <span class="truncate">${d.safeRoute}</span>
+                                        <span class="truncate">${d.safeNote || '...'}</span>
+                                    </div>
+                                    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px 12px; text-align: center;" class="text-xs font-semibold text-black dark:text-white">
+                                        <span>Đăng nhập hoặc đăng kí để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                    html += visibleRows.map((h, idx) => {
+                        const r = formatRow(h, idx === visibleRows.length - 1);
+                        return `
+                            <tr>
+                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${r.barColor} !important;">${r.safePlate}</td>
+                                <td class="border-r border-gray-200">${r.safeOp}</td>
+                                <td class="border-r border-gray-200">${r.safeRoute}</td>
+                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(r.safeNote)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                    return html;
+                },
                 loadHistory: async (plate) => {
                     const btnEditHist = document.getElementById('btn-edit-history');
                     if (btnEditHist) btnEditHist.disabled = true;
@@ -2141,38 +2198,7 @@ Object.assign(window.app, {
                     }).sort((a, b) => new Date(a.effective_date || '1970-01-01') - new Date(b.effective_date || '1970-01-01'));
                     app.vehicle.currentHistoryData = parsedHistory;
                     if(!tbody) return; 
-                    tbody.innerHTML = '';
-                    if (parsedHistory.length > 0) {
-                        parsedHistory.forEach((h, idx) => {
-                            let displayPlate = h.plate || h.license_plate;
-                            let displayNote = h.note || '';
-                            const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
-                            if (match) {
-                                displayPlate = match[1];
-                                displayNote = displayNote.replace(match[0], '').trim();
-                            }
-                            displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
-                            const safePlate = app.utils.cleanText(displayPlate);
-                            let safeOp = app.utils.cleanText(h.operator);
-                            if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
-                            const safeRoute = app.utils.cleanText(h.route || '-');
-                            const safeNote = app.utils.cleanText(displayNote);
-                            const isLatest = idx === parsedHistory.length - 1;
-                            const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
-                            const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
-                            const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
-                            tbody.innerHTML += `
-                                <tr>
-                                    <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${barColor} !important;">${safePlate}</td>
-                                    <td class="border-r border-gray-200">${safeOp}</td>
-                                    <td class="border-r border-gray-200">${safeRoute}</td>
-                                    <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(safeNote)}</td>
-                                </tr>
-                            `;
-                        });
-                    } else {
-                        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
-                    }
+                    tbody.innerHTML = app.views.renderHistoryRows(parsedHistory, plate);
                     if (document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                     if (btnEditHist) btnEditHist.disabled = false;
                 },
@@ -2360,32 +2386,7 @@ let currentRouteProvName = null;
                                             <th>Ghi chú</th>
                                         </tr></thead>
                                         <tbody>
-                                            ${historyData.map((h, idx) => {
-                                                let displayPlate = h.plate || h.license_plate || vehicle.license_plate;
-                                                let displayNote = h.note || '';
-                                                const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
-                                                if (match) {
-                                                    displayPlate = match[1];
-                                                    displayNote = displayNote.replace(match[0], '').trim();
-                                                }
-                                                displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
-                                                const safePlate = app.utils.cleanText(displayPlate);
-                                                let safeOp = app.utils.cleanText(h.operator);
-                                                if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
-                                                const safeRoute = app.utils.cleanText(h.route || '-');
-                                                const safeNote = app.utils.cleanText(displayNote);
-                                                const isLatest = idx === historyData.length - 1;
-                                                const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
-                                                const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
-                                                const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
-                                                return `
-                                                <tr>
-                                                    <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${barColor} !important;">${safePlate}</td>
-                                                    <td class="border-r border-gray-200">${safeOp}</td>
-                                                    <td class="border-r border-gray-200">${safeRoute}</td>
-                                                    <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(safeNote)}</td>
-                                                </tr>`;
-                                            }).join('')}
+                                            ${app.views.renderHistoryRows(historyData, vehicle.license_plate)}
                                         </tbody>
                                     </table>
                                 </div>`;
