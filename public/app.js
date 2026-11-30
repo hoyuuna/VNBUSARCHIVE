@@ -9201,13 +9201,20 @@ Object.assign(window.app, {
                     overlay.style.cssText = 'position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; text-align: center; z-index: 5;';
                     overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng ký</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
                     const syncPos = () => {
+                        if (!blurRow.isConnected) return;
                         const topPx = thead ? thead.offsetHeight : 0;
                         const rowH = blurRow.offsetHeight || 48;
                         overlay.style.top = `${topPx}px`;
                         overlay.style.height = `${rowH}px`;
                     };
                     host.appendChild(overlay);
+                    syncPos();
                     requestAnimationFrame(syncPos);
+                    if (typeof ResizeObserver !== 'undefined') {
+                        const ro = new ResizeObserver(syncPos);
+                        if (thead) ro.observe(thead);
+                        ro.observe(blurRow);
+                    }
                 },
                 loadHistory: async (plate) => {
                     const btnEditHist = document.getElementById('btn-edit-history');
