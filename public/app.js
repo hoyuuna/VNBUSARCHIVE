@@ -9167,11 +9167,11 @@ Object.assign(window.app, {
                     if (isGuestLimited) {
                         const d = formatRow(rows[rows.length - 1], false);
                         html += `
-                            <tr class="history-guest-blur-row" style="user-select: none; pointer-events: none;">
-                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid #9ca3af !important;"><div style="filter: blur(4px); opacity: 0.75;">${d.safePlate}</div></td>
-                                <td class="border-r border-gray-200"><div style="filter: blur(4px); opacity: 0.75;">${d.safeOp}</div></td>
-                                <td class="border-r border-gray-200"><div style="filter: blur(4px); opacity: 0.75;">${d.safeRoute}</div></td>
-                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words"><div style="filter: blur(4px); opacity: 0.75;">${app.utils.linkify(d.safeNote)}</div></td>
+                            <tr class="history-guest-blur-row" style="filter: blur(4px); opacity: 0.75; user-select: none; pointer-events: none;">
+                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid #9ca3af !important;">${d.safePlate}</td>
+                                <td class="border-r border-gray-200">${d.safeOp}</td>
+                                <td class="border-r border-gray-200">${d.safeRoute}</td>
+                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(d.safeNote)}</td>
                             </tr>
                         `;
                     }
