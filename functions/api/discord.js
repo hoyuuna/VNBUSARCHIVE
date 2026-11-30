@@ -427,9 +427,109 @@ async function handleRoleClaim(request, env) {
     }
 }
 
+async function checkGuestNetworkViaIpApi(request) {
+    const clientIp = (
+        request.headers.get('CF-Connecting-IP') ||
+        request.headers.get('X-Real-IP') ||
+        (request.headers.get('X-Forwarded-For') || '').split(',')[0] ||
+        ''
+    ).trim();
+
+    if (!clientIp || clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === 'localhost') {
+        return { ok: true, skippedLocal: true, geo: null };
+    }
+
+    const fields = 'status,message,country,countryCode,regionName,city,isp,org,as,mobile,proxy,hosting,query';
+    const ipApiRes = await fetch(`http://ip-api.com/json/${encodeURIComponent(clientIp)}?fields=${fields}`);
+    const rlRemain = ipApiRes.headers.get('X-Rl');
+    if (rlRemain === '0') {
+        console.warn('ip-api.com rate limit reached, X-Ttl:', ipApiRes.headers.get('X-Ttl'));
+    }
+    if (!ipApiRes.ok) {
+        return {
+            ok: false,
+            reason: 'Không đủ điều kiện mạng. Hệ thống tạm thời không xác minh được mạng của bạn. Yêu cầu kiểm tra lại kết nối hoặc đăng nhập tài khoản để gửi báo cáo.'
+        };
+    }
+
+    const geo = await ipApiRes.json();
+    if (geo.status !== 'success') {
+        return {
+            ok: false,
+            reason: 'Không đủ điều kiện mạng. Không thể xác minh địa chỉ mạng hiện tại. Yêu cầu sử dụng mạng Wi-Fi gia đình hợp lệ hoặc đăng nhập tài khoản để gửi báo cáo.',
+            geo
+        };
+    }
+
+    const reasons = [];
+    if (geo.mobile) reasons.push('đang dùng mạng di động (3G/4G/5G)');
+    if (geo.proxy) reasons.push('đang dùng Proxy / VPN / Tor');
+    if (geo.hosting) reasons.push('đang dùng mạng máy chủ / Hosting');
+
+    if (reasons.length > 0) {
+        return {
+            ok: false,
+            isMobile: !!geo.mobile,
+            isProxy: !!geo.proxy,
+            isHosting: !!geo.hosting,
+            reason: `Không đủ điều kiện mạng. Hệ thống phát hiện bạn ${reasons.join(' / ')}. Yêu cầu sử dụng mạng Wi-Fi / Internet cố định tại nhà (không dùng dữ liệu di động, VPN hoặc Proxy) hoặc đăng nhập tài khoản để gửi báo cáo.`,
+            geo
+        };
+    }
+
+    return { ok: true, geo };
+}
+
+async function getAuthenticatedUser(request, env) {
+    const authHeader = request.headers.get('Authorization') || '';
+    if (!authHeader.startsWith('Bearer ')) return null;
+    const token = authHeader.replace('Bearer ', '').trim();
+    if (!token || !env.SUPABASE_URL || !(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY)) return null;
+    try {
+        const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY);
+        const { data: { user }, error } = await supabase.auth.getUser(token);
+        if (error || !user) return null;
+        return user;
+    } catch (e) {
+        return null;
+    }
+}
+
+async function handleContactNetworkCheck(request, env) {
+    const authUser = await getAuthenticatedUser(request, env);
+    if (authUser) {
+        return new Response(JSON.stringify({ eligible: true, isGuest: false }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+    const netCheck = await checkGuestNetworkViaIpApi(request);
+    return new Response(JSON.stringify({
+        eligible: netCheck.ok,
+        isGuest: true,
+        reason: netCheck.reason || null
+    }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+    });
+}
+
 async function handleContactSubmit(request, env) {
     const body = await request.json();
     const { topic, description, contactMethod, contactInfo, captcha, userId, userName, photoId, externalLink, originalWork, legalName, copyrightType } = body;
+
+    const authUser = await getAuthenticatedUser(request, env);
+    let guestGeo = null;
+    if (!authUser) {
+        const netCheck = await checkGuestNetworkViaIpApi(request);
+        if (!netCheck.ok) {
+            return new Response(JSON.stringify({ error: netCheck.reason, networkBlocked: true }), {
+                status: 403,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+        guestGeo = netCheck.geo || null;
+    }
 
     // 1. Validate CAPTCHA (Đồng bộ cấu hình với upload.js)
     if (!captcha) return new Response(JSON.stringify({ error: 'Thiếu mã Captcha' }), { status: 400 });
@@ -546,6 +646,16 @@ async function handleContactSubmit(request, env) {
 
     rawText += `**2. Phương thức nhận phản hồi \\***\n${methodName}\n${contactInfo}`;
 
+    if (!authUser && guestGeo) {
+        const locParts = [guestGeo.city, guestGeo.regionName, guestGeo.country].filter(Boolean).join(', ');
+        rawText += `\n\n**3. Thông tin mạng (Guest - ip-api)**\n` +
+            `IP: \`${guestGeo.query || 'N/A'}\`\n` +
+            `Vị trí: ${locParts || 'N/A'} (${guestGeo.countryCode || 'N/A'})\n` +
+            `ISP / Org: ${guestGeo.isp || 'N/A'} / ${guestGeo.org || 'N/A'}\n` +
+            `AS: ${guestGeo.as || 'N/A'}\n` +
+            `Mobile: ${guestGeo.mobile ? 'Có' : 'Không'} | Proxy: ${guestGeo.proxy ? 'Có' : 'Không'} | Hosting: ${guestGeo.hosting ? 'Có' : 'Không'}`;
+    }
+
     const embed = {
         title: `🚨 [Ticket #${ticketId}] ${config.title}`,
         color: config.color,
@@ -643,6 +753,8 @@ export async function onRequest(context) {
             
             if (body.action === 'contact_submit') {
                 return handleContactSubmit(request, env);
+            } else if (body.action === 'contact_network_check') {
+                return handleContactNetworkCheck(request, env);
             } else if (body.action === 'claim' || body.action === 'status' || body.action === 'delete') {
                 return handleRoleClaim(request, env);
             } else {

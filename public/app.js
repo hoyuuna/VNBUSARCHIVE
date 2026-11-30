@@ -11836,6 +11836,54 @@ Object.assign(window.app, {
             const chk2 = document.getElementById('contact-declare-2');
             if (chk1) chk1.checked = false;
             if (chk2) chk2.checked = false;
+            app.contact.checkGuestNetwork();
+        },
+        networkEligible: true,
+        checkGuestNetwork: async () => {
+            const alertBox = document.getElementById('contact-guest-ip-alert');
+            const alertText = document.getElementById('contact-guest-ip-alert-text');
+            const btn = document.getElementById('btn-submit-contact');
+            if (app.user) {
+                app.contact.networkEligible = true;
+                if (alertBox) alertBox.classList.add('hidden');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                return;
+            }
+            if (alertBox && alertText) {
+                alertText.innerText = 'Lưu ý: Vì bạn chưa đăng nhập, hệ thống sẽ thu thập địa chỉ IP để xác minh người dùng và chống spam (chỉ dùng cho kiểm duyệt nội bộ).';
+                alertBox.classList.remove('hidden');
+            }
+            try {
+                const res = await fetch('/api/discord', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'contact_network_check' })
+                });
+                const data = await res.json();
+                if (app.user) return;
+                if (!data.eligible) {
+                    app.contact.networkEligible = false;
+                    if (alertBox && alertText) {
+                        alertText.innerText = data.reason || 'Không đủ điều kiện mạng. Yêu cầu sử dụng mạng Wi-Fi gia đình (không dùng 4G/5G, Proxy/VPN) hoặc đăng nhập tài khoản.';
+                        alertBox.classList.remove('hidden');
+                    }
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                } else {
+                    app.contact.networkEligible = true;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                }
+            } catch (e) {
+                console.warn('Lỗi kiểm tra điều kiện mạng:', e);
+            }
         },
         selectTopic: (value, label, el) => {
             document.getElementById('contact-topic').value = value;
@@ -12265,6 +12313,10 @@ Object.assign(window.app, {
             const originalWork = document.getElementById('contact-original-work')?.value.trim();
             const legalName = document.getElementById('contact-legal-name')?.value.trim();
             const btn = document.getElementById('btn-submit-contact');
+            if (!app.user && app.contact.networkEligible === false) {
+                const reasonMsg = document.getElementById('contact-guest-ip-alert-text')?.innerText || 'Không đủ điều kiện mạng. Yêu cầu sử dụng Wi-Fi gia đình (không dùng 4G/5G, Proxy/VPN) hoặc đăng nhập tài khoản.';
+                return app.ui.showAlert(reasonMsg, null, null, { title: 'Không đủ điều kiện mạng', isError: true });
+            }
             if (!topic) return app.ui.showAlert("Vui lòng chọn Chủ đề cần hỗ trợ!");
             if ((topic === 'appeal' || topic === 'account' || topic === 'bad_photo') && !app.user) {
                 return app.ui.showAlert("Chức năng này yêu cầu bạn phải đăng nhập vào hệ thống để xác thực.", () => {
@@ -12355,7 +12407,7 @@ Object.assign(window.app, {
                 app.ui.showAlert("Lỗi hệ thống: " + err.message);
             } finally {
                 btn.innerHTML = origHTML;
-                btn.disabled = false;
+                btn.disabled = (!app.user && app.contact.networkEligible === false);
             }
         }
     },
