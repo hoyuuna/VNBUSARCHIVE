@@ -11852,7 +11852,24 @@ Object.assign(window.app, {
                 }
                 return;
             }
+            const setAlertStyle = (isError) => {
+                if (!alertBox) return;
+                const icon = alertBox.querySelector('i');
+                alertBox.classList.toggle('bg-red-50', isError);
+                alertBox.classList.toggle('border-red-200', isError);
+                alertBox.classList.toggle('bg-yellow-50', !isError);
+                alertBox.classList.toggle('border-yellow-200', !isError);
+                if (icon) {
+                    icon.classList.toggle('text-red-600', isError);
+                    icon.classList.toggle('text-yellow-600', !isError);
+                }
+                if (alertText) {
+                    alertText.classList.toggle('text-red-800', isError);
+                    alertText.classList.toggle('text-yellow-800', !isError);
+                }
+            };
             if (alertBox && alertText) {
+                setAlertStyle(false);
                 alertText.innerText = 'Lưu ý: Vì bạn chưa đăng nhập, hệ thống sẽ thu thập địa chỉ IP để xác minh người dùng và chống spam (chỉ dùng cho kiểm duyệt nội bộ).';
                 alertBox.classList.remove('hidden');
             }
@@ -11866,6 +11883,7 @@ Object.assign(window.app, {
                 if (app.user) return;
                 if (!data.eligible) {
                     app.contact.networkEligible = false;
+                    setAlertStyle(true);
                     if (alertBox && alertText) {
                         alertText.innerText = data.reason || 'Không đủ điều kiện mạng. Yêu cầu sử dụng mạng Wi-Fi gia đình (không dùng 4G/5G, Proxy/VPN) hoặc đăng nhập tài khoản.';
                         alertBox.classList.remove('hidden');
@@ -11876,6 +11894,7 @@ Object.assign(window.app, {
                     }
                 } else {
                     app.contact.networkEligible = true;
+                    setAlertStyle(false);
                     if (btn) {
                         btn.disabled = false;
                         btn.classList.remove('opacity-50', 'cursor-not-allowed');
