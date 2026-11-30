@@ -9138,7 +9138,7 @@ Object.assign(window.app, {
                     app.loadingBar.finish();
                 },
 
-                renderHistoryRows: (rows, fallbackPlate = '') => {
+                renderHistoryRows: (rows, fallbackPlate = '', hasMoreForGuest = false) => {
                     if (!rows || rows.length === 0) {
                         return '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
                     }
@@ -9161,7 +9161,7 @@ Object.assign(window.app, {
                         const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
                         return { safePlate, safeOp, safeRoute, safeNote, barColor };
                     };
-                    const isGuestLimited = !app.user && rows.length >= 4;
+                    const isGuestLimited = !app.user && (rows.length >= 4 || (rows.length === 3 && hasMoreForGuest));
                     const visibleRows = isGuestLimited ? rows.slice(-3) : rows;
                     let html = '';
                     if (isGuestLimited) {
@@ -9169,14 +9169,16 @@ Object.assign(window.app, {
                         html += `
                             <tr>
                                 <td colspan="4" style="padding: 0 !important; position: relative; overflow: hidden;">
-                                    <div style="filter: blur(5px); opacity: 0.6; user-select: none; pointer-events: none; border-left: 4px solid #9ca3af; padding: 10px 12px;" class="grid grid-cols-4 gap-2 text-xs">
-                                        <span class="font-bold truncate">${d.safePlate}</span>
-                                        <span class="truncate">${d.safeOp}</span>
-                                        <span class="truncate">${d.safeRoute}</span>
-                                        <span class="truncate">${d.safeNote || '...'}</span>
+                                    <div style="position: absolute; inset: 0; overflow: hidden; pointer-events: none; user-select: none;">
+                                        <div style="filter: blur(5px); opacity: 0.6; border-left: 4px solid #9ca3af; padding: 10px 12px;" class="grid grid-cols-4 gap-2 text-xs">
+                                            <span class="font-bold truncate">${d.safePlate}</span>
+                                            <span class="truncate">${d.safeOp}</span>
+                                            <span class="truncate">${d.safeRoute}</span>
+                                            <span class="truncate">${d.safeNote || '...'}</span>
+                                        </div>
                                     </div>
-                                    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px 12px; text-align: center;" class="text-xs font-semibold text-black dark:text-white">
-                                        <span>Đăng nhập hoặc đăng kí để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>
+                                    <div style="position: sticky; left: 0; width: 100%; max-width: calc(100vw - 4rem); min-height: 52px; display: flex; align-items: center; justify-content: center; padding: 8px 12px; text-align: center; white-space: normal; word-break: break-word; z-index: 2;" class="text-xs font-semibold text-black dark:text-white leading-relaxed">
+                                        <span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng kí</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>
                                     </div>
                                 </td>
                             </tr>
@@ -9261,8 +9263,15 @@ Object.assign(window.app, {
                         return h;
                     }).sort((a, b) => new Date(a.effective_date || '1970-01-01') - new Date(b.effective_date || '1970-01-01'));
                     app.vehicle.currentHistoryData = parsedHistory;
+                    let hasMoreForGuest = false;
+                    if (!app.user && parsedHistory.length === 3) {
+                        try {
+                            const { data: hasMore } = await window.sb.rpc('has_more_vehicle_history', { p_plates: [historyPlate] });
+                            hasMoreForGuest = !!hasMore;
+                        } catch (e) {}
+                    }
                     if(!tbody) return; 
-                    tbody.innerHTML = app.views.renderHistoryRows(parsedHistory, plate);
+                    tbody.innerHTML = app.views.renderHistoryRows(parsedHistory, plate, hasMoreForGuest);
                     if (document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                     if (btnEditHist) btnEditHist.disabled = false;
                 },
@@ -9438,6 +9447,13 @@ let currentRouteProvName = null;
                         app.currentPlate = vehicle.license_plate;
                         app.currentVehicle = vehicle;
                         app.vehicle.currentHistoryData = historyData;
+                        let hasMoreForGuestVeh = false;
+                        if (!app.user && historyData.length === 3) {
+                            try {
+                                const { data: hasMore } = await window.sb.rpc('has_more_vehicle_history', { p_plates: [...new Set([plate, ...mergedPlates])] });
+                                hasMoreForGuestVeh = !!hasMore;
+                            } catch (e) {}
+                        }
                         let historyHTML = '<div class="p-3 text-xs text-gray-500">Chưa có lịch sử hoạt động.</div>';
                         if (historyData.length > 0) {
                             historyHTML = `
@@ -9450,7 +9466,7 @@ let currentRouteProvName = null;
                                             <th>Ghi chú</th>
                                         </tr></thead>
                                         <tbody>
-                                            ${app.views.renderHistoryRows(historyData, vehicle.license_plate)}
+                                            ${app.views.renderHistoryRows(historyData, vehicle.license_plate, hasMoreForGuestVeh)}
                                         </tbody>
                                     </table>
                                 </div>`;
