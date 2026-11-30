@@ -1187,3 +1187,7 @@ button:disabled,
     box-shadow: none !important;
     transform: none !important;
 }
+
+.history-table tr.history-guest-blur-row + tr > td {
+    border-top: 1px solid #3f3f46 !important;
+}
