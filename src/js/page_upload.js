@@ -3127,7 +3127,8 @@ Object.assign(window.app, {
                         const { count } = await window.sb.from('photos')
                             .select('*', { count: 'exact', head: true })
                             .eq('uploader_id', app.user.id)
-                            .gte('created_at', last7AM);
+                            .neq('status', 'denied')
+                            .or(`created_at.gte.${last7AM},status.in.(pending_quality,pending_info,pending)`);
                         app.upload.currentQuota = { limit: limitNum, count: count || 0 };
                         textEl.classList.remove('text-black', 'text-amber-500', 'text-red-600');
                         const totalQueueAssumed = app.upload.uploadQueue.length;
