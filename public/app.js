@@ -9243,10 +9243,19 @@ Object.assign(window.app, {
                     } catch (e) {}
                     let isLocked = false;
                     if (tbody && app.currentPhoto && app.currentPhoto.status.startsWith('pending')) {
+                        let platesToCheck = [plate, historyPlate];
+                        try {
+                            const [mergedRes, histPlatesRes] = await Promise.all([
+                                window.sb.from('vehicles').select('license_plate').eq('merged_into', historyPlate),
+                                window.sb.from('vehicle_history').select('plate').eq('license_plate', historyPlate)
+                            ]);
+                            if (mergedRes.data) platesToCheck.push(...mergedRes.data.map(v => v.license_plate));
+                            if (histPlatesRes.data) platesToCheck.push(...histPlatesRes.data.map(h => h.plate));
+                        } catch (e) {}
                         const { count } = await window.sb
                             .from('photos')
                             .select('id', { count: 'exact', head: true })
-                            .in('license_plate', [...new Set([plate, historyPlate])])
+                            .in('license_plate', [...new Set(platesToCheck.filter(Boolean))])
                             .eq('status', 'approved');
                         isLocked = (count || 0) === 0;
                     }
