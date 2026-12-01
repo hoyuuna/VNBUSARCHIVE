@@ -4922,7 +4922,11 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const targetPlate = (newItems.length > 0 && newItems[newItems.length - 1].plate && newItems[newItems.length - 1].plate.trim())
                                 ? newItems[newItems.length - 1].plate.trim()
                                 : currentPlate;
-                            newItems = newItems.map(item => ({ ...item, license_plate: targetPlate }));
+                            newItems = newItems.map(item => ({
+                                ...item,
+                                plate: (item.plate && item.plate.trim()) ? item.plate.trim() : (item.license_plate || currentPlate || targetPlate || null),
+                                license_plate: targetPlate
+                            }));
                             const allOldPlates = [...new Set([currentPlate, ...newItems.map(p => p.plate)].filter(p => p && p !== targetPlate))];
                             if (hasError) {
                                 return app.ui.showAlert("Có lỗi ở mốc thời gian lịch sử! Vui lòng kiểm tra và nhập đúng định dạng DD/MM/YYYY.");

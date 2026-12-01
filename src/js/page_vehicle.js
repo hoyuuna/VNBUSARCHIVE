@@ -198,7 +198,7 @@ Object.assign(window.app, {
                             <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                                 <div class="flex flex-col sm:flex-1 min-w-0">
                                     <span class="sm:hidden font-bold text-gray-500 mb-1">Biển số</span>
-                                    <input type="text" value="${app.utils.escapeAttr(h.plate || app.currentPlate || '')}" placeholder="Biển số" oninput="app.utils.formatPlateInput(this)" onchange="app.vehicle.updateHistoryItem(${index}, 'plate', this.value, '${prefix}')" class="hist-input">
+                                    <input type="text" value="${app.utils.escapeAttr(h.plate || h.license_plate || app.currentPlate || '')}" placeholder="Biển số" oninput="app.utils.formatPlateInput(this)" onchange="app.vehicle.updateHistoryItem(${index}, 'plate', this.value, '${prefix}')" class="hist-input">
                                 </div>
                                 <div class="flex flex-col sm:flex-1 min-w-0">
                                     <span class="sm:hidden font-bold text-gray-500 mb-1">Ngày áp dụng</span>
@@ -397,7 +397,7 @@ Object.assign(window.app, {
                             if (ed && ed.length > 10) ed = ed.substring(0, 10);
                             return {
                                 license_plate: targetPlate,
-                                plate: (h.plate && h.plate.trim()) ? h.plate.trim() : (targetPlate || null),
+                                plate: (h.plate && h.plate.trim()) ? h.plate.trim() : (h.license_plate || app.currentPlate || targetPlate || null),
                                 operator: h.operator,
                                 route: h.route,
                                 note: h.note,
