@@ -20644,16 +20644,16 @@ Object.assign(window.app, {
                             scoreUI.classList.remove('hidden');
                         }
                         
-                        let baseLimit = 15;
+                        let baseLimit = 10;
                         if (score < -50) baseLimit = 1;
-                        else if (score <= 0) baseLimit = 5;
-                        else if (score <= 49) baseLimit = 8;
-                        else if (score <= 99) baseLimit = 12;
-                        else if (score === 100) baseLimit = 15;
-                        else if (score <= 130) baseLimit = 20;
-                        else if (score <= 160) baseLimit = 30;
-                        else if (score <= 199) baseLimit = 40;
-                        else baseLimit = 50;
+                        else if (score <= 0) baseLimit = 3;
+                        else if (score <= 49) baseLimit = 5;
+                        else if (score <= 99) baseLimit = 8;
+                        else if (score === 100) baseLimit = 10;
+                        else if (score <= 130) baseLimit = 15;
+                        else if (score <= 160) baseLimit = 20;
+                        else if (score <= 199) baseLimit = 25;
+                        else baseLimit = 30;
                         
                         const limitNum = baseLimit;
                         
