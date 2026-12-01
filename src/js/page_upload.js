@@ -230,7 +230,9 @@ Object.assign(window.app, {
                              const input = document.getElementById('up-location');
                              if (input && !input.disabled) {
                                  input.value = loc;
+                                 input.dispatchEvent(new Event('input', { bubbles: true }));
                                  app.upload.checkLocationPinStatus(loc);
+                                 if (app.upload.updateSubmitChecklist) app.upload.updateSubmitChecklist();
                              }
                          };
                          container.appendChild(btn);
