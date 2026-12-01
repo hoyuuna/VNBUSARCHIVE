@@ -1085,7 +1085,7 @@ Object.assign(window.app, {
             });
         },
 
-        createPayment: async () => {
+        createPayment: () => {
             const amt = app.donate.selectedAmount;
             if (!amt || amt < 2000) {
                 app.ui.showAlert("Số tiền ủng hộ tối thiểu là 2.000 VNĐ.");
@@ -1095,6 +1095,16 @@ Object.assign(window.app, {
                 app.ui.showAlert("Số tiền ủng hộ vượt quá giới hạn cho phép.");
                 return;
             }
+
+            app.ui.showAlert(
+                "Trước khi ủng hộ thì tại sao bạn không nghĩ lại và dành số tiền này cho những mảnh đời / quỹ từ thiện cần hơn chúng mình nhỉ ❤️ Hãy suy nghĩ kĩ nhé!",
+                () => { app.donate.proceedCreatePayment(amt); },
+                () => {},
+                { title: "Khoan đã nhé!", btnOkText: "Vẫn muốn ủng hộ", btnCancelText: "Ý kiến hay" }
+            );
+        },
+
+        proceedCreatePayment: async (amt) => {
 
             const msgInput = document.getElementById('donate-message');
             const message = msgInput ? msgInput.value.trim() : '';
