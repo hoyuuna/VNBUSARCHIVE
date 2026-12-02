@@ -35,6 +35,9 @@ export async function onRequestPost(context) {
         }
         
         const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+        if (!token || token === 'undefined' || token === 'null') {
+            return new Response(JSON.stringify({ error: 'Phiên đăng nhập đã hết hạn, vui lòng tải lại trang hoặc đăng nhập lại.' }), { status: 401 });
+        }
 
         // Khởi tạo Supabase client với quyền của chính User (bằng token JWT của họ)
         // Điều này giúp vượt qua RLS policy mà không cần dùng Service Role Key
@@ -49,7 +52,13 @@ export async function onRequestPost(context) {
             }
         });
 
-        const { data: { user }, error: userError } = await sb.auth.getUser(token);
+        let { data: { user }, error: userError } = await sb.auth.getUser(token);
+        if ((userError || !user) && (!userError?.status || userError.status >= 500)) {
+            await new Promise(r => setTimeout(r, 400));
+            const retryRes = await sb.auth.getUser(token);
+            user = retryRes.data?.user;
+            userError = retryRes.error;
+        }
         
         if (userError || !user) {
             return new Response(JSON.stringify({ error: 'Invalid token', details: userError ? userError.message : 'User is null' }), { status: 401 });

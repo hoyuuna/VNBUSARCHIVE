@@ -1622,6 +1622,31 @@ closeCustomRolePrompt: () => {
                 getTargetExtension: () => {
                     return 'webp';
                 },
+                getValidToken: async (forceRefresh = false) => {
+                    if (!forceRefresh) {
+                        const { data } = await window.sb.auth.getSession();
+                        const s = data?.session;
+                        if (s?.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000)) {
+                            return s.access_token;
+                        }
+                    }
+                    const { data: refreshed } = await window.sb.auth.refreshSession();
+                    return refreshed?.session?.access_token || (await window.sb.auth.getSession()).data.session?.access_token || '';
+                },
+                authFetch: async (url, options = {}) => {
+                    let token = await app.utils.getValidToken(false);
+                    const headers = new Headers(options.headers || {});
+                    headers.set('Authorization', `Bearer ${token}`);
+                    let res = await fetch(url, { ...options, headers });
+                    if (res.status === 401) {
+                        const freshToken = await app.utils.getValidToken(true);
+                        if (freshToken && freshToken !== token) {
+                            headers.set('Authorization', `Bearer ${freshToken}`);
+                            res = await fetch(url, { ...options, headers });
+                        }
+                    }
+                    return res;
+                },
                 _loadedAssets: {},
                 loadScript: (src) => {
                     if (app.utils._loadedAssets[src]) return app.utils._loadedAssets[src];

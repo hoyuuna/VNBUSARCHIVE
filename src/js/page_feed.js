@@ -1956,14 +1956,9 @@ Object.assign(window.app, {
                                         const originalBtnText = deleteBtn.innerHTML;
                                         deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang xử lý...';
                                         deleteBtn.disabled = true;
-                                        const sessionRes = await window.sb.auth.getSession();
-                                        const token = sessionRes.data.session?.access_token;
-                                        const res = await fetch('/api/admin/action', {
+                                        const res = await app.utils.authFetch('/api/admin/action', {
                                             method: 'POST',
-                                            headers: {
-                                                'Content-Type': 'application/json',
-                                                'Authorization': `Bearer ${token}`
-                                            },
+                                            headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({
                                                 action: 'deny',
                                                 photoId: photo.id,
@@ -2006,14 +2001,9 @@ Object.assign(window.app, {
                                         const originalText = reapproveBtn.innerHTML;
                                         reapproveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tải lên CDN...';
                                         reapproveBtn.disabled = true;
-                                        const sessionRes = await window.sb.auth.getSession();
-                                        const token = sessionRes.data.session?.access_token;
-                                        const res = await fetch('/api/admin/action', {
+                                        const res = await app.utils.authFetch('/api/admin/action', {
                                             method: 'POST',
-                                            headers: {
-                                                'Content-Type': 'application/json',
-                                                'Authorization': `Bearer ${token}`
-                                            },
+                                            headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({
                                                 action: 'approve',
                                                 photoId: photo.id,

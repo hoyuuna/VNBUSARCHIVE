@@ -4233,12 +4233,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                             exif_perfect = true;
                         }
 
-                        const res = await fetch('/api/admin/action', {
+                        const res = await app.utils.authFetch('/api/admin/action', {
                             method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${(await window.sb.auth.getSession()).data.session?.access_token}`
-                            },
+                            headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 action: 'approve', photoId: id,
                                 plate, op, type, route, model, location, note, province,
@@ -4319,12 +4316,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                         btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                         btn.disabled = true;
                         try {
-                            const res = await fetch('/api/admin/action', {
+                            const res = await app.utils.authFetch('/api/admin/action', {
                                 method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Authorization': `Bearer ${(await window.sb.auth.getSession()).data.session?.access_token}`
-                                },
+                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ action: 'recheck_quality', photoId: id })
                             });
                             const data = await res.json();
@@ -4395,12 +4389,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                                 const plateEl = document.getElementById(`adm-p-plate-${id}`);
                                 const plate = plateEl ? plateEl.value.trim() : (app.admin.originalData?.['photo_' + id]?.plate || '');
                                 const location = document.getElementById(`adm-p-location-${id}`)?.value?.trim();
-                                const res = await fetch('/api/admin/action', {
+                                const res = await app.utils.authFetch('/api/admin/action', {
                                     method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'Authorization': `Bearer ${(await window.sb.auth.getSession()).data.session?.access_token}`
-                                    },
+                                    headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
                                         action: 'deny', photoId: id, reason, plate
                                     })
@@ -4994,14 +4985,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                     const originalText = btn.innerText;
                     btn.innerText = "Đang xóa..."; btn.disabled = true;
                     try {
-                        const sessionRes = await window.sb.auth.getSession();
-                        const token = sessionRes.data.session?.access_token;
-                        const res = await fetch('/api/admin/action', {
+                        const res = await app.utils.authFetch('/api/admin/action', {
                             method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
-                            },
+                            headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 action: 'deny',
                                 photoId: photoId,
