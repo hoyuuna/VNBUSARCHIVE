@@ -39,35 +39,41 @@ export async function onRequestPost(context) {
             return new Response(JSON.stringify({ error: 'Phiên đăng nhập đã hết hạn, vui lòng tải lại trang hoặc đăng nhập lại.' }), { status: 401 });
         }
 
-        // Khởi tạo Supabase client với quyền của chính User (bằng token JWT của họ)
-        // Điều này giúp vượt qua RLS policy mà không cần dùng Service Role Key
-        const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY, {
-            global: {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Origin: 'https://vnbusarchive.io.vn',
-                    Referer: 'https://vnbusarchive.io.vn/',
-                    'x-vnba-source': 'pages-internal'
-                }
-            },
-            auth: {
-                persistSession: false
-            }
-        });
+        const fallbackBase = 'https://vnbusarchive-middle-api.nghoanganhtuann.workers.dev';
+        let activeSupabaseUrl = env.SUPABASE_URL || fallbackBase;
+        const makeClients = (baseUrl) => {
+            const clientHeaders = {
+                Authorization: `Bearer ${token}`,
+                Origin: 'https://vnbusarchive.io.vn',
+                Referer: 'https://vnbusarchive.io.vn/',
+                'x-vnba-source': 'pages-internal'
+            };
+            const userClient = createClient(baseUrl, env.SUPABASE_KEY, {
+                global: { headers: clientHeaders },
+                auth: { persistSession: false }
+            });
+            const adminClient = env.SUPABASE_SERVICE_ROLE_KEY
+                ? createClient(baseUrl, env.SUPABASE_SERVICE_ROLE_KEY, { global: { headers: { Origin: 'https://vnbusarchive.io.vn', Referer: 'https://vnbusarchive.io.vn/', 'x-vnba-source': 'pages-internal' } }, auth: { persistSession: false } })
+                : userClient;
+            return { userClient, adminClient };
+        };
 
+        let { userClient: sb, adminClient: sbAdmin } = makeClients(activeSupabaseUrl);
         let { data: { user }, error: userError } = await sb.auth.getUser(token);
-        if ((userError || !user) && (!userError?.status || userError.status >= 500)) {
-            await new Promise(r => setTimeout(r, 400));
-            const retryRes = await sb.auth.getUser(token);
-            user = retryRes.data?.user;
-            userError = retryRes.error;
+        if ((userError || !user) && activeSupabaseUrl !== fallbackBase) {
+            const msg = userError?.message || '';
+            if (msg.includes("Unexpected token '<'") || !userError?.status || userError.status >= 500 || userError.status === 403) {
+                activeSupabaseUrl = fallbackBase;
+                ({ userClient: sb, adminClient: sbAdmin } = makeClients(activeSupabaseUrl));
+                const retryRes = await sb.auth.getUser(token);
+                user = retryRes.data?.user;
+                userError = retryRes.error;
+            }
         }
         
         if (userError || !user) {
             return new Response(JSON.stringify({ error: 'Invalid token', details: userError ? userError.message : 'User is null' }), { status: 401 });
         }
-        
-        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : sb;
         
         const { data: profiles } = await sbAdmin.from('profiles').select('role, subroles').eq('id', user.id);
         
