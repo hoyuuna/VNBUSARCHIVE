@@ -4252,7 +4252,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                     errText = 'Lỗi kết nối máy chủ CDN/Cloudflare (' + res.status + '). Vui lòng thử lại sau!';
                                 } else {
                                     const json = JSON.parse(rawText);
-                                    if (json && json.error) errText = json.error;
+                                    if (json && json.error) errText = json.error + (json.details ? ' (' + json.details + ')' : '');
                                     else errText = rawText.replace(/<[^>]*>?/gm, '').trim().slice(0, 200);
                                 }
                             } catch (e) {
@@ -4406,7 +4406,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                             errText = 'Lỗi kết nối máy chủ CDN/Cloudflare (' + res.status + '). Vui lòng thử lại sau!';
                                         } else {
                                             const json = JSON.parse(rawText);
-                                            if (json && json.error) errText = json.error;
+                                            if (json && json.error) errText = json.error + (json.details ? ' (' + json.details + ')' : '');
                                             else errText = rawText.replace(/<[^>]*>?/gm, '').trim().slice(0, 200);
                                         }
                                     } catch (e) {

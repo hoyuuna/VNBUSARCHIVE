@@ -44,7 +44,10 @@ export async function onRequestPost(context) {
         const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY, {
             global: {
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
+                    Origin: 'https://vnbusarchive.io.vn',
+                    Referer: 'https://vnbusarchive.io.vn/',
+                    'x-vnba-source': 'pages-internal'
                 }
             },
             auth: {
