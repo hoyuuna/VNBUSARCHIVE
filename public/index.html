@@ -2269,7 +2269,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796130078586" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796202305792" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#18181b' : '#fdfcf8';
 
@@ -7480,6 +7480,7 @@ html.theme-dark .ct-icon {
             let initialDistance = 0;
             let initialZoom = 1;
             let lastTapTime = 0;
+            let lastDoubleTapTime = 0;
             let lastPinchCenter = { x: 0, y: 0 };
             let touchStartPos = { x: 0, y: 0 };
             let touchMoved = false;
@@ -7574,7 +7575,9 @@ html.theme-dark .ct-icon {
                     if (!wasPinching && !touchMoved) {
                         const now = Date.now();
                         if (now - lastTapTime < 280) {
+                            e.preventDefault();
                             lastTapTime = 0;
+                            lastDoubleTapTime = now;
                             if (currentZoom > 1.05) {
                                 resetZoom();
                             } else {
@@ -7609,7 +7612,20 @@ html.theme-dark .ct-icon {
 
             zoomImg.addEventListener('dblclick', (e) => {
                 e.preventDefault();
-                resetZoom();
+                if (Date.now() - lastDoubleTapTime < 500) return;
+                zoomImg.classList.remove('modal-content-enter');
+                if (currentZoom > 1.05) {
+                    resetZoom();
+                } else {
+                    const dx = e.clientX - window.innerWidth / 2;
+                    const dy = e.clientY - window.innerHeight / 2;
+                    const oldZoom = currentZoom;
+                    currentZoom = 2.5;
+                    panX = dx - (dx - panX) * (currentZoom / oldZoom);
+                    panY = dy - (dy - panY) * (currentZoom / oldZoom);
+                    zoomImg.style.transition = 'transform 0.25s ease';
+                    updateTransform();
+                }
             });
 
             window.addEventListener('mousemove', (e) => {
