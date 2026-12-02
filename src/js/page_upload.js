@@ -2166,25 +2166,53 @@ Object.assign(window.app, {
                                 app.utils.geocodeAddress(address);
                             }
                         }
-                        const decodeFullRaw = async (rawFile) => {
-                            await app.utils.ensureRawLibs();
-                            if (!window.dcraw || !window.UTIF) {
-                                throw new Error("Thiếu thư viện giải mã RAW nét gốc.");
+                        const runRawWorker = (type, arrayBuffer) => new Promise((resolve, reject) => {
+                            if (typeof Worker === 'undefined') {
+                                reject(new Error('Web Worker not supported'));
+                                return;
                             }
+                            const worker = new Worker('/vendor/raw-worker.js');
+                            const taskId = Date.now() + '_' + Math.random();
+                            worker.onmessage = (ev) => {
+                                worker.terminate();
+                                if (ev.data && ev.data.ok) resolve(ev.data);
+                                else reject(new Error(ev.data?.error || 'RAW Worker error'));
+                            };
+                            worker.onerror = (err) => {
+                                worker.terminate();
+                                reject(new Error(err?.message || 'RAW Worker failed'));
+                            };
+                            worker.postMessage({ id: taskId, type, buffer: arrayBuffer }, [arrayBuffer]);
+                        });
+                        const decodeFullRaw = async (rawFile) => {
                             const arrayBuffer = await rawFile.arrayBuffer();
-                            const buf = new Uint8Array(arrayBuffer);
-                            const tiffBuffer = window.dcraw(buf, { exportAsTiff: true });
-                            const tiffData = tiffBuffer.buffer || tiffBuffer;
-                            const ifds = window.UTIF.decode(tiffData);
-                            if (!ifds || !ifds[0]) throw new Error("Không thể đọc định dạng TIFF sau giải mã RAW.");
-                            window.UTIF.decodeImage(tiffData, ifds[0]);
-                            const rgba = window.UTIF.toRGBA8(ifds[0]);
+                            let width, height, rgba;
+                            try {
+                                const res = await runRawWorker('decode_raw', arrayBuffer);
+                                width = res.width;
+                                height = res.height;
+                                rgba = new Uint8ClampedArray(res.buffer);
+                            } catch (workerErr) {
+                                await app.utils.ensureRawLibs();
+                                if (!window.dcraw || !window.UTIF) {
+                                    throw new Error("Thiếu thư viện giải mã RAW nét gốc.");
+                                }
+                                const buf = new Uint8Array(await rawFile.arrayBuffer());
+                                const tiffBuffer = window.dcraw(buf, { exportAsTiff: true });
+                                const tiffData = tiffBuffer.buffer || tiffBuffer;
+                                const ifds = window.UTIF.decode(tiffData);
+                                if (!ifds || !ifds[0]) throw new Error("Không thể đọc định dạng TIFF sau giải mã RAW.");
+                                window.UTIF.decodeImage(tiffData, ifds[0]);
+                                width = ifds[0].width;
+                                height = ifds[0].height;
+                                rgba = new Uint8ClampedArray(window.UTIF.toRGBA8(ifds[0]));
+                            }
                             const canvas = document.createElement('canvas');
-                            canvas.width = ifds[0].width;
-                            canvas.height = ifds[0].height;
+                            canvas.width = width;
+                            canvas.height = height;
                             const ctx = canvas.getContext('2d');
                             const imgData = ctx.createImageData(canvas.width, canvas.height);
-                            imgData.data.set(new Uint8ClampedArray(rgba));
+                            imgData.data.set(rgba);
                             ctx.putImageData(imgData, 0, 0);
                             const fullResBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
                             return new File([fullResBlob], rawFile.name.replace(/\.[^/.]+$/, "") + ".png", { type: "image/png" });
@@ -2221,13 +2249,11 @@ Object.assign(window.app, {
                                         }
                                     } catch (ex) {}
                                 }
-                                if (!isRawExtracted && window.dcraw) {
+                                if (!isRawExtracted) {
                                     try {
-                                        const arrayBuffer = await file.arrayBuffer();
-                                        const buf = new Uint8Array(arrayBuffer);
-                                        const thumb = window.dcraw(buf, { extractThumbnail: true });
-                                        if (thumb && (thumb.byteLength > 0 || thumb.length > 0)) {
-                                            fileToLoad = new File([thumb], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg" });
+                                        const thumbRes = await runRawWorker('extract_thumb', await file.arrayBuffer());
+                                        if (thumbRes && thumbRes.buffer && thumbRes.buffer.byteLength > 0) {
+                                            fileToLoad = new File([thumbRes.buffer], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg" });
                                             isRawExtracted = true;
                                         }
                                     } catch (ex) {}
