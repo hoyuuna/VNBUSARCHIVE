@@ -1247,6 +1247,10 @@ button:disabled,
 }
 
 #denial-improvement-box:not([open]) {
-    border: 1.5px solid #831843 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 3px 0 0 #4c1d95 !important;
+    border: 1.5px solid transparent !important;
+    border-bottom-width: 4.5px !important;
+    background-image: linear-gradient(to right, #3d0020, #0d1b4b), linear-gradient(to right, #831843, #1e3a8a) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
 }
