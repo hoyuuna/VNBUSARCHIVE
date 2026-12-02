@@ -2260,7 +2260,8 @@ Object.assign(window.app, {
                         const [vehicleRes, historyRes, mergedFromRes] = await Promise.all([
                             window.sb.from('vehicles').select('license_plate, model, note, merged_into').eq('license_plate', plate).maybeSingle(),
                             window.sb.from('vehicle_history').select('id, license_plate, plate, operator, route, note, effective_date, display_order').eq('license_plate', plate).order('display_order', { ascending: true }),
-                            window.sb.from('vehicles').select('license_plate').eq('merged_into', plate)
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', plate),
+                            Object.keys(app.topUploaders).length === 0 ? app.utils.fetchTopUploaders().catch(() => {}) : Promise.resolve()
                         ]);
                         if (vehicleRes.data && vehicleRes.data.merged_into && vehicleRes.data.merged_into !== plate) {
                             return app.views.loadVehiclePage(vehicleRes.data.merged_into, forceRefresh);
@@ -2282,12 +2283,15 @@ Object.assign(window.app, {
                         }
                         const historyPlates = effectiveHistory.map(h => h.plate).filter(Boolean);
                         const allPlatesToFetch = [...new Set([plate, ...historyPlates, ...mergedPlates])];
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, location, borrowed_route, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                                 .in('license_plate', allPlatesToFetch)
                                 .eq('status', 'approved')
                                 .filter('profiles.ban_status->>banned', 'neq', 'true');
                         pQuery = app.preference.applyFilter(pQuery);
-                        const allPhotosRes = await pQuery; 
+                        const guestHistPromise = (!app.user && effectiveHistory.length === 3)
+                            ? window.sb.rpc('has_more_vehicle_history', { p_plates: [...new Set([plate, ...mergedPlates])] }).then(r => !!r.data).catch(() => false)
+                            : Promise.resolve(false);
+                        const [allPhotosRes, hasMoreForGuestVeh] = await Promise.all([pQuery, guestHistPromise]); 
                     if (window.location.pathname !== `/vehicle/${encodeURIComponent(plate)}`) return;
                         let allPhotos = allPhotosRes.data || [];
                         allPhotos.sort((a, b) => {
@@ -2328,9 +2332,6 @@ Object.assign(window.app, {
                         }
                         const isCoach = topPhoto && topPhoto.type === 'coach';
                         const topUploader = topPhoto ? app.utils.formatProfileDisplay(topPhoto.profiles) : null;
-                        if (topUploader && Object.keys(app.topUploaders).length === 0) {
-                            await app.utils.fetchTopUploaders();
-                        }
                         const topUploaderBadges = (topPhoto && topUploader && !topUploader.isBanned)
                             ? app.utils.getBadgesHTML(topPhoto.profiles?.id, topPhoto.profiles?.role, topPhoto.profiles?.subroles)
                             : '';
@@ -2403,13 +2404,6 @@ let currentRouteProvName = null;
                         app.currentPlate = vehicle.license_plate;
                         app.currentVehicle = vehicle;
                         app.vehicle.currentHistoryData = historyData;
-                        let hasMoreForGuestVeh = false;
-                        if (!app.user && historyData.length === 3) {
-                            try {
-                                const { data: hasMore } = await window.sb.rpc('has_more_vehicle_history', { p_plates: [...new Set([plate, ...mergedPlates])] });
-                                hasMoreForGuestVeh = !!hasMore;
-                            } catch (e) {}
-                        }
                         let historyHTML = '<div class="p-3 text-xs text-gray-500">Chưa có lịch sử hoạt động.</div>';
                         if (historyData.length > 0) {
                             historyHTML = `
@@ -2478,7 +2472,7 @@ let currentRouteProvName = null;
                         let photosHTML = '<p class="text-xs text-gray-500">Chưa có ảnh nào cho xe này.</p>';
                         let loadMoreHtml = '';
                         if (allPhotos.length > 0) {
-                            photosHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="vehicle-photo-grid">${firstPagePhotos.map(p => app.views.renderPhotoCard(p)).join('')}</div>`;
+                            photosHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="vehicle-photo-grid">${firstPagePhotos.map((p, idx) => app.views.renderPhotoCard(p, idx)).join('')}</div>`;
                             if (app.vehicle.totalPages > 1) {
                                 loadMoreHtml = '<div id="vehicle-load-more-container" class="mt-6 w-full flex justify-center hidden"></div>';
                             }

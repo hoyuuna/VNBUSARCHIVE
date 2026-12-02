@@ -81,9 +81,11 @@ export async function onRequest(context) {
             'routes',
             'models',
             'vehicles',
+            'vehicle_history',
             'system_settings',
             'rpc/get_trending_photos_24h',
-            'rpc/get_home_stats'
+            'rpc/get_home_stats',
+            'rpc/has_more_vehicle_history'
         ].includes(cleanPath);
     })();
 
