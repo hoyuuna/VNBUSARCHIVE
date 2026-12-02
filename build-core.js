@@ -41,6 +41,23 @@ try {
             }
         });
 
+        // Minify combined JS via esbuild (falls back to unminified if esbuild unavailable)
+        try {
+            const esbuild = require('esbuild');
+            const minified = esbuild.transformSync(combinedJs, {
+                loader: 'js',
+                minify: true,
+                target: 'es2020',
+                legalComments: 'none'
+            });
+            const origKB = (Buffer.byteLength(combinedJs, 'utf8') / 1024).toFixed(1);
+            const minKB = (Buffer.byteLength(minified.code, 'utf8') / 1024).toFixed(1);
+            combinedJs = minified.code;
+            console.log(`Minify JS thành công (esbuild): ${origKB} KB -> ${minKB} KB`);
+        } catch (minErr) {
+            console.warn('Cảnh báo: Không thể minify JS (bỏ qua):', minErr.message);
+        }
+
         // Hash nội dung bundle -> tên file bất biến. CDN bỏ qua query string (?v=) khi cache
         // nên phải đổi hẳn path để không bao giờ phục vụ JS cũ.
         const bundleHash = require('crypto').createHash('sha256').update(combinedJs).digest('hex').slice(0, 12);
@@ -91,7 +108,7 @@ try {
         const cacheBust = Date.now();
 
         // Chèn bundle có hash vào _core.html kèm cơ chế onerror tự động nạp /app.js dự phòng
-        const scriptTag = `<script src="/${bundleName}" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>`;
+        const scriptTag = `<script defer src="/${bundleName}" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>`;
         let finalHtml = content.replace('</body>', `${scriptTag}\n</body>`);
 
         // Thay thế BUILD_VERSION_PLACEHOLDER trong link CSS theme
@@ -141,19 +158,19 @@ try {
             `  Expires: 0`,
             ``,
             `/tailwind.css`,
-            `  Cache-Control: ${noStore}`,
-            `  Pragma: no-cache`,
-            `  Expires: 0`,
+            `  Cache-Control: public, max-age=300, stale-while-revalidate=86400`,
             ``,
             `/css/light.css`,
-            `  Cache-Control: ${noStore}`,
-            `  Pragma: no-cache`,
-            `  Expires: 0`,
+            `  Cache-Control: public, max-age=300, stale-while-revalidate=86400`,
             ``,
             `/css/dark.css`,
-            `  Cache-Control: ${noStore}`,
-            `  Pragma: no-cache`,
-            `  Expires: 0`,
+            `  Cache-Control: public, max-age=300, stale-while-revalidate=86400`,
+            ``,
+            `/vendor/*`,
+            `  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`,
+            ``,
+            `/media/*`,
+            `  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`,
             ``
         ].join('\n');
 

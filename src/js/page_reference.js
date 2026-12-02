@@ -2637,17 +2637,18 @@ window.app.routePath = {
                     btnRet.classList.remove('opacity-30', 'cursor-not-allowed', 'pointer-events-none');
                 }
             }
-            app.routePath.initViewMap();
-            app.routePath.switchDirection(targetDir);
+            app.routePath.initViewMap().then(() => app.routePath.switchDirection(targetDir));
         } else {
             mapWrapper.classList.add('hidden');
             emptyState.classList.remove('hidden');
         }
     },
 
-    initViewMap: () => {
+    initViewMap: async () => {
         const container = document.getElementById('route-leaflet-map');
-        if (!container || typeof L === 'undefined') return;
+        if (!container) return;
+        await app.utils.ensureLeaflet(false);
+        if (typeof L === 'undefined') return;
 
         if (app.routePath.viewMap) {
             setTimeout(() => app.routePath.viewMap.invalidateSize(), 100);
@@ -2889,10 +2890,10 @@ window.app.routePath = {
 
         modal.classList.remove('hidden');
         app.ui.lockScroll();
-        setTimeout(() => {
+        setTimeout(async () => {
             content.classList.remove('opacity-0', 'scale-95');
             content.classList.add('opacity-100', 'scale-100');
-            app.routePath.initExpandedMap();
+            await app.routePath.initExpandedMap();
             app.routePath.switchExpandedDirection(app.routePath.viewDirection || 'forward');
             if (initialFocus && typeof initialFocus.lat === 'number') {
                 setTimeout(() => {
@@ -2925,9 +2926,11 @@ window.app.routePath = {
         }, 200);
     },
 
-    initExpandedMap: () => {
+    initExpandedMap: async () => {
         const container = document.getElementById('rpx-leaflet-map');
-        if (!container || typeof L === 'undefined') return;
+        if (!container) return;
+        await app.utils.ensureLeaflet(false);
+        if (typeof L === 'undefined') return;
 
         if (app.routePath.expandedMap) {
             setTimeout(() => app.routePath.expandedMap.invalidateSize(), 150);
@@ -3185,12 +3188,12 @@ window.app.routePath = {
 
         modal.classList.remove('hidden');
         app.ui.lockScroll();
-        setTimeout(() => {
+        setTimeout(async () => {
             content.classList.remove('opacity-0', 'scale-95');
             content.classList.add('opacity-100', 'scale-100');
-            app.routePath.initEditorMap();
+            await app.routePath.initEditorMap();
             app.routePath.switchEditorDirection('forward');
-            app.routePath.initSortable();
+            await app.routePath.initSortable();
         }, 30);
     },
 
@@ -3207,9 +3210,11 @@ window.app.routePath = {
         }, 200);
     },
 
-    initEditorMap: () => {
+    initEditorMap: async () => {
         const container = document.getElementById('rpe-leaflet-map');
-        if (!container || typeof L === 'undefined') return;
+        if (!container) return;
+        await app.utils.ensureLeaflet(false);
+        if (typeof L === 'undefined') return;
 
         if (app.routePath.editorMap) {
             setTimeout(() => app.routePath.editorMap.invalidateSize(), 150);
@@ -3242,9 +3247,11 @@ window.app.routePath = {
         ro.observe(container);
     },
 
-    initSortable: () => {
+    initSortable: async () => {
         const listEl = document.getElementById('rpe-stops-sortable');
-        if (!listEl || typeof Sortable === 'undefined') return;
+        if (!listEl) return;
+        await app.utils.ensureSortable();
+        if (typeof Sortable === 'undefined') return;
 
         if (app.routePath.sortableInstance) {
             app.routePath.sortableInstance.destroy();

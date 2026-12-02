@@ -1622,11 +1622,73 @@ closeCustomRolePrompt: () => {
                 getTargetExtension: () => {
                     return 'webp';
                 },
+                _loadedAssets: {},
+                loadScript: (src) => {
+                    if (app.utils._loadedAssets[src]) return app.utils._loadedAssets[src];
+                    app.utils._loadedAssets[src] = new Promise((resolve, reject) => {
+                        if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+                        const s = document.createElement('script');
+                        s.src = src;
+                        s.async = true;
+                        s.onload = () => resolve();
+                        s.onerror = () => { delete app.utils._loadedAssets[src]; reject(new Error(`Failed to load ${src}`)); };
+                        document.head.appendChild(s);
+                    });
+                    return app.utils._loadedAssets[src];
+                },
+                loadStyle: (href) => {
+                    if (app.utils._loadedAssets[href]) return app.utils._loadedAssets[href];
+                    app.utils._loadedAssets[href] = new Promise((resolve) => {
+                        if (document.querySelector(`link[href="${href}"]`)) { resolve(); return; }
+                        const l = document.createElement('link');
+                        l.rel = 'stylesheet';
+                        l.href = href;
+                        l.onload = () => resolve();
+                        l.onerror = () => resolve();
+                        document.head.appendChild(l);
+                    });
+                    return app.utils._loadedAssets[href];
+                },
+                ensureLeaflet: async (withDraw = false) => {
+                    if (typeof L === 'undefined') {
+                        await Promise.all([
+                            app.utils.loadStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'),
+                            app.utils.loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+                        ]);
+                    }
+                    if (withDraw && (!L.Control || !L.Control.Draw)) {
+                        await Promise.all([
+                            app.utils.loadStyle('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css'),
+                            app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js')
+                        ]);
+                    }
+                },
+                ensureExifLibs: async () => {
+                    const tasks = [];
+                    if (!window.exifr) tasks.push(app.utils.loadScript('/vendor/exifr.full.umd.js'));
+                    if (!window.EXIF) tasks.push(app.utils.loadScript('/vendor/exif.js'));
+                    if (tasks.length) await Promise.all(tasks);
+                },
+                ensureRawLibs: async () => {
+                    const tasks = [];
+                    if (!window.dcraw) tasks.push(app.utils.loadScript('/vendor/dcraw.min.js'));
+                    if (!window.UTIF) tasks.push(app.utils.loadScript('/vendor/UTIF.js'));
+                    if (tasks.length) await Promise.all(tasks);
+                },
+                ensureHeicLib: async () => {
+                    if (!window.heic2any) await app.utils.loadScript('/vendor/heic2any.min.js');
+                },
+                ensureSortable: async () => {
+                    if (typeof Sortable === 'undefined') {
+                        await app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js');
+                    }
+                },
                 decodeHeic: async (file) => {
                     if (!file) return null;
                     const isHeic = /\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
                     if (!isHeic) return file;
 
+                    try { await app.utils.ensureHeicLib(); } catch (e) {}
                     let heicBlob = null;
                     if (window.heic2any) {
                         const result = await window.heic2any({ blob: file, toType: 'image/png' });
@@ -2166,15 +2228,29 @@ cleanupState: () => {
                 },
                 provinceData: [],
                 loadProvinceData: async () => {
+                    const applyData = (rawData) => {
+                        app.utils.provinceData = rawData.sort((a, b) => (a.ten || '').localeCompare(b.ten || '', 'vi'));
+                        if (app.upload && app.upload.initProvinceMenu) app.upload.initProvinceMenu();
+                        if (app.views && app.views.initInfoProvinceSelect) app.views.initInfoProvinceSelect();
+                        if (app.search && app.search.initExactRouteMenu) app.search.initExactRouteMenu();
+                        if (app.search && app.search.syncExactUI) app.search.syncExactUI(app.search.currentExactPrefix, app.search.currentExactProvName);
+                    };
+                    try {
+                        const cached = localStorage.getItem('vnba_province_cache_v1');
+                        if (cached) {
+                            const parsed = JSON.parse(cached);
+                            if (parsed && Array.isArray(parsed.data) && (Date.now() - parsed.ts < 86400000)) {
+                                applyData(parsed.data);
+                                return;
+                            }
+                        }
+                    } catch (e) {}
                     try {
                         const res = await fetch('/licence-no.json');
                         if (res.ok) {
                             const rawData = await res.json();
-                            app.utils.provinceData = rawData.sort((a, b) => (a.ten || '').localeCompare(b.ten || '', 'vi'));
-                            if (app.upload && app.upload.initProvinceMenu) app.upload.initProvinceMenu();
-                            if (app.views && app.views.initInfoProvinceSelect) app.views.initInfoProvinceSelect();
-                            if (app.search && app.search.initExactRouteMenu) app.search.initExactRouteMenu();
-                            if (app.search && app.search.syncExactUI) app.search.syncExactUI(app.search.currentExactPrefix, app.search.currentExactProvName);
+                            try { localStorage.setItem('vnba_province_cache_v1', JSON.stringify({ ts: Date.now(), data: rawData })); } catch (e) {}
+                            applyData(rawData);
                         }
                     } catch (e) { console.warn("Không thể tải licence-no.json", e); }
                 },
@@ -3253,6 +3329,7 @@ cleanupState: () => {
                     const mapEl = document.getElementById('detail-map');
                     mapEl.style.display = 'block';
                     mapEl.style.pointerEvents = 'none';
+                    await app.utils.ensureLeaflet(false);
                     if (!app.detailMap) {
                         app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
                         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {

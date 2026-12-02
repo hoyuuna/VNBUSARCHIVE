@@ -13,6 +13,12 @@ app.map = {
     draftLayerGroup: null,
 
     async init() {
+        await Promise.all([
+            app.utils.ensureLeaflet(true),
+            typeof SunCalc === 'undefined'
+                ? app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js')
+                : Promise.resolve()
+        ]);
         if (!this.instance) {
             this.initMap();
         } else {

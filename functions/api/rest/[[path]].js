@@ -68,6 +68,41 @@ export async function onRequest(context) {
         init.body = await request.arrayBuffer();
     }
 
+    // Safe Edge Cache for public, read-only GET queries (20s TTL)
+    const isPublicCacheable = (() => {
+        if (request.method !== 'GET') return false;
+        const cleanPath = subPath.replace(/^\/+|\/+$/g, '');
+        if (cleanPath === 'photos') {
+            const sp = reqUrl.searchParams;
+            return sp.get('status') === 'eq.approved' && !sp.has('uploader_id');
+        }
+        return [
+            'operators',
+            'routes',
+            'models',
+            'vehicles',
+            'system_settings',
+            'rpc/get_trending_photos_24h',
+            'rpc/get_home_stats'
+        ].includes(cleanPath);
+    })();
+
+    let edgeCache = null;
+    let cacheKeyReq = null;
+    if (isPublicCacheable && typeof caches !== 'undefined' && caches.default) {
+        try {
+            edgeCache = caches.default;
+            const cacheUrl = new URL(reqUrl.toString());
+            const preferHdr = request.headers.get('prefer') || '';
+            const rangeHdr = request.headers.get('range') || '';
+            if (preferHdr) cacheUrl.searchParams.set('__prefer', preferHdr);
+            if (rangeHdr) cacheUrl.searchParams.set('__range', rangeHdr);
+            cacheKeyReq = new Request(cacheUrl.toString(), { method: 'GET' });
+            const cachedRes = await edgeCache.match(cacheKeyReq);
+            if (cachedRes) return cachedRes;
+        } catch (e) { edgeCache = null; }
+    }
+
     try {
         let response;
         try {
@@ -104,11 +139,31 @@ export async function onRequest(context) {
         resHeaders.set('Access-Control-Allow-Origin', '*');
         resHeaders.set('Access-Control-Expose-Headers', 'content-range, range-unit, preference-applied, content-location');
 
-        return new Response(response.body, {
+        const finalResponse = new Response(response.body, {
             status: response.status,
             statusText: response.statusText,
             headers: resHeaders
         });
+
+        if (edgeCache && cacheKeyReq && (response.status === 200 || response.status === 206)) {
+            try {
+                const cacheHeaders = new Headers(resHeaders);
+                cacheHeaders.set('Cache-Control', 'public, max-age=20, s-maxage=30');
+                const clonedForCache = finalResponse.clone();
+                const resToCache = new Response(clonedForCache.body, {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: cacheHeaders
+                });
+                if (typeof context.waitUntil === 'function') {
+                    context.waitUntil(edgeCache.put(cacheKeyReq, resToCache));
+                } else {
+                    await edgeCache.put(cacheKeyReq, resToCache);
+                }
+            } catch (e) {}
+        }
+
+        return finalResponse;
     } catch (err) {
         return new Response(JSON.stringify({ error: 'Gateway Fetch Error', message: err.message }), {
             status: 502,

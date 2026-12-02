@@ -1993,6 +1993,7 @@ Object.assign(window.app, {
                     }
                     const checkExif = new Promise(async (resolve, reject) => {
                         try {
+                            await app.utils.ensureExifLibs();
                             let tags = {};
                             if (window.exifr) {
                                 tags = await window.exifr.parse(file, { tiff: true, exif: true, gps: true }) || {};
@@ -2166,6 +2167,7 @@ Object.assign(window.app, {
                             }
                         }
                         const decodeFullRaw = async (rawFile) => {
+                            await app.utils.ensureRawLibs();
                             if (!window.dcraw || !window.UTIF) {
                                 throw new Error("Thiếu thư viện giải mã RAW nét gốc.");
                             }

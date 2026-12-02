@@ -41,11 +41,15 @@ Object.assign(window.app, {
                 }
             });
         }
+            app.preference.load();
+            app.onboarding.check();
+            const _bootMetaPromise = Promise.allSettled([
+                app.utils.loadProvinceData(),
+                app.maintenance.fetch()
+            ]);
             let session = null;
             try {
-                console.log("DEBUG: Calling window.sb.auth.getSession()...");
-                const { data, error: sessionError } = await window.sb.auth.getSession();
-                console.log("DEBUG: getSession result:", { data, sessionError });
+                const { data } = await window.sb.auth.getSession();
                 session = data.session;
                 if (session && session.access_token) {
                     fetch('/api/system', {
@@ -196,11 +200,8 @@ Object.assign(window.app, {
                 app.lastSearchFilter = '';
                 app.lastLoadedUsername = '';
                 app.utils.updateBreadcrumbs();
-                await app.utils.loadProvinceData();
+                await _bootMetaPromise;
                 app.search.initExactRouteMenu();
-                await app.maintenance.fetch();
-                app.preference.load();
-                app.onboarding.check();
                 app.handleRoute();
                 if (app.dismissInitialLoadingScreen) app.dismissInitialLoadingScreen();
                 const upFileEl = document.getElementById('up-file');

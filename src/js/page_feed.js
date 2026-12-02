@@ -230,30 +230,41 @@ Object.assign(window.app, {
                             </div>
                         `).join('');
                     }
-                    let topPhotos = null;
-                    try {
-                        const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
-                            filter_type: app.preference.current || 'both',
-                            limit_num: 5
-                        });
-                        if (!trendingErr && trendingData && trendingData.length > 0) {
-                            topPhotos = trendingData;
+                    const homeSize = 20;
+                    app.homeCurrentPage = 1;
+                    const prefFilter = app.preference.current || 'both';
+                    let gridQuery = window.sb
+                        .from('photos')
+                        .select(`id, url, license_plate, operator, route_no, taken_at, created_at, profiles!inner(id, username, role, subroles, ban_status)`, { count: 'exact' })
+                        .eq('status', 'approved')
+                        .filter('profiles.ban_status->>banned', 'neq', 'true')
+                        .order('created_at', { ascending: false })
+                        .range(0, homeSize - 1);
+                    gridQuery = app.preference.applyFilter(gridQuery);
+
+                    const fetchTrending = async () => {
+                        try {
+                            const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
+                                filter_type: prefFilter,
+                                limit_num: 5
+                            });
+                            if (!trendingErr && trendingData && trendingData.length > 0) return trendingData;
+                        } catch (e) {
+                            console.warn("Chưa chạy RPC get_trending_photos_24h hoặc lỗi:", e);
                         }
-                    } catch (e) {
-                        console.warn("Chưa chạy RPC get_trending_photos_24h hoặc lỗi:", e);
-                    }
-                    if (!topPhotos || topPhotos.length === 0) {
                         let topQuery = window.sb
                             .from('photos')
-                            .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, role, subroles, ban_status), vehicles(model)`)
+                            .select(`id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)`)
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .order('views', { ascending: false, nullsFirst: false })
                             .limit(5);
                         topQuery = app.preference.applyFilter(topQuery);
                         const { data: fallbackPhotos } = await topQuery;
-                        topPhotos = fallbackPhotos;
-                    }
+                        return fallbackPhotos;
+                    };
+
+                    const [topPhotos, gridResult] = await Promise.all([fetchTrending(), gridQuery]);
                     if (app.currentViewMode !== 'home') return;
                     const heroMain = document.getElementById('hero-main');
                     const heroSub = document.getElementById('hero-sub');
@@ -269,7 +280,7 @@ Object.assign(window.app, {
                             <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                             </div>
-                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
+                            <img fetchpriority="high" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
                                  onload="app.utils.handleImgLoad(this)"
                                  onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
                                  class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
@@ -291,7 +302,7 @@ Object.assign(window.app, {
                                     <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                         <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                     </div>
-                                    <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
+                                    <img decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${i})"
                                          class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
@@ -307,18 +318,7 @@ Object.assign(window.app, {
                         heroSub.innerHTML = '';
                     }
                     const grid = document.getElementById('photo-grid');
-                    app.homeCurrentPage = 1;
-                    const homeSize = 20;
-                    let gridQuery = window.sb
-                        .from('photos')
-                        .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, role, subroles, ban_status), vehicles(model)`, { count: 'exact' })
-                        .eq('status', 'approved')
-                        .filter('profiles.ban_status->>banned', 'neq', 'true')
-                        .order('created_at', { ascending: false })
-                        .range(0, homeSize - 1);
-                    gridQuery = app.preference.applyFilter(gridQuery);
-                    const { data: photos, count: exactCount } = await gridQuery;
-                    if (app.currentViewMode !== 'home') return;
+                    const { data: photos, count: exactCount } = gridResult;
                     if (!photos || photos.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
                         document.getElementById('load-more-container').classList.add('hidden');
@@ -326,7 +326,7 @@ Object.assign(window.app, {
                     }
                     app.loadedCount = exactCount || photos.length;
                     app.homeTotalPages = Math.ceil(app.loadedCount / homeSize);
-                    grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
+                    grid.innerHTML = photos.map((p, idx) => app.views.renderPhotoCard(p, idx)).join('');
                     if (app.homeTotalPages > 1) {
                         const btnContainer = document.getElementById('load-more-container');
                         btnContainer.classList.remove('hidden');
@@ -582,7 +582,7 @@ Object.assign(window.app, {
                         }
                     }
                 },
-                renderPhotoCard: (p) => {
+                renderPhotoCard: (p, index) => {
                     const safePlate = app.utils.displayPlate(app.utils.cleanText(p.license_plate));
                     let safeOp = app.utils.cleanText(p.operator || 'Đã bị xóa');
                     // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
@@ -591,13 +591,14 @@ Object.assign(window.app, {
                     const safeUser = app.utils.cleanText(uDisplay.username);
                     const proxyUrl = app.utils.getProxiedUrl(p.url, `${safePlate}.jpg`, 'thumb');
                     const dateHtml = p.taken_at ? `<span class="shrink-0"><i class="fa-regular fa-calendar mr-1"></i>${p.taken_at.split('T')[0].split('-').reverse().join('/')}</span>` : '';
+                    const imgPriorityAttr = (typeof index === 'number' && index < 4) ? 'fetchpriority="high"' : 'loading="lazy"';
                     return `
                         <div data-id="${p.id}" class="bg-white border border-gray-200 hover:border-gray-300 hover:shadow-lg hover:-translate-y-1 cursor-pointer rounded-xl p-2 transition-all duration-300 flex flex-col fade-zoom-in-page" onclick="app.views.loadDetail(${p.id})">
                             <div class="img-wrapper relative w-full aspect-[4/3] bg-gray-100 rounded-lg overflow-hidden shrink-0 border border-gray-100">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                 </div>
-                                <img loading="lazy" src="${proxyUrl}"
+                                <img ${imgPriorityAttr} decoding="async" src="${proxyUrl}"
                                      onload="app.utils.handleImgLoad(this)"
                                      onerror="app.utils.handleImgError(this)"
                                      alt="Xe buýt ${safePlate}"
