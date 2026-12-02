@@ -988,3 +988,65 @@ button:disabled,
 .history-table tr.history-guest-blur-row + tr > td {
     border-top: 1px solid #d4d4d8 !important;
 }
+
+/* Colored inline alerts & buttons: match 3D border & shadow color to alert/button color */
+:is(.bg-red-50, .bg-red-100, #denial-reason-box) {
+    border-color: #fca5a5 !important;
+}
+:is(.bg-red-50, .bg-red-100, #denial-reason-box):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+    box-shadow: 0 3px 8px rgba(239, 68, 68, 0.12), 0 3px 0 0 #fca5a5 !important;
+}
+:is(.bg-red-50, .bg-red-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
+    box-shadow: 0 1px 0 0 #fca5a5 !important;
+}
+:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700) {
+    border-color: #b91c1c !important;
+    box-shadow: 0 3px 0 0 #991b1b !important;
+}
+:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700):not(:disabled):active {
+    box-shadow: 0 1px 0 0 #991b1b !important;
+}
+
+:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100) {
+    border-color: #fcd34d !important;
+}
+:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+    box-shadow: 0 3px 8px rgba(245, 158, 11, 0.12), 0 3px 0 0 #fcd34d !important;
+}
+:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
+    box-shadow: 0 1px 0 0 #fcd34d !important;
+}
+
+:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100) {
+    border-color: #86efac !important;
+}
+:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+    box-shadow: 0 3px 8px rgba(34, 197, 94, 0.12), 0 3px 0 0 #86efac !important;
+}
+:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
+    box-shadow: 0 1px 0 0 #86efac !important;
+}
+:is(button, a):is(.bg-green-600, .bg-emerald-600) {
+    border-color: #15803d !important;
+    box-shadow: 0 3px 0 0 #166534 !important;
+}
+:is(button, a):is(.bg-green-600, .bg-emerald-600):not(:disabled):active {
+    box-shadow: 0 1px 0 0 #166534 !important;
+}
+
+:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100) {
+    border-color: #93c5fd !important;
+}
+:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+    box-shadow: 0 3px 8px rgba(59, 130, 246, 0.12), 0 3px 0 0 #93c5fd !important;
+}
+:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
+    box-shadow: 0 1px 0 0 #93c5fd !important;
+}
+:is(button, a).bg-blue-600 {
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 3px 0 0 #1e40af !important;
+}
+:is(button, a).bg-blue-600:not(:disabled):active {
+    box-shadow: 0 1px 0 0 #1e40af !important;
+}
