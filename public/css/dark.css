@@ -1193,10 +1193,8 @@ button:disabled,
 }
 
 /* Colored inline alerts & buttons: match 3D border & shadow color to alert/button color */
-:is(.bg-red-50, .bg-red-100, #denial-reason-box) {
-    border-color: #7f1d1d !important;
-}
-:is(.bg-red-50, .bg-red-100, #denial-reason-box):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+:is(.bg-red-50, .bg-red-100, #denial-reason-box):not(.rounded-full) {
+    border: 1.5px solid #7f1d1d !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 3px 0 0 #7f1d1d !important;
 }
 :is(.bg-red-50, .bg-red-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
@@ -1210,20 +1208,16 @@ button:disabled,
     box-shadow: 0 1px 0 0 #991b1b !important;
 }
 
-:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100) {
-    border-color: #713f12 !important;
-}
-:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):not(.rounded-full) {
+    border: 1.5px solid #713f12 !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 3px 0 0 #713f12 !important;
 }
 :is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
     box-shadow: 0 1px 0 0 #713f12 !important;
 }
 
-:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100) {
-    border-color: #14532d !important;
-}
-:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(.rounded-full) {
+    border: 1.5px solid #14532d !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 3px 0 0 #14532d !important;
 }
 :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
@@ -1237,10 +1231,8 @@ button:disabled,
     box-shadow: 0 1px 0 0 #166534 !important;
 }
 
-:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100) {
-    border-color: #1e3a8a !important;
-}
-:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):is(.shadow-sm, .shadow-md, .shadow-lg, button, a, div[onclick], div.cursor-pointer) {
+:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):not(.rounded-full) {
+    border: 1.5px solid #1e3a8a !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 3px 0 0 #1e3a8a !important;
 }
 :is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
@@ -1252,4 +1244,9 @@ button:disabled,
 }
 :is(button, a).bg-blue-600:not(:disabled):active {
     box-shadow: 0 1px 0 0 #1e40af !important;
+}
+
+#denial-improvement-box:not([open]) {
+    border: 1.5px solid #831843 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), 0 3px 0 0 #4c1d95 !important;
 }
