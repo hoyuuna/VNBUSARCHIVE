@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796310650409" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796311092688" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2234,7 +2234,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796310650409" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796311092688" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -2267,6 +2267,14 @@ html.theme-dark .ct-icon {
         }
 
         /* Core Sidebar & Pill positioning (theme colors in light.css / dark.css) */
+        @media (min-width: 1024px) {
+            body {
+                transition: padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            body.sidebar-open-desktop:not(.auth-view-active) {
+                padding-left: 272px !important;
+            }
+        }
         #sidebar-hamburger-pill {
             position: fixed;
             top: calc(1rem + env(safe-area-inset-top, 0px));
@@ -2295,6 +2303,31 @@ html.theme-dark .ct-icon {
             max-width: 0 !important;
             opacity: 0 !important;
             padding-right: 0 !important;
+        }
+        #sidebar-collapse-btn-ext {
+            position: fixed;
+            top: calc(1rem + env(safe-area-inset-top, 0px));
+            left: 280px;
+            z-index: 2040;
+            width: 40px;
+            height: 40px;
+            border-radius: 0.75rem;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease;
+        }
+        body:not(.sidebar-open) #sidebar-collapse-btn-ext,
+        body.auth-view-active #sidebar-collapse-btn-ext,
+        body.auth-view-active #sidebar-hamburger-pill,
+        body.auth-view-active #main-sidebar {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: scale(0.92) !important;
+        }
+        body:not(.sidebar-open) #main-sidebar {
+            transform: translateX(calc(-100% - 24px)) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
         }
     </style>
 </head>
@@ -3435,9 +3468,14 @@ html.theme-dark .ct-icon {
                 <i class="fa-solid fa-bars text-base"></i>
             </span>
             <span id="sidebar-pill-logo">
+                <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-5 w-auto object-contain mr-1.5 shrink-0" decoding="async">
                 <span class="header-logo-text font-watermark text-sm">VNBUSARCHIVE</span>
-                <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-5 w-auto object-contain ml-1.5" decoding="async">
             </span>
+        </button>
+
+        <!-- EXTERNAL DESKTOP COLLAPSE BUTTON (Visible outside sidebar when open on PC) -->
+        <button id="sidebar-collapse-btn-ext" type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu" class="hidden lg:inline-flex">
+            <i class="fa-solid fa-angles-left text-sm"></i>
         </button>
 
         <!-- MOBILE BLUR BACKDROP -->
@@ -3445,15 +3483,14 @@ html.theme-dark .ct-icon {
 
         <!-- FLOATING ROUNDED SIDEBAR -->
         <header id="main-sidebar" class="fixed inset-3 lg:inset-auto lg:top-4 lg:left-4 lg:bottom-4 lg:w-64 z-[2000] rounded-2xl lg:rounded-xl border border-gray-200 bg-white/95 shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" style="z-index: 2000 !important;">
-            <!-- Top Logo + Collapse Button -->
+            <!-- Top Logo (Icon + Text) + Mobile Close Button -->
             <div class="flex items-center justify-between px-4 py-3.5 border-b border-gray-200 shrink-0">
-                <a href="/" id="header-logo" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="header-logo-container flex items-center cursor-pointer no-underline shrink-0">
-                    <span id="header-logo-text" class="header-logo-text font-watermark">VNBUSARCHIVE</span>
-                    <img id="header-logo-img" src="/media/vnba.png" alt="VNBUSARCHIVE" class="header-logo-img" decoding="async">
+                <a href="/" id="header-logo" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="flex items-center gap-2 cursor-pointer no-underline shrink-0">
+                    <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-7 w-auto object-contain shrink-0" decoding="async">
+                    <span class="header-logo-text font-watermark text-base">VNBUSARCHIVE</span>
                 </a>
-                <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu" class="sidebar-collapse-btn w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-100 transition-colors shrink-0">
-                    <i class="fa-solid fa-xmark text-base block lg:hidden"></i>
-                    <i class="fa-solid fa-angles-left text-sm hidden lg:inline-block"></i>
+                <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Đóng menu" class="sidebar-collapse-btn w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-100 transition-colors shrink-0 lg:hidden">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
@@ -3485,7 +3522,7 @@ html.theme-dark .ct-icon {
                     <span class="flex-1 truncate">Admin</span>
                 </a>
 
-                <a href="/upload" data-nav-route="/upload" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="sidebar-nav-item sidebar-upload-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors mt-2">
+                <a href="/upload" data-nav-route="/upload" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
                     <i class="fa-solid fa-upload w-4 text-center shrink-0"></i>
                     <span class="flex-1 truncate">Đăng ảnh</span>
                 </a>
@@ -8344,7 +8381,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.f8d1df2e10dc.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.595e5c147641.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

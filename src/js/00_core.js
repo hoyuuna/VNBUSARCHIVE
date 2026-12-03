@@ -125,6 +125,9 @@ app.sidebar = {
 
         if (sidebar) {
             sidebar.setAttribute('aria-hidden', nextState ? 'false' : 'true');
+            sidebar.style.transform = nextState ? 'translateX(0)' : 'translateX(calc(-100% - 24px))';
+            sidebar.style.opacity = nextState ? '1' : '0';
+            sidebar.style.pointerEvents = nextState ? 'auto' : 'none';
         }
         if (backdrop) {
             if (nextState && !isDesktop) {
@@ -135,6 +138,13 @@ app.sidebar = {
         }
         if (pill) {
             pill.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+            pill.style.opacity = nextState ? '0' : '1';
+            pill.style.pointerEvents = nextState ? 'none' : 'auto';
+        }
+        const extBtn = document.getElementById('sidebar-collapse-btn-ext');
+        if (extBtn) {
+            extBtn.style.opacity = (nextState && isDesktop) ? '1' : '0';
+            extBtn.style.pointerEvents = (nextState && isDesktop) ? 'auto' : 'none';
         }
         if (typeof window !== 'undefined' && app.map && app.map.instance && typeof app.map.instance.invalidateSize === 'function') {
             setTimeout(() => { try { app.map.instance.invalidateSize(); } catch (e) {} }, 310);
@@ -603,36 +613,8 @@ Object.assign(window.app, {
             _headerLogoTransitioned: false,
             _headerLogoComplete: false,
             transitionHeaderLogo: () => {
-                if (app._headerLogoTransitioned) return;
                 app._headerLogoTransitioned = true;
-                if (app._headerLogoTimer) {
-                    clearTimeout(app._headerLogoTimer);
-                    app._headerLogoTimer = null;
-                }
-                const textEl = document.getElementById('header-logo-text');
-                const imgEl = document.getElementById('header-logo-img');
-                const containerEl = document.getElementById('header-logo');
-                if (!textEl || !imgEl) return;
-
-                textEl.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out, filter 0.35s ease-out';
-                imgEl.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s, opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.05s';
-
-                textEl.style.transform = 'translateX(90px)';
-                textEl.style.opacity = '0';
-                textEl.style.filter = 'blur(8px)';
-                imgEl.style.transform = 'translateX(0)';
-                imgEl.style.opacity = '1';
-                imgEl.style.pointerEvents = 'auto';
-                setTimeout(() => {
-                    app._headerLogoComplete = true;
-                    textEl.style.display = 'none';
-                    imgEl.style.position = 'static';
-                    imgEl.style.transform = 'none';
-                    imgEl.style.transition = 'none';
-                    if (containerEl) {
-                        containerEl.style.overflow = 'visible';
-                    }
-                }, 520);
+                app._headerLogoComplete = true;
             },
             dismissInitialLoadingScreen: () => {
                 try {

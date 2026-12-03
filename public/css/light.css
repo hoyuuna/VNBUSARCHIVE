@@ -135,13 +135,24 @@ body.sidebar-open #sidebar-hamburger-pill {
     transform: translateX(-10px) !important;
 }
 
+#sidebar-collapse-btn-ext {
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--foreground) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+#sidebar-collapse-btn-ext:hover {
+    background-color: var(--accent) !important;
+}
 .sidebar-nav-item {
     color: var(--muted-foreground) !important;
     background-color: transparent !important;
     border: none !important;
     box-shadow: none !important;
 }
-.sidebar-nav-item:hover {
+.sidebar-nav-item:not(.sidebar-item-active):hover {
     background-color: var(--accent) !important;
     color: var(--accent-foreground) !important;
 }
