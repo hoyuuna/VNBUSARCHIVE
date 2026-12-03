@@ -775,43 +775,26 @@ Object.assign(window.app, {
                         return;
                     }
 
-                    const renderTile = (p, idx, isMain) => {
+                    const renderTile = (p, idx) => {
                         const rawPlate = app.utils.cleanText(p.license_plate || '');
                         const safeDisplayPlate = app.utils.displayPlate(rawPlate);
                         const safeAttrPlate = rawPlate.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                         let opName = app.utils.cleanText(p.operator || 'Đang cập nhật');
                         if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') opName = 'Dừng hoạt động';
-                        const imgUrl = app.utils.getProxiedUrl(p.url, isMain ? 'main.jpg' : 'sub.jpg', isMain ? 'full' : 'thumb');
+                        const imgUrl = app.utils.getProxiedUrl(p.url, 'main.jpg', 'full');
 
-                        if (isMain) {
-                            return `
-                                <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
-                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
-                                        <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
-                                    </div>
-                                    <img fetchpriority="high" decoding="async" src="${imgUrl}"
-                                         onload="app.utils.handleImgLoad(this)"
-                                         onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
-                                         class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
-                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
-                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${opName}</p>
-                                    </div>
-                                </div>
-                            `;
-                        }
                         return `
-                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full h-[180px] sm:h-[220px] md:h-[250px] relative group cursor-pointer bg-gray-100 rounded-lg overflow-hidden border border-gray-200 hover:-translate-y-0.5 hover:shadow-lg transition-all duration-300">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
-                                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                                    <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                                 </div>
-                                <img decoding="async" src="${imgUrl}"
+                                <img fetchpriority="${idx === 0 ? 'high' : 'auto'}" loading="${idx === 0 ? 'eager' : 'lazy'}" decoding="async" src="${imgUrl}"
                                      onload="app.utils.handleImgLoad(this)"
                                      onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${idx})"
-                                     class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
-                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
-                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${opName}</p>
+                                     class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-500 group-hover:scale-[1.02] opacity-0 z-10">
+                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 sm:p-5 pt-16 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
+                                    <p class="text-white font-bold text-xl sm:text-2xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
+                                    <p class="text-white text-xs sm:text-sm hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${opName}</p>
                                 </div>
                             </div>
                         `;
@@ -855,19 +838,15 @@ Object.assign(window.app, {
                     };
 
                     const list = items.slice(0, 5);
-                    const mainHtml = renderTile(list[0], 0, true);
-                    const subHtml = list.slice(1).map((p, i) => renderTile(p, i + 1, false)).join('');
+                    const listHtml = list.map((p, i) => renderTile(p, i)).join('');
                     const historyHtml = buildHistorySection();
 
                     grid.innerHTML = `
                         ${historyHtml}
                         <div class="col-span-full mb-8">
                             <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Phổ biến gần đây</h3>
-                            <div class="flex flex-col md:flex-row gap-3">
-                                ${mainHtml}
-                                <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
-                                    ${subHtml}
-                                </div>
+                            <div class="flex flex-col gap-3.5">
+                                ${listHtml}
                             </div>
                         </div>
                     `;
