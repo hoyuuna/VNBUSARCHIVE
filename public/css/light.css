@@ -22,7 +22,7 @@
     --destructive-foreground: #fafafa;
     --border: #e4e4e7;
     --input: #e4e4e7;
-    --ring: #18181b;
+    --ring: #a1a1aa;
     --radius: 0.5rem;
     --bg-body-color: #ffffff;
 }
@@ -391,7 +391,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(#page-s
 textarea:focus,
 select:focus {
     border-color: var(--ring) !important;
-    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08) !important;
     outline: none !important;
 }
 #page-search-input,
@@ -407,7 +407,7 @@ select:focus {
 }
 #page-search-box:focus-within {
     border-color: var(--ring) !important;
-    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1) !important;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08) !important;
     background-color: var(--background) !important;
 }
 #page-search-box > button:last-child {
