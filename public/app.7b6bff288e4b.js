@@ -109,110 +109,106 @@ window.addEventListener('error', function(event) {
 
 
 
-const initCoreHeader = () => {
-    const header = document.querySelector('header');
-    if (!header) return;
-    if (!header.classList.contains('transition-transform')) {
-        header.classList.add('transition-transform', 'duration-300');
+app.sidebar = {
+    isOpen: typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+    _userToggledOnDesktop: false,
+    toggle: (force = null, isUserAction = true) => {
+        const isDesktop = window.innerWidth >= 1024;
+        const nextState = typeof force === 'boolean' ? force : !app.sidebar.isOpen;
+        app.sidebar.isOpen = nextState;
+        if (isDesktop && isUserAction) app.sidebar._userToggledOnDesktop = true;
+
+        const sidebar = document.getElementById('vnb-sidebar');
+        const backdrop = document.getElementById('vnb-sidebar-backdrop');
+        const pill = document.getElementById('vnb-sidebar-pill');
+        const extBtn = document.getElementById('vnb-sidebar-collapse');
+
+        document.body.classList.toggle('vnb-sidebar-open', nextState);
+        document.body.classList.toggle('vnb-sidebar-open-desktop', nextState && isDesktop);
+
+        if (sidebar) {
+            sidebar.setAttribute('aria-hidden', nextState ? 'false' : 'true');
+        }
+        if (backdrop) {
+            if (nextState && !isDesktop) {
+                backdrop.classList.remove('hidden');
+            } else {
+                backdrop.classList.add('hidden');
+            }
+        }
+        if (pill) {
+            pill.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+        }
+        if (extBtn) {
+            extBtn.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+        }
+        if (typeof window !== 'undefined' && app.map && app.map.instance && typeof app.map.instance.invalidateSize === 'function') {
+            setTimeout(() => { try { app.map.instance.invalidateSize(); } catch (e) {} }, 300);
+        }
+    },
+    nav: (path) => {
+        if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
+        if (app.utils && app.utils.navigate) app.utils.navigate(path);
+    },
+    openNewsboard: () => {
+        if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
+        if (app.newsboard && app.newsboard.open) app.newsboard.open();
+    },
+    updateActive: (rawPath = null) => {
+        const path = (rawPath || window.location.pathname || '/').split('?')[0];
+        const items = document.querySelectorAll('#vnb-sidebar [data-nav-route]');
+        items.forEach(el => {
+            const target = el.getAttribute('data-nav-route');
+            let isMatch = false;
+            if (target === '/') {
+                isMatch = path === '/' || path === '';
+            } else if (target && target !== 'newsboard') {
+                isMatch = path === target || path.startsWith(target + '/');
+            }
+            el.classList.toggle('is-active', isMatch);
+        });
     }
-    const headerInner = header.querySelector(':scope > div');
+};
 
-    let lastScrollY = window.scrollY;
-    let lastScrollDirection = 'up';
-    let isMouseNearTop = false;
-    const threshold = 50; 
-    const scrollDelta = 8;
-
-    const checkHeaderState = () => {
-        const currentScrollY = window.scrollY;
-        const isSearchFocused = document.activeElement && document.activeElement.id === 'search-input';
-        const userMenu = document.getElementById('user-dropdown');
-        const isUserMenuOpen = userMenu && userMenu.classList.contains('opacity-100');
-        const filterMenu = document.getElementById('search-filter-menu');
-        const isFilterMenuOpen = filterMenu && filterMenu.classList.contains('active');
-        const searchSuggestions = document.getElementById('main-search-suggestions');
-        const isSuggestionsOpen = searchSuggestions && searchSuggestions.classList.contains('active');
-        const isHoveringCard = headerInner && headerInner.matches(':hover');
-
-        if (isSearchFocused || isUserMenuOpen || isFilterMenuOpen || isSuggestionsOpen || isHoveringCard || isMouseNearTop) {
-            header.style.transform = 'translateY(0)';
-            return;
-        }
-
-        if (currentScrollY <= threshold) {
-            header.style.transform = 'translateY(0)';
-            return;
-        }
-
-        if (lastScrollDirection === 'down') {
-            header.style.transform = 'translateY(-100%)';
-        } else {
-            header.style.transform = 'translateY(0)';
+const initCoreHeader = () => {
+    const syncPillScroll = () => {
+        const pill = document.getElementById('vnb-sidebar-pill');
+        if (pill) {
+            pill.classList.toggle('is-scrolled', window.scrollY > 24);
         }
     };
 
-    const syncHeader = () => {
-        checkHeaderState();
-        if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
-    };
+    let wasDesktop = window.innerWidth >= 1024;
+    app.sidebar.toggle(wasDesktop, false);
+    app.sidebar.updateActive();
+    syncPillScroll();
 
     let scrollTicking = false;
     window.addEventListener('scroll', () => {
-        const currentScrollY = window.scrollY;
-        const diff = currentScrollY - lastScrollY;
-        if (Math.abs(diff) >= scrollDelta) {
-            lastScrollDirection = diff > 0 ? 'down' : 'up';
-            lastScrollY = currentScrollY;
-        }
         if (!scrollTicking) {
             window.requestAnimationFrame(() => {
-                syncHeader();
+                syncPillScroll();
                 scrollTicking = false;
             });
             scrollTicking = true;
         }
     }, { passive: true });
 
-    document.addEventListener('click', () => {
-        setTimeout(syncHeader, 50);
-    });
-
-    document.addEventListener('focusout', () => {
-        setTimeout(syncHeader, 50);
-    });
-
-    document.addEventListener('mousemove', (e) => {
-        const wasNearTop = isMouseNearTop;
-        if (e.clientY <= 12) {
-            isMouseNearTop = true;
-        } else {
-            isMouseNearTop = false;
-        }
-        if (wasNearTop !== isMouseNearTop) {
-            syncHeader();
-        }
-    });
-
-    document.addEventListener('mouseleave', () => {
-        if (isMouseNearTop) {
-            isMouseNearTop = false;
-            syncHeader();
-        }
-    });
-
-    if (headerInner) {
-        headerInner.addEventListener('mouseenter', () => {
-            syncHeader();
-        });
-        headerInner.addEventListener('mouseleave', () => {
-            syncHeader();
-        });
-    }
-
     let resizeTicking = false;
     window.addEventListener('resize', () => {
         if (!resizeTicking) {
             window.requestAnimationFrame(() => {
+                const isDesktop = window.innerWidth >= 1024;
+                if (isDesktop !== wasDesktop) {
+                    wasDesktop = isDesktop;
+                    if (isDesktop && !app.sidebar._userToggledOnDesktop) {
+                        app.sidebar.toggle(true, false);
+                    } else if (!isDesktop) {
+                        app.sidebar.toggle(false, false);
+                    } else {
+                        app.sidebar.toggle(app.sidebar.isOpen, false);
+                    }
+                }
                 if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
                 resizeTicking = false;
             });
@@ -302,13 +298,7 @@ Object.assign(window.app, {
                     const container = document.getElementById('toast-container');
                     if (!container) return;
                     const GAP = 16;
-                    const header = document.querySelector('header');
-                    if (!header || header.style.display === 'none' || (header.style.transform || '').includes('-100%')) {
-                        container.style.top = `calc(env(safe-area-inset-top, 0px) + ${GAP}px)`;
-                        return;
-                    }
-                    // offsetHeight đã gồm padding-top (safe-area) nên đúng bằng đáy card header
-                    container.style.top = `${header.offsetHeight + GAP}px`;
+                    container.style.top = `calc(env(safe-area-inset-top, 0px) + ${GAP}px)`;
                 },
                 show: (type, title, message, duration = 10000, onClickAction = null, opts = {}) => {
                     const container = document.getElementById('toast-container');
@@ -619,36 +609,8 @@ Object.assign(window.app, {
             _headerLogoTransitioned: false,
             _headerLogoComplete: false,
             transitionHeaderLogo: () => {
-                if (app._headerLogoTransitioned) return;
                 app._headerLogoTransitioned = true;
-                if (app._headerLogoTimer) {
-                    clearTimeout(app._headerLogoTimer);
-                    app._headerLogoTimer = null;
-                }
-                const textEl = document.getElementById('header-logo-text');
-                const imgEl = document.getElementById('header-logo-img');
-                const containerEl = document.getElementById('header-logo');
-                if (!textEl || !imgEl) return;
-
-                textEl.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out, filter 0.35s ease-out';
-                imgEl.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s, opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.05s';
-
-                textEl.style.transform = 'translateX(90px)';
-                textEl.style.opacity = '0';
-                textEl.style.filter = 'blur(8px)';
-                imgEl.style.transform = 'translateX(0)';
-                imgEl.style.opacity = '1';
-                imgEl.style.pointerEvents = 'auto';
-                setTimeout(() => {
-                    app._headerLogoComplete = true;
-                    textEl.style.display = 'none';
-                    imgEl.style.position = 'static';
-                    imgEl.style.transform = 'none';
-                    imgEl.style.transition = 'none';
-                    if (containerEl) {
-                        containerEl.style.overflow = 'visible';
-                    }
-                }, 520);
+                app._headerLogoComplete = true;
             },
             dismissInitialLoadingScreen: () => {
                 try {
@@ -1452,21 +1414,11 @@ closeCustomRolePrompt: () => {
                     
                     
                 },
-                toggleUserMenu: (forceOpen = null) => {
+                toggleUserMenu: () => {
                     const menu = document.getElementById('user-dropdown');
-                    if (!menu) return;
-                    const isOpen = menu.classList.contains('opacity-100');
-                    let willOpen = !isOpen;
-                    if (forceOpen === false) willOpen = false;
-                    if (willOpen) {
-                        menu.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-                        menu.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                    } else {
-                        menu.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                        menu.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-                    }
+                    if (menu) menu.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
                 },
-                closeUserDropdown: () => app.ui.toggleUserMenu(false)
+                closeUserDropdown: () => {}
             },
 
     maintenance: {
@@ -1624,11 +1576,98 @@ closeCustomRolePrompt: () => {
                 getTargetExtension: () => {
                     return 'webp';
                 },
+                getValidToken: async (forceRefresh = false) => {
+                    if (!forceRefresh) {
+                        const { data } = await window.sb.auth.getSession();
+                        const s = data?.session;
+                        if (s?.access_token && (!s.expires_at || s.expires_at * 1000 > Date.now() + 60000)) {
+                            return s.access_token;
+                        }
+                    }
+                    const { data: refreshed } = await window.sb.auth.refreshSession();
+                    return refreshed?.session?.access_token || (await window.sb.auth.getSession()).data.session?.access_token || '';
+                },
+                authFetch: async (url, options = {}) => {
+                    let token = await app.utils.getValidToken(false);
+                    const headers = new Headers(options.headers || {});
+                    headers.set('Authorization', `Bearer ${token}`);
+                    let res = await fetch(url, { ...options, headers });
+                    if (res.status === 401) {
+                        const freshToken = await app.utils.getValidToken(true);
+                        if (freshToken && freshToken !== token) {
+                            headers.set('Authorization', `Bearer ${freshToken}`);
+                            res = await fetch(url, { ...options, headers });
+                        }
+                    }
+                    return res;
+                },
+                _loadedAssets: {},
+                loadScript: (src) => {
+                    if (app.utils._loadedAssets[src]) return app.utils._loadedAssets[src];
+                    app.utils._loadedAssets[src] = new Promise((resolve, reject) => {
+                        if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+                        const s = document.createElement('script');
+                        s.src = src;
+                        s.async = true;
+                        s.onload = () => resolve();
+                        s.onerror = () => { delete app.utils._loadedAssets[src]; reject(new Error(`Failed to load ${src}`)); };
+                        document.head.appendChild(s);
+                    });
+                    return app.utils._loadedAssets[src];
+                },
+                loadStyle: (href) => {
+                    if (app.utils._loadedAssets[href]) return app.utils._loadedAssets[href];
+                    app.utils._loadedAssets[href] = new Promise((resolve) => {
+                        if (document.querySelector(`link[href="${href}"]`)) { resolve(); return; }
+                        const l = document.createElement('link');
+                        l.rel = 'stylesheet';
+                        l.href = href;
+                        l.onload = () => resolve();
+                        l.onerror = () => resolve();
+                        document.head.appendChild(l);
+                    });
+                    return app.utils._loadedAssets[href];
+                },
+                ensureLeaflet: async (withDraw = false) => {
+                    if (typeof L === 'undefined') {
+                        await Promise.all([
+                            app.utils.loadStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'),
+                            app.utils.loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+                        ]);
+                    }
+                    if (withDraw && (!L.Control || !L.Control.Draw)) {
+                        await Promise.all([
+                            app.utils.loadStyle('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css'),
+                            app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js')
+                        ]);
+                    }
+                },
+                ensureExifLibs: async () => {
+                    const tasks = [];
+                    if (!window.exifr) tasks.push(app.utils.loadScript('/vendor/exifr.full.umd.js'));
+                    if (!window.EXIF) tasks.push(app.utils.loadScript('/vendor/exif.js'));
+                    if (tasks.length) await Promise.all(tasks);
+                },
+                ensureRawLibs: async () => {
+                    const tasks = [];
+                    if (!window.dcraw) tasks.push(app.utils.loadScript('/vendor/dcraw.min.js'));
+                    if (!window.UTIF) tasks.push(app.utils.loadScript('/vendor/UTIF.js'));
+                    if (tasks.length) await Promise.all(tasks);
+                },
+                ensureHeicLib: async () => {
+                    if (!window.heic2any) await app.utils.loadScript('/vendor/heic2any.min.js');
+                },
+                ensureSortable: async () => {
+                    if (typeof Sortable === 'undefined') {
+                        await app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js');
+                    }
+                },
                 decodeHeic: async (file) => {
                     if (!file) return null;
                     const isHeic = /\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
                     if (!isHeic) return file;
 
+                    try { await app.utils.ensureHeicLib(); } catch (e) {}
                     let heicBlob = null;
                     if (window.heic2any) {
                         const result = await window.heic2any({ blob: file, toType: 'image/png' });
@@ -2168,15 +2207,29 @@ cleanupState: () => {
                 },
                 provinceData: [],
                 loadProvinceData: async () => {
+                    const applyData = (rawData) => {
+                        app.utils.provinceData = rawData.sort((a, b) => (a.ten || '').localeCompare(b.ten || '', 'vi'));
+                        if (app.upload && app.upload.initProvinceMenu) app.upload.initProvinceMenu();
+                        if (app.views && app.views.initInfoProvinceSelect) app.views.initInfoProvinceSelect();
+                        if (app.search && app.search.initExactRouteMenu) app.search.initExactRouteMenu();
+                        if (app.search && app.search.syncExactUI) app.search.syncExactUI(app.search.currentExactPrefix, app.search.currentExactProvName);
+                    };
+                    try {
+                        const cached = localStorage.getItem('vnba_province_cache_v1');
+                        if (cached) {
+                            const parsed = JSON.parse(cached);
+                            if (parsed && Array.isArray(parsed.data) && (Date.now() - parsed.ts < 86400000)) {
+                                applyData(parsed.data);
+                                return;
+                            }
+                        }
+                    } catch (e) {}
                     try {
                         const res = await fetch('/licence-no.json');
                         if (res.ok) {
                             const rawData = await res.json();
-                            app.utils.provinceData = rawData.sort((a, b) => (a.ten || '').localeCompare(b.ten || '', 'vi'));
-                            if (app.upload && app.upload.initProvinceMenu) app.upload.initProvinceMenu();
-                            if (app.views && app.views.initInfoProvinceSelect) app.views.initInfoProvinceSelect();
-                            if (app.search && app.search.initExactRouteMenu) app.search.initExactRouteMenu();
-                            if (app.search && app.search.syncExactUI) app.search.syncExactUI(app.search.currentExactPrefix, app.search.currentExactProvName);
+                            try { localStorage.setItem('vnba_province_cache_v1', JSON.stringify({ ts: Date.now(), data: rawData })); } catch (e) {}
+                            applyData(rawData);
                         }
                     } catch (e) { console.warn("Không thể tải licence-no.json", e); }
                 },
@@ -2503,6 +2556,25 @@ cleanupState: () => {
                     if (!str) return '';
                     return DOMPurify.sanitize(str, { ALLOWED_TAGS: [] });
                 },
+                _routeIconFontPromise: null,
+                ensureRouteIconFont: () => {
+                    if (app.utils._routeIconFontPromise) return app.utils._routeIconFontPromise;
+                    app.utils._routeIconFontPromise = (async () => {
+                        try {
+                            if (typeof FontFace !== 'undefined') {
+                                const font = new FontFace('UTM HelvetIns', "url('/fonts/UTM%20HelvetIns.ttf')", {
+                                    weight: '400',
+                                    style: 'normal',
+                                    display: 'swap'
+                                });
+                                const loaded = await font.load();
+                                document.fonts.add(loaded);
+                            }
+                            await document.fonts.load('400 1em "UTM HelvetIns"');
+                        } catch (e) {}
+                    })();
+                    return app.utils._routeIconFontPromise;
+                },
                 // Dựng icon số tuyến (tròn / thang cân). Cỡ chữ tính theo đơn vị viewBox 0-100
                 // nên SVG tự scale đúng ở mọi kích thước container, không phụ thuộc px cứng.
                 buildRouteIcon: async (name, type, sizeClass) => {
@@ -2510,13 +2582,24 @@ cleanupState: () => {
                     const label = String(name == null ? '' : name).trim();
                     if (!label) return null;
                     const text = label.length <= 5 ? label : label.substring(0, 5);
-                    try { await document.fonts.load('400 1em Anton'); } catch (e) {}
+                    await app.utils.ensureRouteIconFont();
                     const cv = document.createElement('canvas');
                     const cx = cv.getContext('2d');
-                    cx.font = '400 100px Anton, sans-serif';
+                    cx.font = '400 100px "UTM HelvetIns", sans-serif';
+                    cx.textAlign = 'center';
                     const mt = cx.measureText(text);
-                    const w100 = mt.width || 1;
-                    const h100 = mt.actualBoundingBoxAscent || 72;
+                    const hasLeft = typeof mt.actualBoundingBoxLeft === 'number';
+                    const hasRight = typeof mt.actualBoundingBoxRight === 'number';
+                    const hasAscent = typeof mt.actualBoundingBoxAscent === 'number';
+                    const hasDescent = typeof mt.actualBoundingBoxDescent === 'number';
+                    const w100 = (hasLeft && hasRight && (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight) > 0)
+                        ? (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight)
+                        : (mt.width || 1);
+                    const ascent = hasAscent ? mt.actualBoundingBoxAscent : 72;
+                    const descent = hasDescent ? mt.actualBoundingBoxDescent : 0;
+                    const h100 = (ascent + descent) || 72;
+                    const xOffset100 = (hasLeft && hasRight) ? (mt.actualBoundingBoxLeft - mt.actualBoundingBoxRight) : 0;
+                    const yOffset100 = ascent - descent;
                     const safeText = app.utils.escapeHtml(text);
                     const iconClass = `${sizeClass} flex flex-col items-center justify-center shrink-0 relative`;
 
@@ -2524,13 +2607,14 @@ cleanupState: () => {
                         // Lòng trong r = 44 (r 48 trừ nửa stroke 4). Chữ nằm gọn trong đường tròn
                         // nội tiếp khi w^2 + h^2 <= (2*44)^2 -> f = 8800 / sqrt(w^2 + h^2).
                         const fSize = 8800 / Math.sqrt(w100 * w100 + h100 * h100);
-                        const y = 50 + (h100 * fSize) / 200;
+                        const x = 50 + (xOffset100 * fSize) / 200;
+                        const y = 50 + (yOffset100 * fSize) / 200;
                         return {
                             iconClass,
                             iconHtml: `
                             <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full overflow-visible drop-shadow-sm" preserveAspectRatio="none">
                                 <circle cx="50" cy="50" r="48" fill="var(--bg-body-color, #fdfcf8)" stroke="#dc2626" stroke-width="4"/>
-                                <text x="50" y="${y.toFixed(2)}" text-anchor="middle" font-family="Anton, sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
+                                <text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" font-family="'UTM HelvetIns', sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
                             </svg>`
                         };
                     }
@@ -2539,13 +2623,14 @@ cleanupState: () => {
                         // Đa giác 15,15 85,15 100,85 0,85 (chừa ~3 đơn vị lề): chiều cao tối đa 64,
                         // bề rộng khả dụng hẹp dần về đỉnh nên ràng buộc w + 0.2143h <= 42.5*2.
                         const fSize = Math.min(6400 / h100, 8300 / (w100 + 0.2143 * h100));
-                        const y = 50 + (h100 * fSize) / 200;
+                        const x = 50 + (xOffset100 * fSize) / 200;
+                        const y = 50 + (yOffset100 * fSize) / 200;
                         return {
                             iconClass,
                             iconHtml: `
                             <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full overflow-visible drop-shadow-sm" preserveAspectRatio="none">
                                 <polygon points="15,15 85,15 100,85 0,85" fill="var(--bg-body-color, #fdfcf8)" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
-                                <text x="50" y="${y.toFixed(2)}" text-anchor="middle" font-family="Anton, sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
+                                <text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" font-family="'UTM HelvetIns', sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
                             </svg>`
                         };
                     }
@@ -3255,6 +3340,7 @@ cleanupState: () => {
                     const mapEl = document.getElementById('detail-map');
                     mapEl.style.display = 'block';
                     mapEl.style.pointerEvents = 'none';
+                    await app.utils.ensureLeaflet(false);
                     if (!app.detailMap) {
                         app.detailMap = L.map('detail-map').setView([10.762622, 106.660172], 13);
                         L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', {
@@ -3739,11 +3825,11 @@ cleanupState: () => {
                         if (headerInp) headerInp.value = '';
                         if (pageInp) pageInp.value = '';
                         app.currentViewMode = 'search';
+                        app.lastSearchQuery = null;
                         document.title = 'Tìm kiếm | VNBUSARCHIVE';
-                        const grid = document.getElementById('search-grid');
-                        if (grid) grid.innerHTML = '';
-                        document.getElementById('search-count-container')?.classList.add('hidden');
-                        document.getElementById('search-load-more-container')?.classList.add('hidden');
+                        if (app.search && typeof app.search.renderPopularVehicles === 'function') {
+                            app.search.renderPopularVehicles();
+                        }
                         setTimeout(() => {
                             const pInp = document.getElementById('page-search-input');
                             if (pInp) pInp.focus();
@@ -4315,7 +4401,7 @@ cleanupState: () => {
                     if (filterType === 'plate' || filterType === 'model' || filterType === 'all') {
                         cardPromises.push((async () => {
                             try {
-                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, note, photos(type, status)' : 'license_plate, model, note, photos(status)';
+                                let selectStr = app.preference.current !== 'both' ? 'license_plate, model, merged_into, photos(type, status)' : 'license_plate, model, merged_into, photos(status)';
                                 let vQuery = window.sb.from('vehicles').select(selectStr).limit(15);
                                 if (filterType === 'plate') {
                                     searchWords.forEach(w => { vQuery = vQuery.ilike('license_plate', `%${app.utils.normalizePlateQuery(w)}%`); });
@@ -4337,7 +4423,6 @@ cleanupState: () => {
                                         const hasApproved = photos.some(p => p.status === 'approved' && (prefType === 'both' || p.type === prefType));
                                         return hasApproved;
                                     });
-                                    // Cũng kiểm tra các xe chưa có ảnh nhưng có lịch sử hoạt động (vd: xe mới đổi BKS)
                                     const noPhotoPlates = vData.filter(v => !(v.photos || []).some(p => p.status === 'approved')).map(v => v.license_plate);
                                     let histSet = new Set();
                                     if (noPhotoPlates.length > 0) {
@@ -4345,19 +4430,15 @@ cleanupState: () => {
                                         if (hRows) hRows.forEach(r => histSet.add(r.license_plate));
                                     }
                                     const validRaw = vData.filter(v => candidates.includes(v) || histSet.has(v.license_plate));
-                                    const mergedTargets = [...new Set(validRaw.map(v => {
-                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        return (m && m[1] && m[1] !== v.license_plate) ? m[1] : null;
-                                    }).filter(Boolean))];
+                                    const mergedTargets = [...new Set(validRaw.map(v => (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : null).filter(Boolean))];
                                     const targetMap = {};
                                     if (mergedTargets.length > 0) {
-                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model, note').in('license_plate', mergedTargets);
+                                        const { data: tData } = await window.sb.from('vehicles').select('license_plate, model').in('license_plate', mergedTargets);
                                         if (tData) tData.forEach(t => { targetMap[t.license_plate] = t; });
                                     }
                                     const seenPlates = new Set();
                                     validRaw.forEach(v => {
-                                        const m = (v.note || '').match(/\[MERGED_INTO:([^\]]+)\]/);
-                                        const resolvedPlate = (m && m[1] && m[1] !== v.license_plate) ? m[1] : v.license_plate;
+                                        const resolvedPlate = (v.merged_into && v.merged_into !== v.license_plate) ? v.merged_into : v.license_plate;
                                         if (seenPlates.has(resolvedPlate)) return;
                                         seenPlates.add(resolvedPlate);
                                         const resolvedVeh = targetMap[resolvedPlate] || v;
@@ -4485,7 +4566,7 @@ cleanupState: () => {
 
     setUser: async (user) => {
                 app.user = user;
-                const dropdown = document.getElementById('user-dropdown');
+                const dropdown = document.getElementById('vnb-account-links');
                 if (user) {
                     let metaName = user.user_metadata?.username ||
                                    user.user_metadata?.full_name ||
@@ -4625,12 +4706,13 @@ cleanupState: () => {
                         if (hIcon) hIcon.classList.remove('hidden');
                     }
 dropdown.innerHTML = `
-                         <a href="/profile" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-address-card w-5 text-center mr-1"></i> Hồ sơ của tôi</a>
-                         <button onclick="app.settings.open()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-gear w-5 text-center mr-1"></i> Cài đặt</button>
-                         <a href="/help" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-book-open w-5 text-center mr-1"></i> Trung tâm hỗ trợ</a>
-                         <a href="/contact" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-headset w-5 text-center mr-1"></i> Liên hệ hỗ trợ</a>
-                         <button onclick="app.auth.logout()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-bold"><i class="fa-solid fa-right-from-bracket w-5 text-center mr-1"></i> Đăng xuất</button>
+                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
+                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
+                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.auth.logout()" class="vnb-nav-btn vnb-logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span></button>
                      `;
+                    if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                     app.auth.close();
                     if (app.role === 'admin' || app.role === 'manager') {
                         document.getElementById('nav-admin').classList.remove('hidden');
@@ -4656,12 +4738,13 @@ dropdown.innerHTML = `
                     app.avatarUrl = null;
                     app.role = 'user';
 dropdown.innerHTML = `
-                         <a href="/auth" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-arrow-right-to-bracket w-5 text-center mr-1"></i> Đăng nhập</a>
-                         <a href="/auth" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-user-plus w-5 text-center mr-1"></i> Tạo tài khoản</a>
-                         <button onclick="app.settings.open()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-gear w-5 text-center mr-1"></i> Cài đặt</button>
-                         <a href="/help" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-book-open w-5 text-center mr-1"></i> Trung tâm hỗ trợ</a>
-                         <a href="/contact" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-bold"><i class="fa-solid fa-headset w-5 text-center mr-1"></i> Liên hệ hỗ trợ</a>
+                         <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>Đăng nhập</span></a>
+                         <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-user-plus"></i><span>Tạo tài khoản</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
+                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
+                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
                      `;
+                    if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                 }
                 if (app.auth && app.auth.updateUUIDBox) app.auth.updateUUIDBox();
                 
@@ -4756,11 +4839,15 @@ Object.assign(window.app, {
                 }
             });
         }
+            app.preference.load();
+            app.onboarding.check();
+            const _bootMetaPromise = Promise.allSettled([
+                app.utils.loadProvinceData(),
+                app.maintenance.fetch()
+            ]);
             let session = null;
             try {
-                console.log("DEBUG: Calling window.sb.auth.getSession()...");
-                const { data, error: sessionError } = await window.sb.auth.getSession();
-                console.log("DEBUG: getSession result:", { data, sessionError });
+                const { data } = await window.sb.auth.getSession();
                 session = data.session;
                 if (session && session.access_token) {
                     fetch('/api/system', {
@@ -4911,11 +4998,8 @@ Object.assign(window.app, {
                 app.lastSearchFilter = '';
                 app.lastLoadedUsername = '';
                 app.utils.updateBreadcrumbs();
-                await app.utils.loadProvinceData();
+                await _bootMetaPromise;
                 app.search.initExactRouteMenu();
-                await app.maintenance.fetch();
-                app.preference.load();
-                app.onboarding.check();
                 app.handleRoute();
                 if (app.dismissInitialLoadingScreen) app.dismissInitialLoadingScreen();
                 const upFileEl = document.getElementById('up-file');
@@ -5104,17 +5188,17 @@ Object.assign(window.app, {
                     document.getElementById(sugId).classList.remove('active');
                     app.search.triggerMainSuggestion('', inputEl.id, sugId);
                 };
-                document.getElementById('search-input').addEventListener('keydown', function (e) {
+                document.getElementById('search-input')?.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter') { document.getElementById('main-search-suggestions').classList.remove('active'); app.handleSearch(true, 'search-input'); }
                     if (e.key === 'Escape') clearSearchInput(e.target, 'main-search-suggestions');
                 });
-                document.getElementById('search-input').addEventListener('input', function (e) {
+                document.getElementById('search-input')?.addEventListener('input', function (e) {
                     const val = e.target.value;
                     const pageInp = document.getElementById('page-search-input');
                     if (pageInp && document.activeElement === e.target) pageInp.value = val;
                     app.search.triggerMainSuggestion(val.trim(), 'search-input', 'main-search-suggestions');
                 });
-                document.getElementById('search-input').addEventListener('focus', function (e) {
+                document.getElementById('search-input')?.addEventListener('focus', function (e) {
                     app.search.triggerMainSuggestion(e.target.value.trim(), 'search-input', 'main-search-suggestions');
                 });
                 const pageSearchInput = document.getElementById('page-search-input');
@@ -7156,16 +7240,29 @@ Object.assign(window.app, {
                             app.auth.updateNativeAppAuthUI();
                         }
                     }
-                    const searchBox = document.getElementById('header-search-box');
                     const headerSpacer = document.getElementById('header-spacer');
-                    const mainHeader = document.querySelector('header');
+                    const mainHeader = document.getElementById('vnb-sidebar');
+                    const hamburgerPill = document.getElementById('vnb-sidebar-pill');
+                    const collapseExt = document.getElementById('vnb-sidebar-collapse');
+                    const sidebarBackdrop = document.getElementById('vnb-sidebar-backdrop');
                     
                     if (id === 'auth') {
+                        document.body.classList.add('auth-view-active');
                         if (mainHeader) mainHeader.style.display = 'none';
+                        if (hamburgerPill) hamburgerPill.style.display = 'none';
+                        if (collapseExt) collapseExt.style.display = 'none';
+                        if (sidebarBackdrop) sidebarBackdrop.style.display = 'none';
                         if (headerSpacer) headerSpacer.style.display = 'none';
                     } else {
-                        if (mainHeader) { mainHeader.style.display = ''; mainHeader.style.transform = 'translateY(0)'; }
+                        document.body.classList.remove('auth-view-active');
+                        if (mainHeader) mainHeader.style.display = '';
+                        if (hamburgerPill) hamburgerPill.style.display = '';
+                        if (collapseExt) collapseExt.style.display = '';
+                        if (sidebarBackdrop) sidebarBackdrop.style.display = '';
                         if (headerSpacer) headerSpacer.style.display = '';
+                        if (app.sidebar && app.sidebar.updateActive) {
+                            app.sidebar.updateActive(window.location.pathname);
+                        }
                         
                         const footer = document.querySelector('footer');
                         if (footer) {
@@ -7184,27 +7281,12 @@ Object.assign(window.app, {
                             }
                         }
                         
-                        if (['upload', 'search', 'mobile-upload', 'map', 'support-us'].includes(id)) {
-                            if (searchBox) searchBox.classList.add('hidden');
-                            if (headerSpacer) {
-                                headerSpacer.classList.remove('h-28');
-                                headerSpacer.classList.add('h-20');
-                            }
-                            if (id === 'upload') {
-                                app.upload.fetchRequirements();
-                                app.upload.checkQuota();
-                                app.upload.checkAndPromptDraft();
-
-                                app.utils.resetTurnstile('#upload .cf-turnstile');
-                            }
-                        } else {
-                            if (searchBox) searchBox.classList.remove('hidden');
-                            if (headerSpacer) {
-                                headerSpacer.classList.remove('h-20');
-                                headerSpacer.classList.add('h-28');
-                            }
+                        if (id === 'upload') {
+                            app.upload.fetchRequirements();
+                            app.upload.checkQuota();
+                            app.upload.checkAndPromptDraft();
+                            app.utils.resetTurnstile('#upload .cf-turnstile');
                         }
-                        // Header vừa đổi chiều cao (ẩn/hiện ô tìm kiếm): toast đang hiển thị trượt theo để giữ đúng khoảng đệm
                         if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
                     }
                     if (id === 'upload' && !app.user) { app.utils.navigate('/auth'); return; }
@@ -7262,8 +7344,9 @@ Object.assign(window.app, {
                         document.getElementById('hero-section').style.display = 'block';
                         document.getElementById('db-stats-section').style.display = 'block';
                         document.getElementById('grid-title').innerText = "Ảnh mới nhất được đăng";
-                        document.getElementById('search-input').value = "";
-                        document.getElementById('btn-clear-search').classList.add('hidden');
+                        const hSearchInp1 = document.getElementById('search-input');
+                        if (hSearchInp1) hSearchInp1.value = "";
+                        document.getElementById('btn-clear-search')?.classList.add('hidden');
                         document.getElementById('search-profile-cards').classList.add('hidden');
                         document.getElementById('load-more-cards-container')?.classList.add('hidden');
                         if (app.loadedCount >= 20) document.getElementById('load-more-container').classList.remove('hidden');
@@ -7274,8 +7357,9 @@ Object.assign(window.app, {
                     document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('db-stats-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất được đăng";
-                    document.getElementById('search-input').value = "";
-                    document.getElementById('btn-clear-search').classList.add('hidden');
+                    const hSearchInp2 = document.getElementById('search-input');
+                    if (hSearchInp2) hSearchInp2.value = "";
+                    document.getElementById('btn-clear-search')?.classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
                     document.getElementById('search-profile-cards').classList.add('hidden');
                     document.getElementById('load-more-cards-container')?.classList.add('hidden');
@@ -7299,30 +7383,41 @@ Object.assign(window.app, {
                             </div>
                         `).join('');
                     }
-                    let topPhotos = null;
-                    try {
-                        const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
-                            filter_type: app.preference.current || 'both',
-                            limit_num: 5
-                        });
-                        if (!trendingErr && trendingData && trendingData.length > 0) {
-                            topPhotos = trendingData;
+                    const homeSize = 20;
+                    app.homeCurrentPage = 1;
+                    const prefFilter = app.preference.current || 'both';
+                    let gridQuery = window.sb
+                        .from('photos')
+                        .select(`id, url, license_plate, operator, route_no, taken_at, created_at, profiles!inner(id, username, role, subroles, ban_status)`, { count: 'exact' })
+                        .eq('status', 'approved')
+                        .filter('profiles.ban_status->>banned', 'neq', 'true')
+                        .order('created_at', { ascending: false })
+                        .range(0, homeSize - 1);
+                    gridQuery = app.preference.applyFilter(gridQuery);
+
+                    const fetchTrending = async () => {
+                        try {
+                            const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
+                                filter_type: prefFilter,
+                                limit_num: 5
+                            });
+                            if (!trendingErr && trendingData && trendingData.length > 0) return trendingData;
+                        } catch (e) {
+                            console.warn("Chưa chạy RPC get_trending_photos_24h hoặc lỗi:", e);
                         }
-                    } catch (e) {
-                        console.warn("Chưa chạy RPC get_trending_photos_24h hoặc lỗi:", e);
-                    }
-                    if (!topPhotos || topPhotos.length === 0) {
                         let topQuery = window.sb
                             .from('photos')
-                            .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, role, subroles, ban_status), vehicles(model)`)
+                            .select(`id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)`)
                             .eq('status', 'approved')
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .order('views', { ascending: false, nullsFirst: false })
                             .limit(5);
                         topQuery = app.preference.applyFilter(topQuery);
                         const { data: fallbackPhotos } = await topQuery;
-                        topPhotos = fallbackPhotos;
-                    }
+                        return fallbackPhotos;
+                    };
+
+                    const [topPhotos, gridResult] = await Promise.all([fetchTrending(), gridQuery]);
                     if (app.currentViewMode !== 'home') return;
                     const heroMain = document.getElementById('hero-main');
                     const heroSub = document.getElementById('hero-sub');
@@ -7338,7 +7433,7 @@ Object.assign(window.app, {
                             <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                             </div>
-                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
+                            <img fetchpriority="high" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
                                  onload="app.utils.handleImgLoad(this)"
                                  onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
                                  class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
@@ -7360,7 +7455,7 @@ Object.assign(window.app, {
                                     <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                         <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                     </div>
-                                    <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
+                                    <img decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${i})"
                                          class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
@@ -7376,18 +7471,7 @@ Object.assign(window.app, {
                         heroSub.innerHTML = '';
                     }
                     const grid = document.getElementById('photo-grid');
-                    app.homeCurrentPage = 1;
-                    const homeSize = 20;
-                    let gridQuery = window.sb
-                        .from('photos')
-                        .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, role, subroles, ban_status), vehicles(model)`, { count: 'exact' })
-                        .eq('status', 'approved')
-                        .filter('profiles.ban_status->>banned', 'neq', 'true')
-                        .order('created_at', { ascending: false })
-                        .range(0, homeSize - 1);
-                    gridQuery = app.preference.applyFilter(gridQuery);
-                    const { data: photos, count: exactCount } = await gridQuery;
-                    if (app.currentViewMode !== 'home') return;
+                    const { data: photos, count: exactCount } = gridResult;
                     if (!photos || photos.length === 0) {
                         grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
                         document.getElementById('load-more-container').classList.add('hidden');
@@ -7395,7 +7479,7 @@ Object.assign(window.app, {
                     }
                     app.loadedCount = exactCount || photos.length;
                     app.homeTotalPages = Math.ceil(app.loadedCount / homeSize);
-                    grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
+                    grid.innerHTML = photos.map((p, idx) => app.views.renderPhotoCard(p, idx)).join('');
                     if (app.homeTotalPages > 1) {
                         const btnContainer = document.getElementById('load-more-container');
                         btnContainer.classList.remove('hidden');
@@ -7651,7 +7735,7 @@ Object.assign(window.app, {
                         }
                     }
                 },
-                renderPhotoCard: (p) => {
+                renderPhotoCard: (p, index) => {
                     const safePlate = app.utils.displayPlate(app.utils.cleanText(p.license_plate));
                     let safeOp = app.utils.cleanText(p.operator || 'Đã bị xóa');
                     // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
@@ -7660,13 +7744,14 @@ Object.assign(window.app, {
                     const safeUser = app.utils.cleanText(uDisplay.username);
                     const proxyUrl = app.utils.getProxiedUrl(p.url, `${safePlate}.jpg`, 'thumb');
                     const dateHtml = p.taken_at ? `<span class="shrink-0"><i class="fa-regular fa-calendar mr-1"></i>${p.taken_at.split('T')[0].split('-').reverse().join('/')}</span>` : '';
+                    const imgPriorityAttr = (typeof index === 'number' && index < 4) ? 'fetchpriority="high"' : 'loading="lazy"';
                     return `
                         <div data-id="${p.id}" class="bg-white border border-gray-200 hover:border-gray-300 hover:shadow-lg hover:-translate-y-1 cursor-pointer rounded-xl p-2 transition-all duration-300 flex flex-col fade-zoom-in-page" onclick="app.views.loadDetail(${p.id})">
                             <div class="img-wrapper relative w-full aspect-[4/3] bg-gray-100 rounded-lg overflow-hidden shrink-0 border border-gray-100">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                 </div>
-                                <img loading="lazy" src="${proxyUrl}"
+                                <img ${imgPriorityAttr} decoding="async" src="${proxyUrl}"
                                      onload="app.utils.handleImgLoad(this)"
                                      onerror="app.utils.handleImgError(this)"
                                      alt="Xe buýt ${safePlate}"
@@ -9024,14 +9109,9 @@ Object.assign(window.app, {
                                         const originalBtnText = deleteBtn.innerHTML;
                                         deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang xử lý...';
                                         deleteBtn.disabled = true;
-                                        const sessionRes = await window.sb.auth.getSession();
-                                        const token = sessionRes.data.session?.access_token;
-                                        const res = await fetch('/api/admin/action', {
+                                        const res = await app.utils.authFetch('/api/admin/action', {
                                             method: 'POST',
-                                            headers: {
-                                                'Content-Type': 'application/json',
-                                                'Authorization': `Bearer ${token}`
-                                            },
+                                            headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({
                                                 action: 'deny',
                                                 photoId: photo.id,
@@ -9074,14 +9154,9 @@ Object.assign(window.app, {
                                         const originalText = reapproveBtn.innerHTML;
                                         reapproveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tải lên CDN...';
                                         reapproveBtn.disabled = true;
-                                        const sessionRes = await window.sb.auth.getSession();
-                                        const token = sessionRes.data.session?.access_token;
-                                        const res = await fetch('/api/admin/action', {
+                                        const res = await app.utils.authFetch('/api/admin/action', {
                                             method: 'POST',
-                                            headers: {
-                                                'Content-Type': 'application/json',
-                                                'Authorization': `Bearer ${token}`
-                                            },
+                                            headers: { 'Content-Type': 'application/json' },
                                             body: JSON.stringify({
                                                 action: 'approve',
                                                 photoId: photo.id,
@@ -9143,6 +9218,84 @@ Object.assign(window.app, {
                     app.loadingBar.finish();
                 },
 
+                renderHistoryRows: (rows, fallbackPlate = '', hasMoreForGuest = false) => {
+                    if (!rows || rows.length === 0) {
+                        return '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
+                    }
+                    const formatRow = (h, isLatest) => {
+                        let displayPlate = h.plate || h.license_plate || fallbackPlate;
+                        let displayNote = h.note || '';
+                        const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
+                        if (match) {
+                            displayPlate = match[1];
+                            displayNote = displayNote.replace(match[0], '').trim();
+                        }
+                        displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
+                        const safePlate = app.utils.cleanText(displayPlate);
+                        let safeOp = app.utils.cleanText(h.operator);
+                        if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
+                        const safeRoute = app.utils.cleanText(h.route || '-');
+                        const safeNote = app.utils.cleanText(displayNote);
+                        const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
+                        const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
+                        const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
+                        return { safePlate, safeOp, safeRoute, safeNote, barColor };
+                    };
+                    const isGuestLimited = !app.user && (rows.length >= 4 || (rows.length === 3 && hasMoreForGuest));
+                    const visibleRows = isGuestLimited ? rows.slice(-3) : rows;
+                    let html = '';
+                    if (isGuestLimited) {
+                        const d = formatRow(rows[rows.length - 1], false);
+                        html += `
+                            <tr class="history-guest-blur-row" style="filter: blur(4px); opacity: 0.75; user-select: none; pointer-events: none;">
+                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid #9ca3af !important;">${d.safePlate}</td>
+                                <td class="border-r border-gray-200">${d.safeOp}</td>
+                                <td class="border-r border-gray-200">${d.safeRoute}</td>
+                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(d.safeNote)}</td>
+                            </tr>
+                        `;
+                    }
+                    html += visibleRows.map((h, idx) => {
+                        const r = formatRow(h, idx === visibleRows.length - 1);
+                        return `
+                            <tr>
+                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${r.barColor} !important;">${r.safePlate}</td>
+                                <td class="border-r border-gray-200">${r.safeOp}</td>
+                                <td class="border-r border-gray-200">${r.safeRoute}</td>
+                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(r.safeNote)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                    return html;
+                },
+                attachHistoryGuestOverlay: (wrapperEl) => {
+                    if (!wrapperEl || !wrapperEl.parentElement) return;
+                    const host = wrapperEl.parentElement;
+                    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+                    host.querySelectorAll('.history-guest-overlay').forEach(el => el.remove());
+                    const blurRow = wrapperEl.querySelector('tr.history-guest-blur-row');
+                    if (!blurRow) return;
+                    const thead = wrapperEl.querySelector('table.history-table thead');
+                    const overlay = document.createElement('div');
+                    overlay.className = 'history-guest-overlay text-xs font-semibold text-black dark:text-white leading-snug';
+                    overlay.style.cssText = 'position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; text-align: center; z-index: 5;';
+                    overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng ký</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
+                    const syncPos = () => {
+                        if (!blurRow.isConnected) return;
+                        const topPx = thead ? thead.offsetHeight : 0;
+                        const rowH = blurRow.offsetHeight || 48;
+                        overlay.style.top = `${topPx}px`;
+                        overlay.style.height = `${rowH}px`;
+                    };
+                    host.appendChild(overlay);
+                    syncPos();
+                    requestAnimationFrame(syncPos);
+                    if (typeof ResizeObserver !== 'undefined') {
+                        const ro = new ResizeObserver(syncPos);
+                        if (thead) ro.observe(thead);
+                        ro.observe(blurRow);
+                    }
+                },
                 loadHistory: async (plate) => {
                     const btnEditHist = document.getElementById('btn-edit-history');
                     if (btnEditHist) btnEditHist.disabled = true;
@@ -9155,10 +9308,9 @@ Object.assign(window.app, {
                     if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-gray-400"></i> Đang tải...</td></tr>';
                     let historyPlate = plate;
                     try {
-                        const { data: vMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
-                        const mMatch = vMeta && vMeta.note ? vMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
-                        if (mMatch && mMatch[1]) {
-                            historyPlate = mMatch[1];
+                        const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vMeta && vMeta.merged_into && vMeta.merged_into !== plate) {
+                            historyPlate = vMeta.merged_into;
                         } else {
                             const { data: linkedHist } = await window.sb.from('vehicle_history')
                                 .select('license_plate')
@@ -9171,10 +9323,19 @@ Object.assign(window.app, {
                     } catch (e) {}
                     let isLocked = false;
                     if (tbody && app.currentPhoto && app.currentPhoto.status.startsWith('pending')) {
+                        let platesToCheck = [plate, historyPlate];
+                        try {
+                            const [mergedRes, histPlatesRes] = await Promise.all([
+                                window.sb.from('vehicles').select('license_plate').eq('merged_into', historyPlate),
+                                window.sb.from('vehicle_history').select('plate').eq('license_plate', historyPlate)
+                            ]);
+                            if (mergedRes.data) platesToCheck.push(...mergedRes.data.map(v => v.license_plate));
+                            if (histPlatesRes.data) platesToCheck.push(...histPlatesRes.data.map(h => h.plate));
+                        } catch (e) {}
                         const { count } = await window.sb
                             .from('photos')
                             .select('id', { count: 'exact', head: true })
-                            .in('license_plate', [...new Set([plate, historyPlate])])
+                            .in('license_plate', [...new Set(platesToCheck.filter(Boolean))])
                             .eq('status', 'approved');
                         isLocked = (count || 0) === 0;
                     }
@@ -9210,39 +9371,16 @@ Object.assign(window.app, {
                         return h;
                     }).sort((a, b) => new Date(a.effective_date || '1970-01-01') - new Date(b.effective_date || '1970-01-01'));
                     app.vehicle.currentHistoryData = parsedHistory;
-                    if(!tbody) return; 
-                    tbody.innerHTML = '';
-                    if (parsedHistory.length > 0) {
-                        parsedHistory.forEach((h, idx) => {
-                            let displayPlate = h.plate || h.license_plate;
-                            let displayNote = h.note || '';
-                            const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
-                            if (match) {
-                                displayPlate = match[1];
-                                displayNote = displayNote.replace(match[0], '').trim();
-                            }
-                            displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
-                            const safePlate = app.utils.cleanText(displayPlate);
-                            let safeOp = app.utils.cleanText(h.operator);
-                            if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
-                            const safeRoute = app.utils.cleanText(h.route || '-');
-                            const safeNote = app.utils.cleanText(displayNote);
-                            const isLatest = idx === parsedHistory.length - 1;
-                            const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
-                            const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
-                            const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
-                            tbody.innerHTML += `
-                                <tr>
-                                    <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${barColor} !important;">${safePlate}</td>
-                                    <td class="border-r border-gray-200">${safeOp}</td>
-                                    <td class="border-r border-gray-200">${safeRoute}</td>
-                                    <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(safeNote)}</td>
-                                </tr>
-                            `;
-                        });
-                    } else {
-                        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
+                    let hasMoreForGuest = false;
+                    if (!app.user && parsedHistory.length === 3) {
+                        try {
+                            const { data: hasMore } = await window.sb.rpc('has_more_vehicle_history', { p_plates: [historyPlate] });
+                            hasMoreForGuest = !!hasMore;
+                        } catch (e) {}
                     }
+                    if(!tbody) return; 
+                    tbody.innerHTML = app.views.renderHistoryRows(parsedHistory, plate, hasMoreForGuest);
+                    if (tableContainer) app.views.attachHistoryGuestOverlay(tableContainer.querySelector('.history-table-wrapper'));
                     if (document.getElementById('hist-new-plate')) document.getElementById('hist-new-plate').value = plate;
                     if (btnEditHist) btnEditHist.disabled = false;
                 },
@@ -9273,15 +9411,13 @@ Object.assign(window.app, {
                         app.vehicle.currentPage = 1;
                         const vehSize = app.vehicle.VEHICLE_PAGE_SIZE || 12;
                         const [vehicleRes, historyRes, mergedFromRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate, model, note').eq('license_plate', plate).maybeSingle(),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').eq('license_plate', plate).maybeSingle(),
                             window.sb.from('vehicle_history').select('id, license_plate, plate, operator, route, note, effective_date, display_order').eq('license_plate', plate).order('display_order', { ascending: true }),
-                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${plate}]%`)
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', plate),
+                            Object.keys(app.topUploaders).length === 0 ? app.utils.fetchTopUploaders().catch(() => {}) : Promise.resolve()
                         ]);
-                        if (vehicleRes.data && vehicleRes.data.note) {
-                            const match = vehicleRes.data.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (match && match[1] && match[1] !== plate) {
-                                return app.views.loadVehiclePage(match[1], forceRefresh);
-                            }
+                        if (vehicleRes.data && vehicleRes.data.merged_into && vehicleRes.data.merged_into !== plate) {
+                            return app.views.loadVehiclePage(vehicleRes.data.merged_into, forceRefresh);
                         }
                         let effectiveHistory = historyRes.data || [];
                         const mergedPlates = (mergedFromRes.data || []).map(v => v.license_plate).filter(Boolean);
@@ -9300,12 +9436,15 @@ Object.assign(window.app, {
                         }
                         const historyPlates = effectiveHistory.map(h => h.plate).filter(Boolean);
                         const allPlatesToFetch = [...new Set([plate, ...historyPlates, ...mergedPlates])];
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, views, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, location, borrowed_route, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
                                 .in('license_plate', allPlatesToFetch)
                                 .eq('status', 'approved')
                                 .filter('profiles.ban_status->>banned', 'neq', 'true');
                         pQuery = app.preference.applyFilter(pQuery);
-                        const allPhotosRes = await pQuery; 
+                        const guestHistPromise = (!app.user && effectiveHistory.length === 3)
+                            ? window.sb.rpc('has_more_vehicle_history', { p_plates: [...new Set([plate, ...mergedPlates])] }).then(r => !!r.data).catch(() => false)
+                            : Promise.resolve(false);
+                        const [allPhotosRes, hasMoreForGuestVeh] = await Promise.all([pQuery, guestHistPromise]); 
                     if (window.location.pathname !== `/vehicle/${encodeURIComponent(plate)}`) return;
                         let allPhotos = allPhotosRes.data || [];
                         allPhotos.sort((a, b) => {
@@ -9346,9 +9485,6 @@ Object.assign(window.app, {
                         }
                         const isCoach = topPhoto && topPhoto.type === 'coach';
                         const topUploader = topPhoto ? app.utils.formatProfileDisplay(topPhoto.profiles) : null;
-                        if (topUploader && Object.keys(app.topUploaders).length === 0) {
-                            await app.utils.fetchTopUploaders();
-                        }
                         const topUploaderBadges = (topPhoto && topUploader && !topUploader.isBanned)
                             ? app.utils.getBadgesHTML(topPhoto.profiles?.id, topPhoto.profiles?.role, topPhoto.profiles?.subroles)
                             : '';
@@ -9424,43 +9560,20 @@ let currentRouteProvName = null;
                         let historyHTML = '<div class="p-3 text-xs text-gray-500">Chưa có lịch sử hoạt động.</div>';
                         if (historyData.length > 0) {
                             historyHTML = `
-                                <div class="history-table-wrapper">
-                                    <table class="history-table" style="margin-bottom: 0 !important;">
-                                        <thead><tr>
-                                            <th class="border-r border-gray-200" style="border-left: 4px solid #f4f4f5;">BKS</th>
-                                            <th class="border-r border-gray-200">Đơn vị</th>
-                                            <th class="border-r border-gray-200">Tuyến</th>
-                                            <th>Ghi chú</th>
-                                        </tr></thead>
-                                        <tbody>
-                                            ${historyData.map((h, idx) => {
-                                                let displayPlate = h.plate || h.license_plate || vehicle.license_plate;
-                                                let displayNote = h.note || '';
-                                                const match = displayNote.match(/BKS cũ:\s*([A-Z0-9.-]+)/i);
-                                                if (match) {
-                                                    displayPlate = match[1];
-                                                    displayNote = displayNote.replace(match[0], '').trim();
-                                                }
-                                                displayNote = displayNote.replace(/^[-,]\s*/, '').trim();
-                                                const safePlate = app.utils.cleanText(displayPlate);
-                                                let safeOp = app.utils.cleanText(h.operator);
-                                                if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
-                                                const safeRoute = app.utils.cleanText(h.route || '-');
-                                                const safeNote = app.utils.cleanText(displayNote);
-                                                const isLatest = idx === historyData.length - 1;
-                                                const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
-                                                const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
-                                                const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
-                                                return `
-                                                <tr>
-                                                    <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${barColor} !important;">${safePlate}</td>
-                                                    <td class="border-r border-gray-200">${safeOp}</td>
-                                                    <td class="border-r border-gray-200">${safeRoute}</td>
-                                                    <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(safeNote)}</td>
-                                                </tr>`;
-                                            }).join('')}
-                                        </tbody>
-                                    </table>
+                                <div class="relative">
+                                    <div class="history-table-wrapper">
+                                        <table class="history-table" style="margin-bottom: 0 !important;">
+                                            <thead><tr>
+                                                <th class="border-r border-gray-200" style="border-left: 4px solid #f4f4f5;">BKS</th>
+                                                <th class="border-r border-gray-200">Đơn vị</th>
+                                                <th class="border-r border-gray-200">Tuyến</th>
+                                                <th>Ghi chú</th>
+                                            </tr></thead>
+                                            <tbody>
+                                                ${app.views.renderHistoryRows(historyData, vehicle.license_plate, hasMoreForGuestVeh)}
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>`;
                         }
                         const editHistoryUI = `
@@ -9512,7 +9625,7 @@ let currentRouteProvName = null;
                         let photosHTML = '<p class="text-xs text-gray-500">Chưa có ảnh nào cho xe này.</p>';
                         let loadMoreHtml = '';
                         if (allPhotos.length > 0) {
-                            photosHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="vehicle-photo-grid">${firstPagePhotos.map(p => app.views.renderPhotoCard(p)).join('')}</div>`;
+                            photosHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="vehicle-photo-grid">${firstPagePhotos.map((p, idx) => app.views.renderPhotoCard(p, idx)).join('')}</div>`;
                             if (app.vehicle.totalPages > 1) {
                                 loadMoreHtml = '<div id="vehicle-load-more-container" class="mt-6 w-full flex justify-center hidden"></div>';
                             }
@@ -9628,6 +9741,7 @@ let currentRouteProvName = null;
                             ${loadMoreHtml}
                         `;
                         container.innerHTML = html;
+                        app.views.attachHistoryGuestOverlay(container.querySelector('.history-table-wrapper'));
                         setTimeout(() => {
                             ['vehicle-edit-operator', 'vehicle-edit-route', 'vehicle-edit-model'].forEach(id => {
                                 const el = document.getElementById(id);
@@ -11026,22 +11140,8 @@ Object.assign(window.app, {
                     }
                     if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
                     if (query.length < 1) {
-                        let recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]');
-                        if (recents.length > 0) {
-                            const html = `<div class="p-3 text-xs text-gray-400 font-bold uppercase tracking-wider flex justify-between items-center bg-gray-50 border-b border-gray-100">
-                                <span>Lịch sử tìm kiếm</span>
-                                <button onmousedown="event.preventDefault(); localStorage.removeItem('vnbus_recent_searches'); document.getElementById('${sugId}').classList.remove('active')" class="hover:text-red-500 transition-colors p-1"><i class="fa-solid fa-trash"></i></button>
-                            </div>` + recents.map(r => {
-                                let safeRawJS = r.query.replace(/'/g, "\\'").replace(/"/g, '\\"');
-                                let setPrefixAction = r.prefix ? `app.search.syncExactUI('${r.prefix}');` : `app.search.syncExactUI('');`;
-                                let clickAction = `document.getElementById('${inputId}').value = '${safeRawJS}'; document.getElementById('${sugId}').classList.remove('active'); app.search.setFilter('${r.filter}', false); ${setPrefixAction} app.handleSearch(true, '${inputId}');`;
-                                return `<div class="suggestion-item border-b border-gray-100 last:border-0" onmousedown="event.preventDefault(); ${clickAction}">
-                                    <div class="text-[13px] text-black font-medium leading-snug break-words whitespace-normal flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-gray-400"></i> <span class="truncate">${r.query}</span></div>
-                                </div>`;
-                            }).join('');
-                            box.innerHTML = html;
-                            box.classList.add('active');
-                        } else {
+                        if (box) {
+                            box.innerHTML = '';
                             box.classList.remove('active');
                         }
                         return;
@@ -11252,6 +11352,165 @@ Object.assign(window.app, {
                             if (e.name !== 'AbortError') console.log("Main search suggestion error:", e);
                         }
                     }, 300);
+                },
+                renderPopularVehicles: async () => {
+                    const grid = document.getElementById('search-photo-grid');
+                    if (!grid) return;
+                    const profileCards = document.getElementById('search-profile-cards');
+                    if (profileCards) { profileCards.innerHTML = ''; profileCards.classList.add('hidden'); }
+                    document.getElementById('load-more-cards-container')?.classList.add('hidden');
+                    document.getElementById('search-load-more-container')?.classList.add('hidden');
+                    document.getElementById('search-count-container')?.classList.add('hidden');
+
+                    grid.innerHTML = `
+                        <div class="col-span-full py-12 flex flex-col items-center justify-center text-gray-400 gap-2">
+                            <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                            <span class="text-xs font-medium">Đang tải xe phổ biến gần đây...</span>
+                        </div>
+                    `;
+
+                    let items = Array.isArray(app.topPhotosCache) && app.topPhotosCache.length > 0 ? app.topPhotosCache : null;
+                    if (!items) {
+                        const prefFilter = app.preference ? app.preference.current : 'both';
+                        try {
+                            const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
+                                filter_type: prefFilter,
+                                limit_num: 5
+                            });
+                            if (!trendingErr && trendingData && trendingData.length > 0) items = trendingData;
+                        } catch (e) {}
+
+                        if (!items) {
+                            let topQuery = window.sb
+                                .from('photos')
+                                .select('id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)')
+                                .eq('status', 'approved')
+                                .filter('profiles.ban_status->>banned', 'neq', 'true')
+                                .order('views', { ascending: false, nullsFirst: false })
+                                .limit(5);
+                            if (app.preference && app.preference.applyFilter) topQuery = app.preference.applyFilter(topQuery);
+                            const { data: fallbackPhotos } = await topQuery;
+                            items = fallbackPhotos || [];
+                        }
+                        if (items && items.length > 0) app.topPhotosCache = items;
+                    }
+
+                    if (!items || items.length === 0) {
+                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nhập từ khóa để tìm kiếm...</div>';
+                        return;
+                    }
+
+                    const renderTile = (p, idx, isMain) => {
+                        const rawPlate = app.utils.cleanText(p.license_plate || '');
+                        const safeDisplayPlate = app.utils.displayPlate(rawPlate);
+                        const safeAttrPlate = rawPlate.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        let opName = app.utils.cleanText(p.operator || 'Đang cập nhật');
+                        if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') opName = 'Dừng hoạt động';
+                        const imgUrl = app.utils.getProxiedUrl(p.url, isMain ? 'main.jpg' : 'sub.jpg', isMain ? 'full' : 'thumb');
+
+                        if (isMain) {
+                            return `
+                                <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
+                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                                        <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
+                                    </div>
+                                    <img fetchpriority="high" decoding="async" src="${imgUrl}"
+                                         onload="app.utils.handleImgLoad(this)"
+                                         onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
+                                         class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
+                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
+                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
+                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${opName}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        return `
+                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                                </div>
+                                <img decoding="async" src="${imgUrl}"
+                                     onload="app.utils.handleImgLoad(this)"
+                                     onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${idx})"
+                                     class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
+                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
+                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
+                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${opName}</p>
+                                </div>
+                            </div>
+                        `;
+                    };
+
+                    const buildHistorySection = () => {
+                        let recents = [];
+                        try { recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]'); } catch (e) {}
+                        if (!Array.isArray(recents) || recents.length === 0) return '';
+                        const chips = recents.map((r, idx) => {
+                            const safeText = app.utils.escapeHtml(r.query || '');
+                            const safeRawJS = String(r.query || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            const safeFilter = String(r.filter || 'all').replace(/[^a-z_]/gi, '');
+                            const safePrefix = String(r.prefix || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            const setPrefixAction = safePrefix ? `app.search.syncExactUI('${safePrefix}');` : `app.search.syncExactUI('');`;
+                            const clickAction = `const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${safeRawJS}'; app.search.setFilter('${safeFilter}', false); ${setPrefixAction} app.handleSearch(true, 'page-search-input');`;
+                            return `
+                                <div onclick="${clickAction}" class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer max-w-full">
+                                    <i class="fa-solid fa-clock-rotate-left text-[11px] text-gray-400 shrink-0"></i>
+                                    <span class="truncate max-w-[200px] sm:max-w-[260px]">${safeText}</span>
+                                    <button type="button" onclick="event.stopPropagation(); app.search.removeRecentSearch(${idx})" aria-label="Xóa" class="text-gray-400 hover:text-red-500 transition-colors ml-0.5 shrink-0">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }).join('');
+
+                        return `
+                            <div id="search-history-section" class="col-span-full mb-6">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <h3 class="font-bold text-sm uppercase text-black tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-gray-500"></i> Lịch sử tìm kiếm</h3>
+                                    <button type="button" onclick="app.search.clearRecentSearches()" class="text-xs font-medium text-gray-500 hover:text-red-500 transition-colors inline-flex items-center gap-1 px-2 py-1 rounded-md border border-transparent">
+                                        <i class="fa-solid fa-trash text-[11px]"></i> Xóa tất cả
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    ${chips}
+                                </div>
+                            </div>
+                        `;
+                    };
+
+                    const list = items.slice(0, 5);
+                    const mainHtml = renderTile(list[0], 0, true);
+                    const subHtml = list.slice(1).map((p, i) => renderTile(p, i + 1, false)).join('');
+                    const historyHtml = buildHistorySection();
+
+                    grid.innerHTML = `
+                        ${historyHtml}
+                        <div class="col-span-full mb-8">
+                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Phổ biến gần đây</h3>
+                            <div class="flex flex-col md:flex-row gap-3">
+                                ${mainHtml}
+                                <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
+                                    ${subHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                removeRecentSearch: (idx) => {
+                    try {
+                        let recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]');
+                        if (Array.isArray(recents)) {
+                            recents.splice(idx, 1);
+                            localStorage.setItem('vnbus_recent_searches', JSON.stringify(recents));
+                        }
+                    } catch (e) {}
+                    app.search.renderPopularVehicles();
+                },
+                clearRecentSearches: () => {
+                    localStorage.removeItem('vnbus_recent_searches');
+                    app.search.renderPopularVehicles();
+                }
                 }
             }
 });
@@ -11845,6 +12104,83 @@ Object.assign(window.app, {
             const chk2 = document.getElementById('contact-declare-2');
             if (chk1) chk1.checked = false;
             if (chk2) chk2.checked = false;
+            app.contact.checkGuestNetwork();
+        },
+        networkEligible: true,
+        checkGuestNetwork: async () => {
+            const alertBox = document.getElementById('contact-guest-ip-alert');
+            const alertText = document.getElementById('contact-guest-ip-alert-text');
+            const btn = document.getElementById('btn-submit-contact');
+            if (app.user) {
+                app.contact.networkEligible = true;
+                if (alertBox) alertBox.classList.add('hidden');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                return;
+            }
+            const setAlertStyle = (isError) => {
+                if (!alertBox) return;
+                const icon = alertBox.querySelector('i');
+                alertBox.classList.toggle('bg-red-50', isError);
+                alertBox.classList.toggle('border-red-200', isError);
+                alertBox.classList.toggle('bg-yellow-50', !isError);
+                alertBox.classList.toggle('border-yellow-200', !isError);
+                if (icon) {
+                    icon.classList.toggle('text-red-600', isError);
+                    icon.classList.toggle('text-yellow-600', !isError);
+                }
+                if (alertText) {
+                    alertText.classList.toggle('text-red-800', isError);
+                    alertText.classList.toggle('text-yellow-800', !isError);
+                }
+            };
+            if (alertBox && alertText) {
+                setAlertStyle(false);
+                alertText.innerText = 'Lưu ý: Vì bạn chưa đăng nhập, hệ thống sẽ thu thập địa chỉ IP để xác minh người dùng và chống spam (chỉ dùng cho kiểm duyệt nội bộ).';
+                alertBox.classList.remove('hidden');
+            }
+            try {
+                const res = await fetch('/api/discord', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'contact_network_check' })
+                });
+                const data = await res.json();
+                if (app.user) return;
+                if (!data.eligible) {
+                    app.contact.networkEligible = false;
+                    setAlertStyle(true);
+                    if (alertBox && alertText) {
+                        alertText.innerText = data.reason || 'Không đủ điều kiện mạng. Yêu cầu sử dụng mạng Wi-Fi gia đình (không dùng 4G/5G, Proxy/VPN) hoặc đăng nhập tài khoản.';
+                        alertBox.classList.remove('hidden');
+                    }
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    }
+                } else {
+                    app.contact.networkEligible = true;
+                    setAlertStyle(false);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    }
+                }
+            } catch (e) {
+                console.warn('Lỗi kiểm tra điều kiện mạng:', e);
+                app.contact.networkEligible = false;
+                setAlertStyle(true);
+                if (alertBox && alertText) {
+                    alertText.innerText = 'Đã hết lượt báo cáo ẩn danh hoặc tạm thời không thể xác minh địa chỉ IP. Vui lòng tạo tài khoản / đăng nhập để tiếp tục hoặc thử lại sau.';
+                    alertBox.classList.remove('hidden');
+                }
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
         },
         selectTopic: (value, label, el) => {
             document.getElementById('contact-topic').value = value;
@@ -12274,6 +12610,10 @@ Object.assign(window.app, {
             const originalWork = document.getElementById('contact-original-work')?.value.trim();
             const legalName = document.getElementById('contact-legal-name')?.value.trim();
             const btn = document.getElementById('btn-submit-contact');
+            if (!app.user && app.contact.networkEligible === false) {
+                const reasonMsg = document.getElementById('contact-guest-ip-alert-text')?.innerText || 'Không đủ điều kiện mạng. Yêu cầu sử dụng Wi-Fi gia đình (không dùng 4G/5G, Proxy/VPN) hoặc đăng nhập tài khoản.';
+                return app.ui.showAlert(reasonMsg, null, null, { title: 'Không đủ điều kiện mạng', isError: true });
+            }
             if (!topic) return app.ui.showAlert("Vui lòng chọn Chủ đề cần hỗ trợ!");
             if ((topic === 'appeal' || topic === 'account' || topic === 'bad_photo') && !app.user) {
                 return app.ui.showAlert("Chức năng này yêu cầu bạn phải đăng nhập vào hệ thống để xác thực.", () => {
@@ -12364,7 +12704,7 @@ Object.assign(window.app, {
                 app.ui.showAlert("Lỗi hệ thống: " + err.message);
             } finally {
                 btn.innerHTML = origHTML;
-                btn.disabled = false;
+                btn.disabled = (!app.user && app.contact.networkEligible === false);
             }
         }
     },
@@ -12508,7 +12848,7 @@ Object.assign(window.app, {
             });
         },
 
-        createPayment: async () => {
+        createPayment: () => {
             const amt = app.donate.selectedAmount;
             if (!amt || amt < 2000) {
                 app.ui.showAlert("Số tiền ủng hộ tối thiểu là 2.000 VNĐ.");
@@ -12518,6 +12858,16 @@ Object.assign(window.app, {
                 app.ui.showAlert("Số tiền ủng hộ vượt quá giới hạn cho phép.");
                 return;
             }
+
+            app.ui.showAlert(
+                "Trước khi ủng hộ thì tại sao bạn không nghĩ lại và dành số tiền này cho những mảnh đời / quỹ từ thiện cần hơn chúng mình nhỉ ❤️ Hãy suy nghĩ kĩ nhé!",
+                () => { app.donate.proceedCreatePayment(amt); },
+                () => {},
+                { title: "Khoan đã nhé!", btnOkText: "Vẫn muốn ủng hộ", btnCancelText: "Ý kiến hay" }
+            );
+        },
+
+        proceedCreatePayment: async (amt) => {
 
             const msgInput = document.getElementById('donate-message');
             const message = msgInput ? msgInput.value.trim() : '';
@@ -16042,17 +16392,18 @@ window.app.routePath = {
                     btnRet.classList.remove('opacity-30', 'cursor-not-allowed', 'pointer-events-none');
                 }
             }
-            app.routePath.initViewMap();
-            app.routePath.switchDirection(targetDir);
+            app.routePath.initViewMap().then(() => app.routePath.switchDirection(targetDir));
         } else {
             mapWrapper.classList.add('hidden');
             emptyState.classList.remove('hidden');
         }
     },
 
-    initViewMap: () => {
+    initViewMap: async () => {
         const container = document.getElementById('route-leaflet-map');
-        if (!container || typeof L === 'undefined') return;
+        if (!container) return;
+        await app.utils.ensureLeaflet(false);
+        if (typeof L === 'undefined') return;
 
         if (app.routePath.viewMap) {
             setTimeout(() => app.routePath.viewMap.invalidateSize(), 100);
@@ -16294,10 +16645,10 @@ window.app.routePath = {
 
         modal.classList.remove('hidden');
         app.ui.lockScroll();
-        setTimeout(() => {
+        setTimeout(async () => {
             content.classList.remove('opacity-0', 'scale-95');
             content.classList.add('opacity-100', 'scale-100');
-            app.routePath.initExpandedMap();
+            await app.routePath.initExpandedMap();
             app.routePath.switchExpandedDirection(app.routePath.viewDirection || 'forward');
             if (initialFocus && typeof initialFocus.lat === 'number') {
                 setTimeout(() => {
@@ -16330,9 +16681,11 @@ window.app.routePath = {
         }, 200);
     },
 
-    initExpandedMap: () => {
+    initExpandedMap: async () => {
         const container = document.getElementById('rpx-leaflet-map');
-        if (!container || typeof L === 'undefined') return;
+        if (!container) return;
+        await app.utils.ensureLeaflet(false);
+        if (typeof L === 'undefined') return;
 
         if (app.routePath.expandedMap) {
             setTimeout(() => app.routePath.expandedMap.invalidateSize(), 150);
@@ -16590,12 +16943,12 @@ window.app.routePath = {
 
         modal.classList.remove('hidden');
         app.ui.lockScroll();
-        setTimeout(() => {
+        setTimeout(async () => {
             content.classList.remove('opacity-0', 'scale-95');
             content.classList.add('opacity-100', 'scale-100');
-            app.routePath.initEditorMap();
+            await app.routePath.initEditorMap();
             app.routePath.switchEditorDirection('forward');
-            app.routePath.initSortable();
+            await app.routePath.initSortable();
         }, 30);
     },
 
@@ -16612,9 +16965,11 @@ window.app.routePath = {
         }, 200);
     },
 
-    initEditorMap: () => {
+    initEditorMap: async () => {
         const container = document.getElementById('rpe-leaflet-map');
-        if (!container || typeof L === 'undefined') return;
+        if (!container) return;
+        await app.utils.ensureLeaflet(false);
+        if (typeof L === 'undefined') return;
 
         if (app.routePath.editorMap) {
             setTimeout(() => app.routePath.editorMap.invalidateSize(), 150);
@@ -16647,9 +17002,11 @@ window.app.routePath = {
         ro.observe(container);
     },
 
-    initSortable: () => {
+    initSortable: async () => {
         const listEl = document.getElementById('rpe-stops-sortable');
-        if (!listEl || typeof Sortable === 'undefined') return;
+        if (!listEl) return;
+        await app.utils.ensureSortable();
+        if (typeof Sortable === 'undefined') return;
 
         if (app.routePath.sortableInstance) {
             app.routePath.sortableInstance.destroy();
@@ -17633,7 +17990,9 @@ Object.assign(window.app, {
                              const input = document.getElementById('up-location');
                              if (input && !input.disabled) {
                                  input.value = loc;
+                                 input.dispatchEvent(new Event('input', { bubbles: true }));
                                  app.upload.checkLocationPinStatus(loc);
+                                 if (app.upload.updateSubmitChecklist) app.upload.updateSubmitChecklist();
                              }
                          };
                          container.appendChild(btn);
@@ -18434,7 +18793,7 @@ Object.assign(window.app, {
                     const currentSuffix = parts[1] ? parseInt(parts[1]) : 0;
                     try {
                         const { data: existingVehicles } = await app.utils.promiseWithTimeout(
-                            window.sb.from('vehicles').select('license_plate, model, note').ilike('license_plate', `${basePlate}%`),
+                            window.sb.from('vehicles').select('license_plate, model, note, merged_into').ilike('license_plate', `${basePlate}%`),
                             5000
                         );
                         app.upload.existingVehiclesList = existingVehicles || [];
@@ -18469,9 +18828,8 @@ Object.assign(window.app, {
                         let hasApproved = false;
                         let recentPhotos = [];
                         let mergedTargetPlate = null;
-                        if (exactVehicle && exactVehicle.note) {
-                            const mMatch = exactVehicle.note.match(/\[MERGED_INTO:([^\]]+)\]/);
-                            if (mMatch && mMatch[1] && mMatch[1] !== rawPlate) mergedTargetPlate = mMatch[1];
+                        if (exactVehicle && exactVehicle.merged_into && exactVehicle.merged_into !== rawPlate) {
+                            mergedTargetPlate = exactVehicle.merged_into;
                         }
                         if (!mergedTargetPlate) {
                             const { data: linkedHist } = await window.sb
@@ -18485,7 +18843,7 @@ Object.assign(window.app, {
                         }
                         const canonicalPlate = mergedTargetPlate || rawPlate;
                         const [mergedIntoCanonRes, canonHistRes] = await Promise.all([
-                            window.sb.from('vehicles').select('license_plate').ilike('note', `%[MERGED_INTO:${canonicalPlate}]%`),
+                            window.sb.from('vehicles').select('license_plate').eq('merged_into', canonicalPlate),
                             window.sb.from('vehicle_history').select('plate').eq('license_plate', canonicalPlate)
                         ]);
                         const linkedPlates = [...new Set([
@@ -19395,6 +19753,7 @@ Object.assign(window.app, {
                     }
                     const checkExif = new Promise(async (resolve, reject) => {
                         try {
+                            await app.utils.ensureExifLibs();
                             let tags = {};
                             if (window.exifr) {
                                 tags = await window.exifr.parse(file, { tiff: true, exif: true, gps: true }) || {};
@@ -19567,24 +19926,53 @@ Object.assign(window.app, {
                                 app.utils.geocodeAddress(address);
                             }
                         }
-                        const decodeFullRaw = async (rawFile) => {
-                            if (!window.dcraw || !window.UTIF) {
-                                throw new Error("Thiếu thư viện giải mã RAW nét gốc.");
+                        const runRawWorker = (type, arrayBuffer) => new Promise((resolve, reject) => {
+                            if (typeof Worker === 'undefined') {
+                                reject(new Error('Web Worker not supported'));
+                                return;
                             }
+                            const worker = new Worker('/vendor/raw-worker.js');
+                            const taskId = Date.now() + '_' + Math.random();
+                            worker.onmessage = (ev) => {
+                                worker.terminate();
+                                if (ev.data && ev.data.ok) resolve(ev.data);
+                                else reject(new Error(ev.data?.error || 'RAW Worker error'));
+                            };
+                            worker.onerror = (err) => {
+                                worker.terminate();
+                                reject(new Error(err?.message || 'RAW Worker failed'));
+                            };
+                            worker.postMessage({ id: taskId, type, buffer: arrayBuffer }, [arrayBuffer]);
+                        });
+                        const decodeFullRaw = async (rawFile) => {
                             const arrayBuffer = await rawFile.arrayBuffer();
-                            const buf = new Uint8Array(arrayBuffer);
-                            const tiffBuffer = window.dcraw(buf, { exportAsTiff: true });
-                            const tiffData = tiffBuffer.buffer || tiffBuffer;
-                            const ifds = window.UTIF.decode(tiffData);
-                            if (!ifds || !ifds[0]) throw new Error("Không thể đọc định dạng TIFF sau giải mã RAW.");
-                            window.UTIF.decodeImage(tiffData, ifds[0]);
-                            const rgba = window.UTIF.toRGBA8(ifds[0]);
+                            let width, height, rgba;
+                            try {
+                                const res = await runRawWorker('decode_raw', arrayBuffer);
+                                width = res.width;
+                                height = res.height;
+                                rgba = new Uint8ClampedArray(res.buffer);
+                            } catch (workerErr) {
+                                await app.utils.ensureRawLibs();
+                                if (!window.dcraw || !window.UTIF) {
+                                    throw new Error("Thiếu thư viện giải mã RAW nét gốc.");
+                                }
+                                const buf = new Uint8Array(await rawFile.arrayBuffer());
+                                const tiffBuffer = window.dcraw(buf, { exportAsTiff: true });
+                                const tiffData = tiffBuffer.buffer || tiffBuffer;
+                                const ifds = window.UTIF.decode(tiffData);
+                                if (!ifds || !ifds[0]) throw new Error("Không thể đọc định dạng TIFF sau giải mã RAW.");
+                                window.UTIF.decodeImage(tiffData, ifds[0]);
+                                width = ifds[0].width;
+                                height = ifds[0].height;
+                                rgba = new Uint8ClampedArray(window.UTIF.toRGBA8(ifds[0]));
+                            }
                             const canvas = document.createElement('canvas');
-                            canvas.width = ifds[0].width;
-                            canvas.height = ifds[0].height;
+                            canvas.width = width;
+                            canvas.height = height;
                             const ctx = canvas.getContext('2d');
                             const imgData = ctx.createImageData(canvas.width, canvas.height);
-                            imgData.data.set(new Uint8ClampedArray(rgba));
+                            imgData.data.set(rgba);
                             ctx.putImageData(imgData, 0, 0);
                             const fullResBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
                             return new File([fullResBlob], rawFile.name.replace(/\.[^/.]+$/, "") + ".png", { type: "image/png" });
@@ -19621,13 +20009,11 @@ Object.assign(window.app, {
                                         }
                                     } catch (ex) {}
                                 }
-                                if (!isRawExtracted && window.dcraw) {
+                                if (!isRawExtracted) {
                                     try {
-                                        const arrayBuffer = await file.arrayBuffer();
-                                        const buf = new Uint8Array(arrayBuffer);
-                                        const thumb = window.dcraw(buf, { extractThumbnail: true });
-                                        if (thumb && (thumb.byteLength > 0 || thumb.length > 0)) {
-                                            fileToLoad = new File([thumb], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg" });
+                                        const thumbRes = await runRawWorker('extract_thumb', await file.arrayBuffer());
+                                        if (thumbRes && thumbRes.buffer && thumbRes.buffer.byteLength > 0) {
+                                            fileToLoad = new File([thumbRes.buffer], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg" });
                                             isRawExtracted = true;
                                         }
                                     } catch (ex) {}
@@ -20514,16 +20900,16 @@ Object.assign(window.app, {
                             scoreUI.classList.remove('hidden');
                         }
                         
-                        let baseLimit = 15;
+                        let baseLimit = 10;
                         if (score < -50) baseLimit = 1;
-                        else if (score <= 0) baseLimit = 5;
-                        else if (score <= 49) baseLimit = 8;
-                        else if (score <= 99) baseLimit = 12;
-                        else if (score === 100) baseLimit = 15;
-                        else if (score <= 130) baseLimit = 20;
-                        else if (score <= 160) baseLimit = 30;
-                        else if (score <= 199) baseLimit = 40;
-                        else baseLimit = 50;
+                        else if (score <= 0) baseLimit = 3;
+                        else if (score <= 49) baseLimit = 5;
+                        else if (score <= 99) baseLimit = 8;
+                        else if (score === 100) baseLimit = 10;
+                        else if (score <= 130) baseLimit = 15;
+                        else if (score <= 160) baseLimit = 20;
+                        else if (score <= 199) baseLimit = 25;
+                        else baseLimit = 30;
                         
                         const limitNum = baseLimit;
                         
@@ -20531,7 +20917,8 @@ Object.assign(window.app, {
                         const { count } = await window.sb.from('photos')
                             .select('*', { count: 'exact', head: true })
                             .eq('uploader_id', app.user.id)
-                            .gte('created_at', last7AM);
+                            .neq('status', 'denied')
+                            .or(`created_at.gte.${last7AM},status.in.(pending_quality,pending_info,pending)`);
                         app.upload.currentQuota = { limit: limitNum, count: count || 0 };
                         textEl.classList.remove('text-black', 'text-amber-500', 'text-red-600');
                         const totalQueueAssumed = app.upload.uploadQueue.length;
@@ -23059,7 +23446,7 @@ Object.assign(window.app, {
                             <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                                 <div class="flex flex-col sm:flex-1 min-w-0">
                                     <span class="sm:hidden font-bold text-gray-500 mb-1">Biển số</span>
-                                    <input type="text" value="${app.utils.escapeAttr(h.plate || app.currentPlate || '')}" placeholder="Biển số" oninput="app.utils.formatPlateInput(this)" onchange="app.vehicle.updateHistoryItem(${index}, 'plate', this.value, '${prefix}')" class="hist-input">
+                                    <input type="text" value="${app.utils.escapeAttr(h.plate || h.license_plate || app.currentPlate || '')}" placeholder="Biển số" oninput="app.utils.formatPlateInput(this)" onchange="app.vehicle.updateHistoryItem(${index}, 'plate', this.value, '${prefix}')" class="hist-input">
                                 </div>
                                 <div class="flex flex-col sm:flex-1 min-w-0">
                                     <span class="sm:hidden font-bold text-gray-500 mb-1">Ngày áp dụng</span>
@@ -23258,7 +23645,7 @@ Object.assign(window.app, {
                             if (ed && ed.length > 10) ed = ed.substring(0, 10);
                             return {
                                 license_plate: targetPlate,
-                                plate: (h.plate && h.plate.trim()) ? h.plate.trim() : (targetPlate || null),
+                                plate: (h.plate && h.plate.trim()) ? h.plate.trim() : (h.license_plate || app.currentPlate || targetPlate || null),
                                 operator: h.operator,
                                 route: h.route,
                                 note: h.note,
@@ -23270,37 +23657,34 @@ Object.assign(window.app, {
                             try {
                                 const currentPlate = app.currentPlate;
                                 const allOldPlates = [...new Set([currentPlate, ...payload.map(p => p.plate)].filter(p => p && p !== targetPlate))];
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, note').eq('license_plate', targetPlate).maybeSingle();
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
                                 if (!targetVeh) {
                                     const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
                                     const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                         license_plate: targetPlate,
                                         model: srcVeh?.model || null,
-                                        note: (srcVeh?.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim() || null
+                                        note: srcVeh?.note || null,
+                                        merged_into: null
                                     }, { onConflict: 'license_plate' });
                                     if (upVehErr) throw upVehErr;
-                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                    const cleanedTargetNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                    await window.sb.from('vehicles').update({ note: cleanedTargetNote }).eq('license_plate', targetPlate);
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                                 }
-                                const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').or(`note.ilike.%[MERGED_INTO:${currentPlate}]%,note.ilike.%[MERGED_INTO:${targetPlate}]%`);
+                                const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                                 if (unmergeCandidates) {
                                     for (const v of unmergeCandidates) {
                                         if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
-                                            const newNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                            await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                             app.toast.show('info', 'Đã tách xe', `Hồ sơ xe ${v.license_plate} đã được khôi phục thành hồ sơ độc lập.`);
                                         }
                                     }
                                 }
                                 if (allOldPlates.length > 0) {
-                                    const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', allOldPlates);
+                                    const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                     if (existingOldVehicles && existingOldVehicles.length > 0) {
                                         for (const v of existingOldVehicles) {
-                                            const baseNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                            if (!(v.note || '').includes(`[MERGED_INTO:${targetPlate}]`)) {
-                                                const newNote = (baseNote + ` [MERGED_INTO:${targetPlate}]`).trim();
-                                                await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                            if (v.merged_into !== targetPlate) {
+                                                await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
                                                 app.toast.show('info', 'Đã gộp xe', `Dữ liệu từ xe ${v.license_plate} đã được tự động gộp sang xe ${targetPlate}.`);
                                             }
                                         }
@@ -23371,10 +23755,9 @@ Object.assign(window.app, {
                     };
                     try {
                         let historyPlate = plate;
-                        const { data: vehMeta } = await window.sb.from('vehicles').select('note').eq('license_plate', plate).maybeSingle();
-                        const mergedMatch = vehMeta && vehMeta.note ? vehMeta.note.match(/\[MERGED_INTO:([^\]]+)\]/) : null;
-                        if (mergedMatch && mergedMatch[1]) {
-                            historyPlate = mergedMatch[1];
+                        const { data: vehMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
+                        if (vehMeta && vehMeta.merged_into && vehMeta.merged_into !== plate) {
+                            historyPlate = vehMeta.merged_into;
                         } else {
                             const { data: linkedHist } = await window.sb.from('vehicle_history')
                                 .select('license_plate')
@@ -27904,12 +28287,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                             exif_perfect = true;
                         }
 
-                        const res = await fetch('/api/admin/action', {
+                        const res = await app.utils.authFetch('/api/admin/action', {
                             method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${(await window.sb.auth.getSession()).data.session?.access_token}`
-                            },
+                            headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 action: 'approve', photoId: id,
                                 plate, op, type, route, model, location, note, province,
@@ -27926,7 +28306,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                     errText = 'Lỗi kết nối máy chủ CDN/Cloudflare (' + res.status + '). Vui lòng thử lại sau!';
                                 } else {
                                     const json = JSON.parse(rawText);
-                                    if (json && json.error) errText = json.error;
+                                    if (json && json.error) errText = json.error + (json.details ? ' (' + json.details + ')' : '');
                                     else errText = rawText.replace(/<[^>]*>?/gm, '').trim().slice(0, 200);
                                 }
                             } catch (e) {
@@ -27990,12 +28370,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                         btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                         btn.disabled = true;
                         try {
-                            const res = await fetch('/api/admin/action', {
+                            const res = await app.utils.authFetch('/api/admin/action', {
                                 method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Authorization': `Bearer ${(await window.sb.auth.getSession()).data.session?.access_token}`
-                                },
+                                headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ action: 'recheck_quality', photoId: id })
                             });
                             const data = await res.json();
@@ -28066,12 +28443,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                                 const plateEl = document.getElementById(`adm-p-plate-${id}`);
                                 const plate = plateEl ? plateEl.value.trim() : (app.admin.originalData?.['photo_' + id]?.plate || '');
                                 const location = document.getElementById(`adm-p-location-${id}`)?.value?.trim();
-                                const res = await fetch('/api/admin/action', {
+                                const res = await app.utils.authFetch('/api/admin/action', {
                                     method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'Authorization': `Bearer ${(await window.sb.auth.getSession()).data.session?.access_token}`
-                                    },
+                                    headers: { 'Content-Type': 'application/json' },
                                     body: JSON.stringify({
                                         action: 'deny', photoId: id, reason, plate
                                     })
@@ -28086,7 +28460,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                             errText = 'Lỗi kết nối máy chủ CDN/Cloudflare (' + res.status + '). Vui lòng thử lại sau!';
                                         } else {
                                             const json = JSON.parse(rawText);
-                                            if (json && json.error) errText = json.error;
+                                            if (json && json.error) errText = json.error + (json.details ? ' (' + json.details + ')' : '');
                                             else errText = rawText.replace(/<[^>]*>?/gm, '').trim().slice(0, 200);
                                         }
                                     } catch (e) {
@@ -28519,18 +28893,18 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const currentPlate = req.license_plate;
                             const targetPlate = d.target_plate;
                             if (targetPlate && currentPlate) {
-                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', targetPlate).maybeSingle();
+                                const { data: targetVeh } = await window.sb.from('vehicles').select('model, merged_into').eq('license_plate', targetPlate).maybeSingle();
                                 if (!targetVeh) {
                                     const { data: srcVeh } = await window.sb.from('vehicles').select('model').eq('license_plate', currentPlate).maybeSingle();
                                     const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                         license_plate: targetPlate,
                                         model: srcVeh?.model || null,
-                                        note: null
+                                        note: null,
+                                        merged_into: null
                                     }, { onConflict: 'license_plate' });
                                     if (upVehErr) throw upVehErr;
-                                } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                    const newNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                    await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', targetPlate);
+                                } else if (targetVeh.merged_into) {
+                                    await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                                 }
 
                                 await window.sb.from('vehicle_history')
@@ -28593,41 +28967,42 @@ if (cbQuality) newSubroles.push('quality_aud');
                             const targetPlate = (newItems.length > 0 && newItems[newItems.length - 1].plate && newItems[newItems.length - 1].plate.trim())
                                 ? newItems[newItems.length - 1].plate.trim()
                                 : currentPlate;
-                            newItems = newItems.map(item => ({ ...item, license_plate: targetPlate }));
+                            newItems = newItems.map(item => ({
+                                ...item,
+                                plate: (item.plate && item.plate.trim()) ? item.plate.trim() : (item.license_plate || currentPlate || targetPlate || null),
+                                license_plate: targetPlate
+                            }));
                             const allOldPlates = [...new Set([currentPlate, ...newItems.map(p => p.plate)].filter(p => p && p !== targetPlate))];
                             if (hasError) {
                                 return app.ui.showAlert("Có lỗi ở mốc thời gian lịch sử! Vui lòng kiểm tra và nhập đúng định dạng DD/MM/YYYY.");
                             }
-                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, note').eq('license_plate', targetPlate).maybeSingle();
+                            const { data: targetVeh } = await window.sb.from('vehicles').select('license_plate, merged_into').eq('license_plate', targetPlate).maybeSingle();
                             if (!targetVeh) {
                                 const { data: srcVeh } = await window.sb.from('vehicles').select('model, note').eq('license_plate', currentPlate).maybeSingle();
                                 const { error: upVehErr } = await window.sb.from('vehicles').upsert({
                                     license_plate: targetPlate,
                                     model: srcVeh?.model || null,
-                                    note: (srcVeh?.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim() || null
+                                    note: srcVeh?.note || null,
+                                    merged_into: null
                                 }, { onConflict: 'license_plate' });
                                 if (upVehErr) throw upVehErr;
-                            } else if (targetVeh.note && /\[MERGED_INTO:[^\]]+\]/.test(targetVeh.note)) {
-                                const cleanedTargetNote = targetVeh.note.replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                await window.sb.from('vehicles').update({ note: cleanedTargetNote }).eq('license_plate', targetPlate);
+                            } else if (targetVeh.merged_into) {
+                                await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', targetPlate);
                             }
-                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate, note').or(`note.ilike.%[MERGED_INTO:${currentPlate}]%,note.ilike.%[MERGED_INTO:${targetPlate}]%`);
+                            const { data: unmergeCandidates } = await window.sb.from('vehicles').select('license_plate').in('merged_into', [...new Set([currentPlate, targetPlate])]);
                             if (unmergeCandidates) {
                                 for (const v of unmergeCandidates) {
                                     if (v.license_plate !== targetPlate && !allOldPlates.includes(v.license_plate)) {
-                                        const newNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                        await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        await window.sb.from('vehicles').update({ merged_into: null }).eq('license_plate', v.license_plate);
                                     }
                                 }
                             }
                             if (allOldPlates.length > 0) {
-                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, note').in('license_plate', allOldPlates);
+                                const { data: existingOldVehicles } = await window.sb.from('vehicles').select('license_plate, merged_into').in('license_plate', allOldPlates);
                                 if (existingOldVehicles && existingOldVehicles.length > 0) {
                                     for (const v of existingOldVehicles) {
-                                        const baseNote = (v.note || '').replace(/\s*\[MERGED_INTO:[^\]]+\]/g, '').trim();
-                                        if (!(v.note || '').includes(`[MERGED_INTO:${targetPlate}]`)) {
-                                            const newNote = (baseNote + ` [MERGED_INTO:${targetPlate}]`).trim();
-                                            await window.sb.from('vehicles').update({ note: newNote }).eq('license_plate', v.license_plate);
+                                        if (v.merged_into !== targetPlate) {
+                                            await window.sb.from('vehicles').update({ merged_into: targetPlate }).eq('license_plate', v.license_plate);
                                         }
                                     }
                                 }
@@ -28664,14 +29039,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                     const originalText = btn.innerText;
                     btn.innerText = "Đang xóa..."; btn.disabled = true;
                     try {
-                        const sessionRes = await window.sb.auth.getSession();
-                        const token = sessionRes.data.session?.access_token;
-                        const res = await fetch('/api/admin/action', {
+                        const res = await app.utils.authFetch('/api/admin/action', {
                             method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
-                            },
+                            headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 action: 'deny',
                                 photoId: photoId,
@@ -28878,6 +29248,12 @@ app.map = {
     draftLayerGroup: null,
 
     async init() {
+        await Promise.all([
+            app.utils.ensureLeaflet(true),
+            typeof SunCalc === 'undefined'
+                ? app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js')
+                : Promise.resolve()
+        ]);
         if (!this.instance) {
             this.initMap();
         } else {

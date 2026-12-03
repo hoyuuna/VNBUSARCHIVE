@@ -324,6 +324,9 @@ button:disabled,
 .stat-label {
     color: var(--muted-foreground) !important;
 }
+#search-history-section .cursor-pointer:hover {
+    background-color: var(--accent) !important;
+}
 
 /* QR Code MUST stay white background in dark mode */
 .qr-code-wrapper,

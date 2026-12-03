@@ -288,6 +288,9 @@ div[id$="-modal"]:not(.hidden) {
 .stat-label {
     color: var(--muted-foreground) !important;
 }
+#search-history-section .cursor-pointer:hover {
+    background-color: var(--accent) !important;
+}
 
 .history-table tfoot td {
     border-top: 1px solid var(--border) !important;

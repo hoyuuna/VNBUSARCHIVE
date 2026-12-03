@@ -515,22 +515,8 @@ Object.assign(window.app, {
                     }
                     if (app.suggestionTimeouts[inputId]) clearTimeout(app.suggestionTimeouts[inputId]);
                     if (query.length < 1) {
-                        let recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]');
-                        if (recents.length > 0) {
-                            const html = `<div class="p-3 text-xs text-gray-400 font-bold uppercase tracking-wider flex justify-between items-center bg-gray-50 border-b border-gray-100">
-                                <span>Lịch sử tìm kiếm</span>
-                                <button onmousedown="event.preventDefault(); localStorage.removeItem('vnbus_recent_searches'); document.getElementById('${sugId}').classList.remove('active')" class="hover:text-red-500 transition-colors p-1"><i class="fa-solid fa-trash"></i></button>
-                            </div>` + recents.map(r => {
-                                let safeRawJS = r.query.replace(/'/g, "\\'").replace(/"/g, '\\"');
-                                let setPrefixAction = r.prefix ? `app.search.syncExactUI('${r.prefix}');` : `app.search.syncExactUI('');`;
-                                let clickAction = `document.getElementById('${inputId}').value = '${safeRawJS}'; document.getElementById('${sugId}').classList.remove('active'); app.search.setFilter('${r.filter}', false); ${setPrefixAction} app.handleSearch(true, '${inputId}');`;
-                                return `<div class="suggestion-item border-b border-gray-100 last:border-0" onmousedown="event.preventDefault(); ${clickAction}">
-                                    <div class="text-[13px] text-black font-medium leading-snug break-words whitespace-normal flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-gray-400"></i> <span class="truncate">${r.query}</span></div>
-                                </div>`;
-                            }).join('');
-                            box.innerHTML = html;
-                            box.classList.add('active');
-                        } else {
+                        if (box) {
+                            box.innerHTML = '';
                             box.classList.remove('active');
                         }
                         return;
@@ -831,11 +817,50 @@ Object.assign(window.app, {
                         `;
                     };
 
+                    const buildHistorySection = () => {
+                        let recents = [];
+                        try { recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]'); } catch (e) {}
+                        if (!Array.isArray(recents) || recents.length === 0) return '';
+                        const chips = recents.map((r, idx) => {
+                            const safeText = app.utils.escapeHtml(r.query || '');
+                            const safeRawJS = String(r.query || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            const safeFilter = String(r.filter || 'all').replace(/[^a-z_]/gi, '');
+                            const safePrefix = String(r.prefix || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                            const setPrefixAction = safePrefix ? `app.search.syncExactUI('${safePrefix}');` : `app.search.syncExactUI('');`;
+                            const clickAction = `const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${safeRawJS}'; app.search.setFilter('${safeFilter}', false); ${setPrefixAction} app.handleSearch(true, 'page-search-input');`;
+                            return `
+                                <div onclick="${clickAction}" class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer max-w-full">
+                                    <i class="fa-solid fa-clock-rotate-left text-[11px] text-gray-400 shrink-0"></i>
+                                    <span class="truncate max-w-[200px] sm:max-w-[260px]">${safeText}</span>
+                                    <button type="button" onclick="event.stopPropagation(); app.search.removeRecentSearch(${idx})" aria-label="Xóa" class="text-gray-400 hover:text-red-500 transition-colors ml-0.5 shrink-0">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }).join('');
+
+                        return `
+                            <div id="search-history-section" class="col-span-full mb-6">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <h3 class="font-bold text-sm uppercase text-black tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-gray-500"></i> Lịch sử tìm kiếm</h3>
+                                    <button type="button" onclick="app.search.clearRecentSearches()" class="text-xs font-medium text-gray-500 hover:text-red-500 transition-colors inline-flex items-center gap-1 px-2 py-1 rounded-md border border-transparent">
+                                        <i class="fa-solid fa-trash text-[11px]"></i> Xóa tất cả
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    ${chips}
+                                </div>
+                            </div>
+                        `;
+                    };
+
                     const list = items.slice(0, 5);
                     const mainHtml = renderTile(list[0], 0, true);
                     const subHtml = list.slice(1).map((p, i) => renderTile(p, i + 1, false)).join('');
+                    const historyHtml = buildHistorySection();
 
                     grid.innerHTML = `
+                        ${historyHtml}
                         <div class="col-span-full mb-8">
                             <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Phổ biến gần đây</h3>
                             <div class="flex flex-col md:flex-row gap-3">
@@ -846,6 +871,20 @@ Object.assign(window.app, {
                             </div>
                         </div>
                     `;
+                },
+                removeRecentSearch: (idx) => {
+                    try {
+                        let recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]');
+                        if (Array.isArray(recents)) {
+                            recents.splice(idx, 1);
+                            localStorage.setItem('vnbus_recent_searches', JSON.stringify(recents));
+                        }
+                    } catch (e) {}
+                    app.search.renderPopularVehicles();
+                },
+                clearRecentSearches: () => {
+                    localStorage.removeItem('vnbus_recent_searches');
+                    app.search.renderPopularVehicles();
                 }
             }
 });
