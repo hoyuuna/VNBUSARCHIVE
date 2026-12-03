@@ -224,13 +224,13 @@ button:disabled,
 }
 .info-table td:not(:last-child), .info-table th:not(:last-child),
 .data-table td:not(:last-child), .data-table th:not(:last-child) {
-    border-right: none !important;
+    border-right: 1px solid var(--border) !important;
 }
 .info-table .label, .data-table .label {
     background-color: var(--card) !important;
     color: var(--muted-foreground) !important;
     font-weight: 500 !important;
-    border-right: none !important;
+    border-right: 1px solid var(--border) !important;
 }
 .info-table tr:first-child td:first-child, .info-table tr:first-child th:first-child, .history-table tr:first-child th:first-child, .data-table tr:first-child td:first-child, .data-table tr:first-child th:first-child { border-top-left-radius: 0.45rem !important; }
 .info-table tr:first-child td:last-child, .info-table tr:first-child th:last-child, .history-table tr:first-child th:last-child, .data-table tr:first-child td:last-child, .data-table tr:first-child th:last-child { border-top-right-radius: 0.45rem !important; }

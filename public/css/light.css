@@ -198,13 +198,13 @@ div[id$="-modal"]:not(.hidden) {
 }
 .info-table td:not(:last-child), .info-table th:not(:last-child),
 .data-table td:not(:last-child), .data-table th:not(:last-child) {
-    border-right: none !important;
+    border-right: 1px solid var(--border) !important;
 }
 .info-table .label, .data-table .label {
     background-color: var(--card) !important;
     color: var(--muted-foreground) !important;
     font-weight: 500 !important;
-    border-right: none !important;
+    border-right: 1px solid var(--border) !important;
 }
 .info-table th, .data-table th, .history-table th {
     background-color: #fafafa !important;
