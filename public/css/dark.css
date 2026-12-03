@@ -318,6 +318,12 @@ button:disabled,
     color: var(--foreground) !important;
     background-color: var(--card) !important;
 }
+.stat-value {
+    color: var(--foreground) !important;
+}
+.stat-label {
+    color: var(--muted-foreground) !important;
+}
 
 /* QR Code MUST stay white background in dark mode */
 .qr-code-wrapper,

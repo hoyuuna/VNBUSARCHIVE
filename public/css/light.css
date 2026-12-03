@@ -282,6 +282,12 @@ div[id$="-modal"]:not(.hidden) {
 .stat-item {
     border-color: var(--border) !important;
 }
+.stat-value {
+    color: var(--foreground) !important;
+}
+.stat-label {
+    color: var(--muted-foreground) !important;
+}
 
 .history-table tfoot td {
     border-top: 1px solid var(--border) !important;

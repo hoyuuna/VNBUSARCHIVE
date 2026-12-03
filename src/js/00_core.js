@@ -3823,11 +3823,11 @@ cleanupState: () => {
                         if (headerInp) headerInp.value = '';
                         if (pageInp) pageInp.value = '';
                         app.currentViewMode = 'search';
+                        app.lastSearchQuery = null;
                         document.title = 'Tìm kiếm | VNBUSARCHIVE';
-                        const grid = document.getElementById('search-grid');
-                        if (grid) grid.innerHTML = '';
-                        document.getElementById('search-count-container')?.classList.add('hidden');
-                        document.getElementById('search-load-more-container')?.classList.add('hidden');
+                        if (app.search && typeof app.search.renderPopularVehicles === 'function') {
+                            app.search.renderPopularVehicles();
+                        }
                         setTimeout(() => {
                             const pInp = document.getElementById('page-search-input');
                             if (pInp) pInp.focus();

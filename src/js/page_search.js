@@ -741,6 +741,102 @@ Object.assign(window.app, {
                             if (e.name !== 'AbortError') console.log("Main search suggestion error:", e);
                         }
                     }, 300);
+                },
+                renderPopularVehicles: async () => {
+                    const grid = document.getElementById('search-photo-grid');
+                    if (!grid) return;
+                    const profileCards = document.getElementById('search-profile-cards');
+                    if (profileCards) { profileCards.innerHTML = ''; profileCards.classList.add('hidden'); }
+                    document.getElementById('load-more-cards-container')?.classList.add('hidden');
+                    document.getElementById('search-load-more-container')?.classList.add('hidden');
+                    document.getElementById('search-count-container')?.classList.add('hidden');
+
+                    grid.innerHTML = `
+                        <div class="col-span-full py-12 flex flex-col items-center justify-center text-gray-400 gap-2">
+                            <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                            <span class="text-xs font-medium">Đang tải xe phổ biến gần đây...</span>
+                        </div>
+                    `;
+
+                    let items = Array.isArray(app.topPhotosCache) && app.topPhotosCache.length > 0 ? app.topPhotosCache : null;
+                    if (!items) {
+                        const prefFilter = app.preference ? app.preference.current : 'both';
+                        try {
+                            const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
+                                filter_type: prefFilter,
+                                limit_num: 5
+                            });
+                            if (!trendingErr && trendingData && trendingData.length > 0) items = trendingData;
+                        } catch (e) {}
+
+                        if (!items) {
+                            let topQuery = window.sb
+                                .from('photos')
+                                .select('id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)')
+                                .eq('status', 'approved')
+                                .filter('profiles.ban_status->>banned', 'neq', 'true')
+                                .order('views', { ascending: false, nullsFirst: false })
+                                .limit(5);
+                            if (app.preference && app.preference.applyFilter) topQuery = app.preference.applyFilter(topQuery);
+                            const { data: fallbackPhotos } = await topQuery;
+                            items = fallbackPhotos || [];
+                        }
+                        if (items && items.length > 0) app.topPhotosCache = items;
+                    }
+
+                    if (!items || items.length === 0) {
+                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nhập từ khóa để tìm kiếm...</div>';
+                        return;
+                    }
+
+                    const cardsHtml = items.slice(0, 5).map((p, idx) => {
+                        const rawPlate = app.utils.cleanText(p.license_plate || '');
+                        const safeDisplayPlate = app.utils.displayPlate(rawPlate);
+                        const safeAttrPlate = rawPlate.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        let opName = app.utils.cleanText(p.operator || 'Đang cập nhật');
+                        if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') opName = 'Dừng hoạt động';
+                        const routeNo = p.route_no && p.route_no.trim() !== 'Dừng hoạt động' ? app.utils.cleanText(p.route_no) : '';
+                        const imgUrl = app.utils.getProxiedUrl(p.url, idx === 0 ? 'main.jpg' : 'sub.jpg', idx === 0 ? 'full' : 'thumb');
+                        const isLead = idx === 0;
+                        const spanClass = isLead ? 'md:col-span-2 min-h-[210px] sm:min-h-[240px]' : 'min-h-[165px] sm:min-h-[190px]';
+                        const titleClass = isLead ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl';
+
+                        return `
+                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="vehicle-hero-banner group relative rounded-xl border bg-black text-white overflow-hidden cursor-pointer shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg flex items-end ${spanClass}">
+                                <img loading="${isLead ? 'eager' : 'lazy'}" decoding="async" src="${imgUrl}" onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${idx})" class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
+                                <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
+                                <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                                    <span class="vehicle-hero-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-bold tracking-wide">#${idx + 1} Nổi bật 24h</span>
+                                    ${routeNo ? `<span class="vehicle-hero-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold"><i class="fa-solid fa-route text-[10px]"></i> Tuyến ${routeNo}</span>` : ''}
+                                </div>
+                                <div class="relative w-full p-4 sm:p-5 z-20 flex items-end justify-between gap-3 pointer-events-none">
+                                    <div class="min-w-0 text-left">
+                                        <p class="text-[11px] text-zinc-300 font-medium truncate mb-0.5">${opName}</p>
+                                        <h4 class="${titleClass} font-black uppercase text-white tracking-tight leading-none truncate">${safeDisplayPlate}</h4>
+                                    </div>
+                                    <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5">
+                                        <span class="hidden sm:inline">Hồ sơ xe</span>
+                                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    grid.innerHTML = `
+                        <div class="col-span-full space-y-3">
+                            <div class="flex items-center justify-between gap-2 px-0.5">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-fire text-sm text-gray-500"></i>
+                                    <h3 class="text-sm sm:text-base font-bold uppercase tracking-tight">Phổ biến gần đây</h3>
+                                </div>
+                                <span class="text-[11px] font-medium text-gray-500">Top 5 xe xem nhiều 24h qua</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                ${cardsHtml}
+                            </div>
+                        </div>
+                    `;
                 }
             }
 });
