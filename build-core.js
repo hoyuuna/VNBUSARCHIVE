@@ -171,6 +171,9 @@ try {
             ``,
             `/media/*`,
             `  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`,
+            ``,
+            `/fonts/*`,
+            `  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000`,
             ``
         ].join('\n');
 

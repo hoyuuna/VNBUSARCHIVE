@@ -2602,6 +2602,25 @@ cleanupState: () => {
                     if (!str) return '';
                     return DOMPurify.sanitize(str, { ALLOWED_TAGS: [] });
                 },
+                _routeIconFontPromise: null,
+                ensureRouteIconFont: () => {
+                    if (app.utils._routeIconFontPromise) return app.utils._routeIconFontPromise;
+                    app.utils._routeIconFontPromise = (async () => {
+                        try {
+                            if (typeof FontFace !== 'undefined') {
+                                const font = new FontFace('UTM HelvetIns', "url('/fonts/UTM%20HelvetIns.ttf')", {
+                                    weight: '400',
+                                    style: 'normal',
+                                    display: 'swap'
+                                });
+                                const loaded = await font.load();
+                                document.fonts.add(loaded);
+                            }
+                            await document.fonts.load('400 1em "UTM HelvetIns"');
+                        } catch (e) {}
+                    })();
+                    return app.utils._routeIconFontPromise;
+                },
                 // Dựng icon số tuyến (tròn / thang cân). Cỡ chữ tính theo đơn vị viewBox 0-100
                 // nên SVG tự scale đúng ở mọi kích thước container, không phụ thuộc px cứng.
                 buildRouteIcon: async (name, type, sizeClass) => {
@@ -2609,13 +2628,24 @@ cleanupState: () => {
                     const label = String(name == null ? '' : name).trim();
                     if (!label) return null;
                     const text = label.length <= 5 ? label : label.substring(0, 5);
-                    try { await document.fonts.load('400 1em Anton'); } catch (e) {}
+                    await app.utils.ensureRouteIconFont();
                     const cv = document.createElement('canvas');
                     const cx = cv.getContext('2d');
-                    cx.font = '400 100px Anton, sans-serif';
+                    cx.font = '400 100px "UTM HelvetIns", sans-serif';
+                    cx.textAlign = 'center';
                     const mt = cx.measureText(text);
-                    const w100 = mt.width || 1;
-                    const h100 = mt.actualBoundingBoxAscent || 72;
+                    const hasLeft = typeof mt.actualBoundingBoxLeft === 'number';
+                    const hasRight = typeof mt.actualBoundingBoxRight === 'number';
+                    const hasAscent = typeof mt.actualBoundingBoxAscent === 'number';
+                    const hasDescent = typeof mt.actualBoundingBoxDescent === 'number';
+                    const w100 = (hasLeft && hasRight && (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight) > 0)
+                        ? (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight)
+                        : (mt.width || 1);
+                    const ascent = hasAscent ? mt.actualBoundingBoxAscent : 72;
+                    const descent = hasDescent ? mt.actualBoundingBoxDescent : 0;
+                    const h100 = (ascent + descent) || 72;
+                    const xOffset100 = (hasLeft && hasRight) ? (mt.actualBoundingBoxLeft - mt.actualBoundingBoxRight) : 0;
+                    const yOffset100 = ascent - descent;
                     const safeText = app.utils.escapeHtml(text);
                     const iconClass = `${sizeClass} flex flex-col items-center justify-center shrink-0 relative`;
 
@@ -2623,13 +2653,14 @@ cleanupState: () => {
                         // Lòng trong r = 44 (r 48 trừ nửa stroke 4). Chữ nằm gọn trong đường tròn
                         // nội tiếp khi w^2 + h^2 <= (2*44)^2 -> f = 8800 / sqrt(w^2 + h^2).
                         const fSize = 8800 / Math.sqrt(w100 * w100 + h100 * h100);
-                        const y = 50 + (h100 * fSize) / 200;
+                        const x = 50 + (xOffset100 * fSize) / 200;
+                        const y = 50 + (yOffset100 * fSize) / 200;
                         return {
                             iconClass,
                             iconHtml: `
                             <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full overflow-visible drop-shadow-sm" preserveAspectRatio="none">
                                 <circle cx="50" cy="50" r="48" fill="var(--bg-body-color, #fdfcf8)" stroke="#dc2626" stroke-width="4"/>
-                                <text x="50" y="${y.toFixed(2)}" text-anchor="middle" font-family="Anton, sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
+                                <text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" font-family="'UTM HelvetIns', sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
                             </svg>`
                         };
                     }
@@ -2638,13 +2669,14 @@ cleanupState: () => {
                         // Đa giác 15,15 85,15 100,85 0,85 (chừa ~3 đơn vị lề): chiều cao tối đa 64,
                         // bề rộng khả dụng hẹp dần về đỉnh nên ràng buộc w + 0.2143h <= 42.5*2.
                         const fSize = Math.min(6400 / h100, 8300 / (w100 + 0.2143 * h100));
-                        const y = 50 + (h100 * fSize) / 200;
+                        const x = 50 + (xOffset100 * fSize) / 200;
+                        const y = 50 + (yOffset100 * fSize) / 200;
                         return {
                             iconClass,
                             iconHtml: `
                             <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full overflow-visible drop-shadow-sm" preserveAspectRatio="none">
                                 <polygon points="15,15 85,15 100,85 0,85" fill="var(--bg-body-color, #fdfcf8)" stroke="#dc2626" stroke-width="4" stroke-linejoin="round"/>
-                                <text x="50" y="${y.toFixed(2)}" text-anchor="middle" font-family="Anton, sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
+                                <text x="${x.toFixed(2)}" y="${y.toFixed(2)}" text-anchor="middle" font-family="'UTM HelvetIns', sans-serif" font-weight="400" fill="#dc2626" font-size="${fSize.toFixed(2)}">${safeText}</text>
                             </svg>`
                         };
                     }
