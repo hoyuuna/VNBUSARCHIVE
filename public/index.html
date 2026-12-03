@@ -2260,9 +2260,9 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796287758652" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796304245184" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
-            document.documentElement.style.backgroundColor = theme === 'dark' ? '#18181b' : '#fdfcf8';
+            document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
             try {
                 if (window.AndroidBridge || window.location.search.includes('app_preview=1')) {
@@ -2273,7 +2273,7 @@ html.theme-dark .ct-icon {
         })();
     </script>
     <style>
-        html.theme-dark #loading-screen { background-color: #18181b !important; }
+        html.theme-dark #loading-screen { background-color: #09090b !important; }
         html.theme-dark #loading-screen .text-inner span { color: #ffffff !important; }
         html.theme-dark #loading-screen .spinner { border-color: rgba(255, 255, 255, 0.1) !important; border-left-color: #ffffff !important; }
         html.theme-dark #top-loading-bar { background-color: #ffffff !important; box-shadow: 0 0 10px rgba(255, 255, 255, 0.5) !important; }

@@ -1,91 +1,191 @@
 /* ==========================================
-   VNBUSARCHIVE - FLAT LIGHT THEME (OVERRIDE LAYER)
+   VNBUSARCHIVE - SHADCN/UI LIGHT THEME
+   Zinc Palette • Flat 1px Borders • Crisp Shadows
 ========================================== */
 
 :root {
-    --bg-body-color: #f4f4f5;
+    --background: #ffffff;
+    --foreground: #09090b;
+    --card: #ffffff;
+    --card-foreground: #09090b;
+    --popover: #ffffff;
+    --popover-foreground: #09090b;
+    --primary: #18181b;
+    --primary-foreground: #fafafa;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --accent: #f4f4f5;
+    --accent-foreground: #18181b;
+    --destructive: #ef4444;
+    --destructive-foreground: #fafafa;
+    --border: #e4e4e7;
+    --input: #e4e4e7;
+    --ring: #18181b;
+    --radius: 0.5rem;
+    --bg-body-color: #ffffff;
 }
 
-/* 1. Nền phẳng xám nhẹ */
+/* 1. Base Page & Typography */
 body, body.theme-light {
-    background-color: #f4f4f5 !important; 
+    background-color: var(--background) !important;
     background-image: none !important;
-    color: #18181b !important;
+    color: var(--foreground) !important;
 }
 
-/* KHỚP MÀN HÌNH LOADING */
 #loading-screen {
-    background-color: #f4f4f5 !important; 
+    background-color: var(--background) !important;
     background-image: none !important;
 }
 
-/* Đổ bóng nổi khối cho các thẻ, header, footer, popup, dropdown (Light Mode) */
-.shadow-sm, .shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\], .info-table, .data-table, .history-table, .stat-item, .admin-card {
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.07), 0 2px 0 0 #e4e4e7 !important;
-}
-.shadow-md, .shadow-lg, .shadow-island, header > div, footer {
-    box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.1), 0 3px 0 0 #d4d4d8 !important;
-}
-.shadow-xl, .shadow-2xl {
-    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.16), 0 3px 0 0 #d4d4d8 !important;
-}
-.shadow-2xl, .shadow-xl, .shadow-lg, .shadow-md, .shadow-sm, .shadow-island, .shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\] {
-    border: 1px solid #d4d4d8 !important;
+/* 2. Surfaces, Cards, Header, Footer & Shadows (shadcn/ui shadow-xs / shadow-md / shadow-lg) */
+.shadow-sm,
+.shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\],
+.stat-item,
+.admin-card {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
 
-/* KHÔI PHỤC NỀN TRẮNG ĐẶC CHO MỌI POPUP (TẮT XUYÊN THẤU) */
+.shadow-md,
+.shadow-lg,
+.shadow-island {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+header > div {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04) !important;
+}
+
+footer {
+    background-color: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+.shadow-xl,
+.shadow-2xl {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06) !important;
+}
+
+.shadow-2xl,
+.shadow-xl,
+.shadow-lg,
+.shadow-md,
+.shadow-sm,
+.shadow-island,
+.shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\] {
+    border: 1px solid var(--border) !important;
+}
+
+/* 3. Dialogs / Modals */
+div[id$="-modal"]:not(.hidden) {
+    backdrop-filter: blur(2px);
+}
+
 #subrole-prompt-content, #onboarding-content, #crop-content, #custom-alert-content, #settings-content, #newsboard-content,
 #upload-info-content, #custom-prompt-content, #custom-role-content, #deny-prompt-content, #ban-prompt-content,
 #up-progress-content, #captcha-content, #webrtc-qr-content, #qr-login-host-content, #qr-login-confirm-content,
 #advanced-filter-content, #achievement-content, #operator-edit-content, #model-edit-content,
 #route-edit-content, #route-selector-content, #route-delete-content, #fav-photo-content, #manager-edit-content, #email-verify-content, #bio-edit-content,
 #route-path-editor-content, #route-stop-edit-content {
-    background-color: #ffffff !important;
-    border: 1px solid #d4d4d8 !important;
-    box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.16), 0 3px 0 0 #d4d4d8 !important;
+    background-color: var(--background) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06) !important;
 }
 
-/* 3. Khôi phục màu nền tĩnh cho TOÀN BỘ các class kính mờ khác */
+/* Solid backgrounds for translucent Tailwind utility classes */
 .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20,
 .bg-gray-50\/50, .bg-gray-100\/50, .bg-gray-200\/80, .bg-gray-200\/50 {
-    background-color: #ffffff !important;
+    background-color: var(--background) !important;
 }
 
-/* 4. Bo góc duy nhất nhẹ nhàng */
-.rounded-3xl, .rounded-2xl, .rounded-xl, .rounded-lg {
-    border-radius: 8px !important;
+/* 4. Border Radius (shadcn/ui scale) */
+.rounded-3xl, .rounded-2xl {
+    border-radius: 0.75rem !important;
+}
+.rounded-xl, .rounded-lg {
+    border-radius: 0.5rem !important;
+}
+.rounded-md {
+    border-radius: 0.375rem !important;
 }
 .rounded-full {
-    border-radius: 9999px !important; 
+    border-radius: 9999px !important;
 }
 
-/* 5. Đổi màu các viền có sẵn thành viền đen */
+/* 5. Neutral Zinc Borders */
 .border-white\/20, .border-white\/30, .border-gray-100, .border-gray-200, .border-gray-300, .border-vbs-border, .border-\[\#e4e4e7\] {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
 
-/* FIX DROPDOWN VÀ POPUP (Bỏ overflow: hidden để tránh lỗi cuộn) */
-.suggestion-box, .filter-menu, #user-dropdown {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #ffffff !important;
-    border-radius: 8px !important;
-    box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.14), 0 2px 0 0 #d4d4d8 !important;
+/* 6. Popovers & Dropdowns (shadcn/ui Popover / DropdownMenu) */
+.suggestion-box,
+.filter-menu,
+#user-dropdown,
+.dropdown-menu {
+    border: 1px solid var(--border) !important;
+    background-color: var(--popover) !important;
+    color: var(--popover-foreground) !important;
+    border-radius: 0.5rem !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06) !important;
 }
 
-/* FIX BẢNG MẤT NÉT GÓC */
+.suggestion-box .suggestion-item,
+.filter-menu button,
+.filter-menu a,
+#user-dropdown a,
+#user-dropdown button,
+.dropdown-menu button,
+.dropdown-menu a {
+    border-bottom: none !important;
+    border-radius: 0.375rem !important;
+    color: var(--foreground) !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.suggestion-box .suggestion-item:hover,
+.filter-menu .filter-item:hover,
+.filter-menu button:hover,
+.filter-menu a:hover,
+#user-dropdown a:hover,
+#user-dropdown button:hover,
+.dropdown-menu a:hover,
+.dropdown-menu button:hover {
+    background-color: var(--accent) !important;
+    color: var(--accent-foreground) !important;
+}
+
+.filter-menu .filter-item.selected,
+.dropdown-menu .selected {
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+}
+.filter-menu .filter-item.selected *,
+.dropdown-menu .selected * {
+    color: var(--primary-foreground) !important;
+}
+
+/* 7. Tables (shadcn/ui Table: horizontal dividers, muted header, row hover) */
 .info-table, .data-table, .history-table {
     border-collapse: separate !important;
     border-spacing: 0 !important;
-    border: 1px solid #d4d4d8 !important;
-    border-radius: 8px !important;
-    background-color: #ffffff !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.5rem !important;
+    background-color: var(--card) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
-.info-table tr:first-child td:first-child, .info-table tr:first-child th:first-child, .history-table tr:first-child th:first-child { border-top-left-radius: 7px !important; }
-.info-table tr:first-child td:last-child, .info-table tr:first-child th:last-child, .history-table tr:first-child th:last-child { border-top-right-radius: 7px !important; }
-.info-table tr:last-child td:first-child, .info-table tr:last-child th:first-child, .history-table tr:last-child td:first-child { border-bottom-left-radius: 7px !important; }
-.info-table tr:last-child td:last-child, .info-table tr:last-child th:last-child, .history-table tr:last-child td:last-child { border-bottom-right-radius: 7px !important; }
 
-/* Ẩn viền của thẻ div bọc ngoài bảng NHƯNG BỎ QUA các thẻ div có padding (p-) để giữ viền cho khối Thông số kỹ thuật */
+.info-table tr:first-child td:first-child, .info-table tr:first-child th:first-child, .history-table tr:first-child th:first-child { border-top-left-radius: 0.45rem !important; }
+.info-table tr:first-child td:last-child, .info-table tr:first-child th:last-child, .history-table tr:first-child th:last-child { border-top-right-radius: 0.45rem !important; }
+.info-table tr:last-child td:first-child, .info-table tr:last-child th:first-child, .history-table tr:last-child td:first-child { border-bottom-left-radius: 0.45rem !important; }
+.info-table tr:last-child td:last-child, .info-table tr:last-child th:last-child, .history-table tr:last-child td:last-child { border-bottom-right-radius: 0.45rem !important; }
+
 .border.border-gray-200:has(> .info-table):not([class*=" p-"]):not([class^="p-"]),
 .border.border-gray-200:has(> .history-table-wrapper):not([class*=" p-"]):not([class^="p-"]),
 .border.border-gray-200:has(> .data-table):not([class*=" p-"]):not([class^="p-"]) {
@@ -94,25 +194,36 @@ body, body.theme-light {
 }
 
 .info-table td, .info-table th, .data-table td, .data-table th, .history-table td, .history-table th {
-    border-color: #d4d4d8 !important; 
+    border-color: var(--border) !important;
 }
 .info-table td:not(:last-child), .info-table th:not(:last-child),
 .data-table td:not(:last-child), .data-table th:not(:last-child) {
-    border-right: 1px solid #d4d4d8 !important;
+    border-right: none !important;
+}
+.info-table th, .data-table th, .history-table th {
+    background-color: #fafafa !important;
+    color: var(--muted-foreground) !important;
+    font-weight: 500 !important;
+}
+.info-table tr:hover td, .data-table tr:hover td, .history-table tbody tr:hover td {
+    background-color: rgba(244, 244, 245, 0.5) !important;
 }
 .info-table tr:last-child td, .data-table tr:last-child td, .history-table tr:last-child td {
-    border-bottom: none !important; 
+    border-bottom: none !important;
 }
 .stat-item {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
 
 .history-table tfoot td {
-    border-top: 1px solid #d4d4d8 !important;
-    border-bottom: 1px solid #d4d4d8 !important;
+    border-top: 1px solid var(--border) !important;
+    border-bottom: 1px solid var(--border) !important;
+}
+.history-table tr.history-guest-blur-row + tr > td {
+    border-top: 1px solid var(--border) !important;
 }
 
-/* 6. Fix text hover không gạch chân */
+/* 8. Links, Buttons & Interactive Controls (shadcn/ui Button variants) */
 a, button, [role="button"] {
     text-decoration: none !important;
 }
@@ -121,124 +232,172 @@ a:hover, button:hover, [role="button"]:hover {
 }
 
 .header-logo-text {
-    color: #000000 !important;
+    color: var(--foreground) !important;
+    letter-spacing: -0.025em !important;
 }
 
-/* Nút đen */
+.nav-link {
+    border-radius: 0.375rem !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+.nav-link:hover {
+    background-color: var(--accent) !important;
+    color: var(--accent-foreground) !important;
+}
+
+/* Primary button (.bg-black) */
+.bg-black {
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
+}
 .bg-black:hover {
-    background-color: #27272a !important; 
+    background-color: rgba(24, 24, 27, 0.9) !important;
 }
 
-/* Input form: Fix outline */
-input, textarea, select {
-    outline: none !important;
+/* Clean flat shadcn/ui buttons & interactive boxes */
+:is(
+    button.border,
+    button.bg-black,
+    button[class^="bg-"]:not(.bg-transparent),
+    button[class*=" bg-"]:not(.bg-transparent),
+    a.border,
+    a.bg-black,
+    a[class^="bg-"]:not(.bg-transparent),
+    a[class*=" bg-"]:not(.bg-transparent),
+    .pref-option,
+    .page-btn:not(.dots),
+    .route-selector-item,
+    .selected-route-card,
+    .donate-preset-btn,
+    .supporter-modal-user-box,
+    #home-supporters-action-card,
+    #adm-photo-grid-toggle-bar button,
+    #set-menu-main button,
+    #set-menu-account button,
+    #set-menu-docs button,
+    #newsboard-toc button,
+    #btn-crop-toggle-ruler,
+    #btn-toggle-ruler,
+    .caret-transparent
+):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline) {
+    border-width: 1px !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
 }
-input:focus, textarea:focus, select:focus {
-    border-color: #71717a !important;
+
+:is(button.border, a.border, .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600) {
+    border-color: var(--border) !important;
+}
+:is(button.border, a.border, .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600):not(:disabled):hover {
+    background-color: var(--accent) !important;
+    color: var(--accent-foreground) !important;
+}
+
+button:disabled,
+.page-btn:disabled {
+    opacity: 0.5 !important;
     box-shadow: none !important;
+}
+
+/* 9. Inputs, Textareas, Selects (shadcn/ui Input with focus ring) */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+    outline: none !important;
+    border-color: var(--input) !important;
+    border-radius: 0.375rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus {
+    border-color: var(--ring) !important;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.1) !important;
     outline: none !important;
 }
 
-
-/* ===== AUTH PAGE FLAT OVERRIDE ===== */
-
-/* Khung modal chính */
+/* 10. Auth Page */
 #auth .bg-white\/70,
 #auth .bg-white\/80 {
-    background-color: #ffffff !important;
+    background-color: var(--card) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
-
-/* Viền trong suốt của các input và khung chính -> viền đen */
 #auth .border.border-white\/80,
 #auth .border.border-white\/60,
 #auth .border.border-white\/70 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
-/* Input fields */
 #auth input {
-    background-color: #fafafa !important;
-    border: 1px solid #d4d4d8 !important;
+    background-color: var(--background) !important;
+    border: 1px solid var(--input) !important;
     backdrop-filter: none !important;
 }
-
-/* Auth message box */
 #auth #auth-msg {
     background-color: #fef2f2 !important;
 }
-
-/* Khung card modal auth */
 #auth .rounded-3xl.bg-white\/70 {
-    background-color: #ffffff !important;
-    border: 1px solid #d4d4d8 !important;
-    box-shadow: none !important;
+    background-color: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05) !important;
 }
-
-/* Shadow override */
 #auth .shadow-\[0_8px_32px_0_rgba\(0\,0\,0\,0\.2\)\] {
-    box-shadow: none !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05) !important;
 }
-
-/* Credit pill dưới card */
 #auth .bg-white\/60 {
-    background-color: #ffffff !important;
+    background-color: var(--background) !important;
 }
-
-/* Tab switcher login/register */
 #auth .bg-white\/60.border.border-white\/70 {
-    background-color: #f4f4f5 !important;
-    border: 1px solid #d4d4d8 !important;
+    background-color: var(--muted) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.5rem !important;
 }
-
-/* Nút social login Google */
 #auth .border.border-gray-300\/80 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
 
-/* ===== FIX: VEHICLE TYPE ICON (selected state bg-white/20 bị trong suốt) ===== */
+/* 11. Vehicle Type Icon & Watermark Preview */
 #btn-type-bus.bg-black .icon-bg,
 #btn-type-coach.bg-black .icon-bg {
     background-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* ===== FIX: WATERMARK PREVIEW (preview-footer-bar bị transparent) ===== */
 #preview-container {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.5rem !important;
 }
 
-/* ===== FIX: ZOOM TOOLBAR button text color ===== */
 #zoom-toolbar button:not(.bg-black) {
-    color: #18181b !important;
+    color: var(--foreground) !important;
 }
 #zoom-toolbar button:hover,
 #zoom-toolbar button.bg-black,
 #zoom-toolbar button.bg-black i,
 #zoom-toolbar button.bg-black span {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
 
-/* ===== FIX: INLINE ALERTS - Thêm viền đen cho mọi màu ===== */
-.bg-red-50, .bg-red-100 { border: 1px solid #fca5a5 !important; }
-.bg-yellow-50, .bg-yellow-100 { border: 1px solid #fcd34d !important; }
-.bg-green-50, .bg-green-100 { border: 1px solid #86efac !important; }
-.bg-blue-50, .bg-blue-100 { border: 1px solid #93c5fd !important; }
-.bg-orange-50, .bg-orange-100 { border: 1px solid #fdba74 !important; }
+/* 12. Inline Alerts (Clean shadcn/ui Alert style) */
+.bg-red-50, .bg-red-100, #denial-reason-box { border: 1px solid #fecaca !important; border-radius: 0.5rem !important; }
+.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100 { border: 1px solid #fde68a !important; border-radius: 0.5rem !important; }
+.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { border: 1px solid #bbf7d0 !important; border-radius: 0.5rem !important; }
+.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { border: 1px solid #bfdbfe !important; border-radius: 0.5rem !important; }
+.bg-orange-50, .bg-orange-100 { border: 1px solid #fed7aa !important; border-radius: 0.5rem !important; }
 
-/* Inline alerts with explicit red/yellow/green/blue border already get overridden to black */
-.border-red-200, .border-red-300 { border-color: #fca5a5 !important; }
-.border-yellow-200, .border-yellow-300 { border-color: #fcd34d !important; }
-.border-green-200, .border-green-300 { border-color: #86efac !important; }
-.border-blue-200, .border-blue-300 { border-color: #93c5fd !important; }
-.border-orange-200, .border-orange-300 { border-color: #fdba74 !important; }
+.border-red-200, .border-red-300 { border-color: #fecaca !important; }
+.border-yellow-200, .border-yellow-300, .border-amber-200, .border-amber-300 { border-color: #fde68a !important; }
+.border-green-200, .border-green-300, .border-emerald-200, .border-emerald-300 { border-color: #bbf7d0 !important; }
+.border-blue-200, .border-blue-300, .border-indigo-200, .border-indigo-300 { border-color: #bfdbfe !important; }
+.border-orange-200, .border-orange-300 { border-color: #fed7aa !important; }
 
-/* ===== FIX: FAV PHOTO CONTENT border ===== */
 #fav-photo-content {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
 }
 
-/* ===== WATERMARK PROTECTION (không override màu) ===== */
+/* Watermark protection */
 .wm-draggable,
 .wm-draggable * {
     color: inherit !important;
@@ -252,8 +411,6 @@ input:focus, textarea:focus, select:focus {
 #preview-footer-copy {
     color: white !important;
 }
-
-/* ===== FIX: PREVIEW FOOTER BAR - Flat dark blur overlay matching real output ===== */
 #preview-footer-bar {
     background: rgba(0, 0, 0, 0.25) !important;
     backdrop-filter: blur(4px) !important;
@@ -263,21 +420,7 @@ input:focus, textarea:focus, select:focus {
     border: none !important;
 }
 
-/* Additional Tailwind colors for inline alerts */
-.bg-amber-50, .bg-amber-100 { border: 1px solid #fcd34d !important; }
-.border-amber-200, .border-amber-300 { border-color: #fcd34d !important; }
-
-.bg-indigo-50, .bg-indigo-100 { border: 1px solid #a5b4fc !important; }
-.border-indigo-200, .border-indigo-300 { border-color: #a5b4fc !important; }
-
-.bg-emerald-50, .bg-emerald-100 { border: 1px solid #6ee7b7 !important; }
-.border-emerald-200, .border-emerald-300 { border-color: #6ee7b7 !important; }
-
-
-
-/* ===== FIX: UI BORDERS & SEPARATORS (Bảng tin, Cài đặt, Chi tiết ảnh, Dropdown) ===== */
-
-/* 1. BẢNG TIN HỆ THỐNG & CÀI ĐẶT */
+/* 13. Settings & Newsboard (shadcn/ui Sidebar Tabs) */
 #newsboard-content .border-gray-200\/50,
 #settings-content .border-gray-200\/50,
 #newsboard-content .border-gray-200,
@@ -285,170 +428,106 @@ input:focus, textarea:focus, select:focus {
 #newsboard-content .border-gray-300,
 #settings-content .border-gray-300,
 #newsboard-toc, #set-menu-main {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
 #newsboard-content .border-b,
 #newsboard-content .border-r,
 #settings-content .border-b,
 #settings-content .border-r {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
-/* Các nút trong sidebar cài đặt (trạng thái bình thường - override border-gray-200) */
 #set-menu-main button.border-gray-200,
 #set-menu-account button.border-gray-200,
 #set-menu-docs button.border-gray-200 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
-/* Tab cài đặt đang active (JS gán bg-black text-white border-black) */
 #set-menu-main button.bg-black,
 #set-menu-account button.bg-black,
-#set-menu-docs button.bg-black {
-    background-color: #18181b !important;
-    color: #ffffff !important;
-    border-color: #d4d4d8 !important;
+#set-menu-docs button.bg-black,
+#newsboard-toc button.bg-black {
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
 }
 #set-menu-main button.bg-black i,
 #set-menu-account button.bg-black i,
 #set-menu-docs button.bg-black i {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
-
-/* Nền modal Bảng tin & Cài đặt */
 #newsboard-content .bg-white\/30,
 #newsboard-content .bg-gray-50\/30,
 #settings-content .bg-white\/30,
 #settings-content .bg-gray-50\/30 {
-    background-color: #ffffff !important;
+    background-color: var(--background) !important;
 }
 
-/* 2. CHI TIẾT ẢNH & ẢNH TÂM ĐẮC */
-/* Khung bọc ngoài ảnh chi tiết (detail-image) */
+#set-menu-account button.border-transparent,
+#set-menu-docs button.border-transparent {
+    border: 1px solid var(--border) !important;
+    background-color: var(--background) !important;
+}
+#set-menu-account button.border-transparent:hover,
+#set-menu-docs button.border-transparent:hover {
+    background-color: var(--accent) !important;
+}
+
+/* 14. Photo Detail & Fav Photo */
 #detail .img-wrapper {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
     box-sizing: border-box;
+    border-radius: 0.5rem !important;
 }
-
-/* Ảnh tâm đắc trên Profile: 
-   Chỉ cần đổi viền của wrapper có sẵn, bỏ viền đúp ở img con */
 .border-gray-200\/60 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
-/* Modal chọn ảnh tâm đắc (preview lúc nhập link) */
 #fav-photo-preview-img {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
 }
-
-/* Khung ảnh model preview trong upload */
 #up-model-preview .border-gray-300 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
 
-/* 3. DROPDOWN (Search, Filter, v.v) */
-/* Khung ngoài dropdown */
-.suggestion-box,
-.filter-menu,
-#user-dropdown,
-.dropdown-menu {
-    border: 1px solid #d4d4d8 !important;
-    box-shadow: none !important;
-    background-color: #ffffff !important;
-}
-
-/* Phân cách giữa các item trong dropdown */
-.suggestion-box .suggestion-item,
-.filter-menu button,
-.filter-menu a,
-#user-dropdown a,
-#user-dropdown button,
-.dropdown-menu button,
-.dropdown-menu a {
-    border-bottom: 1px solid #d4d4d8 !important;
-    border-radius: 0 !important;
-    margin: 0 !important;
-    color: #374151 !important;
-}
-/* Xoá viền dưới cùng của item cuối */
-.suggestion-box .suggestion-item:last-child,
-.filter-menu button:last-child,
-.filter-menu a:last-child,
-#user-dropdown a:last-child,
-#user-dropdown button:last-child,
-.dropdown-menu button:last-child,
-.dropdown-menu a:last-child {
-    border-bottom: none !important;
-}
-
-/* Hover trạng thái các item trong dropdown (Light Mode) */
-.suggestion-box .suggestion-item:hover, 
-.filter-menu .filter-item:hover, 
-.filter-menu button:hover,
-.filter-menu a:hover,
-#user-dropdown a:hover, 
-#user-dropdown button:hover, 
-.dropdown-menu a:hover, 
-.dropdown-menu button:hover {
-    background-color: #f4f4f5 !important;
-    color: #18181b !important;
-}
-
-/* Selected state cho dropdown trong Light Mode */
-.filter-menu .filter-item.selected,
-.dropdown-menu .selected {
-    background-color: #18181b !important;
-    color: #ffffff !important;
-}
-.filter-menu .filter-item.selected *,
-.dropdown-menu .selected * {
-    color: #ffffff !important;
-}
-
-
-/* ===== FIX: ADMIN & MANAGER VIEWS ===== */
-/* Nút bấm trên thanh Tabs Admin */
+/* 15. Admin & Manager Views */
 #admin .border-gray-300,
 #admin button.border-gray-300,
 #admin .border-gray-200,
 #admin button.border-gray-200 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
 #admin button:hover,
 #admin button.bg-white:hover {
-    background-color: #f4f4f5 !important;
+    background-color: var(--accent) !important;
 }
-/* Các nút đang chọn (Tab active) mà JS set bg-black */
 #admin button.bg-black {
-    background-color: #18181b !important;
-    color: #ffffff !important;
-    border-color: #d4d4d8 !important;
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
+}
+#admin button.bg-black:hover {
+    background-color: rgba(24, 24, 27, 0.9) !important;
 }
 
-/* Toolbars trong admin (Đường tham chiếu, Thước ngang, v.v) */
 #adm-photo-grid-toggle-bar button,
 #adm-tab-requests, #adm-tab-delete, #adm-tab-comments, #adm-tab-manager {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #ffffff !important;
-    color: #18181b !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
 }
 #adm-photo-grid-toggle-bar button:hover,
 #adm-tab-requests:hover, #adm-tab-delete:hover, #adm-tab-comments:hover, #adm-tab-manager:hover {
-    background-color: #18181b !important;
-    color: #ffffff !important;
-}
-#adm-photo-grid-toggle-bar button:hover i {
-    color: #ffffff !important;
+    background-color: var(--accent) !important;
+    color: var(--accent-foreground) !important;
 }
 #adm-photo-grid-toggle-bar button.bg-black {
-    background-color: #18181b !important;
-    color: #ffffff !important;
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
 }
 #adm-photo-grid-toggle-bar button.bg-black i,
 #adm-photo-grid-toggle-bar button.bg-black b {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
+
 #btn-crop-toggle-ruler {
     width: 136px !important;
     min-width: 136px !important;
@@ -462,7 +541,7 @@ input:focus, textarea:focus, select:focus {
     align-items: center !important;
     justify-content: center !important;
     overflow: hidden !important;
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
 }
 @media (max-width: 639px) {
     #btn-crop-toggle-ruler {
@@ -476,24 +555,25 @@ input:focus, textarea:focus, select:focus {
     }
 }
 #btn-crop-toggle-ruler.bg-black {
-    background-color: #18181b !important;
-    color: #ffffff !important;
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
 }
 #btn-crop-toggle-ruler.bg-black:hover {
-    background-color: #27272a !important;
+    background-color: rgba(24, 24, 27, 0.9) !important;
 }
 #btn-crop-toggle-ruler.bg-black * {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black) {
-    background-color: #ffffff !important;
-    color: #18181b !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black):hover {
-    background-color: #f4f4f5 !important;
+    background-color: var(--accent) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black) * {
-    color: #18181b !important;
+    color: var(--foreground) !important;
 }
 
 #btn-toggle-ruler {
@@ -517,236 +597,203 @@ input:focus, textarea:focus, select:focus {
     text-align: center !important;
 }
 
-/* Các form nhập liệu, select, card trong Admin nếu có viền xám */
 #admin input, #admin select, #admin textarea,
 .admin-card-header, #admin-content .border-gray-200,
-#admin .bg-gray-100.border-gray-200 /* Các action buttons disabled */ {
-    border-color: #d4d4d8 !important;
+#admin .bg-gray-100.border-gray-200 {
+    border-color: var(--border) !important;
 }
 
-/* ===== MANAGER EDIT MODAL ===== */
+/* Manager Edit Modal */
 #manager-edit-content .border-gray-200\/50,
 #manager-edit-content .border-gray-200,
 #manager-edit-content .border-gray-300,
-#manager-edit-content .border-gray-300\/80 {
-    border-color: #d4d4d8 !important;
-}
-
-/* Các form, nút bên trong modal manager */
+#manager-edit-content .border-gray-300\/80,
 #manager-edit-content button.border-gray-200,
 #manager-edit-content .bg-gray-50.border-gray-200 {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
-/* Bảng làm mờ bên phải */
 #manager-edit-content .bg-white\/60 {
-    background-color: #ffffff !important;
+    background-color: var(--background) !important;
 }
-
-/* Khung ảnh Manager Blur */
 #manager-blur-container {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
 }
-
-/* Nút thêm vùng làm mờ */
 #btn-manager-add-blur {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #ffffff !important;
-    color: #18181b !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
 }
 #btn-manager-add-blur:hover {
-    background-color: #18181b !important;
-    color: #ffffff !important;
+    background-color: var(--accent) !important;
 }
 
-/* Override thêm cho Admin Card */
 .admin-card {
-    border: 1px solid #d4d4d8 !important;
-    box-shadow: none !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0.5rem !important;
 }
 .admin-card-header {
-    border-bottom: 1px solid #d4d4d8 !important;
+    border-bottom: 1px solid var(--border) !important;
 }
 .admin-input {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--input) !important;
 }
-
-/* Fix viền admin-content .border-gray-200 */
 #admin-content .border-gray-200,
 #admin-content .border-y {
-    border-color: #d4d4d8 !important;
+    border-color: var(--border) !important;
 }
-
-/* Nút Quay Lại trong Cài đặt (đang có border-transparent) */
-#set-menu-account button.border-transparent,
-#set-menu-docs button.border-transparent {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #ffffff !important;
-}
-#set-menu-account button.border-transparent:hover,
-#set-menu-docs button.border-transparent:hover {
-    background-color: #f4f4f5 !important;
-}
-
-/* Fix đè nét đôi (double border) ở thẻ duyệt ảnh Admin */
 #admin-content .border-y {
-    border-top: none !important; /* Header đã có border-bottom nên bỏ viền trên của khung ảnh */
+    border-top: none !important;
 }
 
-/* ===== FIX: PAGINATION (Phân trang) ===== */
+/* 16. Pagination (shadcn/ui Pagination) */
 .page-btn {
-    border: 1px solid #d4d4d8 !important;
-    color: #18181b !important;
+    border: 1px solid var(--border) !important;
+    color: var(--foreground) !important;
+    background-color: var(--background) !important;
+    border-radius: 0.375rem !important;
 }
 .page-btn:hover:not(:disabled):not(.active) {
-    background-color: #f4f4f5 !important;
+    background-color: var(--accent) !important;
 }
 .page-btn.active, .page-btn.active:hover {
-    background: #18181b !important;
-    color: #ffffff !important;
-    border-color: #d4d4d8 !important;
+    background: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
 }
 .page-btn.dots {
     border: none !important;
     background: transparent !important;
+    box-shadow: none !important;
 }
 
-/* Help page — icon circles (light): giữ nền xám nhạt + viền đen */
+/* Help Page & Misc */
 .help-icon-circle {
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
 }
-
 .dmca-badge-wrapper {
-    background-color: #ffffff !important;
+    background-color: var(--background) !important;
     border: none !important;
 }
 .dmca-badge-wrapper img {
     display: block;
 }
 
-/* Denial Discord Helper Box (Light Mode) */
 #denial-discord-box {
-    background-color: #ffffff !important;
-    border: 1px solid #d4d4d8 !important;
-    color: #000000 !important;
+    background-color: var(--card) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--foreground) !important;
 }
 #denial-discord-box a {
-    background-color: #000000 !important;
-    color: #ffffff !important;
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
 }
 #denial-discord-box a:hover {
-    background-color: #27272a !important;
+    background-color: rgba(24, 24, 27, 0.9) !important;
 }
 #denial-discord-box a i {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
 
-/* ===== RANGE SLIDERS (Light Mode: ruột trắng, viền đen) ===== */
+/* 17. Range Sliders (shadcn/ui Slider) */
 input[type="range"],
 .vnbus-slider {
     -webkit-appearance: none;
     appearance: none;
-    background: #e4e4e7 !important;
-    accent-color: #000000 !important;
+    height: 6px !important;
+    border-radius: 9999px !important;
+    background: var(--secondary) !important;
+    accent-color: var(--primary) !important;
 }
 input[type="range"]::-webkit-slider-thumb,
 .vnbus-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    cursor: grab;
+    background: var(--background) !important;
+    border: 2px solid var(--primary) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
 }
 input[type="range"]::-webkit-slider-thumb:active,
 .vnbus-slider::-webkit-slider-thumb:active {
-    cursor: grabbing;
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.12) !important;
 }
 input[type="range"]::-moz-range-thumb,
 .vnbus-slider::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    cursor: grab;
-}
-input[type="range"]::-moz-range-thumb:active,
-.vnbus-slider::-moz-range-thumb:active {
-    cursor: grabbing;
-    background: #ffffff !important;
-    border: 2px solid #000000 !important;
-    box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.1) !important;
+    background: var(--background) !important;
+    border: 2px solid var(--primary) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
 }
 
-/* ===== CUSTOM CHECKBOX (Light Mode) ===== */
+/* 18. Custom Checkbox (shadcn/ui Checkbox: 16px rounded-[4px]) */
 .custom-cb-box {
-    background-color: #ffffff !important;
-    border: 1.5px solid #18181b !important;
+    background-color: var(--background) !important;
+    border: 1px solid var(--primary) !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
 .custom-cb-input:hover ~ .custom-cb-box,
 label:hover .custom-cb-box {
-    border-color: #000000 !important;
-    background-color: #f4f4f5 !important;
+    background-color: var(--accent) !important;
 }
 .custom-cb-input:checked ~ .custom-cb-box {
-    background-color: #000000 !important;
-    border-color: #000000 !important;
-    color: #ffffff !important;
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
 }
 .custom-cb-box i {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
 .custom-cb-input:checked ~ .custom-cb-box i {
     opacity: 1 !important;
     transform: scale(1) !important;
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
 
-/* ===== HISTOGRAM (Light Mode) ===== */
+/* 19. Histogram */
 .admin-hist-box,
 #histogram-panel {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #ffffff !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--card) !important;
 }
 .hist-canvas-box {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #ffffff !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--card) !important;
 }
 .hist-grid-line {
-    background-color: #18181b !important;
-    border-color: #d4d4d8 !important;
+    background-color: var(--foreground) !important;
+    border-color: var(--border) !important;
 }
 .hist-loading-overlay {
     background-color: rgba(255, 255, 255, 0.85) !important;
-    color: #52525b !important;
+    color: var(--muted-foreground) !important;
 }
 .admin-hist-stat-item {
-    border: 1px solid #d4d4d8 !important;
-    background-color: #f9fafb !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--muted) !important;
 }
 
-/* No-scroll & disabled styles */
+/* 20. No-scroll & Disabled */
 html.no-scroll,
 body.no-scroll {
     overflow: hidden !important;
 }
-
 input:disabled, select:disabled, textarea:disabled {
-    background-color: #f4f4f5 !important;
-    color: #71717a !important;
-    border-color: #d4d4d8 !important;
+    background-color: var(--muted) !important;
+    color: var(--muted-foreground) !important;
+    border-color: var(--border) !important;
     cursor: not-allowed !important;
+    opacity: 0.6 !important;
 }
 
-/* Fix các modal có bố cục Flex Header / Body / Footer cố định */
+/* 21. Flex Modals & Route Selector */
 #route-edit-modal > #route-edit-content,
 #route-selector-modal > #route-selector-content,
 #route-delete-modal > #route-delete-content {
@@ -755,7 +802,6 @@ input:disabled, select:disabled, textarea:disabled {
     flex-direction: column !important;
     max-height: 85vh !important;
 }
-
 #route-edit-modal > #route-edit-content > .overflow-y-auto,
 #route-selector-modal > #route-selector-content > #route-selector-items {
     flex: 1 1 0% !important;
@@ -764,37 +810,35 @@ input:disabled, select:disabled, textarea:disabled {
     overflow-y: auto !important;
 }
 
-/* Tuyến được chọn trong selector - Giao diện sáng: Nền đen chữ trắng */
 .selected-route-card {
-    background-color: #000000 !important;
-    color: #ffffff !important;
-    border-color: #000000 !important;
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
 }
 .selected-route-card span:not(.route-status-badge),
 .selected-route-card i {
-    color: #ffffff !important;
+    color: var(--primary-foreground) !important;
 }
 .selected-route-card .route-path-label {
     color: #a1a1aa !important;
 }
 .selected-route-card .route-status-badge {
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    border-color: #ffffff !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+    border-color: var(--background) !important;
 }
 .selected-route-card button,
 .selected-route-card a {
-    border-color: #ffffff !important;
-    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: var(--primary-foreground) !important;
     background-color: transparent !important;
 }
 .selected-route-card button:hover,
 .selected-route-card a:hover {
-    background-color: #ffffff !important;
-    color: #000000 !important;
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
 }
 
-/* Route Selector Inputs Caret & Cursor */
 .caret-transparent,
 #up-route,
 #info-route,
@@ -811,50 +855,40 @@ input:disabled, select:disabled, textarea:disabled {
     -webkit-user-select: none !important;
 }
 
-
-
-
-
-
-
-
-
-
-/* HoyuShot EXIF thanks notice */
 #up-hoyushot-thanks {
-    color: #52525b;
+    color: var(--muted-foreground);
 }
 #up-hoyushot-thanks a {
-    color: #000000;
+    color: var(--foreground);
     text-decoration: underline !important;
 }
 #up-hoyushot-thanks a:hover {
     opacity: 0.75;
 }
 
-/* Vehicle Hero Banner (Light Mode) */
+/* 22. Vehicle Hero Banner */
 .vehicle-hero-banner {
-    background-color: #000000 !important;
-    color: #ffffff !important;
-    border-color: #000000 !important;
+    background-color: #09090b !important;
+    color: #fafafa !important;
+    border-color: var(--border) !important;
 }
 .vehicle-hero-banner * {
     box-sizing: border-box;
 }
 .vehicle-hero-fade {
-    background: linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0) 100%) !important;
+    background: linear-gradient(to top, #09090b 0%, rgba(9, 9, 11, 0.8) 50%, rgba(9, 9, 11, 0) 100%) !important;
 }
 .vehicle-hero-badge {
-    background-color: rgba(0, 0, 0, 0.75) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
+    background-color: rgba(9, 9, 11, 0.75) !important;
+    color: #fafafa !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
 }
 .vehicle-hero-badge:hover {
-    background-color: #000000 !important;
-    border-color: #ffffff !important;
+    background-color: #09090b !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
-/* ===== LEAFLET FLAT UI POPUP (LIGHT MODE) ===== */
+/* 23. Leaflet Popup */
 .leaflet-popup-content-wrapper {
     background: transparent !important;
     border: none !important;
@@ -871,183 +905,8 @@ input:disabled, select:disabled, textarea:disabled {
     line-height: normal !important;
 }
 
-/* ===== 3D MECHANICAL TACTILE BUTTONS & CLICKABLE BOXES (LIGHT MODE) ===== */
-:is(
-    button.border,
-    button.bg-black,
-    button[class^="bg-"]:not(.bg-transparent),
-    button[class*=" bg-"]:not(.bg-transparent),
-    a.border,
-    a.bg-black,
-    a[class^="bg-"]:not(.bg-transparent),
-    a[class*=" bg-"]:not(.bg-transparent),
-    div[onclick]:not([id$="-modal"]):not([onclick^="event.stopPropagation"]),
-    div.cursor-pointer:not([id$="-modal"]),
-    .pref-option,
-    .page-btn:not(.dots),
-    .route-selector-item,
-    .selected-route-card,
-    .donate-preset-btn,
-    .supporter-modal-user-box,
-    #home-supporters-action-card,
-    #adm-photo-grid-toggle-bar button,
-    #set-menu-main button,
-    #set-menu-account button,
-    #set-menu-docs button,
-    #newsboard-toc button,
-    #btn-crop-toggle-ruler,
-    #btn-toggle-ruler,
-    .custom-cb-box,
-    .caret-transparent
-):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline) {
-    border-width: 1.5px !important;
-    border-color: #a1a1aa !important;
-    box-shadow: 0 3px 0 0 #d4d4d8 !important;
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, border-color 0.15s ease !important;
-}
-
-/* Trạng thái đang bật / đã chọn: nổi khối rõ trên đế 3D */
-:is(
-    button.bg-black,
-    a.bg-black,
-    .pref-option.bg-black,
-    .page-btn.active,
-    .selected-route-card,
-    .donate-preset-btn.border-black,
-    #home-supporters-action-card,
-    #adm-photo-grid-toggle-bar button.bg-black,
-    #set-menu-main button.bg-black,
-    #set-menu-account button.bg-black,
-    #set-menu-docs button.bg-black,
-    #newsboard-toc button.bg-black,
-    #btn-crop-toggle-ruler.bg-black,
-    .custom-cb-input:checked ~ .custom-cb-box
-):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *) {
-    border-color: #18181b !important;
-    box-shadow: 0 3px 0 0 #3f3f46 !important;
-}
-
-/* Hiệu ứng nhấn lún cơ học (:active) */
-:is(
-    button.border,
-    button.bg-black,
-    button[class^="bg-"]:not(.bg-transparent),
-    button[class*=" bg-"]:not(.bg-transparent),
-    a.border,
-    a.bg-black,
-    a[class^="bg-"]:not(.bg-transparent),
-    a[class*=" bg-"]:not(.bg-transparent),
-    div[onclick]:not([id$="-modal"]):not([onclick^="event.stopPropagation"]),
-    div.cursor-pointer:not([id$="-modal"]),
-    .pref-option,
-    .page-btn:not(.dots),
-    .route-selector-item,
-    .selected-route-card,
-    .donate-preset-btn,
-    .supporter-modal-user-box,
-    #home-supporters-action-card,
-    #adm-photo-grid-toggle-bar button,
-    #set-menu-main button,
-    #set-menu-account button,
-    #set-menu-docs button,
-    #newsboard-toc button,
-    #btn-crop-toggle-ruler,
-    #btn-toggle-ruler,
-    .caret-transparent
-):not(:disabled):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline):active,
-label:active .custom-cb-box {
-    transform: translateY(2px) !important;
-    box-shadow: 0 1px 0 0 #d4d4d8 !important;
-}
-
-:is(
-    button.bg-black,
-    a.bg-black,
-    .pref-option.bg-black,
-    .page-btn.active,
-    .selected-route-card,
-    .donate-preset-btn.border-black,
-    #home-supporters-action-card,
-    #adm-photo-grid-toggle-bar button.bg-black,
-    #set-menu-main button.bg-black,
-    #set-menu-account button.bg-black,
-    #set-menu-docs button.bg-black,
-    #newsboard-toc button.bg-black,
-    #btn-crop-toggle-ruler.bg-black
-):not(:disabled):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):active,
-label:active .custom-cb-input:checked ~ .custom-cb-box {
-    box-shadow: 0 1px 0 0 #3f3f46 !important;
-}
-
-button:disabled,
-.page-btn:disabled {
-    box-shadow: none !important;
-    transform: none !important;
-}
-
-.history-table tr.history-guest-blur-row + tr > td {
-    border-top: 1px solid #d4d4d8 !important;
-}
-
-/* Colored inline alerts & buttons: match 3D border & shadow color to alert/button color */
-:is(.bg-red-50, .bg-red-100, #denial-reason-box):not(.rounded-full) {
-    border: 1.5px solid #fca5a5 !important;
-    box-shadow: 0 3px 8px rgba(239, 68, 68, 0.12), 0 3px 0 0 #fca5a5 !important;
-}
-:is(.bg-red-50, .bg-red-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
-    box-shadow: 0 1px 0 0 #fca5a5 !important;
-}
-:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700) {
-    border-color: #b91c1c !important;
-    box-shadow: 0 3px 0 0 #991b1b !important;
-}
-:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700):not(:disabled):active {
-    box-shadow: 0 1px 0 0 #991b1b !important;
-}
-
-:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):not(.rounded-full) {
-    border: 1.5px solid #fcd34d !important;
-    box-shadow: 0 3px 8px rgba(245, 158, 11, 0.12), 0 3px 0 0 #fcd34d !important;
-}
-:is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
-    box-shadow: 0 1px 0 0 #fcd34d !important;
-}
-
-:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(.rounded-full) {
-    border: 1.5px solid #86efac !important;
-    box-shadow: 0 3px 8px rgba(34, 197, 94, 0.12), 0 3px 0 0 #86efac !important;
-}
-:is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
-    box-shadow: 0 1px 0 0 #86efac !important;
-}
-:is(button, a):is(.bg-green-600, .bg-emerald-600) {
-    border-color: #15803d !important;
-    box-shadow: 0 3px 0 0 #166534 !important;
-}
-:is(button, a):is(.bg-green-600, .bg-emerald-600):not(:disabled):active {
-    box-shadow: 0 1px 0 0 #166534 !important;
-}
-
-:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):not(.rounded-full) {
-    border: 1.5px solid #93c5fd !important;
-    box-shadow: 0 3px 8px rgba(59, 130, 246, 0.12), 0 3px 0 0 #93c5fd !important;
-}
-:is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):is(button, a, div[onclick], div.cursor-pointer):not(:disabled):active {
-    box-shadow: 0 1px 0 0 #93c5fd !important;
-}
-:is(button, a).bg-blue-600 {
-    border-color: #1d4ed8 !important;
-    box-shadow: 0 3px 0 0 #1e40af !important;
-}
-:is(button, a).bg-blue-600:not(:disabled):active {
-    box-shadow: 0 1px 0 0 #1e40af !important;
-}
-
 #denial-improvement-box:not([open]) {
-    border: 1.5px solid transparent !important;
-    border-bottom-width: 4.5px !important;
-    background-image: linear-gradient(to right, #fdf2f8, #eff6ff), linear-gradient(to right, #f9a8d4, #93c5fd) !important;
-    background-origin: border-box !important;
-    background-clip: padding-box, border-box !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--muted) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
