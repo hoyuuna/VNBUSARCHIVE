@@ -200,6 +200,12 @@ div[id$="-modal"]:not(.hidden) {
 .data-table td:not(:last-child), .data-table th:not(:last-child) {
     border-right: none !important;
 }
+.info-table .label, .data-table .label {
+    background-color: var(--card) !important;
+    color: var(--muted-foreground) !important;
+    font-weight: 500 !important;
+    border-right: none !important;
+}
 .info-table th, .data-table th, .history-table th {
     background-color: #fafafa !important;
     color: var(--muted-foreground) !important;
@@ -359,10 +365,20 @@ select:focus {
     border-color: var(--border) !important;
 }
 
-/* 11. Vehicle Type Icon & Watermark Preview */
+/* 11. Vehicle Type Icon, Pref Option & Watermark Preview */
 #btn-type-bus.bg-black .icon-bg,
 #btn-type-coach.bg-black .icon-bg {
     background-color: rgba(255, 255, 255, 0.15) !important;
+}
+.pref-option.bg-black > div:first-child {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+.pref-option.bg-black > div:first-child i {
+    color: var(--primary-foreground) !important;
+}
+.pref-option.bg-black p {
+    color: #d4d4d8 !important;
 }
 
 #preview-container {
