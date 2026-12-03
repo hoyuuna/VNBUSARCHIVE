@@ -197,14 +197,12 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
     letter-spacing: -0.025em !important;
 }
 
-.nav-link, #nav-admin, #nav-admin * {
-    color: var(--foreground) !important;
-}
 .nav-link {
+    color: var(--foreground) !important;
     border-radius: 0.375rem !important;
     transition: background-color 0.15s ease, color 0.15s ease !important;
 }
-.nav-link:hover, #nav-admin:hover, #nav-admin:hover * {
+.nav-link:hover {
     background-color: var(--accent) !important;
     color: var(--accent-foreground) !important;
 }
