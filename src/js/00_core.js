@@ -107,110 +107,102 @@ window.addEventListener('error', function(event) {
 
 
 
-const initCoreHeader = () => {
-    const header = document.querySelector('header');
-    if (!header) return;
-    if (!header.classList.contains('transition-transform')) {
-        header.classList.add('transition-transform', 'duration-300');
+app.sidebar = {
+    isOpen: typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+    _userToggledOnDesktop: false,
+    toggle: (force = null, isUserAction = true) => {
+        const isDesktop = window.innerWidth >= 1024;
+        const nextState = typeof force === 'boolean' ? force : !app.sidebar.isOpen;
+        app.sidebar.isOpen = nextState;
+        if (isDesktop && isUserAction) app.sidebar._userToggledOnDesktop = true;
+
+        const sidebar = document.getElementById('main-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const pill = document.getElementById('sidebar-hamburger-pill');
+
+        document.body.classList.toggle('sidebar-open', nextState);
+        document.body.classList.toggle('sidebar-open-desktop', nextState && isDesktop);
+
+        if (sidebar) {
+            sidebar.setAttribute('aria-hidden', nextState ? 'false' : 'true');
+        }
+        if (backdrop) {
+            if (nextState && !isDesktop) {
+                backdrop.classList.remove('hidden');
+            } else {
+                backdrop.classList.add('hidden');
+            }
+        }
+        if (pill) {
+            pill.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+        }
+        if (typeof window !== 'undefined' && app.map && app.map.instance && typeof app.map.instance.invalidateSize === 'function') {
+            setTimeout(() => { try { app.map.instance.invalidateSize(); } catch (e) {} }, 310);
+        }
+    },
+    nav: (path) => {
+        if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
+        if (app.utils && app.utils.navigate) app.utils.navigate(path);
+    },
+    openNewsboard: () => {
+        if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
+        if (app.newsboard && app.newsboard.open) app.newsboard.open();
+    },
+    updateActive: (rawPath = null) => {
+        const path = (rawPath || window.location.pathname || '/').split('?')[0];
+        const items = document.querySelectorAll('#main-sidebar [data-nav-route]');
+        items.forEach(el => {
+            const target = el.getAttribute('data-nav-route');
+            let isMatch = false;
+            if (target === '/') {
+                isMatch = path === '/' || path === '';
+            } else if (target && target !== 'newsboard') {
+                isMatch = path === target || path.startsWith(target + '/');
+            }
+            el.classList.toggle('sidebar-item-active', isMatch);
+        });
     }
-    const headerInner = header.querySelector(':scope > div');
+};
 
-    let lastScrollY = window.scrollY;
-    let lastScrollDirection = 'up';
-    let isMouseNearTop = false;
-    const threshold = 50; 
-    const scrollDelta = 8;
-
-    const checkHeaderState = () => {
-        const currentScrollY = window.scrollY;
-        const isSearchFocused = document.activeElement && document.activeElement.id === 'search-input';
-        const userMenu = document.getElementById('user-dropdown');
-        const isUserMenuOpen = userMenu && userMenu.classList.contains('opacity-100');
-        const filterMenu = document.getElementById('search-filter-menu');
-        const isFilterMenuOpen = filterMenu && filterMenu.classList.contains('active');
-        const searchSuggestions = document.getElementById('main-search-suggestions');
-        const isSuggestionsOpen = searchSuggestions && searchSuggestions.classList.contains('active');
-        const isHoveringCard = headerInner && headerInner.matches(':hover');
-
-        if (isSearchFocused || isUserMenuOpen || isFilterMenuOpen || isSuggestionsOpen || isHoveringCard || isMouseNearTop) {
-            header.style.transform = 'translateY(0)';
-            return;
-        }
-
-        if (currentScrollY <= threshold) {
-            header.style.transform = 'translateY(0)';
-            return;
-        }
-
-        if (lastScrollDirection === 'down') {
-            header.style.transform = 'translateY(-100%)';
-        } else {
-            header.style.transform = 'translateY(0)';
+const initCoreHeader = () => {
+    const syncPillScroll = () => {
+        const pill = document.getElementById('sidebar-hamburger-pill');
+        if (pill) {
+            pill.classList.toggle('is-scrolled', window.scrollY > 24);
         }
     };
 
-    const syncHeader = () => {
-        checkHeaderState();
-        if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
-    };
+    let wasDesktop = window.innerWidth >= 1024;
+    app.sidebar.toggle(wasDesktop, false);
+    app.sidebar.updateActive();
+    syncPillScroll();
 
     let scrollTicking = false;
     window.addEventListener('scroll', () => {
-        const currentScrollY = window.scrollY;
-        const diff = currentScrollY - lastScrollY;
-        if (Math.abs(diff) >= scrollDelta) {
-            lastScrollDirection = diff > 0 ? 'down' : 'up';
-            lastScrollY = currentScrollY;
-        }
         if (!scrollTicking) {
             window.requestAnimationFrame(() => {
-                syncHeader();
+                syncPillScroll();
                 scrollTicking = false;
             });
             scrollTicking = true;
         }
     }, { passive: true });
 
-    document.addEventListener('click', () => {
-        setTimeout(syncHeader, 50);
-    });
-
-    document.addEventListener('focusout', () => {
-        setTimeout(syncHeader, 50);
-    });
-
-    document.addEventListener('mousemove', (e) => {
-        const wasNearTop = isMouseNearTop;
-        if (e.clientY <= 12) {
-            isMouseNearTop = true;
-        } else {
-            isMouseNearTop = false;
-        }
-        if (wasNearTop !== isMouseNearTop) {
-            syncHeader();
-        }
-    });
-
-    document.addEventListener('mouseleave', () => {
-        if (isMouseNearTop) {
-            isMouseNearTop = false;
-            syncHeader();
-        }
-    });
-
-    if (headerInner) {
-        headerInner.addEventListener('mouseenter', () => {
-            syncHeader();
-        });
-        headerInner.addEventListener('mouseleave', () => {
-            syncHeader();
-        });
-    }
-
     let resizeTicking = false;
     window.addEventListener('resize', () => {
         if (!resizeTicking) {
             window.requestAnimationFrame(() => {
+                const isDesktop = window.innerWidth >= 1024;
+                if (isDesktop !== wasDesktop) {
+                    wasDesktop = isDesktop;
+                    if (isDesktop && !app.sidebar._userToggledOnDesktop) {
+                        app.sidebar.toggle(true, false);
+                    } else if (!isDesktop) {
+                        app.sidebar.toggle(false, false);
+                    } else {
+                        app.sidebar.toggle(app.sidebar.isOpen, false);
+                    }
+                }
                 if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
                 resizeTicking = false;
             });
@@ -300,13 +292,7 @@ Object.assign(window.app, {
                     const container = document.getElementById('toast-container');
                     if (!container) return;
                     const GAP = 16;
-                    const header = document.querySelector('header');
-                    if (!header || header.style.display === 'none' || (header.style.transform || '').includes('-100%')) {
-                        container.style.top = `calc(env(safe-area-inset-top, 0px) + ${GAP}px)`;
-                        return;
-                    }
-                    // offsetHeight đã gồm padding-top (safe-area) nên đúng bằng đáy card header
-                    container.style.top = `${header.offsetHeight + GAP}px`;
+                    container.style.top = `calc(env(safe-area-inset-top, 0px) + ${GAP}px)`;
                 },
                 show: (type, title, message, duration = 10000, onClickAction = null, opts = {}) => {
                     const container = document.getElementById('toast-container');
@@ -4752,12 +4738,13 @@ cleanupState: () => {
                         if (hIcon) hIcon.classList.remove('hidden');
                     }
 dropdown.innerHTML = `
-                         <a href="/profile" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-address-card w-5 text-center mr-1"></i> Hồ sơ của tôi</a>
-                         <button onclick="app.settings.open()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-gear w-5 text-center mr-1"></i> Cài đặt</button>
-                         <a href="/help" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-book-open w-5 text-center mr-1"></i> Trung tâm hỗ trợ</a>
-                         <a href="/contact" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-headset w-5 text-center mr-1"></i> Liên hệ hỗ trợ</a>
-                         <button onclick="app.auth.logout()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-bold"><i class="fa-solid fa-right-from-bracket w-5 text-center mr-1"></i> Đăng xuất</button>
+                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-address-card w-4 text-center shrink-0"></i><span class="truncate">Hồ sơ của tôi</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left text-xs font-medium transition-colors"><i class="fa-solid fa-gear w-4 text-center shrink-0"></i><span class="truncate">Cài đặt</span></button>
+                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-book-open w-4 text-center shrink-0"></i><span class="truncate">Trung tâm hỗ trợ</span></a>
+                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-headset w-4 text-center shrink-0"></i><span class="truncate">Liên hệ hỗ trợ</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.auth.logout()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left text-xs font-medium text-red-500 transition-colors"><i class="fa-solid fa-right-from-bracket w-4 text-center shrink-0"></i><span class="truncate">Đăng xuất</span></button>
                      `;
+                    if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                     app.auth.close();
                     if (app.role === 'admin' || app.role === 'manager') {
                         document.getElementById('nav-admin').classList.remove('hidden');
@@ -4783,12 +4770,13 @@ dropdown.innerHTML = `
                     app.avatarUrl = null;
                     app.role = 'user';
 dropdown.innerHTML = `
-                         <a href="/auth" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-arrow-right-to-bracket w-5 text-center mr-1"></i> Đăng nhập</a>
-                         <a href="/auth" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-user-plus w-5 text-center mr-1"></i> Tạo tài khoản</a>
-                         <button onclick="app.settings.open()" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-gear w-5 text-center mr-1"></i> Cài đặt</button>
-                         <a href="/help" class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 border-b border-gray-100 font-bold"><i class="fa-solid fa-book-open w-5 text-center mr-1"></i> Trung tâm hỗ trợ</a>
-                         <a href="/contact" class="w-full text-left block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 font-bold"><i class="fa-solid fa-headset w-5 text-center mr-1"></i> Liên hệ hỗ trợ</a>
+                         <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-arrow-right-to-bracket w-4 text-center shrink-0"></i><span class="truncate">Đăng nhập</span></a>
+                         <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-user-plus w-4 text-center shrink-0"></i><span class="truncate">Tạo tài khoản</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left text-xs font-medium transition-colors"><i class="fa-solid fa-gear w-4 text-center shrink-0"></i><span class="truncate">Cài đặt</span></button>
+                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-book-open w-4 text-center shrink-0"></i><span class="truncate">Trung tâm hỗ trợ</span></a>
+                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-headset w-4 text-center shrink-0"></i><span class="truncate">Liên hệ hỗ trợ</span></a>
                      `;
+                    if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                 }
                 if (app.auth && app.auth.updateUUIDBox) app.auth.updateUUIDBox();
                 

@@ -390,17 +390,17 @@ Object.assign(window.app, {
                     document.getElementById(sugId).classList.remove('active');
                     app.search.triggerMainSuggestion('', inputEl.id, sugId);
                 };
-                document.getElementById('search-input').addEventListener('keydown', function (e) {
+                document.getElementById('search-input')?.addEventListener('keydown', function (e) {
                     if (e.key === 'Enter') { document.getElementById('main-search-suggestions').classList.remove('active'); app.handleSearch(true, 'search-input'); }
                     if (e.key === 'Escape') clearSearchInput(e.target, 'main-search-suggestions');
                 });
-                document.getElementById('search-input').addEventListener('input', function (e) {
+                document.getElementById('search-input')?.addEventListener('input', function (e) {
                     const val = e.target.value;
                     const pageInp = document.getElementById('page-search-input');
                     if (pageInp && document.activeElement === e.target) pageInp.value = val;
                     app.search.triggerMainSuggestion(val.trim(), 'search-input', 'main-search-suggestions');
                 });
-                document.getElementById('search-input').addEventListener('focus', function (e) {
+                document.getElementById('search-input')?.addEventListener('focus', function (e) {
                     app.search.triggerMainSuggestion(e.target.value.trim(), 'search-input', 'main-search-suggestions');
                 });
                 const pageSearchInput = document.getElementById('page-search-input');

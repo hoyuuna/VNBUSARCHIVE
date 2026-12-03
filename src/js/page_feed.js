@@ -90,13 +90,24 @@ Object.assign(window.app, {
                     const searchBox = document.getElementById('header-search-box');
                     const headerSpacer = document.getElementById('header-spacer');
                     const mainHeader = document.querySelector('header');
+                    const hamburgerPill = document.getElementById('sidebar-hamburger-pill');
+                    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
                     
                     if (id === 'auth') {
+                        document.body.classList.add('auth-view-active');
                         if (mainHeader) mainHeader.style.display = 'none';
+                        if (hamburgerPill) hamburgerPill.style.display = 'none';
+                        if (sidebarBackdrop) sidebarBackdrop.style.display = 'none';
                         if (headerSpacer) headerSpacer.style.display = 'none';
                     } else {
-                        if (mainHeader) { mainHeader.style.display = ''; mainHeader.style.transform = 'translateY(0)'; }
+                        document.body.classList.remove('auth-view-active');
+                        if (mainHeader) { mainHeader.style.display = ''; mainHeader.style.transform = ''; }
+                        if (hamburgerPill) hamburgerPill.style.display = '';
+                        if (sidebarBackdrop) sidebarBackdrop.style.display = '';
                         if (headerSpacer) headerSpacer.style.display = '';
+                        if (app.sidebar && app.sidebar.updateActive) {
+                            app.sidebar.updateActive(window.location.pathname);
+                        }
                         
                         const footer = document.querySelector('footer');
                         if (footer) {
@@ -115,27 +126,12 @@ Object.assign(window.app, {
                             }
                         }
                         
-                        if (['upload', 'search', 'mobile-upload', 'map', 'support-us'].includes(id)) {
-                            if (searchBox) searchBox.classList.add('hidden');
-                            if (headerSpacer) {
-                                headerSpacer.classList.remove('h-28');
-                                headerSpacer.classList.add('h-20');
-                            }
-                            if (id === 'upload') {
-                                app.upload.fetchRequirements();
-                                app.upload.checkQuota();
-                                app.upload.checkAndPromptDraft();
-
-                                app.utils.resetTurnstile('#upload .cf-turnstile');
-                            }
-                        } else {
-                            if (searchBox) searchBox.classList.remove('hidden');
-                            if (headerSpacer) {
-                                headerSpacer.classList.remove('h-20');
-                                headerSpacer.classList.add('h-28');
-                            }
+                        if (id === 'upload') {
+                            app.upload.fetchRequirements();
+                            app.upload.checkQuota();
+                            app.upload.checkAndPromptDraft();
+                            app.utils.resetTurnstile('#upload .cf-turnstile');
                         }
-                        // Header vừa đổi chiều cao (ẩn/hiện ô tìm kiếm): toast đang hiển thị trượt theo để giữ đúng khoảng đệm
                         if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
                     }
                     if (id === 'upload' && !app.user) { app.utils.navigate('/auth'); return; }

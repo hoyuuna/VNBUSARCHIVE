@@ -1737,23 +1737,8 @@ html.theme-dark .ct-icon {
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* FIX LỖI ANIMATION: Loại bỏ #user-dropdown khỏi transform:none để không bị lệch tâm */
         .filter-menu.active, .notification-dropdown.active {
             transform: none !important;
-        }
-
-        /* LUÔN CĂN GIỮA VÀ THÊM ANIMATION RƠI XUỐNG CHO USER DROPDOWN */
-        #user-dropdown {
-            left: 50% !important;
-            translate: 0 0 !important;
-        }
-        #user-dropdown.opacity-100 {
-            transform: translateX(-50%) translateY(0) !important;
-            translate: 0 0 !important;
-        }
-        #user-dropdown.opacity-0 {
-            transform: translateX(-50%) translateY(-16px) !important;
-            translate: 0 0 !important;
         }
 
         /* 3. CUSTOM CHECKBOX (.custom-cb-box) */
@@ -1835,17 +1820,6 @@ html.theme-dark .ct-icon {
         body.theme-dark .custom-cb-input:disabled ~ .custom-cb-box {
             opacity: 0.5 !important;
             cursor: not-allowed !important;
-        }
-
-        /* Làm trong suốt các nút bấm bên trong để không che mất kính */
-        #user-dropdown a, #user-dropdown button {
-            
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
-            transition: background-color 0.2s ease;
-        }
-
-        #user-dropdown a:hover, #user-dropdown button:hover {
-            background-color: rgba(0, 0, 0, 0.04) !important;
         }
 
         /* 3. NỀN BÊN NGOÀI POPUP CẢNH BÁO (Trong suốt hoàn toàn, chỉ giữ Blur) */
@@ -2260,7 +2234,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796305475847" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796310290195" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -2282,6 +2256,8 @@ html.theme-dark .ct-icon {
         html.app-discontinued-mode #loading-screen,
         html.app-discontinued-mode #app-container,
         html.app-discontinued-mode header,
+        html.app-discontinued-mode #sidebar-hamburger-pill,
+        html.app-discontinued-mode #sidebar-backdrop,
         html.app-discontinued-mode footer,
         html.app-discontinued-mode #header-spacer {
             display: none !important;
@@ -3422,123 +3398,77 @@ html.theme-dark .ct-icon {
 
         </div>
 
-        <header class="fixed top-0 left-0 right-0 z-[2000] flex justify-center px-4 pointer-events-none transition-transform duration-300" style="z-index: 2000 !important; padding-top: calc(1rem + env(safe-area-inset-top, 0px));">
-            <div
-                class="w-full max-w-7xl bg-white/80  border border-white/20 shadow-island rounded-2xl pointer-events-auto transition-all duration-300 relative">
-                <div class="flex flex-wrap lg:flex-nowrap justify-between items-center px-4 py-2 lg:h-16">
-                    <a href="/" id="header-logo" class="header-logo-container flex items-center cursor-pointer lg:mb-0 mr-auto no-underline shrink-0">
-                        <span id="header-logo-text" class="header-logo-text font-watermark">VNBUSARCHIVE</span>
-                        <!-- TODO: Change back to previous logo later: https://ik.imagekit.io/hoyuuna/Logo/logo304.png -->
-                        <img id="header-logo-img" src="/media/vnba.png" alt="VNBUSARCHIVE"
-                            class="header-logo-img" decoding="async">
-                    </a>
+        <!-- FLOATING HAMBURGER PILL (Visible when sidebar is closed) -->
+        <button id="sidebar-hamburger-pill" type="button" onclick="app.sidebar.toggle(true)" aria-label="Mở menu điều hướng">
+            <span class="sidebar-pill-icon">
+                <i class="fa-solid fa-bars text-base"></i>
+            </span>
+            <span id="sidebar-pill-logo">
+                <span class="header-logo-text font-watermark text-sm">VNBUSARCHIVE</span>
+                <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-5 w-auto object-contain ml-1.5" decoding="async">
+            </span>
+        </button>
 
-                    <nav
-                        class="flex gap-4 text-sm font-semibold text-gray-600 items-center order-2 lg:order-3 ml-2 lg:ml-6 shrink-0">
-                        <button onclick="app.utils.navigate('/map')" class="nav-link flex items-center gap-1">
-                            <i class="fa-solid fa-map-location-dot lg:mr-0.5"></i> <span class="hidden lg:inline">Bản đồ</span>
-                        </button>
+        <!-- MOBILE BLUR BACKDROP -->
+        <div id="sidebar-backdrop" onclick="app.sidebar.toggle(false)" class="hidden fixed inset-0 z-[1999] bg-black/40 backdrop-blur-md lg:hidden transition-opacity duration-200"></div>
 
-                        <button onclick="app.newsboard.open()" class="nav-link relative cursor-pointer flex items-center gap-1">
-                            <i class="fa-solid fa-bell lg:mr-0.5"></i>
-                            <span class="hidden lg:inline">Bảng tin</span>
-                        </button>
+        <!-- FLOATING ROUNDED SIDEBAR -->
+        <header id="main-sidebar" class="fixed inset-3 lg:inset-auto lg:top-4 lg:left-4 lg:bottom-4 lg:w-64 z-[2000] rounded-2xl lg:rounded-xl border border-gray-200 bg-white/95 shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" style="z-index: 2000 !important;">
+            <!-- Top Logo + Collapse Button -->
+            <div class="flex items-center justify-between px-4 py-3.5 border-b border-gray-200 shrink-0">
+                <a href="/" id="header-logo" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="header-logo-container flex items-center cursor-pointer no-underline shrink-0">
+                    <span id="header-logo-text" class="header-logo-text font-watermark">VNBUSARCHIVE</span>
+                    <img id="header-logo-img" src="/media/vnba.png" alt="VNBUSARCHIVE" class="header-logo-img" decoding="async">
+                </a>
+                <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu" class="sidebar-collapse-btn w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-100 transition-colors shrink-0">
+                    <i class="fa-solid fa-xmark text-base lg:hidden"></i>
+                    <i class="fa-solid fa-angles-left text-sm hidden lg:inline"></i>
+                </button>
+            </div>
 
+            <!-- Main Navigation Items -->
+            <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-sm font-medium">
+                <button type="button" data-nav-route="/" onclick="app.sidebar.nav('/')" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
+                    <i class="fa-solid fa-house w-4 text-center shrink-0"></i>
+                    <span class="flex-1 truncate">Trang chủ</span>
+                </button>
 
-                        <div class="relative flex items-center" id="user-menu-container">
-                            <button onclick="app.ui.toggleUserMenu()" class="nav-link relative flex items-center gap-1 cursor-pointer">
-                                <img id="nav-user-avatar" src="" loading="lazy" decoding="async" class="hidden shrink-0 rounded-full object-cover lg:mr-0.5" style="width: 14px !important; height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
-                                <span id="nav-user-icon-wrapper" class="flex items-center"><i id="nav-user-icon" class="fa-solid fa-circle-user lg:mr-0.5"></i></span>
-                                <span id="nav-username" class="hidden lg:inline">Tài khoản</span>
-                            </button>
-                            <div id="user-dropdown" class="absolute top-full left-1/2 mt-2 w-48 border border-black dark:border-white rounded-lg bg-white dark:bg-black z-[9000] overflow-hidden transform opacity-0 -translate-y-4 pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-top" style="z-index: 2100 !important;">
+                <button type="button" data-nav-route="/search" onclick="app.sidebar.nav('/search')" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
+                    <i class="fa-solid fa-magnifying-glass w-4 text-center shrink-0"></i>
+                    <span class="flex-1 truncate">Tìm kiếm</span>
+                    <kbd class="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded border border-gray-200 text-gray-400">Ctrl K</kbd>
+                </button>
 
-                            </div>
-                        </div>
-                        <a href="/admin" id="nav-admin"
-                            class="hidden nav-link transition-colors duration-200 flex items-center gap-1">
-                            <i id="nav-admin-icon" class="fa-solid fa-shield-halved lg:mr-0.5"></i> <span
-                                class="hidden lg:inline">Admin</span>
-                        </a>
-                        <a href="/upload"
-                            class="text-white bg-black px-4 py-2 rounded-md hover:bg-gray-800 transition shadow-sm text-xs lg:text-sm">
-                            <i class="fa-solid fa-upload lg:mr-1"></i> <span class="hidden lg:inline">Đăng ảnh</span>
-                        </a>
-                    </nav>
+                <button type="button" data-nav-route="/map" onclick="app.sidebar.nav('/map')" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
+                    <i class="fa-solid fa-map-location-dot w-4 text-center shrink-0"></i>
+                    <span class="flex-1 truncate">Bản đồ</span>
+                </button>
 
-<div id="header-search-box"
-                             class="w-full lg:w-auto order-3 lg:order-2 mt-3 lg:mt-0 flex items-center border border-gray-200 rounded-md bg-gray-50/50 relative focus-within:ring-2 focus-within:ring-black/10 focus-within:bg-white transition-all">
-                         <div class="relative w-full lg:w-64 flex items-center">
-                             <input type="text" id="search-input" placeholder="Tìm kiếm..." autocomplete="one-time-code"
-                                  class="peer px-3 py-2 lg:pr-14 text-sm outline-none w-full bg-transparent placeholder-gray-400">
-                             <!-- Advanced Modules Container (Hidden by default) -->
-                             <div id="header-advanced-modules" class="hidden absolute inset-0 flex items-center gap-1 overflow-x-auto pb-1 pl-2 pr-2 bg-transparent z-20">
-                                 <button onclick="app.search.openAdvancedFilter()" class="shrink-0 text-[11px] font-bold text-gray-500 bg-white border border-gray-200 hover:border-gray-300 hover:text-black rounded px-2 py-1 shadow-sm transition">
-                                     + Thêm bộ lọc
-                                 </button>
-                             </div>
-                             <!-- Icon Ctrl K (Hoạt động bằng CSS: tự động ẩn/trượt ra khi có text) -->
-                             <div id="header-ctrl-k" class="absolute right-2 hidden lg:flex items-center gap-1 pointer-events-none transition-all duration-300 opacity-0 translate-x-2 peer-placeholder-shown:opacity-100 peer-placeholder-shown:translate-x-0 z-10">
-                                 <kbd class="bg-white border border-gray-200 rounded px-1.5 py-[1px] text-[10px] font-bold text-gray-400 shadow-sm font-sans">Ctrl</kbd>
-                                 <kbd class="bg-white border border-gray-200 rounded px-1.5 py-[1px] text-[10px] font-bold text-gray-400 shadow-sm font-sans">K</kbd>
-                             </div>
-                         </div>
-                         <div id="main-search-suggestions" class="suggestion-box" style="top: calc(100% + 4px);"></div>
+                <button type="button" data-nav-route="newsboard" onclick="app.sidebar.openNewsboard()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
+                    <i class="fa-solid fa-bell w-4 text-center shrink-0"></i>
+                    <span class="flex-1 truncate">Bảng tin</span>
+                </button>
 
-                        <button id="btn-clear-search" onclick="if(app.search) app.search.clearAdvancedFilters(); app.utils.navigate('/')"
-                            class="hidden text-gray-400 hover:text-red-500 px-2">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
+                <a href="/admin" id="nav-admin" data-nav-route="/admin" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="hidden sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
+                    <i id="nav-admin-icon" class="fa-solid fa-shield-halved w-4 text-center shrink-0"></i>
+                    <span class="flex-1 truncate">Admin</span>
+                </a>
 
-                        <div class="relative border-l border-gray-200 self-stretch flex items-center">
-                            <button id="btn-filter-toggle" onclick="app.search.toggleFilter()"
-                                class="text-gray-500 hover:text-black px-3 py-2 transition-colors"
-                                title="Bộ lọc tìm kiếm">
-                                <i class="fa-solid fa-filter"></i>
-                            </button>
-                            <div id="search-filter-menu" class="filter-menu">
-                                <div class="px-3 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                                    Tìm kiếm theo:</div>
-                                <div class="filter-item selected" onclick="app.search.setFilter('all')"
-                                    data-filter="all">
-                                    <span>Tất cả</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('plate')" data-filter="plate">
-                                    <span>Biển kiểm soát</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('route')" data-filter="route">
-                                    <span>Mã số tuyến</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('operator')"
-                                    data-filter="operator">
-                                    <span>Đơn vị vận hành</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('model')" data-filter="model">
-                                    <span>Dòng xe</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('location')" data-filter="location">
-                                    <span>Vị trí chụp</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('uploader')"
-                                    data-filter="uploader">
-                                    <span>Người đăng</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('camera')" data-filter="camera">
-                                    <span>Thiết bị chụp</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                                <div class="filter-item" onclick="app.search.setFilter('advanced')" data-filter="advanced">
-                                    <span>Nâng cao</span> <i class="fa-solid fa-check opacity-0 check-icon"></i>
-                                </div>
-                            </div>
-                        </div>
+                <a href="/upload" data-nav-route="/upload" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="sidebar-nav-item sidebar-upload-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors mt-2">
+                    <i class="fa-solid fa-upload w-4 text-center shrink-0"></i>
+                    <span class="flex-1 truncate">Đăng ảnh</span>
+                </a>
+            </nav>
 
-                        <button onclick="app.handleSearch(true, 'search-input')"
-                            class="text-gray-500 px-3 py-2 hover:text-black transition-colors">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                    </div>
+            <!-- Account Section (Expanded at bottom of sidebar) -->
+            <div class="border-t border-gray-200 px-3 py-3 shrink-0">
+                <div class="flex items-center gap-2.5 px-2.5 py-2 mb-1.5">
+                    <img id="nav-user-avatar" src="" loading="lazy" decoding="async" class="hidden shrink-0 rounded-full object-cover" style="width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important;">
+                    <span id="nav-user-icon-wrapper" class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-600 shrink-0"><i id="nav-user-icon" class="fa-solid fa-circle-user text-sm"></i></span>
+                    <span id="nav-username" class="text-xs font-semibold truncate">Tài khoản</span>
                 </div>
-                <!-- 👇 DÁN VÀO ĐÂY: KHAY CHỨA TOAST ĐÃ ĐƯỢC CHUYỂN XUỐNG CUỐI TRANG 👇 -->
+                <div id="user-dropdown" class="flex flex-col gap-0.5 text-sm">
+                </div>
             </div>
         </header>
 
@@ -3765,7 +3695,7 @@ html.theme-dark .ct-icon {
                 </div>
             </div>
         </div>
-        <div id="header-spacer" class="h-28 lg:h-24 transition-all duration-300"></div>
+        <div id="header-spacer" class="h-16 lg:h-4 transition-all duration-300"></div>
 
         <main class="max-w-7xl mx-auto px-4 py-6 min-h-screen">
 
@@ -6721,11 +6651,8 @@ html.theme-dark .ct-icon {
                 // Nếu đang ở màn hình Tìm kiếm mở rộng, ưu tiên focus ô ở giữa màn hình
                 if (searchView && searchView.classList.contains('active') && pageInput) {
                     pageInput.focus();
-                }
-                // Ngược lại focus ô Header (nếu nó không bị ẩn)
-                else if (headerInput && headerBox && !headerBox.classList.contains('hidden')) {
-                    headerInput.focus();
-                    window.scrollTo({ top: 0, behavior: 'smooth' }); // Tự động cuộn lên đầu trang
+                } else if (window.app && app.utils && app.utils.navigate) {
+                    app.utils.navigate('/search');
                 }
             }
         });
@@ -8386,7 +8313,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.5aa1b6da7eba.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.383bada8017d.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
