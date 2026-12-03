@@ -411,12 +411,35 @@ select {
     border-radius: 0.375rem !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
-input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(#page-search-input):focus,
 textarea:focus,
 select:focus {
     border-color: var(--ring) !important;
     box-shadow: 0 0 0 3px rgba(212, 212, 216, 0.15) !important;
     outline: none !important;
+}
+#page-search-input,
+#page-search-input:focus {
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    background: transparent !important;
+}
+#page-search-box {
+    border-radius: 0.5rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+#page-search-box:focus-within {
+    border-color: var(--ring) !important;
+    box-shadow: 0 0 0 3px rgba(212, 212, 216, 0.15) !important;
+    background-color: var(--background) !important;
+}
+#page-search-box > button:last-child {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-top-right-radius: 0.45rem !important;
+    border-bottom-right-radius: 0.45rem !important;
+    box-shadow: none !important;
 }
 
 /* 8. Auth Page */

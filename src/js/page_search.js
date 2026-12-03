@@ -887,6 +887,22 @@ Object.assign(window.app, {
                 clearRecentSearches: () => {
                     localStorage.removeItem('vnbus_recent_searches');
                     app.search.renderPopularVehicles();
+                },
+                clearInputAndReset: () => {
+                    const pInp = document.getElementById('page-search-input');
+                    if (pInp) pInp.value = '';
+                    document.getElementById('page-search-suggestions')?.classList.remove('active');
+                    document.getElementById('btn-page-clear-search')?.classList.add('hidden');
+                    if (typeof app.search.clearAdvancedFilters === 'function') {
+                        app.search.clearAdvancedFilters();
+                    }
+                    app.lastSearchQuery = null;
+                    if (window.location.search) {
+                        app.utils.navigate('/search');
+                    } else {
+                        app.search.renderPopularVehicles();
+                        if (pInp) pInp.focus();
+                    }
                 }
             }
 });

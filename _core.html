@@ -4065,7 +4065,7 @@ html.theme-dark .ct-icon {
             <div id="search" class="view-section">
                 <!-- KHUNG SEARCH GIỮA TRANG (Y HỆT HEADER NHƯNG TO HƠN) -->
                 <div class="max-w-2xl mx-auto mb-8 relative z-40">
-                    <div class="w-full flex items-center border border-gray-200 rounded-md bg-gray-50/50 relative focus-within:ring-2 focus-within:ring-black/10 focus-within:bg-white transition-all h-12 md:h-14">
+                    <div id="page-search-box" class="w-full flex items-center border border-gray-200 rounded-lg bg-gray-50/50 relative focus-within:bg-white transition-all h-12 md:h-14">
 
                         <div class="relative w-full flex items-center h-full pl-1">
                             <input type="text" id="page-search-input" placeholder="Tìm kiếm..." autocomplete="one-time-code" class="peer px-3 py-2 text-base md:text-lg outline-none w-full bg-transparent placeholder-gray-400 font-medium h-full">
@@ -4099,7 +4099,7 @@ html.theme-dark .ct-icon {
                         <div id="page-search-suggestions" class="suggestion-box" style="top: calc(100% + 4px);"></div>
 
                         <!-- Nút Xóa Chữ (X) -->
-                        <button id="btn-page-clear-search" onclick="if(app.search) app.search.clearAdvancedFilters(); app.utils.navigate('/')" class="hidden text-gray-400 hover:text-red-500 px-3 md:px-4 h-full flex items-center justify-center border-l border-transparent">
+                        <button id="btn-page-clear-search" type="button" onclick="if(app.search && app.search.clearInputAndReset) app.search.clearInputAndReset();" class="hidden text-gray-400 hover:text-red-500 px-3 md:px-4 h-full flex items-center justify-center border-l border-transparent">
                             <i class="fa-solid fa-xmark text-lg"></i>
                         </button>
 
