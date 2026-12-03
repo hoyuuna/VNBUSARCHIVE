@@ -71,133 +71,79 @@ body, body.theme-dark, body.theme-light {
     box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.55) !important;
 }
 
-/* Floating Sidebar & Hamburger Pill (Dark Mode) */
-@media (min-width: 1024px) {
-    body {
-        transition: padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    body.sidebar-open-desktop:not(.auth-view-active) {
-        padding-left: 272px;
-    }
-}
-
-#main-sidebar {
-    background-color: rgba(9, 9, 11, 0.96) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+/* Floating shadcn/ui Sidebar & Pill (Dark Mode) */
+#vnb-sidebar {
+    background-color: #09090b !important;
     border: 1px solid var(--border) !important;
     box-shadow: 0 16px 32px -6px rgba(0, 0, 0, 0.75) !important;
-}
-body:not(.sidebar-open) #main-sidebar {
-    transform: translateX(calc(-100% - 24px)) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-}
-body.sidebar-open #main-sidebar {
-    transform: translateX(0) !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-}
-
-#sidebar-hamburger-pill {
-    position: fixed;
-    top: calc(1rem + env(safe-area-inset-top, 0px));
-    left: 1rem;
-    z-index: 2050;
-    height: 44px;
-    min-width: 44px;
-    padding: 0;
-    border-radius: 0.75rem !important;
-    display: inline-flex;
-    align-items: center;
-    overflow: hidden;
-    background-color: rgba(9, 9, 11, 0.78) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid var(--border) !important;
     color: var(--foreground) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
-    transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.15s ease !important;
 }
-#sidebar-hamburger-pill:hover {
-    background-color: rgba(24, 24, 27, 0.92) !important;
+.vnb-sidebar-header {
+    border-bottom: 1px solid var(--border) !important;
 }
-body.sidebar-open #sidebar-hamburger-pill {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    transform: scale(0.92) !important;
-}
-.sidebar-pill-icon {
-    width: 42px;
-    height: 42px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-#sidebar-pill-logo {
-    display: inline-flex;
-    align-items: center;
-    white-space: nowrap;
-    overflow: hidden;
-    max-width: 220px;
-    padding-right: 14px;
-    opacity: 1;
-    transform: translateX(0);
-    transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, padding-right 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-}
-#sidebar-hamburger-pill.is-scrolled #sidebar-pill-logo {
-    max-width: 0 !important;
-    opacity: 0 !important;
-    padding-right: 0 !important;
-    transform: translateX(-10px) !important;
-}
-
-#sidebar-collapse-btn-ext {
-    background-color: rgba(9, 9, 11, 0.78) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid var(--border) !important;
+.vnb-brand-text {
     color: var(--foreground) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
 }
-#sidebar-collapse-btn-ext:hover {
-    background-color: var(--accent) !important;
-}
-.sidebar-nav-item {
+.vnb-mobile-close {
     color: var(--muted-foreground) !important;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
 }
-.sidebar-nav-item:not(.sidebar-item-active):hover {
+.vnb-mobile-close:hover {
     background-color: var(--accent) !important;
     color: var(--accent-foreground) !important;
 }
-.sidebar-nav-item.sidebar-item-active {
-    background-color: var(--primary) !important;
-    color: var(--primary-foreground) !important;
+#vnb-sidebar-pill,
+#vnb-sidebar-collapse {
+    background-color: rgba(9, 9, 11, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--foreground) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
+}
+#vnb-sidebar-pill:hover,
+#vnb-sidebar-collapse:hover {
+    background-color: var(--accent) !important;
+}
+.vnb-nav-label {
+    color: var(--muted-foreground) !important;
+}
+.vnb-nav-btn {
+    color: #a1a1aa !important;
+    background-color: transparent !important;
+}
+.vnb-nav-btn:not(.is-active):hover {
+    background-color: #27272a !important;
+    color: #fafafa !important;
+}
+.vnb-nav-btn.vnb-logout-btn:not(.is-active):hover {
+    background-color: rgba(127, 29, 29, 0.25) !important;
+    color: #f87171 !important;
+}
+.vnb-nav-btn.is-active {
+    background-color: #fafafa !important;
+    color: #18181b !important;
     font-weight: 600 !important;
 }
-.sidebar-nav-item.sidebar-item-active i,
-.sidebar-nav-item.sidebar-item-active span {
-    color: var(--primary-foreground) !important;
+.vnb-nav-btn.is-active i,
+.vnb-nav-btn.is-active span {
+    color: #18181b !important;
 }
-.sidebar-nav-item.sidebar-item-active kbd {
-    background-color: rgba(0, 0, 0, 0.12) !important;
-    border-color: rgba(0, 0, 0, 0.2) !important;
-    color: var(--primary-foreground) !important;
+.vnb-kbd {
+    background-color: #18181b !important;
+    border: 1px solid #27272a !important;
+    color: #a1a1aa !important;
 }
-#main-sidebar .sidebar-collapse-btn {
-    border: none !important;
-    box-shadow: none !important;
+.vnb-nav-btn.is-active .vnb-kbd {
+    background-color: rgba(0, 0, 0, 0.1) !important;
+    border-color: rgba(0, 0, 0, 0.18) !important;
+    color: #18181b !important;
 }
-#main-sidebar .sidebar-collapse-btn:hover {
-    background-color: var(--accent) !important;
-    color: var(--accent-foreground) !important;
+#vnb-sidebar-account {
+    border-top: 1px solid var(--border) !important;
 }
-#nav-admin.hidden {
-    display: none !important;
+#nav-user-icon-wrapper {
+    background-color: #27272a !important;
+    color: #a1a1aa !important;
 }
 
 footer {

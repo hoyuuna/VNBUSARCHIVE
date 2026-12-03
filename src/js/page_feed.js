@@ -87,22 +87,24 @@ Object.assign(window.app, {
                             app.auth.updateNativeAppAuthUI();
                         }
                     }
-                    const searchBox = document.getElementById('header-search-box');
                     const headerSpacer = document.getElementById('header-spacer');
-                    const mainHeader = document.querySelector('header');
-                    const hamburgerPill = document.getElementById('sidebar-hamburger-pill');
-                    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+                    const mainHeader = document.getElementById('vnb-sidebar');
+                    const hamburgerPill = document.getElementById('vnb-sidebar-pill');
+                    const collapseExt = document.getElementById('vnb-sidebar-collapse');
+                    const sidebarBackdrop = document.getElementById('vnb-sidebar-backdrop');
                     
                     if (id === 'auth') {
                         document.body.classList.add('auth-view-active');
                         if (mainHeader) mainHeader.style.display = 'none';
                         if (hamburgerPill) hamburgerPill.style.display = 'none';
+                        if (collapseExt) collapseExt.style.display = 'none';
                         if (sidebarBackdrop) sidebarBackdrop.style.display = 'none';
                         if (headerSpacer) headerSpacer.style.display = 'none';
                     } else {
                         document.body.classList.remove('auth-view-active');
-                        if (mainHeader) { mainHeader.style.display = ''; mainHeader.style.transform = ''; }
+                        if (mainHeader) mainHeader.style.display = '';
                         if (hamburgerPill) hamburgerPill.style.display = '';
+                        if (collapseExt) collapseExt.style.display = '';
                         if (sidebarBackdrop) sidebarBackdrop.style.display = '';
                         if (headerSpacer) headerSpacer.style.display = '';
                         if (app.sidebar && app.sidebar.updateActive) {

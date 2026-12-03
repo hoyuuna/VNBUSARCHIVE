@@ -2266,68 +2266,246 @@ html.theme-dark .ct-icon {
             display: flex !important;
         }
 
-        /* Core Sidebar & Pill positioning (theme colors in light.css / dark.css) */
+        /* ==========================================
+           VNBUSARCHIVE - SHADCN/UI FLOATING SIDEBAR
+        ========================================== */
         @media (min-width: 1024px) {
             body {
                 transition: padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             }
-            body.sidebar-open-desktop:not(.auth-view-active) {
+            body.vnb-sidebar-open-desktop:not(.auth-view-active) {
                 padding-left: 272px !important;
             }
         }
-        #sidebar-hamburger-pill {
+
+        #vnb-sidebar-pill {
             position: fixed;
-            top: calc(1rem + env(safe-area-inset-top, 0px));
-            left: 1rem;
+            top: calc(16px + env(safe-area-inset-top, 0px));
+            left: 16px;
             z-index: 2050;
-            height: 44px;
-            min-width: 44px;
+            height: 42px;
+            min-width: 42px;
+            padding: 0;
+            border-radius: 10px;
             display: inline-flex;
             align-items: center;
             overflow: hidden;
-            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.15s ease;
         }
-        body.sidebar-open #sidebar-hamburger-pill {
+        body.vnb-sidebar-open #vnb-sidebar-pill,
+        body.auth-view-active #vnb-sidebar-pill {
             opacity: 0 !important;
             pointer-events: none !important;
+            transform: scale(0.92) !important;
         }
-        #sidebar-hamburger-pill .sidebar-pill-icon {
-            width: 42px;
-            height: 42px;
+        #vnb-sidebar-pill .vnb-pill-icon {
+            width: 40px;
+            height: 40px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
         }
-        #sidebar-hamburger-pill.is-scrolled #sidebar-pill-logo {
+        #vnb-pill-brand {
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+            overflow: hidden;
+            max-width: 220px;
+            padding-right: 14px;
+            opacity: 1;
+            transform: translateX(0);
+            transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, padding-right 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #vnb-sidebar-pill.is-scrolled #vnb-pill-brand {
             max-width: 0 !important;
             opacity: 0 !important;
             padding-right: 0 !important;
+            transform: translateX(-10px) !important;
         }
-        #sidebar-collapse-btn-ext {
+
+        #vnb-sidebar-collapse {
             position: fixed;
-            top: calc(1rem + env(safe-area-inset-top, 0px));
-            left: 280px;
+            top: calc(16px + env(safe-area-inset-top, 0px));
+            left: 284px;
             z-index: 2040;
-            width: 40px;
-            height: 40px;
-            border-radius: 0.75rem;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: none;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
             transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease;
         }
-        body:not(.sidebar-open) #sidebar-collapse-btn-ext,
-        body.auth-view-active #sidebar-collapse-btn-ext,
-        body.auth-view-active #sidebar-hamburger-pill,
-        body.auth-view-active #main-sidebar {
-            opacity: 0 !important;
-            pointer-events: none !important;
-            transform: scale(0.92) !important;
+        @media (min-width: 1024px) {
+            #vnb-sidebar-collapse {
+                display: inline-flex;
+            }
         }
-        body:not(.sidebar-open) #main-sidebar {
-            transform: translateX(calc(-100% - 24px)) !important;
+        body:not(.vnb-sidebar-open) #vnb-sidebar-collapse,
+        body.auth-view-active #vnb-sidebar-collapse {
             opacity: 0 !important;
             pointer-events: none !important;
+            transform: scale(0.9) !important;
+        }
+
+        #vnb-sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1999;
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: opacity 0.22s ease;
+        }
+        @media (min-width: 1024px) {
+            #vnb-sidebar-backdrop {
+                display: none !important;
+            }
+        }
+
+        #vnb-sidebar {
+            position: fixed;
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 2000;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+        }
+        @media (min-width: 1024px) {
+            #vnb-sidebar {
+                top: 16px;
+                left: 16px;
+                right: auto;
+                bottom: 16px;
+                width: 256px;
+                border-radius: 12px;
+            }
+        }
+        body:not(.vnb-sidebar-open) #vnb-sidebar,
+        body.auth-view-active #vnb-sidebar {
+            transform: translateX(calc(-100% - 28px)) !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        body.vnb-sidebar-open:not(.auth-view-active) #vnb-sidebar {
+            transform: translateX(0) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        .vnb-sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            flex-shrink: 0;
+        }
+        .vnb-brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none !important;
+            cursor: pointer;
+        }
+        .vnb-brand-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.04em;
+            font-size: 15px;
+            line-height: 1;
+            white-space: nowrap;
+        }
+        .vnb-mobile-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        @media (min-width: 1024px) {
+            .vnb-mobile-close {
+                display: none !important;
+            }
+        }
+
+        #vnb-sidebar-nav {
+            flex: 1 1 0%;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .vnb-nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 2px 10px 6px;
+            user-select: none;
+        }
+        .vnb-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 7px;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.25;
+            border: none;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            text-decoration: none !important;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .vnb-nav-btn i {
+            width: 16px;
+            text-align: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .vnb-nav-btn.hidden {
+            display: none !important;
+        }
+        .vnb-kbd {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        #vnb-sidebar-account {
+            padding: 12px;
+            flex-shrink: 0;
+        }
+        .vnb-user-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px 8px;
+        }
+        #vnb-account-links {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
     </style>
 </head>
@@ -3462,81 +3640,79 @@ html.theme-dark .ct-icon {
 
         </div>
 
-        <!-- FLOATING HAMBURGER PILL (Visible when sidebar is closed) -->
-        <button id="sidebar-hamburger-pill" type="button" onclick="app.sidebar.toggle(true)" aria-label="Mở menu điều hướng">
-            <span class="sidebar-pill-icon">
+        <!-- FLOATING HAMBURGER PILL (Shown when sidebar is closed) -->
+        <button id="vnb-sidebar-pill" type="button" onclick="app.sidebar.toggle(true)" aria-label="Mở menu điều hướng">
+            <span class="vnb-pill-icon">
                 <i class="fa-solid fa-bars text-base"></i>
             </span>
-            <span id="sidebar-pill-logo">
+            <span id="vnb-pill-brand">
                 <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-5 w-auto object-contain mr-1.5 shrink-0" decoding="async">
-                <span class="header-logo-text font-watermark text-sm">VNBUSARCHIVE</span>
+                <span class="vnb-brand-text">VNBUSARCHIVE</span>
             </span>
         </button>
 
-        <!-- EXTERNAL DESKTOP COLLAPSE BUTTON (Visible outside sidebar when open on PC) -->
-        <button id="sidebar-collapse-btn-ext" type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu" class="hidden lg:inline-flex">
+        <!-- EXTERNAL DESKTOP COLLAPSE BUTTON -->
+        <button id="vnb-sidebar-collapse" type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu">
             <i class="fa-solid fa-angles-left text-sm"></i>
         </button>
 
         <!-- MOBILE BLUR BACKDROP -->
-        <div id="sidebar-backdrop" onclick="app.sidebar.toggle(false)" class="hidden fixed inset-0 z-[1999] bg-black/40 backdrop-blur-md lg:hidden transition-opacity duration-200"></div>
+        <div id="vnb-sidebar-backdrop" onclick="app.sidebar.toggle(false)" class="hidden"></div>
 
-        <!-- FLOATING ROUNDED SIDEBAR -->
-        <header id="main-sidebar" class="fixed inset-3 lg:inset-auto lg:top-4 lg:left-4 lg:bottom-4 lg:w-64 z-[2000] rounded-2xl lg:rounded-xl border border-gray-200 bg-white/95 shadow-xl flex flex-col overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" style="z-index: 2000 !important;">
-            <!-- Top Logo (Icon + Text) + Mobile Close Button -->
-            <div class="flex items-center justify-between px-4 py-3.5 border-b border-gray-200 shrink-0">
-                <a href="/" id="header-logo" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="flex items-center gap-2 cursor-pointer no-underline shrink-0">
-                    <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-7 w-auto object-contain shrink-0" decoding="async">
-                    <span class="header-logo-text font-watermark text-base">VNBUSARCHIVE</span>
+        <!-- FLOATING SHADCN/UI SIDEBAR -->
+        <header id="vnb-sidebar" aria-label="Menu chính">
+            <div class="vnb-sidebar-header">
+                <a href="/" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-brand-link">
+                    <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-6 w-auto object-contain shrink-0" decoding="async">
+                    <span class="vnb-brand-text">VNBUSARCHIVE</span>
                 </a>
-                <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Đóng menu" class="sidebar-collapse-btn w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-100 transition-colors shrink-0 lg:hidden">
+                <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Đóng menu" class="vnb-mobile-close">
                     <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
-            <!-- Main Navigation Items -->
-            <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-sm font-medium">
-                <button type="button" data-nav-route="/" onclick="app.sidebar.nav('/')" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
-                    <i class="fa-solid fa-house w-4 text-center shrink-0"></i>
-                    <span class="flex-1 truncate">Trang chủ</span>
+            <nav id="vnb-sidebar-nav">
+                <div class="vnb-nav-label">Điều hướng</div>
+
+                <button type="button" data-nav-route="/" onclick="app.sidebar.nav('/')" class="vnb-nav-btn">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Trang chủ</span>
                 </button>
 
-                <button type="button" data-nav-route="/search" onclick="app.sidebar.nav('/search')" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
-                    <i class="fa-solid fa-magnifying-glass w-4 text-center shrink-0"></i>
-                    <span class="flex-1 truncate">Tìm kiếm</span>
-                    <kbd class="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold rounded border border-gray-200 text-gray-400">Ctrl K</kbd>
+                <button type="button" data-nav-route="/search" onclick="app.sidebar.nav('/search')" class="vnb-nav-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Tìm kiếm</span>
+                    <kbd class="vnb-kbd hidden lg:inline-block">Ctrl K</kbd>
                 </button>
 
-                <button type="button" data-nav-route="/map" onclick="app.sidebar.nav('/map')" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
-                    <i class="fa-solid fa-map-location-dot w-4 text-center shrink-0"></i>
-                    <span class="flex-1 truncate">Bản đồ</span>
+                <button type="button" data-nav-route="/map" onclick="app.sidebar.nav('/map')" class="vnb-nav-btn">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Bản đồ</span>
                 </button>
 
-                <button type="button" data-nav-route="newsboard" onclick="app.sidebar.openNewsboard()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
-                    <i class="fa-solid fa-bell w-4 text-center shrink-0"></i>
-                    <span class="flex-1 truncate">Bảng tin</span>
+                <button type="button" data-nav-route="newsboard" onclick="app.sidebar.openNewsboard()" class="vnb-nav-btn">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Bảng tin</span>
                 </button>
 
-                <a href="/admin" id="nav-admin" data-nav-route="/admin" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="hidden sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
-                    <i id="nav-admin-icon" class="fa-solid fa-shield-halved w-4 text-center shrink-0"></i>
-                    <span class="flex-1 truncate">Admin</span>
+                <a href="/admin" id="nav-admin" data-nav-route="/admin" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="hidden vnb-nav-btn">
+                    <i id="nav-admin-icon" class="fa-solid fa-shield-halved"></i>
+                    <span>Admin</span>
                 </a>
 
-                <a href="/upload" data-nav-route="/upload" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left transition-colors">
-                    <i class="fa-solid fa-upload w-4 text-center shrink-0"></i>
-                    <span class="flex-1 truncate">Đăng ảnh</span>
+                <a href="/upload" data-nav-route="/upload" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn">
+                    <i class="fa-solid fa-upload"></i>
+                    <span>Đăng ảnh</span>
                 </a>
             </nav>
 
-            <!-- Account Section (Expanded at bottom of sidebar) -->
-            <div class="border-t border-gray-200 px-3 py-3 shrink-0">
-                <div class="flex items-center gap-2.5 px-2.5 py-2 mb-1.5">
-                    <img id="nav-user-avatar" src="" loading="lazy" decoding="async" class="hidden shrink-0 rounded-full object-cover" style="width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important;">
-                    <span id="nav-user-icon-wrapper" class="flex items-center justify-center w-6 h-6 rounded-full bg-gray-100 text-gray-600 shrink-0"><i id="nav-user-icon" class="fa-solid fa-circle-user text-sm"></i></span>
-                    <span id="nav-username" class="text-xs font-semibold truncate">Tài khoản</span>
+            <div id="vnb-sidebar-account">
+                <div class="vnb-user-row">
+                    <img id="nav-user-avatar" src="" loading="lazy" decoding="async" class="hidden shrink-0 rounded-full object-cover" style="width: 26px !important; height: 26px !important; max-width: 26px !important; max-height: 26px !important;">
+                    <span id="nav-user-icon-wrapper" class="flex items-center justify-center w-6 h-6 rounded-full shrink-0"><i id="nav-user-icon" class="fa-solid fa-circle-user text-base"></i></span>
+                    <span id="nav-username" class="text-[13px] font-semibold truncate">Tài khoản</span>
                 </div>
-                <div id="user-dropdown" class="flex flex-col gap-0.5 text-sm">
-                </div>
+                <div id="vnb-account-links"></div>
             </div>
         </header>
 

@@ -116,18 +116,16 @@ app.sidebar = {
         app.sidebar.isOpen = nextState;
         if (isDesktop && isUserAction) app.sidebar._userToggledOnDesktop = true;
 
-        const sidebar = document.getElementById('main-sidebar');
-        const backdrop = document.getElementById('sidebar-backdrop');
-        const pill = document.getElementById('sidebar-hamburger-pill');
+        const sidebar = document.getElementById('vnb-sidebar');
+        const backdrop = document.getElementById('vnb-sidebar-backdrop');
+        const pill = document.getElementById('vnb-sidebar-pill');
+        const extBtn = document.getElementById('vnb-sidebar-collapse');
 
-        document.body.classList.toggle('sidebar-open', nextState);
-        document.body.classList.toggle('sidebar-open-desktop', nextState && isDesktop);
+        document.body.classList.toggle('vnb-sidebar-open', nextState);
+        document.body.classList.toggle('vnb-sidebar-open-desktop', nextState && isDesktop);
 
         if (sidebar) {
             sidebar.setAttribute('aria-hidden', nextState ? 'false' : 'true');
-            sidebar.style.transform = nextState ? 'translateX(0)' : 'translateX(calc(-100% - 24px))';
-            sidebar.style.opacity = nextState ? '1' : '0';
-            sidebar.style.pointerEvents = nextState ? 'auto' : 'none';
         }
         if (backdrop) {
             if (nextState && !isDesktop) {
@@ -138,16 +136,12 @@ app.sidebar = {
         }
         if (pill) {
             pill.setAttribute('aria-expanded', nextState ? 'true' : 'false');
-            pill.style.opacity = nextState ? '0' : '1';
-            pill.style.pointerEvents = nextState ? 'none' : 'auto';
         }
-        const extBtn = document.getElementById('sidebar-collapse-btn-ext');
         if (extBtn) {
-            extBtn.style.opacity = (nextState && isDesktop) ? '1' : '0';
-            extBtn.style.pointerEvents = (nextState && isDesktop) ? 'auto' : 'none';
+            extBtn.setAttribute('aria-expanded', nextState ? 'true' : 'false');
         }
         if (typeof window !== 'undefined' && app.map && app.map.instance && typeof app.map.instance.invalidateSize === 'function') {
-            setTimeout(() => { try { app.map.instance.invalidateSize(); } catch (e) {} }, 310);
+            setTimeout(() => { try { app.map.instance.invalidateSize(); } catch (e) {} }, 300);
         }
     },
     nav: (path) => {
@@ -160,7 +154,7 @@ app.sidebar = {
     },
     updateActive: (rawPath = null) => {
         const path = (rawPath || window.location.pathname || '/').split('?')[0];
-        const items = document.querySelectorAll('#main-sidebar [data-nav-route]');
+        const items = document.querySelectorAll('#vnb-sidebar [data-nav-route]');
         items.forEach(el => {
             const target = el.getAttribute('data-nav-route');
             let isMatch = false;
@@ -169,14 +163,14 @@ app.sidebar = {
             } else if (target && target !== 'newsboard') {
                 isMatch = path === target || path.startsWith(target + '/');
             }
-            el.classList.toggle('sidebar-item-active', isMatch);
+            el.classList.toggle('is-active', isMatch);
         });
     }
 };
 
 const initCoreHeader = () => {
     const syncPillScroll = () => {
-        const pill = document.getElementById('sidebar-hamburger-pill');
+        const pill = document.getElementById('vnb-sidebar-pill');
         if (pill) {
             pill.classList.toggle('is-scrolled', window.scrollY > 24);
         }
@@ -4570,7 +4564,7 @@ cleanupState: () => {
 
     setUser: async (user) => {
                 app.user = user;
-                const dropdown = document.getElementById('user-dropdown');
+                const dropdown = document.getElementById('vnb-account-links');
                 if (user) {
                     let metaName = user.user_metadata?.username ||
                                    user.user_metadata?.full_name ||
@@ -4710,11 +4704,11 @@ cleanupState: () => {
                         if (hIcon) hIcon.classList.remove('hidden');
                     }
 dropdown.innerHTML = `
-                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-address-card w-4 text-center shrink-0"></i><span class="truncate">Hồ sơ của tôi</span></a>
-                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left text-xs font-medium transition-colors"><i class="fa-solid fa-gear w-4 text-center shrink-0"></i><span class="truncate">Cài đặt</span></button>
-                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-book-open w-4 text-center shrink-0"></i><span class="truncate">Trung tâm hỗ trợ</span></a>
-                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-headset w-4 text-center shrink-0"></i><span class="truncate">Liên hệ hỗ trợ</span></a>
-                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.auth.logout()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left text-xs font-medium text-red-500 transition-colors"><i class="fa-solid fa-right-from-bracket w-4 text-center shrink-0"></i><span class="truncate">Đăng xuất</span></button>
+                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
+                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
+                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.auth.logout()" class="vnb-nav-btn vnb-logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span></button>
                      `;
                     if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                     app.auth.close();
@@ -4742,11 +4736,11 @@ dropdown.innerHTML = `
                     app.avatarUrl = null;
                     app.role = 'user';
 dropdown.innerHTML = `
-                         <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-arrow-right-to-bracket w-4 text-center shrink-0"></i><span class="truncate">Đăng nhập</span></a>
-                         <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-user-plus w-4 text-center shrink-0"></i><span class="truncate">Tạo tài khoản</span></a>
-                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-left text-xs font-medium transition-colors"><i class="fa-solid fa-gear w-4 text-center shrink-0"></i><span class="truncate">Cài đặt</span></button>
-                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-book-open w-4 text-center shrink-0"></i><span class="truncate">Trung tâm hỗ trợ</span></a>
-                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="sidebar-nav-item w-full flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors"><i class="fa-solid fa-headset w-4 text-center shrink-0"></i><span class="truncate">Liên hệ hỗ trợ</span></a>
+                         <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>Đăng nhập</span></a>
+                         <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-user-plus"></i><span>Tạo tài khoản</span></a>
+                         <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
+                         <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
+                         <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
                      `;
                     if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                 }
