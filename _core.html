@@ -2295,10 +2295,14 @@ html.theme-dark .ct-icon {
             cursor: pointer;
             transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.15s ease;
         }
+        html, body, main {
+            overflow-x: clip;
+        }
         body.vnb-sidebar-open #vnb-sidebar-pill,
         body.auth-view-active #vnb-sidebar-pill,
         body.vnb-sidebar-open #vnb-floating-upload,
-        body.auth-view-active #vnb-floating-upload {
+        body.auth-view-active #vnb-floating-upload,
+        body.upload-view-active #vnb-floating-upload {
             opacity: 0 !important;
             pointer-events: none !important;
             transform: scale(0.92) !important;

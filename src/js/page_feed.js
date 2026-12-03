@@ -96,6 +96,7 @@ Object.assign(window.app, {
                     
                     if (id === 'auth') {
                         document.body.classList.add('auth-view-active');
+                        document.body.classList.remove('upload-view-active');
                         if (mainHeader) mainHeader.style.display = 'none';
                         if (hamburgerPill) hamburgerPill.style.display = 'none';
                         if (floatingUpload) floatingUpload.style.display = 'none';
@@ -104,6 +105,7 @@ Object.assign(window.app, {
                         if (headerSpacer) headerSpacer.style.display = 'none';
                     } else {
                         document.body.classList.remove('auth-view-active');
+                        document.body.classList.toggle('upload-view-active', id === 'upload' || id === 'mobile-upload');
                         if (mainHeader) mainHeader.style.display = '';
                         if (hamburgerPill) hamburgerPill.style.display = '';
                         if (floatingUpload) floatingUpload.style.display = '';
