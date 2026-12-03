@@ -1436,21 +1436,11 @@ closeCustomRolePrompt: () => {
                     
                     
                 },
-                toggleUserMenu: (forceOpen = null) => {
+                toggleUserMenu: () => {
                     const menu = document.getElementById('user-dropdown');
-                    if (!menu) return;
-                    const isOpen = menu.classList.contains('opacity-100');
-                    let willOpen = !isOpen;
-                    if (forceOpen === false) willOpen = false;
-                    if (willOpen) {
-                        menu.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-                        menu.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                    } else {
-                        menu.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                        menu.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-                    }
+                    if (menu) menu.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
                 },
-                closeUserDropdown: () => app.ui.toggleUserMenu(false)
+                closeUserDropdown: () => {}
             },
 
     maintenance: {

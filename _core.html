@@ -1527,7 +1527,7 @@ html.theme-dark .ct-icon {
             align-items: center;
             overflow: hidden;
             height: 2rem;
-            max-width: calc(100% - 195px);
+            max-width: none;
             white-space: nowrap;
             flex-shrink: 0;
             margin-right: auto !important;
@@ -2264,6 +2264,37 @@ html.theme-dark .ct-icon {
         }
         html.app-discontinued-mode #app-discontinued-screen {
             display: flex !important;
+        }
+
+        /* Core Sidebar & Pill positioning (theme colors in light.css / dark.css) */
+        #sidebar-hamburger-pill {
+            position: fixed;
+            top: calc(1rem + env(safe-area-inset-top, 0px));
+            left: 1rem;
+            z-index: 2050;
+            height: 44px;
+            min-width: 44px;
+            display: inline-flex;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        body.sidebar-open #sidebar-hamburger-pill {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        #sidebar-hamburger-pill .sidebar-pill-icon {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        #sidebar-hamburger-pill.is-scrolled #sidebar-pill-logo {
+            max-width: 0 !important;
+            opacity: 0 !important;
+            padding-right: 0 !important;
         }
     </style>
 </head>
@@ -3421,8 +3452,8 @@ html.theme-dark .ct-icon {
                     <img id="header-logo-img" src="/media/vnba.png" alt="VNBUSARCHIVE" class="header-logo-img" decoding="async">
                 </a>
                 <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu" class="sidebar-collapse-btn w-8 h-8 rounded-md flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-100 transition-colors shrink-0">
-                    <i class="fa-solid fa-xmark text-base lg:hidden"></i>
-                    <i class="fa-solid fa-angles-left text-sm hidden lg:inline"></i>
+                    <i class="fa-solid fa-xmark text-base block lg:hidden"></i>
+                    <i class="fa-solid fa-angles-left text-sm hidden lg:inline-block"></i>
                 </button>
             </div>
 

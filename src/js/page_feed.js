@@ -189,8 +189,9 @@ Object.assign(window.app, {
                         document.getElementById('hero-section').style.display = 'block';
                         document.getElementById('db-stats-section').style.display = 'block';
                         document.getElementById('grid-title').innerText = "Ảnh mới nhất được đăng";
-                        document.getElementById('search-input').value = "";
-                        document.getElementById('btn-clear-search').classList.add('hidden');
+                        const hSearchInp1 = document.getElementById('search-input');
+                        if (hSearchInp1) hSearchInp1.value = "";
+                        document.getElementById('btn-clear-search')?.classList.add('hidden');
                         document.getElementById('search-profile-cards').classList.add('hidden');
                         document.getElementById('load-more-cards-container')?.classList.add('hidden');
                         if (app.loadedCount >= 20) document.getElementById('load-more-container').classList.remove('hidden');
@@ -201,8 +202,9 @@ Object.assign(window.app, {
                     document.getElementById('hero-section').style.display = 'block';
                     document.getElementById('db-stats-section').style.display = 'block';
                     document.getElementById('grid-title').innerText = "Ảnh mới nhất được đăng";
-                    document.getElementById('search-input').value = "";
-                    document.getElementById('btn-clear-search').classList.add('hidden');
+                    const hSearchInp2 = document.getElementById('search-input');
+                    if (hSearchInp2) hSearchInp2.value = "";
+                    document.getElementById('btn-clear-search')?.classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
                     document.getElementById('search-profile-cards').classList.add('hidden');
                     document.getElementById('load-more-cards-container')?.classList.add('hidden');
