@@ -4718,6 +4718,13 @@ dropdown.innerHTML = `
                          <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.auth.logout()" class="vnb-nav-btn vnb-logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span></button>
                      `;
                     if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
+                    const floatBtn = document.getElementById('vnb-floating-upload');
+                    if (floatBtn) {
+                        floatBtn.setAttribute('href', '/upload');
+                        floatBtn.setAttribute('title', 'Đăng ảnh');
+                        floatBtn.setAttribute('aria-label', 'Đăng ảnh');
+                        floatBtn.innerHTML = '<i class="fa-solid fa-upload text-base"></i>';
+                    }
                     app.auth.close();
                     if (app.role === 'admin' || app.role === 'manager') {
                         document.getElementById('nav-admin').classList.remove('hidden');
@@ -4750,6 +4757,13 @@ dropdown.innerHTML = `
                          <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
                      `;
                     if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
+                    const floatBtnGuest = document.getElementById('vnb-floating-upload');
+                    if (floatBtnGuest) {
+                        floatBtnGuest.setAttribute('href', '/auth');
+                        floatBtnGuest.setAttribute('title', 'Đăng nhập');
+                        floatBtnGuest.setAttribute('aria-label', 'Đăng nhập');
+                        floatBtnGuest.innerHTML = '<i class="fa-solid fa-user text-base"></i>';
+                    }
                 }
                 if (app.auth && app.auth.updateUUIDBox) app.auth.updateUUIDBox();
                 

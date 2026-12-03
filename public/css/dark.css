@@ -504,6 +504,12 @@ select:focus {
 #newsboard-toc .bg-black, #set-menu-main button.bg-black, #set-menu-docs button.bg-black, #set-menu-account button.bg-black {
     background-color: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important;
 }
+#newsboard-toc .bg-black *, #set-menu-main button.bg-black *, #set-menu-docs button.bg-black *, #set-menu-account button.bg-black * {
+    color: var(--primary-foreground) !important;
+}
+#newsboard-toc .bg-black .text-gray-400, #newsboard-toc .bg-black .text-gray-500 {
+    color: #52525b !important;
+}
 #set-menu-main button.bg-black i, #set-menu-account button.bg-black i, #set-menu-docs button.bg-black i {
     color: var(--primary-foreground) !important;
 }
