@@ -836,8 +836,8 @@ Object.assign(window.app, {
                     const subHtml = list.slice(1).map((p, i) => renderTile(p, i + 1, false)).join('');
 
                     grid.innerHTML = `
-                        <div class="col-span-full bg-white border border-vbs-border rounded-lg shadow-sm overflow-hidden p-3 md:p-4">
-                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3">Phổ biến gần đây</h3>
+                        <div class="col-span-full mb-8">
+                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Phổ biến gần đây</h3>
                             <div class="flex flex-col md:flex-row gap-3">
                                 ${mainHtml}
                                 <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">

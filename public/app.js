@@ -695,8 +695,8 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                                 </div>
                             </div>
                         `},o=a.slice(0,5),i=n(o[0],0,!0),s=o.slice(1).map((r,l)=>n(r,l+1,!1)).join("");e.innerHTML=`
-                        <div class="col-span-full bg-white border border-vbs-border rounded-lg shadow-sm overflow-hidden p-3 md:p-4">
-                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3">Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
+                        <div class="col-span-full mb-8">
+                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
                             <div class="flex flex-col md:flex-row gap-3">
                                 ${i}
                                 <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
