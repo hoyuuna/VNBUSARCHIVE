@@ -74,6 +74,7 @@ body, body.theme-light {
     color: var(--accent-foreground) !important;
 }
 #vnb-sidebar-pill,
+#vnb-floating-upload,
 #vnb-sidebar-collapse {
     background-color: rgba(255, 255, 255, 0.8) !important;
     backdrop-filter: blur(14px) !important;
@@ -83,6 +84,7 @@ body, body.theme-light {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
 }
 #vnb-sidebar-pill:hover,
+#vnb-floating-upload:hover,
 #vnb-sidebar-collapse:hover {
     background-color: var(--accent) !important;
 }

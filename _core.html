@@ -2256,8 +2256,10 @@ html.theme-dark .ct-icon {
         html.app-discontinued-mode #loading-screen,
         html.app-discontinued-mode #app-container,
         html.app-discontinued-mode header,
-        html.app-discontinued-mode #sidebar-hamburger-pill,
-        html.app-discontinued-mode #sidebar-backdrop,
+        html.app-discontinued-mode #vnb-sidebar-pill,
+        html.app-discontinued-mode #vnb-floating-upload,
+        html.app-discontinued-mode #vnb-sidebar-collapse,
+        html.app-discontinued-mode #vnb-sidebar-backdrop,
         html.app-discontinued-mode footer,
         html.app-discontinued-mode #header-spacer {
             display: none !important;
@@ -2294,10 +2296,27 @@ html.theme-dark .ct-icon {
             transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.15s ease;
         }
         body.vnb-sidebar-open #vnb-sidebar-pill,
-        body.auth-view-active #vnb-sidebar-pill {
+        body.auth-view-active #vnb-sidebar-pill,
+        body.vnb-sidebar-open #vnb-floating-upload,
+        body.auth-view-active #vnb-floating-upload {
             opacity: 0 !important;
             pointer-events: none !important;
             transform: scale(0.92) !important;
+        }
+        #vnb-floating-upload {
+            position: fixed;
+            top: calc(16px + env(safe-area-inset-top, 0px));
+            right: 16px;
+            z-index: 2050;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.15s ease;
         }
         #vnb-sidebar-pill .vnb-pill-icon {
             width: 40px;
@@ -3670,6 +3689,11 @@ html.theme-dark .ct-icon {
                 <span class="vnb-brand-text">VNBUSARCHIVE</span>
             </span>
         </button>
+
+        <!-- FLOATING UPLOAD BUTTON (Opposite hamburger pill, shown only when sidebar is closed) -->
+        <a href="/upload" id="vnb-floating-upload" aria-label="Đăng ảnh" title="Đăng ảnh">
+            <i class="fa-solid fa-upload text-base"></i>
+        </a>
 
         <!-- EXTERNAL DESKTOP COLLAPSE BUTTON -->
         <button id="vnb-sidebar-collapse" type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu">

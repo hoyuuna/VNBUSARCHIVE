@@ -90,6 +90,7 @@ Object.assign(window.app, {
                     const headerSpacer = document.getElementById('header-spacer');
                     const mainHeader = document.getElementById('vnb-sidebar');
                     const hamburgerPill = document.getElementById('vnb-sidebar-pill');
+                    const floatingUpload = document.getElementById('vnb-floating-upload');
                     const collapseExt = document.getElementById('vnb-sidebar-collapse');
                     const sidebarBackdrop = document.getElementById('vnb-sidebar-backdrop');
                     
@@ -97,6 +98,7 @@ Object.assign(window.app, {
                         document.body.classList.add('auth-view-active');
                         if (mainHeader) mainHeader.style.display = 'none';
                         if (hamburgerPill) hamburgerPill.style.display = 'none';
+                        if (floatingUpload) floatingUpload.style.display = 'none';
                         if (collapseExt) collapseExt.style.display = 'none';
                         if (sidebarBackdrop) sidebarBackdrop.style.display = 'none';
                         if (headerSpacer) headerSpacer.style.display = 'none';
@@ -104,6 +106,7 @@ Object.assign(window.app, {
                         document.body.classList.remove('auth-view-active');
                         if (mainHeader) mainHeader.style.display = '';
                         if (hamburgerPill) hamburgerPill.style.display = '';
+                        if (floatingUpload) floatingUpload.style.display = '';
                         if (collapseExt) collapseExt.style.display = '';
                         if (sidebarBackdrop) sidebarBackdrop.style.display = '';
                         if (headerSpacer) headerSpacer.style.display = '';
