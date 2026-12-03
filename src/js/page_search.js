@@ -789,51 +789,60 @@ Object.assign(window.app, {
                         return;
                     }
 
-                    const cardsHtml = items.slice(0, 5).map((p, idx) => {
+                    const renderTile = (p, idx, isMain) => {
                         const rawPlate = app.utils.cleanText(p.license_plate || '');
                         const safeDisplayPlate = app.utils.displayPlate(rawPlate);
                         const safeAttrPlate = rawPlate.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                         let opName = app.utils.cleanText(p.operator || 'Đang cập nhật');
                         if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') opName = 'Dừng hoạt động';
-                        const routeNo = p.route_no && p.route_no.trim() !== 'Dừng hoạt động' ? app.utils.cleanText(p.route_no) : '';
-                        const imgUrl = app.utils.getProxiedUrl(p.url, idx === 0 ? 'main.jpg' : 'sub.jpg', idx === 0 ? 'full' : 'thumb');
-                        const isLead = idx === 0;
-                        const spanClass = isLead ? 'md:col-span-2 min-h-[210px] sm:min-h-[240px]' : 'min-h-[165px] sm:min-h-[190px]';
-                        const titleClass = isLead ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl';
+                        const imgUrl = app.utils.getProxiedUrl(p.url, isMain ? 'main.jpg' : 'sub.jpg', isMain ? 'full' : 'thumb');
 
-                        return `
-                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="vehicle-hero-banner group relative rounded-xl border bg-black text-white overflow-hidden cursor-pointer shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg flex items-end ${spanClass}">
-                                <img loading="${isLead ? 'eager' : 'lazy'}" decoding="async" src="${imgUrl}" onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${idx})" class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
-                                <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
-                                <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-                                    <span class="vehicle-hero-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-[11px] font-bold tracking-wide">#${idx + 1} Nổi bật 24h</span>
-                                    ${routeNo ? `<span class="vehicle-hero-badge inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[11px] font-semibold"><i class="fa-solid fa-route text-[10px]"></i> Tuyến ${routeNo}</span>` : ''}
-                                </div>
-                                <div class="relative w-full p-4 sm:p-5 z-20 flex items-end justify-between gap-3 pointer-events-none">
-                                    <div class="min-w-0 text-left">
-                                        <p class="text-[11px] text-zinc-300 font-medium truncate mb-0.5">${opName}</p>
-                                        <h4 class="${titleClass} font-black uppercase text-white tracking-tight leading-none truncate">${safeDisplayPlate}</h4>
+                        if (isMain) {
+                            return `
+                                <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
+                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                                        <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                                     </div>
-                                    <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-200 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5">
-                                        <span class="hidden sm:inline">Hồ sơ xe</span>
-                                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
-                                    </span>
+                                    <img fetchpriority="high" decoding="async" src="${imgUrl}"
+                                         onload="app.utils.handleImgLoad(this)"
+                                         onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
+                                         class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
+                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
+                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
+                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${opName}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        return `
+                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                                </div>
+                                <img decoding="async" src="${imgUrl}"
+                                     onload="app.utils.handleImgLoad(this)"
+                                     onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${idx})"
+                                     class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
+                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
+                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
+                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${opName}</p>
                                 </div>
                             </div>
                         `;
-                    }).join('');
+                    };
+
+                    const list = items.slice(0, 5);
+                    const mainHtml = renderTile(list[0], 0, true);
+                    const subHtml = list.slice(1).map((p, i) => renderTile(p, i + 1, false)).join('');
 
                     grid.innerHTML = `
-                        <div class="col-span-full space-y-3">
-                            <div class="flex items-center justify-between gap-2 px-0.5">
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid fa-fire text-sm text-gray-500"></i>
-                                    <h3 class="text-sm sm:text-base font-bold uppercase tracking-tight">Phổ biến gần đây</h3>
+                        <div class="col-span-full bg-white border border-vbs-border rounded-lg shadow-sm overflow-hidden p-3 md:p-4">
+                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3">Phổ biến gần đây</h3>
+                            <div class="flex flex-col md:flex-row gap-3">
+                                ${mainHtml}
+                                <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
+                                    ${subHtml}
                                 </div>
-                                <span class="text-[11px] font-medium text-gray-500">Top 5 xe xem nhiều 24h qua</span>
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                ${cardsHtml}
                             </div>
                         </div>
                     `;
