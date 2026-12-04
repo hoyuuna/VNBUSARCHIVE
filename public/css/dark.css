@@ -211,22 +211,24 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
     color: var(--accent-foreground) !important;
 }
 
-/* Primary button (.bg-black -> white bg, dark text in dark mode) */
+/* Primary button (.bg-black -> Frosted White Glass in Dark Mode) */
 .bg-black {
-    background-color: var(--primary) !important;
+    background-color: rgba(250, 250, 250, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
     font-weight: 500 !important;
 }
 .bg-black:hover {
-    background-color: #e4e4e7 !important;
+    background-color: rgba(255, 255, 255, 0.96) !important;
 }
 .bg-black i, .bg-black svg {
     color: var(--primary-foreground) !important;
     fill: var(--primary-foreground) !important;
 }
 
-/* Clean flat shadcn/ui buttons & interactive boxes */
+/* Unified Frosted-Glass & Pressed-Corner Button System (Dark Mode) */
 :is(
     button.border,
     button.bg-black,
@@ -251,18 +253,60 @@ a:hover, button:hover, [role="button"]:hover { text-decoration: none !important;
     #btn-crop-toggle-ruler,
     #btn-toggle-ruler,
     .caret-transparent
-):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(.underline) {
+):not(.rounded-full):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(#page-search-box button):not(.underline) {
     border-width: 1px !important;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.35) !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease !important;
+    border-radius: 10px !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, border-radius 0.15s ease, transform 0.12s ease, opacity 0.15s ease !important;
 }
 
-:is(button.border, a.border, .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600) {
-    border-color: var(--border) !important;
+:is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, button.bg-gray-100, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button) {
+    background-color: rgba(24, 24, 27, 0.72) !important;
+    border-color: #3f3f46 !important;
+    color: var(--foreground) !important;
 }
-:is(button.border, a.border, .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600):not(:disabled):hover {
-    background-color: var(--accent) !important;
-    color: var(--accent-foreground) !important;
+:is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, button.bg-gray-100, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button):not(:disabled):hover {
+    background-color: rgba(39, 39, 42, 0.88) !important;
+    border-color: #52525b !important;
+    color: var(--foreground) !important;
+}
+
+/* Pressed-together physical corner radius for horizontal button groups */
+:is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button):has(+ :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline)) {
+    border-top-right-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
+}
+:is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button) {
+    border-top-left-radius: 4px !important;
+    border-bottom-left-radius: 4px !important;
+}
+
+/* Pressed-together physical corner radius for vertical button stacks */
+.flex-col > :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline):has(+ :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline)) {
+    border-bottom-left-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
+}
+.flex-col > :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline) {
+    border-top-left-radius: 4px !important;
+    border-top-right-radius: 4px !important;
+}
+
+/* Sidebar nav buttons inherit pressed vertical stack radius */
+#vnb-sidebar-nav > .vnb-nav-btn,
+#vnb-account-links > .vnb-nav-btn {
+    border-radius: 10px !important;
+}
+#vnb-sidebar-nav > .vnb-nav-btn:not(.hidden):has(+ .vnb-nav-btn:not(.hidden)),
+#vnb-account-links > .vnb-nav-btn:not(.hidden):has(+ .vnb-nav-btn:not(.hidden)) {
+    border-bottom-left-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
+}
+#vnb-sidebar-nav > .vnb-nav-btn:not(.hidden) + .vnb-nav-btn:not(.hidden),
+#vnb-account-links > .vnb-nav-btn:not(.hidden) + .vnb-nav-btn:not(.hidden) {
+    border-top-left-radius: 4px !important;
+    border-top-right-radius: 4px !important;
 }
 
 button:disabled,
