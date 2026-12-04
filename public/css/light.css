@@ -95,18 +95,24 @@ body, body.theme-light {
 }
 .vnb-nav-btn {
     color: #52525b !important;
-    background-color: transparent !important;
+    background-color: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid #d4d4d8 !important;
 }
 .vnb-nav-btn:not(.is-active):hover {
-    background-color: #f4f4f5 !important;
+    background-color: rgba(244, 244, 245, 0.92) !important;
+    border-color: #a1a1aa !important;
     color: #09090b !important;
 }
 .vnb-nav-btn.vnb-logout-btn:not(.is-active):hover {
-    background-color: #fef2f2 !important;
+    background-color: rgba(254, 242, 242, 0.92) !important;
+    border-color: #fca5a5 !important;
     color: #dc2626 !important;
 }
 .vnb-nav-btn.is-active {
-    background-color: #18181b !important;
+    background-color: rgba(24, 24, 27, 0.88) !important;
+    border-color: rgba(24, 24, 27, 0.92) !important;
     color: #fafafa !important;
     font-weight: 600 !important;
 }
