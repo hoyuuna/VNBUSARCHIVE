@@ -48,6 +48,37 @@ body, body.theme-dark, body.theme-light {
     background-color: #18181b !important;
     color: var(--foreground) !important;
 }
+.bg-gray-200, .bg-zinc-200 {
+    background-color: #27272a !important;
+    color: var(--foreground) !important;
+}
+
+/* Tabs & Draggable & Admin Labels (Dark Mode) */
+.tab-btn {
+    color: var(--muted-foreground) !important;
+}
+.tab-btn:hover {
+    color: var(--foreground) !important;
+}
+.tab-btn.active {
+    color: var(--foreground) !important;
+    border-bottom-color: var(--foreground) !important;
+}
+.draggable-item.sortable-ghost {
+    background-color: var(--muted) !important;
+}
+.admin-label {
+    color: var(--muted-foreground) !important;
+}
+.data-table .value {
+    color: var(--foreground) !important;
+}
+.toast-card {
+    background-color: rgba(9, 9, 11, 0.9) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--border) !important;
+}
 
 .text-black, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600,
 .text-zinc-900, .text-zinc-800, .text-zinc-700, .text-zinc-600 {
@@ -453,16 +484,23 @@ div[id$="-modal"]:not(.hidden) {
 
 .suggestion-box, .filter-menu, .dropdown-menu {
     border: 1px solid var(--border) !important;
-    background-color: var(--popover) !important;
-    border-radius: 0.5rem !important;
+    background-color: rgba(9, 9, 11, 0.92) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-radius: 10px !important;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.65) !important;
     color: var(--popover-foreground) !important;
 }
-.suggestion-box .suggestion-item, .filter-menu button, .filter-menu a, .dropdown-menu button, .dropdown-menu a {
+.suggestion-box .suggestion-item, .filter-menu .filter-item, .filter-menu button, .filter-menu a, .dropdown-menu button, .dropdown-menu a {
     border-bottom: none !important;
-    border-radius: 0.375rem !important;
+    border-radius: 6px !important;
     color: var(--foreground) !important;
     transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+.filter-menu .filter-item span,
+.filter-menu .filter-item i,
+.suggestion-box .suggestion-item {
+    color: var(--foreground) !important;
 }
 .suggestion-box .suggestion-item:hover, .filter-menu .filter-item:hover, .filter-menu button:hover, .filter-menu a:hover,
 .dropdown-menu a:hover, .dropdown-menu button:hover {
@@ -662,8 +700,8 @@ select:focus {
 #btn-manager-add-blur:hover { background-color: var(--accent) !important; }
 
 .admin-card { border-color: var(--border) !important; background-color: var(--card) !important; border-radius: 0.5rem !important; }
-.admin-card-body { background-color: var(--card) !important; }
-.admin-card-header { border-bottom-color: var(--border) !important; }
+.admin-card-body { background-color: var(--card) !important; color: var(--foreground) !important; }
+.admin-card-header { background-color: #18181b !important; color: var(--foreground) !important; border-bottom-color: var(--border) !important; }
 .admin-input { border-color: var(--input) !important; }
 #admin-content .border-gray-200, #admin-content .border-y { border-color: var(--border) !important; }
 #admin-content .border-y { border-top: none !important; }
