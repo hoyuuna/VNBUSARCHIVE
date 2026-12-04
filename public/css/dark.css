@@ -505,11 +505,13 @@ div[id$="-modal"]:not(.hidden) {
     -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
 }
 .profile-photo-item > div.absolute {
-    background-color: rgba(24, 24, 27, 0.48) !important;
-    backdrop-filter: blur(14px) saturate(150%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    color: #fafafa !important;
+    background-color: rgba(24, 24, 27, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid #3f3f46 !important;
+    border-radius: 10px !important;
+    color: var(--foreground) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
 }
 .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20 {
     background-color: rgba(24, 24, 27, 0.65) !important;
