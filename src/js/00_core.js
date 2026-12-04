@@ -3973,9 +3973,10 @@ cleanupState: () => {
                         if (app.search && typeof app.search.renderPopularVehicles === 'function') {
                             app.search.renderPopularVehicles();
                         }
+                        window.scrollTo(0, 0);
                         setTimeout(() => {
                             const pInp = document.getElementById('page-search-input');
-                            if (pInp) pInp.focus();
+                            if (pInp) pInp.focus({ preventScroll: true });
                         }, 200);
                     }
                 } else {

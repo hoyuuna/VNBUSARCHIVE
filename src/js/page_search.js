@@ -933,7 +933,8 @@ Object.assign(window.app, {
                         window.history.pushState({}, '', '/search');
                     }
                     app.search.renderPopularVehicles();
-                    if (pInp) pInp.focus();
+                    window.scrollTo(0, 0);
+                    if (pInp) pInp.focus({ preventScroll: true });
                 }
             }
 });
