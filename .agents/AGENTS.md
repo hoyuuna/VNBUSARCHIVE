@@ -2,16 +2,29 @@
 
 **MANDATORY FIRST STEP:** Before responding to the user, answering any questions, or writing any code, read ALL markdown documents located in the `.agents/` directory (`AGENTS.md`, `js_map.md`, `security.md`).
 
-## UI and Color Palette Rules
-- Use only black, white, and gray for standard UI components. Red, yellow, and blue are reserved strictly for notification modals.
-- Always reuse existing designs (popups, modals) unless explicitly asked to create a new design.
-- **Button Border Radius & Consistency:** All general action buttons must use square-rounded corners (`rounded-md` or `rounded-lg`) rather than pill-shaped (`rounded-full`) to maintain visual consistency across the HoyuUI interface, unless explicitly instructed otherwise for circular icon buttons or avatars.
+## UI and Color Palette Rules (shadcn/ui Zinc + Frosted-Glass System)
+- **Design System:** Mimic **shadcn/ui (Zinc palette)** across the entire web app, combined with a unified **Frosted-Glass & Pressed-Corner Button System**. The old HoyuUI 3D mechanical tactile style (`border-width: 1.5px`, hard `0 3px 0 0` bottom shadows, `translateY(2px)` press) is **RETIRED**.
+- **Color Palette & CSS Tokens (`public/css/light.css` & `public/css/dark.css`):**
+  * **Light Mode:** `--background: #ffffff`, `--foreground: #09090b`, `--card: #ffffff`, `--muted: #f4f4f5`, `--muted-foreground: #71717a`, `--accent: #f4f4f5`, `--border: #e4e4e7`, `--input: #e4e4e7`, `--primary: #18181b`, `--primary-foreground: #fafafa`, `--ring: #a1a1aa` (soft focus ring `0 0 0 3px rgba(24, 24, 27, 0.08)`).
+  * **Dark Mode:** `--background: #09090b`, `--foreground: #fafafa`, `--card: #09090b`, `--muted: #27272a`, `--muted-foreground: #a1a1aa`, `--accent: #27272a`, `--border: #27272a`, `--input: #27272a`, `--primary: #fafafa`, `--primary-foreground: #18181b`, `--ring: #52525b` (soft focus ring `0 0 0 3px rgba(161, 161, 170, 0.12)`).
+  * Use monochrome zinc/black/white/gray for standard UI; reserve semantic colors (red, green, blue, amber) for alerts, status badges, and destructive/confirmation actions.
+- **Unified Frosted-Glass & Pressed-Corner Buttons:**
+  * **Glassmorphism:** Every standard, primary, sidebar, and semantic colored button uses a single-hue translucent background with `backdrop-filter: blur(12px–14px)` and a matching `1px solid` border:
+    - Normal / neutral buttons: Light `rgba(255, 255, 255, 0.76)` + `#d4d4d8` border; Dark `rgba(24, 24, 27, 0.72)` + `#3f3f46` border.
+    - Primary / active buttons (`.bg-black`, `.is-active`): Light `rgba(24, 24, 27, 0.86)` + dark border + `#fafafa` text; Dark `rgba(250, 250, 250, 0.86)` + white border + `#18181b` text.
+    - Colored buttons (`red`, `green`/`emerald`, `blue`/`indigo`, `amber`/`yellow`): translucent frosted `rgba` fill + matching translucent border + white text.
+  * **Pressed-Corner Physics (`10px` outer / `4px` inner):** Standalone box buttons use `border-radius: 10px`. Whenever buttons sit adjacent to each other horizontally or stacked vertically (`gap: 4px`), their facing inner edges automatically compress to `border-radius: 4px` (while outer edges stay `10px`).
+  * **Exclusions:** Circular icon buttons/avatars (`.rounded-full`), inline text links (`.underline`, `footer *`), dropdown items, Leaflet map controls, and composite search input buttons (`#page-search-box > button:last-child`).
+- **Floating Collapsible Sidebar & Top Controls (`#vnb-sidebar*`):**
+  * Use the dedicated `#vnb-sidebar`, `#vnb-sidebar-pill`, `#vnb-sidebar-collapse`, `#vnb-sidebar-backdrop`, `#vnb-floating-actions` (`#vnb-floating-search` + `#vnb-floating-upload`), and `#vnb-account-links` components. Do NOT revive retired `#user-dropdown` or `#header-logo-text` swap animations.
+  * **Desktop (`>= 1024px`):** Sidebar open by default (`padding-left: 272px` on `body.vnb-sidebar-open-desktop` to center remaining content), external collapse button (`#vnb-sidebar-collapse`) positioned outside top-right of sidebar, no backdrop blur.
+  * **Mobile (`< 1024px`):** Sidebar closed by default; opens as a full-screen floating rounded container (`inset: 12px`, `border-radius: 16px`) over a blurred backdrop (`#vnb-sidebar-backdrop`), locks background scroll (`no-scroll`), and supports 1:1 real-time finger-tracking swipe (left-to-right anywhere except excluded swipeables/modals to open; right-to-left to close).
+  * **When Closed:** Top-left `#vnb-sidebar-pill` separates hamburger open button (`.vnb-pill-icon`, `10px` hover radius) from logo link (`#vnb-pill-brand`, links to `/`, no hover bg, animates into hamburger icon when `scrollY > 24`). Top-right `#vnb-floating-actions` shows Search (resumes `app.lastSearchUrl` or `/search`) + Upload/Account (switches to user icon → `/auth` when logged out; hides on `/upload`), with `10px / 4px` pressed corners.
 - **Deep-linking in Modals/Settings:** When UI elements or buttons trigger multi-tab modals (such as Settings or Admin panels), always navigate directly to the target tab and submenu (e.g., `app.settings.open('profile', 'account')`) rather than opening the default or blank landing screen.
-- **No Component Separator Lines (`border-t`, `<hr>`):** NEVER use horizontal separator or divider lines (`border-t`, `border-top`, `<hr>`) to divide sections, card bodies, modal content, or action footers/buttons. All components and buttons inside cards or modals must flow cleanly using margin/spacing (`mt-3`, `mt-4`, `mb-4`, etc.) without visual dividing lines.
-- **CRITICAL INVARIANT - DARK/LIGHT MODE SYNCHRONIZATION:** You are STRICTLY FORBIDDEN from making one-sided UI updates. ANY new feature, bug fix, or modification that involves the UI (HTML layout, CSS, Tailwind classes, or JS DOM manipulation) **MUST** be implemented and styled for BOTH Light Mode (Tailwind classes in `_core.html` / `src/js/`, or `public/css/light.css`) AND Dark Mode (`public/css/dark.css`).
-  * If you add a hover state, active state, or selected state in Light Mode, YOU MUST explicitly define its counterpart in `dark.css`.
-  * If you change border colors, background colors, or text colors, YOU MUST verify and update how it looks in `dark.css`.
-  * Failure to synchronize both themes is considered a severe violation of the system architecture. Always ask yourself: "How does this look in Dark Mode? Did I add the CSS for it?"
+- **CRITICAL INVARIANT - DARK/LIGHT MODE SYNCHRONIZATION:** You are STRICTLY FORBIDDEN from making one-sided UI updates. ANY new feature, bug fix, or modification that involves the UI (HTML layout, CSS, Tailwind classes, or JS DOM manipulation) **MUST** be implemented and styled for BOTH Light Mode (`public/css/light.css` / `_core.html`) AND Dark Mode (`public/css/dark.css` / `html.theme-dark`).
+  * Always verify contrast for inverted `.bg-black` cards/buttons in Dark Mode (inner `.text-white`, icons, and muted subtitles must flip cleanly to dark text `#18181b` / `#52525b`).
+  * Always keep critical `#vnb-sidebar*` theme CSS variables inlined in `_core.html` `<style>` to prevent FOUC.
+- **UI Asset No-Cache Invariant:** `/tailwind.css`, `/css/light.css`, and `/css/dark.css` MUST be emitted with `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` in `public/_headers` (via `build-core.js`) and `?v=BUILD_VERSION_PLACEHOLDER` in `_core.html`.
 
 ## Project Stack & Deployment
 - **Hosting/Platform:** Cloudflare Pages (Framework preset: `None`).
@@ -21,7 +34,7 @@
 - **Rule:** All web assets must be standard web-compliant, and any backend logic must leverage Cloudflare's serverless environment.
 
 ## Design System & UI Reference
-- The design system is HoyuUI. Reuse its existing components and tokens; do not invent new component styles.
+- The design system is **shadcn/ui (Zinc)** with the **Frosted-Glass Pressed-Corner Button System** (`public/css/light.css`, `public/css/dark.css`, and `_core.html`). Reuse its existing components and tokens; do not invent inconsistent component styles.
 - **Rule:** BEFORE creating any new UI component, REUSE an existing one. If a new component is genuinely necessary, ask the user for permission first.
 
 ## Git Workflow
@@ -60,28 +73,17 @@
 - **Rule:** UNDER NO CIRCUMSTANCES are you allowed to design a custom style/component without notifying or asking the user first.
 - **Rule:** NEVER use native browser modals like `alert()` or `confirm()`. ALWAYS use the custom UI modal `app.ui.showAlert(msg, okCallback, cancelCallback, options)` for showing alerts and confirmations.
 
-## Tactile Monochrome UI & Border Rules (UPDATED INVARIANT)
-- **No Checkered Grid Background (Nền phẳng đơn sắc):** Đã bỏ hoàn toàn nền kẻ ca rô (`background-image: none`).
-  * **Dark Mode (`public/css/dark.css`):** Nền trang dùng `#09090b` (đen sâu gần đen thuần), các card/bảng/popup dùng `#000000` (hoặc `#18181b` cho vùng phụ).
-  * **Light Mode (`public/css/light.css`):** Nền trang dùng `#f4f4f5` (xám rất nhẹ), các card/bảng/popup dùng `#ffffff` để tách lớp sạch sẽ.
-- **Neutral Borders in Both Modes (Khai tử viền gắt `#ffffff` ở Dark Mode & `#18181b` ở Light Mode):**
-  * **Dark Mode (`public/css/dark.css`):** Tuyệt đối KHÔNG dùng viền trắng (`#ffffff` / `border-white`). Viền khung/card/bảng/popup/input thường: `#3f3f46` (`zinc-700`); ngăn cách nội bộ dropdown: `#27272a` (`zinc-800`); ô/nút bấm được: `#52525b` (`zinc-600`); `:focus`/hover: `#71717a` (`zinc-500`); active/inverted: `#a1a1aa` (`zinc-400`); hộp cảnh báo màu: viền đồng màu tối (`#7f1d1d`, `#713f12`, `#14532d`, `#1e3a8a`).
-  * **Light Mode (`public/css/light.css`):** Đồng bộ bỏ viền đen gắt `#18181b` cho khung/card/bảng/popup/input thường, thay bằng xám trung tính `#d4d4d8` (`zinc-300`); ô/nút bấm được (trạng thái thường): viền `#a1a1aa` (`zinc-400`), bóng đáy `#d4d4d8`; `:focus`: `#71717a` (`zinc-500`); active/inverted (`.bg-black`, `.active`): viền `#18181b`, bóng đáy `#3f3f46`; hộp cảnh báo màu: viền đồng màu pastel (`#fca5a5`, `#fcd34d`, `#86efac`, `#93c5fd`).
-- **3D Mechanical Tactile UI (Nổi khối 3D cơ học — Trường hợp áp dụng & loại trừ):**
-  * **Trường hợp ÁP DỤNG (`border-width: 1.5px`, đổ bóng đáy cứng `0 3px 0 0`, khi nhấn `:active` lún `translateY(2px)` + bóng còn `0 1px 0 0`):**
-    - Mọi nút dạng hộp (`button.border`, `button.bg-black`, `button[class*="bg-"]:not(.bg-transparent)`), thẻ link dạng hộp (`a.border`, `a[class*="bg-"]`).
-    - Mọi ô/thẻ bấm được (`div[onclick]`, `div.cursor-pointer`), ô chọn tuyến `.caret-transparent`, `.pref-option`, `.route-selector-item`, `.selected-route-card`, `.donate-preset-btn`, `.supporter-modal-user-box`, `#home-supporters-action-card`, `.page-btn:not(.dots)`, `.custom-cb-box`, các nút tab Settings/Newsboard/Admin/Crop ruler.
-    - **Trạng thái đang bật / đã chọn (Active/Selected):** Nổi khối rõ trên đế 3D (Light Mode: nền đen chữ trắng, viền `#18181b`, bóng đáy `#3f3f46`; Dark Mode: nền trắng chữ đen, viền `#a1a1aa`, bóng đáy `#52525b`).
-    - **Trạng thái `:disabled`:** Tắt hiệu ứng 3D (`box-shadow: none`, `transform: none`).
-  * **Trường hợp LOẠI TRỪ (KHÔNG áp dụng 3D):**
-    - Nút/link inline không có nền/viền hộp, `.underline`, `.nav-link`, `#nav-admin`, `footer *`, `#header-search-box button`.
-    - Dropdown và gợi ý tìm kiếm (`.filter-menu *`, `.dropdown-menu *`, `#user-dropdown *`, `.suggestion-box *`).
-    - Backdrop modal (`[id$="-modal"]`) và control/popup bản đồ Leaflet (`.leaflet-control-container *`, `.leaflet-popup *`).
-    - Ô nhập liệu thường (`input`, `textarea`, `select` không phải `.caret-transparent`), bảng dữ liệu (`.info-table`, `.data-table`, `.history-table`), và các khung/card tĩnh không bấm được (dùng viền phẳng `1px solid #18181b` ở Light Mode hoặc `#3f3f46` ở Dark Mode, không đổ bóng).
-- **Table Vertical Dividers & Double Border Prevention (Thanh dọc bảng & Chống đè nét):**
-  * Bảng `.info-table` và `.data-table` luôn phải có thanh phân cách dọc giữa các cột (`border-right: 1px solid #d4d4d8` ở Light Mode và `1px solid #3f3f46` ở Dark Mode trên `td:not(:last-child), th:not(:last-child)`).
-  * Khi áp dụng viền cho các phần tử liền kề, luôn kiểm tra cấu trúc DOM để tránh "đè nét" (2px border do hai phần tử cạnh nhau đều có viền `1px`, xử lý bằng `border-top: none` hoặc `border-bottom: none` ở hàng cuối).
-  * Khung/card tĩnh, `header > div`, `footer`, bảng (`.info-table`, `.data-table`, `.history-table`), popup và dropdown dùng viền phẳng `1px solid #d4d4d8` (Light) hoặc `#3f3f46` (Dark) **kèm đổ bóng nổi khối** (soft shadow + đáy cứng `2px–3px`, Dark Mode thêm `inset 0 1px 0 rgba(255,255,255,0.06–0.08)` để tách lớp khỏi nền `#09090b`).
+## Tables, Dropdowns & Search Page Rules (UPDATED INVARIANT)
+- **No Checkered Grid Background:** Flat monochrome page background (`#ffffff` Light / `#09090b` Dark), `background-image: none`.
+- **Tables (`.info-table`, `.data-table`, `.history-table`):**
+  * `.info-table` and `.data-table` use uniform `var(--card)` background across all columns (no different column background colors) with `1px solid var(--border)` vertical (`border-right`) and horizontal (`border-bottom`) dividers.
+  * Prevent double borders on nested wrappers and remove `border-bottom` on the last row.
+- **Dropdowns & Popovers (`.filter-menu`, `.suggestion-box`, `.dropdown-menu`):**
+  * Frosted glass (`rgba(255,255,255,0.94)` Light / `rgba(9,9,11,0.92)` Dark, `backdrop-filter: blur(14px)`), `1px solid var(--border)`, `border-radius: 10px`, items `border-radius: 6px` with `color: var(--foreground)` and hover `var(--accent)`.
+- **Search Page (`/search`):**
+  * Composite search box `#page-search-box` shows focus ring only on the outer container (`:focus-within`), never on the inner `#page-search-input`.
+  * Clear button (`×`) resets input/filters directly back to the default `/search` view without redirecting to `/`.
+  * Empty `/search` view displays **Lịch sử tìm kiếm** (full-width vertical list) above **Phổ biến gần đây** (5 trending 24h vehicles in the exact 24h hero grid layout, sharing `app.topPhotosCache` + `sessionStorage` 5-minute cache with Home, clicking navigates to `app.views.loadVehiclePage`). Dropdown only shows live suggestions when typing (`query.length >= 1`), not search history.
 ## No More Supabase
 - The project no longer uses Supabase. It uses a custom middleware in /temp/api-middleware which proxies to a self-hosted PostgREST and Postgres database.
 - DO NOT ask the user to open the Supabase Dashboard.
