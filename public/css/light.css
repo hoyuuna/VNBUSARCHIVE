@@ -188,10 +188,10 @@ div[id$="-modal"]:not(.hidden) {
     -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
 }
 .profile-photo-item > div.absolute {
-    background-color: rgba(255, 255, 255, 0.76) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid #d4d4d8 !important;
+    border: 1px solid var(--border) !important;
     border-radius: 10px !important;
     color: var(--foreground) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
