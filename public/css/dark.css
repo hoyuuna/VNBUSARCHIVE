@@ -731,6 +731,27 @@ input:disabled, select:disabled, textarea:disabled {
 .donate-preset-btn.border-black {
     background-color: var(--primary) !important; color: var(--primary-foreground) !important; border-color: var(--primary) !important;
 }
+#home-supporters-action-card {
+    background-color: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary) !important;
+}
+#home-supporters-action-card:hover {
+    background-color: #e4e4e7 !important;
+}
+#home-supporters-action-card .text-white {
+    color: var(--primary-foreground) !important;
+}
+#home-supporters-action-card .text-white\/70 {
+    color: #52525b !important;
+}
+#home-supporters-action-card .supporter-action-icon {
+    background-color: #18181b !important;
+    border-color: #18181b !important;
+}
+#home-supporters-action-card .supporter-action-icon i {
+    color: #fafafa !important;
+}
 
 /* Vehicle Hero Banner & Leaflet */
 .vehicle-hero-banner { background-color: #09090b !important; color: #fafafa !important; border-color: var(--border) !important; }
