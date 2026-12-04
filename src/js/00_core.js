@@ -223,11 +223,15 @@ const initCoreHeader = () => {
 
     if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
 
-    // Mobile swipe gestures: swipe left-to-right anywhere (except other swipeables/modals) to open, right-to-left to close
+    // Mobile interactive finger-tracking swipe gestures for sidebar
     let swipeStartX = 0;
     let swipeStartY = 0;
     let swipeStartTime = 0;
     let swipeTracking = false;
+    let swipeDragging = false;
+    let swipeWasOpen = false;
+    let swipeWidth = 320;
+    let swipeProgress = 0;
 
     const isSwipeExcluded = (target) => {
         if (!target || !target.closest) return true;
@@ -246,6 +250,20 @@ const initCoreHeader = () => {
         return false;
     };
 
+    const clearSwipeInlineStyles = () => {
+        const sidebar = document.getElementById('vnb-sidebar');
+        const backdrop = document.getElementById('vnb-sidebar-backdrop');
+        const pill = document.getElementById('vnb-sidebar-pill');
+        const floatUpload = document.getElementById('vnb-floating-upload');
+        [sidebar, backdrop, pill, floatUpload].forEach(el => {
+            if (!el) return;
+            el.style.transition = '';
+            el.style.transform = '';
+            el.style.opacity = '';
+            el.style.pointerEvents = '';
+        });
+    };
+
     document.addEventListener('touchstart', (e) => {
         if (window.innerWidth >= 1024 || e.touches.length !== 1) {
             swipeTracking = false;
@@ -255,41 +273,89 @@ const initCoreHeader = () => {
             swipeTracking = false;
             return;
         }
+        const sidebar = document.getElementById('vnb-sidebar');
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
         swipeStartTime = Date.now();
+        swipeWasOpen = !!app.sidebar.isOpen;
+        swipeWidth = (sidebar ? sidebar.offsetWidth : (window.innerWidth - 24)) + 28;
+        swipeProgress = swipeWasOpen ? 1 : 0;
+        swipeDragging = false;
         swipeTracking = true;
     }, { passive: true });
 
     document.addEventListener('touchmove', (e) => {
-        if (!swipeTracking || e.touches.length !== 1) {
-            swipeTracking = false;
-            return;
-        }
+        if (!swipeTracking || e.touches.length !== 1) return;
         const dx = e.touches[0].clientX - swipeStartX;
         const dy = e.touches[0].clientY - swipeStartY;
-        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.15) {
-            swipeTracking = false;
+
+        if (!swipeDragging) {
+            if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+                swipeTracking = false;
+                return;
+            }
+            if (Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy) * 1.1) return;
+            if ((!swipeWasOpen && dx < 0) || (swipeWasOpen && dx > 0)) {
+                swipeTracking = false;
+                return;
+            }
+            swipeDragging = true;
+            const sidebar = document.getElementById('vnb-sidebar');
+            const backdrop = document.getElementById('vnb-sidebar-backdrop');
+            const pill = document.getElementById('vnb-sidebar-pill');
+            const floatUpload = document.getElementById('vnb-floating-upload');
+            if (backdrop) backdrop.classList.remove('hidden');
+            [sidebar, backdrop, pill, floatUpload].forEach(el => {
+                if (el) el.style.transition = 'none';
+            });
+            if (sidebar) sidebar.style.pointerEvents = 'auto';
+        }
+
+        const p = swipeWasOpen
+            ? Math.max(0, Math.min(1, 1 + dx / swipeWidth))
+            : Math.max(0, Math.min(1, dx / swipeWidth));
+        swipeProgress = p;
+
+        const sidebar = document.getElementById('vnb-sidebar');
+        const backdrop = document.getElementById('vnb-sidebar-backdrop');
+        const pill = document.getElementById('vnb-sidebar-pill');
+        const floatUpload = document.getElementById('vnb-floating-upload');
+
+        if (sidebar) {
+            sidebar.style.transform = `translateX(${(p - 1) * swipeWidth}px)`;
+            sidebar.style.opacity = String(Math.min(1, 0.25 + p * 0.75));
+        }
+        if (backdrop) backdrop.style.opacity = String(p);
+        if (pill) pill.style.opacity = String(1 - p);
+        if (floatUpload && !document.body.classList.contains('upload-view-active')) {
+            floatUpload.style.opacity = String(1 - p);
         }
     }, { passive: true });
 
-    document.addEventListener('touchend', (e) => {
-        if (!swipeTracking || window.innerWidth >= 1024 || !e.changedTouches || e.changedTouches.length === 0) {
-            swipeTracking = false;
-            return;
-        }
+    const finishSwipe = (e) => {
+        if (!swipeTracking) return;
         swipeTracking = false;
-        const dx = e.changedTouches[0].clientX - swipeStartX;
-        const dy = e.changedTouches[0].clientY - swipeStartY;
-        const dt = Date.now() - swipeStartTime;
-        if (dt > 600 || Math.abs(dx) < 55 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        if (!swipeDragging) return;
+        swipeDragging = false;
 
-        if (!app.sidebar.isOpen && dx > 55) {
-            app.sidebar.toggle(true);
-        } else if (app.sidebar.isOpen && dx < -55) {
-            app.sidebar.toggle(false);
+        const touch = e.changedTouches && e.changedTouches[0];
+        const dx = touch ? (touch.clientX - swipeStartX) : 0;
+        const dt = Math.max(1, Date.now() - swipeStartTime);
+        const velocity = dx / dt;
+
+        let shouldOpen = swipeProgress >= 0.4;
+        if (Math.abs(velocity) > 0.35) {
+            shouldOpen = velocity > 0;
         }
-    }, { passive: true });
+
+        clearSwipeInlineStyles();
+        requestAnimationFrame(() => {
+            app.sidebar.toggle(shouldOpen);
+        });
+    };
+
+    document.addEventListener('touchend', finishSwipe, { passive: true });
+    document.addEventListener('touchcancel', finishSwipe, { passive: true });
 
     document.addEventListener('input', (e) => {
         if (e.target && e.target.tagName === 'TEXTAREA' && e.target.classList && e.target.classList.contains('info-input')) {
