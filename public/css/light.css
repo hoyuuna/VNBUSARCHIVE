@@ -607,9 +607,63 @@ select:focus {
 }
 
 /* 11. Vehicle Type Icon, Pref Option & Watermark Preview */
+.badge-vvcc,
+.badge-dev {
+    background-color: #09090b !important;
+    color: #fafafa !important;
+}
+.badge-vvcc i,
+.badge-dev i {
+    color: #fafafa !important;
+}
+
+#drop-zone,
+#webrtc-mobile-btn {
+    background-color: #f4f4f5 !important;
+    border: 1.5px dashed #d4d4d8 !important;
+    border-radius: 12px !important;
+}
+#drop-zone:hover,
+#webrtc-mobile-btn:hover {
+    background-color: #e4e4e7 !important;
+    border-color: #a1a1aa !important;
+}
+#drop-zone div.rounded-full,
+#webrtc-mobile-btn div.rounded-full {
+    background-color: #ffffff !important;
+    border: 1px solid #e4e4e7 !important;
+}
+#drop-zone div.rounded-full i,
+#webrtc-mobile-btn div.rounded-full i {
+    color: #52525b !important;
+}
+#drop-zone:hover div.rounded-full i,
+#webrtc-mobile-btn:hover div.rounded-full i {
+    color: #09090b !important;
+}
+#drop-zone p.font-bold,
+#drop-zone:hover p.font-bold,
+#webrtc-mobile-btn p.font-bold,
+#webrtc-mobile-btn:hover p.font-bold {
+    color: #18181b !important;
+}
+#drop-zone #upload-format-hint,
+#drop-zone p.text-\[11px\],
+#webrtc-mobile-btn p.text-\[11px\] {
+    color: #71717a !important;
+}
+
 #btn-type-bus.bg-black .icon-bg,
 #btn-type-coach.bg-black .icon-bg {
     background-color: rgba(255, 255, 255, 0.15) !important;
+}
+#btn-type-bus.bg-black h4,
+#btn-type-coach.bg-black h4 {
+    color: var(--primary-foreground) !important;
+}
+#btn-type-bus.bg-black p,
+#btn-type-coach.bg-black p {
+    color: #d4d4d8 !important;
 }
 .pref-option.bg-black > div:first-child {
     background-color: rgba(255, 255, 255, 0.15) !important;

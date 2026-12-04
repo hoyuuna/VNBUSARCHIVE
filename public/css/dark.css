@@ -630,8 +630,69 @@ select:focus {
 #auth .border.border-gray-300\/80 { border-color: var(--border) !important; }
 
 /* 9. Misc Components & Watermark */
-#btn-type-bus.bg-black .icon-bg, #btn-type-coach.bg-black .icon-bg { background-color: rgba(0, 0, 0, 0.12) !important; }
-#btn-type-bus.bg-black .icon-bg i, #btn-type-coach.bg-black .icon-bg i { color: var(--primary-foreground) !important; }
+.badge-vvcc,
+.badge-dev {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+}
+.badge-vvcc i,
+.badge-dev i {
+    color: #09090b !important;
+}
+
+#drop-zone,
+#webrtc-mobile-btn {
+    background-color: #18181b !important;
+    border: 1.5px dashed #3f3f46 !important;
+    border-radius: 12px !important;
+}
+#drop-zone:hover,
+#webrtc-mobile-btn:hover {
+    background-color: #27272a !important;
+    border-color: #71717a !important;
+}
+#drop-zone div.rounded-full,
+#webrtc-mobile-btn div.rounded-full {
+    background-color: #27272a !important;
+    border: 1px solid #3f3f46 !important;
+}
+#drop-zone div.rounded-full i,
+#webrtc-mobile-btn div.rounded-full i {
+    color: #e4e4e7 !important;
+}
+#drop-zone:hover div.rounded-full i,
+#webrtc-mobile-btn:hover div.rounded-full i {
+    color: #fafafa !important;
+}
+#drop-zone p.font-bold,
+#drop-zone:hover p.font-bold,
+#webrtc-mobile-btn p.font-bold,
+#webrtc-mobile-btn:hover p.font-bold {
+    color: #fafafa !important;
+}
+#drop-zone #upload-format-hint,
+#drop-zone p.text-\[11px\],
+#webrtc-mobile-btn p.text-\[11px\] {
+    color: #a1a1aa !important;
+}
+
+#btn-type-bus.bg-black .icon-bg,
+#btn-type-coach.bg-black .icon-bg {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+    border-color: rgba(0, 0, 0, 0.18) !important;
+}
+#btn-type-bus.bg-black .icon-bg i,
+#btn-type-coach.bg-black .icon-bg i {
+    color: var(--primary-foreground) !important;
+}
+#btn-type-bus.bg-black h4,
+#btn-type-coach.bg-black h4 {
+    color: var(--primary-foreground) !important;
+}
+#btn-type-bus.bg-black p,
+#btn-type-coach.bg-black p {
+    color: #52525b !important;
+}
 .pref-option.bg-black > div:first-child {
     background-color: #18181b !important;
     border-color: #18181b !important;
