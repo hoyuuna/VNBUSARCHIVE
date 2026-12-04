@@ -893,8 +893,10 @@ Object.assign(window.app, {
                     if (pInp) pInp.value = '';
                     document.getElementById('page-search-suggestions')?.classList.remove('active');
                     document.getElementById('btn-page-clear-search')?.classList.add('hidden');
-                    if (typeof app.search.clearAdvancedFilters === 'function') {
-                        app.search.clearAdvancedFilters();
+                    app.search.advancedFilters = [];
+                    app.search.setFilter('all', false);
+                    if (typeof app.search.renderAdvancedFilterChips === 'function') {
+                        app.search.renderAdvancedFilterChips();
                     }
                     app.lastSearchQuery = null;
                     if (window.location.search) {
