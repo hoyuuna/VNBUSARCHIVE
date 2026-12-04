@@ -889,22 +889,28 @@ Object.assign(window.app, {
                     app.search.renderPopularVehicles();
                 },
                 clearInputAndReset: () => {
+                    app.searchToken = Date.now();
                     const pInp = document.getElementById('page-search-input');
                     if (pInp) pInp.value = '';
                     document.getElementById('page-search-suggestions')?.classList.remove('active');
                     document.getElementById('btn-page-clear-search')?.classList.add('hidden');
                     app.search.advancedFilters = [];
                     app.search.setFilter('all', false);
+                    if (typeof app.search.syncExactUI === 'function') app.search.syncExactUI('');
                     if (typeof app.search.renderAdvancedFilterChips === 'function') {
                         app.search.renderAdvancedFilterChips();
                     }
                     app.lastSearchQuery = null;
-                    if (window.location.search) {
-                        app.utils.navigate('/search');
-                    } else {
-                        app.search.renderPopularVehicles();
-                        if (pInp) pInp.focus();
+                    app.lastSearchFilter = null;
+                    app.lastSearchPrefix = null;
+                    app.lastAdvancedFiltersStr = null;
+                    app.currentViewMode = 'search';
+                    document.title = 'Tìm kiếm | VNBUSARCHIVE';
+                    if (window.location.pathname !== '/search' || window.location.search) {
+                        window.history.pushState({}, '', '/search');
                     }
+                    app.search.renderPopularVehicles();
+                    if (pInp) pInp.focus();
                 }
             }
 });
