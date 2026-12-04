@@ -1468,7 +1468,7 @@ Object.assign(window.app, {
                         return `
                         <div class="profile-photo-item cursor-pointer group relative bg-gray-100 rounded-md overflow-hidden border border-gray-200 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
                             <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'liked.jpg', 'thumb')}" class="w-full h-full object-cover">
-                            <div class="absolute bottom-2 left-2 bg-white/90 text-gray-900 text-[10px] rounded-md px-2 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
+                            <div class="absolute bottom-2 left-2 bg-white/90 text-gray-900 text-[10px] rounded-lg border border-gray-200 px-2 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
                                 <span class="truncate w-full">${app.utils.displayPlate(p.license_plate)} - ${p.operator || 'N/A'}</span>
                             </div>
                         </div>`

@@ -183,9 +183,16 @@ div[id$="-modal"]:not(.hidden) {
 
 /* Frosted glass for translucent Tailwind utility classes */
 .bg-white\/95, .bg-white\/90, .bg-white\/80 {
-    background-color: rgba(255, 255, 255, 0.78) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    background-color: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+}
+.profile-photo-item > div.absolute {
+    background-color: rgba(255, 255, 255, 0.68) !important;
+    backdrop-filter: blur(14px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+    border: 1px solid rgba(212, 212, 216, 0.85) !important;
+    color: #09090b !important;
 }
 .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20 {
     background-color: rgba(255, 255, 255, 0.68) !important;
