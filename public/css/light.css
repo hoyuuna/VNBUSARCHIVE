@@ -84,10 +84,11 @@ body, body.theme-light {
     color: var(--foreground) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
 }
-#vnb-sidebar-pill:hover,
 #vnb-floating-search:hover,
 #vnb-floating-upload:hover,
-#vnb-sidebar-collapse:hover {
+#vnb-sidebar-collapse:hover,
+#vnb-sidebar-pill .vnb-pill-icon:hover,
+#vnb-pill-brand:hover {
     background-color: var(--accent) !important;
 }
 .vnb-nav-label {

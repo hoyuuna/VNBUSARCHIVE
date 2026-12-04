@@ -2347,23 +2347,41 @@ html.theme-dark .ct-icon {
             border-radius: 10px !important;
         }
         #vnb-sidebar-pill .vnb-pill-icon {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            border: none;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
         }
         #vnb-pill-brand {
             display: inline-flex;
             align-items: center;
+            height: 42px;
             white-space: nowrap;
             overflow: hidden;
             max-width: 240px;
+            padding-left: 4px;
             padding-right: 14px;
             opacity: 1;
             transform: translateX(0);
-            transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, padding-right 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none !important;
+            color: inherit;
+            cursor: pointer;
+            transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, padding-left 0.32s cubic-bezier(0.16, 1, 0.3, 1), padding-right 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
+        }
+        #vnb-sidebar-pill.is-scrolled #vnb-pill-brand {
+            max-width: 0 !important;
+            opacity: 0 !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            transform: translateX(-10px) !important;
+            pointer-events: none !important;
         }
         #vnb-pill-brand .vnb-brand-text {
             font-size: 13px;
@@ -3708,15 +3726,15 @@ html.theme-dark .ct-icon {
         </div>
 
         <!-- FLOATING HAMBURGER PILL (Shown when sidebar is closed) -->
-        <button id="vnb-sidebar-pill" type="button" onclick="app.sidebar.toggle(true)" aria-label="Mở menu điều hướng">
-            <span class="vnb-pill-icon">
+        <div id="vnb-sidebar-pill">
+            <button type="button" onclick="app.sidebar.toggle(true)" class="vnb-pill-icon" aria-label="Mở menu điều hướng" title="Mở menu">
                 <i class="fa-solid fa-bars text-base"></i>
-            </span>
-            <span id="vnb-pill-brand">
+            </button>
+            <a href="/" id="vnb-pill-brand" aria-label="Trang chủ">
                 <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-5 w-auto object-contain mr-1.5 shrink-0" decoding="async">
                 <span class="vnb-brand-text">VNBUSARCHIVE</span>
-            </span>
-        </button>
+            </a>
+        </div>
 
         <!-- FLOATING TOP-RIGHT ACTIONS (Search + Upload/Account, shown when sidebar is closed) -->
         <div id="vnb-floating-actions">
