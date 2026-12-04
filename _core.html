@@ -2653,6 +2653,20 @@ html.theme-dark .ct-icon {
             flex-shrink: 0;
             font-size: 14px;
         }
+        #vnb-sidebar-nav > .vnb-nav-btn,
+        #vnb-account-links > .vnb-nav-btn {
+            border-radius: 10px !important;
+        }
+        #vnb-sidebar-nav > .vnb-nav-btn:not(.hidden):has(~ .vnb-nav-btn:not(.hidden)),
+        #vnb-account-links > .vnb-nav-btn:not(.hidden):has(~ .vnb-nav-btn:not(.hidden)) {
+            border-bottom-left-radius: 4px !important;
+            border-bottom-right-radius: 4px !important;
+        }
+        #vnb-sidebar-nav > .vnb-nav-btn:not(.hidden) ~ .vnb-nav-btn:not(.hidden),
+        #vnb-account-links > .vnb-nav-btn:not(.hidden) ~ .vnb-nav-btn:not(.hidden) {
+            border-top-left-radius: 4px !important;
+            border-top-right-radius: 4px !important;
+        }
         #vnb-sidebar-nav > .vnb-nav-btn {
             padding: 12px 14px;
             font-size: 14.5px;

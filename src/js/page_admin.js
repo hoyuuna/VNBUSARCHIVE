@@ -1263,16 +1263,16 @@ Object.assign(window.app, {
                     const total = await app.admin.refreshCounts();
                     const iconEl = document.getElementById('nav-admin-icon');
                     if (app.admin.adminInterval) clearInterval(app.admin.adminInterval);
-                    iconEl.className = "fa-solid fa-shield-halved md:mr-1";
+                    iconEl.className = "fa-solid fa-shield-halved";
                     if (total > 0) {
                         let showNumber = false;
                         app.admin.adminInterval = setInterval(() => {
                             showNumber = !showNumber;
                             if (showNumber) {
                                 const num = total > 9 ? 9 : total;
-                                iconEl.className = `fa-solid fa-${num} md:mr-1`;
+                                iconEl.className = `fa-solid fa-${num}`;
                             } else {
-                                iconEl.className = "fa-solid fa-shield-halved md:mr-1";
+                                iconEl.className = "fa-solid fa-shield-halved";
                             }
                         }, 3000);
                     }
