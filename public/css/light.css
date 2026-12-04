@@ -181,10 +181,19 @@ div[id$="-modal"]:not(.hidden) {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06) !important;
 }
 
-/* Solid backgrounds for translucent Tailwind utility classes */
-.bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20,
+/* Frosted glass for translucent Tailwind utility classes */
+.bg-white\/95, .bg-white\/90, .bg-white\/80 {
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+}
+.bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20 {
+    background-color: rgba(255, 255, 255, 0.68) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+}
 .bg-gray-50\/50, .bg-gray-100\/50, .bg-gray-200\/80, .bg-gray-200\/50 {
-    background-color: var(--background) !important;
+    background-color: rgba(244, 244, 245, 0.75) !important;
 }
 
 /* 4. Border Radius (shadcn/ui scale) */

@@ -1124,7 +1124,7 @@ Object.assign(window.app, {
                     grid.style.opacity = '1';
                     grid.style.pointerEvents = 'auto';
                     grid.innerHTML = photos.map(p => {
-                        let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-gray-900 text-[10px] rounded-md pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-all duration-300 max-w-[calc(100%-1rem)] inline-flex";
+                        let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-gray-900 text-[10px] rounded-lg border border-gray-200 pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-all duration-300 max-w-[calc(100%-1rem)] inline-flex";
                         let cardStyleClasses = "profile-photo-item cursor-pointer group relative bg-gray-100 rounded-md overflow-hidden border border-gray-200 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
                         let textHtml = `<span class="block truncate">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
                         
