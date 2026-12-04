@@ -3385,7 +3385,7 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
     tracker.classList.remove('hidden');
     const isDenied = photo.status === 'denied';
     
-    document.getElementById('tracker-header').innerText = `Trạng thái ảnh: ${isDenied ? 'Bị từ chối' : 'Đang chờ duyệt'}`;
+    document.getElementById('tracker-header').innerText = 'Trạng thái ảnh';
     
     const isDoc = photo.is_documentary;
     const warningEl = document.getElementById('tracker-warning');
@@ -3459,30 +3459,16 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
     let html = '';
     for (let i = 0; i < steps.length; i++) {
         const s = steps[i];
-        let colorClass = '';
-        let iconColor = '';
-        if (s.status === 'green') { colorClass = 'border-green-500 bg-green-500'; iconColor = 'text-green-500'; }
-        if (s.status === 'yellow') { colorClass = 'border-yellow-500 bg-yellow-500'; iconColor = 'text-yellow-500'; }
-        if (s.status === 'red') { colorClass = 'border-red-500 bg-red-500'; iconColor = 'text-red-500'; }
-        if (s.status === 'gray') { colorClass = 'border-gray-300 dark:border-zinc-700 bg-gray-300 dark:bg-zinc-700'; iconColor = 'text-gray-400'; }
-        
-        let lineHtml = '';
-        if (i < steps.length - 1) {
-            let lineColor = (s.status === 'green') ? 'bg-green-500' : 'bg-gray-300 dark:bg-zinc-700';
-            lineHtml = `<div class="absolute left-[15px] top-[30px] bottom-[-15px] w-[2px] ${lineColor} z-0"></div>`;
-        }
-        
-        let subtextHtml = s.subtext ? `<div class="text-xs text-gray-500 dark:text-zinc-400 mt-1">${s.subtext}</div>` : '';
+        let subtextHtml = s.subtext ? `<div class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">${s.subtext}</div>` : '';
         let textColor = (s.status === 'green') ? 'text-green-600 dark:text-green-400 font-bold' : (s.status === 'yellow') ? 'text-yellow-600 dark:text-yellow-400 font-bold' : (s.status === 'red') ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-zinc-500';
         
         html += `
-        <div class="relative flex gap-4 mb-4 last:mb-0 min-h-[40px]">
-            ${lineHtml}
-            <div class="relative z-10 w-8 h-8 rounded-full bg-white dark:bg-zinc-950 border border-black dark:border-white flex items-center justify-center shrink-0">
-                <i class="fa-solid ${s.icon} ${iconColor} text-sm"></i>
+        <div class="flex items-center gap-3.5">
+            <div class="tracker-step-icon tracker-step-${s.status} w-9 h-9 flex items-center justify-center shrink-0">
+                <i class="fa-solid ${s.icon} text-sm"></i>
             </div>
-            <div class="pt-1 pb-4 flex-1">
-                <div class="${textColor} text-sm">${s.text}</div>
+            <div class="flex-1 min-w-0">
+                <div class="${textColor} text-sm leading-snug">${s.text}</div>
                 ${subtextHtml}
             </div>
         </div>

@@ -96,9 +96,9 @@ body, body.theme-light {
 .vnb-nav-btn,
 #nav-admin.vnb-nav-btn:not(.is-active) {
     color: #52525b !important;
-    background-color: rgba(255, 255, 255, 0.72) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     border: 1px solid #d4d4d8 !important;
 }
 .vnb-nav-btn:not(.is-active) i,
@@ -181,11 +181,13 @@ div[id$="-modal"]:not(.hidden) {
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06) !important;
 }
 
-/* Frosted glass for translucent Tailwind utility classes */
+/* Frosted glass for translucent Tailwind utility classes & Toast */
+.toast-card,
 .bg-white\/95, .bg-white\/90, .bg-white\/80 {
-    background-color: rgba(255, 255, 255, 0.72) !important;
-    backdrop-filter: blur(14px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-color: var(--border) !important;
 }
 .profile-photo-item > div.absolute {
     background-color: rgba(255, 255, 255, 0.8) !important;
@@ -197,9 +199,9 @@ div[id$="-modal"]:not(.hidden) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
 }
 .bg-white\/70, .bg-white\/60, .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20 {
-    background-color: rgba(255, 255, 255, 0.68) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
 }
 .bg-gray-50\/50, .bg-gray-100\/50, .bg-gray-200\/80, .bg-gray-200\/50 {
     background-color: rgba(244, 244, 245, 0.75) !important;
@@ -382,8 +384,8 @@ a:hover, button:hover, [role="button"]:hover {
 /* Primary button (.bg-black) - Frosted Dark Glass */
 .bg-black {
     background-color: rgba(24, 24, 27, 0.86) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
     border-color: rgba(24, 24, 27, 0.9) !important;
 }
@@ -419,14 +421,14 @@ a:hover, button:hover, [role="button"]:hover {
 ):not(.rounded-full):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(#page-search-box button):not(.underline) {
     border-width: 1px !important;
     border-radius: 10px !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, border-radius 0.15s ease, transform 0.12s ease, opacity 0.15s ease !important;
 }
 
 :is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, a.bg-gray-50, button.bg-gray-100, a.bg-gray-100, button.bg-gray-200, a.bg-gray-200, button.bg-gray-300, button.bg-gray-400, button.bg-gray-500, button.bg-zinc-100, button.bg-zinc-200, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button) {
-    background-color: rgba(255, 255, 255, 0.76) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
     border-color: #d4d4d8 !important;
     color: var(--foreground) !important;
 }
@@ -1220,4 +1222,52 @@ input:disabled, select:disabled, textarea:disabled {
     border: 1px solid var(--border) !important;
     background-color: var(--muted) !important;
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+/* 24. Home Supporters Action Card & Photo Status Tracker */
+#home-supporters-action-card {
+    background-color: rgba(24, 24, 27, 0.86) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    color: var(--primary-foreground) !important;
+    border: 1px solid rgba(24, 24, 27, 0.92) !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+#home-supporters-action-card:hover {
+    background-color: rgba(24, 24, 27, 0.96) !important;
+}
+
+.photo-status-card {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+.tracker-step-icon {
+    border-radius: 10px !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--border) !important;
+}
+.tracker-step-green {
+    background-color: rgba(34, 197, 94, 0.14) !important;
+    border-color: rgba(34, 197, 94, 0.35) !important;
+    color: #16a34a !important;
+}
+.tracker-step-yellow {
+    background-color: rgba(234, 179, 8, 0.15) !important;
+    border-color: rgba(234, 179, 8, 0.4) !important;
+    color: #ca8a04 !important;
+}
+.tracker-step-red {
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #dc2626 !important;
+}
+.tracker-step-gray {
+    background-color: rgba(113, 113, 122, 0.1) !important;
+    border-color: #d4d4d8 !important;
+    color: #71717a !important;
 }

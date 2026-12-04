@@ -204,12 +204,6 @@ div[id$="-modal"] > div > * {
     pointer-events: auto;
     touch-action: none; /* Khóa cuộn màn hình khi vuốt thẻ */
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease-out;
-    
-    /* Ép chuẩn Glassmorphism y hệt các Popup (Settings, Alert...) của bạn */
-    
-    
-    -webkit-
-    
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
 }
 
@@ -4396,9 +4390,9 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div id="photo-progress-tracker" class="hidden mb-6 mt-4">
-                            <div class="bg-white dark:bg-zinc-950 border border-black dark:border-white rounded-md p-4">
-                                <div class="font-bold mb-4 text-sm text-black dark:text-white" id="tracker-header">Trạng thái ảnh: Đang chờ duyệt</div>
-                                <div class="relative" id="tracker-steps">
+                            <div class="photo-status-card rounded-xl p-3.5 md:p-4">
+                                <h3 class="font-bold text-xs uppercase text-black tracking-wider mb-3 px-1" id="tracker-header">Trạng thái ảnh</h3>
+                                <div class="relative flex flex-col gap-3" id="tracker-steps">
                                     <!-- Steps rendered via JS -->
                                 </div>
                                 <div id="tracker-warning" class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded-md flex items-start gap-2.5 shadow-sm">

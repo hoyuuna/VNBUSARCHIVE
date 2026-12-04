@@ -446,7 +446,7 @@ Object.assign(window.app, {
                     const container = document.getElementById('toast-container');
                     if (!container) return null;
                     const toast = document.createElement('div');
-                    toast.className = 'toast-card toast-enter bg-white/90 backdrop-blur-xl border border-gray-200 shadow-2xl rounded-2xl p-4 flex items-start gap-3 w-11/12 max-w-sm cursor-pointer mx-auto pointer-events-auto';
+                    toast.className = 'toast-card toast-enter border shadow-2xl rounded-2xl p-4 flex items-start gap-3 w-11/12 max-w-sm cursor-pointer mx-auto pointer-events-auto';
                     let iconHtml = '';
                     if (opts && opts.icon) {
                         const c = /^#[0-9a-fA-F]{3,8}$/.test(opts.color || '') ? opts.color : '#18181b';
@@ -571,7 +571,7 @@ Object.assign(window.app, {
                     if (!container) return null;
                     const toastId = 'toast-prog-' + Date.now();
                     const toast = document.createElement('div');
-                    toast.className = 'toast-card toast-enter bg-white/95 backdrop-blur-2xl border border-gray-200 shadow-2xl rounded-2xl p-4 flex items-center gap-3 w-11/12 max-w-sm mx-auto pointer-events-auto';
+                    toast.className = 'toast-card toast-enter border shadow-2xl rounded-2xl p-4 flex items-center gap-3 w-11/12 max-w-sm mx-auto pointer-events-auto';
                     toast.id = toastId;
                     toast.innerHTML = `
                         <div class="relative w-8 h-8 flex justify-center items-center shrink-0">
