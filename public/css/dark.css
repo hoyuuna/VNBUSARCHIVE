@@ -524,9 +524,9 @@ div[id$="-modal"]:not(.hidden) {
 
 .suggestion-box, .filter-menu, .dropdown-menu {
     border: 1px solid var(--border) !important;
-    background-color: rgba(9, 9, 11, 0.88) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--popover) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border-radius: 12px !important;
     padding: 6px !important;
     box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.7) !important;
@@ -535,7 +535,7 @@ div[id$="-modal"]:not(.hidden) {
 .suggestion-box .suggestion-item, .filter-menu .filter-item, .filter-menu button, .filter-menu a, .dropdown-menu button, .dropdown-menu a {
     border: 1px solid #3f3f46 !important;
     border-radius: 10px !important;
-    background-color: rgba(24, 24, 27, 0.72) !important;
+    background-color: #18181b !important;
     color: var(--foreground) !important;
     margin-bottom: 4px !important;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, border-radius 0.15s ease !important;
@@ -558,13 +558,13 @@ div[id$="-modal"]:not(.hidden) {
 }
 .suggestion-box .suggestion-item:hover, .filter-menu .filter-item:hover, .filter-menu button:hover, .filter-menu a:hover,
 .dropdown-menu a:hover, .dropdown-menu button:hover {
-    background-color: rgba(39, 39, 42, 0.92) !important;
+    background-color: #27272a !important;
     border-color: #52525b !important;
     color: var(--accent-foreground) !important;
 }
 .filter-menu .filter-item.selected, .dropdown-menu .selected {
-    background-color: rgba(250, 250, 250, 0.88) !important;
-    border-color: rgba(255, 255, 255, 0.92) !important;
+    background-color: #fafafa !important;
+    border-color: #fafafa !important;
     color: var(--primary-foreground) !important;
 }
 .filter-menu .filter-item.selected *, .dropdown-menu .selected * {
