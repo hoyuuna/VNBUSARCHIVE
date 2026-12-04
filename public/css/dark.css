@@ -105,8 +105,7 @@ body, body.theme-dark, body.theme-light {
 #vnb-floating-search:hover,
 #vnb-floating-upload:hover,
 #vnb-sidebar-collapse:hover,
-#vnb-sidebar-pill .vnb-pill-icon:hover,
-#vnb-pill-brand:hover {
+#vnb-sidebar-pill .vnb-pill-icon:hover {
     background-color: var(--accent) !important;
 }
 .vnb-nav-label {
