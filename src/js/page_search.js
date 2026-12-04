@@ -740,13 +740,31 @@ Object.assign(window.app, {
                     grid.innerHTML = `
                         <div class="col-span-full py-12 flex flex-col items-center justify-center text-gray-400 gap-2">
                             <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-                            <span class="text-xs font-medium">Đang tải xe phổ biến gần đây...</span>
+                            <span class="text-xs font-medium">Đang tải thông tin...</span>
                         </div>
                     `;
 
-                    let items = Array.isArray(app.topPhotosCache) && app.topPhotosCache.length > 0 ? app.topPhotosCache : null;
+                    const prefFilter = app.preference ? app.preference.current : 'both';
+                    const cacheKey = `vnbus_trending_24h_${prefFilter}`;
+                    let items = (Array.isArray(app.topPhotosCache) && app.topPhotosCache.length > 0 && app.topPhotosCachePref === prefFilter)
+                        ? app.topPhotosCache
+                        : null;
+
                     if (!items) {
-                        const prefFilter = app.preference ? app.preference.current : 'both';
+                        try {
+                            const cachedRaw = sessionStorage.getItem(cacheKey);
+                            if (cachedRaw) {
+                                const cached = JSON.parse(cachedRaw);
+                                if (cached && Array.isArray(cached.data) && cached.data.length > 0 && (Date.now() - cached.ts) < 300000) {
+                                    items = cached.data;
+                                    app.topPhotosCache = items;
+                                    app.topPhotosCachePref = prefFilter;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+
+                    if (!items) {
                         try {
                             const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
                                 filter_type: prefFilter,
@@ -767,7 +785,11 @@ Object.assign(window.app, {
                             const { data: fallbackPhotos } = await topQuery;
                             items = fallbackPhotos || [];
                         }
-                        if (items && items.length > 0) app.topPhotosCache = items;
+                        if (items && items.length > 0) {
+                            app.topPhotosCache = items;
+                            app.topPhotosCachePref = prefFilter;
+                            try { sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: items })); } catch (e) {}
+                        }
                     }
 
                     if (!items || items.length === 0) {

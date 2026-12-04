@@ -210,7 +210,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                             <div class="relative w-full h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 flex items-center justify-center text-gray-400">
                                 <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                             </div>
-                        `).join(""));const i=20;app.homeCurrentPage=1;const s=app.preference.current||"both";let r=window.sb.from("photos").select("id, url, license_plate, operator, route_no, taken_at, created_at, profiles!inner(id, username, role, subroles, ban_status)",{count:"exact"}).eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("created_at",{ascending:!1}).range(0,i-1);r=app.preference.applyFilter(r);const l=async()=>{try{const{data:v,error:y}=await window.sb.rpc("get_trending_photos_24h",{filter_type:s,limit_num:5});if(!y&&v&&v.length>0)return v}catch(v){console.warn("Ch\u01B0a ch\u1EA1y RPC get_trending_photos_24h ho\u1EB7c l\u1ED7i:",v)}let f=window.sb.from("photos").select("id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)").eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("views",{ascending:!1,nullsFirst:!1}).limit(5);f=app.preference.applyFilter(f);const{data:b}=await f;return b},[c,d]=await Promise.all([l(),r]);if(app.currentViewMode!=="home")return;const u=document.getElementById("hero-main"),m=document.getElementById("hero-sub");if(c&&c.length>0){app.topPhotosCache=c;const f=c[0],b=app.utils.displayPlate(app.utils.cleanText(f.license_plate));let v=app.utils.cleanText(f.operator||"\u0110ang c\u1EADp nh\u1EADt");f.route_no&&f.route_no.trim()==="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"&&(v="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"),u.className="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300",u.innerHTML=`
+                        `).join(""));const i=20;app.homeCurrentPage=1;const s=app.preference.current||"both";let r=window.sb.from("photos").select("id, url, license_plate, operator, route_no, taken_at, created_at, profiles!inner(id, username, role, subroles, ban_status)",{count:"exact"}).eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("created_at",{ascending:!1}).range(0,i-1);r=app.preference.applyFilter(r);const l=async()=>{const f=`vnbus_trending_24h_${s}`;if(!e){if(Array.isArray(app.topPhotosCache)&&app.topPhotosCache.length>0&&app.topPhotosCachePref===s)return app.topPhotosCache;try{const y=sessionStorage.getItem(f);if(y){const w=JSON.parse(y);if(w&&Array.isArray(w.data)&&w.data.length>0&&Date.now()-w.ts<3e5)return w.data}}catch{}}try{const{data:y,error:w}=await window.sb.rpc("get_trending_photos_24h",{filter_type:s,limit_num:5});if(!w&&y&&y.length>0)return y}catch(y){console.warn("Ch\u01B0a ch\u1EA1y RPC get_trending_photos_24h ho\u1EB7c l\u1ED7i:",y)}let b=window.sb.from("photos").select("id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)").eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("views",{ascending:!1,nullsFirst:!1}).limit(5);b=app.preference.applyFilter(b);const{data:v}=await b;return v},[c,d]=await Promise.all([l(),r]);if(app.currentViewMode!=="home")return;const u=document.getElementById("hero-main"),m=document.getElementById("hero-sub");if(c&&c.length>0){app.topPhotosCache=c,app.topPhotosCachePref=s;try{sessionStorage.setItem(`vnbus_trending_24h_${s}`,JSON.stringify({ts:Date.now(),data:c}))}catch{}const f=c[0],b=app.utils.displayPlate(app.utils.cleanText(f.license_plate));let v=app.utils.cleanText(f.operator||"\u0110ang c\u1EADp nh\u1EADt");f.route_no&&f.route_no.trim()==="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"&&(v="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"),u.className="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300",u.innerHTML=`
                             <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                             </div>
@@ -659,37 +659,37 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                                     </div>`}).join(""),n.classList.add("active")}else n.classList.remove("active")}catch(r){r.name!=="AbortError"&&console.log("Main search suggestion error:",r)}},300)},renderPopularVehicles:async()=>{const e=document.getElementById("search-photo-grid");if(!e)return;const t=document.getElementById("search-profile-cards");t&&(t.innerHTML="",t.classList.add("hidden")),document.getElementById("load-more-cards-container")?.classList.add("hidden"),document.getElementById("search-load-more-container")?.classList.add("hidden"),document.getElementById("search-count-container")?.classList.add("hidden"),e.innerHTML=`
                         <div class="col-span-full py-12 flex flex-col items-center justify-center text-gray-400 gap-2">
                             <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-                            <span class="text-xs font-medium">\u0110ang t\u1EA3i xe ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y...</span>
+                            <span class="text-xs font-medium">\u0110ang t\u1EA3i th\xF4ng tin...</span>
                         </div>
-                    `;let a=Array.isArray(app.topPhotosCache)&&app.topPhotosCache.length>0?app.topPhotosCache:null;if(!a){const c=app.preference?app.preference.current:"both";try{const{data:d,error:u}=await window.sb.rpc("get_trending_photos_24h",{filter_type:c,limit_num:5});!u&&d&&d.length>0&&(a=d)}catch{}if(!a){let d=window.sb.from("photos").select("id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)").eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("views",{ascending:!1,nullsFirst:!1}).limit(5);app.preference&&app.preference.applyFilter&&(d=app.preference.applyFilter(d));const{data:u}=await d;a=u||[]}a&&a.length>0&&(app.topPhotosCache=a)}if(!a||a.length===0){e.innerHTML='<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nh\u1EADp t\u1EEB kh\xF3a \u0111\u1EC3 t\xECm ki\u1EBFm...</div>';return}const n=(c,d,u)=>{const m=app.utils.cleanText(c.license_plate||""),h=app.utils.displayPlate(m),p=m.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");let g=app.utils.cleanText(c.operator||"\u0110ang c\u1EADp nh\u1EADt");c.route_no&&c.route_no.trim()==="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"&&(g="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng");const f=app.utils.getProxiedUrl(c.url,u?"main.jpg":"sub.jpg",u?"full":"thumb");return u?`
-                                <div onclick="app.views.loadVehiclePage('${p}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
+                    `;const a=app.preference?app.preference.current:"both",n=`vnbus_trending_24h_${a}`;let o=Array.isArray(app.topPhotosCache)&&app.topPhotosCache.length>0&&app.topPhotosCachePref===a?app.topPhotosCache:null;if(!o)try{const u=sessionStorage.getItem(n);if(u){const m=JSON.parse(u);m&&Array.isArray(m.data)&&m.data.length>0&&Date.now()-m.ts<3e5&&(o=m.data,app.topPhotosCache=o,app.topPhotosCachePref=a)}}catch{}if(!o){try{const{data:u,error:m}=await window.sb.rpc("get_trending_photos_24h",{filter_type:a,limit_num:5});!m&&u&&u.length>0&&(o=u)}catch{}if(!o){let u=window.sb.from("photos").select("id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)").eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("views",{ascending:!1,nullsFirst:!1}).limit(5);app.preference&&app.preference.applyFilter&&(u=app.preference.applyFilter(u));const{data:m}=await u;o=m||[]}if(o&&o.length>0){app.topPhotosCache=o,app.topPhotosCachePref=a;try{sessionStorage.setItem(n,JSON.stringify({ts:Date.now(),data:o}))}catch{}}}if(!o||o.length===0){e.innerHTML='<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nh\u1EADp t\u1EEB kh\xF3a \u0111\u1EC3 t\xECm ki\u1EBFm...</div>';return}const i=(u,m,h)=>{const p=app.utils.cleanText(u.license_plate||""),g=app.utils.displayPlate(p),f=p.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");let b=app.utils.cleanText(u.operator||"\u0110ang c\u1EADp nh\u1EADt");u.route_no&&u.route_no.trim()==="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"&&(b="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng");const v=app.utils.getProxiedUrl(u.url,h?"main.jpg":"sub.jpg",h?"full":"thumb");return h?`
+                                <div onclick="app.views.loadVehiclePage('${f}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
                                     <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                         <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                                     </div>
-                                    <img fetchpriority="high" decoding="async" src="${f}"
+                                    <img fetchpriority="high" decoding="async" src="${v}"
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
                                          class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
                                     <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${h}</p>
-                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${g}</p>
+                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${g}</p>
+                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${b}</p>
                                     </div>
                                 </div>
                             `:`
-                            <div onclick="app.views.loadVehiclePage('${p}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                            <div onclick="app.views.loadVehiclePage('${f}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                 </div>
-                                <img decoding="async" src="${f}"
+                                <img decoding="async" src="${v}"
                                      onload="app.utils.handleImgLoad(this)"
-                                     onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${d})"
+                                     onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${m})"
                                      class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${h}</p>
-                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${g}</p>
+                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${g}</p>
+                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${b}</p>
                                 </div>
                             </div>
-                        `},o=()=>{let c=[];try{c=JSON.parse(localStorage.getItem("vnbus_recent_searches")||"[]")}catch{}return!Array.isArray(c)||c.length===0?"":`
+                        `},s=()=>{let u=[];try{u=JSON.parse(localStorage.getItem("vnbus_recent_searches")||"[]")}catch{}return!Array.isArray(u)||u.length===0?"":`
                             <div id="search-history-section" class="col-span-full mb-6">
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <h3 class="font-bold text-sm uppercase text-black tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-gray-500"></i> L\u1ECBch s\u1EED t\xECm ki\u1EBFm</h3>
@@ -698,27 +698,27 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                                     </button>
                                 </div>
                                 <div class="flex flex-col gap-2">
-                                    ${c.map((u,m)=>{const h=app.utils.escapeHtml(u.query||""),p=String(u.query||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"),g=String(u.filter||"all").replace(/[^a-z_]/gi,""),f=String(u.prefix||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"),b=f?`app.search.syncExactUI('${f}');`:"app.search.syncExactUI('');";return`
-                                <div onclick="${`const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${p}'; app.search.setFilter('${g}', false); ${b} app.handleSearch(true, 'page-search-input');`}" class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer">
+                                    ${u.map((h,p)=>{const g=app.utils.escapeHtml(h.query||""),f=String(h.query||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"),b=String(h.filter||"all").replace(/[^a-z_]/gi,""),v=String(h.prefix||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;"),y=v?`app.search.syncExactUI('${v}');`:"app.search.syncExactUI('');";return`
+                                <div onclick="${`const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${f}'; app.search.setFilter('${b}', false); ${y} app.handleSearch(true, 'page-search-input');`}" class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer">
                                     <div class="flex items-center gap-3 min-w-0">
                                         <i class="fa-solid fa-clock-rotate-left text-sm text-gray-400 shrink-0"></i>
-                                        <span class="truncate">${h}</span>
+                                        <span class="truncate">${g}</span>
                                     </div>
-                                    <button type="button" onclick="event.stopPropagation(); app.search.removeRecentSearch(${m})" aria-label="X\xF3a" class="w-7 h-7 rounded-md flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shrink-0">
+                                    <button type="button" onclick="event.stopPropagation(); app.search.removeRecentSearch(${p})" aria-label="X\xF3a" class="w-7 h-7 rounded-md flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shrink-0">
                                         <i class="fa-solid fa-xmark text-xs"></i>
                                     </button>
                                 </div>
                             `}).join("")}
                                 </div>
                             </div>
-                        `},i=a.slice(0,5),s=n(i[0],0,!0),r=i.slice(1).map((c,d)=>n(c,d+1,!1)).join(""),l=o();e.innerHTML=`
-                        ${l}
+                        `},r=o.slice(0,5),l=i(r[0],0,!0),c=r.slice(1).map((u,m)=>i(u,m+1,!1)).join(""),d=s();e.innerHTML=`
+                        ${d}
                         <div class="col-span-full mb-8">
                             <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
                             <div class="flex flex-col md:flex-row gap-3">
-                                ${s}
+                                ${l}
                                 <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
-                                    ${r}
+                                    ${c}
                                 </div>
                             </div>
                         </div>

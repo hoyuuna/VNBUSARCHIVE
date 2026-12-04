@@ -248,6 +248,21 @@ Object.assign(window.app, {
                     gridQuery = app.preference.applyFilter(gridQuery);
 
                     const fetchTrending = async () => {
+                        const cacheKey = `vnbus_trending_24h_${prefFilter}`;
+                        if (!forceRefresh) {
+                            if (Array.isArray(app.topPhotosCache) && app.topPhotosCache.length > 0 && app.topPhotosCachePref === prefFilter) {
+                                return app.topPhotosCache;
+                            }
+                            try {
+                                const cachedRaw = sessionStorage.getItem(cacheKey);
+                                if (cachedRaw) {
+                                    const cached = JSON.parse(cachedRaw);
+                                    if (cached && Array.isArray(cached.data) && cached.data.length > 0 && (Date.now() - cached.ts) < 300000) {
+                                        return cached.data;
+                                    }
+                                }
+                            } catch (e) {}
+                        }
                         try {
                             const { data: trendingData, error: trendingErr } = await window.sb.rpc('get_trending_photos_24h', {
                                 filter_type: prefFilter,
@@ -275,6 +290,8 @@ Object.assign(window.app, {
                     const heroSub = document.getElementById('hero-sub');
                     if (topPhotos && topPhotos.length > 0) {
                         app.topPhotosCache = topPhotos;
+                        app.topPhotosCachePref = prefFilter;
+                        try { sessionStorage.setItem(`vnbus_trending_24h_${prefFilter}`, JSON.stringify({ ts: Date.now(), data: topPhotos })); } catch (e) {}
                         const main = topPhotos[0];
                         const safeMainPlate = app.utils.displayPlate(app.utils.cleanText(main.license_plate));
                         // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
