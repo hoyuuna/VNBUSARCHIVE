@@ -315,6 +315,40 @@ button:disabled,
     box-shadow: none !important;
 }
 
+/* Frosted-Glass Colored Buttons (Dark Mode) */
+:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700) {
+    background-color: rgba(220, 38, 38, 0.78) !important;
+    border-color: rgba(248, 113, 113, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700):not(:disabled):hover {
+    background-color: rgba(220, 38, 38, 0.92) !important;
+}
+:is(button, a):is(.bg-green-500, .bg-green-600, .bg-emerald-600) {
+    background-color: rgba(22, 163, 74, 0.78) !important;
+    border-color: rgba(74, 222, 128, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-green-500, .bg-green-600, .bg-emerald-600):not(:disabled):hover {
+    background-color: rgba(22, 163, 74, 0.92) !important;
+}
+:is(button, a):is(.bg-blue-500, .bg-blue-600, .bg-indigo-600) {
+    background-color: rgba(37, 99, 235, 0.78) !important;
+    border-color: rgba(96, 165, 250, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-blue-500, .bg-blue-600, .bg-indigo-600):not(:disabled):hover {
+    background-color: rgba(37, 99, 235, 0.92) !important;
+}
+:is(button, a):is(.bg-yellow-500, .bg-amber-500, .bg-orange-500) {
+    background-color: rgba(217, 119, 6, 0.78) !important;
+    border-color: rgba(251, 191, 36, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-yellow-500, .bg-amber-500, .bg-orange-500):not(:disabled):hover {
+    background-color: rgba(217, 119, 6, 0.92) !important;
+}
+
 /* 5. Tables (shadcn/ui Table) */
 .info-table, .data-table, .history-table {
     border-collapse: separate !important;

@@ -425,6 +425,40 @@ button:disabled,
     box-shadow: none !important;
 }
 
+/* Frosted-Glass Colored Buttons (Light Mode) */
+:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700) {
+    background-color: rgba(220, 38, 38, 0.84) !important;
+    border-color: rgba(220, 38, 38, 0.9) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700):not(:disabled):hover {
+    background-color: rgba(185, 28, 28, 0.94) !important;
+}
+:is(button, a):is(.bg-green-500, .bg-green-600, .bg-emerald-600) {
+    background-color: rgba(22, 163, 74, 0.84) !important;
+    border-color: rgba(22, 163, 74, 0.9) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-green-500, .bg-green-600, .bg-emerald-600):not(:disabled):hover {
+    background-color: rgba(21, 128, 61, 0.94) !important;
+}
+:is(button, a):is(.bg-blue-500, .bg-blue-600, .bg-indigo-600) {
+    background-color: rgba(37, 99, 235, 0.84) !important;
+    border-color: rgba(37, 99, 235, 0.9) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-blue-500, .bg-blue-600, .bg-indigo-600):not(:disabled):hover {
+    background-color: rgba(29, 78, 216, 0.94) !important;
+}
+:is(button, a):is(.bg-yellow-500, .bg-amber-500, .bg-orange-500) {
+    background-color: rgba(217, 119, 6, 0.84) !important;
+    border-color: rgba(217, 119, 6, 0.9) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-yellow-500, .bg-amber-500, .bg-orange-500):not(:disabled):hover {
+    background-color: rgba(180, 83, 9, 0.94) !important;
+}
+
 /* 9. Inputs, Textareas, Selects (shadcn/ui Input with focus ring) */
 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 textarea,
