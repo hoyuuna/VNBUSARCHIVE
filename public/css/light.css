@@ -375,15 +375,27 @@ a:hover, button:hover, [role="button"]:hover {
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, border-radius 0.15s ease, transform 0.12s ease, opacity 0.15s ease !important;
 }
 
-:is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, button.bg-gray-100, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button) {
+:is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, a.bg-gray-50, button.bg-gray-100, a.bg-gray-100, button.bg-gray-200, a.bg-gray-200, button.bg-gray-300, button.bg-gray-400, button.bg-gray-500, button.bg-zinc-100, button.bg-zinc-200, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button) {
     background-color: rgba(255, 255, 255, 0.76) !important;
     border-color: #d4d4d8 !important;
     color: var(--foreground) !important;
 }
-:is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, button.bg-gray-100, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-600):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button):not(:disabled):hover {
+:is(button.border, a.border, button.bg-white, a.bg-white, button.bg-gray-50, a.bg-gray-50, button.bg-gray-100, a.bg-gray-100, button.bg-gray-200, a.bg-gray-200, button.bg-gray-300, button.bg-gray-400, button.bg-gray-500, button.bg-zinc-100, button.bg-zinc-200, .page-btn:not(.active):not(.dots), .pref-option:not(.bg-black), .donate-preset-btn:not(.border-black), .route-selector-item):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button):not(:disabled):hover {
     background-color: rgba(244, 244, 245, 0.9) !important;
     border-color: #a1a1aa !important;
     color: var(--foreground) !important;
+}
+#btn-like.bg-gray-400 {
+    background-color: rgba(244, 244, 245, 0.85) !important;
+    border-color: #d4d4d8 !important;
+    color: var(--foreground) !important;
+}
+#btn-like.bg-gray-400 i {
+    color: var(--foreground) !important;
+}
+#btn-like.bg-gray-400:not(:disabled):hover {
+    background-color: rgba(228, 228, 231, 0.92) !important;
+    border-color: #a1a1aa !important;
 }
 
 /* Pressed-together physical corner radius for horizontal button groups */
