@@ -159,6 +159,11 @@ app.sidebar = {
         if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
         if (app.newsboard && app.newsboard.open) app.newsboard.open();
     },
+    openFloatingSearch: () => {
+        if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
+        const target = app.lastSearchUrl || '/search';
+        if (app.utils && app.utils.navigate) app.utils.navigate(target);
+    },
     updateActive: (rawPath = null) => {
         const path = (rawPath || window.location.pathname || '/').split('?')[0];
         const items = document.querySelectorAll('#vnb-sidebar [data-nav-route]');
@@ -254,8 +259,8 @@ const initCoreHeader = () => {
         const sidebar = document.getElementById('vnb-sidebar');
         const backdrop = document.getElementById('vnb-sidebar-backdrop');
         const pill = document.getElementById('vnb-sidebar-pill');
-        const floatUpload = document.getElementById('vnb-floating-upload');
-        [sidebar, backdrop, pill, floatUpload].forEach(el => {
+        const floatActions = document.getElementById('vnb-floating-actions');
+        [sidebar, backdrop, pill, floatActions].forEach(el => {
             if (!el) return;
             el.style.transition = '';
             el.style.transform = '';
@@ -303,9 +308,9 @@ const initCoreHeader = () => {
             const sidebar = document.getElementById('vnb-sidebar');
             const backdrop = document.getElementById('vnb-sidebar-backdrop');
             const pill = document.getElementById('vnb-sidebar-pill');
-            const floatUpload = document.getElementById('vnb-floating-upload');
+            const floatActions = document.getElementById('vnb-floating-actions');
             if (backdrop) backdrop.classList.remove('hidden');
-            [sidebar, backdrop, pill, floatUpload].forEach(el => {
+            [sidebar, backdrop, pill, floatActions].forEach(el => {
                 if (el) el.style.transition = 'none';
             });
             if (sidebar) sidebar.style.pointerEvents = 'auto';
@@ -319,7 +324,7 @@ const initCoreHeader = () => {
         const sidebar = document.getElementById('vnb-sidebar');
         const backdrop = document.getElementById('vnb-sidebar-backdrop');
         const pill = document.getElementById('vnb-sidebar-pill');
-        const floatUpload = document.getElementById('vnb-floating-upload');
+        const floatActions = document.getElementById('vnb-floating-actions');
 
         if (sidebar) {
             sidebar.style.transform = `translateX(${(p - 1) * swipeWidth}px)`;
@@ -327,9 +332,7 @@ const initCoreHeader = () => {
         }
         if (backdrop) backdrop.style.opacity = String(p);
         if (pill) pill.style.opacity = String(1 - p);
-        if (floatUpload && !document.body.classList.contains('upload-view-active')) {
-            floatUpload.style.opacity = String(1 - p);
-        }
+        if (floatActions) floatActions.style.opacity = String(1 - p);
     }, { passive: true });
 
     const finishSwipe = (e) => {
@@ -3947,6 +3950,7 @@ cleanupState: () => {
                     }
                     const hasAdvanced = filter === 'advanced' || (fParams && fParams.length > 0) || (app.search.advancedFilters && app.search.advancedFilters.length > 0);
                     if (q !== null || hasAdvanced || searchParams.has('q')) {
+                        app.lastSearchUrl = window.location.pathname + window.location.search;
                         const decodedQ = q ? decodeURIComponent(q) : '';
                         const headerInp = document.getElementById('search-input');
                         const pageInp = document.getElementById('page-search-input');

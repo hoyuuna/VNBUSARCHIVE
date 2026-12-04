@@ -2257,6 +2257,7 @@ html.theme-dark .ct-icon {
         html.app-discontinued-mode #app-container,
         html.app-discontinued-mode header,
         html.app-discontinued-mode #vnb-sidebar-pill,
+        html.app-discontinued-mode #vnb-floating-actions,
         html.app-discontinued-mode #vnb-floating-upload,
         html.app-discontinued-mode #vnb-sidebar-collapse,
         html.app-discontinued-mode #vnb-sidebar-backdrop,
@@ -2300,27 +2301,50 @@ html.theme-dark .ct-icon {
         }
         body.vnb-sidebar-open #vnb-sidebar-pill,
         body.auth-view-active #vnb-sidebar-pill,
-        body.vnb-sidebar-open #vnb-floating-upload,
-        body.auth-view-active #vnb-floating-upload,
-        body.upload-view-active #vnb-floating-upload {
+        body.vnb-sidebar-open #vnb-floating-actions,
+        body.auth-view-active #vnb-floating-actions {
             opacity: 0 !important;
             pointer-events: none !important;
             transform: scale(0.92) !important;
         }
-        #vnb-floating-upload {
+        #vnb-floating-actions {
             position: fixed;
             top: calc(16px + env(safe-area-inset-top, 0px));
             right: 16px;
             z-index: 2050;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        #vnb-floating-search,
+        #vnb-floating-upload {
             width: 42px;
             height: 42px;
-            border-radius: 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             text-decoration: none !important;
             cursor: pointer;
-            transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.15s ease;
+            transition: background-color 0.15s ease, border-radius 0.15s ease;
+        }
+        #vnb-floating-search {
+            border-radius: 10px 4px 4px 10px;
+        }
+        #vnb-floating-upload {
+            border-radius: 4px 10px 10px 4px;
+        }
+        body.upload-view-active #vnb-floating-upload {
+            display: none !important;
+        }
+        body.upload-view-active #vnb-floating-search {
+            border-radius: 10px !important;
+        }
+        body.search-view-active #vnb-floating-search {
+            display: none !important;
+        }
+        body.search-view-active #vnb-floating-upload {
+            border-radius: 10px !important;
         }
         #vnb-sidebar-pill .vnb-pill-icon {
             width: 40px;
@@ -3694,10 +3718,15 @@ html.theme-dark .ct-icon {
             </span>
         </button>
 
-        <!-- FLOATING UPLOAD BUTTON (Opposite hamburger pill, shown only when sidebar is closed) -->
-        <a href="/upload" id="vnb-floating-upload" aria-label="Đăng ảnh" title="Đăng ảnh">
-            <i class="fa-solid fa-upload text-base"></i>
-        </a>
+        <!-- FLOATING TOP-RIGHT ACTIONS (Search + Upload/Account, shown when sidebar is closed) -->
+        <div id="vnb-floating-actions">
+            <button id="vnb-floating-search" type="button" onclick="app.sidebar.openFloatingSearch()" aria-label="Tìm kiếm" title="Tìm kiếm">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+            </button>
+            <a href="/upload" id="vnb-floating-upload" aria-label="Đăng ảnh" title="Đăng ảnh">
+                <i class="fa-solid fa-upload text-base"></i>
+            </a>
+        </div>
 
         <!-- EXTERNAL DESKTOP COLLAPSE BUTTON -->
         <button id="vnb-sidebar-collapse" type="button" onclick="app.sidebar.toggle(false)" aria-label="Thu gọn menu">

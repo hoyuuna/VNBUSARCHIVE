@@ -926,6 +926,7 @@ Object.assign(window.app, {
                     app.lastSearchFilter = null;
                     app.lastSearchPrefix = null;
                     app.lastAdvancedFiltersStr = null;
+                    app.lastSearchUrl = null;
                     app.currentViewMode = 'search';
                     document.title = 'Tìm kiếm | VNBUSARCHIVE';
                     if (window.location.pathname !== '/search' || window.location.search) {

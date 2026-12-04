@@ -92,6 +92,7 @@ body, body.theme-dark, body.theme-light {
     color: var(--accent-foreground) !important;
 }
 #vnb-sidebar-pill,
+#vnb-floating-search,
 #vnb-floating-upload,
 #vnb-sidebar-collapse {
     background-color: rgba(9, 9, 11, 0.8) !important;
@@ -102,6 +103,7 @@ body, body.theme-dark, body.theme-light {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
 }
 #vnb-sidebar-pill:hover,
+#vnb-floating-search:hover,
 #vnb-floating-upload:hover,
 #vnb-sidebar-collapse:hover {
     background-color: var(--accent) !important;
