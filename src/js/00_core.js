@@ -223,6 +223,74 @@ const initCoreHeader = () => {
 
     if (app.toast && app.toast.updatePosition) app.toast.updatePosition();
 
+    // Mobile swipe gestures: swipe left-to-right anywhere (except other swipeables/modals) to open, right-to-left to close
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeStartTime = 0;
+    let swipeTracking = false;
+
+    const isSwipeExcluded = (target) => {
+        if (!target || !target.closest) return true;
+        if (document.body.classList.contains('auth-view-active') || document.documentElement.classList.contains('app-discontinued-mode')) return true;
+        if (document.querySelector('div[id$="-modal"]:not(.hidden)')) return true;
+        if (target.closest('input, textarea, select, .vnbus-slider, .leaflet-container, .wm-draggable, #toast-container, #admin-zoom-container, #manager-blur-container, [id^="crop-"]')) return true;
+        let el = target;
+        while (el && el !== document.body && el !== document.documentElement) {
+            if (el.id === 'vnb-sidebar' || el.id === 'vnb-sidebar-backdrop') break;
+            if (el.scrollWidth > el.clientWidth + 4) {
+                const ox = window.getComputedStyle(el).overflowX;
+                if (ox === 'auto' || ox === 'scroll') return true;
+            }
+            el = el.parentElement;
+        }
+        return false;
+    };
+
+    document.addEventListener('touchstart', (e) => {
+        if (window.innerWidth >= 1024 || e.touches.length !== 1) {
+            swipeTracking = false;
+            return;
+        }
+        if (isSwipeExcluded(e.target)) {
+            swipeTracking = false;
+            return;
+        }
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeStartTime = Date.now();
+        swipeTracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!swipeTracking || e.touches.length !== 1) {
+            swipeTracking = false;
+            return;
+        }
+        const dx = e.touches[0].clientX - swipeStartX;
+        const dy = e.touches[0].clientY - swipeStartY;
+        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+            swipeTracking = false;
+        }
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+        if (!swipeTracking || window.innerWidth >= 1024 || !e.changedTouches || e.changedTouches.length === 0) {
+            swipeTracking = false;
+            return;
+        }
+        swipeTracking = false;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+        const dt = Date.now() - swipeStartTime;
+        if (dt > 600 || Math.abs(dx) < 55 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+
+        if (!app.sidebar.isOpen && dx > 55) {
+            app.sidebar.toggle(true);
+        } else if (app.sidebar.isOpen && dx < -55) {
+            app.sidebar.toggle(false);
+        }
+    }, { passive: true });
+
     document.addEventListener('input', (e) => {
         if (e.target && e.target.tagName === 'TEXTAREA' && e.target.classList && e.target.classList.contains('info-input')) {
             if (window.app && window.app.utils && window.app.utils.autoResizeTextarea) {
