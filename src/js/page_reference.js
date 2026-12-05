@@ -2818,17 +2818,18 @@ window.app.routePath = {
                 listBody.innerHTML = '<div class="text-xs text-muted-foreground italic py-4 text-center">Chưa có điểm dừng cho chiều này.</div>';
             } else {
                 let vIdx = 0;
-                listBody.innerHTML = stops.map((s) => {
+                const rowsHtml = stops.map((s) => {
                     if (s.is_waypoint) return '';
                     const stopIdx = vIdx;
                     vIdx++;
                     return `
-                        <div class="flex items-center gap-3 px-4 py-2.5 text-xs cursor-pointer hover:bg-accent transition-colors" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
-                            <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background-color: ${routeColor};">${vIdx}</span>
+                        <div class="route-stop-card flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-card border border-border text-xs cursor-pointer hover:bg-accent hover:border-ring transition-colors" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
+                            <span class="w-6 h-6 rounded-full bg-muted border border-border text-foreground flex items-center justify-center font-bold text-[11px] shrink-0">${vIdx}</span>
                             <span class="font-medium text-foreground truncate flex-1">${app.utils.escapeHtml(s.name)}</span>
                         </div>
                     `;
                 }).join('');
+                listBody.innerHTML = `<div class="flex flex-col gap-1">${rowsHtml}</div>`;
             }
         }
     },
@@ -3105,8 +3106,8 @@ window.app.routePath = {
                     const stopIdx = vIdx;
                     vIdx++;
                     return `
-                        <div class="flex items-center gap-3 px-4 py-2.5 text-xs cursor-pointer hover:bg-accent transition-colors" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
-                            <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0" style="background-color: ${routeColor};">${vIdx}</span>
+                        <div class="route-stop-card flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-card border border-border text-xs cursor-pointer hover:bg-accent hover:border-ring transition-colors" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
+                            <span class="w-6 h-6 rounded-full bg-muted border border-border text-foreground flex items-center justify-center font-bold text-[11px] shrink-0">${vIdx}</span>
                             <div class="flex-1 min-w-0 pr-1">
                                 <span class="font-medium text-foreground truncate block text-xs">${app.utils.escapeHtml(s.name)}</span>
                                 <span class="text-[10px] text-muted-foreground block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
@@ -3400,11 +3401,11 @@ window.app.routePath = {
             const isManualStraight = !!s.manual_straight;
             if (!isWaypoint) currentRealIdx++;
             const badgeHtml = isWaypoint
-                ? `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] bg-secondary text-muted-foreground shrink-0 border border-dashed border-border" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
-                : `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background-color: ${routeColor};">${currentRealIdx}</span>`;
+                ? `<span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] bg-secondary text-muted-foreground shrink-0 border border-dashed border-border" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
+                : `<span class="w-6 h-6 rounded-full bg-muted border border-border text-foreground flex items-center justify-center font-bold text-[11px] shrink-0">${currentRealIdx}</span>`;
 
             return `
-                <div class="rpe-stop-item flex items-center gap-2 p-2.5 rounded-lg ${isWaypoint ? 'bg-muted/50 opacity-85 border-dashed' : 'bg-card'} border border-border text-xs group transition hover:border-ring" data-index="${idx}">
+                <div class="rpe-stop-item route-stop-card flex items-center gap-2 px-2.5 py-2 rounded-md ${isWaypoint ? 'bg-muted/50 opacity-85 border-dashed' : 'bg-card'} border border-border text-xs group transition-colors hover:bg-accent/60 hover:border-ring" data-index="${idx}">
                     <button type="button" class="stop-drag-handle cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground px-0.5 bg-transparent border-0" title="Kéo thả để sắp xếp thứ tự">
                         <i class="fa-solid fa-grip-vertical"></i>
                     </button>

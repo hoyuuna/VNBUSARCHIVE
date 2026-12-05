@@ -473,11 +473,11 @@ select.info-input.appearance-none {
     border-top-left-radius: 4px !important;
     border-bottom-left-radius: 4px !important;
 }
-.flex-col > :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline):has(+ :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline)) {
+.flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline):has(+ :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline)) {
     border-bottom-left-radius: 4px !important;
     border-bottom-right-radius: 4px !important;
 }
-.flex-col > :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn):not(.hidden):not(.rounded-full):not(.underline) {
+.flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) {
     border-top-left-radius: 4px !important;
     border-top-right-radius: 4px !important;
 }
