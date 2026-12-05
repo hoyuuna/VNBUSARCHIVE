@@ -2476,11 +2476,21 @@ html.theme-dark .ct-icon {
         .vnb-nav-btn.hidden {
             display: none !important;
         }
-        .vnb-kbd {
+        .vnb-kbd-group {
             margin-left: auto;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .vnb-kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
             font-size: 10px;
             font-weight: 600;
-            padding: 2px 6px;
+            line-height: 1.2;
+            padding: 2px 5px;
             border-radius: 5px;
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         }
@@ -3682,7 +3692,10 @@ html.theme-dark .ct-icon {
                 <button type="button" data-nav-route="/search" onclick="app.sidebar.nav('/search')" class="vnb-nav-btn">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <span>Tìm kiếm</span>
-                    <kbd class="vnb-kbd hidden lg:inline-block">Ctrl K</kbd>
+                    <span class="vnb-kbd-group hidden lg:inline-flex">
+                        <kbd class="vnb-kbd">Ctrl</kbd>
+                        <kbd class="vnb-kbd">K</kbd>
+                    </span>
                 </button>
 
                 <button type="button" data-nav-route="/map" onclick="app.sidebar.nav('/map')" class="vnb-nav-btn">
