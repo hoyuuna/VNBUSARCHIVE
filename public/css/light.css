@@ -25,6 +25,38 @@
     --ring: #a1a1aa;
     --radius: 0.5rem;
     --bg-body-color: #ffffff;
+    /* Canonical Unified Button Tokens (Filter Standard) */
+    --btn-blur: blur(14px);
+    --btn-radius: 10px;
+    --btn-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    --btn-neutral-bg: rgba(255, 255, 255, 0.8);
+    --btn-neutral-bg-hover: rgba(244, 244, 245, 0.92);
+    --btn-neutral-border: #d4d4d8;
+    --btn-neutral-border-hover: #a1a1aa;
+    --btn-primary-bg: rgba(24, 24, 27, 0.86);
+    --btn-primary-bg-hover: rgba(24, 24, 27, 0.96);
+    --btn-primary-border: rgba(24, 24, 27, 0.9);
+    --btn-red-bg: rgba(220, 38, 38, 0.8);
+    --btn-red-bg-hover: rgba(185, 28, 28, 0.92);
+    --btn-red-border: rgba(220, 38, 38, 0.6);
+    --btn-green-bg: rgba(22, 163, 74, 0.8);
+    --btn-green-bg-hover: rgba(21, 128, 61, 0.92);
+    --btn-green-border: rgba(22, 163, 74, 0.6);
+    --btn-blue-bg: rgba(37, 99, 235, 0.8);
+    --btn-blue-bg-hover: rgba(29, 78, 216, 0.92);
+    --btn-blue-border: rgba(37, 99, 235, 0.6);
+    --btn-amber-bg: rgba(217, 119, 6, 0.8);
+    --btn-amber-bg-hover: rgba(180, 83, 9, 0.92);
+    --btn-amber-border: rgba(217, 119, 6, 0.6);
+    --btn-purple-bg: rgba(147, 51, 234, 0.8);
+    --btn-purple-bg-hover: rgba(126, 34, 206, 0.92);
+    --btn-purple-border: rgba(147, 51, 234, 0.6);
+    --btn-pink-bg: rgba(219, 39, 119, 0.8);
+    --btn-pink-bg-hover: rgba(190, 24, 93, 0.92);
+    --btn-pink-border: rgba(219, 39, 119, 0.6);
+    --btn-teal-bg: rgba(13, 148, 136, 0.8);
+    --btn-teal-bg-hover: rgba(15, 118, 110, 0.92);
+    --btn-teal-border: rgba(13, 148, 136, 0.6);
 }
 
 /* 1. Base Page & Typography */
@@ -96,18 +128,18 @@ body, body.theme-light {
 .vnb-nav-btn,
 #nav-admin.vnb-nav-btn:not(.is-active) {
     color: #52525b !important;
-    background-color: rgba(255, 255, 255, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid #d4d4d8 !important;
+    background-color: var(--btn-neutral-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
+    border: 1px solid var(--btn-neutral-border) !important;
 }
 .vnb-nav-btn:not(.is-active) i,
 .vnb-nav-btn:not(.is-active) span {
     color: inherit !important;
 }
 .vnb-nav-btn:not(.is-active):hover {
-    background-color: rgba(244, 244, 245, 0.92) !important;
-    border-color: #a1a1aa !important;
+    background-color: var(--btn-neutral-bg-hover) !important;
+    border-color: var(--btn-neutral-border-hover) !important;
     color: #09090b !important;
 }
 .vnb-nav-btn.vnb-logout-btn:not(.is-active):hover {
@@ -116,8 +148,8 @@ body, body.theme-light {
     color: #dc2626 !important;
 }
 .vnb-nav-btn.is-active {
-    background-color: rgba(24, 24, 27, 0.88) !important;
-    border-color: rgba(24, 24, 27, 0.92) !important;
+    background-color: var(--btn-primary-bg) !important;
+    border-color: var(--btn-primary-border) !important;
     color: #fafafa !important;
     font-weight: 600 !important;
 }
@@ -383,14 +415,14 @@ a:hover, button:hover, [role="button"]:hover {
 
 /* Primary button (.bg-black) - Frosted Dark Glass */
 .bg-black {
-    background-color: rgba(24, 24, 27, 0.86) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 .bg-black:hover {
-    background-color: rgba(24, 24, 27, 0.96) !important;
+    background-color: var(--btn-primary-bg-hover) !important;
 }
 
 /* Unified Frosted-Glass & Pressed-Corner Button System (Light Mode) */
@@ -494,36 +526,36 @@ button:disabled,
 
 /* Frosted-Glass Colored Buttons (Light Mode) */
 :is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700) {
-    background-color: rgba(220, 38, 38, 0.84) !important;
-    border-color: rgba(220, 38, 38, 0.9) !important;
+    background-color: var(--btn-red-bg) !important;
+    border-color: var(--btn-red-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700):not(:disabled):hover {
-    background-color: rgba(185, 28, 28, 0.94) !important;
+    background-color: var(--btn-red-bg-hover) !important;
 }
 :is(button, a):is(.bg-green-500, .bg-green-600, .bg-emerald-600) {
-    background-color: rgba(22, 163, 74, 0.84) !important;
-    border-color: rgba(22, 163, 74, 0.9) !important;
+    background-color: var(--btn-green-bg) !important;
+    border-color: var(--btn-green-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-green-500, .bg-green-600, .bg-emerald-600):not(:disabled):hover {
-    background-color: rgba(21, 128, 61, 0.94) !important;
+    background-color: var(--btn-green-bg-hover) !important;
 }
 :is(button, a):is(.bg-blue-500, .bg-blue-600, .bg-indigo-600) {
-    background-color: rgba(37, 99, 235, 0.84) !important;
-    border-color: rgba(37, 99, 235, 0.9) !important;
+    background-color: var(--btn-blue-bg) !important;
+    border-color: var(--btn-blue-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-blue-500, .bg-blue-600, .bg-indigo-600):not(:disabled):hover {
-    background-color: rgba(29, 78, 216, 0.94) !important;
+    background-color: var(--btn-blue-bg-hover) !important;
 }
 :is(button, a):is(.bg-yellow-500, .bg-amber-500, .bg-orange-500) {
-    background-color: rgba(217, 119, 6, 0.84) !important;
-    border-color: rgba(217, 119, 6, 0.9) !important;
+    background-color: var(--btn-amber-bg) !important;
+    border-color: var(--btn-amber-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-yellow-500, .bg-amber-500, .bg-orange-500):not(:disabled):hover {
-    background-color: rgba(180, 83, 9, 0.94) !important;
+    background-color: var(--btn-amber-bg-hover) !important;
 }
 
 /* 9. Inputs, Textareas, Selects (shadcn/ui Input with focus ring) */
@@ -758,11 +790,11 @@ select:focus {
 #set-menu-account button.bg-black,
 #set-menu-docs button.bg-black,
 #newsboard-toc button.bg-black {
-    background-color: rgba(24, 24, 27, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 #set-menu-main button.bg-black i,
 #set-menu-account button.bg-black i,
@@ -816,35 +848,36 @@ select:focus {
     background-color: var(--accent) !important;
 }
 #admin button.bg-black {
-    background-color: rgba(24, 24, 27, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 #admin button.bg-black:hover {
-    background-color: rgba(24, 24, 27, 0.92) !important;
+    background-color: var(--btn-primary-bg-hover) !important;
 }
 
 #adm-photo-grid-toggle-bar button,
 #adm-tab-requests, #adm-tab-delete, #adm-tab-comments, #adm-tab-manager {
-    border: 1px solid var(--border) !important;
-    background-color: rgba(255, 255, 255, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid var(--btn-neutral-border) !important;
+    background-color: var(--btn-neutral-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--foreground) !important;
 }
 #adm-photo-grid-toggle-bar button:hover,
 #adm-tab-requests:hover, #adm-tab-delete:hover, #adm-tab-comments:hover, #adm-tab-manager:hover {
-    background-color: rgba(244, 244, 245, 0.92) !important;
+    background-color: var(--btn-neutral-bg-hover) !important;
+    border-color: var(--btn-neutral-border-hover) !important;
     color: var(--accent-foreground) !important;
 }
 #adm-photo-grid-toggle-bar button.bg-black {
-    background-color: rgba(24, 24, 27, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 #adm-photo-grid-toggle-bar button.bg-black i,
 #adm-photo-grid-toggle-bar button.bg-black b {
@@ -878,26 +911,28 @@ select:focus {
     }
 }
 #btn-crop-toggle-ruler.bg-black {
-    background-color: rgba(24, 24, 27, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 #btn-crop-toggle-ruler.bg-black:hover {
-    background-color: rgba(24, 24, 27, 0.92) !important;
+    background-color: var(--btn-primary-bg-hover) !important;
 }
 #btn-crop-toggle-ruler.bg-black * {
     color: var(--primary-foreground) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black) {
-    background-color: rgba(255, 255, 255, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-neutral-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
+    border-color: var(--btn-neutral-border) !important;
     color: var(--foreground) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black):hover {
-    background-color: rgba(244, 244, 245, 0.92) !important;
+    background-color: var(--btn-neutral-bg-hover) !important;
+    border-color: var(--btn-neutral-border-hover) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black) * {
     color: var(--foreground) !important;
@@ -976,22 +1011,23 @@ select:focus {
 
 /* 16. Pagination (shadcn/ui Pagination) */
 .page-btn {
-    border: 1px solid var(--border) !important;
+    border: 1px solid var(--btn-neutral-border) !important;
     color: var(--foreground) !important;
-    background-color: rgba(255, 255, 255, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-radius: 10px !important;
+    background-color: var(--btn-neutral-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
+    border-radius: var(--btn-radius) !important;
 }
 .page-btn:hover:not(:disabled):not(.active) {
-    background-color: rgba(244, 244, 245, 0.92) !important;
+    background-color: var(--btn-neutral-bg-hover) !important;
+    border-color: var(--btn-neutral-border-hover) !important;
 }
 .page-btn.active, .page-btn.active:hover {
-    background-color: rgba(24, 24, 27, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 .page-btn.dots {
     border: none !important;
@@ -1017,11 +1053,14 @@ select:focus {
     color: var(--foreground) !important;
 }
 #denial-discord-box a {
-    background-color: var(--primary) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
+    border-color: var(--btn-primary-border) !important;
     color: var(--primary-foreground) !important;
 }
 #denial-discord-box a:hover {
-    background-color: rgba(24, 24, 27, 0.9) !important;
+    background-color: var(--btn-primary-bg-hover) !important;
 }
 #denial-discord-box a i {
     color: var(--primary-foreground) !important;
@@ -1144,11 +1183,11 @@ input:disabled, select:disabled, textarea:disabled {
 }
 
 .selected-route-card {
-    background-color: rgba(24, 24, 27, 0.8) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border-color: rgba(24, 24, 27, 0.9) !important;
+    border-color: var(--btn-primary-border) !important;
 }
 .selected-route-card span:not(.route-status-badge),
 .selected-route-card i {
@@ -1248,16 +1287,16 @@ input:disabled, select:disabled, textarea:disabled {
 
 /* 24. Home Supporters Action Card & Photo Status Tracker */
 #home-supporters-action-card {
-    background-color: rgba(24, 24, 27, 0.86) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    background-color: var(--btn-primary-bg) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
-    border: 1px solid rgba(24, 24, 27, 0.92) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid var(--btn-primary-border) !important;
+    border-radius: var(--btn-radius) !important;
+    box-shadow: var(--btn-shadow) !important;
 }
 #home-supporters-action-card:hover {
-    background-color: rgba(24, 24, 27, 0.96) !important;
+    background-color: var(--btn-primary-bg-hover) !important;
 }
 
 .photo-status-card {
@@ -1412,26 +1451,26 @@ input:disabled, select:disabled, textarea:disabled {
     background-color: rgba(243, 232, 255, 0.72) !important;
 }
 :is(button, a):is(.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600) {
-    background-color: rgba(147, 51, 234, 0.78) !important;
-    border-color: rgba(192, 132, 252, 0.55) !important;
+    background-color: var(--btn-purple-bg) !important;
+    border-color: var(--btn-purple-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600):not(:disabled):hover {
-    background-color: rgba(126, 34, 206, 0.92) !important;
+    background-color: var(--btn-purple-bg-hover) !important;
 }
 :is(button, a):is(.bg-pink-500, .bg-pink-600, .bg-rose-500, .bg-rose-600) {
-    background-color: rgba(219, 39, 119, 0.78) !important;
-    border-color: rgba(244, 114, 182, 0.55) !important;
+    background-color: var(--btn-pink-bg) !important;
+    border-color: var(--btn-pink-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-pink-500, .bg-pink-600, .bg-rose-500, .bg-rose-600):not(:disabled):hover {
-    background-color: rgba(190, 24, 93, 0.92) !important;
+    background-color: var(--btn-pink-bg-hover) !important;
 }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600) {
-    background-color: rgba(13, 148, 136, 0.78) !important;
-    border-color: rgba(45, 212, 191, 0.55) !important;
+    background-color: var(--btn-teal-bg) !important;
+    border-color: var(--btn-teal-border) !important;
     color: #ffffff !important;
 }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600):not(:disabled):hover {
-    background-color: rgba(15, 118, 110, 0.92) !important;
+    background-color: var(--btn-teal-bg-hover) !important;
 }
