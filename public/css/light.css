@@ -1268,15 +1268,41 @@ input:disabled, select:disabled, textarea:disabled {
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
 }
 .tracker-step-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
     border-radius: 10px !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
     border: 1px solid var(--border) !important;
 }
+.tracker-step-icon i {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.tracker-step-icon i::before {
+    display: block;
+    line-height: 1;
+}
 .tracker-step-icon.status-badge-sm {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
     border-radius: 8px !important;
 }
 .tracker-step-icon.status-badge-xs {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
     border-radius: 5px !important;
 }
 .tracker-dots {
