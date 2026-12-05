@@ -2824,7 +2824,7 @@ window.app.routePath = {
                     vIdx++;
                     return `
                         <div class="route-stop-card flex items-center gap-2.5 px-3 py-2 rounded-md bg-card border border-border text-xs cursor-pointer hover:bg-accent hover:border-ring transition-colors" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
-                            <span class="tracker-step-icon status-badge-sm bg-muted text-foreground font-bold text-[11px] shrink-0">${vIdx}</span>
+                            <span class="tracker-step-icon ${isFwd ? 'tracker-step-blue' : 'tracker-step-red'} status-badge-sm font-bold text-[11px] shrink-0">${vIdx}</span>
                             <span class="font-medium text-foreground truncate flex-1">${app.utils.escapeHtml(s.name)}</span>
                         </div>
                     `;
@@ -3103,7 +3103,7 @@ window.app.routePath = {
                     vIdx++;
                     return `
                         <div class="route-stop-card flex items-center gap-2.5 px-3 py-2 rounded-md bg-card border border-border text-xs cursor-pointer hover:bg-accent hover:border-ring transition-colors" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
-                            <span class="tracker-step-icon status-badge-sm bg-muted text-foreground font-bold text-[11px] shrink-0">${vIdx}</span>
+                            <span class="tracker-step-icon ${isFwd ? 'tracker-step-blue' : 'tracker-step-red'} status-badge-sm font-bold text-[11px] shrink-0">${vIdx}</span>
                             <div class="flex-1 min-w-0 pr-1">
                                 <span class="font-medium text-foreground truncate block text-xs">${app.utils.escapeHtml(s.name)}</span>
                                 <span class="text-[10px] text-muted-foreground block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
@@ -3397,8 +3397,8 @@ window.app.routePath = {
             const isManualStraight = !!s.manual_straight;
             if (!isWaypoint) currentRealIdx++;
             const badgeHtml = isWaypoint
-                ? `<span class="tracker-step-icon status-badge-sm bg-secondary text-muted-foreground font-bold text-[10px] shrink-0 border-dashed" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
-                : `<span class="tracker-step-icon status-badge-sm bg-muted text-foreground font-bold text-[11px] shrink-0">${currentRealIdx}</span>`;
+                ? `<span class="tracker-step-icon tracker-step-gray status-badge-sm font-bold text-[10px] shrink-0 border-dashed" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
+                : `<span class="tracker-step-icon ${isFwd ? 'tracker-step-blue' : 'tracker-step-red'} status-badge-sm font-bold text-[11px] shrink-0">${currentRealIdx}</span>`;
 
             return `
                 <div class="rpe-stop-item route-stop-card flex items-center gap-2 px-2.5 py-2 rounded-md ${isWaypoint ? 'bg-muted/50 opacity-85 border-dashed' : 'bg-card'} border border-border text-xs group transition-colors hover:bg-accent/60 hover:border-ring" data-index="${idx}">

@@ -989,6 +989,7 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 .tracker-step-green { background-color: var(--tone-green-soft) !important; border-color: var(--tone-green-border) !important; color: var(--tone-green-text) !important; }
 .tracker-step-yellow { background-color: var(--tone-amber-soft) !important; border-color: var(--tone-amber-border) !important; color: var(--tone-amber-text) !important; }
 .tracker-step-red { background-color: var(--tone-red-soft) !important; border-color: var(--tone-red-border) !important; color: var(--tone-red-text) !important; }
+.tracker-step-blue { background-color: var(--tone-blue-soft) !important; border-color: var(--tone-blue-border) !important; color: var(--tone-blue-text) !important; }
 .tracker-step-gray { background-color: var(--surface-subtle) !important; border-color: var(--border-control) !important; color: var(--muted-foreground) !important; }
 .tracker-step-arrow { color: var(--muted-foreground) !important; }
 
