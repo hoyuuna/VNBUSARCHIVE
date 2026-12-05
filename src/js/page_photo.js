@@ -290,13 +290,13 @@ Object.assign(window.app, {
                         badges += `<span class="badge-shiny" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
                     const toolbar = app.user ? `
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-                            <button class="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-gray-50 dark:bg-black dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-900" onclick="app.comments.startReply('${c.id}', '${authorDisplay.username}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
-                            <button class="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-gray-50 dark:bg-black dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-900" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
-                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-white border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50 dark:bg-black dark:border-red-900 dark:text-red-500 dark:hover:bg-red-950" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                        <div class="flex flex-wrap gap-1 mt-3">
+                            <button class="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-gray-50" onclick="app.comments.startReply('${c.id}', '${authorDisplay.username}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
+                            <button class="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-gray-50" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
+                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-white border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>` : `
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-white border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50 dark:bg-black dark:border-red-900 dark:text-red-500 dark:hover:bg-red-950" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                        <div class="flex flex-wrap gap-1 mt-3">
+                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-white border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>`;
                     let repliesHTML = '';
                     if (replies.length > 0) {
@@ -304,13 +304,13 @@ Object.assign(window.app, {
                         const hidden = replies.length - 2;
                         repliesHTML = `
                         <div class="reply-group relative" id="reply-group-${c.id}" style="margin-top: 12px; margin-left: 48px; margin-right: 16px;">
-                            <div style="position: absolute; left: -24px; top: 0; bottom: 10px; width: 2px; background-color: #e5e7eb; border-radius: 4px; pointer-events: none; z-index: 0;"></div>
+                            <div style="position: absolute; left: -24px; top: 0; bottom: 10px; width: 2px; background-color: var(--border); border-radius: 4px; pointer-events: none; z-index: 0;"></div>
                         `;
                         shown.forEach(r => {
                             repliesHTML += app.comments.renderReplyItem(r);
                         });
                         if (hidden > 0) {
-                            repliesHTML += `<div style="display: flex; justify-content: center; margin-top: 4px; margin-bottom: 8px;"><button class="font-inherit text-[11px] font-bold text-gray-600 bg-white border border-gray-200 px-4 py-1.5 rounded-lg shadow-sm transition-colors hover:bg-gray-50 dark:bg-black dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-900" onclick="app.comments.toggleReplies('${c.id}', ${replies.length})" id="btn-toggle-replies-${c.id}" ><i class="fa-solid fa-chevron-down" style="margin-right: 4px;"></i>Xem thêm ${hidden} phản hồi</button></div>`;
+                            repliesHTML += `<div style="display: flex; justify-content: center; margin-top: 4px; margin-bottom: 8px;"><button class="font-inherit text-[11px] font-bold text-gray-600 bg-white border border-gray-200 px-4 py-1.5 rounded-lg shadow-sm transition-colors hover:bg-gray-50" onclick="app.comments.toggleReplies('${c.id}', ${replies.length})" id="btn-toggle-replies-${c.id}" ><i class="fa-solid fa-chevron-down" style="margin-right: 4px;"></i>Xem thêm ${hidden} phản hồi</button></div>`;
                             repliesHTML += `<div id="reply-hidden-${c.id}" class="hidden">`;
                             replies.slice(2).forEach(r => {
                                 repliesHTML += app.comments.renderReplyItem(r);
@@ -321,8 +321,8 @@ Object.assign(window.app, {
                     }
                     return `
                     <div style="margin-bottom: 20px;">
-                        <div id="comment-${c.id}" class="bg-white border border-gray-200 shadow-sm z-10 relative p-4 rounded-2xl flex gap-3 items-start dark:bg-black dark:border-gray-800">
-                            <img src="${avatar}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid #f3f4f6; margin-top: 2px;">
+                        <div id="comment-${c.id}" class="bg-white border border-gray-200 shadow-sm z-10 relative p-4 rounded-2xl flex gap-3 items-start">
+                            <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
                                     <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-sm font-bold text-black cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
@@ -349,16 +349,16 @@ Object.assign(window.app, {
                         badges += `<span class="badge-shiny" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
                     const toolbar = app.user ? `
-                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
-                            <button class="flex items-center gap-1 bg-white border border-gray-300 text-gray-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-gray-50 dark:bg-black dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-900" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag" style="font-size: 10px;"></i> Báo cáo</button>
-                            ${canDelete ? `<button class="flex items-center gap-1 bg-white border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50 dark:bg-black dark:border-red-900 dark:text-red-500 dark:hover:bg-red-950" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            <button class="flex items-center gap-1 bg-white border border-gray-300 text-gray-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-gray-50" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag" style="font-size: 10px;"></i> Báo cáo</button>
+                            ${canDelete ? `<button class="flex items-center gap-1 bg-white border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
                         </div>` : `
-                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
-                            ${canDelete ? `<button class="flex items-center gap-1 bg-white border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50 dark:bg-black dark:border-red-900 dark:text-red-500 dark:hover:bg-red-950" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            ${canDelete ? `<button class="flex items-center gap-1 bg-white border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
                         </div>`;
                     return `
-                    <div id="comment-${r.id}" class="bg-gray-50 border border-gray-200 shadow-sm z-10 relative p-3 rounded-xl flex gap-2.5 items-start mb-3 dark:bg-zinc-950 dark:border-gray-800">
-                        <img src="${avatar}" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid #e5e7eb; margin-top: 2px;">
+                    <div id="comment-${r.id}" class="bg-gray-50 border border-gray-200 shadow-sm z-10 relative p-3 rounded-xl flex gap-2.5 items-start mb-3">
+                        <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                         <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
                                 <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-xs font-bold text-black cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
