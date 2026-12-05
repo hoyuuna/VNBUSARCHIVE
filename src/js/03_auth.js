@@ -145,7 +145,7 @@ Object.assign(window.app, {
                             if (error) throw error;
                             app.ui.showAlert(
                                 `<div class="text-left mt-1">
-                                    <p class="text-sm text-gray-700 mb-3">Tạo tài khoản thành công! Vui lòng kiểm tra email <b>${email}</b> để xác thực.</p>
+                                    <p class="text-sm text-foreground mb-3">Tạo tài khoản thành công! Vui lòng kiểm tra email <b>${email}</b> để xác thực.</p>
                                     <div class="bg-amber-50 border border-amber-200 rounded-md p-3">
                                         <p class="text-xs text-amber-800 font-medium leading-relaxed">
                                             <i class="fa-solid fa-envelope-circle-check mr-1 text-amber-600 text-sm"></i>
@@ -166,7 +166,7 @@ Object.assign(window.app, {
     if (error) throw error;
     app.ui.showAlert(
         `<div class="text-left mt-1">
-            <p class="text-sm text-gray-700 mb-3">Link đăng nhập không mật khẩu đã được gửi đến <b>${email}</b>.</p>
+            <p class="text-sm text-foreground mb-3">Link đăng nhập không mật khẩu đã được gửi đến <b>${email}</b>.</p>
             <div class="bg-blue-50 border border-blue-200 rounded-md p-3">
                 <p class="text-xs text-blue-800 font-medium leading-relaxed">
                     <i class="fa-solid fa-circle-exclamation mr-1 text-blue-600 text-sm"></i>
@@ -242,7 +242,7 @@ Object.assign(window.app, {
                                 app.ui.showAlert(
                                     `<div class="text-left">
                                         <p class="text-sm font-bold text-green-600 mb-2"><i class="fa-solid fa-check-circle mr-1"></i> Lệnh đăng xuất đã được gửi!</p>
-                                        <p class="text-xs text-gray-700">Hệ thống đang tiến hành hủy các phiên làm việc cũ.</p>
+                                        <p class="text-xs text-foreground">Hệ thống đang tiến hành hủy các phiên làm việc cũ.</p>
                                         <p class="text-[10px] text-amber-600 font-bold mt-2 italic"><i class="fa-solid fa-clock mr-1"></i> Lưu ý: Có thể mất từ 1-5 phút để tất cả các thiết bị khác bị thoát hoàn toàn.</p>
                                     </div>`,
                                     () => { window.location.reload(); }
@@ -345,7 +345,7 @@ changePassword: async () => {
                         }
                         app.ui.showAlert(
                             `<div class="text-left mt-1">
-                                <p class="text-sm text-gray-700 mb-3">Vui lòng kiểm tra hộp thư của <b>${newEmail}</b> và bấm vào link xác nhận.</p>
+                                <p class="text-sm text-foreground mb-3">Vui lòng kiểm tra hộp thư của <b>${newEmail}</b> và bấm vào link xác nhận.</p>
                                 <div class="bg-amber-50 border border-amber-200 rounded-md p-3">
                                     <p class="text-xs text-amber-800 font-medium leading-relaxed">
                                         <i class="fa-solid fa-envelope-open-text mr-1 text-amber-600 text-sm"></i>
@@ -677,7 +677,7 @@ changePassword: async () => {
                         content.classList.remove('scale-95');
                     }, 10);
                     status.innerText = "Đang kiểm tra...";
-                    status.className = "text-xs font-bold text-gray-500 mt-2 h-4 text-center";
+                    status.className = "text-xs font-bold text-muted-foreground mt-2 h-4 text-center";
                     actions.classList.add('hidden');
                     if (window.turnstile) {
                         if (app.captcha.widgetId !== null) {
@@ -730,7 +730,7 @@ changePassword: async () => {
                     const status = document.getElementById('captcha-status');
                     actions.classList.add('hidden');
                     status.innerText = "Đang tải lại...";
-                    status.className = "text-xs font-bold text-gray-500 mt-2 h-4 text-center";
+                    status.className = "text-xs font-bold text-muted-foreground mt-2 h-4 text-center";
                     if (window.turnstile && app.captcha.widgetId !== null) {
                         window.turnstile.reset(app.captcha.widgetId);
                     }
@@ -951,16 +951,16 @@ changePassword: async () => {
                     app.qrLogin.conn.on('data', (data) => {
                         if (data.type === 'host_info') {
                             deviceText.innerText = data.userAgent || 'Trình duyệt không xác định';
-                            deviceText.className = "text-[10px] font-mono text-gray-800 break-words leading-tight mt-0.5";
+                            deviceText.className = "text-[10px] font-mono text-foreground break-words leading-tight mt-0.5";
                         }
                         else if (data.type === 'success') {
                             app.qrLogin.isSuccess = true;
                             app.ui.showAlert(
                                 '<div class="text-left">' +
                                     '<p class="text-sm font-bold text-green-600 mb-2"><i class="fa-solid fa-check-circle mr-1"></i> Đăng nhập thành công!</p>' +
-                                    '<p class="text-xs text-gray-700 mb-2">Thiết bị yêu cầu đã được cấp quyền truy cập hệ thống.</p>' +
-                                    '<div class="bg-gray-50 border border-gray-200 p-3 rounded-md mt-3 shadow-sm">' +
-                                        '<p class="text-[10.5px] text-gray-600 font-medium leading-relaxed m-0">' +
+                                    '<p class="text-xs text-foreground mb-2">Thiết bị yêu cầu đã được cấp quyền truy cập hệ thống.</p>' +
+                                    '<div class="bg-card border border-border p-3 rounded-md mt-3 shadow-sm">' +
+                                        '<p class="text-[10.5px] text-foreground font-medium leading-relaxed m-0">' +
                                             '<i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>' +
                                             'Nếu bạn nghi ngờ rủi ro, hãy vào <a href="javascript:void(0)" onclick="app.ui.closeAlert(true); setTimeout(() => { app.settings.open(); app.settings.switchTab(\'security\'); }, 300);" class="font-bold text-red-600 hover:text-red-800 transition underline">Cài đặt > Bảo mật > Đăng xuất tất cả</a> để vô hiệu hóa quyền truy cập ngay lập tức.' +
                                         '</p>' +
@@ -1279,12 +1279,12 @@ changePassword: async () => {
                         if (!btn) return;
                         if (app.preference.tempSelection === type) {
                             btn.className = "pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-3.5 shadow-md transition-all flex items-center gap-4 scale-[1.02]";
-                            btn.querySelector('.rounded-full').className = "w-10 h-10 rounded-full bg-white text-black border-transparent flex items-center justify-center shrink-0 transition-colors";
+                            btn.querySelector('.rounded-full').className = "w-10 h-10 rounded-full bg-card text-foreground border-transparent flex items-center justify-center shrink-0 transition-colors";
                             btn.querySelector('p').className = "text-[11px] font-medium text-gray-300 mt-0.5";
                         } else {
-                            btn.className = "pref-option cursor-pointer border border-gray-300 bg-white text-gray-800 rounded-xl p-3.5 shadow-sm hover:shadow-md hover:border-gray-400 transition-all flex items-center gap-4 scale-100";
-                            btn.querySelector('.rounded-full').className = "w-10 h-10 rounded-full bg-gray-100 text-gray-800 border-transparent flex items-center justify-center shrink-0 transition-colors";
-                            btn.querySelector('p').className = "text-[11px] font-medium text-gray-500 mt-0.5";
+                            btn.className = "pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-3.5 shadow-sm hover:shadow-md hover:border-gray-400 transition-all flex items-center gap-4 scale-100";
+                            btn.querySelector('.rounded-full').className = "w-10 h-10 rounded-full bg-muted text-foreground border-transparent flex items-center justify-center shrink-0 transition-colors";
+                            btn.querySelector('p').className = "text-[11px] font-medium text-muted-foreground mt-0.5";
                         }
                     });
                 },

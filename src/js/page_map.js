@@ -272,7 +272,7 @@ app.map = {
         const descEl = document.getElementById('map-zone-type-desc');
         
         const activeClasses = ['border-black', 'bg-black', 'text-white', 'dark:border-white', 'dark:bg-white', 'dark:text-black'];
-        const inactiveClasses = ['border-gray-300', 'bg-white', 'text-gray-700', 'hover:border-black', 'dark:border-gray-700', 'dark:bg-[#18181b]', 'dark:text-gray-300', 'dark:hover:border-white'];
+        const inactiveClasses = ['border-border', 'bg-card', 'text-foreground', 'hover:border-black', 'dark:border-gray-700', 'dark:bg-[#18181b]', 'dark:text-gray-300', 'dark:hover:border-white'];
 
         if (btnHard && btnSoft) {
             if (isSoft) {
@@ -345,7 +345,7 @@ app.map = {
             }
             
             try {
-                resultsContainer.innerHTML = '<div class="p-3 text-sm text-gray-500 text-center">Đang tìm kiếm...</div>';
+                resultsContainer.innerHTML = '<div class="p-3 text-sm text-muted-foreground text-center">Đang tìm kiếm...</div>';
                 this.animateShow(resultsContainer);
                 
                 // Sử dụng API của Photon (Komoot) thay vì Nominatim để tránh lỗi block IP
@@ -368,14 +368,14 @@ app.map = {
                         const displayName = props.name ? `${props.name}, ${props.city || props.state || ''}`.replace(/,\s*$/, '') : props.label || 'Không rõ tên';
                         
                         const div = document.createElement('div');
-                        div.className = 'p-3 hover:bg-gray-100 dark:hover:bg-[#27272a] cursor-pointer border-b border-gray-100 dark:border-gray-800 last:border-0 transition-colors flex items-center gap-3';
+                        div.className = 'p-3 hover:bg-accent dark:hover:bg-[#27272a] cursor-pointer border-b border-border dark:border-gray-800 last:border-0 transition-colors flex items-center gap-3';
                         div.innerHTML = `
-                            <div class="w-8 h-8 rounded-full bg-gray-100 dark:bg-black border border-gray-200 dark:border-gray-700 flex items-center justify-center flex-shrink-0">
-                                <i class="fa-solid fa-location-dot text-gray-400"></i>
+                            <div class="w-8 h-8 rounded-full bg-muted dark:bg-black border border-border dark:border-gray-700 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-location-dot text-muted-foreground"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <div class="font-bold text-sm text-black dark:text-white truncate">${app.utils.escapeHtml(props.name || 'Không rõ tên')}</div>
-                                <div class="text-[11px] text-gray-500 truncate">${app.utils.escapeHtml(displayName)}</div>
+                                <div class="font-bold text-sm text-foreground dark:text-white truncate">${app.utils.escapeHtml(props.name || 'Không rõ tên')}</div>
+                                <div class="text-[11px] text-muted-foreground truncate">${app.utils.escapeHtml(displayName)}</div>
                             </div>
                         `;
                         div.onclick = () => {
@@ -400,7 +400,7 @@ app.map = {
                         resultsContainer.appendChild(div);
                     });
                 } else {
-                    resultsContainer.innerHTML = '<div class="p-3 text-sm text-gray-500 text-center">Không tìm thấy kết quả</div>';
+                    resultsContainer.innerHTML = '<div class="p-3 text-sm text-muted-foreground text-center">Không tìm thấy kết quả</div>';
                 }
             } catch (error) {
                 resultsContainer.innerHTML = '<div class="p-3 text-sm text-red-500 text-center">Lỗi tìm kiếm (Thử lại sau ít phút)</div>';
@@ -567,13 +567,13 @@ app.map = {
         
         listEl.innerHTML = '';
         if (this.currentDraftShapes.length === 0) {
-            listEl.innerHTML = '<p class="text-[10px] text-gray-400 italic">Chưa có vùng nào được thêm.</p>';
+            listEl.innerHTML = '<p class="text-[10px] text-muted-foreground italic">Chưa có vùng nào được thêm.</p>';
             return;
         }
         
         this.currentDraftShapes.forEach((shape, index) => {
             const div = document.createElement('div');
-            div.className = 'flex items-center justify-between bg-white dark:bg-[#18181b] border border-black dark:border-white p-2 rounded-md';
+            div.className = 'flex items-center justify-between bg-card dark:bg-[#18181b] border border-black dark:border-white p-2 rounded-md';
             
             const span = document.createElement('span');
             span.className = 'text-xs font-bold dark:text-white';
@@ -802,9 +802,9 @@ app.map = {
         let msg = `
             <div class="text-left w-full">
                 <div>${badge}</div>
-                <h3 class="font-bold text-lg text-black dark:text-white mb-2">${app.utils.escapeHtml(zone.name)}</h3>
-                <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">${app.utils.escapeHtml(cleanDesc || 'Không có mô tả.')}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">${noteText}</p>
+                <h3 class="font-bold text-lg text-foreground dark:text-white mb-2">${app.utils.escapeHtml(zone.name)}</h3>
+                <p class="text-sm text-foreground dark:text-gray-300 whitespace-pre-wrap">${app.utils.escapeHtml(cleanDesc || 'Không có mô tả.')}</p>
+                <p class="text-xs text-muted-foreground dark:text-gray-400 mt-3 leading-relaxed">${noteText}</p>
             </div>
         `;
         
@@ -961,10 +961,10 @@ app.map = {
             this.sunMarker = null;
         }
         document.getElementById('map-loc-sun-controls').classList.add('hidden');
-        document.getElementById('map-loc-sun-btn').classList.remove('!bg-white', '!text-black');
+        document.getElementById('map-loc-sun-btn').classList.remove('!bg-card', '!text-foreground');
         
         const weatherContainer = document.getElementById('map-loc-weather-data');
-        weatherContainer.innerHTML = '<span class="text-gray-500 italic">Đang tải dữ liệu thời tiết...</span>';
+        weatherContainer.innerHTML = '<span class="text-muted-foreground italic">Đang tải dữ liệu thời tiết...</span>';
         
         try {
             const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,visibility`);
@@ -987,12 +987,12 @@ app.map = {
                     <div class="w-full border border-black dark:border-white rounded-md p-3">
                         <div class="flex items-baseline gap-2 mb-3">
                             <span class="text-2xl font-bold dark:text-white leading-none">${cur.temperature_2m}°C</span>
-                            <span class="text-base font-bold text-gray-700 dark:text-gray-300 leading-none">${condition}</span>
+                            <span class="text-base font-bold text-foreground dark:text-gray-300 leading-none">${condition}</span>
                         </div>
                         <div class="flex flex-wrap gap-4">
-                            <div class="flex flex-col"><span class="text-[10px] text-gray-500 uppercase">Tầm nhìn</span><span class="font-bold text-sm">${vis}</span></div>
-                            <div class="flex flex-col"><span class="text-[10px] text-gray-500 uppercase">Độ phủ mây</span><span class="font-bold text-sm">${cur.cloud_cover}%</span></div>
-                            <div class="flex flex-col"><span class="text-[10px] text-gray-500 uppercase">Cảm giác</span><span class="font-bold text-sm">${cur.apparent_temperature}°C</span></div>
+                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Tầm nhìn</span><span class="font-bold text-sm">${vis}</span></div>
+                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Độ phủ mây</span><span class="font-bold text-sm">${cur.cloud_cover}%</span></div>
+                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Cảm giác</span><span class="font-bold text-sm">${cur.apparent_temperature}°C</span></div>
                         </div>
                     </div>
                 `;
@@ -1023,14 +1023,14 @@ app.map = {
                 this.sunEnabled = !this.sunEnabled;
                 if (this.sunEnabled) {
                     controls.classList.remove('hidden');
-                    btn.classList.add('!bg-white', '!text-black');
+                    btn.classList.add('!bg-card', '!text-foreground');
                     const now = new Date();
                     const minutes = now.getHours() * 60 + now.getMinutes();
                     slider.value = minutes;
                     this.updateSunDirection(minutes);
                 } else {
                     controls.classList.add('hidden');
-                    btn.classList.remove('!bg-white', '!text-black');
+                    btn.classList.remove('!bg-card', '!text-foreground');
                     if (this.sunMarker) {
                         this.instance.removeLayer(this.sunMarker);
                         this.sunMarker = null;

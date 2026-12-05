@@ -57,7 +57,7 @@ Object.assign(window.app, {
                     let termsHtml = '';
                     if (isBanned) {
                         termsHtml = `
-                            <div class="text-left text-sm text-gray-600 space-y-2">
+                            <div class="text-left text-sm text-foreground space-y-2">
                                 <p>Do tác giả đã bị cấm khỏi hệ thống, bạn tuyệt đối không được phép tải về để chia sẻ công khai, đăng lại lên mạng xã hội hoặc sử dụng cho bất kỳ mục đích nào khác. Mọi hành vi sử dụng trái phép đều có thể bị khiếu nại bản quyền hoặc xử lý theo quy định.</p>
                                 <p>Hình ảnh và dữ liệu này chỉ được phép sử dụng cho mục đích tra cứu, học tập và nghiên cứu cá nhân. Nghiêm cấm cào dữ liệu tự động, thương mại hóa, hoặc cắt ghép chỉnh sửa phục vụ mục đích bôi nhọ, xuyên tạc.</p>
                                 <p>Toàn bộ tư liệu chỉ mang tính chất tham khảo, không có giá trị làm bằng chứng pháp lý để xử lý vi phạm.</p>
@@ -65,8 +65,8 @@ Object.assign(window.app, {
                         `;
                     } else if (hasContact) {
                         termsHtml = `
-                            <div class="text-left text-sm text-gray-600 space-y-2">
-                                <p>Bạn bắt buộc phải chủ động <a href="/user/${profile.id}" onclick="event.preventDefault(); app.ui.closeAlert(false); app.utils.navigate('/user/${profile.id}')" class="font-bold underline hover:text-black">liên hệ</a> và nhận được sự đồng ý bằng văn bản từ tác giả gốc trước khi tái sử dụng ảnh cho bất kỳ mục đích nào. Nếu sử dụng trái phép khi chưa có sự cho phép, tác giả có toàn quyền gửi yêu cầu gỡ bỏ vi phạm bản quyền hoặc thực hiện các biện pháp khiếu nại pháp lý liên quan.</p>
+                            <div class="text-left text-sm text-foreground space-y-2">
+                                <p>Bạn bắt buộc phải chủ động <a href="/user/${profile.id}" onclick="event.preventDefault(); app.ui.closeAlert(false); app.utils.navigate('/user/${profile.id}')" class="font-bold underline hover:text-foreground">liên hệ</a> và nhận được sự đồng ý bằng văn bản từ tác giả gốc trước khi tái sử dụng ảnh cho bất kỳ mục đích nào. Nếu sử dụng trái phép khi chưa có sự cho phép, tác giả có toàn quyền gửi yêu cầu gỡ bỏ vi phạm bản quyền hoặc thực hiện các biện pháp khiếu nại pháp lý liên quan.</p>
                                 <p>Khi sử dụng lại ảnh từ hệ thống, bạn phải trích dẫn nguồn đầy đủ và rõ ràng. Tuyệt đối không được xóa, che mờ hoặc chỉnh sửa dấu bản quyền gắn trên ảnh.</p>
                                 <p>Dữ liệu và hình ảnh được cung cấp cho mục đích tra cứu, học tập, nghiên cứu cá nhân. Nghiêm cấm mọi hành vi cào dữ liệu tự động quy mô lớn để kinh doanh hoặc thương mại hóa trái phép.</p>
                                 <p>Nghiêm cấm cắt ghép, chỉnh sửa ảnh để lồng ghép vào các nội dung sai sự thật, tin đồn thất thiệt, bôi nhọ hoặc gây ảnh hưởng đến danh dự của nhân viên vận tải.</p>
@@ -76,7 +76,7 @@ Object.assign(window.app, {
                         `;
                     } else {
                         termsHtml = `
-                            <div class="text-left text-sm text-gray-600 space-y-2">
+                            <div class="text-left text-sm text-foreground space-y-2">
                                 <p>Do tác giả không cung cấp thông tin liên hệ công khai, bạn tuyệt đối <strong>không được phép</strong> tải về để chia sẻ công khai, đăng lại lên mạng xã hội hoặc sử dụng cho bất kỳ mục đích nào khác khi chưa có văn bản đồng ý từ tác giả gốc. Mọi hành vi sử dụng trái phép đều có thể bị khiếu nại bản quyền hoặc xử lý theo quy định.</p>
                                 <p>Hình ảnh và dữ liệu này chỉ được phép sử dụng cho mục đích tra cứu, học tập và nghiên cứu cá nhân. Nghiêm cấm cào dữ liệu tự động, thương mại hóa, hoặc cắt ghép chỉnh sửa phục vụ mục đích bôi nhọ, xuyên tạc.</p>
                                 <p>Toàn bộ tư liệu chỉ mang tính chất tham khảo, không có giá trị làm bằng chứng pháp lý để xử lý vi phạm.</p>
@@ -185,10 +185,10 @@ Object.assign(window.app, {
                         if (form) form.classList.add('hidden');
                         if (notice) {
                             notice.classList.remove('hidden');
-                            notice.innerHTML = '<p class="text-sm text-gray-500 font-medium">Bình luận sẽ không được mở cho các trường hợp ảnh đang chờ duyệt hoặc ảnh bị từ chối.</p>';
+                            notice.innerHTML = '<p class="text-sm text-muted-foreground font-medium">Bình luận sẽ không được mở cho các trường hợp ảnh đang chờ duyệt hoặc ảnh bị từ chối.</p>';
                         }
                         const listEl = document.getElementById('comment-list');
-                        if (listEl) listEl.innerHTML = '<p class="text-center text-gray-400 py-10 text-xs italic">Bình luận bị vô hiệu hóa.</p>';
+                        if (listEl) listEl.innerHTML = '<p class="text-center text-muted-foreground py-10 text-xs italic">Bình luận bị vô hiệu hóa.</p>';
                         const countEl = document.getElementById('comment-count');
                         if (countEl) countEl.innerText = '0';
                         const btnMore = document.getElementById('btn-load-more-comments');
@@ -205,7 +205,7 @@ Object.assign(window.app, {
                         form?.classList.add('hidden');
                         if (notice) {
                             notice.classList.remove('hidden');
-                            notice.innerHTML = '<p class="text-sm text-gray-500 font-medium">Vui lòng <a href="/auth" class="font-bold text-black underline">đăng nhập</a> để bình luận.</p>';
+                            notice.innerHTML = '<p class="text-sm text-muted-foreground font-medium">Vui lòng <a href="/auth" class="font-bold text-foreground underline">đăng nhập</a> để bình luận.</p>';
                         }
                     }
                     app.comments.page = 1;
@@ -276,7 +276,7 @@ Object.assign(window.app, {
                         }
                         const html = (parents || []).map(c => app.comments.renderItem(c, repliesMap[c.id] || [])).join('');
                         if (append) listEl.innerHTML += html;
-                        else listEl.innerHTML = html || '<p class="text-center text-gray-400 py-10 text-xs italic">Chưa có bình luận nào.</p>';
+                        else listEl.innerHTML = html || '<p class="text-center text-muted-foreground py-10 text-xs italic">Chưa có bình luận nào.</p>';
                     } catch (e) { console.error(e); }
                 },
                 renderItem: (c, replies = []) => {
@@ -291,12 +291,12 @@ Object.assign(window.app, {
                     }
                     const toolbar = app.user ? `
                         <div class="flex flex-wrap gap-1 mt-3">
-                            <button class="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-gray-50" onclick="app.comments.startReply('${c.id}', '${authorDisplay.username}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
-                            <button class="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-gray-50" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
-                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-white border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                            <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.comments.startReply('${c.id}', '${authorDisplay.username}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
+                            <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
+                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>` : `
                         <div class="flex flex-wrap gap-1 mt-3">
-                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-white border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>`;
                     let repliesHTML = '';
                     if (replies.length > 0) {
@@ -310,7 +310,7 @@ Object.assign(window.app, {
                             repliesHTML += app.comments.renderReplyItem(r);
                         });
                         if (hidden > 0) {
-                            repliesHTML += `<div style="display: flex; justify-content: center; margin-top: 4px; margin-bottom: 8px;"><button class="font-inherit text-[11px] font-bold text-gray-600 bg-white border border-gray-200 px-4 py-1.5 rounded-lg shadow-sm transition-colors hover:bg-gray-50" onclick="app.comments.toggleReplies('${c.id}', ${replies.length})" id="btn-toggle-replies-${c.id}" ><i class="fa-solid fa-chevron-down" style="margin-right: 4px;"></i>Xem thêm ${hidden} phản hồi</button></div>`;
+                            repliesHTML += `<div style="display: flex; justify-content: center; margin-top: 4px; margin-bottom: 8px;"><button class="font-inherit text-[11px] font-bold text-foreground bg-card border border-border px-4 py-1.5 rounded-lg shadow-sm transition-colors hover:bg-accent" onclick="app.comments.toggleReplies('${c.id}', ${replies.length})" id="btn-toggle-replies-${c.id}" ><i class="fa-solid fa-chevron-down" style="margin-right: 4px;"></i>Xem thêm ${hidden} phản hồi</button></div>`;
                             repliesHTML += `<div id="reply-hidden-${c.id}" class="hidden">`;
                             replies.slice(2).forEach(r => {
                                 repliesHTML += app.comments.renderReplyItem(r);
@@ -321,17 +321,17 @@ Object.assign(window.app, {
                     }
                     return `
                     <div style="margin-bottom: 20px;">
-                        <div id="comment-${c.id}" class="bg-white border border-gray-200 shadow-sm z-10 relative p-4 rounded-2xl flex gap-3 items-start">
+                        <div id="comment-${c.id}" class="bg-card border border-border shadow-sm z-10 relative p-4 rounded-2xl flex gap-3 items-start">
                             <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
-                                    <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-sm font-bold text-black cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
+                                    <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-sm font-bold text-foreground cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
                                     <div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center;">
                                         ${badges}
                                     </div>
                                 </div>
-                                <span class="text-[11px] font-bold text-gray-400 block mb-2 dark:text-gray-500"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
-                                <p class="text-sm text-gray-800 leading-relaxed break-words whitespace-pre-wrap m-0 dark:text-gray-300">${app.utils.cleanText(c.content)}</p>
+                                <span class="text-[11px] font-bold text-muted-foreground block mb-2 dark:text-gray-500"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
+                                <p class="text-sm text-foreground leading-relaxed break-words whitespace-pre-wrap m-0 dark:text-gray-300">${app.utils.cleanText(c.content)}</p>
                                 ${toolbar}
                             </div>
                         </div>
@@ -350,24 +350,24 @@ Object.assign(window.app, {
                     }
                     const toolbar = app.user ? `
                         <div class="flex flex-wrap gap-1 mt-2">
-                            <button class="flex items-center gap-1 bg-white border border-gray-300 text-gray-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-gray-50" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag" style="font-size: 10px;"></i> Báo cáo</button>
-                            ${canDelete ? `<button class="flex items-center gap-1 bg-white border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
+                            <button class="flex items-center gap-1 bg-card border border-border text-foreground px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-accent" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag" style="font-size: 10px;"></i> Báo cáo</button>
+                            ${canDelete ? `<button class="flex items-center gap-1 bg-card border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
                         </div>` : `
                         <div class="flex flex-wrap gap-1 mt-2">
-                            ${canDelete ? `<button class="flex items-center gap-1 bg-white border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
+                            ${canDelete ? `<button class="flex items-center gap-1 bg-card border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
                         </div>`;
                     return `
-                    <div id="comment-${r.id}" class="bg-gray-50 border border-gray-200 shadow-sm z-10 relative p-3 rounded-xl flex gap-2.5 items-start mb-3">
+                    <div id="comment-${r.id}" class="bg-card border border-border shadow-sm z-10 relative p-3 rounded-xl flex gap-2.5 items-start mb-3">
                         <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                         <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
-                                <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-xs font-bold text-black cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
+                                <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-xs font-bold text-foreground cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
                                 <div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center; transform: scale(0.8); transform-origin: left;">
                                     ${badges}
                                 </div>
                             </div>
-                            <span class="text-[10px] font-bold text-gray-400 block mb-1 dark:text-gray-500"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(r.created_at).toLocaleString('vi-VN')}</span>
-                            <p class="text-xs text-gray-700 leading-relaxed break-words whitespace-pre-wrap m-0 dark:text-gray-300">${app.utils.cleanText(r.content)}</p>
+                            <span class="text-[10px] font-bold text-muted-foreground block mb-1 dark:text-gray-500"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(r.created_at).toLocaleString('vi-VN')}</span>
+                            <p class="text-xs text-foreground leading-relaxed break-words whitespace-pre-wrap m-0 dark:text-gray-300">${app.utils.cleanText(r.content)}</p>
                             ${toolbar}
                         </div>
                     </div>`;
@@ -375,7 +375,7 @@ Object.assign(window.app, {
                 openDashboard: async () => {
                     app.views.switch('comment-dashboard', false);
                     const container = document.getElementById('dashboard-content');
-                    container.innerHTML = '<p class="text-center py-20 text-gray-400"><i class="fa-solid fa-spinner fa-spin"></i> Đang tổng hợp bình luận...</p>';
+                    container.innerHTML = '<p class="text-center py-20 text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang tổng hợp bình luận...</p>';
                     try {
                         const { data: myComments } = await window.sb.from('photo_comments').select('id').eq('user_id', app.user.id);
                         const myCommentIds = myComments ? myComments.map(c => c.id).slice(0, 500) : []; 
@@ -407,11 +407,11 @@ Object.assign(window.app, {
                             groups[plate].comments.push(c);
                         });
                         const html = Object.values(groups).map(g => `
-                            <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-                                <div class="bg-gray-50 px-4 py-3 flex items-center gap-3 border-b border-gray-100 cursor-pointer hover:bg-gray-100 transition" onclick="app.views.loadDetail('${g.info.id}')">
+                            <div class="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
+                                <div class="bg-card px-4 py-3 flex items-center gap-3 border-b border-border cursor-pointer hover:bg-accent transition" onclick="app.views.loadDetail('${g.info.id}')">
                                     <img src="${app.utils.getProxiedUrl(g.info.url, 'thumb.jpg', 'thumb')}" class="w-12 h-8 object-cover rounded shadow-sm border border-white">
-                                    <span class="font-black text-sm text-black uppercase">${g.info.license_plate}</span>
-                                    <span class="text-[10px] text-gray-400 font-bold ml-auto">${g.comments.length} TƯƠNG TÁC</span>
+                                    <span class="font-black text-sm text-foreground uppercase">${g.info.license_plate}</span>
+                                    <span class="text-[10px] text-muted-foreground font-bold ml-auto">${g.comments.length} TƯƠNG TÁC</span>
                                 </div>
                                 <div class="p-3 space-y-2 bg-white/50">
                                     ${g.comments.map(c => {
@@ -419,14 +419,14 @@ Object.assign(window.app, {
                                         const canDelete = c.user_id === app.user.id || c.photos.uploader_id === app.user.id;
                                         const replyBadge = isReplyToMe ? `<span class="bg-blue-100 text-blue-700 text-[9px] px-1.5 py-0.5 rounded ml-2 font-bold border border-blue-200 whitespace-nowrap"><i class="fa-solid fa-reply"></i> Trả lời bạn</span>` : '';
                                         return `
-                                        <div class="flex justify-between items-start gap-3 bg-white border border-gray-200 p-3 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="app.utils.navigate('/photo/${g.info.id}'); setTimeout(()=> { const el = document.getElementById('comment-${c.id}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 1000);">
+                                        <div class="flex justify-between items-start gap-3 bg-card border border-border p-3 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="app.utils.navigate('/photo/${g.info.id}'); setTimeout(()=> { const el = document.getElementById('comment-${c.id}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 1000);">
                                             <div class="overflow-hidden flex-1">
                                                 <div class="flex items-center">
-                                                    <span class="text-[11px] font-bold text-black">${c.profiles.username}</span>
+                                                    <span class="text-[11px] font-bold text-foreground">${c.profiles.username}</span>
                                                     ${replyBadge}
                                                 </div>
-                                                <p class="text-xs text-gray-700 mt-1 mb-1.5 line-clamp-2 leading-relaxed">${c.content}</p>
-                                                <span class="text-[9px] text-gray-400 font-bold uppercase"><i class="fa-regular fa-clock mr-1"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
+                                                <p class="text-xs text-foreground mt-1 mb-1.5 line-clamp-2 leading-relaxed">${c.content}</p>
+                                                <span class="text-[9px] text-muted-foreground font-bold uppercase"><i class="fa-regular fa-clock mr-1"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
                                             </div>
                                             ${canDelete ? `<button onclick="event.stopPropagation(); app.comments.delete('${c.id}')" class="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-lg transition shrink-0"><i class="fa-solid fa-trash-can text-sm"></i></button>` : ''}
                                         </div>
@@ -434,7 +434,7 @@ Object.assign(window.app, {
                                 </div>
                             </div>
                         `).join('');
-                        container.innerHTML = html || '<p class="text-center py-20 text-gray-400">Chưa có ai bình luận trên bài đăng của bạn hoặc phản hồi lại bạn.</p>';
+                        container.innerHTML = html || '<p class="text-center py-20 text-muted-foreground">Chưa có ai bình luận trên bài đăng của bạn hoặc phản hồi lại bạn.</p>';
                     } catch (e) { container.innerHTML = '<p class="text-red-500 text-center mt-10">Lỗi: ' + e.message + '</p>'; }
                 },
                 post: async () => {
@@ -477,7 +477,7 @@ Object.assign(window.app, {
                             created_at: new Date().toISOString(),
                             profiles: { username: app.username || 'Bạn', avatar_url: app.user.user_metadata?.avatar_url || '' }
                         }, []);
-                        const modifiedFakeHtml = fakeHtml.replace('<div class="flex justify-between items-start gap-3 bg-white border border-gray-200', '<div id="'+fakeId+'" class="flex justify-between items-start gap-3 bg-white border border-gray-200 opacity-70').replace('</div>\n                                            <button', '<span class="text-[10px] text-blue-500 font-bold ml-2 italic">Đang gửi...</span></div>\n                                            <button');
+                        const modifiedFakeHtml = fakeHtml.replace('<div class="flex justify-between items-start gap-3 bg-card border border-border', '<div id="'+fakeId+'" class="flex justify-between items-start gap-3 bg-card border border-border opacity-70').replace('</div>\n                                            <button', '<span class="text-[10px] text-blue-500 font-bold ml-2 italic">Đang gửi...</span></div>\n                                            <button');
                         if (listEl.innerHTML.includes('Chưa có bình luận')) listEl.innerHTML = '';
                         listEl.insertAdjacentHTML('afterbegin', modifiedFakeHtml);
                         input.value = '';
@@ -573,19 +573,19 @@ Object.assign(window.app, {
                         formInputs.forEach(input => {
                             if (input.tagName === 'SELECT') {
                                 input.classList.remove('pointer-events-none', 'appearance-none', 'bg-transparent', 'cursor-default');
-                                input.classList.add('cursor-pointer', 'bg-white');
+                                input.classList.add('cursor-pointer', 'bg-card');
                             } 
                             else {
                                 if (input.id !== 'info-plate' && input.id !== 'info-date' && input.id !== 'info-route') input.readOnly = false;
                                 if (input.id === 'info-route') {
                                     input.readOnly = true;
-                                    input.classList.add('cursor-pointer', 'bg-gray-50');
+                                    input.classList.add('cursor-pointer', 'bg-card');
                                 }
                                 if (input.id === 'info-note') {
                                     const displayDiv = document.getElementById('info-note-display');
                                     if (displayDiv) displayDiv.classList.add('hidden');
                                     input.classList.remove('hidden', 'cursor-not-allowed');
-                                    input.classList.add('bg-white', 'focus:ring-2', 'focus:ring-black', 'block');
+                                    input.classList.add('bg-card', 'focus:ring-2', 'focus:ring-black', 'block');
                                 }
                             }
                         });
@@ -594,7 +594,7 @@ Object.assign(window.app, {
                         if (provBtn) {
                             provBtn.disabled = false;
                             provBtn.classList.remove('border-transparent');
-                            provBtn.classList.add('border-gray-300');
+                            provBtn.classList.add('border-border');
                         }
                         if (provCaret) provCaret.classList.remove('hidden');
                         actions.classList.remove('hidden');
@@ -618,18 +618,18 @@ Object.assign(window.app, {
                     formInputs.forEach(input => {
                         if (input.tagName === 'SELECT') {
                             input.classList.add('pointer-events-none', 'appearance-none', 'bg-transparent', 'cursor-default');
-                            input.classList.remove('cursor-pointer', 'bg-white');
+                            input.classList.remove('cursor-pointer', 'bg-card');
                         }
                         else {
                             input.readOnly = true;
                             if (input.id === 'info-route') {
-                                input.classList.remove('cursor-pointer', 'bg-gray-50');
+                                input.classList.remove('cursor-pointer', 'bg-card');
                             }
                             if (input.id === 'info-note') {
                                 const displayDiv = document.getElementById('info-note-display');
                                 if (displayDiv) displayDiv.classList.remove('hidden');
                                 input.classList.add('hidden', 'cursor-not-allowed');
-                                input.classList.remove('bg-white', 'focus:ring-2', 'focus:ring-black', 'block');
+                                input.classList.remove('bg-card', 'focus:ring-2', 'focus:ring-black', 'block');
                             }
                         }
                     });
@@ -639,7 +639,7 @@ Object.assign(window.app, {
                     if (provBtn) {
                         provBtn.disabled = true;
                         provBtn.classList.add('border-transparent');
-                        provBtn.classList.remove('border-gray-300');
+                        provBtn.classList.remove('border-border');
                     }
                     if (provCaret) provCaret.classList.add('hidden');
                     if (provMenu) provMenu.classList.remove('active');

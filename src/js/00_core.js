@@ -463,8 +463,8 @@ Object.assign(window.app, {
                     toast.innerHTML = `
                         ${iconHtml}
                         <div class="flex-1 overflow-hidden pointer-events-none select-none">
-                            <h4 class="text-sm font-bold text-gray-900 leading-tight">${title}</h4>
-                            ${message ? `<p class="text-[12px] text-gray-500 mt-1 leading-relaxed">${message}</p>` : ''}
+                            <h4 class="text-sm font-bold text-foreground leading-tight">${title}</h4>
+                            ${message ? `<p class="text-[12px] text-muted-foreground mt-1 leading-relaxed">${message}</p>` : ''}
                         </div>
                     `;
                     // Cập nhật vị trí khay toast ngay trước khi chèn (đỉnh header + khoảng đệm)
@@ -581,13 +581,13 @@ Object.assign(window.app, {
                             </svg>
                             <div class="absolute inset-0 z-10 flex justify-center items-center pointer-events-none">
                                 <div class="w-[14px] h-[14px] overflow-hidden flex justify-center items-center mask-y-fade">
-                                    <i class="fa-solid fa-up-long text-[13px] text-gray-800 dark:text-white upload-arrow-anim text-center"></i>
+                                    <i class="fa-solid fa-up-long text-[13px] text-foreground dark:text-white upload-arrow-anim text-center"></i>
                                 </div>
                             </div>
                         </div>
                         <div class="flex-1 overflow-hidden pointer-events-none select-none">
-                            <h4 id="${toastId}-title" class="text-sm font-bold text-gray-900 leading-tight">${title}</h4>
-                            <p id="${toastId}-desc" class="text-[12px] text-gray-500 mt-0.5 leading-relaxed truncate">Vui lòng đợi trong giây lát...</p>
+                            <h4 id="${toastId}-title" class="text-sm font-bold text-foreground leading-tight">${title}</h4>
+                            <p id="${toastId}-desc" class="text-[12px] text-muted-foreground mt-0.5 leading-relaxed truncate">Vui lòng đợi trong giây lát...</p>
                         </div>
                     `;
                     app.toast.updatePosition();
@@ -733,7 +733,7 @@ Object.assign(window.app, {
                                 if (icon) icon.className = 'fa-solid fa-circle-notch fa-spin text-xs';
                                 if (inner) {
                                     inner.classList.add('bg-black', 'text-white', 'dark:bg-white', 'dark:text-black');
-                                    inner.classList.remove('bg-white', 'text-black', 'dark:bg-black', 'dark:text-white');
+                                    inner.classList.remove('bg-card', 'text-foreground', 'dark:bg-black', 'dark:text-white');
                                 }
                             };
                             if (document.readyState === 'loading') {
@@ -868,12 +868,12 @@ Object.assign(window.app, {
                         input.type = 'text';
                         input.inputMode = (min < 0 || step < 1) ? 'text' : 'numeric';
                         input.value = currentVal;
-                        input.className = 'bg-transparent text-center font-mono font-bold text-[10px] text-black dark:text-white outline-none p-0 m-0 border-none';
+                        input.className = 'bg-transparent text-center font-mono font-bold text-[10px] text-foreground dark:text-white outline-none p-0 m-0 border-none';
                         input.style.width = Math.max(22, (String(currentVal).length + 0.5) * 7.5) + 'px';
                         input.style.lineHeight = '1';
 
                         const unitSpan = document.createElement('span');
-                        unitSpan.className = 'font-mono font-bold text-[10px] text-gray-500 dark:text-gray-400 select-none pointer-events-none';
+                        unitSpan.className = 'font-mono font-bold text-[10px] text-muted-foreground dark:text-gray-400 select-none pointer-events-none';
                         unitSpan.style.lineHeight = '1';
                         unitSpan.innerText = unit;
 
@@ -883,7 +883,7 @@ Object.assign(window.app, {
                         badge.innerHTML = '';
                         badge.appendChild(wrapper);
 
-                        badge.classList.add('ring-1', 'ring-black', 'dark:ring-white', 'border-black', 'dark:border-white', 'bg-white', 'dark:bg-black');
+                        badge.classList.add('ring-1', 'ring-black', 'dark:ring-white', 'border-black', 'dark:border-white', 'bg-card', 'dark:bg-black');
 
                         setTimeout(() => {
                             input.focus();
@@ -894,7 +894,7 @@ Object.assign(window.app, {
 
                         const cleanup = () => {
                             badge.dataset.isEditing = 'false';
-                            badge.classList.remove('ring-1', 'ring-black', 'dark:ring-white', 'border-black', 'dark:border-white', 'bg-white', 'dark:bg-black');
+                            badge.classList.remove('ring-1', 'ring-black', 'dark:ring-white', 'border-black', 'dark:border-white', 'bg-card', 'dark:bg-black');
                         };
 
                         const revert = () => {
@@ -1032,7 +1032,7 @@ Object.assign(window.app, {
                     if (titleEl) titleEl.innerText = options.title || "Thông báo";
                     if (iconBox) {
                         iconBox.style.display = options.hideButtons ? 'none' : 'flex';
-                        iconBox.innerHTML = options.iconHtml || '<i class="fa-solid fa-bell text-xl text-black"></i>';
+                        iconBox.innerHTML = options.iconHtml || '<i class="fa-solid fa-bell text-xl text-foreground"></i>';
                     }
                     if (okBtn) {
                         if (okBtn.parentElement) okBtn.parentElement.style.display = '';
@@ -1083,7 +1083,7 @@ Object.assign(window.app, {
                         } else if (options.isCancelPrimary) {
                             cancelBtn.className = "mt-3 w-full inline-flex items-center justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition";
                         } else {
-                            cancelBtn.className = "mt-3 w-full inline-flex items-center justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition";
+                            cancelBtn.className = "mt-3 w-full inline-flex items-center justify-center rounded-md border border-border shadow-sm px-4 py-2 bg-card text-base font-medium text-foreground hover:bg-accent focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition";
                         }
                         app.alertCancelCallback = cancelCallback || (() => { });
                     } else {
@@ -1119,14 +1119,14 @@ Object.assign(window.app, {
                     let helpUrl = "";
                     if (type === 'vvcc') {
                         helpUrl = 'https://www.vnbusarchive.io.vn/help/1537750814507008101';
-                        desc = `Danh hiệu <b>VNBUSARCHIVE Verified Content Creator</b> được cấp cho các nhà sáng tạo nội dung sở hữu kênh truyền thông đạt chuẩn, có công lan tỏa hình ảnh giao thông công cộng đến với cộng đồng.<br><br><a href="${helpUrl}" target="_blank" class="text-black hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về danh hiệu này</a>`;
+                        desc = `Danh hiệu <b>VNBUSARCHIVE Verified Content Creator</b> được cấp cho các nhà sáng tạo nội dung sở hữu kênh truyền thông đạt chuẩn, có công lan tỏa hình ảnh giao thông công cộng đến với cộng đồng.<br><br><a href="${helpUrl}" target="_blank" class="text-foreground hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về danh hiệu này</a>`;
                         if (link) {
                             app.ui.showAlert(desc, 
                                 () => { window.open(link, '_blank'); }, 
                                 null, 
                                 {
                                     title: "VNBUSARCHIVE Verified",
-                                    iconHtml: '<i class="fa-solid fa-circle-check text-3xl text-black"></i>',
+                                    iconHtml: '<i class="fa-solid fa-circle-check text-3xl text-foreground"></i>',
                                     btnOkText: '<i class="fa-solid fa-arrow-up-right-from-square mr-2 text-[12px] pt-0.5"></i> Xem kênh',
                                     btnCancelText: "Đóng"
                                 }
@@ -1137,20 +1137,20 @@ Object.assign(window.app, {
                                 null, 
                                 {
                                     title: "VNBUSARCHIVE Verified",
-                                    iconHtml: '<i class="fa-solid fa-circle-check text-3xl text-black"></i>',
+                                    iconHtml: '<i class="fa-solid fa-circle-check text-3xl text-foreground"></i>',
                                     btnOkText: "Đóng"
                                 }
                             );
                         }
                     } else if (type === 'dev') {
                         helpUrl = 'https://www.vnbusarchive.io.vn/help/1538729901798989934';
-                        desc = `Danh hiệu <b>VNBUSARCHIVE Code Contributor</b> được cấp cho các lập trình viên đã có đóng góp Pull Request hợp lệ trên GitHub cho dự án.<br><br><a href="${helpUrl}" target="_blank" class="text-black hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về danh hiệu này</a>`;
+                        desc = `Danh hiệu <b>VNBUSARCHIVE Code Contributor</b> được cấp cho các lập trình viên đã có đóng góp Pull Request hợp lệ trên GitHub cho dự án.<br><br><a href="${helpUrl}" target="_blank" class="text-foreground hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về danh hiệu này</a>`;
                         app.ui.showAlert(desc, 
                             null, 
                             null, 
                             {
                                 title: "VNBUSARCHIVE Verified",
-                                iconHtml: '<i class="fa-solid fa-code text-3xl text-black"></i>',
+                                iconHtml: '<i class="fa-solid fa-code text-3xl text-foreground"></i>',
                                 btnOkText: "Đóng"
                             }
                         );
@@ -1299,12 +1299,12 @@ closeCustomRolePrompt: () => {
                             app.ui.filterDenyQuick('');
                         }
                         btnQuick.className = "w-full bg-black text-white p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-black";
-                        btnCustom.className = "w-full bg-white text-gray-700 p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-gray-300 hover:bg-gray-50 hover:text-black";
+                        btnCustom.className = "w-full bg-card text-foreground p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-border hover:bg-accent hover:text-foreground";
                         document.getElementById('deny-custom-input').value = '';
                     } else if (section === 'custom') {
                         quickSection.classList.add('hidden');
                         customSection.classList.remove('hidden');
-                        btnQuick.className = "w-full bg-white text-gray-700 p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-gray-300 hover:bg-gray-50 hover:text-black";
+                        btnQuick.className = "w-full bg-card text-foreground p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-border hover:bg-accent hover:text-foreground";
                         btnCustom.className = "w-full bg-black text-white p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-black";
                         document.querySelectorAll('.deny-quick-cb').forEach(cb => cb.checked = false);
                     }
@@ -1402,9 +1402,9 @@ closeCustomRolePrompt: () => {
                     circle.setAttribute('stroke', '#18181b');
                     app.ui.uploadProgressValue = 0;
                     text.innerHTML = '0%';
-                    text.className = 'absolute inset-0 flex items-center justify-center text-2xl font-bold text-black';
+                    text.className = 'absolute inset-0 flex items-center justify-center text-2xl font-bold text-foreground';
                     title.innerText = 'Đang chuẩn bị...';
-                    title.className = 'text-lg font-bold text-gray-900 mb-1';
+                    title.className = 'text-lg font-bold text-foreground mb-1';
                     desc.innerText = 'Bạn có thể chuyển sang trang khác, tải lên vẫn tiếp diễn';
                     errorBox.classList.add('hidden');
                     if (infoBox) infoBox.classList.add('hidden');
@@ -1436,14 +1436,14 @@ closeCustomRolePrompt: () => {
                         if (app.ui.uploadProgressValue >= 100) {
                             clearInterval(interval);
                             text.innerHTML = '<i class="fa-solid fa-check"></i>';
-                            text.classList.replace('text-black', 'text-green-600');
+                            text.classList.replace('text-foreground', 'text-green-600');
                             text.classList.add('text-4xl', 'modal-content-enter');
                         } else {
                             if (text.innerText.includes('%')) text.innerText = Math.round(app.ui.uploadProgressValue) + '%';
                         }
                     }, 20);
                     title.innerText = 'Ảnh đã upload thành công';
-                    title.classList.replace('text-gray-900', 'text-green-600');
+                    title.classList.replace('text-foreground', 'text-green-600');
                     desc.innerText = 'Ảnh sẽ xuất hiện sau khi được admin duyệt!';
                     if (infoBox && queueCountSpan) {
                         infoBox.classList.remove('hidden');
@@ -1480,7 +1480,7 @@ closeCustomRolePrompt: () => {
                     }
                     actions.className = "mt-6 flex gap-3 justify-center w-full"; 
                     actions.innerHTML = `
-                        <button onclick="app.utils.cleanupState(); window.scrollTo({ top: 0, behavior: 'smooth' });" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Upload thêm</button>
+                        <button onclick="app.utils.cleanupState(); window.scrollTo({ top: 0, behavior: 'smooth' });" class="flex-1 bg-card border border-border text-foreground py-2.5 rounded-md font-bold text-xs hover:bg-accent transition shadow-sm">Upload thêm</button>
                         <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
                     `;
                     actions.classList.remove('hidden');
@@ -1501,14 +1501,14 @@ closeCustomRolePrompt: () => {
                         if (current <= 0) {
                             clearInterval(interval);
                             text.innerHTML = '<i class="fa-solid fa-exclamation"></i>';
-                            text.classList.replace('text-black', 'text-red-600');
+                            text.classList.replace('text-foreground', 'text-red-600');
                             text.classList.add('text-4xl', 'modal-content-enter');
                         } else {
                             if (text.innerText.includes('%')) text.innerText = current + '%';
                         }
                     }, 10);
                     title.innerText = 'Không thể tải ảnh lên';
-                    title.classList.replace('text-gray-900', 'text-red-600');
+                    title.classList.replace('text-foreground', 'text-red-600');
                     let cleanMsg = errMsg;
                     if (errMsg.includes('EXCEPTION:')) {
                         cleanMsg = errMsg.split('EXCEPTION:')[1].trim();
@@ -1528,14 +1528,14 @@ closeCustomRolePrompt: () => {
                     
                     actions.className = "mt-5 flex flex-col w-full"; 
                     actions.innerHTML = `
-                        <div class="text-[10px] text-black font-medium text-center mb-3">
+                        <div class="text-[10px] text-foreground font-medium text-center mb-3">
                             <span class="inline-flex flex-wrap justify-center items-center gap-1">
                                 ${statusTextHtml}
-                                <a href="javascript:void(0)" onclick="app.ui.closeUploadProgress(); setTimeout(() => app.utils.navigate('/help/1516405301996421281'), 300)" class="font-bold underline hover:text-gray-800 transition-colors inline-flex items-center">Tìm hiểu thêm & hướng dẫn khắc phục</a>
+                                <a href="javascript:void(0)" onclick="app.ui.closeUploadProgress(); setTimeout(() => app.utils.navigate('/help/1516405301996421281'), 300)" class="font-bold underline hover:text-foreground transition-colors inline-flex items-center">Tìm hiểu thêm & hướng dẫn khắc phục</a>
                             </span>
                         </div>
                         <div class="flex gap-3 w-full">
-                            <button onclick="app.ui.closeUploadProgress(); app.utils.resetTurnstile('#upload .cf-turnstile');" class="flex-1 bg-white border border-gray-300 text-gray-700 py-2.5 rounded-md font-bold text-xs hover:bg-gray-50 transition shadow-sm">Thử lại</button>
+                            <button onclick="app.ui.closeUploadProgress(); app.utils.resetTurnstile('#upload .cf-turnstile');" class="flex-1 bg-card border border-border text-foreground py-2.5 rounded-md font-bold text-xs hover:bg-accent transition shadow-sm">Thử lại</button>
                             <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
                         </div>
                     `;
@@ -1651,7 +1651,7 @@ closeCustomRolePrompt: () => {
                             if (distance < 0) {
                                 clearInterval(app.maintenance.timer);
                                 countdownEl.innerText = "Cập nhật sau";
-                                countdownEl.className = "text-xl font-bold tracking-normal text-gray-400";
+                                countdownEl.className = "text-xl font-bold tracking-normal text-muted-foreground";
                                 return;
                             }
                             const d = Math.floor(distance / (1000 * 60 * 60 * 24));
@@ -1665,7 +1665,7 @@ closeCustomRolePrompt: () => {
                         }, 1000);
                     } else {
                         countdownEl.innerText = "Cập nhật sau";
-                        countdownEl.className = "text-xl font-bold tracking-normal text-gray-400"; 
+                        countdownEl.className = "text-xl font-bold tracking-normal text-muted-foreground"; 
                     }
                     screen.classList.remove('hidden');
                     app.ui.lockScroll(); 
@@ -2309,7 +2309,7 @@ cleanupState: () => {
                             const el = document.getElementById(id);
                             if (el) {
                                 el.classList.remove('border-red-500', 'focus:ring-red-500');
-                                el.classList.add('border-gray-300', 'focus:ring-black');
+                                el.classList.add('border-border', 'focus:ring-black');
                             }
                         });
                         app.upload.removeImage();
@@ -2552,7 +2552,7 @@ cleanupState: () => {
                         opEl.value = 'N/A';
                         opEl.disabled = true;
                         opEl.removeAttribute('required');
-                        opEl.classList.add('bg-gray-100', 'cursor-not-allowed', 'opacity-60');
+                        opEl.classList.add('bg-muted', 'cursor-not-allowed', 'opacity-60');
                     } else {
                         if (opEl.disabled) {
                             if (opEl.value === 'N/A' || opEl.value === '') {
@@ -2568,7 +2568,7 @@ cleanupState: () => {
                         opEl.setAttribute('required', 'true');
                         opEl.classList.remove('cursor-not-allowed', 'opacity-60');
                         if (opEl.tagName !== 'INPUT' || !opEl.classList.contains('info-input')) {
-                            opEl.classList.remove('bg-gray-100');
+                            opEl.classList.remove('bg-muted');
                         }
                     }
                     if (containerId) {
@@ -2655,9 +2655,9 @@ cleanupState: () => {
                             wrapper.classList.remove('cursor-pointer');
                             let errBox = wrapper.querySelector('.fallback-error');
                             if (!errBox) {
-                                wrapper.innerHTML += `<div class="fallback-error absolute inset-0 flex flex-col items-center justify-center bg-gray-100 z-10 w-full h-full min-h-[200px]">
-                                    <i class="fa-solid fa-image-slash text-gray-400 text-4xl mb-2"></i>
-                                    <span class="text-sm font-bold text-gray-500">Ảnh đã bị lỗi hoặc gỡ bỏ</span>
+                                wrapper.innerHTML += `<div class="fallback-error absolute inset-0 flex flex-col items-center justify-center bg-muted z-10 w-full h-full min-h-[200px]">
+                                    <i class="fa-solid fa-image-slash text-muted-foreground text-4xl mb-2"></i>
+                                    <span class="text-sm font-bold text-muted-foreground">Ảnh đã bị lỗi hoặc gỡ bỏ</span>
                                 </div>`;
                             }
                         }
@@ -2859,7 +2859,7 @@ cleanupState: () => {
                     if (!str) return '';
                     const urlRegex = /(https?:\/\/[^\s]+)/g;
                     return str.replace(urlRegex, function(url) {
-                        return `<a href="${url}" target="_blank" class="text-black font-medium hover:underline break-all">${url}</a>`;
+                        return `<a href="${url}" target="_blank" class="text-foreground font-medium hover:underline break-all">${url}</a>`;
                     });
                 },
                 resolveSandboxUrls: async (items) => {
@@ -3399,7 +3399,7 @@ cleanupState: () => {
                         likeCountEl.innerText = Math.max(0, currentCount - 1);
                         const zBtn = document.getElementById('zoom-btn-like');
                         if(zBtn) {
-                            zBtn.className = "flex items-center justify-center gap-1.5 text-gray-800 bg-transparent hover:bg-black hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold text-[11px] md:text-sm transition-colors whitespace-nowrap";
+                            zBtn.className = "flex items-center justify-center gap-1.5 text-foreground bg-transparent hover:bg-black hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold text-[11px] md:text-sm transition-colors whitespace-nowrap";
                             zBtn.innerHTML = '<i class="fa-regular fa-thumbs-up text-sm md:text-base"></i> <span class="hidden md:inline">Thích</span>';
                         }
                         const { error } = await window.sb.from('photo_likes').delete().eq('photo_id', photoId).eq('user_id', app.user.id);
@@ -3429,7 +3429,7 @@ cleanupState: () => {
                                 likeBtn.innerHTML = '<i class="fa-regular fa-thumbs-up"></i> Thích ảnh này';
                                 likeCountEl.innerText = currentCount;
                                 if(zBtn) {
-                                    zBtn.className = "flex items-center justify-center gap-1.5 text-gray-800 bg-transparent hover:bg-black hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold text-[11px] md:text-sm transition-colors whitespace-nowrap";
+                                    zBtn.className = "flex items-center justify-center gap-1.5 text-foreground bg-transparent hover:bg-black hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold text-[11px] md:text-sm transition-colors whitespace-nowrap";
                                     zBtn.innerHTML = '<i class="fa-regular fa-thumbs-up text-sm md:text-base"></i> <span class="hidden md:inline">Thích</span>';
                                 }
                                 app.ui.showAlert("Lỗi khi thích: " + error.message);
@@ -4283,7 +4283,7 @@ cleanupState: () => {
                 app.currentSearchCards =[];
                 app.loadedSearchCardsCount = 0;
                 const grid = document.getElementById('search-photo-grid');
-                grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
+                grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
                 document.getElementById('search-load-more-container')?.classList.add('hidden');
                 try {
                     const isIdSearch = query.match(/\/photo\/(\d+)/i) || (filterType === 'all' ? query.match(/^#(\d+)$/) : null);
@@ -4310,11 +4310,11 @@ cleanupState: () => {
                                         const avatarSrc = uDisplay.avatar;
                                         const userBadges = app.utils.getBadgesHTML(user.id, user.role, user.subroles);
                                         uploaderCards.push(`
-                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${uDisplay.linkId}')">
-                                                <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-gray-100 shrink-0">
+                                            <div class="bg-card border border-border rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${uDisplay.linkId}')">
+                                                <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-muted shrink-0">
                                                 <div class="overflow-hidden">
-                                                    <div class="font-bold text-black text-sm flex items-center truncate">${uDisplay.username} ${userBadges}</div>
-                                                    <div class="text-xs text-gray-500">${count || 0} ảnh đã đăng</div>
+                                                    <div class="font-bold text-foreground text-sm flex items-center truncate">${uDisplay.username} ${userBadges}</div>
+                                                    <div class="text-xs text-muted-foreground">${count || 0} ảnh đã đăng</div>
                                                 </div>
                                             </div>
                                         `);
@@ -4381,14 +4381,14 @@ cleanupState: () => {
                                     const info = opInfoMap[op.toLowerCase()] || {};
                                     const logo = info.logo_url ? app.utils.escapeAttr(info.logo_url.includes('wsrv.nl') ? info.logo_url : 'https://wsrv.nl/?url=' + encodeURIComponent(info.logo_url)) : '';
                                     const iconHtml = logo 
-                                        ? `<img src="${logo}" class="w-12 h-12 object-contain shrink-0 rounded-lg border border-gray-200" onerror="this.outerHTML='<div class=&quot;w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-gray-200&quot;><i class=&quot;fa-solid fa-building&quot;></i></div>';">` 
-                                        : `<div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-gray-200"><i class="fa-solid fa-building"></i></div>`;
+                                        ? `<img src="${logo}" class="w-12 h-12 object-contain shrink-0 rounded-lg border border-border" onerror="this.outerHTML='<div class=&quot;w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-border&quot;><i class=&quot;fa-solid fa-building&quot;></i></div>';">` 
+                                        : `<div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-border"><i class="fa-solid fa-building"></i></div>`;
                                     operatorCards.push(`
-                                        <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadOperatorPage('${app.utils.escapeAttr(op)}')">
+                                        <div class="bg-card border border-border rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadOperatorPage('${app.utils.escapeAttr(op)}')">
                                             ${iconHtml}
                                             <div class="overflow-hidden min-w-0 flex-1 flex flex-col justify-center">
-                                                <div class="font-bold text-black text-sm truncate leading-tight">${app.utils.cleanText(op)}</div>
-                                                <div class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 font-bold">Đơn vị vận hành</div>
+                                                <div class="font-bold text-foreground text-sm truncate leading-tight">${app.utils.cleanText(op)}</div>
+                                                <div class="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-bold">Đơn vị vận hành</div>
                                             </div>
                                         </div>
                                     `);
@@ -4454,14 +4454,14 @@ cleanupState: () => {
                                         }
                                     }
                                     const iconHtml = logo 
-                                        ? `<img src="${logo}" class="w-12 h-12 object-contain shrink-0 rounded-lg border border-gray-200" onerror="this.outerHTML='<div class=&quot;w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-gray-200&quot;><i class=&quot;fa-solid fa-layer-group&quot;></i></div>';">` 
-                                        : `<div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-gray-200"><i class="fa-solid fa-layer-group"></i></div>`;
+                                        ? `<img src="${logo}" class="w-12 h-12 object-contain shrink-0 rounded-lg border border-border" onerror="this.outerHTML='<div class=&quot;w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-border&quot;><i class=&quot;fa-solid fa-layer-group&quot;></i></div>';">` 
+                                        : `<div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0 border border-border"><i class="fa-solid fa-layer-group"></i></div>`;
                                     modelCards.push(`
-                                        <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.model.loadModelPage('${app.utils.escapeAttr(m)}')">
+                                        <div class="bg-card border border-border rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.model.loadModelPage('${app.utils.escapeAttr(m)}')">
                                             ${iconHtml}
                                             <div class="overflow-hidden min-w-0 flex-1 flex flex-col justify-center">
-                                                <div class="font-bold text-black text-sm truncate leading-tight">${app.utils.cleanText(m)}</div>
-                                                <div class="text-[10px] text-gray-500 uppercase tracking-widest mt-1 font-bold">Dòng xe</div>
+                                                <div class="font-bold text-foreground text-sm truncate leading-tight">${app.utils.cleanText(m)}</div>
+                                                <div class="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-bold">Dòng xe</div>
                                             </div>
                                         </div>
                                     `);
@@ -4529,11 +4529,11 @@ cleanupState: () => {
                                         
                                         const routeUrl = info.p ? `/route/${encodeURIComponent(info.p)}/${encodeURIComponent(info.r)}` : `/route/${encodeURIComponent(info.r)}`;
                                         routeCards.push(`
-                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.utils.navigate('${routeUrl.replace(/'/g, "\\'")}')">
+                                            <div class="bg-card border border-border rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.utils.navigate('${routeUrl.replace(/'/g, "\\'")}')">
                                                 <div class="${iconClass}">${iconHtml}</div>
                                                 <div class="overflow-hidden min-w-0 flex-1">
-                                                    <div class="font-bold text-black text-sm">${displayR}</div>
-                                                    <div class="text-[10px] text-gray-500 uppercase tracking-widest mt-0.5 font-bold">Tuyến xe</div>
+                                                    <div class="font-bold text-foreground text-sm">${displayR}</div>
+                                                    <div class="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5 font-bold">Tuyến xe</div>
                                                 </div>
                                             </div>
                                         `);
@@ -4588,11 +4588,11 @@ cleanupState: () => {
                                         const resolvedVeh = targetMap[resolvedPlate] || v;
                                         const iconClass = (app.preference.current === 'coach') ? 'fa-van-shuttle' : 'fa-bus';
                                         plateCards.push(`
-                                            <div class="bg-white border border-gray-200 rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${app.utils.cleanText(resolvedPlate)}')">
+                                            <div class="bg-card border border-border rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadVehiclePage('${app.utils.cleanText(resolvedPlate)}')">
                                                 <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xl shrink-0"><i class="fa-solid ${iconClass}"></i></div>
                                                 <div class="overflow-hidden">
-                                                    <div class="font-bold text-black text-sm truncate">${app.utils.displayPlate(app.utils.cleanText(resolvedPlate))}</div>
-                                                    <div class="text-xs text-gray-500 truncate" title="${app.utils.cleanText(resolvedVeh.model || '')}">${app.utils.cleanText(resolvedVeh.model || 'Chưa rõ Model')}</div>
+                                                    <div class="font-bold text-foreground text-sm truncate">${app.utils.displayPlate(app.utils.cleanText(resolvedPlate))}</div>
+                                                    <div class="text-xs text-muted-foreground truncate" title="${app.utils.cleanText(resolvedVeh.model || '')}">${app.utils.cleanText(resolvedVeh.model || 'Chưa rõ Model')}</div>
                                                 </div>
                                             </div>
                                         `);
@@ -4682,7 +4682,7 @@ cleanupState: () => {
                     if (app.currentViewMode !== 'search' || app.searchToken !== currentSearchToken) return;
                     if (error) throw error;
                     if (!results || results.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả phù hợp.</div>';
+                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
                         document.getElementById('search-load-more-container')?.classList.add('hidden');
                         app.searchTotalPages = 0;
                         return;

@@ -152,7 +152,7 @@
     color: var(--primary-foreground) !important;
 }
 #admin button:hover,
-#admin button.bg-white:hover {
+#admin button.bg-card:hover {
     background-color: var(--accent) !important;
 }
 

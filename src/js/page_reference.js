@@ -12,17 +12,17 @@ Object.assign(window.app, {
                     const isExpanded = app.operator.isModelTableExpanded;
                     const displayData = isExpanded ? data : data.slice(0, 5);
                     tbody.innerHTML = displayData.map(m => `
-                        <tr class="hover:bg-gray-50 transition group">
-                            <td class="font-medium text-gray-700 max-w-[200px] border-r border-gray-200" title="${app.utils.cleanText(m.name)}">
+                        <tr class="hover:bg-accent transition group">
+                            <td class="font-medium text-foreground max-w-[200px] border-r border-border" title="${app.utils.cleanText(m.name)}">
                                 <div class="">
-                                    <span onclick="app.utils.navigate('/model/${encodeURIComponent(m.name)}')" class="cursor-pointer hover:text-black hover:underline font-bold transition">
+                                    <span onclick="app.utils.navigate('/model/${encodeURIComponent(m.name)}')" class="cursor-pointer hover:text-foreground hover:underline font-bold transition">
                                         ${app.utils.cleanText(m.name)}
                                     </span>
                                 </div>
                             </td>
-                            <td class="text-center font-bold text-black border-r border-gray-200">${m.active > 0 ? m.active : ''}</td>
-                            <td class="text-center font-bold text-black border-r border-gray-200">${m.inactive > 0 ? m.inactive : ''}</td>
-                            <td class="text-center font-black text-black">${m.total}</td>
+                            <td class="text-center font-bold text-foreground border-r border-border">${m.active > 0 ? m.active : ''}</td>
+                            <td class="text-center font-bold text-foreground border-r border-border">${m.inactive > 0 ? m.inactive : ''}</td>
+                            <td class="text-center font-black text-foreground">${m.total}</td>
                         </tr>
                     `).join('');
                     document.getElementById('op-model-total-active').innerText = totals.active > 0 ? totals.active : '';
@@ -50,12 +50,12 @@ Object.assign(window.app, {
                     const contentRoute = document.getElementById('op-tab-content-route');
                     if (tab === 'model') {
                         btnModel.className = "px-4 py-2 font-bold text-sm bg-black text-white rounded-md whitespace-nowrap transition-all shadow-sm";
-                        btnRoute.className = "px-4 py-2 font-bold text-sm bg-transparent text-gray-500 hover:bg-gray-100 hover:text-black rounded-md whitespace-nowrap transition-all";
+                        btnRoute.className = "px-4 py-2 font-bold text-sm bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground rounded-md whitespace-nowrap transition-all";
                         contentModel.classList.remove('hidden');
                         contentRoute.classList.add('hidden');
                     } else {
                         btnRoute.className = "px-4 py-2 font-bold text-sm bg-black text-white rounded-md whitespace-nowrap transition-all shadow-sm";
-                        btnModel.className = "px-4 py-2 font-bold text-sm bg-transparent text-gray-500 hover:bg-gray-100 hover:text-black rounded-md whitespace-nowrap transition-all";
+                        btnModel.className = "px-4 py-2 font-bold text-sm bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground rounded-md whitespace-nowrap transition-all";
                         contentRoute.classList.remove('hidden');
                         contentModel.classList.add('hidden');
                     }
@@ -67,16 +67,16 @@ Object.assign(window.app, {
                     const isExpanded = app.operator.isRouteTableExpanded;
                     const displayData = isExpanded ? data : data.slice(0, 5);
                     tbody.innerHTML = displayData.map(r => `
-                        <tr class="hover:bg-gray-50 transition group">
-                            <td class="font-medium text-gray-700 max-w-[200px] border-r border-gray-200" title="${app.utils.cleanText(r.displayName || r.route)}">
+                        <tr class="hover:bg-accent transition group">
+                            <td class="font-medium text-foreground max-w-[200px] border-r border-border" title="${app.utils.cleanText(r.displayName || r.route)}">
                                 <div class="">
-                                    <span onclick="if(${r.isCoach ? 'true' : 'false'}) { app.searchRedirect('${app.utils.escapeAttr(r.route)}', 'route'); } else { app.utils.navigate('${r.prov ? '/route/' + encodeURIComponent(r.prov) + '/' + encodeURIComponent(r.route) : '/route/' + encodeURIComponent(r.route)}'); }" class="cursor-pointer hover:underline font-bold transition text-black">
+                                    <span onclick="if(${r.isCoach ? 'true' : 'false'}) { app.searchRedirect('${app.utils.escapeAttr(r.route)}', 'route'); } else { app.utils.navigate('${r.prov ? '/route/' + encodeURIComponent(r.prov) + '/' + encodeURIComponent(r.route) : '/route/' + encodeURIComponent(r.route)}'); }" class="cursor-pointer hover:underline font-bold transition text-foreground">
                                         ${app.utils.cleanText(r.displayName || r.route)}
                                     </span>
                                 </div>
                             </td>
-                            <td class="text-center font-bold text-black border-r border-gray-200">${r.vehicleCount}</td>
-                            <td class="text-center text-black max-w-[150px]" title="${r.mainModel || 'Chưa xác định'}">
+                            <td class="text-center font-bold text-foreground border-r border-border">${r.vehicleCount}</td>
+                            <td class="text-center text-foreground max-w-[150px]" title="${r.mainModel || 'Chưa xác định'}">
                                 <div class="">
                                     <span onclick="if('${r.mainModel || 'Chưa xác định'}' !== 'Chưa xác định') app.utils.navigate('/model/${encodeURIComponent(r.mainModel || '')}')" class="${r.mainModel && r.mainModel !== 'Chưa xác định' ? 'cursor-pointer hover:underline transition' : ''}">
                                         ${r.mainModel || 'Chưa xác định'}
@@ -312,7 +312,7 @@ Object.assign(window.app, {
                     document.getElementById('mdl-stat-views').innerText = '...';
                     document.getElementById('mdl-stats-grid').classList.remove('hidden');
                     const grid = document.getElementById('model-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
                     document.getElementById('model-load-more-container').innerHTML = '';
                     document.getElementById('model-load-more-container').classList.add('hidden');
                     try {
@@ -367,7 +367,7 @@ Object.assign(window.app, {
                         const mdlVehicleCount = stats.total_vehicles != null ? stats.total_vehicles : 0;
                         const mdlOpCount = stats.total_ops != null ? stats.total_ops : 0;
                         if (!mdlPhotoCount || mdlPhotoCount === 0) {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Chưa có ảnh xe nào thuộc dòng này được duyệt trên hệ thống.</div>';
+                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Chưa có ảnh xe nào thuộc dòng này được duyệt trên hệ thống.</div>';
                             document.getElementById('mdl-stat-photos').innerText = '0';
                             document.getElementById('mdl-stat-vehicles').innerText = '0';
                             document.getElementById('mdl-stat-ops').innerText = '0';
@@ -414,8 +414,8 @@ Object.assign(window.app, {
                                 if (mdlUploaderRow && uploader) {
                                     mdlUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
-                                        <span class="font-bold text-black dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
-                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-gray-300 dark:border-zinc-700">
+                                        <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
+                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
                                     `;
@@ -433,7 +433,7 @@ Object.assign(window.app, {
                         if (photos && photos.length > 0) {
                             grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
                         } else {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
+                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy ảnh nào.</div>';
                         }
                         app.views.renderModelPagination();
                     } catch (err) {
@@ -690,7 +690,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     document.getElementById('rte-stats-grid').classList.remove('hidden');
                     
                     const grid = document.getElementById('route-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
                     document.getElementById('route-load-more-container').innerHTML = '';
                     document.getElementById('route-load-more-container').classList.add('hidden');
                     
@@ -739,33 +739,33 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 if (exactInfo.metadata) {
                                     if (exactInfo.metadata.ticket_price) {
                                         extraInfoContainer.innerHTML += `
-                                            <div class="flex items-center gap-3 bg-white rounded-lg p-2.5 shadow-sm border border-gray-100">
+                                            <div class="flex items-center gap-3 bg-card rounded-lg p-2.5 shadow-sm border border-border">
                                                 <div class="w-7 h-7 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
                                                     <i class="fa-solid fa-ticket text-xs"></i>
                                                 </div>
-                                                <span class="text-xs font-bold text-gray-700">Giá vé lượt: ${app.utils.escapeHtml(exactInfo.metadata.ticket_price)}</span>
+                                                <span class="text-xs font-bold text-foreground">Giá vé lượt: ${app.utils.escapeHtml(exactInfo.metadata.ticket_price)}</span>
                                             </div>
                                         `;
                                         hasExtraInfo = true;
                                     }
                                     if (exactInfo.metadata.headway) {
                                         extraInfoContainer.innerHTML += `
-                                            <div class="flex items-center gap-3 bg-white rounded-lg p-2.5 shadow-sm border border-gray-100">
+                                            <div class="flex items-center gap-3 bg-card rounded-lg p-2.5 shadow-sm border border-border">
                                                 <div class="w-7 h-7 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center shrink-0">
                                                     <i class="fa-solid fa-clock text-xs"></i>
                                                 </div>
-                                                <span class="text-xs font-bold text-gray-700">Giãn cách, TG hoạt động: ${app.utils.escapeHtml(exactInfo.metadata.headway)}</span>
+                                                <span class="text-xs font-bold text-foreground">Giãn cách, TG hoạt động: ${app.utils.escapeHtml(exactInfo.metadata.headway)}</span>
                                             </div>
                                         `;
                                         hasExtraInfo = true;
                                     }
                                     if (exactInfo.metadata.wheelchair_support) {
                                         extraInfoContainer.innerHTML += `
-                                            <div class="flex items-center gap-3 bg-white rounded-lg p-2.5 shadow-sm border border-gray-100">
+                                            <div class="flex items-center gap-3 bg-card rounded-lg p-2.5 shadow-sm border border-border">
                                                 <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
                                                     <i class="fa-solid fa-wheelchair text-xs"></i>
                                                 </div>
-                                                <span class="text-xs font-bold text-gray-700">Có hỗ trợ xe lăn</span>
+                                                <span class="text-xs font-bold text-foreground">Có hỗ trợ xe lăn</span>
                                             </div>
                                         `;
                                         hasExtraInfo = true;
@@ -852,7 +852,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         const renderInfoValue = (el, items, clickHandler) => {
                             if (!el) return;
                             el.innerHTML = '';
-                            el.className = 'info-input text-gray-700 dark:text-gray-200 w-full flex items-center flex-wrap h-full min-h-[36px] py-1';
+                            el.className = 'info-input text-foreground dark:text-gray-200 w-full flex items-center flex-wrap h-full min-h-[36px] py-1';
                             el.onclick = null;
                             if (!items || items.length === 0) {
                                 el.innerText = '---';
@@ -863,12 +863,12 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 if (index > 0) {
                                     const sep = document.createElement('span');
                                     sep.textContent = ',';
-                                    sep.className = 'text-gray-600 dark:text-gray-400 mr-1.5 select-none';
+                                    sep.className = 'text-foreground dark:text-gray-400 mr-1.5 select-none';
                                     el.appendChild(sep);
                                 }
                                 const span = document.createElement('span');
                                 span.textContent = item;
-                                span.className = 'cursor-pointer text-black dark:text-white font-medium hover:underline transition';
+                                span.className = 'cursor-pointer text-foreground dark:text-white font-medium hover:underline transition';
                                 span.onclick = (e) => {
                                     e.stopPropagation();
                                     clickHandler(item);
@@ -899,8 +899,8 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 if (rteUploaderRow && uploader) {
                                     rteUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
-                                        <span class="font-bold text-black dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
-                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-gray-300 dark:border-zinc-700">
+                                        <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
+                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
                                     `;
@@ -1221,7 +1221,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     if (!btnAll || !btnBus || !btnCoach) return;
                     
                     const activeCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold border border-black bg-black text-white transition';
-                    const inactiveCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold border border-black bg-white text-black hover:bg-gray-100 transition';
+                    const inactiveCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold border border-black bg-card text-foreground hover:bg-accent transition';
                     
                     if (locked === 'bus') {
                         btnAll.classList.add('hidden');
@@ -1368,7 +1368,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     const btnCoach = document.getElementById('btn-route-type-coach');
                     
                     const activeCls = 'py-2.5 px-3 rounded-md border border-black text-xs font-bold bg-black text-white transition flex items-center justify-center gap-1.5';
-                    const inactiveCls = 'py-2.5 px-3 rounded-md border border-black text-xs font-bold bg-white text-black hover:bg-gray-50 transition flex items-center justify-center gap-1.5';
+                    const inactiveCls = 'py-2.5 px-3 rounded-md border border-black text-xs font-bold bg-card text-foreground hover:bg-accent transition flex items-center justify-center gap-1.5';
                     
                     if (btnBus) btnBus.className = val === 'bus' ? activeCls : inactiveCls;
                     if (btnCoach) btnCoach.className = val === 'coach' ? activeCls : inactiveCls;
@@ -1826,17 +1826,17 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         if (matchedSpecials.length > 0) {
                             html += `
                                 <div class="mb-3">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 px-1">Tuyến trạng thái đặc biệt</p>
+                                    <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 px-1">Tuyến trạng thái đặc biệt</p>
                                     <div class="grid grid-cols-2 gap-1.5">
                                         ${matchedSpecials.map(r => {
                                             const isSel = curSelected && ((r.route_no || '').toLowerCase() === curSelected || (r.route_name || '').toLowerCase() === curSelected);
-                                            const cardCls = isSel ? 'selected-route-card' : 'bg-white hover:bg-gray-100';
+                                            const cardCls = isSel ? 'selected-route-card' : 'bg-card hover:bg-accent';
                                             return `
                                                 <div onclick="app.route.highlightSelectorRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
                                                      ondblclick="app.route.selectRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
                                                      class="cursor-pointer border border-black rounded-md p-2.5 flex items-center gap-2 transition active:scale-98 select-none ${cardCls}">
-                                                    <i class="fa-solid fa-tag text-xs ${isSel ? '' : 'text-black'}"></i>
-                                                    <span class="text-xs font-bold truncate ${isSel ? '' : 'text-black'}">${app.utils.escapeHtml(r.route_no)}</span>
+                                                    <i class="fa-solid fa-tag text-xs ${isSel ? '' : 'text-foreground'}"></i>
+                                                    <span class="text-xs font-bold truncate ${isSel ? '' : 'text-foreground'}">${app.utils.escapeHtml(r.route_no)}</span>
                                                 </div>
                                             `;
                                         }).join('')}
@@ -1850,11 +1850,11 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     const displayLimit = app.route.selectorDisplayLimit || 40;
                     const displayedItems = normalList.slice(0, displayLimit);
 
-                    html += `<div class="mb-2"><p class="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5 px-1">Danh sách tuyến xe (${normalList.length})</p>`;
+                    html += `<div class="mb-2"><p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 px-1">Danh sách tuyến xe (${normalList.length})</p>`;
 
                     if (normalList.length === 0) {
                         html += `
-                            <div class="text-center py-8 text-gray-500 text-xs">
+                            <div class="text-center py-8 text-muted-foreground text-xs">
                                 <i class="fa-solid fa-route text-gray-300 text-2xl block mb-2"></i>
                                 Không tìm thấy tuyến phù hợp. Bạn có thể nhấn <strong>"+ Tạo tuyến mới"</strong> ở trên để thêm tuyến này.
                             </div>
@@ -1863,13 +1863,13 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         html += '<div class="space-y-1.5">';
                         displayedItems.forEach(r => {
                             const isSel = isNormalSelected(r);
-                            const cardCls = isSel ? 'selected-route-card' : 'bg-white hover:bg-gray-50';
+                            const cardCls = isSel ? 'selected-route-card' : 'bg-card hover:bg-accent';
                             const badge = r.is_inactive 
                                 ? `<span class="route-status-badge text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${isSel ? '' : 'bg-black text-white dark:bg-white dark:text-black'}">Dừng HĐ</span>` 
                                 : '';
                             const isCoach = r.metadata?.vehicle_type === 'coach';
-                            const provLabel = r.province ? `<span class="text-[11px] ${isSel ? 'text-gray-200' : 'text-gray-500'} font-medium">(${app.utils.escapeHtml(r.province)})</span>` : '';
-                            const pathLabel = r.short_path ? `<p class="route-path-label text-[11px] ${isSel ? 'text-gray-300' : 'text-gray-500'} truncate mt-0.5">${app.utils.escapeHtml(r.short_path)}</p>` : '';
+                            const provLabel = r.province ? `<span class="text-[11px] ${isSel ? 'text-gray-200' : 'text-muted-foreground'} font-medium">(${app.utils.escapeHtml(r.province)})</span>` : '';
+                            const pathLabel = r.short_path ? `<p class="route-path-label text-[11px] ${isSel ? 'text-gray-300' : 'text-muted-foreground'} truncate mt-0.5">${app.utils.escapeHtml(r.short_path)}</p>` : '';
 
                             html += `
                                 <div onclick="app.route.highlightSelectorRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
@@ -1878,7 +1878,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                      class="route-card-item cursor-pointer border border-black rounded-md p-2.5 flex items-center justify-between gap-3 active:scale-[0.99] select-none group ${cardCls}">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-extrabold text-xs tracking-wide ${isSel ? '' : 'text-black'}">${app.utils.escapeHtml(r.route_no)}</span>
+                                            <span class="font-extrabold text-xs tracking-wide ${isSel ? '' : 'text-foreground'}">${app.utils.escapeHtml(r.route_no)}</span>
                                             ${provLabel}
                                             ${badge}
                                         </div>
@@ -1886,14 +1886,14 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                     </div>
                                     <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
                                         <button type="button" title="Chỉnh sửa thông tin tuyến" onclick="app.route.openEditPrompt('${app.utils.escapeAttr(r.route_name)}', '${app.utils.escapeAttr(r.province || '')}', true)"
-                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${isSel ? 'border-white text-white' : 'text-black hover:bg-black hover:text-white'} transition text-xs">
+                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${isSel ? 'border-white text-white' : 'text-foreground hover:bg-black hover:text-white'} transition text-xs">
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
                                         ${!isCoach ? `
                                         <a href="/route/${r.province ? encodeURIComponent(r.province) + '/' : ''}${encodeURIComponent(r.route_no)}"
                                            onclick="app.route.closeSelector()"
                                            title="Xem hồ sơ tuyến"
-                                           class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${isSel ? 'border-white text-white' : 'text-black hover:bg-black hover:text-white'} transition text-xs">
+                                           class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${isSel ? 'border-white text-white' : 'text-foreground hover:bg-black hover:text-white'} transition text-xs">
                                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                         </a>` : ''}
                                     </div>
@@ -1905,7 +1905,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         if (normalList.length > displayLimit) {
                             html += `
                                 <div class="pt-2 text-center">
-                                    <button type="button" onclick="app.route.loadMoreSelectorItems()" class="w-full py-2.5 border border-black dark:border-white rounded-md text-xs font-bold bg-white dark:bg-[#18181b] text-black dark:text-white hover:bg-gray-100 dark:hover:bg-[#27272a] transition active:scale-[0.99]">
+                                    <button type="button" onclick="app.route.loadMoreSelectorItems()" class="w-full py-2.5 border border-black dark:border-white rounded-md text-xs font-bold bg-card dark:bg-[#18181b] text-foreground dark:text-white hover:bg-accent dark:hover:bg-[#27272a] transition active:scale-[0.99]">
                                         <i class="fa-solid fa-angles-down mr-1"></i> Xem thêm (${normalList.length - displayLimit} tuyến khác)
                                     </button>
                                 </div>
@@ -1969,13 +1969,13 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     const provContainer = document.getElementById('route-edit-province-container');
                     const btnProv = document.getElementById('btn-route-edit-province');
 
-                    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-plus mr-2 text-gray-500"></i>Tạo Tuyến Mới';
+                    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-plus mr-2 text-muted-foreground"></i>Tạo Tuyến Mới';
                     if (btnDelete) btnDelete.classList.add('hidden');
                     if (provContainer) provContainer.classList.remove('hidden');
 
                     if (btnProv) {
                         btnProv.disabled = false;
-                        btnProv.classList.remove('bg-gray-100', 'cursor-not-allowed', 'opacity-70');
+                        btnProv.classList.remove('bg-muted', 'cursor-not-allowed', 'opacity-70');
                     }
                     app.route.selectEditProvince('');
                     app.route.renderEditProvMenu('');
@@ -2003,7 +2003,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         nameInput.value = '';
                         nameInput.disabled = false;
                         nameInput.readOnly = false;
-                        nameInput.classList.remove('bg-gray-100', 'cursor-not-allowed', 'opacity-70');
+                        nameInput.classList.remove('bg-muted', 'cursor-not-allowed', 'opacity-70');
                     }
                     document.getElementById('route-edit-inactive').checked = false;
                     document.getElementById('route-edit-short-path').value = '';
@@ -2067,7 +2067,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     const provContainer = document.getElementById('route-edit-province-container');
                     const btnProv = document.getElementById('btn-route-edit-province');
 
-                    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-route mr-2 text-gray-500"></i>Cập nhật Thông tin Tuyến';
+                    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-route mr-2 text-muted-foreground"></i>Cập nhật Thông tin Tuyến';
                     if (btnDelete) btnDelete.classList.remove('hidden');
                     if (provContainer) provContainer.classList.remove('hidden');
 
@@ -2077,9 +2077,9 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     if (btnProv) {
                         btnProv.disabled = isFromSelector;
                         if (isFromSelector) {
-                            btnProv.classList.add('bg-gray-100', 'cursor-not-allowed', 'opacity-70');
+                            btnProv.classList.add('bg-muted', 'cursor-not-allowed', 'opacity-70');
                         } else {
-                            btnProv.classList.remove('bg-gray-100', 'cursor-not-allowed', 'opacity-70');
+                            btnProv.classList.remove('bg-muted', 'cursor-not-allowed', 'opacity-70');
                         }
                     }
                     const btnTypeBus = document.getElementById('btn-route-type-bus');
@@ -2097,10 +2097,10 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         nameInput.value = rNo;
                         nameInput.disabled = isFromSelector;
                         if (isFromSelector) {
-                            nameInput.classList.add('bg-gray-100', 'cursor-not-allowed', 'opacity-70');
+                            nameInput.classList.add('bg-muted', 'cursor-not-allowed', 'opacity-70');
                         } else {
                             nameInput.readOnly = false;
-                            nameInput.classList.remove('bg-gray-100', 'cursor-not-allowed', 'opacity-70');
+                            nameInput.classList.remove('bg-muted', 'cursor-not-allowed', 'opacity-70');
                         }
                     }
                     document.getElementById('route-edit-inactive').checked = false;
@@ -2704,10 +2704,10 @@ window.app.routePath = {
         if (btnFwd && btnRet) {
             if (dir === 'forward') {
                 btnFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 text-center font-bold';
-                btnRet.className = 'relative z-10 flex-1 py-1.5 rounded text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors duration-200 text-center font-bold';
+                btnRet.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 text-center font-bold';
             } else {
                 btnRet.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 text-center font-bold';
-                btnFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors duration-200 text-center font-bold';
+                btnFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 text-center font-bold';
             }
         }
         app.routePath.drawViewRoute();
@@ -2812,7 +2812,7 @@ window.app.routePath = {
         }
         if (listBody) {
             if (visibleStops.length === 0) {
-                listBody.innerHTML = '<div class="text-xs text-zinc-400 italic py-2 text-center">Chưa có điểm dừng cho chiều này.</div>';
+                listBody.innerHTML = '<div class="text-xs text-muted-foreground italic py-2 text-center">Chưa có điểm dừng cho chiều này.</div>';
             } else {
                 let vIdx = 0;
                 listBody.innerHTML = stops.map((s) => {
@@ -2820,9 +2820,9 @@ window.app.routePath = {
                     const stopIdx = vIdx;
                     vIdx++;
                     return `
-                        <div class="flex items-center gap-2 p-2 rounded bg-white dark:bg-black border border-zinc-200 dark:border-zinc-800 text-xs cursor-pointer hover:border-black dark:hover:border-white transition" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
+                        <div class="flex items-center gap-2 p-2 rounded bg-card dark:bg-black border border-border dark:border-zinc-800 text-xs cursor-pointer hover:border-black dark:hover:border-white transition" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
                             <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background-color: ${routeColor};">${vIdx}</span>
-                            <span class="font-bold text-black dark:text-white truncate flex-1">${app.utils.escapeHtml(s.name)}</span>
+                            <span class="font-bold text-foreground dark:text-white truncate flex-1">${app.utils.escapeHtml(s.name)}</span>
                         </div>
                     `;
                 }).join('');
@@ -2977,10 +2977,10 @@ window.app.routePath = {
         if (tabFwd && tabRet) {
             if (dir === 'forward') {
                 tabFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabRet.className = 'relative z-10 flex-1 py-1.5 rounded text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabRet.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
             } else {
                 tabRet.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
             }
         }
         app.routePath.drawExpandedRoute();
@@ -3050,10 +3050,10 @@ window.app.routePath = {
 
             const termLabel = idx === 0 ? ' (Bến đầu)' : (idx === stops.length - 1 ? ' (Bến cuối)' : '');
             marker.bindPopup(`
-                <div class="route-custom-popup p-3 font-sans bg-white dark:bg-[#18181b] text-black dark:text-white rounded border border-black dark:border-white">
+                <div class="route-custom-popup p-3 font-sans bg-card dark:bg-[#18181b] text-foreground dark:text-white rounded border border-black dark:border-white">
                     <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${routeColor};">Điểm dừng #${stopNumber}${termLabel} · ${isFwd ? 'Chiều đi' : 'Chiều về'}</div>
-                    <div class="text-sm font-bold mt-1 text-black dark:text-white">${app.utils.escapeHtml(stop.name || 'Điểm dừng')}</div>
-                    <div class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">${stop.lat.toFixed(5)}, ${stop.lng.toFixed(5)}</div>
+                    <div class="text-sm font-bold mt-1 text-foreground dark:text-white">${app.utils.escapeHtml(stop.name || 'Điểm dừng')}</div>
+                    <div class="text-[10px] text-muted-foreground dark:text-zinc-400 mt-1">${stop.lat.toFixed(5)}, ${stop.lng.toFixed(5)}</div>
                 </div>
             `, { closeButton: false });
 
@@ -3092,7 +3092,7 @@ window.app.routePath = {
         }
         if (listEl) {
             if (visibleStops.length === 0) {
-                listEl.innerHTML = '<div class="text-xs text-zinc-400 italic py-8 text-center">Chưa có điểm dừng cho chiều này.</div>';
+                listEl.innerHTML = '<div class="text-xs text-muted-foreground italic py-8 text-center">Chưa có điểm dừng cho chiều này.</div>';
             } else {
                 let vIdx = 0;
                 listEl.innerHTML = stops.map((s) => {
@@ -3100,11 +3100,11 @@ window.app.routePath = {
                     const stopIdx = vIdx;
                     vIdx++;
                     return `
-                        <div class="flex items-center gap-2.5 p-2.5 rounded bg-white dark:bg-black border border-zinc-200 dark:border-zinc-800 text-xs cursor-pointer hover:border-black dark:hover:border-white transition" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
+                        <div class="flex items-center gap-2.5 p-2.5 rounded bg-card dark:bg-black border border-border dark:border-zinc-800 text-xs cursor-pointer hover:border-black dark:hover:border-white transition" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
                             <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0" style="background-color: ${routeColor};">${vIdx}</span>
                             <div class="flex-1 min-w-0 pr-1">
-                                <span class="font-bold text-black dark:text-white truncate block text-xs">${app.utils.escapeHtml(s.name)}</span>
-                                <span class="text-[10px] text-zinc-500 dark:text-zinc-400 block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
+                                <span class="font-bold text-foreground dark:text-white truncate block text-xs">${app.utils.escapeHtml(s.name)}</span>
+                                <span class="text-[10px] text-muted-foreground dark:text-zinc-400 block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
                             </div>
                             <i class="fa-solid fa-chevron-right text-zinc-300 dark:text-zinc-700 text-[10px] shrink-0"></i>
                         </div>
@@ -3290,10 +3290,10 @@ window.app.routePath = {
         if (tabFwd && tabRet) {
             if (dir === 'forward') {
                 tabFwd.className = 'relative z-10 px-3.5 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabRet.className = 'relative z-10 px-3.5 py-1.5 rounded text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabRet.className = 'relative z-10 px-3.5 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
             } else {
                 tabRet.className = 'relative z-10 px-3.5 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabFwd.className = 'relative z-10 px-3.5 py-1.5 rounded text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabFwd.className = 'relative z-10 px-3.5 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
             }
         }
         app.routePath.renderEditorStopsList();
@@ -3379,7 +3379,7 @@ window.app.routePath = {
 
         if (stops.length === 0) {
             listEl.innerHTML = `
-                <div class="text-center py-8 text-zinc-400 text-xs">
+                <div class="text-center py-8 text-muted-foreground text-xs">
                     <i class="fa-solid fa-map-pin text-xl mb-2 opacity-50 block"></i>
                     Chưa có điểm dừng nào.<br>Hãy tìm kiếm hoặc click trực tiếp lên bản đồ để thêm trạm dừng.
                 </div>
@@ -3393,28 +3393,28 @@ window.app.routePath = {
             const isManualStraight = !!s.manual_straight;
             if (!isWaypoint) currentRealIdx++;
             const badgeHtml = isWaypoint
-                ? `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 shrink-0 border border-dashed border-zinc-400 dark:border-zinc-600" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
+                ? `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] bg-secondary dark:bg-zinc-800 text-muted-foreground dark:text-zinc-400 shrink-0 border border-dashed border-zinc-400 dark:border-zinc-600" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
                 : `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background-color: ${routeColor};">${currentRealIdx}</span>`;
 
             return `
-                <div class="rpe-stop-item flex items-center gap-2 p-2.5 rounded ${isWaypoint ? 'bg-zinc-100/70 dark:bg-zinc-900/60 opacity-85 border-dashed' : 'bg-white dark:bg-[#18181b]'} border border-black dark:border-white text-xs group transition hover:border-zinc-500" data-index="${idx}">
-                    <button type="button" class="stop-drag-handle cursor-grab active:cursor-grabbing text-zinc-400 hover:text-black dark:hover:text-white px-0.5" title="Kéo thả để sắp xếp thứ tự">
+                <div class="rpe-stop-item flex items-center gap-2 p-2.5 rounded ${isWaypoint ? 'bg-zinc-100/70 dark:bg-zinc-900/60 opacity-85 border-dashed' : 'bg-card dark:bg-[#18181b]'} border border-black dark:border-white text-xs group transition hover:border-zinc-500" data-index="${idx}">
+                    <button type="button" class="stop-drag-handle cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground dark:hover:text-white px-0.5" title="Kéo thả để sắp xếp thứ tự">
                         <i class="fa-solid fa-grip-vertical"></i>
                     </button>
                     ${badgeHtml}
                     <div class="flex-1 min-w-0 pr-1 cursor-pointer" onclick="app.routePath.openStopEditModal(${idx})" title="Click để chỉnh sửa điểm này">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="font-bold truncate text-xs ${isWaypoint ? 'italic text-zinc-500 dark:text-zinc-400' : 'text-black dark:text-white'}">${app.utils.escapeHtml(s.name)}</span>
-                            ${isWaypoint ? '<span class="text-[9px] px-1 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-bold shrink-0">Ẩn</span>' : ''}
+                            <span class="font-bold truncate text-xs ${isWaypoint ? 'italic text-muted-foreground dark:text-zinc-400' : 'text-foreground dark:text-white'}">${app.utils.escapeHtml(s.name)}</span>
+                            ${isWaypoint ? '<span class="text-[9px] px-1 py-0.2 rounded bg-secondary dark:bg-zinc-800 text-muted-foreground dark:text-zinc-400 font-bold shrink-0">Ẩn</span>' : ''}
                             ${isManualStraight ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 font-bold shrink-0" title="Nối thẳng từ điểm trước tới điểm này"><i class="fa-solid fa-arrows-split-up-and-left text-[8px] mr-1"></i>Nối thẳng</span>' : ''}
                         </div>
-                        <span class="text-[10px] text-zinc-500 dark:text-zinc-400 block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
+                        <span class="text-[10px] text-muted-foreground dark:text-zinc-400 block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="app.routePath.openStopEditModal(${idx})" class="p-1.5 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white transition" title="Chỉnh sửa tên, tọa độ, loại trạm, nối thẳng">
+                        <button type="button" onclick="app.routePath.openStopEditModal(${idx})" class="p-1.5 rounded hover:bg-accent dark:hover:bg-zinc-800 text-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-white transition" title="Chỉnh sửa tên, tọa độ, loại trạm, nối thẳng">
                             <i class="fa-solid fa-pen text-xs"></i>
                         </button>
-                        <button type="button" onclick="app.routePath.removeStop(${idx})" class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-zinc-400 hover:text-red-500 transition" title="Xóa điểm này">
+                        <button type="button" onclick="app.routePath.removeStop(${idx})" class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-muted-foreground hover:text-red-500 transition" title="Xóa điểm này">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>
@@ -3593,7 +3593,7 @@ window.app.routePath = {
         const resultsEl = document.getElementById('rpe-search-results');
         if (!query || !resultsEl) return;
 
-        resultsEl.innerHTML = '<div class="p-3 text-center text-xs text-zinc-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
+        resultsEl.innerHTML = '<div class="p-3 text-center text-xs text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
         resultsEl.classList.remove('hidden');
         resultsEl.classList.add('active');
 
@@ -3639,14 +3639,14 @@ window.app.routePath = {
             }
 
             if (items.length === 0) {
-                resultsEl.innerHTML = '<div class="p-3 text-center text-xs text-zinc-400">Không tìm thấy địa điểm phù hợp</div>';
+                resultsEl.innerHTML = '<div class="p-3 text-center text-xs text-muted-foreground">Không tìm thấy địa điểm phù hợp</div>';
                 return;
             }
 
             resultsEl.innerHTML = items.map(item => `
-                <div class="filter-item text-xs p-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 dark:border-zinc-800 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
-                    <p class="font-bold text-black dark:text-white truncate w-full"><i class="fa-solid fa-location-dot text-zinc-400 mr-1.5 text-[11px]"></i>${app.utils.escapeHtml(item.name)}</p>
-                    <p class="text-[10px] text-zinc-500 dark:text-zinc-400 truncate w-full">${app.utils.escapeHtml(item.display_name)}</p>
+                <div class="filter-item text-xs p-2.5 hover:bg-accent dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 dark:border-zinc-800 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
+                    <p class="font-bold text-foreground dark:text-white truncate w-full"><i class="fa-solid fa-location-dot text-muted-foreground mr-1.5 text-[11px]"></i>${app.utils.escapeHtml(item.name)}</p>
+                    <p class="text-[10px] text-muted-foreground dark:text-zinc-400 truncate w-full">${app.utils.escapeHtml(item.display_name)}</p>
                 </div>
             `).join('');
         } catch(e) {
@@ -3887,10 +3887,10 @@ window.app.routePath = {
                 : `Điểm dừng #${realStopCounter}${termLabel} · ${isFwd ? 'Chiều đi' : 'Chiều về'}`;
 
             marker.bindPopup(`
-                <div class="route-custom-popup p-2.5 font-sans bg-white dark:bg-[#18181b] text-black dark:text-white rounded border border-black dark:border-white">
+                <div class="route-custom-popup p-2.5 font-sans bg-card dark:bg-[#18181b] text-foreground dark:text-white rounded border border-black dark:border-white">
                     <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${isWaypoint ? '#a1a1aa' : routeColor};">${badgeTitle}</div>
-                    <div class="text-xs font-bold mt-1 text-black dark:text-white">${app.utils.escapeHtml(stop.name)}</div>
-                    <div class="text-[10px] text-zinc-500 dark:text-zinc-400 mt-1"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Kéo thả icon trên map để đổi vị trí</div>
+                    <div class="text-xs font-bold mt-1 text-foreground dark:text-white">${app.utils.escapeHtml(stop.name)}</div>
+                    <div class="text-[10px] text-muted-foreground dark:text-zinc-400 mt-1"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Kéo thả icon trên map để đổi vị trí</div>
                 </div>
             `, { closeButton: false });
         });

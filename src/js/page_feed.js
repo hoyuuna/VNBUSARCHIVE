@@ -10,7 +10,7 @@ Object.assign(window.app, {
                         const el = document.getElementById('btn-filter-' + btnId);
                         if (el) {
                             if (btnId === app.views.currentProfileFilter) el.className = "px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black";
-                            else el.className = "px-3 py-1.5 bg-white text-gray-600 text-xs font-bold rounded hover:bg-gray-50 transition whitespace-nowrap border border-gray-300";
+                            else el.className = "px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border";
                         }
                     });
                     const labelEl = document.getElementById('profile-sort-label');
@@ -224,14 +224,14 @@ Object.assign(window.app, {
                     const heroMainEl = document.getElementById('hero-main');
                     const heroSubEl = document.getElementById('hero-sub');
                     if (heroMainEl && heroSubEl) {
-                        heroMainEl.className = "w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
+                        heroMainEl.className = "w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
                         heroMainEl.innerHTML = `
-                            <div class="w-full flex items-center justify-center text-gray-400" style="min-height: 404px;">
+                            <div class="w-full flex items-center justify-center text-muted-foreground" style="min-height: 404px;">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                             </div>
                         `;
                         heroSubEl.innerHTML = Array(4).fill(0).map(() => `
-                            <div class="relative w-full h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 flex items-center justify-center text-gray-400">
+                            <div class="relative w-full h-[196px] bg-muted rounded-md overflow-hidden border border-border flex items-center justify-center text-muted-foreground">
                                 <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                             </div>
                         `).join('');
@@ -298,9 +298,9 @@ Object.assign(window.app, {
                         // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
                         let safeMainOperator = app.utils.cleanText(main.operator || 'Đang cập nhật');
                         if (main.route_no && main.route_no.trim() === 'Dừng hoạt động') safeMainOperator = 'Dừng hoạt động';
-                        heroMain.className = "img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
+                        heroMain.className = "img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
                         heroMain.innerHTML = `
-                            <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                            <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                             </div>
                             <img fetchpriority="high" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
@@ -321,8 +321,8 @@ Object.assign(window.app, {
                             let safeSubOperator = app.utils.cleanText(p.operator || 'Đang cập nhật');
                             if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') safeSubOperator = 'Dừng hoạt động';
                             heroSub.innerHTML += `
-                                <div class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
-                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                                <div class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
+                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                         <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                     </div>
                                     <img decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
@@ -336,8 +336,8 @@ Object.assign(window.app, {
                                 </div>`;
                         }
                     } else {
-                        heroMain.className = "w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200";
-                        heroMain.innerHTML = '<div class="w-full flex items-center justify-center text-gray-400" style="min-height: 404px;">Chưa có dữ liệu nổi bật</div>';
+                        heroMain.className = "w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border";
+                        heroMain.innerHTML = '<div class="w-full flex items-center justify-center text-muted-foreground" style="min-height: 404px;">Chưa có dữ liệu nổi bật</div>';
                         heroSub.innerHTML = '';
                     }
                     const grid = document.getElementById('photo-grid');
@@ -353,7 +353,7 @@ Object.assign(window.app, {
                     if (app.homeTotalPages > 1) {
                         const btnContainer = document.getElementById('load-more-container');
                         btnContainer.classList.remove('hidden');
-                        btnContainer.innerHTML = `<button id="btn-home-load-more" onclick="app.views.loadMorePhotos()" class="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i></button>`;
+                        btnContainer.innerHTML = `<button id="btn-home-load-more" onclick="app.views.loadMorePhotos()" class="bg-card border border-border text-foreground px-6 py-2.5 text-sm font-bold rounded-md hover:bg-accent hover:border-gray-400 transition shadow-sm">Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i></button>`;
                     } else {
                         document.getElementById('load-more-container').classList.add('hidden');
                     }
@@ -433,14 +433,14 @@ Object.assign(window.app, {
                         const progressPercent = isAchieved ? 100 : Math.min(100, Math.max(0, ((totalPhotos - prevMilestone) / (targetMilestone - prevMilestone)) * 100));
                         banner.innerHTML = `
                             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3.5">
-                                <span class="font-extrabold text-gray-900 text-sm md:text-base tracking-tight">
+                                <span class="font-extrabold text-foreground text-sm md:text-base tracking-tight">
                                     Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh${isAchieved ? ' 🎉' : ''}
                                 </span>
                                 <span class="font-black text-base md:text-lg tracking-tight" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));">
                                     ${totalPhotos.toLocaleString('vi-VN')}/${targetMilestone.toLocaleString('vi-VN')}
                                 </span>
                             </div>
-                            <div class="w-full bg-gray-100 border border-gray-200 rounded-full mb-4 overflow-hidden shadow-inner flex items-center" style="height: 14px;">
+                            <div class="w-full bg-muted border border-border rounded-full mb-4 overflow-hidden shadow-inner flex items-center" style="height: 14px;">
                                 <div class="rounded-full transition-all duration-1000" style="height: 100%; width: ${progressPercent}%; background: linear-gradient(to right, #ff9005, #ff0000); min-width: 6px;"></div>
                             </div>
                             <div class="flex justify-start sm:justify-end">
@@ -484,7 +484,7 @@ Object.assign(window.app, {
                 },
                 fetchSearchPage: async (page) => {
                     const grid = document.getElementById('search-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10"><i class="fa-solid fa-spinner fa-spin text-2xl text-gray-400"></i></div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10"><i class="fa-solid fa-spinner fa-spin text-2xl text-muted-foreground"></i></div>';
                     const fromRow = (page - 1) * app.searchPageSize;
                     const toRow = fromRow + app.searchPageSize - 1;
                     try {
@@ -554,7 +554,7 @@ Object.assign(window.app, {
                             app.currentSearchResults = photos;
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         } else {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy kết quả phù hợp.</div>';
+                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
                         }
                         app.searchCurrentPage = page;
                         if (app.searchTotalPages > 1) {
@@ -616,9 +616,9 @@ Object.assign(window.app, {
                     const dateHtml = p.taken_at ? `<span class="shrink-0"><i class="fa-regular fa-calendar mr-1"></i>${p.taken_at.split('T')[0].split('-').reverse().join('/')}</span>` : '';
                     const imgPriorityAttr = (typeof index === 'number' && index < 4) ? 'fetchpriority="high"' : 'loading="lazy"';
                     return `
-                        <div data-id="${p.id}" class="bg-white border border-gray-200 hover:border-gray-300 hover:shadow-lg hover:-translate-y-1 cursor-pointer rounded-xl p-2 transition-all duration-300 flex flex-col fade-zoom-in-page" onclick="app.views.loadDetail(${p.id})">
-                            <div class="img-wrapper relative w-full aspect-[4/3] bg-gray-100 rounded-lg overflow-hidden shrink-0 border border-gray-100">
-                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400">
+                        <div data-id="${p.id}" class="bg-card border border-border hover:border-ring hover:shadow-lg hover:-translate-y-1 cursor-pointer rounded-xl p-2 transition-all duration-300 flex flex-col fade-zoom-in-page" onclick="app.views.loadDetail(${p.id})">
+                            <div class="img-wrapper relative w-full aspect-[4/3] bg-muted rounded-lg overflow-hidden shrink-0 border border-border">
+                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                 </div>
                                 <img ${imgPriorityAttr} decoding="async" src="${proxyUrl}"
@@ -633,10 +633,10 @@ Object.assign(window.app, {
                             </div>
                             <div class="pt-3 px-1.5 pb-1 flex-1 flex flex-col justify-between">
                                 <div>
-                                    <div class="font-bold text-sm text-black">${safePlate}</div>
-                                    <div class="text-xs text-gray-600 font-semibold truncate">${safeOp}</div>
+                                    <div class="font-bold text-sm text-foreground">${safePlate}</div>
+                                    <div class="text-xs text-foreground font-semibold truncate">${safeOp}</div>
                                 </div>
-                                <div class="text-[10px] text-gray-400 mt-2 flex justify-between">
+                                <div class="text-[10px] text-muted-foreground mt-2 flex justify-between">
                                     <span class="truncate pr-2">${safeUser}</span>
                                     ${dateHtml}
                                 </div>
@@ -694,7 +694,7 @@ Object.assign(window.app, {
                     document.getElementById('acc-name').innerText = '...';
                     document.getElementById('acc-avatar-img').classList.add('hidden');
                     document.getElementById('acc-avatar-icon').classList.remove('hidden');
-                    document.getElementById('profile-bio-content').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
+                    document.getElementById('profile-bio-content').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
                     document.getElementById('profile-fav-photo-container').innerHTML = '';
                     if (app.role === 'admin' || app.role === 'manager') {
                         document.getElementById('btn-profile-admin')?.classList.remove('hidden');
@@ -706,11 +706,11 @@ Object.assign(window.app, {
                     } else {
                                                 document.getElementById('btn-profile-logout')?.classList.add('hidden');
                     }
-                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
-                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
-                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
-                    document.getElementById('my-photos-grid').innerHTML = '<p class="text-xs text-gray-500 col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
-                    document.getElementById('liked-photos-grid').innerHTML = '<p class="text-xs text-gray-500 col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-photos-grid').innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                    document.getElementById('liked-photos-grid').innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
 
                     const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUsername);
                     const queryCol = isUUID ? 'id' : 'username';
@@ -739,7 +739,7 @@ Object.assign(window.app, {
                     if (Object.keys(app.topUploaders).length === 0) await app.utils.fetchTopUploaders();
                     const badges = isBannedUser ? '' : app.utils.getBadgesHTML(profile.id, profile.role, profile.subroles, true);
                     document.getElementById('acc-name').innerHTML = isBannedUser 
-                        ? '<span class="text-black font-bold">Người dùng bị cấm</span>' 
+                        ? '<span class="text-foreground font-bold">Người dùng bị cấm</span>' 
                         : `${profile.username} ${badges}`;
                     document.getElementById('btn-guest-login-wrapper')?.classList.add('hidden');
                     document.getElementById('profile-auth-only-content')?.classList.remove('hidden');
@@ -779,7 +779,7 @@ Object.assign(window.app, {
                     const bioControls = document.getElementById('profile-bio-controls');
                     const createDateStr = profile.created_at ? new Date(profile.created_at).toLocaleDateString('vi-VN') : 'Không rõ';
                     if (bioContent) {
-                        bioContent.innerHTML = `<span class="text-gray-700 font-medium leading-relaxed">Tài khoản tạo vào ngày <b>${createDateStr}</b>.</span>`;
+                        bioContent.innerHTML = `<span class="text-foreground font-medium leading-relaxed">Tài khoản tạo vào ngày <b>${createDateStr}</b>.</span>`;
                     }
                     if (bioControls) {
                         bioControls.classList.add('hidden');
@@ -856,9 +856,9 @@ Object.assign(window.app, {
                             contactBtn.onclick = () => {
                                 const emailEscaped = app.utils.escapeHtml(preferences.contact_email);
                                 const copyBoxHtml = `
-                                    <p class="text-sm text-gray-600 mb-3">Liên hệ với <b>${app.utils.escapeHtml(displayUsername)}</b>:</p>
+                                    <p class="text-sm text-foreground mb-3">Liên hệ với <b>${app.utils.escapeHtml(displayUsername)}</b>:</p>
                                     <div class="flex flex-col sm:flex-row gap-2">
-                                        <input type="text" readonly value="${emailEscaped}" class="w-full border border-gray-300 py-3 px-3.5 text-xs md:text-sm rounded-xl bg-gray-50 font-mono text-center text-black select-all outline-none font-bold shadow-inner">
+                                        <input type="text" readonly value="${emailEscaped}" class="w-full border border-border py-3 px-3.5 text-xs md:text-sm rounded-xl bg-card font-mono text-center text-foreground select-all outline-none font-bold shadow-inner">
                                         <button onclick="navigator.clipboard.writeText('${emailEscaped}').then(()=>app.toast.show('success', 'Thành công', 'Đã copy email liên hệ!'))" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-gray-800 transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
                                             <i class="fa-solid fa-copy"></i> Sao chép
                                         </button>
@@ -912,9 +912,9 @@ Object.assign(window.app, {
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ CỦA " + displayUsername.toUpperCase();
                         document.getElementById('profile-photos-title').innerText = "Ảnh đã đăng";
                     }
-                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
-                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
-                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
+                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
                     
                     // 1. CHẠY NGẦM THỐNG KÊ (BỎ AWAIT)
                     window.sb.rpc('get_user_profile_stats', { target_user_id: targetUserId, is_own_profile: isOwnProfile })
@@ -1049,7 +1049,7 @@ Object.assign(window.app, {
                         return;
                     }
                     if (grid.children.length === 0) {
-                        grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
                     } else {
                         grid.style.opacity = '0.5';
                         grid.style.pointerEvents = 'none';
@@ -1110,7 +1110,7 @@ Object.assign(window.app, {
                     if (error || !photos || photos.length === 0) {
                         grid.style.opacity = '1';
                         grid.style.pointerEvents = 'auto';
-                        grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4 text-center py-4">Chưa có ảnh nào.</p>';
+                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-4">Chưa có ảnh nào.</p>';
                         const pagerEl = document.getElementById('profile-pager');
                         if (pagerEl) pagerEl.innerHTML = '';
                         return;
@@ -1124,8 +1124,8 @@ Object.assign(window.app, {
                     grid.style.opacity = '1';
                     grid.style.pointerEvents = 'auto';
                     grid.innerHTML = photos.map(p => {
-                        let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-gray-900 text-[10px] rounded-lg border border-gray-200 pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-all duration-300 max-w-[calc(100%-1rem)] inline-flex";
-                        let cardStyleClasses = "profile-photo-item cursor-pointer group relative bg-gray-100 rounded-md overflow-hidden border border-gray-200 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
+                        let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-all duration-300 max-w-[calc(100%-1rem)] inline-flex";
+                        let cardStyleClasses = "profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
                         let textHtml = `<span class="block truncate">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
                         
                         if (app._isOwnProfile) {
@@ -1199,13 +1199,13 @@ Object.assign(window.app, {
                         grid.parentNode.insertBefore(pagerEl, grid.nextSibling);
                     }
                     if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
-                    pagerEl.innerHTML = `<div id="profile-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-gray-400 mt-3">Trang ${page}/${totalPages} · Tổng ${count} ảnh</p>`;
+                    pagerEl.innerHTML = `<div id="profile-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-muted-foreground mt-3">Trang ${page}/${totalPages} · Tổng ${count} ảnh</p>`;
                     app.utils.renderPagination('profile-pagination-container', page, totalPages, (newPage) => app.views.fetchProfilePhotosPage(newPage));
                 },
                 fetchProfileRequests: async (page = 1) => {
                     const grid = document.getElementById('my-requests-grid');
                     if (!app.user) return;
-                    if (page === 1) grid.innerHTML = '<p class="text-xs text-gray-500 col-span-full text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                    if (page === 1) grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
                     const pageSize = 12;
                     const fromRow = (page - 1) * pageSize;
                     const toRow = fromRow + pageSize - 1;
@@ -1229,7 +1229,7 @@ Object.assign(window.app, {
                         if (page === 1) {
                             section.classList.add('hidden');
                         } else {
-                            grid.innerHTML = '<p class="text-xs text-gray-500 col-span-full text-center py-4">Không có dữ liệu.</p>';
+                            grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-4">Không có dữ liệu.</p>';
                         }
                         let pagerEl = document.getElementById('requests-pager');
                         if (pagerEl) pagerEl.innerHTML = '';
@@ -1250,7 +1250,7 @@ Object.assign(window.app, {
                         'unmerge_vehicle': 'tách xe'
                     };
                     grid.innerHTML = requests.map(req => {
-                        let cardStyleClasses = "cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-white rounded-xl border border-gray-200 shadow-md hover:-translate-y-1 hover:shadow-xl";
+                        let cardStyleClasses = "cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-md hover:-translate-y-1 hover:shadow-xl";
                         let typeText = reqTypeMap[req.new_data?.request_type] || 'khác';
                         let contextText = '';
                         if (req.new_data?.request_type === 'delete_photo' && req.new_data?.photo_id) {
@@ -1282,8 +1282,8 @@ Object.assign(window.app, {
                             <div class="${cardStyleClasses}" onclick="app.views.showRequestDetails('${req.id}')">
                                 ${dotHtml}
                                 <div class="flex-1 min-w-0 flex flex-col justify-center">
-                                    <span class="truncate font-bold text-gray-900 text-sm leading-tight mb-0.5">Yêu cầu ${typeText}</span>
-                                    ${contextText ? `<span class="block text-gray-500 text-xs tracking-wide w-full truncate">${app.utils.cleanText(contextText)}</span>` : '<span class="block text-gray-400 text-xs tracking-wide w-full truncate">Hệ thống</span>'}
+                                    <span class="truncate font-bold text-foreground text-sm leading-tight mb-0.5">Yêu cầu ${typeText}</span>
+                                    ${contextText ? `<span class="block text-muted-foreground text-xs tracking-wide w-full truncate">${app.utils.cleanText(contextText)}</span>` : '<span class="block text-muted-foreground text-xs tracking-wide w-full truncate">Hệ thống</span>'}
                                 </div>
                             </div>
                         `;
@@ -1297,7 +1297,7 @@ Object.assign(window.app, {
                         grid.parentNode.insertBefore(pagerEl, grid.nextSibling);
                     }
                     if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
-                    pagerEl.innerHTML = `<div id="requests-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-gray-400 mt-3">Trang ${page}/${totalPages} · Tổng ${count} yêu cầu</p>`;
+                    pagerEl.innerHTML = `<div id="requests-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-muted-foreground mt-3">Trang ${page}/${totalPages} · Tổng ${count} yêu cầu</p>`;
                     app.utils.renderPagination('requests-pagination-container', page, totalPages, (newPage) => app.views.fetchProfileRequests(newPage));
                 },
                 showRequestDetails: (id) => {
@@ -1338,27 +1338,27 @@ Object.assign(window.app, {
                     }
                     let detailsHtml = `
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-gray-500 font-medium">Trạng thái:</span>
+                            <span class="text-muted-foreground font-medium">Trạng thái:</span>
                             ${statusHtml}
                         </div>
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-gray-500 font-medium">Loại yêu cầu:</span>
-                            <span class="font-bold text-gray-800 text-right">${reqTypeMap[req.new_data?.request_type] || 'Khác'}</span>
+                            <span class="text-muted-foreground font-medium">Loại yêu cầu:</span>
+                            <span class="font-bold text-foreground text-right">${reqTypeMap[req.new_data?.request_type] || 'Khác'}</span>
                         </div>
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-gray-500 font-medium">Đối tượng:</span>
-                            <span class="font-bold text-gray-800 text-right">${contextText ? app.utils.cleanText(contextText) : 'Hệ thống'}</span>
+                            <span class="text-muted-foreground font-medium">Đối tượng:</span>
+                            <span class="font-bold text-foreground text-right">${contextText ? app.utils.cleanText(contextText) : 'Hệ thống'}</span>
                         </div>
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-gray-500 font-medium">Ngày tạo:</span>
-                            <span class="text-gray-700 text-right">${new Date(req.created_at).toLocaleString('vi-VN')}</span>
+                            <span class="text-muted-foreground font-medium">Ngày tạo:</span>
+                            <span class="text-foreground text-right">${new Date(req.created_at).toLocaleString('vi-VN')}</span>
                         </div>
                     `;
                     if (req.new_data?.reason) {
                         detailsHtml += `
                             <div class="mt-4 text-left">
-                                <span class="text-gray-500 font-medium block mb-1">Lý do/Ghi chú:</span>
-                                <div class="bg-gray-50 p-2.5 rounded border border-gray-100 text-gray-700 italic text-sm">
+                                <span class="text-muted-foreground font-medium block mb-1">Lý do/Ghi chú:</span>
+                                <div class="bg-card p-2.5 rounded border border-border text-foreground italic text-sm">
                                     ${app.utils.cleanText(req.new_data.reason)}
                                 </div>
                             </div>
@@ -1376,9 +1376,9 @@ Object.assign(window.app, {
                         `;
                     } else if (adminNoteText) {
                         detailsHtml += `
-                            <div class="mt-4 p-3 bg-gray-50 border border-gray-100 rounded-md text-left">
-                                <span class="text-gray-500 font-medium block mb-1 italic">Ghi chú của Admin:</span>
-                                <span class="text-gray-700 italic text-sm break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
+                            <div class="mt-4 p-3 bg-card border border-border rounded-md text-left">
+                                <span class="text-muted-foreground font-medium block mb-1 italic">Ghi chú của Admin:</span>
+                                <span class="text-foreground italic text-sm break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
                             </div>
                         `;
                     }
@@ -1387,7 +1387,7 @@ Object.assign(window.app, {
                             app.views.cancelRequest(id);
                         }, () => {}, { 
                             title: 'Chi tiết yêu cầu', 
-                            iconHtml: '<i class="fa-solid fa-file-invoice text-xl text-black"></i>',
+                            iconHtml: '<i class="fa-solid fa-file-invoice text-xl text-foreground"></i>',
                             btnOkText: 'Hủy yêu cầu',
                             btnCancelText: 'Đồng ý',
                             isDestructive: true,
@@ -1396,7 +1396,7 @@ Object.assign(window.app, {
                     } else {
                         app.ui.showAlert(detailsHtml, null, null, { 
                             title: 'Chi tiết yêu cầu',
-                            iconHtml: '<i class="fa-solid fa-file-invoice text-xl text-black"></i>'
+                            iconHtml: '<i class="fa-solid fa-file-invoice text-xl text-foreground"></i>'
                         });
                     }
                 },
@@ -1444,7 +1444,7 @@ Object.assign(window.app, {
                         return;
                     }
                     if (grid.children.length === 0) {
-                        grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh đã thích...</p>';
+                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh đã thích...</p>';
                     } else {
                         grid.style.opacity = '0.5';
                         grid.style.pointerEvents = 'none';
@@ -1455,7 +1455,7 @@ Object.assign(window.app, {
                     if (error || !likedData || likedData.length === 0) {
                         grid.style.opacity = '1';
                         grid.style.pointerEvents = 'auto';
-                        grid.innerHTML = '<p class="text-xs text-gray-500 col-span-4 text-center py-4">Bạn chưa thích ảnh nào.</p>';
+                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-4">Bạn chưa thích ảnh nào.</p>';
                         const pagerEl = document.getElementById('liked-pager');
                         if (pagerEl) pagerEl.innerHTML = '';
                         return;
@@ -1470,9 +1470,9 @@ Object.assign(window.app, {
                     grid.innerHTML = likedData.map(item => {
                         const p = item.photos;
                         return `
-                        <div class="profile-photo-item cursor-pointer group relative bg-gray-100 rounded-md overflow-hidden border border-gray-200 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
+                        <div class="profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
                             <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'liked.jpg', 'thumb')}" class="w-full h-full object-cover">
-                            <div class="absolute bottom-2 left-2 bg-white/90 text-gray-900 text-[10px] rounded-lg border border-gray-200 px-2 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
+                            <div class="absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border px-2 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
                                 <span class="truncate w-full">${app.utils.displayPlate(p.license_plate)} - ${p.operator || 'N/A'}</span>
                             </div>
                         </div>`
@@ -1486,7 +1486,7 @@ Object.assign(window.app, {
                         grid.parentNode.insertBefore(pagerEl, grid.nextSibling);
                     }
                     if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
-                    pagerEl.innerHTML = `<div id="liked-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-gray-400 mt-3">Trang ${page}/${totalPages} · Tổng ${count} ảnh</p>`;
+                    pagerEl.innerHTML = `<div id="liked-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-muted-foreground mt-3">Trang ${page}/${totalPages} · Tổng ${count} ảnh</p>`;
                     app.utils.renderPagination('liked-pagination-container', page, totalPages, (newPage) => app.views.fetchLikedPhotosPage(newPage));
                 },
                 loadDetail: async (photoId, forceRefresh = false) => {
@@ -1519,7 +1519,7 @@ Object.assign(window.app, {
                         }
                     }
                     const statUploader = document.getElementById('stat-uploader');
-                    if (statUploader) statUploader.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
+                    if (statUploader) statUploader.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
                     const statDate = document.getElementById('stat-date');
                     if (statDate) statDate.innerText = '...';
                     const statViews = document.getElementById('stat-views');
@@ -1541,7 +1541,7 @@ Object.assign(window.app, {
                     const historyList = document.getElementById('history-list');
                     if (historyList) historyList.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
                     const commentList = document.getElementById('comment-list');
-                    if (commentList) commentList.innerHTML = '<p class="text-center text-gray-400 py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...</p>';
+                    if (commentList) commentList.innerHTML = '<p class="text-center text-muted-foreground py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...</p>';
                     const detailRecGrid = document.getElementById('detail-rec-grid');
                     if (detailRecGrid) detailRecGrid.innerHTML = '';
                     const fbCommentsWrapper = document.getElementById('fb-comments-wrapper');
@@ -1694,13 +1694,13 @@ Object.assign(window.app, {
                                 let html = '<div class="space-y-3">';
                                 codes.forEach(c => {
                                     const titleStr = fullReasons[c] ? `LỖI [${c}]: ${fullReasons[c]}` : `LỖI [${c}]:`;
-                                    html += `<div class="bg-gray-50 p-3.5 md:p-4 rounded-xl border border-gray-100 shadow-inner">
-                                                <span class="text-sm font-bold text-black block mb-2 leading-snug">${titleStr}</span>
-                                                <p class="text-[13px] text-gray-700 leading-relaxed">${suggestionsMap[c]}</p>
+                                    html += `<div class="bg-card p-3.5 md:p-4 rounded-xl border border-border shadow-inner">
+                                                <span class="text-sm font-bold text-foreground block mb-2 leading-snug">${titleStr}</span>
+                                                <p class="text-[13px] text-foreground leading-relaxed">${suggestionsMap[c]}</p>
                                              </div>`;
                                 });
                                 html += '</div>';
-                                html += '<p class="text-[11px] text-gray-400 italic mt-4 flex items-start gap-1.5"><i class="fa-solid fa-circle-info mt-0.5"></i> <span>Đây là góp ý tự động, có thể sẽ không phản ánh thực tế tình trạng ảnh. Vui lòng chỉ sử dụng để tham khảo.</span></p>';
+                                html += '<p class="text-[11px] text-muted-foreground italic mt-4 flex items-start gap-1.5"><i class="fa-solid fa-circle-info mt-0.5"></i> <span>Đây là góp ý tự động, có thể sẽ không phản ánh thực tế tình trạng ảnh. Vui lòng chỉ sử dụng để tham khảo.</span></p>';
                                 suggestContent.innerHTML = html;
                                 suggestBox.removeAttribute('open');
                                 suggestBox.classList.remove('hidden');
@@ -1784,11 +1784,11 @@ Object.assign(window.app, {
                         imgEl.style.display = 'none';
                         if (spinner2) spinner2.style.display = 'none';
                         if (errBox2) {
-                            errBox2.className = "img-error absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gray-200 text-gray-800 z-10 select-none rounded-md";
+                            errBox2.className = "img-error absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-secondary text-foreground z-10 select-none rounded-md";
                             errBox2.innerHTML = `
-                                <i class="fa-solid fa-clock-rotate-left text-gray-500 text-5xl mb-4"></i>
-                                <p class="text-base text-gray-800 font-bold mb-2">Ảnh bị từ chối đã xóa sau 7 ngày</p>
-                                <p class="text-sm text-gray-600 mb-4">Bạn sẽ không thể thực hiện kháng cáo. Bạn có thể xóa thông tin khỏi cơ sở dữ liệu bằng cách <a href="javascript:void(0)" onclick="app.photo.requestDelete()" class="font-bold underline hover:text-gray-800 cursor-pointer">Yêu cầu xóa ảnh</a>.</p>
+                                <i class="fa-solid fa-clock-rotate-left text-muted-foreground text-5xl mb-4"></i>
+                                <p class="text-base text-foreground font-bold mb-2">Ảnh bị từ chối đã xóa sau 7 ngày</p>
+                                <p class="text-sm text-foreground mb-4">Bạn sẽ không thể thực hiện kháng cáo. Bạn có thể xóa thông tin khỏi cơ sở dữ liệu bằng cách <a href="javascript:void(0)" onclick="app.photo.requestDelete()" class="font-bold underline hover:text-foreground cursor-pointer">Yêu cầu xóa ảnh</a>.</p>
                             `;
                             errBox2.classList.remove('hidden');
                         }
@@ -1796,11 +1796,11 @@ Object.assign(window.app, {
                         imgEl.style.display = 'none';
                         if (spinner2) spinner2.style.display = 'none';
                         if (errBox2) {
-                            errBox2.className = "img-error absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gray-200 text-gray-800 z-10 select-none rounded-md";
+                            errBox2.className = "img-error absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-secondary text-foreground z-10 select-none rounded-md";
                             errBox2.innerHTML = `
-                                <i class="fa-solid fa-clock-rotate-left text-gray-500 text-5xl mb-4"></i>
-                                <p class="text-base text-gray-800 font-bold mb-2">Ảnh không khả dụng (dữ liệu cũ).</p>
-                                <p class="text-sm text-gray-600 mb-4">Bạn sẽ không thể kháng cáo hoặc làm hành động khác. Bạn có thể yêu cầu xóa cơ sở dữ liệu của ảnh này bằng nút "Yêu cầu xóa ảnh".</p>
+                                <i class="fa-solid fa-clock-rotate-left text-muted-foreground text-5xl mb-4"></i>
+                                <p class="text-base text-foreground font-bold mb-2">Ảnh không khả dụng (dữ liệu cũ).</p>
+                                <p class="text-sm text-foreground mb-4">Bạn sẽ không thể kháng cáo hoặc làm hành động khác. Bạn có thể yêu cầu xóa cơ sở dữ liệu của ảnh này bằng nút "Yêu cầu xóa ảnh".</p>
                             `;
                             errBox2.classList.remove('hidden');
                         }
@@ -1808,16 +1808,16 @@ Object.assign(window.app, {
                         imgEl.style.display = 'block';
                         imgEl.style.opacity = '0';
                         if (errBox2) {
-                            errBox2.className = "img-error absolute inset-0 hidden flex-col items-center justify-center p-6 text-center bg-gray-50 rounded-md";
+                            errBox2.className = "img-error absolute inset-0 hidden flex-col items-center justify-center p-6 text-center bg-card rounded-md";
                             errBox2.innerHTML = `
                                 <i class="fa-solid fa-image-slash text-red-400 text-5xl mb-4"></i>
-                                <p class="text-base text-gray-800 font-bold mb-2">Ảnh hiện không thể được tải</p>
-                                <p class="text-sm text-gray-600 mb-2">Bạn có thể thử:</p>
-                                <ul class="text-sm text-gray-500 text-left list-disc pl-6 mb-4">
+                                <p class="text-base text-foreground font-bold mb-2">Ảnh hiện không thể được tải</p>
+                                <p class="text-sm text-foreground mb-2">Bạn có thể thử:</p>
+                                <ul class="text-sm text-muted-foreground text-left list-disc pl-6 mb-4">
                                     <li>Báo cáo với bộ phận CSKH để kiểm tra</li>
                                     <li>Thử lại sau ít phút</li>
                                 </ul>
-                                <p class="text-xs text-gray-400 italic">Bạn có thể truy cập vào <a href="https://www.vnbusarchive.io.vn/help/1519976872316764260" class="text-blue-600 hover:underline font-medium">đây</a> để tìm hiểu thêm và tham khảo các cách khắc phục. Xin cảm ơn sự thấu hiểu của bạn!</p>
+                                <p class="text-xs text-muted-foreground italic">Bạn có thể truy cập vào <a href="https://www.vnbusarchive.io.vn/help/1519976872316764260" class="text-blue-600 hover:underline font-medium">đây</a> để tìm hiểu thêm và tham khảo các cách khắc phục. Xin cảm ơn sự thấu hiểu của bạn!</p>
                             `;
                             errBox2.classList.add('hidden');
                         }
@@ -1957,7 +1957,7 @@ Object.assign(window.app, {
                             deleteBtn.className = "w-full border border-red-500 text-red-600 py-2.5 text-sm font-bold rounded-md hover:bg-red-50 transition shadow-sm";
                         } else if (isPending || isDenied) {
                             deleteBtn.innerHTML = `<i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh ${isDenied ? '(Bị từ chối)' : '(Đang chờ duyệt)'}`;
-                            deleteBtn.className = "w-full border border-gray-500 text-gray-600 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 transition shadow-sm";
+                            deleteBtn.className = "w-full border border-gray-500 text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm";
                         } else {
                             deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh';
                             deleteBtn.className = "w-full border border-red-500 text-red-600 py-2.5 text-sm font-bold rounded-md hover:bg-red-50 transition shadow-sm";
@@ -2094,7 +2094,7 @@ Object.assign(window.app, {
 
                 renderHistoryRows: (rows, fallbackPlate = '', hasMoreForGuest = false) => {
                     if (!rows || rows.length === 0) {
-                        return '<tr><td colspan="4" class="text-center py-4 text-gray-500">Chưa có lịch sử hoạt động.</td></tr>';
+                        return '<tr><td colspan="4" class="text-center py-4 text-muted-foreground">Chưa có lịch sử hoạt động.</td></tr>';
                     }
                     const formatRow = (h, isLatest) => {
                         let displayPlate = h.plate || h.license_plate || fallbackPlate;
@@ -2122,10 +2122,10 @@ Object.assign(window.app, {
                         const d = formatRow(rows[rows.length - 1], false);
                         html += `
                             <tr class="history-guest-blur-row" style="filter: blur(4px); opacity: 0.75; user-select: none; pointer-events: none;">
-                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid #9ca3af !important;">${d.safePlate}</td>
-                                <td class="border-r border-gray-200">${d.safeOp}</td>
-                                <td class="border-r border-gray-200">${d.safeRoute}</td>
-                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(d.safeNote)}</td>
+                                <td class="font-bold border-r border-border" style="border-left: 4px solid #9ca3af !important;">${d.safePlate}</td>
+                                <td class="border-r border-border">${d.safeOp}</td>
+                                <td class="border-r border-border">${d.safeRoute}</td>
+                                <td class="text-xs text-muted-foreground whitespace-pre-wrap break-words">${app.utils.linkify(d.safeNote)}</td>
                             </tr>
                         `;
                     }
@@ -2133,10 +2133,10 @@ Object.assign(window.app, {
                         const r = formatRow(h, idx === visibleRows.length - 1);
                         return `
                             <tr>
-                                <td class="font-bold border-r border-gray-200" style="border-left: 4px solid ${r.barColor} !important;">${r.safePlate}</td>
-                                <td class="border-r border-gray-200">${r.safeOp}</td>
-                                <td class="border-r border-gray-200">${r.safeRoute}</td>
-                                <td class="text-xs text-gray-500 whitespace-pre-wrap break-words">${app.utils.linkify(r.safeNote)}</td>
+                                <td class="font-bold border-r border-border" style="border-left: 4px solid ${r.barColor} !important;">${r.safePlate}</td>
+                                <td class="border-r border-border">${r.safeOp}</td>
+                                <td class="border-r border-border">${r.safeRoute}</td>
+                                <td class="text-xs text-muted-foreground whitespace-pre-wrap break-words">${app.utils.linkify(r.safeNote)}</td>
                             </tr>
                         `;
                     }).join('');
@@ -2151,7 +2151,7 @@ Object.assign(window.app, {
                     if (!blurRow) return;
                     const thead = wrapperEl.querySelector('table.history-table thead');
                     const overlay = document.createElement('div');
-                    overlay.className = 'history-guest-overlay text-xs font-semibold text-black dark:text-white leading-snug';
+                    overlay.className = 'history-guest-overlay text-xs font-semibold text-foreground dark:text-white leading-snug';
                     overlay.style.cssText = 'position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; text-align: center; z-index: 5;';
                     overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng ký</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
                     const syncPos = () => {
@@ -2179,7 +2179,7 @@ Object.assign(window.app, {
                     const lockedMsg = document.getElementById('history-locked-message');
                     const tableContainer = document.getElementById('history-table-container');
                     const btnContainer = document.getElementById('btn-edit-history-container');
-                    if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-gray-400"></i> Đang tải...</td></tr>';
+                    if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i> Đang tải...</td></tr>';
                     let historyPlate = plate;
                     try {
                         const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
@@ -2280,7 +2280,7 @@ Object.assign(window.app, {
                     }
                     app.vehicle._renderedPlate = null; 
                     const container = document.getElementById('vehicle');
-                    container.innerHTML = '<div class="text-center py-20"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-gray-400"></i></div>';
+                    container.innerHTML = '<div class="text-center py-20"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-muted-foreground"></i></div>';
                     try {
                         app.vehicle.currentPage = 1;
                         const vehSize = app.vehicle.VEHICLE_PAGE_SIZE || 12;
@@ -2431,16 +2431,16 @@ let currentRouteProvName = null;
                         app.currentPlate = vehicle.license_plate;
                         app.currentVehicle = vehicle;
                         app.vehicle.currentHistoryData = historyData;
-                        let historyHTML = '<div class="p-3 text-xs text-gray-500">Chưa có lịch sử hoạt động.</div>';
+                        let historyHTML = '<div class="p-3 text-xs text-muted-foreground">Chưa có lịch sử hoạt động.</div>';
                         if (historyData.length > 0) {
                             historyHTML = `
                                 <div class="relative">
                                     <div class="history-table-wrapper">
                                         <table class="history-table" style="margin-bottom: 0 !important;">
                                             <thead><tr>
-                                                <th class="border-r border-gray-200" style="border-left: 4px solid #f4f4f5;">BKS</th>
-                                                <th class="border-r border-gray-200">Đơn vị</th>
-                                                <th class="border-r border-gray-200">Tuyến</th>
+                                                <th class="border-r border-border" style="border-left: 4px solid #f4f4f5;">BKS</th>
+                                                <th class="border-r border-border">Đơn vị</th>
+                                                <th class="border-r border-border">Tuyến</th>
                                                 <th>Ghi chú</th>
                                             </tr></thead>
                                             <tbody>
@@ -2451,38 +2451,38 @@ let currentRouteProvName = null;
                                 </div>`;
                         }
                         const editHistoryUI = `
-                            <div id="veh-history-edit-ui" class="hidden mt-3 bg-gray-50 p-3 border border-gray-200 rounded-lg">
+                            <div id="veh-history-edit-ui" class="hidden mt-3 bg-card p-3 border border-border rounded-lg">
                                 <div class="flex justify-between items-center mb-3">
-                                    <h4 class="font-bold text-sm text-gray-900">Sửa trực tiếp danh sách</h4>
-                                    <span class="text-[10px] font-bold text-gray-700 bg-gray-200 px-2 py-1 rounded">Tự động sắp xếp</span>
+                                    <h4 class="font-bold text-sm text-foreground">Sửa trực tiếp danh sách</h4>
+                                    <span class="text-[10px] font-bold text-foreground bg-secondary px-2 py-1 rounded">Tự động sắp xếp</span>
                                 </div>
                                 <div id="veh-sortable-history" class="space-y-2 mb-4"></div>
-                                <h4 class="font-bold text-xs text-gray-900 mt-4 mb-2">Thêm mốc lịch sử mới</h4>
-                                <div class="flex flex-col gap-2 bg-white p-3 border border-gray-200 rounded-md text-xs">
+                                <h4 class="font-bold text-xs text-foreground mt-4 mb-2">Thêm mốc lịch sử mới</h4>
+                                <div class="flex flex-col gap-2 bg-card p-3 border border-border rounded-md text-xs">
                                     <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                                         <div class="flex flex-col sm:flex-1 min-w-0">
-                                            <span class="sm:hidden font-bold text-gray-500 mb-1">Biển số</span>
+                                            <span class="sm:hidden font-bold text-muted-foreground mb-1">Biển số</span>
                                             <input type="text" id="veh-hist-new-plate" placeholder="Biển số" class="hist-input" oninput="app.utils.formatPlateInput(this)">
                                         </div>
                                         <div class="flex flex-col sm:flex-1 min-w-0">
-                                            <span class="sm:hidden font-bold text-gray-500 mb-1">Ngày áp dụng</span>
+                                            <span class="sm:hidden font-bold text-muted-foreground mb-1">Ngày áp dụng</span>
                                             <input type="text" id="veh-hist-new-date" placeholder="DD/MM/YYYY" maxlength="10" oninput="app.utils.formatDateInput(this)" class="hist-input text-center font-mono w-full sm:w-28" title="Ngày áp dụng">
                                         </div>
                                         <div class="flex flex-col sm:flex-1 min-w-0" id="veh-hist-new-op-wrapper">
-                                            <span class="sm:hidden font-bold text-gray-500 mb-1">Đơn vị</span>
+                                            <span class="sm:hidden font-bold text-muted-foreground mb-1">Đơn vị</span>
                                             <div class="relative w-full h-full">
                                                 <input type="text" id="veh-hist-new-op" placeholder="Đơn vị" class="hist-input w-full" autocomplete="off" oninput="app.utils.formatNoPunctuation(this); app.utils.triggerSuggestion('veh-hist-new-op', 'veh-sug-hist-new-op', this.value, 'operator')">
                                                 <div id="veh-sug-hist-new-op" class="suggestion-box"></div>
                                             </div>
                                         </div>
                                         <div class="flex flex-col sm:flex-1 min-w-0">
-                                            <span class="sm:hidden font-bold text-gray-500 mb-1">Tuyến</span>
-                                            <input type="text" id="veh-hist-new-route" readonly placeholder="Chọn tuyến..." onfocus="this.blur()" class="hist-input cursor-pointer bg-white select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: 'veh-hist-new-route', isHistory: true, onSelect: (r) => { const plate = document.getElementById('veh-hist-new-plate')?.value.trim() || app.currentPlate || ''; const vehProv = plate ? app.utils.getProvinceFromPlate(plate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; const el = document.getElementById('veh-hist-new-route'); if (el) { el.value = routeVal; el.dataset.routeName = r.route_name || routeVal; } app.utils.checkRouteStatus(r.route_no, 'veh-hist-new-op', 'veh-hist-new-op-wrapper'); } })">
+                                            <span class="sm:hidden font-bold text-muted-foreground mb-1">Tuyến</span>
+                                            <input type="text" id="veh-hist-new-route" readonly placeholder="Chọn tuyến..." onfocus="this.blur()" class="hist-input cursor-pointer bg-card select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: 'veh-hist-new-route', isHistory: true, onSelect: (r) => { const plate = document.getElementById('veh-hist-new-plate')?.value.trim() || app.currentPlate || ''; const vehProv = plate ? app.utils.getProvinceFromPlate(plate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; const el = document.getElementById('veh-hist-new-route'); if (el) { el.value = routeVal; el.dataset.routeName = r.route_name || routeVal; } app.utils.checkRouteStatus(r.route_no, 'veh-hist-new-op', 'veh-hist-new-op-wrapper'); } })">
                                         </div>
                                     </div>
                                     <div class="flex flex-col sm:flex-row gap-2 items-start mt-1">
                                         <div class="flex flex-col flex-1 min-w-0 w-full">
-                                            <span class="sm:hidden font-bold text-gray-500 mb-1">Ghi chú</span>
+                                            <span class="sm:hidden font-bold text-muted-foreground mb-1">Ghi chú</span>
                                             <textarea id="veh-hist-new-note" placeholder="Ghi chú" class="hist-input resize-y min-h-[50px] p-2 overflow-hidden w-full" oninput="this.style.height = 'auto'; this.style.height = (this.scrollHeight + (this.offsetHeight - this.clientHeight)) + 'px'"></textarea>
                                         </div>
                                         <div class="flex justify-end gap-2 mt-2 sm:mt-0 w-full sm:w-auto h-full">
@@ -2491,12 +2491,12 @@ let currentRouteProvName = null;
                                     </div>
                                 </div>
                                 <div class="mt-3 flex justify-end gap-3">
-                                    <button onclick="app.vehicle.toggleEditHistory('veh-')" class="text-xs text-gray-500 hover:text-black font-medium">Hủy bỏ</button>
+                                    <button onclick="app.vehicle.toggleEditHistory('veh-')" class="text-xs text-muted-foreground hover:text-foreground font-medium">Hủy bỏ</button>
                                     <button id="btn-save-veh-history" onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Lưu thông tin</button>
                                 </div>
                             </div>
                         `;
-                        let photosHTML = '<p class="text-xs text-gray-500">Chưa có ảnh nào cho xe này.</p>';
+                        let photosHTML = '<p class="text-xs text-muted-foreground">Chưa có ảnh nào cho xe này.</p>';
                         let loadMoreHtml = '';
                         if (allPhotos.length > 0) {
                             photosHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="vehicle-photo-grid">${firstPagePhotos.map((p, idx) => app.views.renderPhotoCard(p, idx)).join('')}</div>`;
@@ -2505,17 +2505,17 @@ let currentRouteProvName = null;
                             }
                         }
                         const html = `
-                            <div class="text-[11px] sm:text-xs text-gray-500 mb-4 bg-white px-3 py-2 border border-vbs-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
-                                <span class="crumb-back cursor-pointer hover:text-black font-medium transition-colors truncate shrink min-w-0" onclick="app.views.loadHome()">Trang chủ</span>
-                                <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-gray-400"></i>
-                                <span id="crumb-vehicle-profile" class="font-bold text-black shrink min-w-0 block">${app.utils.displayPlate(vehicle.license_plate)}</span>
+                            <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
+                                <span class="crumb-back cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0" onclick="app.views.loadHome()">Trang chủ</span>
+                                <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
+                                <span id="crumb-vehicle-profile" class="font-bold text-foreground shrink min-w-0 block">${app.utils.displayPlate(vehicle.license_plate)}</span>
                             </div>
                             <div class="vehicle-hero-banner rounded-lg border border-black dark:border-white bg-black text-white relative overflow-hidden mb-3 shadow-sm">
                                 <div class="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-black overflow-hidden flex items-end justify-center">
                                     ${topPhoto ? `
                                     <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(topPhoto.url, 'vehicle-top.jpg', 'full')}" onerror="app.utils.fallbackHeroImage(this, 'vehiclePhotosCache', 0)" onclick="app.views.loadDetail(${topPhoto.id})" class="absolute inset-0 w-full h-full object-cover object-center block cursor-pointer transition duration-300">
                                     ` : `
-                                    <div class="w-full h-full min-h-[180px] flex items-center justify-center text-zinc-500 font-bold text-4xl py-12">
+                                    <div class="w-full h-full min-h-[180px] flex items-center justify-center text-muted-foreground font-bold text-4xl py-12">
                                         <i class="fa-solid fa-bus"></i>
                                     </div>
                                     `}
@@ -2529,60 +2529,60 @@ let currentRouteProvName = null;
                                 </div>
                             </div>
                             ${topPhoto && topUploader ? `
-                            <div class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-zinc-400 mb-6 px-1 flex-wrap">
+                            <div class="flex items-center gap-1.5 text-xs text-muted-foreground dark:text-zinc-400 mb-6 px-1 flex-wrap">
                                 <span>Ảnh mới nhất bởi</span>
-                                <span class="font-bold text-black dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${topUploader.linkId}')">
-                                    <img loading="lazy" decoding="async" src="${topUploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-gray-300 dark:border-zinc-700">
+                                <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${topUploader.linkId}')">
+                                    <img loading="lazy" decoding="async" src="${topUploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                     ${app.utils.escapeHtml(topUploader.username)}
                                 </span>
                             </div>
                             ` : ''}
                                 <div class="mb-8">
-                                    <h3 class="font-bold text-xs uppercase text-black tracking-wider mb-2.5 px-1">Thông tin chi tiết</h3>
-                                    <div class="border border-gray-200 rounded-lg overflow-hidden bg-white mb-3 shadow-sm">
-                                        <table class="info-table border-gray-200 w-full" style="margin-bottom: 0 !important;">
+                                    <h3 class="font-bold text-xs uppercase text-foreground tracking-wider mb-2.5 px-1">Thông tin chi tiết</h3>
+                                    <div class="border border-border rounded-lg overflow-hidden bg-card mb-3 shadow-sm">
+                                        <table class="info-table border-border w-full" style="margin-bottom: 0 !important;">
                                             <tr id="vehicle-edit-operator-row" ${currentRouteClientSide === 'Dừng hoạt động' ? 'class="hidden"' : ''}>
-                                                <td class="label bg-gray-50 border-r border-b border-gray-200" style="width: 35%">Đơn vị vận hành</td>
-                                                <td class="value-cell border-b border-gray-200">
+                                                <td class="label bg-card border-r border-b border-border" style="width: 35%">Đơn vị vận hành</td>
+                                                <td class="value-cell border-b border-border">
                                                     <div class="relative w-full h-full flex flex-col justify-center">
-                                                        <textarea rows="1" id="vehicle-edit-operator" class="info-input text-gray-700 w-full ${currentOpClientSide ? 'clickable-search' : 'cursor-not-allowed'}" readonly ${currentOpClientSide ? `onclick="if(this.readOnly && this.value && this.value!=='---' && this.value!=='N/A') app.utils.navigate('/operator/' + encodeURIComponent(this.value))"` : ''}>${currentRouteClientSide === 'Dừng hoạt động' ? 'N/A' : (currentOpClientSide || 'Đã bị xóa')}</textarea>
+                                                        <textarea rows="1" id="vehicle-edit-operator" class="info-input text-foreground w-full ${currentOpClientSide ? 'clickable-search' : 'cursor-not-allowed'}" readonly ${currentOpClientSide ? `onclick="if(this.readOnly && this.value && this.value!=='---' && this.value!=='N/A') app.utils.navigate('/operator/' + encodeURIComponent(this.value))"` : ''}>${currentRouteClientSide === 'Dừng hoạt động' ? 'N/A' : (currentOpClientSide || 'Đã bị xóa')}</textarea>
                                                     </div>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="label bg-gray-50 border-r border-b border-gray-200">${isCoach ? 'Lộ trình' : 'Mã số tuyến'} hiện tại</td>
-                                                <td class="value-cell border-b border-gray-200">
+                                                <td class="label bg-card border-r border-b border-border">${isCoach ? 'Lộ trình' : 'Mã số tuyến'} hiện tại</td>
+                                                <td class="value-cell border-b border-border">
                                                     <div class="relative w-full h-full flex flex-col justify-center">
-                                                        <textarea rows="1" id="vehicle-edit-route" autocomplete="off" class="info-input text-gray-700 w-full select-none caret-transparent ${currentRouteClientSide ? 'clickable-search' : 'cursor-not-allowed'}" readonly onfocus="this.blur()" ${currentRouteClientSide ? `onclick="this.blur(); if(this.readOnly && this.value && this.value!=='---') { const special = ['Dừng hoạt động', 'Ngoài giờ hoạt động', 'Chưa hoạt động']; if (${isCoach} || special.includes(this.value.trim())) { app.searchRedirect(this.value, 'route'); } else { const rawR = (this.value || '').trim(); const clnR = rawR.includes(' - ') ? rawR.split(' - ')[0].trim() : rawR; const pName = rawR.includes(' - ') ? rawR.split(' - ').slice(1).join(' - ').trim() : '${vehProvName}'; if (pName && pName !== 'Không xác định' && pName !== 'Biển tạm') { app.utils.navigate('/route/' + encodeURIComponent(pName) + '/' + encodeURIComponent(clnR)); } else { app.utils.navigate('/route/' + encodeURIComponent(clnR)); } } } else if(!this.readOnly) { app.route.openSelector({ targetInputId: 'vehicle-edit-route', vehicleType: '${isCoach ? 'coach' : 'bus'}', selectedRoute: this.dataset.routeName || this.value }); }"` : ''}>${currentRouteClientSide}</textarea>
+                                                        <textarea rows="1" id="vehicle-edit-route" autocomplete="off" class="info-input text-foreground w-full select-none caret-transparent ${currentRouteClientSide ? 'clickable-search' : 'cursor-not-allowed'}" readonly onfocus="this.blur()" ${currentRouteClientSide ? `onclick="this.blur(); if(this.readOnly && this.value && this.value!=='---') { const special = ['Dừng hoạt động', 'Ngoài giờ hoạt động', 'Chưa hoạt động']; if (${isCoach} || special.includes(this.value.trim())) { app.searchRedirect(this.value, 'route'); } else { const rawR = (this.value || '').trim(); const clnR = rawR.includes(' - ') ? rawR.split(' - ')[0].trim() : rawR; const pName = rawR.includes(' - ') ? rawR.split(' - ').slice(1).join(' - ').trim() : '${vehProvName}'; if (pName && pName !== 'Không xác định' && pName !== 'Biển tạm') { app.utils.navigate('/route/' + encodeURIComponent(pName) + '/' + encodeURIComponent(clnR)); } else { app.utils.navigate('/route/' + encodeURIComponent(clnR)); } } } else if(!this.readOnly) { app.route.openSelector({ targetInputId: 'vehicle-edit-route', vehicleType: '${isCoach ? 'coach' : 'bus'}', selectedRoute: this.dataset.routeName || this.value }); }"` : ''}>${currentRouteClientSide}</textarea>
                                                     </div>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="label bg-gray-50 border-r border-b border-gray-200">Dòng xe</td>
-                                                <td class="value-cell border-b border-gray-200">
+                                                <td class="label bg-card border-r border-b border-border">Dòng xe</td>
+                                                <td class="value-cell border-b border-border">
                                                     <div class="relative w-full h-full flex flex-col justify-center">
-                                                        <textarea rows="1" id="vehicle-edit-model" autocomplete="off" class="info-input text-gray-700 w-full ${vehicle.model ? 'clickable-search' : 'cursor-not-allowed'}" readonly ${vehicle.model ? `onclick="if(this.readOnly && this.value && this.value!=='---') app.utils.navigate('/model/' + encodeURIComponent(this.value))"` : ''} oninput="app.utils.triggerSuggestion('vehicle-edit-model', 'veh-sug-model', this.value, 'model')">${app.utils.escapeAttr(vehicle.model || '')}</textarea>
+                                                        <textarea rows="1" id="vehicle-edit-model" autocomplete="off" class="info-input text-foreground w-full ${vehicle.model ? 'clickable-search' : 'cursor-not-allowed'}" readonly ${vehicle.model ? `onclick="if(this.readOnly && this.value && this.value!=='---') app.utils.navigate('/model/' + encodeURIComponent(this.value))"` : ''} oninput="app.utils.triggerSuggestion('vehicle-edit-model', 'veh-sug-model', this.value, 'model')">${app.utils.escapeAttr(vehicle.model || '')}</textarea>
                                                         <div id="veh-sug-model" class="suggestion-box"></div>
                                                     </div>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="label bg-gray-50 border-r border-gray-200">Ghi chú</td>
+                                                <td class="label bg-card border-r border-border">Ghi chú</td>
                                                 <td class="value-cell relative">
-                                                    <div id="vehicle-note-display" class="info-input text-gray-700 w-full min-h-[40px] block bg-gray-50 cursor-not-allowed whitespace-pre-wrap break-words border border-transparent px-3 py-2 text-sm">${app.utils.linkify(app.utils.escapeAttr(vehicle.note || ''))}</div>
-                                                    <textarea id="vehicle-edit-note" rows="2" class="info-input text-gray-700 w-full resize-y min-h-[40px] hidden cursor-not-allowed" readonly>${app.utils.escapeAttr(vehicle.note || '')}</textarea>
+                                                    <div id="vehicle-note-display" class="info-input text-foreground w-full min-h-[40px] block bg-card cursor-not-allowed whitespace-pre-wrap break-words border border-transparent px-3 py-2 text-sm">${app.utils.linkify(app.utils.escapeAttr(vehicle.note || ''))}</div>
+                                                    <textarea id="vehicle-edit-note" rows="2" class="info-input text-foreground w-full resize-y min-h-[40px] hidden cursor-not-allowed" readonly>${app.utils.escapeAttr(vehicle.note || '')}</textarea>
                                                 </td>
                                             </tr>
                                         </table>
                                     </div>
                                     <div id="veh-edit-trigger-container" class="mb-6">
-                                        <button id="btn-vehicle-edit" onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="w-full bg-white border border-gray-300 text-gray-700 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 transition shadow-sm flex justify-center items-center gap-1.5">
+                                        <button id="btn-vehicle-edit" onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm flex justify-center items-center gap-1.5">
                                             <i class="fa-solid fa-pen-to-square"></i> Cập nhật thông tin
                                         </button>
                                     </div>
                                     <div id="vehicle-edit-actions" class="hidden mb-6 flex-col gap-3">
                                         <div class="flex justify-end gap-3">
-                                            <button onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="text-xs text-gray-500 hover:text-black font-medium">Hủy bỏ</button>
+                                            <button onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="text-xs text-muted-foreground hover:text-foreground font-medium">Hủy bỏ</button>
                                             <button id="btn-vehicle-save" onclick="app.vehicle.saveVehiclePageChanges('${plate}')" class="bg-black text-white text-xs font-bold px-4 py-2 rounded-md hover:bg-gray-800 transition shadow-sm">Lưu thông tin</button>
                                         </div>
                                         <div class="bg-amber-50 text-amber-800 text-xs p-3 border border-amber-200 rounded-lg">
@@ -2596,12 +2596,12 @@ let currentRouteProvName = null;
                                     </div>
                                 </div>
                                 <div>
-                                    <h3 class="font-bold text-xs uppercase text-black tracking-wider mb-2.5 px-1">Lịch sử hoạt động</h3>
-                                    <div id="veh-history-table-container" class="border border-gray-200 rounded-lg overflow-hidden bg-white mb-3 shadow-sm">
+                                    <h3 class="font-bold text-xs uppercase text-foreground tracking-wider mb-2.5 px-1">Lịch sử hoạt động</h3>
+                                    <div id="veh-history-table-container" class="border border-border rounded-lg overflow-hidden bg-card mb-3 shadow-sm">
                                         ${historyHTML}
                                     </div>
                                     <div id="veh-btn-edit-history-container" class="mb-6">
-                                        <button onclick="app.vehicle.toggleEditHistory('veh-')" class="w-full bg-white border border-gray-300 text-gray-700 py-2.5 text-sm font-bold rounded-md hover:bg-gray-50 transition shadow-sm flex justify-center items-center gap-1.5">
+                                        <button onclick="app.vehicle.toggleEditHistory('veh-')" class="w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm flex justify-center items-center gap-1.5">
                                             <i class="fa-solid fa-clock-rotate-left"></i> Cập nhật lịch sử
                                         </button>
                                     </div>
@@ -2609,7 +2609,7 @@ let currentRouteProvName = null;
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 mb-4">
-                                <h3 class="text-lg font-bold uppercase text-black tracking-tight">Thư viện ảnh (${app.vehicle.totalCount})</h3>
+                                <h3 class="text-lg font-bold uppercase text-foreground tracking-tight">Thư viện ảnh (${app.vehicle.totalCount})</h3>
                             </div>
                             ${photosHTML}
                             ${loadMoreHtml}
@@ -2685,7 +2685,7 @@ let currentRouteProvName = null;
                     document.getElementById('op-stats-tabs-wrapper').classList.add('hidden');
                     document.getElementById('op-stats-grid').classList.remove('hidden');
                     const grid = document.getElementById('operator-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
                     document.getElementById('operator-load-more-container').innerHTML = '';
                     document.getElementById('operator-load-more-container').classList.add('hidden');
                     const targetNorm = app.utils.normOperator(operatorName).toLowerCase();
@@ -2758,21 +2758,21 @@ let currentRouteProvName = null;
                                         const pInfo = allOps.find(o => app.utils.normOperator(o.operator_name).toLowerCase() === app.utils.normOperator(p).toLowerCase());
                                         if (pInfo && pInfo.description && pInfo.description.startsWith('[STOPPED]')) isParentInactive = true;
                                     }
-                                    const classes = isParentInactive ? "text-gray-400 opacity-70 font-bold leading-tight" : "text-black font-bold hover:underline leading-tight";
+                                    const classes = isParentInactive ? "text-muted-foreground opacity-70 font-bold leading-tight" : "text-foreground font-bold hover:underline leading-tight";
                                     const suffix = isParentInactive ? " (Dừng hoạt động)" : "";
                                     return `<div><a href="javascript:void(0)" onclick="app.utils.navigate('/operator/' + encodeURIComponent('${app.utils.escapeAttr(p)}'))" class="${classes}">${app.utils.escapeHtml(p)}${suffix}</a></div>`;
                                 }).join('');
-                                ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-gray-500 uppercase text-[10px] tracking-widest mr-2 shrink-0">ĐVVH mẹ:</div><div class="flex flex-col gap-1.5">${parentLinks}</div></div>`;
+                                ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-muted-foreground uppercase text-[10px] tracking-widest mr-2 shrink-0">ĐVVH mẹ:</div><div class="flex flex-col gap-1.5">${parentLinks}</div></div>`;
                             }
                         }
                         if (childOps && childOps.length > 0) {
                             const childLinks = childOps.map(c => {
                                 let isChildInactive = c.description && c.description.startsWith('[STOPPED]');
-                                const classes = isChildInactive ? "text-gray-400 opacity-70 font-bold leading-tight" : "text-black font-bold hover:underline leading-tight";
+                                const classes = isChildInactive ? "text-muted-foreground opacity-70 font-bold leading-tight" : "text-foreground font-bold hover:underline leading-tight";
                                 const suffix = isChildInactive ? " (Dừng hoạt động)" : "";
                                 return `<div><a href="javascript:void(0)" onclick="app.utils.navigate('/operator/' + encodeURIComponent('${app.utils.escapeAttr(c.operator_name)}'))" class="${classes}">${app.utils.escapeHtml(c.operator_name)}${suffix}</a></div>`;
                             }).join('');
-                            ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-gray-500 uppercase text-[10px] tracking-widest mr-2 shrink-0">ĐVVH con:</div><div class="flex flex-col gap-1.5">${childLinks}</div></div>`;
+                            ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-muted-foreground uppercase text-[10px] tracking-widest mr-2 shrink-0">ĐVVH con:</div><div class="flex flex-col gap-1.5">${childLinks}</div></div>`;
                         }
                         if (ecoHtml) {
                             ecoEl.innerHTML = ecoHtml;
@@ -3036,8 +3036,8 @@ let currentRouteProvName = null;
                                 if (opUploaderRow && uploader) {
                                     opUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
-                                        <span class="font-bold text-black dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
-                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-gray-300 dark:border-zinc-700">
+                                        <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
+                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
                                     `;
@@ -3110,13 +3110,13 @@ let currentRouteProvName = null;
                                 let html = `
                                     <div class="child-operator-section">
                                         <div class="flex items-center gap-2 mb-3">
-                                            <h4 class="text-md font-bold uppercase text-black tracking-tight">${app.utils.escapeHtml(child.operator_name)}</h4>
+                                            <h4 class="text-md font-bold uppercase text-foreground tracking-tight">${app.utils.escapeHtml(child.operator_name)}</h4>
                                         </div>
                                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                             ${cPhotos.map(p => app.views.renderPhotoCard(p)).join('')}
                                         </div>
                                         <div class="text-center mt-4">
-                                            <button onclick="app.utils.navigate('/operator/' + encodeURIComponent('${app.utils.escapeAttr(child.operator_name)}'))" class="bg-white border border-gray-300 text-gray-700 px-6 py-2 text-sm font-bold rounded-md hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">
+                                            <button onclick="app.utils.navigate('/operator/' + encodeURIComponent('${app.utils.escapeAttr(child.operator_name)}'))" class="bg-card border border-border text-foreground px-6 py-2 text-sm font-bold rounded-md hover:bg-accent hover:border-gray-400 transition shadow-sm">
                                                 Xem chi tiết đơn vị này <i class="fa-solid fa-arrow-right ml-1"></i>
                                             </button>
                                         </div>
@@ -3129,7 +3129,7 @@ let currentRouteProvName = null;
                             document.getElementById('op-child-photos-wrapper').classList.remove('hidden');
                             container.innerHTML = childPhotosHtml.join('');
                         } else {
-                            container.innerHTML = `<div class="text-center text-gray-500 py-4">Không có ảnh nào từ các đơn vị con trong danh sách này.</div>`;
+                            container.innerHTML = `<div class="text-center text-muted-foreground py-4">Không có ảnh nào từ các đơn vị con trong danh sách này.</div>`;
                             document.getElementById('op-child-photos-wrapper').classList.remove('hidden');
                         }
                         app.views.renderChildOpsPagination();
@@ -3183,7 +3183,7 @@ let currentRouteProvName = null;
                         if (photos && photos.length > 0) {
                             grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
                         } else {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
+                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy ảnh nào.</div>';
                         }
                     } catch (err) {
                         console.error("Lỗi tải trang ảnh đơn vị:", err);
@@ -3235,7 +3235,7 @@ let currentRouteProvName = null;
                         if (photos && photos.length > 0) {
                             grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
                         } else {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
+                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy ảnh nào.</div>';
                         }
                     } catch (err) {
                         console.error("Lỗi tải trang ảnh dòng xe:", err);
@@ -3306,7 +3306,7 @@ let currentRouteProvName = null;
                         if (photos && photos.length > 0) {
                             grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
                         } else {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
+                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy ảnh nào.</div>';
                         }
                     } catch (err) {
                         console.error("Lỗi tải trang ảnh tuyến:", err);
@@ -3355,11 +3355,11 @@ let currentRouteProvName = null;
                     if (labelEl) {
                         labelEl.innerText = provName || '-- Chọn Tuyến của tỉnh --';
                         if (provName) {
-                            labelEl.classList.remove('text-gray-400');
-                            labelEl.classList.add('text-gray-700');
+                            labelEl.classList.remove('text-muted-foreground');
+                            labelEl.classList.add('text-foreground');
                         } else {
-                            labelEl.classList.remove('text-gray-700');
-                            labelEl.classList.add('text-gray-400');
+                            labelEl.classList.remove('text-foreground');
+                            labelEl.classList.add('text-muted-foreground');
                         }
                     }
                     document.querySelectorAll('#info-province-menu .filter-item').forEach(item => {
@@ -3463,8 +3463,8 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
     let html = '';
     for (let i = 0; i < steps.length; i++) {
         const s = steps[i];
-        let subtextHtml = s.subtext ? `<div class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">${s.subtext}</div>` : '';
-        let textColor = (s.status === 'green') ? 'text-green-600 dark:text-green-400 font-bold' : (s.status === 'yellow') ? 'text-yellow-600 dark:text-yellow-400 font-bold' : (s.status === 'red') ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-zinc-500';
+        let subtextHtml = s.subtext ? `<div class="text-xs text-muted-foreground dark:text-zinc-400 mt-0.5">${s.subtext}</div>` : '';
+        let textColor = (s.status === 'green') ? 'text-green-600 dark:text-green-400 font-bold' : (s.status === 'yellow') ? 'text-yellow-600 dark:text-yellow-400 font-bold' : (s.status === 'red') ? 'text-red-600 dark:text-red-400 font-bold' : 'text-muted-foreground dark:text-zinc-500';
         let iconContent = `<i class="fa-solid ${s.icon} text-sm"></i>`;
         if (s.status === 'green') {
             iconContent = `<i class="fa-solid fa-check text-sm"></i>`;

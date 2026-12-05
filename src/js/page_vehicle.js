@@ -22,7 +22,7 @@ Object.assign(window.app, {
                         if (photos && photos.length > 0) {
                             if (grid) grid.innerHTML = photos.map(p => app.views.renderPhotoCard(p)).join('');
                         } else {
-                            if (grid) grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Không tìm thấy ảnh nào.</div>';
+                            if (grid) grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy ảnh nào.</div>';
                         }
                     } catch (err) {
                         console.error("Lỗi tải trang ảnh xe:", err);
@@ -193,39 +193,39 @@ Object.assign(window.app, {
                         const isStopped = (h.route || '').trim() === 'Dừng hoạt động';
                         if (isStopped) h.operator = 'N/A';
                         const div = document.createElement('div');
-                        div.className = "flex flex-col gap-2 bg-white p-3 border border-gray-200 rounded-md text-xs mb-2";
+                        div.className = "flex flex-col gap-2 bg-card p-3 border border-border rounded-md text-xs mb-2";
                         div.innerHTML = `
                             <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
                                 <div class="flex flex-col sm:flex-1 min-w-0">
-                                    <span class="sm:hidden font-bold text-gray-500 mb-1">Biển số</span>
+                                    <span class="sm:hidden font-bold text-muted-foreground mb-1">Biển số</span>
                                     <input type="text" value="${app.utils.escapeAttr(h.plate || h.license_plate || app.currentPlate || '')}" placeholder="Biển số" oninput="app.utils.formatPlateInput(this)" onchange="app.vehicle.updateHistoryItem(${index}, 'plate', this.value, '${prefix}')" class="hist-input">
                                 </div>
                                 <div class="flex flex-col sm:flex-1 min-w-0">
-                                    <span class="sm:hidden font-bold text-gray-500 mb-1">Ngày áp dụng</span>
+                                    <span class="sm:hidden font-bold text-muted-foreground mb-1">Ngày áp dụng</span>
                                     <input type="text" placeholder="DD/MM/YYYY" maxlength="10" oninput="app.utils.formatDateInput(this)" value="${app.utils.escapeAttr(app.utils.formatDateToDDMMYYYY(h.effective_date) || '')}" onchange="app.vehicle.updateHistoryItem(${index}, 'effective_date', this.value, '${prefix}')" class="hist-input text-center font-mono w-28">
                                 </div>
                                 <div id="${prefix}hist-op-wrapper-${index}" class="flex flex-col sm:flex-1 min-w-0 ${isStopped ? 'hidden' : ''}">
-                                      <span class="sm:hidden font-bold text-gray-500 mb-1">Đơn vị</span>
+                                      <span class="sm:hidden font-bold text-muted-foreground mb-1">Đơn vị</span>
                                       <div class="relative w-full h-full">
-                                          <input id="${prefix}hist-op-input-${index}" type="text" value="${app.utils.escapeAttr(h.operator)}" placeholder="Đơn vị" autocomplete="off" oninput="app.utils.formatNoPunctuation(this); app.utils.triggerSuggestion('${prefix}hist-op-input-${index}', '${prefix}hist-sug-op-${index}', this.value, 'operator')" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="hist-input w-full ${isStopped ? 'bg-gray-100 cursor-not-allowed opacity-60' : ''}" ${isStopped ? 'disabled' : ''}>
+                                          <input id="${prefix}hist-op-input-${index}" type="text" value="${app.utils.escapeAttr(h.operator)}" placeholder="Đơn vị" autocomplete="off" oninput="app.utils.formatNoPunctuation(this); app.utils.triggerSuggestion('${prefix}hist-op-input-${index}', '${prefix}hist-sug-op-${index}', this.value, 'operator')" onchange="app.vehicle.updateHistoryItem(${index}, 'operator', this.value, '${prefix}')" class="hist-input w-full ${isStopped ? 'bg-muted cursor-not-allowed opacity-60' : ''}" ${isStopped ? 'disabled' : ''}>
                                           <div id="${prefix}hist-sug-op-${index}" class="suggestion-box"></div>
                                       </div>
                                   </div>
                                   <div class="flex flex-col sm:flex-1 min-w-0">
-                                      <span class="sm:hidden font-bold text-gray-500 mb-1">Tuyến</span>
-                                      <input type="text" id="${prefix}hist-route-${index}" value="${app.utils.escapeAttr(h.route || '')}" readonly placeholder="Chọn tuyến..." onfocus="this.blur()" class="hist-input cursor-pointer bg-white select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: '${prefix}hist-route-${index}', isHistory: true, selectedRoute: this.value, onSelect: (r) => { const itemPlate = app.vehicle.tempHistory[${index}]?.plate || app.currentPlate || ''; const vehProv = itemPlate ? app.utils.getProvinceFromPlate(itemPlate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; app.vehicle.updateHistoryItem(${index}, 'route', routeVal, '${prefix}'); const targetEl = document.getElementById('${prefix}hist-route-${index}'); if (targetEl) targetEl.value = routeVal; app.utils.checkRouteStatus(r.route_no, '${prefix}hist-op-input-${index}', '${prefix}hist-op-wrapper-${index}'); } })">
+                                      <span class="sm:hidden font-bold text-muted-foreground mb-1">Tuyến</span>
+                                      <input type="text" id="${prefix}hist-route-${index}" value="${app.utils.escapeAttr(h.route || '')}" readonly placeholder="Chọn tuyến..." onfocus="this.blur()" class="hist-input cursor-pointer bg-card select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: '${prefix}hist-route-${index}', isHistory: true, selectedRoute: this.value, onSelect: (r) => { const itemPlate = app.vehicle.tempHistory[${index}]?.plate || app.currentPlate || ''; const vehProv = itemPlate ? app.utils.getProvinceFromPlate(itemPlate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; app.vehicle.updateHistoryItem(${index}, 'route', routeVal, '${prefix}'); const targetEl = document.getElementById('${prefix}hist-route-${index}'); if (targetEl) targetEl.value = routeVal; app.utils.checkRouteStatus(r.route_no, '${prefix}hist-op-input-${index}', '${prefix}hist-op-wrapper-${index}'); } })">
                                   </div>
                             </div>
                             <div class="flex flex-col sm:flex-row gap-2 items-start mt-1">
                                 <div class="flex flex-col flex-1 min-w-0 w-full">
-                                    <span class="sm:hidden font-bold text-gray-500 mb-1">Ghi chú</span>
+                                    <span class="sm:hidden font-bold text-muted-foreground mb-1">Ghi chú</span>
                                     <textarea placeholder="Ghi chú" oninput="this.style.height = 'auto'; this.style.height = (this.scrollHeight + (this.offsetHeight - this.clientHeight)) + 'px'" onchange="app.vehicle.updateHistoryItem(${index}, 'note', this.value, '${prefix}')" class="hist-input resize-y min-h-[50px] p-2 overflow-hidden w-full">${app.utils.escapeHtml(h.note || '')}</textarea>
                                 </div>
                                 <div class="flex justify-end gap-2 mt-2 sm:mt-0 w-full sm:w-auto h-full">
                                     ${ (h.plate && h.plate !== app.currentPlate) ? 
-                                    `<button type="button" onclick="app.vehicle.requestSplit('${app.currentPlate}', '${app.utils.cleanText(h.plate)}')" class="text-gray-700 hover:text-white hover:bg-black border border-gray-300 rounded-md px-3 py-2 font-bold transition min-h-[42px] whitespace-nowrap" title="Tách xe này ra khỏi lịch sử"><i class="fa-solid fa-scissors"></i></button>` : '' }
-                                    <button type="button" onclick="app.vehicle.duplicateHistoryItem(${index}, '${prefix}')" class="text-gray-700 hover:text-white hover:bg-black border border-gray-300 rounded-md px-3 py-2 font-bold transition min-h-[42px]" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
-                                    <button type="button" onclick="app.vehicle.removeHistoryItem(${index}, '${prefix}')" class="text-gray-700 hover:text-white hover:bg-black border border-gray-300 rounded-md px-3 py-2 font-bold transition min-h-[42px]" title="Xóa"><i class="fa-solid fa-trash"></i></button>
+                                    `<button type="button" onclick="app.vehicle.requestSplit('${app.currentPlate}', '${app.utils.cleanText(h.plate)}')" class="text-foreground hover:text-white hover:bg-black border border-border rounded-md px-3 py-2 font-bold transition min-h-[42px] whitespace-nowrap" title="Tách xe này ra khỏi lịch sử"><i class="fa-solid fa-scissors"></i></button>` : '' }
+                                    <button type="button" onclick="app.vehicle.duplicateHistoryItem(${index}, '${prefix}')" class="text-foreground hover:text-white hover:bg-black border border-border rounded-md px-3 py-2 font-bold transition min-h-[42px]" title="Nhân bản"><i class="fa-solid fa-copy"></i></button>
+                                    <button type="button" onclick="app.vehicle.removeHistoryItem(${index}, '${prefix}')" class="text-foreground hover:text-white hover:bg-black border border-border rounded-md px-3 py-2 font-bold transition min-h-[42px]" title="Xóa"><i class="fa-solid fa-trash"></i></button>
                                 </div>
                             </div>
                         `;
@@ -727,19 +727,19 @@ Object.assign(window.app, {
                             if (!input.readOnly) {
                                 if (displayDiv) displayDiv.classList.add('hidden');
                                 input.classList.remove('hidden', 'cursor-not-allowed');
-                                input.classList.add('bg-white', 'focus:ring-2', 'focus:ring-black', 'block');
+                                input.classList.add('bg-card', 'focus:ring-2', 'focus:ring-black', 'block');
                             } else {
                                 if (displayDiv) displayDiv.classList.remove('hidden');
                                 input.classList.add('hidden', 'cursor-not-allowed');
-                                input.classList.remove('bg-white', 'focus:ring-2', 'focus:ring-black', 'block');
+                                input.classList.remove('bg-card', 'focus:ring-2', 'focus:ring-black', 'block');
                             }
                         } else {
                             if (!input.readOnly) {
-                                 input.classList.add('bg-white', 'focus:ring-2', 'focus:ring-black');
-                                 input.classList.remove('bg-gray-50', 'cursor-not-allowed');
+                                 input.classList.add('bg-card', 'focus:ring-2', 'focus:ring-black');
+                                 input.classList.remove('bg-card', 'cursor-not-allowed');
                             } else {
-                                 input.classList.remove('bg-white', 'focus:ring-2', 'focus:ring-black');
-                                 input.classList.add('bg-gray-50', 'cursor-not-allowed');
+                                 input.classList.remove('bg-card', 'focus:ring-2', 'focus:ring-black');
+                                 input.classList.add('bg-card', 'cursor-not-allowed');
                             }
                         }
                     });

@@ -32,7 +32,7 @@ Object.assign(window.app, {
                     document.getElementById('adv-operator-label').innerText = '-- Chọn điều kiện --';
                     document.getElementById('adv-operator-btn').disabled = true;
                     const valContainer = document.getElementById('adv-filter-value-container');
-                    valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" value="" class="w-full bg-white border border-gray-300 hover:border-black rounded-xl p-3.5 text-sm font-bold text-gray-700 transition-all shadow-sm focus:ring-2 focus:ring-black outline-none disabled:bg-gray-100 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:font-medium disabled:text-gray-400" disabled>';
+                    valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" value="" class="w-full bg-card border border-border hover:border-black rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none disabled:bg-gray-100 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:border-ring disabled:font-medium disabled:text-gray-400" disabled>';
                     const valInp = document.getElementById('adv-filter-value');
                     if (valInp) valInp.value = '';
                     document.querySelectorAll('#advanced-filter-modal .filter-item').forEach(item => {
@@ -129,13 +129,13 @@ Object.assign(window.app, {
                     document.getElementById('adv-operator-btn').disabled = false;
                     const valContainer = document.getElementById('adv-filter-value-container');
                     if (config.type === 'date') {
-                        valContainer.innerHTML = '<input type="date" id="adv-filter-value" class="w-full px-3.5 py-2.5 text-sm font-medium bg-white/90 border border-gray-300 hover:border-black rounded-xl outline-none focus:ring-2 focus:ring-black transition-all shadow-sm text-gray-800">';
+                        valContainer.innerHTML = '<input type="date" id="adv-filter-value" class="w-full px-3.5 py-2.5 text-sm font-medium bg-white/90 border border-border hover:border-black rounded-xl outline-none focus:ring-2 focus:ring-black transition-all shadow-sm text-foreground">';
                     } else if (config.type === 'select_type') {
                         valContainer.innerHTML = `
                             <input type="hidden" id="adv-filter-value" value="">
-                            <button type="button" id="adv-val-btn" onclick="document.getElementById('adv-val-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-white border border-gray-300 hover:border-black hover:bg-gray-50 rounded-xl p-3.5 text-sm font-bold text-gray-700 transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">
+                            <button type="button" id="adv-val-btn" onclick="document.getElementById('adv-val-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:border-black hover:bg-accent rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">
                                 <span id="adv-val-label" class="truncate pr-4">-- Chọn loại xe --</span>
-                                <i class="fa-solid fa-chevron-down text-gray-400 shrink-0"></i>
+                                <i class="fa-solid fa-chevron-down text-muted-foreground shrink-0"></i>
                             </button>
                             <div id="adv-val-menu" class="filter-menu left-0 right-0 origin-top mt-2 !max-h-[250px] !z-[999]" style="width: 100% !important;">
                                 <div class="filter-item" onclick="app.search.selectAdvVal('bus', 'Xe Buýt', this)"><span class="font-bold">Xe Buýt</span><i class="fa-solid fa-check opacity-0 check-icon ml-auto"></i></div>
@@ -143,7 +143,7 @@ Object.assign(window.app, {
                             </div>
                         `;
                     } else {
-                        valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" oninput="app.search.triggerAdvSuggestion(this.value)" onkeydown="if(event.key===\'Escape\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); } if(event.key===\'Enter\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); app.search.applyAdvancedFilter(); }" class="w-full bg-white border border-gray-300 hover:border-black rounded-xl p-3.5 text-sm font-bold text-gray-700 transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">';
+                        valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" oninput="app.search.triggerAdvSuggestion(this.value)" onkeydown="if(event.key===\'Escape\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); } if(event.key===\'Enter\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); app.search.applyAdvancedFilter(); }" class="w-full bg-card border border-border hover:border-black rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">';
                     }
                 },
                 applyAdvancedFilter: () => {
@@ -197,16 +197,16 @@ Object.assign(window.app, {
                         }
                         box.classList.remove('hidden');
                         let html = (app.search.advancedFilters || []).map(f => `
-                            <div class="inline-flex items-center gap-1.5 py-1 px-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:border-gray-500 rounded-md shadow-sm shrink-0 cursor-pointer transition-colors" onclick="event.stopPropagation(); app.search.editAdvancedFilter('${f.id}')">
-                                <span class="text-gray-500 font-normal">${f.fieldLabel}:</span>
-                                <span class="font-bold text-black">${f.opLabel} "${f.displayVal}"</span>
-                                <button type="button" onclick="event.stopPropagation(); app.search.removeAdvancedFilter('${f.id}')" class="ml-1 text-gray-400 hover:text-red-600 transition">
+                            <div class="inline-flex items-center gap-1.5 py-1 px-2.5 text-xs font-semibold text-foreground bg-card border border-border hover:border-gray-500 rounded-md shadow-sm shrink-0 cursor-pointer transition-colors" onclick="event.stopPropagation(); app.search.editAdvancedFilter('${f.id}')">
+                                <span class="text-muted-foreground font-normal">${f.fieldLabel}:</span>
+                                <span class="font-bold text-foreground">${f.opLabel} "${f.displayVal}"</span>
+                                <button type="button" onclick="event.stopPropagation(); app.search.removeAdvancedFilter('${f.id}')" class="ml-1 text-muted-foreground hover:text-red-600 transition">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
                         `).join('');
                         html += `
-                            <button type="button" onclick="event.stopPropagation(); app.search.openAdvancedFilterModal()" class="shrink-0 text-xs font-bold text-gray-600 bg-white border border-gray-300 hover:border-gray-400 hover:text-black rounded-md py-1 px-2.5 shadow-sm transition">
+                            <button type="button" onclick="event.stopPropagation(); app.search.openAdvancedFilterModal()" class="shrink-0 text-xs font-bold text-foreground bg-card border border-border hover:border-gray-400 hover:text-foreground rounded-md py-1 px-2.5 shadow-sm transition">
                                 + Thêm
                             </button>
                         `;
@@ -310,7 +310,7 @@ Object.assign(window.app, {
                 },
                 currentExactPrefix: '', 
                 initExactRouteMenu: () => {
-                    const renderHtml = `<div class="px-3 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 mb-1 bg-gray-50">Tìm theo khu vực</div>`
+                    const renderHtml = `<div class="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider border-b border-border mb-1 bg-card">Tìm theo khu vực</div>`
                         + `<div class="filter-item ${!app.search.currentExactPrefix ? 'selected' : ''}" onclick="app.search.setExactRoute('')"><span>Toàn quốc</span> <i class="fa-solid fa-check ${!app.search.currentExactPrefix ? '' : 'opacity-0'} check-icon"></i></div>` 
                         + app.utils.provinceData.map(p => {
                             const prefix = Array.isArray(p.ky_hieu) ? p.ky_hieu[0] : p.ky_hieu.split(',')[0];
@@ -356,7 +356,7 @@ Object.assign(window.app, {
                         if (prefix) {
                             btn.className = "py-1.5 px-3 md:py-2 md:px-3.5 text-[11px] md:text-xs font-bold text-white bg-black border border-black rounded-md transition-all duration-200 flex items-center justify-center max-w-[140px] shadow-md cursor-pointer hover:bg-gray-800";
                         } else {
-                            btn.className = "py-1.5 px-3 md:py-2 md:px-3.5 text-[11px] md:text-xs font-semibold text-gray-600 bg-white border border-gray-300 hover:border-gray-400 hover:text-black hover:bg-gray-50 rounded-md transition-all duration-200 flex items-center justify-center max-w-[140px] shadow-sm cursor-pointer";
+                            btn.className = "py-1.5 px-3 md:py-2 md:px-3.5 text-[11px] md:text-xs font-semibold text-foreground bg-card border border-border hover:border-gray-400 hover:text-foreground hover:bg-accent rounded-md transition-all duration-200 flex items-center justify-center max-w-[140px] shadow-sm cursor-pointer";
                         }
                     }
                     app.search.initExactRouteMenu();
@@ -483,7 +483,7 @@ Object.assign(window.app, {
                                     const html = valList.map(v => {
                                         let safeRawJS = v.replace(/'/g, "\\'").replace(/"/g, '\\"');
                                         let clickAction = `document.getElementById('adv-filter-value').value = '${safeRawJS}'; document.getElementById('adv-filter-suggestions').classList.remove('active');`;
-                                        return `<div class="filter-item flex items-center p-2.5 rounded-lg cursor-pointer hover:bg-black/5 text-sm transition-colors text-gray-700" onmousedown="event.preventDefault(); ${clickAction}">
+                                        return `<div class="filter-item flex items-center p-2.5 rounded-lg cursor-pointer hover:bg-black/5 text-sm transition-colors text-foreground" onmousedown="event.preventDefault(); ${clickAction}">
                                             <span class="font-bold">${v}</span>
                                         </div>`;
                                     }).join('');
@@ -704,7 +704,7 @@ Object.assign(window.app, {
                                         const regex = new RegExp(`(${escapedWords})`, 'gi');
                                         displayHTML = safeText.replace(regex, '<strong class="font-extrabold">$1</strong>');
                                     }
-                                    const labelHTML = (filter === 'all' || item.label.includes('(')) ? `<div class=\"text-[10px] text-gray-400 font-normal mt-0.5\">${item.label}</div>` : '';
+                                    const labelHTML = (filter === 'all' || item.label.includes('(')) ? `<div class=\"text-[10px] text-muted-foreground font-normal mt-0.5\">${item.label}</div>` : '';
                                     let filterKey = filter;
                                     if (item.label && item.label.startsWith('Tuyến')) filterKey = 'route';
                                     else if (labelToFilter[item.label]) filterKey = labelToFilter[item.label];
@@ -714,8 +714,8 @@ Object.assign(window.app, {
                                         setPrefixAction = `app.search.syncExactUI('${item.prefix}');`;
                                     }
                                     let clickAction = `document.getElementById('${inputId}').value = '${safeRawJS}'; document.getElementById('${sugId}').classList.remove('active'); app.search.setFilter('${filterKey}', false); ${setPrefixAction} app.handleSearch(true, '${inputId}');`;
-                                    return `<div class="suggestion-item border-b border-gray-100 last:border-0" onmousedown="event.preventDefault(); ${clickAction}">
-                                        <div class="text-[13px] text-black font-medium leading-snug break-words whitespace-normal">${displayHTML}</div>
+                                    return `<div class="suggestion-item border-b border-border last:border-0" onmousedown="event.preventDefault(); ${clickAction}">
+                                        <div class="text-[13px] text-foreground font-medium leading-snug break-words whitespace-normal">${displayHTML}</div>
                                         ${labelHTML}
                                     </div>`;
                                 }).join('');
@@ -738,7 +738,7 @@ Object.assign(window.app, {
                     document.getElementById('search-count-container')?.classList.add('hidden');
 
                     grid.innerHTML = `
-                        <div class="col-span-full py-12 flex flex-col items-center justify-center text-gray-400 gap-2">
+                        <div class="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground gap-2">
                             <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                             <span class="text-xs font-medium">Đang tải thông tin...</span>
                         </div>
@@ -793,7 +793,7 @@ Object.assign(window.app, {
                     }
 
                     if (!items || items.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nhập từ khóa để tìm kiếm...</div>';
+                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nhập từ khóa để tìm kiếm...</div>';
                         return;
                     }
 
@@ -807,8 +807,8 @@ Object.assign(window.app, {
 
                         if (isMain) {
                             return `
-                                <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
-                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                                <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
+                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                         <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
                                     </div>
                                     <img fetchpriority="high" decoding="async" src="${imgUrl}"
@@ -823,8 +823,8 @@ Object.assign(window.app, {
                             `;
                         }
                         return `
-                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-gray-100 rounded-md overflow-hidden border border-gray-200 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
-                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-gray-400 z-0">
+                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                 </div>
                                 <img decoding="async" src="${imgUrl}"
@@ -851,12 +851,12 @@ Object.assign(window.app, {
                             const setPrefixAction = safePrefix ? `app.search.syncExactUI('${safePrefix}');` : `app.search.syncExactUI('');`;
                             const clickAction = `const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${safeRawJS}'; app.search.setFilter('${safeFilter}', false); ${setPrefixAction} app.handleSearch(true, 'page-search-input');`;
                             return `
-                                <div onclick="${clickAction}" class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors cursor-pointer">
+                                <div onclick="${clickAction}" class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer">
                                     <div class="flex items-center gap-3 min-w-0">
-                                        <i class="fa-solid fa-clock-rotate-left text-sm text-gray-400 shrink-0"></i>
+                                        <i class="fa-solid fa-clock-rotate-left text-sm text-muted-foreground shrink-0"></i>
                                         <span class="truncate">${safeText}</span>
                                     </div>
-                                    <button type="button" onclick="event.stopPropagation(); app.search.removeRecentSearch(${idx})" aria-label="Xóa" class="w-7 h-7 rounded-md flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors shrink-0">
+                                    <button type="button" onclick="event.stopPropagation(); app.search.removeRecentSearch(${idx})" aria-label="Xóa" class="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-red-500 transition-colors shrink-0">
                                         <i class="fa-solid fa-xmark text-xs"></i>
                                     </button>
                                 </div>
@@ -866,8 +866,8 @@ Object.assign(window.app, {
                         return `
                             <div id="search-history-section" class="col-span-full mb-6">
                                 <div class="flex items-center justify-between gap-2 mb-3">
-                                    <h3 class="font-bold text-sm uppercase text-black tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-gray-500"></i> Lịch sử tìm kiếm</h3>
-                                    <button type="button" onclick="app.search.clearRecentSearches()" class="text-xs font-medium text-gray-500 hover:text-red-500 transition-colors inline-flex items-center gap-1 px-2 py-1 rounded-md border border-transparent">
+                                    <h3 class="font-bold text-sm uppercase text-foreground tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-muted-foreground"></i> Lịch sử tìm kiếm</h3>
+                                    <button type="button" onclick="app.search.clearRecentSearches()" class="text-xs font-medium text-muted-foreground hover:text-red-500 transition-colors inline-flex items-center gap-1 px-2 py-1 rounded-md border border-transparent">
                                         <i class="fa-solid fa-trash text-[11px]"></i> Xóa tất cả
                                     </button>
                                 </div>
@@ -886,7 +886,7 @@ Object.assign(window.app, {
                     grid.innerHTML = `
                         ${historyHtml}
                         <div class="col-span-full mb-8">
-                            <h3 class="font-bold text-sm uppercase text-black tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-gray-500"></i> Phổ biến gần đây</h3>
+                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Phổ biến gần đây</h3>
                             <div class="flex flex-col md:flex-row gap-3">
                                 ${mainHtml}
                                 <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">

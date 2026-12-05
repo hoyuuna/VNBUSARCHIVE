@@ -88,14 +88,10 @@ footer {
     border-radius: 9999px !important;
 }
 
-/* 4. Neutral Zinc Borders */
+/* 4. Opacity & Arbitrary Border Normalization */
 .border-white\/20,
 .border-white\/30,
-.border-gray-100,
-.border-gray-200,
-.border-gray-300,
 .border-gray-200\/60,
-.border-vbs-border,
 .border-\[\#e4e4e7\] {
     border-color: var(--border) !important;
 }
@@ -426,9 +422,9 @@ div[id$="-modal"]:not(.hidden) {
 .data-table tr:last-child td:last-child,
 .data-table tr:last-child th:last-child { border-bottom-right-radius: 0.45rem !important; }
 
-.border.border-gray-200:has(> .info-table):not([class*=" p-"]):not([class^="p-"]),
-.border.border-gray-200:has(> .history-table-wrapper):not([class*=" p-"]):not([class^="p-"]),
-.border.border-gray-200:has(> .data-table):not([class*=" p-"]):not([class^="p-"]) {
+.border.border-border:has(> .info-table):not([class*=" p-"]):not([class^="p-"]),
+.border.border-border:has(> .history-table-wrapper):not([class*=" p-"]):not([class^="p-"]),
+.border.border-border:has(> .data-table):not([class*=" p-"]):not([class^="p-"]) {
     border: none !important;
     box-shadow: none !important;
 }
@@ -546,12 +542,10 @@ div[id$="-modal"]:not(.hidden) {
 
 :is(
     button.border, a.border,
-    button.bg-white, a.bg-white,
-    button.bg-gray-50, a.bg-gray-50,
-    button.bg-gray-100, a.bg-gray-100,
-    button.bg-gray-200, a.bg-gray-200,
+    button.bg-card, a.bg-card,
+    button.bg-muted, a.bg-muted,
+    button.bg-secondary, a.bg-secondary,
     button.bg-gray-300, button.bg-gray-400, button.bg-gray-500,
-    button.bg-zinc-100, button.bg-zinc-200,
     .page-btn:not(.active):not(.dots),
     .pref-option:not(.bg-black),
     .donate-preset-btn:not(.border-black),
@@ -563,12 +557,10 @@ div[id$="-modal"]:not(.hidden) {
 }
 :is(
     button.border, a.border,
-    button.bg-white, a.bg-white,
-    button.bg-gray-50, a.bg-gray-50,
-    button.bg-gray-100, a.bg-gray-100,
-    button.bg-gray-200, a.bg-gray-200,
+    button.bg-card, a.bg-card,
+    button.bg-muted, a.bg-muted,
+    button.bg-secondary, a.bg-secondary,
     button.bg-gray-300, button.bg-gray-400, button.bg-gray-500,
-    button.bg-zinc-100, button.bg-zinc-200,
     .page-btn:not(.active):not(.dots),
     .pref-option:not(.bg-black),
     .donate-preset-btn:not(.border-black),
@@ -710,11 +702,11 @@ button:disabled,
     backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
 }
-:is(button, a).rounded-full:is(.border, .bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-200):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *) {
+:is(button, a).rounded-full:is(.border, .bg-card, .bg-muted, .bg-secondary):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *) {
     background-color: var(--btn-neutral-bg) !important;
     border-color: var(--btn-neutral-border) !important;
 }
-:is(button, a).rounded-full:is(.border, .bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-200):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(:disabled):hover {
+:is(button, a).rounded-full:is(.border, .bg-card, .bg-muted, .bg-secondary):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(:disabled):hover {
     background-color: var(--btn-neutral-bg-hover) !important;
 }
 :is(button, a):is(.bg-red-50, .bg-red-100):not(.filter-menu *):not(.dropdown-menu *) {
@@ -923,21 +915,12 @@ textarea:disabled {
 #newsboard-content .border-gray-200\/50,
 #settings-content .border-gray-200\/50,
 #achievement-content .border-gray-200\/50,
-#newsboard-content .border-gray-200,
-#settings-content .border-gray-200,
-#achievement-content .border-gray-200,
-#newsboard-content .border-gray-300,
-#settings-content .border-gray-300,
-#achievement-content .border-gray-300,
 #newsboard-toc,
 #set-menu-main,
 #newsboard-content .border-b,
 #newsboard-content .border-r,
 #settings-content .border-b,
-#settings-content .border-r,
-#set-menu-main button.border-gray-200,
-#set-menu-account button.border-gray-200,
-#set-menu-docs button.border-gray-200 {
+#settings-content .border-r {
     border-color: var(--border) !important;
 }
 #set-menu-main button,
@@ -968,8 +951,7 @@ textarea:disabled {
 #set-menu-account button.bg-black * {
     color: var(--primary-foreground) !important;
 }
-#newsboard-toc .bg-black .text-gray-400,
-#newsboard-toc .bg-black .text-gray-500 {
+#newsboard-toc .bg-black .text-muted-foreground {
     color: var(--primary-muted-text) !important;
 }
 #set-menu-account button.border-transparent,

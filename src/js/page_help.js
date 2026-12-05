@@ -23,12 +23,12 @@ Object.assign(window.app, {
                     const toc = document.getElementById('newsboard-toc');
                     toc.innerHTML = app.newsboard.data.map((item, index) => {
                         const isActive = index === app.newsboard.activeIndex;
-                        const bgClass = isActive ? 'bg-black border-black shadow-sm' : 'bg-white hover:bg-gray-50 border-gray-200';
+                        const bgClass = isActive ? 'bg-black border-black shadow-sm' : 'bg-card hover:bg-accent border-border';
                         return `
                         <div class="p-3 rounded-lg cursor-pointer mb-2 border transition-colors ${bgClass}" onclick="app.newsboard.renderContent(${index})">
-                            <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-gray-400'} font-bold uppercase mb-1">${item.date || 'Hôm nay'}</div>
-                            <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-gray-800'} line-clamp-2 leading-snug">${item.title || 'Thông báo hệ thống'}</div>
-                            <div class="text-xs ${isActive ? 'text-gray-400' : 'text-gray-500'} mt-1 line-clamp-1">${app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...'}</div>
+                            <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold uppercase mb-1">${item.date || 'Hôm nay'}</div>
+                            <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-foreground'} line-clamp-2 leading-snug">${item.title || 'Thông báo hệ thống'}</div>
+                            <div class="text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'} mt-1 line-clamp-1">${app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...'}</div>
                         </div>
                         `;
                     }).join('');
@@ -119,13 +119,13 @@ Object.assign(window.app, {
                     const grid = document.getElementById('policy-grid');
                     if (!grid) return;
                     grid.innerHTML = app.help.policies.map(p => `
-                        <div onclick="app.utils.navigate('/${p.slug}')" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col h-full group">
-                            <div class="help-icon-circle w-10 h-10 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-base mb-4 shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
+                        <div onclick="app.utils.navigate('/${p.slug}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col h-full group">
+                            <div class="help-icon-circle w-10 h-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-base mb-4 shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                 <i class="fa-solid ${p.icon}"></i>
                             </div>
-                            <h3 class="font-bold text-base text-black mb-2 line-clamp-2 transition-colors">${p.title}</h3>
-                            <p class="text-xs text-gray-600 line-clamp-3 mb-2 flex-1 leading-relaxed">${p.desc}</p>
-                            <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-auto pt-2">Xem chi tiết <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                            <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${p.title}</h3>
+                            <p class="text-xs text-foreground line-clamp-3 mb-2 flex-1 leading-relaxed">${p.desc}</p>
+                            <span class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-auto pt-2">Xem chi tiết <i class="fa-solid fa-arrow-right ml-1"></i></span>
                         </div>
                     `).join('');
                 },
@@ -135,7 +135,7 @@ Object.assign(window.app, {
                     app.help.renderPolicyGrid();
                     const container = document.getElementById('help-grid');
                     if (app.help.data.length === 0) {
-                        container.innerHTML = '<div class="col-span-full text-center py-20 text-gray-500"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-black"></i><p>Đang tải dữ liệu...</p></div>';
+                        container.innerHTML = '<div class="col-span-full text-center py-20 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-foreground"></i><p>Đang tải dữ liệu...</p></div>';
                         try {
                             const res = await fetch('/api/discord?type=help');
                             if (!res.ok) throw new Error("Lỗi fetch API");
@@ -148,17 +148,17 @@ Object.assign(window.app, {
                         }
                     }
                     if (app.help.data.length === 0) {
-                        container.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500 font-medium">Chưa có bài viết hướng dẫn nào.</div>';
+                        container.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground font-medium">Chưa có bài viết hướng dẫn nào.</div>';
                     } else {
                         container.innerHTML = app.help.data.map(item => `
-                            <div onclick="app.utils.navigate('/help/${item.id}')" class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col h-full group">
-                                <h3 class="font-bold text-base text-black mb-2 line-clamp-2 transition-colors">${item.title}</h3>
-                                <p class="text-xs text-gray-600 line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.stripMarkdown(item.summary)}</p>
+                            <div onclick="app.utils.navigate('/help/${item.id}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col h-full group">
+                                <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${item.title}</h3>
+                                <p class="text-xs text-foreground line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.stripMarkdown(item.summary)}</p>
                                 <div class="flex items-center gap-2 mt-auto pt-2">
-                                    <div class="help-icon-circle w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-[10px] shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
+                                    <div class="help-icon-circle w-7 h-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                         <i class="fa-solid fa-file-lines"></i>
                                     </div>
-                                    <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">${item.date}</span>
+                                    <span class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">${item.date}</span>
                                 </div>
                             </div>
                         `).join('');
@@ -210,17 +210,17 @@ Object.assign(window.app, {
                         tocList.innerHTML = '';
                         tocBox.classList.remove('hidden'); 
                         if (headings.length === 0) {
-                            tocList.innerHTML = '<li class="text-gray-400 italic text-[13px] font-medium">Không có phân mục nội dung cụ thể.</li>';
+                            tocList.innerHTML = '<li class="text-muted-foreground italic text-[13px] font-medium">Không có phân mục nội dung cụ thể.</li>';
                         } else {
                             headings.forEach((heading, index) => {
                                 const targetId = `help-heading-${index}`;
                                 heading.id = targetId;
                                 const li = document.createElement('li');
                                 const level = parseInt(heading.tagName.substring(1));
-                                if (level === 3) li.classList.add('pl-4', 'text-[13px]', 'text-gray-600');
-                                else if (level === 4) li.classList.add('pl-8', 'text-[12px]', 'text-gray-500');
-                                li.innerHTML = `<a href="javascript:void(0)" onclick="app.help.scrollToHeading('${targetId}')" class="hover:text-black hover:underline transition-all flex items-start gap-2 leading-snug">
-                                    <span class="text-black opacity-40 mt-[3px] shrink-0"><i class="fa-solid fa-angle-right text-[10px]"></i></span> 
+                                if (level === 3) li.classList.add('pl-4', 'text-[13px]', 'text-foreground');
+                                else if (level === 4) li.classList.add('pl-8', 'text-[12px]', 'text-muted-foreground');
+                                li.innerHTML = `<a href="javascript:void(0)" onclick="app.help.scrollToHeading('${targetId}')" class="hover:text-foreground hover:underline transition-all flex items-start gap-2 leading-snug">
+                                    <span class="text-foreground opacity-40 mt-[3px] shrink-0"><i class="fa-solid fa-angle-right text-[10px]"></i></span> 
                                     <span>${heading.innerText}</span>
                                 </a>`;
                                 tocList.appendChild(li);
@@ -241,7 +241,7 @@ Object.assign(window.app, {
                     const loading = document.getElementById('policy-detail-loading');
                     container.classList.add('hidden');
                     loading.classList.remove('hidden');
-                    loading.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3 text-black"></i><p class="font-medium">Đang tải tài liệu...</p>';
+                    loading.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3 text-foreground"></i><p class="font-medium">Đang tải tài liệu...</p>';
                     document.title = `${policy.title} | VNBUSARCHIVE`;
                     document.getElementById('policy-breadcrumb-title').innerText = policy.title;
                     document.getElementById('policy-detail-title').innerText = policy.title;
@@ -261,9 +261,9 @@ Object.assign(window.app, {
                                     const formattedDate = ("0" + dateObj.getDate()).slice(-2) + "/" + ("0" + (dateObj.getMonth() + 1)).slice(-2) + "/" + dateObj.getFullYear();
                                     
                                     const updateBlock = `
-                                        <div class="border border-black dark:border-white p-3 rounded-md mb-6 text-sm bg-white dark:bg-[#18181b] text-black dark:text-white font-medium">
+                                        <div class="border border-black dark:border-white p-3 rounded-md mb-6 text-sm bg-card dark:bg-[#18181b] text-foreground dark:text-white font-medium">
                                             <i class="fa-solid fa-clock-rotate-left mr-2"></i>Thay đổi lần cuối: ${formattedDate} 
-                                            <a href="https://github.com/hoyuuna/VNBUSARCHIVE/commits/main/doc/${fileName}" target="_blank" class="!text-black dark:!text-white underline hover:opacity-80 transition-opacity ml-1">(xem thay đổi)</a>
+                                            <a href="https://github.com/hoyuuna/VNBUSARCHIVE/commits/main/doc/${fileName}" target="_blank" class="!text-foreground dark:!text-white underline hover:opacity-80 transition-opacity ml-1">(xem thay đổi)</a>
                                         </div>
                                     `;
                                     
@@ -317,7 +317,7 @@ Object.assign(window.app, {
             const topicLabel = document.getElementById('contact-topic-label');
             if(topicLabel) {
                 topicLabel.innerText = "-- Vui lòng chọn một chủ đề --";
-                topicLabel.classList.remove('text-black');
+                topicLabel.classList.remove('text-foreground');
             }
             document.querySelectorAll('#contact-topic-menu .filter-item').forEach(item => {
                 item.classList.remove('selected');
@@ -423,7 +423,7 @@ Object.assign(window.app, {
             document.getElementById('contact-topic').value = value;
             const labelEl = document.getElementById('contact-topic-label');
             labelEl.innerText = label;
-            labelEl.classList.add('text-black');
+            labelEl.classList.add('text-foreground');
             document.querySelectorAll('#contact-topic-menu .filter-item').forEach(item => {
                 item.classList.remove('selected');
             });
@@ -603,7 +603,7 @@ Object.assign(window.app, {
             const labelEl = document.getElementById('contact-privacy-action-label');
             if (labelEl) {
                 labelEl.innerText = label;
-                labelEl.classList.add('text-black');
+                labelEl.classList.add('text-foreground');
             }
             document.querySelectorAll('#contact-privacy-action-menu .filter-item').forEach(item => {
                 item.classList.remove('selected');
@@ -626,7 +626,7 @@ Object.assign(window.app, {
             const labelEl = document.getElementById('contact-copyright-label');
             if (labelEl) {
                 labelEl.innerText = label;
-                labelEl.classList.add('text-black');
+                labelEl.classList.add('text-foreground');
             }
             document.querySelectorAll('#contact-copyright-menu .filter-item').forEach(item => {
                 item.classList.remove('selected');
@@ -810,7 +810,7 @@ Object.assign(window.app, {
             const accountBox = document.getElementById('method-box-account_email');
             if (accountBox) {
                 if (app.user && app.user.email) {
-                    accountBox.classList.remove('opacity-50', 'pointer-events-none', 'bg-gray-100', 'border-gray-200', 'text-gray-400');
+                    accountBox.classList.remove('opacity-50', 'pointer-events-none', 'bg-muted', 'border-border', 'text-muted-foreground');
                     if (subText) subText.innerText = `(${app.user.email})`;
                 } else {
                     accountBox.classList.add('opacity-50', 'pointer-events-none');
@@ -824,7 +824,7 @@ Object.assign(window.app, {
                     if (m === method) {
                         box.className = "cursor-pointer bg-black text-white border-black border-2 rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none' : '');
                     } else {
-                        box.className = "cursor-pointer bg-white text-gray-700 border-gray-300 border hover:border-black rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none bg-gray-100 border-gray-200 text-gray-400' : '');
+                        box.className = "cursor-pointer bg-card text-foreground border-border border hover:border-black rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none bg-muted border-border text-muted-foreground' : '');
                     }
                 }
             });
@@ -1059,7 +1059,7 @@ Object.assign(window.app, {
                 if (bVal === val) {
                     btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-black bg-black text-white transition';
                 } else {
-                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-gray-300 hover:border-black bg-white text-gray-800 transition';
+                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-border hover:border-black bg-card text-foreground transition';
                 }
             });
         },
@@ -1080,7 +1080,7 @@ Object.assign(window.app, {
                 if (bVal === num) {
                     btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-black bg-black text-white transition';
                 } else {
-                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-gray-300 hover:border-black bg-white text-gray-800 transition';
+                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-border hover:border-black bg-card text-foreground transition';
                 }
             });
         },
@@ -1165,7 +1165,7 @@ Object.assign(window.app, {
                         correctLevel: QRCode.CorrectLevel.M
                     });
                 } else if (data.checkoutUrl) {
-                    qrContainer.innerHTML = `<div class="p-4 text-center text-xs text-gray-500">Mã QR tạm thời chưa tải được, bạn vui lòng thử lại sau.</div>`;
+                    qrContainer.innerHTML = `<div class="p-4 text-center text-xs text-muted-foreground">Mã QR tạm thời chưa tải được, bạn vui lòng thử lại sau.</div>`;
                 }
             }
 
@@ -1431,25 +1431,25 @@ Object.assign(window.app, {
                     : defaultAv;
 
                 accountBoxHtml = `
-                    <div onclick="app.ui.closeAlert(); app.utils.navigate('/user/${encodeURIComponent(item.username)}')" class="supporter-modal-user-box cursor-pointer flex items-center gap-3 p-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 hover:border-black transition-all text-left" title="Xem trang cá nhân của ${safeName}">
-                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0 border border-gray-200 overflow-hidden">
+                    <div onclick="app.ui.closeAlert(); app.utils.navigate('/user/${encodeURIComponent(item.username)}')" class="supporter-modal-user-box cursor-pointer flex items-center gap-3 p-3 bg-card hover:bg-accent rounded-xl border border-border hover:border-black transition-all text-left" title="Xem trang cá nhân của ${safeName}">
+                        <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border overflow-hidden">
                             <img src="${finalAv}" alt="${safeName}" onerror="this.src='${defaultAv}'" class="w-full h-full object-cover">
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="font-bold text-sm text-black truncate">${safeName}</div>
-                            <p class="text-[11px] text-gray-500 truncate mt-0.5">${photoCountText}</p>
+                            <div class="font-bold text-sm text-foreground truncate">${safeName}</div>
+                            <p class="text-[11px] text-muted-foreground truncate mt-0.5">${photoCountText}</p>
                         </div>
                     </div>
                 `;
             } else {
                 accountBoxHtml = `
-                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200 text-left">
-                        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center shrink-0 border border-gray-200">
-                            <i class="fa-solid fa-user text-black text-sm"></i>
+                    <div class="flex items-center gap-3 p-3 bg-card rounded-xl border border-border text-left">
+                        <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border">
+                            <i class="fa-solid fa-user text-foreground text-sm"></i>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <span class="font-bold text-sm text-black truncate block">Nhà hảo tâm ẩn danh</span>
-                            <p class="text-[11px] text-gray-500 truncate mt-0.5">Khoản đóng góp ẩn danh</p>
+                            <span class="font-bold text-sm text-foreground truncate block">Nhà hảo tâm ẩn danh</span>
+                            <p class="text-[11px] text-muted-foreground truncate mt-0.5">Khoản đóng góp ẩn danh</p>
                         </div>
                     </div>
                 `;
@@ -1461,16 +1461,16 @@ Object.assign(window.app, {
                     ${accountBoxHtml}
 
                     <!-- Ô 2: Số tiền ủng hộ -->
-                    <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 text-center">
-                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Số tiền ủng hộ</span>
-                        <div class="text-2xl font-black text-black">+${amtStr}</div>
-                        <div class="text-[11px] text-gray-500 mt-1">${dateStr}</div>
+                    <div class="p-3 bg-card rounded-xl border border-border text-center">
+                        <span class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Số tiền ủng hộ</span>
+                        <div class="text-2xl font-black text-foreground">+${amtStr}</div>
+                        <div class="text-[11px] text-muted-foreground mt-1">${dateStr}</div>
                     </div>
 
                     <!-- Ô 3: Lời nhắn -->
                     <div class="text-left">
-                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">Lời nhắn gửi</span>
-                        <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 text-black italic text-xs leading-relaxed">
+                        <span class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">Lời nhắn gửi</span>
+                        <div class="p-3 bg-card rounded-xl border border-border text-foreground italic text-xs leading-relaxed">
                             "${safeMsg || 'Đồng hành và tiếp sức duy trì dự án lưu trữ hình ảnh xe buýt Việt Nam hoàn toàn miễn phí.'}"
                         </div>
                     </div>
@@ -1479,7 +1479,7 @@ Object.assign(window.app, {
 
             app.ui.showAlert(contentHtml, () => {}, null, {
                 title: 'Nhà hảo tâm đồng hành',
-                iconHtml: '<i class="fa-solid fa-heart text-xl text-black"></i>',
+                iconHtml: '<i class="fa-solid fa-heart text-xl text-foreground"></i>',
                 btnOkText: 'Đóng'
             });
         },
@@ -1604,14 +1604,14 @@ Object.assign(window.app, {
                             ? (rawAv.startsWith('http') && !rawAv.includes('/avatar.jpg') ? app.utils.getProxiedUrl(rawAv.replace(/"/g, ''), 'avatar.jpg', 'avatar') : rawAv)
                             : defaultAv;
                         iconOrAvatarHtml = `
-                            <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0 border border-gray-200 mr-3 overflow-hidden">
+                            <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border mr-3 overflow-hidden">
                                 <img src="${finalAv}" alt="${safeName}" onerror="this.src='${defaultAv}'" class="w-full h-full object-cover">
                             </div>
                         `;
                     } else {
                         iconOrAvatarHtml = `
-                            <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0 border border-gray-200 mr-3">
-                                <i class="fa-solid fa-user text-black text-xs"></i>
+                            <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border mr-3">
+                                <i class="fa-solid fa-user text-foreground text-xs"></i>
                             </div>
                         `;
                     }
@@ -1620,32 +1620,32 @@ Object.assign(window.app, {
                     const subMsg = item.message ? app.utils.escapeHtml(item.message) : '';
 
                     cards.push(`
-                        <div class="${cursorClass} transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-white rounded-xl border border-gray-200 shadow-sm hover:border-black" ${clickAttr} ${tooltipAttr}>
+                        <div class="${cursorClass} transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-black" ${clickAttr} ${tooltipAttr}>
                             ${iconOrAvatarHtml}
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="truncate font-bold text-gray-900 text-sm leading-tight">${safeName}</span>
-                                    <span class="text-xs font-extrabold text-black shrink-0">+${amtStr}</span>
+                                    <span class="truncate font-bold text-foreground text-sm leading-tight">${safeName}</span>
+                                    <span class="text-xs font-extrabold text-foreground shrink-0">+${amtStr}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-0.5">
-                                    <span class="block text-gray-500 text-xs tracking-wide truncate">${subMsg || 'Đồng hành cùng dự án'}</span>
-                                    <span class="text-[11px] text-gray-400 shrink-0">${dateStr}</span>
+                                    <span class="block text-muted-foreground text-xs tracking-wide truncate">${subMsg || 'Đồng hành cùng dự án'}</span>
+                                    <span class="text-[11px] text-muted-foreground shrink-0">${dateStr}</span>
                                 </div>
                             </div>
                         </div>
                     `);
                 } else {
                     cards.push(`
-                        <div class="transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-white rounded-xl border border-gray-200 shadow-sm opacity-60">
-                            <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0 border border-gray-200 mr-3">
-                                <i class="fa-solid fa-heart text-black text-xs"></i>
+                        <div class="transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm opacity-60">
+                            <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border mr-3">
+                                <i class="fa-solid fa-heart text-foreground text-xs"></i>
                             </div>
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="truncate font-bold text-gray-500 text-sm leading-tight">Vị trí chờ bạn</span>
-                                    <span class="text-xs text-gray-400 shrink-0">---</span>
+                                    <span class="truncate font-bold text-muted-foreground text-sm leading-tight">Vị trí chờ bạn</span>
+                                    <span class="text-xs text-muted-foreground shrink-0">---</span>
                                 </div>
-                                <span class="block text-gray-400 text-xs tracking-wide w-full truncate mt-0.5">Chưa có người ủng hộ</span>
+                                <span class="block text-muted-foreground text-xs tracking-wide w-full truncate mt-0.5">Chưa có người ủng hộ</span>
                             </div>
                         </div>
                     `);
@@ -1657,7 +1657,7 @@ Object.assign(window.app, {
                 const btnId = targetType === 'home' ? 'btn-home-supporters-more' : 'btn-donate-supporters-more';
                 cards.push(`
                     <div class="text-center py-1">
-                        <button type="button" id="${btnId}" onclick="app.donate.loadMoreSupporters('${targetType}')" class="text-xs font-semibold text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white hover:underline transition cursor-pointer">Xem thêm</button>
+                        <button type="button" id="${btnId}" onclick="app.donate.loadMoreSupporters('${targetType}')" class="text-xs font-semibold text-muted-foreground hover:text-foreground dark:text-gray-400 dark:hover:text-white hover:underline transition cursor-pointer">Xem thêm</button>
                     </div>
                 `);
             }
@@ -1706,7 +1706,7 @@ Object.assign(window.app, {
                 if (section) section.classList.remove('hidden');
                 app.donate._profileCache = {};
 
-                const cardStyleClasses = "cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-white rounded-xl border border-gray-200 shadow-md hover:-translate-y-1 hover:shadow-xl";
+                const cardStyleClasses = "cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-md hover:-translate-y-1 hover:shadow-xl";
 
                 grid.innerHTML = list.map(item => {
                     app.donate._profileCache[item.order_code] = item;
@@ -1731,8 +1731,8 @@ Object.assign(window.app, {
                         <div class="${cardStyleClasses}" onclick="${clickHandler}">
                             ${statusBadgeHtml}
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
-                                <span class="truncate font-bold text-gray-900 text-sm leading-tight mb-0.5">+${amtStr}</span>
-                                <span class="block text-gray-500 text-xs tracking-wide w-full truncate">#${item.order_code} · ${statusText}</span>
+                                <span class="truncate font-bold text-foreground text-sm leading-tight mb-0.5">+${amtStr}</span>
+                                <span class="block text-muted-foreground text-xs tracking-wide w-full truncate">#${item.order_code} · ${statusText}</span>
                             </div>
                         </div>
                     `;
@@ -1775,36 +1775,36 @@ Object.assign(window.app, {
             const contentHtml = `
                 <div class="text-left text-xs space-y-2.5 py-1">
                     <div class="flex justify-between items-center">
-                        <span class="text-gray-500 font-medium">Mã ủng hộ:</span>
-                        <span class="font-bold text-black font-mono">#${item.order_code}</span>
+                        <span class="text-muted-foreground font-medium">Mã ủng hộ:</span>
+                        <span class="font-bold text-foreground font-mono">#${item.order_code}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-gray-500 font-medium">Số tiền:</span>
-                        <span class="font-extrabold text-sm text-black">+${amtStr}</span>
+                        <span class="text-muted-foreground font-medium">Số tiền:</span>
+                        <span class="font-extrabold text-sm text-foreground">+${amtStr}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-gray-500 font-medium">Trạng thái:</span>
-                        <span class="font-bold text-black">Đã ghi nhận</span>
+                        <span class="text-muted-foreground font-medium">Trạng thái:</span>
+                        <span class="font-bold text-foreground">Đã ghi nhận</span>
                     </div>
                     <div class="flex justify-between items-center">
-                        <span class="text-gray-500 font-medium">Thời gian:</span>
-                        <span class="text-gray-700">${dateStr}</span>
+                        <span class="text-muted-foreground font-medium">Thời gian:</span>
+                        <span class="text-foreground">${dateStr}</span>
                     </div>
                     ${safeMsg ? `
                     <div class="mt-2 text-left">
-                        <span class="text-gray-500 font-medium block mb-1">Lời nhắn:</span>
-                        <div class="bg-gray-50 p-2.5 rounded border border-gray-200 text-black italic text-xs">
+                        <span class="text-muted-foreground font-medium block mb-1">Lời nhắn:</span>
+                        <div class="bg-card p-2.5 rounded border border-border text-foreground italic text-xs">
                             "${safeMsg}"
                         </div>
                     </div>` : ''}
 
                     <div class="mt-4 pt-2">
-                        <label class="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg border border-black cursor-pointer select-none">
+                        <label class="flex items-center justify-between gap-3 p-3 bg-card rounded-lg border border-black cursor-pointer select-none">
                             <div class="min-w-0 pr-2">
-                                <div class="text-xs font-bold text-black">
+                                <div class="text-xs font-bold text-foreground">
                                     Ủng hộ ẩn danh
                                 </div>
-                                <p id="donation-modal-anon-desc" class="text-[11px] text-gray-500 mt-0.5 leading-normal">
+                                <p id="donation-modal-anon-desc" class="text-[11px] text-muted-foreground mt-0.5 leading-normal">
                                     ${isAnon ? 'Khoản này đang được giấu tên trên danh sách tri ân.' : 'Khoản này đang được công khai tên trên danh sách tri ân.'}
                                 </p>
                             </div>
@@ -1817,7 +1817,7 @@ Object.assign(window.app, {
                         </label>
                     </div>
 
-                    <p class="text-[11px] text-gray-500 text-center leading-normal mt-3">
+                    <p class="text-[11px] text-muted-foreground text-center leading-normal mt-3">
                         Cảm ơn bạn đã đồng hành cùng VNBUSARCHIVE! Khoản ủng hộ không được hoàn lại, chỉ dùng để duy trì dự án và không đi kèm đặc quyền nào so với người không ủng hộ.
                     </p>
 
@@ -1825,7 +1825,7 @@ Object.assign(window.app, {
                     <div class="mt-4 pt-1 flex items-center w-full relative" id="donation-modal-button-group">
                         <!-- Nút Hủy (Trái) -->
                         <div id="donation-modal-cancel-wrapper" class="overflow-hidden transition-all duration-300 ease-out shrink-0" style="width: 0px; opacity: 0; pointer-events: none; margin-right: 0px;">
-                            <button type="button" onclick="app.donate.cancelDetailChanges()" class="w-full py-2.5 px-4 bg-white border border-black hover:bg-gray-100 text-black rounded-lg text-xs font-bold transition shadow-sm whitespace-nowrap">
+                            <button type="button" onclick="app.donate.cancelDetailChanges()" class="w-full py-2.5 px-4 bg-card border border-black hover:bg-accent text-foreground rounded-lg text-xs font-bold transition shadow-sm whitespace-nowrap">
                                 Hủy
                             </button>
                         </div>
@@ -1842,7 +1842,7 @@ Object.assign(window.app, {
 
             app.ui.showAlert(contentHtml, () => {}, null, { 
                 title: 'Chi tiết khoản ủng hộ',
-                iconHtml: '<i class="fa-solid fa-heart text-xl text-black"></i>',
+                iconHtml: '<i class="fa-solid fa-heart text-xl text-foreground"></i>',
                 btnOkText: 'Đóng'
             });
 

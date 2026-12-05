@@ -135,38 +135,17 @@ body.theme-dark {
     --tracker-arrow-color: #52525b;
 }
 
-/* Legacy Tailwind Utility Bridge (keeps existing light utility classes dark-safe) */
-.bg-white, .bg-gray-50, .bg-zinc-50 {
-    background-color: var(--card) !important;
-    color: var(--card-foreground) !important;
-}
-.bg-gray-100, .bg-zinc-100 {
-    background-color: #18181b !important;
-    color: var(--foreground) !important;
-}
-.bg-gray-200, .bg-zinc-200 {
-    background-color: #27272a !important;
-    color: var(--foreground) !important;
-}
-.text-black, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600,
-.text-zinc-900, .text-zinc-800, .text-zinc-700, .text-zinc-600 {
-    color: var(--foreground) !important;
-}
-.text-gray-500, .text-gray-400, .text-zinc-500, .text-zinc-400 {
-    color: var(--muted-foreground) !important;
-}
-.border-white, .dark\:border-white,
-.border-gray-400, .border-gray-500, .border-gray-600, .border-gray-700, .border-gray-800,
-.border-black, .border-zinc-200, .border-zinc-300 {
+/* Dark-only Utility & Inverted Primary Contrast */
+.border-white,
+.dark\:border-white,
+.border-gray-400,
+.border-gray-500,
+.border-gray-600,
+.border-gray-700,
+.border-gray-800,
+.border-black {
     border-color: var(--border) !important;
 }
-.group-hover\:text-black:hover,
-.group:hover .group-hover\:text-black,
-.hover\:text-black:hover {
-    color: var(--foreground) !important;
-}
-
-/* Inverted Primary Contrast & Dark Inputs */
 .bg-black {
     font-weight: 500 !important;
 }
@@ -181,8 +160,7 @@ select {
     background-color: transparent !important;
     color: var(--foreground) !important;
 }
-#admin input, #admin select, #admin textarea,
-#admin .bg-gray-100.border-gray-200 {
+#admin input, #admin select, #admin textarea {
     background-color: var(--background) !important;
     color: var(--foreground) !important;
 }
@@ -247,8 +225,6 @@ circle[fill="white"] { fill: #09090b !important; }
     color: var(--foreground) !important;
     background-color: #18181b !important;
 }
-.route-selector-item .text-gray-800 { color: var(--foreground) !important; }
-.route-selector-item .text-gray-500 { color: var(--muted-foreground) !important; }
 #route-selector-list-special, #route-selector-list-regular { scrollbar-color: #27272a #09090b; }
 
 #donate-anonymous-toggle + div, #donation-item-anon-toggle + div {

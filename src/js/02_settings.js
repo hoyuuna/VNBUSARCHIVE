@@ -36,15 +36,15 @@ Object.assign(window.app, {
                     });
                     if (results.length > 0) {
                         box.innerHTML = results.map(r => `
-                            <div class="suggestion-item border-b border-gray-100 last:border-0 flex items-center gap-3 py-3"
+                            <div class="suggestion-item border-b border-border last:border-0 flex items-center gap-3 py-3"
                                  onmousedown="event.preventDefault(); app.settings.jumpTo('${r.tab}', '${r.parent}'); document.getElementById('${inputId}').value=''; document.getElementById('${sugId}').classList.remove('active');">
-                                <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-500 shrink-0"><i class="${r.icon.includes('discord') ? 'fa-brands' : 'fa-solid'} ${r.icon}"></i></div>
-                                <div class="text-[13px] text-black font-medium leading-snug">${r.text}</div>
+                                <div class="w-8 h-8 rounded bg-muted flex items-center justify-center text-muted-foreground shrink-0"><i class="${r.icon.includes('discord') ? 'fa-brands' : 'fa-solid'} ${r.icon}"></i></div>
+                                <div class="text-[13px] text-foreground font-medium leading-snug">${r.text}</div>
                             </div>
                         `).join('');
                         box.classList.add('active');
                     } else {
-                        box.innerHTML = `<div class="p-4 text-xs text-gray-500 text-center"><i class="fa-solid fa-magnifying-glass mr-1"></i> Không tìm thấy cài đặt nào phù hợp.</div>`;
+                        box.innerHTML = `<div class="p-4 text-xs text-muted-foreground text-center"><i class="fa-solid fa-magnifying-glass mr-1"></i> Không tìm thấy cài đặt nào phù hợp.</div>`;
                         box.classList.add('active');
                     }
                 },
@@ -136,7 +136,7 @@ Object.assign(window.app, {
                 switchTab: (tab) => {
                     const tabs = ['blank', 'profile', 'security', 'links', 'badges', 'preference', 'app'];
                     const activeClasses = ['bg-black', 'text-white', 'border-black', 'shadow-sm'];
-                    const inactiveClasses = ['bg-white', 'text-gray-600', 'hover:bg-gray-50', 'border-gray-200'];
+                    const inactiveClasses = ['bg-card', 'text-foreground', 'hover:bg-accent', 'border-border'];
                     tabs.forEach(t => {
                         const btn = document.getElementById('set-tab-' + t);
                         const content = document.getElementById('set-content-' + t);
@@ -169,7 +169,7 @@ Object.assign(window.app, {
                 loadDiscordVerifyStatus: async () => {
                     const actionBtn = document.getElementById('discord-verify-action');
                     if (!actionBtn) return;
-                    actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-gray-200 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-300 whitespace-nowrap"><i class="fa-solid fa-spinner fa-spin"></i></button>`;
+                    actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-secondary text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-spinner fa-spin"></i></button>`;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
                         if (!session) return;
@@ -191,11 +191,11 @@ Object.assign(window.app, {
                         const isClaimed = data.claimedRoles && data.claimedRoles.includes('1519296926477058203');
                         const isEligible = (count || 0) >= 1;
                         if (isClaimed) {
-                            actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-gray-100 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-200 whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã xác minh</button>`;
+                            actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-muted text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã xác minh</button>`;
                         } else if (isEligible) {
                             actionBtn.innerHTML = `<button id="btn-claim-discord-1" onclick="app.settings.claimDiscordVerify()" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap">Xác minh ngay</button>`;
                         } else {
-                            actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-gray-50 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-200 whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
+                            actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
                         }
                     } catch (err) {
                         actionBtn.innerHTML = `<p class="text-xs text-red-500">Lỗi: ${err.message}</p>`;
@@ -237,20 +237,20 @@ Object.assign(window.app, {
                             const identity = identities.find(id => id.provider === providerKey);
                             const identityId = identity ? (identity.id || identity.identity_id) : null;
                             return `
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 border border-gray-200 rounded-md bg-gray-50 gap-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 border border-border rounded-md bg-card gap-3">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-full ${colorClass} text-white flex items-center justify-center text-lg shadow-sm shrink-0">
                                         <i class="${iconClass}"></i>
                                     </div>
                                     <div>
-                                        <p class="font-bold text-sm text-gray-800">${name}</p>
-                                        <p class="text-[10px] ${isLinked ? 'text-green-600 font-bold' : 'text-gray-500'}">${isLinked ? '<i class="fa-solid fa-check mr-1"></i> Đã liên kết' : 'Chưa liên kết'}</p>
+                                        <p class="font-bold text-sm text-foreground">${name}</p>
+                                        <p class="text-[10px] ${isLinked ? 'text-green-600 font-bold' : 'text-muted-foreground'}">${isLinked ? '<i class="fa-solid fa-check mr-1"></i> Đã liên kết' : 'Chưa liên kết'}</p>
                                     </div>
                                 </div>
                                 <div>
                                     ${isLinked
                                         ? `<button onclick="app.settings.unlinkIdentity('${identityId}', '${name}')" class="w-full sm:w-auto text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-4 py-2 rounded-md hover:bg-red-100 transition shadow-sm">Hủy liên kết</button>`
-                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold text-black bg-white border border-black px-4 py-2 rounded-md hover:bg-gray-100 transition shadow-sm">Thêm liên kết</button>`
+                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold text-foreground bg-card border border-black px-4 py-2 rounded-md hover:bg-accent transition shadow-sm">Thêm liên kết</button>`
                                     }
                                 </div>
                             </div>
@@ -360,7 +360,7 @@ Object.assign(window.app, {
                         
                         if (data.isDev) {
                             if (claimActionContainer) {
-                                claimActionContainer.innerHTML = `<button disabled class="px-4 py-2 bg-gray-100 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-200 whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã nhận</button>`;
+                                claimActionContainer.innerHTML = `<button disabled class="px-4 py-2 bg-muted text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã nhận</button>`;
                             }
                             return;
                         }
@@ -461,11 +461,11 @@ grid.innerHTML = tiers.map(tier => {
         const isEligible = (count || 0) >= 2000;
         let btnHtml = '';
         if (hasCustomRole) {
-            btnHtml = `<button onclick="app.openCustomRolePrompt(true)" class="px-4 py-2 bg-gray-100 text-gray-800 text-xs font-bold rounded-md border border-gray-300 hover:bg-gray-200 transition whitespace-nowrap"><i class="fa-solid fa-pen mr-1"></i> Sửa Role</button>`;
+            btnHtml = `<button onclick="app.openCustomRolePrompt(true)" class="px-4 py-2 bg-muted text-foreground text-xs font-bold rounded-md border border-border hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-pen mr-1"></i> Sửa Role</button>`;
         } else if (isEligible) {
             btnHtml = `<button onclick="app.openCustomRolePrompt(false)" class="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold rounded-md hover:opacity-90 transition shadow-sm whitespace-nowrap">Tạo Role Riêng</button>`;
         } else {
-            btnHtml = `<button disabled class="px-4 py-2 bg-gray-50 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-200 whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
+            btnHtml = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
         }
         return `
         <div class="flex items-center justify-between p-3 border border-purple-200 rounded-md bg-purple-50">
@@ -486,21 +486,21 @@ grid.innerHTML = tiers.map(tier => {
     const isEligible = (count || 0) >= tier;
     let btnHtml = '';
     if (isClaimed) {
-        btnHtml = `<button disabled class="px-4 py-2 bg-gray-100 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-200 whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã nhận</button>`;
+        btnHtml = `<button disabled class="px-4 py-2 bg-muted text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã nhận</button>`;
     } else if (isEligible) {
         btnHtml = `<button id="btn-claim-${tier}" onclick="app.settings.claimBadge(${tier})" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap">Nhận Role</button>`;
     } else {
-        btnHtml = `<button disabled class="px-4 py-2 bg-gray-50 text-gray-400 text-xs font-bold rounded cursor-not-allowed border border-gray-200 whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
+        btnHtml = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
     }
     return `
-    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-md bg-white">
+    <div class="flex items-center justify-between p-3 border border-border rounded-md bg-card">
         <div class="flex items-center gap-3 overflow-hidden">
-            <div class="w-10 h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-lg text-black shrink-0">
+            <div class="w-10 h-10 rounded-full bg-muted border border-border flex items-center justify-center text-lg text-foreground shrink-0">
                 <i class="fa-solid fa-medal"></i>
             </div>
             <div class="overflow-hidden">
-                <p class="font-bold text-sm text-gray-800 truncate">Cột mốc ${tier} ảnh</p>
-                <p class="text-[10px] text-gray-500">Yêu cầu: Đóng góp ${tier}+ ảnh được duyệt.</p>
+                <p class="font-bold text-sm text-foreground truncate">Cột mốc ${tier} ảnh</p>
+                <p class="text-[10px] text-muted-foreground">Yêu cầu: Đóng góp ${tier}+ ảnh được duyệt.</p>
             </div>
         </div>
         <div>${btnHtml}</div>

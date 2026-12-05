@@ -15,19 +15,19 @@ Object.assign(window.app, {
                      if (labelEl) {
                          labelEl.innerText = provName || '-- Chọn Tuyến của tỉnh --';
                          if (provName) {
-                             labelEl.classList.remove('text-gray-400');
-                             labelEl.classList.add('text-black');
+                             labelEl.classList.remove('text-muted-foreground');
+                             labelEl.classList.add('text-foreground');
                              if (provBtn) {
                                  provBtn.classList.remove('border-red-500', 'focus:ring-red-500');
-                                 provBtn.classList.add('border-gray-300', 'focus:ring-black');
+                                 provBtn.classList.add('border-border', 'focus:ring-black');
                              }
                              if (provErr) provErr.classList.add('hidden');
                          } else {
-                             labelEl.classList.remove('text-black');
-                             labelEl.classList.add('text-gray-400');
+                             labelEl.classList.remove('text-foreground');
+                             labelEl.classList.add('text-muted-foreground');
                                if (provBtn) {
                                    provBtn.classList.remove('border-red-500', 'focus:ring-red-500');
-                                   provBtn.classList.add('border-gray-300', 'focus:ring-black');
+                                   provBtn.classList.add('border-border', 'focus:ring-black');
                                }
                                if (provErr) provErr.classList.add('hidden');
                          }
@@ -197,9 +197,9 @@ Object.assign(window.app, {
                      const currentLoc = (loc || '').trim();
                      if (!currentLoc || currentLoc === 'Chụp trong xe' || !app.preference.pinnedLocations || !app.preference.pinnedLocations.includes(currentLoc)) {
                          btn.classList.remove('bg-black', 'text-white', 'border-black');
-                         btn.classList.add('bg-white', 'text-gray-500', 'border-gray-300', 'hover:bg-gray-100');
+                         btn.classList.add('bg-card', 'text-muted-foreground', 'border-border', 'hover:bg-accent');
                      } else {
-                         btn.classList.remove('bg-white', 'text-gray-500', 'border-gray-300', 'hover:bg-gray-100');
+                         btn.classList.remove('bg-card', 'text-muted-foreground', 'border-border', 'hover:bg-accent');
                          btn.classList.add('bg-black', 'text-white', 'border-black');
                      }
                  },
@@ -217,7 +217,7 @@ Object.assign(window.app, {
                          btn.type = 'button';
                          btn.dataset.loc = loc;
                          
-                         let classes = 'flex items-center gap-1 bg-white border border-black dark:border-white hover:bg-gray-100 dark:bg-[#18181b] dark:hover:bg-[#27272a] text-black dark:text-white text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-all duration-200 ease-out active:scale-95 select-none truncate max-w-[140px] origin-center';
+                         let classes = 'flex items-center gap-1 bg-card border border-black dark:border-white hover:bg-accent dark:bg-[#18181b] dark:hover:bg-[#27272a] text-foreground dark:text-white text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-all duration-200 ease-out active:scale-95 select-none truncate max-w-[140px] origin-center';
                          if (app.upload.pendingPopLoc === loc) {
                              classes += ' scale-0 opacity-0';
                          } else {
@@ -331,16 +331,16 @@ Object.assign(window.app, {
                         document.getElementById('up-type').value = '';
                         [btnBus, btnCoach].forEach(btn => {
                             if(btn) {
-                                btn.className = "cursor-pointer border border-gray-300 bg-white text-gray-800 rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-all duration-200 group relative";
+                                btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-all duration-200 group relative";
                                 const iconBg = btn.querySelector('.icon-bg');
                                 if (iconBg) {
                                     iconBg.classList.remove('bg-white/20', 'border-white/30');
-                                    iconBg.classList.add('bg-gray-100', 'border-transparent');
+                                    iconBg.classList.add('bg-muted', 'border-transparent');
                                 }
                                 const p = btn.querySelector('p');
                                 if (p) {
                                     p.classList.remove('text-gray-300');
-                                    p.classList.add('text-gray-500');
+                                    p.classList.add('text-muted-foreground');
                                 }
                             }
                         });
@@ -373,9 +373,9 @@ Object.assign(window.app, {
                                     const formattedDate = ("0" + dateObj.getDate()).slice(-2) + "/" + ("0" + (dateObj.getMonth() + 1)).slice(-2) + "/" + dateObj.getFullYear();
                                     
                                     const updateBlock = `
-                                        <div class="border border-black dark:border-white p-3 rounded-md mb-6 text-sm bg-white dark:bg-[#18181b] text-black dark:text-white font-medium">
+                                        <div class="border border-black dark:border-white p-3 rounded-md mb-6 text-sm bg-card dark:bg-[#18181b] text-foreground dark:text-white font-medium">
                                             <i class="fa-solid fa-clock-rotate-left mr-2"></i>Thay đổi lần cuối: ${formattedDate} 
-                                            <a href="https://github.com/hoyuuna/VNBUSARCHIVE/commits/main/doc/Requirements.md" target="_blank" class="!text-black dark:!text-white underline hover:opacity-80 transition-opacity ml-1">(xem thay đổi)</a>
+                                            <a href="https://github.com/hoyuuna/VNBUSARCHIVE/commits/main/doc/Requirements.md" target="_blank" class="!text-foreground dark:!text-white underline hover:opacity-80 transition-opacity ml-1">(xem thay đổi)</a>
                                         </div>
                                     `;
                                     text = text.replace(/\*\*👉 LƯU Ý: Cập nhật lần cuối.*?\*\*/, '');
@@ -941,7 +941,7 @@ Object.assign(window.app, {
                     if (isHidden && panel) {
                         panel.classList.remove('hidden');
                         if (btn) {
-                            btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100', 'hover:text-black');
+                            btn.classList.remove('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent', 'hover:text-foreground');
                             btn.classList.add('bg-black', 'text-white', 'border-black');
                         }
                     }
@@ -961,16 +961,16 @@ Object.assign(window.app, {
                     const list = document.getElementById('blur-list');
                     if (list) {
                         if (count === 0) {
-                            list.innerHTML = `<p class="text-[11px] text-gray-400 font-medium italic text-center py-1">Chưa có vùng làm mờ nào.</p>`;
+                            list.innerHTML = `<p class="text-[11px] text-muted-foreground font-medium italic text-center py-1">Chưa có vùng làm mờ nào.</p>`;
                         } else {
                             let html = '';
                             for (let i = 0; i < count; i++) {
                                 const auto = document.querySelectorAll('.blur-panel')[i].dataset.auto === '1';
-                                html += `<div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-                                    <span class="text-[11px] font-bold text-gray-700 truncate flex-1"><i class="fa-solid fa-droplet-slash mr-1.5 text-gray-400"></i>Vùng ${i + 1}${auto ? ' <span class="text-[10px] text-blue-600 font-semibold">(tự động)</span>' : ''}</span>
+                                html += `<div class="flex items-center justify-between gap-2 bg-card border border-border rounded-lg px-3 py-2">
+                                    <span class="text-[11px] font-bold text-foreground truncate flex-1"><i class="fa-solid fa-droplet-slash mr-1.5 text-muted-foreground"></i>Vùng ${i + 1}${auto ? ' <span class="text-[10px] text-blue-600 font-semibold">(tự động)</span>' : ''}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="app.upload.duplicateBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white hover:border-black transition" title="Nhân bản vùng này"><i class="fa-solid fa-copy text-xs"></i></button>
-                                        <button type="button" onclick="app.upload.removeBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-white border border-gray-200 text-gray-700 hover:bg-black hover:text-white hover:border-black transition" title="Xóa vùng này"><i class="fa-solid fa-xmark text-xs"></i></button>
+                                        <button type="button" onclick="app.upload.duplicateBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-black transition" title="Nhân bản vùng này"><i class="fa-solid fa-copy text-xs"></i></button>
+                                        <button type="button" onclick="app.upload.removeBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-black transition" title="Xóa vùng này"><i class="fa-solid fa-xmark text-xs"></i></button>
                                     </div>
                                 </div>`;
                             }
@@ -987,7 +987,7 @@ Object.assign(window.app, {
                         app.currentVehicle = null;
                         ['up-operator', 'up-model', 'up-route'].forEach(id => {
                             const el = document.getElementById(id);
-                            if(el) { el.readOnly = false; el.classList.remove('bg-gray-100'); }
+                            if(el) { el.readOnly = false; el.classList.remove('bg-muted'); }
                         });
                         document.getElementById('locked-msg')?.classList.add('hidden');
                         if(app.upload.applyPreferenceUI) app.upload.applyPreferenceUI();
@@ -1027,7 +1027,7 @@ Object.assign(window.app, {
                         }
                     }
                     msg.innerText = "Đang kiểm tra dữ liệu biển định danh...";
-                    msg.className = "text-xs mt-1 text-gray-500";
+                    msg.className = "text-xs mt-1 text-muted-foreground";
                     const parts = rawPlate.split('-');
                     const basePlate = parts[0];
                     const currentSuffix = parts[1] ? parseInt(parts[1]) : 0;
@@ -1168,11 +1168,11 @@ Object.assign(window.app, {
                             }
                             ['up-operator', 'up-route'].forEach(id => {
                                 document.getElementById(id).readOnly = false;
-                                document.getElementById(id).classList.remove('bg-gray-100');
+                                document.getElementById(id).classList.remove('bg-muted');
                             });
                             ['up-model'].forEach(id => {
                                 document.getElementById(id).readOnly = true;
-                                document.getElementById(id).classList.add('bg-gray-100');
+                                document.getElementById(id).classList.add('bg-muted');
                             });
                             document.getElementById('locked-msg').classList.remove('hidden');
                             if(app.upload.checkModelPreview) app.upload.checkModelPreview();
@@ -1192,14 +1192,14 @@ Object.assign(window.app, {
                             const otherGens = existingVehicles.filter(v => v.license_plate !== rawPlate);
                             if (otherGens.length > 0) {
                                 const links = otherGens.map(v => `<a href="javascript:void(0)" onclick="document.getElementById('up-plate').value='${v.license_plate}'; app.upload.checkPlate('${v.license_plate}')" class="text-blue-600 hover:underline font-bold">${v.license_plate}</a>`).join(' hoặc ');
-                                suggestionHtml = `<span class="text-gray-500 font-normal">Không phải xe này? Thử: ${links}</span>`;
+                                suggestionHtml = `<span class="text-muted-foreground font-normal">Không phải xe này? Thử: ${links}</span>`;
                             }
                             const mergedNotice = mergedTargetPlate
                                 ? `Biển số này đã được liên kết với hồ sơ xe <b>${app.utils.escapeHtml(mergedTargetPlate)}</b>.`
                                 : '';
                             const finalText = [mergedNotice, shootersText, suggestionHtml].filter(Boolean).join('<br>');
                             msg.innerHTML = finalText;
-                            msg.className = "text-xs mt-1 text-black";
+                            msg.className = "text-xs mt-1 text-foreground";
                         } else {
                             unlockUI(); 
                             if (exactVehicle) {
@@ -1243,24 +1243,24 @@ Object.assign(window.app, {
                     const btnBus = document.getElementById('btn-type-bus');
                     const btnCoach = document.getElementById('btn-type-coach');
                     [btnBus, btnCoach].forEach(btn => {
-                        btn.className = "cursor-pointer border border-gray-300 bg-white text-gray-800 rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-all duration-200 group relative" + (app.vehicleLocked ? " opacity-60 cursor-not-allowed" : "");
+                        btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-all duration-200 group relative" + (app.vehicleLocked ? " opacity-60 cursor-not-allowed" : "");
                         const iconBg = btn.querySelector('.icon-bg');
                         iconBg.classList.remove('bg-white/20');
-                        iconBg.classList.add('bg-gray-100');
+                        iconBg.classList.add('bg-muted');
                         iconBg.classList.remove('border-white/30');
                         iconBg.classList.add('border-transparent');
                         const p = btn.querySelector('p');
                         p.classList.remove('text-gray-300');
-                        p.classList.add('text-gray-500');
+                        p.classList.add('text-muted-foreground');
                     });
                     const activeBtn = type === 'bus' ? btnBus : btnCoach;
                     activeBtn.className = "cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-md transition-all duration-200 scale-[1.02]" + (app.vehicleLocked ? " opacity-80 cursor-not-allowed scale-100" : "");
                     const iconActiveBg = activeBtn.querySelector('.icon-bg');
-                    iconActiveBg.classList.remove('bg-gray-100');
+                    iconActiveBg.classList.remove('bg-muted');
                     iconActiveBg.classList.add('bg-white/20');
                     iconActiveBg.classList.remove('border-transparent');
                     iconActiveBg.classList.add('border-white/30');
-                    activeBtn.querySelector('p').classList.remove('text-gray-500');
+                    activeBtn.querySelector('p').classList.remove('text-muted-foreground');
                     activeBtn.querySelector('p').classList.add('text-gray-300');
                     app.upload.toggleRoute(type);
                     app.upload.updateSubmitChecklist && app.upload.updateSubmitChecklist();
@@ -1303,7 +1303,7 @@ Object.assign(window.app, {
                             if (m === mode) {
                                 btn.className = 'relative z-20 px-2 py-2 rounded-lg text-xs font-bold transition-colors duration-200 text-white dark:text-black';
                             } else {
-                                btn.className = 'relative z-20 px-2 py-2 rounded-lg text-xs font-bold transition-colors duration-200 text-gray-600 hover:text-black';
+                                btn.className = 'relative z-20 px-2 py-2 rounded-lg text-xs font-bold transition-colors duration-200 text-foreground hover:text-foreground';
                             }
                         }
                     });
@@ -1315,7 +1315,7 @@ Object.assign(window.app, {
                         } else if (mode === 'basic') {
                             descEl.innerHTML = 'Có dấu chìm tên tài khoản và thanh dấu chìm tiêu chuẩn phía dưới.';
                         } else if (mode === 'advanced') {
-                            descEl.innerHTML = 'Có dấu chìm tên tài khoản và thanh dấu chìm tiêu chuẩn phía dưới cùng công nghệ "Blind watermark" (<a href="https://www.vnbusarchive.io.vn/help/1527674609951047761" target="_blank" class="text-black font-bold underline">tìm hiểu thêm</a>).' +
+                            descEl.innerHTML = 'Có dấu chìm tên tài khoản và thanh dấu chìm tiêu chuẩn phía dưới cùng công nghệ "Blind watermark" (<a href="https://www.vnbusarchive.io.vn/help/1527674609951047761" target="_blank" class="text-foreground font-bold underline">tìm hiểu thêm</a>).' +
                                 '<div class="mt-2.5 p-2.5 rounded-lg bg-red-50 border border-red-500/80 flex items-start gap-2 text-[11px] font-bold text-red-700 leading-snug">' +
                                 '<i class="fa-solid fa-triangle-exclamation text-red-600 shrink-0 mt-0.5 text-xs"></i>' +
                                 '<span>Tính năng SẼ làm giảm chất lượng ảnh lên tới 10% so với thông thường, cân nhắc chỉ sử dụng khi bạn thấy thực sự cần thiết.</span>' +
@@ -1367,7 +1367,7 @@ Object.assign(window.app, {
                     if (isHidden && panel) {
                         panel.classList.remove('hidden');
                         if (btn) {
-                            btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100', 'hover:text-black');
+                            btn.classList.remove('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent', 'hover:text-foreground');
                             btn.classList.add('bg-black', 'text-white', 'border-black');
                         }
                         const currentMode = (typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_mode')) || (app.wmState && app.wmState.mode) || 'basic';
@@ -1625,7 +1625,7 @@ Object.assign(window.app, {
                         const el = document.getElementById(id);
                         if (el) {
                             el.classList.remove('bg-black', 'text-white', 'border-black');
-                            el.classList.add('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100', 'hover:text-black');
+                            el.classList.add('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent', 'hover:text-foreground');
                         }
                     });
                 },
@@ -1637,7 +1637,7 @@ Object.assign(window.app, {
                     if (isHidden && panel) {
                         panel.classList.remove('hidden');
                         if (btn) {
-                            btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100', 'hover:text-black');
+                            btn.classList.remove('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent', 'hover:text-foreground');
                             btn.classList.add('bg-black', 'text-white', 'border-black');
                         }
                     }
@@ -1653,7 +1653,7 @@ Object.assign(window.app, {
                     if (isHidden && panel) {
                         panel.classList.remove('hidden');
                         if (btn) {
-                            btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100', 'hover:text-black');
+                            btn.classList.remove('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent', 'hover:text-foreground');
                             btn.classList.add('bg-black', 'text-white', 'border-black');
                         }
                         app.upload.renderHistogram();
@@ -1706,10 +1706,10 @@ Object.assign(window.app, {
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
                             btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-white text-black dark:bg-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition";
+                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition";
                         } else {
                             btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-white text-black dark:bg-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition";
+                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition";
                         }
                     }
 
@@ -1727,12 +1727,12 @@ Object.assign(window.app, {
                     if (shadowEl) {
                         shadowEl.innerText = `${data.shadowPercent.toFixed(1)}%`;
                         if (data.shadowPercent > 18) shadowEl.className = "text-xs font-bold text-red-600 font-mono";
-                        else shadowEl.className = "text-xs font-bold text-black dark:text-white font-mono";
+                        else shadowEl.className = "text-xs font-bold text-foreground dark:text-white font-mono";
                     }
                     if (highEl) {
                         highEl.innerText = `${data.highlightPercent.toFixed(1)}%`;
                         if (data.highlightPercent > 5) highEl.className = "text-xs font-bold text-red-600 font-mono";
-                        else highEl.className = "text-xs font-bold text-black dark:text-white font-mono";
+                        else highEl.className = "text-xs font-bold text-foreground dark:text-white font-mono";
                     }
                 },
                 currentDenoise: 0,
@@ -1945,7 +1945,7 @@ Object.assign(window.app, {
                         const cIcon = document.getElementById('webrtc-connected-icon');
                         const cTitle = document.getElementById('webrtc-connected-title');
                         const cSub = document.getElementById('webrtc-connected-sub');
-                        if (cIcon) cIcon.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-2xl text-black"></i>';
+                        if (cIcon) cIcon.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-2xl text-foreground"></i>';
                         if (cTitle) cTitle.innerText = 'Đang xử lý ảnh...';
                         if (cSub) cSub.innerText = 'Vui lòng đợi trong giây lát';
                     } else if (dropZone && visualEl) {
@@ -1954,7 +1954,7 @@ Object.assign(window.app, {
                         }
                         const qrWrapper = document.getElementById('qr-btn-wrapper');
                         dropZone.style.pointerEvents = 'none';
-                        visualEl.innerHTML = '<div class="flex flex-col items-center gap-3 py-4"><i class="fa-solid fa-circle-notch fa-spin text-4xl text-black"></i><p class="text-sm font-bold text-gray-600 mt-3">Đang xử lý ảnh, vui lòng đợi...</p></div>';
+                        visualEl.innerHTML = '<div class="flex flex-col items-center gap-3 py-4"><i class="fa-solid fa-circle-notch fa-spin text-4xl text-foreground"></i><p class="text-sm font-bold text-foreground mt-3">Đang xử lý ảnh, vui lòng đợi...</p></div>';
                         if (qrWrapper) qrWrapper.classList.add('hidden');
                     }
                     app.upload.restoreDropZone = () => {
@@ -2053,7 +2053,7 @@ Object.assign(window.app, {
                             const tsOriginal = parseDate(dtOriginal);
                             const tsDigitized = parseDate(dtDigitized);
                             const tsModify = parseDate(dtModify);
-                            const helpLinkHTML = `<br><br><a href="javascript:void(0)" onclick="app.ui.closeAlert(true); setTimeout(() => app.utils.navigate('/help/1516371307481272330'), 300)" class="text-black font-bold hover:text-gray-700 hover:underline transition-colors inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Tìm hiểu thêm & hướng dẫn khắc phục</a>`;
+                            const helpLinkHTML = `<br><br><a href="javascript:void(0)" onclick="app.ui.closeAlert(true); setTimeout(() => app.utils.navigate('/help/1516371307481272330'), 300)" class="text-foreground font-bold hover:text-foreground hover:underline transition-colors inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Tìm hiểu thêm & hướng dẫn khắc phục</a>`;
                             const errExifInvalid = "EXIF ảnh không hợp lệ. Bạn vui lòng chọn file ảnh gốc nhé!" + helpLinkHTML;
                             
 
@@ -3022,13 +3022,13 @@ Object.assign(window.app, {
                                 } else {
                                     errEl.classList.remove('hidden');
                                 }
-                                el.classList.remove('border-gray-300', 'focus:ring-black');
+                                el.classList.remove('border-border', 'focus:ring-black');
                                 el.classList.add('border-red-500', 'focus:ring-red-500');
                             } else {
                                 if (f.id !== 'up-plate') errEl.classList.add('hidden');
                                 else if (errEl.innerText.includes("Vui lòng nhập")) errEl.innerText = "";
                                 el.classList.remove('border-red-500', 'focus:ring-red-500');
-                                el.classList.add('border-gray-300', 'focus:ring-black');
+                                el.classList.add('border-border', 'focus:ring-black');
                             }
                         }
                     });
@@ -3038,12 +3038,12 @@ Object.assign(window.app, {
                     if (provBtn && provErr) {
                         if (!provVal) {
                             provErr.classList.remove('hidden');
-                            provBtn.classList.remove('border-gray-300', 'focus:ring-black');
+                            provBtn.classList.remove('border-border', 'focus:ring-black');
                             provBtn.classList.add('border-red-500', 'focus:ring-red-500');
                         } else {
                             provErr.classList.add('hidden');
                             provBtn.classList.remove('border-red-500', 'focus:ring-red-500');
-                            provBtn.classList.add('border-gray-300', 'focus:ring-black');
+                            provBtn.classList.add('border-border', 'focus:ring-black');
                         }
                     }
                     const typeMsg = document.getElementById('type-msg');
@@ -3074,7 +3074,7 @@ Object.assign(window.app, {
                                     errEl.innerText = "";
                                 }
                                 el.classList.remove('border-red-500', 'focus:ring-red-500');
-                                el.classList.add('border-gray-300', 'focus:ring-black');
+                                el.classList.add('border-border', 'focus:ring-black');
                             };
                             el.addEventListener('blur', () => {
                                 if (!el.value.trim() && !el.readOnly) {
@@ -3086,7 +3086,7 @@ Object.assign(window.app, {
                                     } else {
                                         errEl.classList.remove('hidden');
                                     }
-                                    el.classList.remove('border-gray-300', 'focus:ring-black');
+                                    el.classList.remove('border-border', 'focus:ring-black');
                                     el.classList.add('border-red-500', 'focus:ring-red-500');
                                 } else {
                                     clearError();
@@ -3129,7 +3129,7 @@ Object.assign(window.app, {
                     const dropZone = document.getElementById('drop-zone');
                     if (!pill) return;
                     pill.classList.remove('hidden');
-                    textEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-gray-400"></i>';
+                    textEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
                     try {
                         const { data: profile } = await window.sb.from('profiles').select('reputation_score').eq('id', app.user.id).single();
                         const score = profile?.reputation_score !== undefined ? profile.reputation_score : 100;
@@ -3160,7 +3160,7 @@ Object.assign(window.app, {
                             .neq('status', 'denied')
                             .or(`created_at.gte.${last7AM},status.in.(pending_quality,pending_info,pending)`);
                         app.upload.currentQuota = { limit: limitNum, count: count || 0 };
-                        textEl.classList.remove('text-black', 'text-amber-500', 'text-red-600');
+                        textEl.classList.remove('text-foreground', 'text-amber-500', 'text-red-600');
                         const totalQueueAssumed = app.upload.uploadQueue.length;
                         const realCount = (count || 0) + totalQueueAssumed;
                         
@@ -3171,20 +3171,20 @@ Object.assign(window.app, {
                                 fileInput.disabled = true;
                                 if (btnSubmit) btnSubmit.disabled = true;
                                 fileInput.classList.add('opacity-50', 'cursor-not-allowed');
-                                if (qrBtn) { qrBtn.disabled = true; qrBtn.classList.add('opacity-50', 'cursor-not-allowed'); qrBtn.classList.remove('hover:bg-gray-50'); }
+                                if (qrBtn) { qrBtn.disabled = true; qrBtn.classList.add('opacity-50', 'cursor-not-allowed'); qrBtn.classList.remove('hover:bg-accent'); }
                                 if (dropZone) dropZone.style.pointerEvents = 'none';
                                 textEl.innerText = `Hết slot hôm nay (${realCount}/${limitNum})`;
                             } else if (remaining <= 3) {
                                 textEl.classList.add('text-amber-500');
                                 fileInput.disabled = false;
                                 fileInput.classList.remove('opacity-50', 'cursor-not-allowed');
-                                if (qrBtn) { qrBtn.disabled = false; qrBtn.classList.remove('opacity-50', 'cursor-not-allowed'); qrBtn.classList.add('hover:bg-gray-50'); }
+                                if (qrBtn) { qrBtn.disabled = false; qrBtn.classList.remove('opacity-50', 'cursor-not-allowed'); qrBtn.classList.add('hover:bg-accent'); }
                                 if (dropZone) dropZone.style.pointerEvents = 'auto';
                             } else {
-                                textEl.classList.add('text-black');
+                                textEl.classList.add('text-foreground');
                                 fileInput.disabled = false;
                                 fileInput.classList.remove('opacity-50', 'cursor-not-allowed');
-                                if (qrBtn) { qrBtn.disabled = false; qrBtn.classList.remove('opacity-50', 'cursor-not-allowed'); qrBtn.classList.add('hover:bg-gray-50'); }
+                                if (qrBtn) { qrBtn.disabled = false; qrBtn.classList.remove('opacity-50', 'cursor-not-allowed'); qrBtn.classList.add('hover:bg-accent'); }
                                 if (dropZone) dropZone.style.pointerEvents = 'auto';
                             }
                     } catch (e) {
@@ -3329,7 +3329,7 @@ Object.assign(window.app, {
                                 }
                             } else {
                                 if (reportStatusEl) {
-                                    reportStatusEl.className = "text-gray-500";
+                                    reportStatusEl.className = "text-muted-foreground";
                                     reportStatusEl.innerHTML = `<i class="fa-solid fa-circle-info"></i> Lỗi thiết bị, KHÔNG báo cáo.`;
                                 }
                             }
@@ -4075,10 +4075,10 @@ Object.assign(window.app, {
                 const r = parseFloat(btn.dataset.ratio);
                 if (Math.abs(r - activeRatio) < 0.01) {
                     btn.classList.add('bg-black', 'text-white', 'border-black');
-                    btn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
+                    btn.classList.remove('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent');
                 } else {
                     btn.classList.remove('bg-black', 'text-white', 'border-black');
-                    btn.classList.add('bg-white', 'text-gray-700', 'border-gray-300', 'hover:bg-gray-100');
+                    btn.classList.add('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent');
                 }
             });
         },
@@ -4092,7 +4092,7 @@ Object.assign(window.app, {
             [btnRatio, btnRotate].forEach(btn => {
                 if (!btn) return;
                 btn.classList.remove('bg-black', 'text-white', 'border-black');
-                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
+                btn.classList.add('bg-card', 'text-foreground', 'border-border');
             });
             [ratioControls, rotateControls].forEach(c => {
                 if (!c) return;
@@ -4103,13 +4103,13 @@ Object.assign(window.app, {
             if (tab === 'ratio') {
                 if (btnRatio) {
                     btnRatio.classList.add('bg-black', 'text-white', 'border-black');
-                    btnRatio.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
+                    btnRatio.classList.remove('bg-card', 'text-foreground', 'border-border');
                 }
                 if (ratioControls) { ratioControls.classList.remove('hidden'); ratioControls.classList.add('flex'); }
             } else if (tab === 'rotate') {
                 if (btnRotate) {
                     btnRotate.classList.add('bg-black', 'text-white', 'border-black');
-                    btnRotate.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
+                    btnRotate.classList.remove('bg-card', 'text-foreground', 'border-border');
                 }
                 if (rotateControls) { rotateControls.classList.remove('hidden'); rotateControls.classList.add('flex', 'flex-col'); }
             }
@@ -4148,10 +4148,10 @@ Object.assign(window.app, {
             if (nextMode === 2 && !localStorage.getItem('vnbus_ruler_guide_shown')) {
                 app.ui.showAlert(
                     `<div class="text-left">
-                        <p class="text-sm text-gray-700 mb-2">Xác định 2 điểm xa nhất ngoài cùng bên trái và bên phải của xe (mép xe có thể là bất kỳ bộ phận nào, không tính gương chiếu hậu).</p>
-                        <p class="text-sm text-gray-700 mb-2">Xe được coi là căn giữa chuẩn khi khoảng cách từ mép trái và mép phải của xe đến vạch tâm (0) là tương đương nhau.</p>
-                        <p class="text-sm font-bold text-gray-800 mt-3 mb-1">Lưu ý:</p>
-                        <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1 mb-4">
+                        <p class="text-sm text-foreground mb-2">Xác định 2 điểm xa nhất ngoài cùng bên trái và bên phải của xe (mép xe có thể là bất kỳ bộ phận nào, không tính gương chiếu hậu).</p>
+                        <p class="text-sm text-foreground mb-2">Xe được coi là căn giữa chuẩn khi khoảng cách từ mép trái và mép phải của xe đến vạch tâm (0) là tương đương nhau.</p>
+                        <p class="text-sm font-bold text-foreground mt-3 mb-1">Lưu ý:</p>
+                        <ul class="list-disc pl-5 text-sm text-foreground space-y-1 mb-4">
                             <li><b>Gương chiếu hậu:</b> Dù không tính vào điểm căn mép xe, nhưng gương chiếu hậu vẫn phải hiển thị đầy đủ trong khung hình, không bị cắt mất.</li>
                             <li><b>Khoảng cách:</b> Đảm bảo tổng thể xe không quá gần hoặc quá xa khung hình, góc chụp rõ ràng và thẩm mỹ.</li>
                         </ul>
@@ -4165,7 +4165,7 @@ Object.assign(window.app, {
                         app.crop.updateRulerUI();
                     },
                     null,
-                    { title: "Hướng dẫn sử dụng thước ngang", btnOkText: "Đồng ý", iconHtml: '<i class="fa-solid fa-ruler-horizontal text-xl text-black"></i>' }
+                    { title: "Hướng dẫn sử dụng thước ngang", btnOkText: "Đồng ý", iconHtml: '<i class="fa-solid fa-ruler-horizontal text-xl text-foreground"></i>' }
                 );
                 return;
             }
@@ -4209,10 +4209,10 @@ Object.assign(window.app, {
             const btn = document.getElementById('btn-crop-toggle-ruler');
             if (btn) {
                 if (mode === 0) {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-white dark:bg-black text-black dark:text-white border border-black dark:border-white rounded-md hover:bg-gray-50 dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
+                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground dark:text-white border border-black dark:border-white rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang</span>`;
                 } else {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-black dark:bg-white text-white dark:text-black border border-black dark:border-white rounded-md hover:bg-gray-800 dark:hover:bg-gray-200 font-bold transition flex items-center justify-center";
+                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-black dark:bg-white text-white dark:text-black border border-black dark:border-white rounded-md hover:bg-gray-800 dark:hover:bg-accent font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang <b class="font-mono font-bold">${mode}</b></span><span class="sm:hidden ml-1 font-mono font-bold text-xs leading-none">${mode}</span>`;
                 }
             }
@@ -4488,7 +4488,7 @@ Object.assign(window.app, {
                     if (!btnLight || !btnDark) return;
 
                     const active = 'theme-option cursor-pointer border border-black bg-black text-white rounded-xl p-5 shadow-md transition-all duration-200 flex flex-col items-center justify-center gap-2 scale-[1.02]';
-                    const inactive = 'theme-option cursor-pointer border border-gray-300 bg-white text-gray-800 rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2 scale-100';
+                    const inactive = 'theme-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2 scale-100';
 
                     const cur = app.preference.theme;
                     btnLight.className = cur === 'light' ? active : inactive;
@@ -4520,14 +4520,14 @@ select: (val) => {
                             const p = btn.querySelector('.pref-desc');
                             if (app.preference.tempSelection === type) {
                                 btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-md transition-all duration-200 flex items-start gap-3 scale-[1.02]`;
-                                iconBg.classList.replace('bg-gray-100', 'bg-white'); iconBg.classList.add('text-black');
+                                iconBg.classList.replace('bg-muted', 'bg-card'); iconBg.classList.add('text-foreground');
                                 iconBg.classList.replace('border-transparent', 'border-black');
-                                if (p) p.classList.replace('text-gray-500', 'text-gray-300');
+                                if (p) p.classList.replace('text-muted-foreground', 'text-gray-300');
                             } else {
-                                btn.className = `pref-option cursor-pointer border border-gray-300 bg-white text-gray-800 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-gray-400 transition-all duration-200 flex items-start gap-3 scale-100`;
-                                iconBg.classList.replace('bg-white', 'bg-gray-100'); iconBg.classList.remove('text-black');
+                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:shadow-md hover:border-gray-400 transition-all duration-200 flex items-start gap-3 scale-100`;
+                                iconBg.classList.replace('bg-card', 'bg-muted'); iconBg.classList.remove('text-foreground');
                                 iconBg.classList.replace('border-black', 'border-transparent');
-                                if (p) p.classList.replace('text-gray-300', 'text-gray-500');
+                                if (p) p.classList.replace('text-gray-300', 'text-muted-foreground');
                             }
                         });
                     });
