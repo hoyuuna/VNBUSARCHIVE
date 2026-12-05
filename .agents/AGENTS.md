@@ -4,10 +4,22 @@
 
 ## UI and Color Palette Rules (shadcn/ui Zinc + Frosted-Glass System)
 - **Design System:** Mimic **shadcn/ui (Zinc palette)** across the entire web app, combined with a unified **Frosted-Glass & Pressed-Corner Button System**. The old HoyuUI 3D mechanical tactile style (`border-width: 1.5px`, hard `0 3px 0 0` bottom shadows, `translateY(2px)` press) is **RETIRED**.
+- **Single Source of Truth CSS Architecture (STRICT INVARIANT):**
+  * **Shared Rules (`src/theme-base.css`):** ALL shared component rules (sidebar, frosted-glass buttons, pressed-corners, modals, toast, popovers, tables, inputs, sliders, checkboxes, pagination, tracker) live ONCE in `src/theme-base.css` (imported by `src/input.css`, compiled into `public/tailwind.css` via `node build-core.js`). NEVER duplicate component rules across `light.css` and `dark.css`.
+  * **Symmetrical Token Sheets (`public/css/light.css` & `public/css/dark.css`):** Keep `light.css` and `dark.css` strictly as 1:1 symmetrical token sheets (plus minimal Light/Dark-only specifics such as QR code white-bg protection and inline alert tints).
+  * **Universal Shared Tokens Only (NO "selfish" per-component tokens):** Never invent component-specific variables (e.g., `--dropzone-*`, `--kbd-*`, `--vnb-*`, `--table-head-bg`). Reuse the 5 shared Design System token groups:
+    1. **Core Palette:** `--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive` (and `*-foreground`).
+    2. **Surfaces & Elevation:** `--surface-subtle`, `--surface-hover`, `--radius`, and exactly 3 elevation levels (`--shadow-sm`, `--shadow-md`, `--shadow-lg`).
+    3. **Borders & Ring:** `--border` (structural dividers: cards, tables, modals, sidebar), `--input`, `--border-control` (ALL interactive controls: buttons, dropdown items, dropzones, pagination, sidebar nav), `--border-control-hover`, `--ring`, `--ring-shadow`.
+    4. **Frosted Glass & Primary:** `--glass-blur`, `--glass-radius`, `--glass-bg`, `--glass-bg-hover`, `--glass-subtle`, `--primary-glass-bg`, `--primary-glass-bg-hover`, `--primary-glass-border`, `--primary-muted`, `--primary-overlay`, `--primary-overlay-border`.
+    5. **Semantic Tones:** `--tone-{red,green,blue,amber,purple,pink,teal}` with `-hover`, `-border`, `-soft`, `-text`.
+  * **Semantic Tailwind Classes Only:** Always use the semantic classes mapped in `src/input.css` (`@theme inline`): `bg-background`, `bg-card`, `bg-muted`, `bg-secondary`, `text-foreground`, `text-muted-foreground`, `border-border`, `hover:bg-accent`, `hover:text-foreground`, `hover:border-ring`. Do NOT introduce hardcoded light-only classes (`bg-white`, `bg-gray-50/100/200`, `text-black`, `text-gray-400..900`, `border-gray-100/200/300`) in `_core.html` or `src/js/`.
+  * **LightningCSS `backdrop-filter` Invariant:** Whenever writing `backdrop-filter` in `src/theme-base.css` or CSS compiled by Tailwind v4, ALWAYS put `-webkit-backdrop-filter` BEFORE unprefixed `backdrop-filter` (otherwise LightningCSS strips the unprefixed property).
+  * **No Shadow Border Hijacking:** Never override `border-color` on `.shadow-*` utility classes; borders are governed solely by `--border`, `--border-control`, and `--tone-*-border`.
 - **Color Palette & CSS Tokens (`public/css/light.css` & `public/css/dark.css`):**
-  * **Light Mode:** `--background: #ffffff`, `--foreground: #09090b`, `--card: #ffffff`, `--muted: #f4f4f5`, `--muted-foreground: #71717a`, `--accent: #f4f4f5`, `--border: #e4e4e7`, `--input: #e4e4e7`, `--primary: #18181b`, `--primary-foreground: #fafafa`, `--ring: #a1a1aa` (soft focus ring `0 0 0 3px rgba(24, 24, 27, 0.08)`).
-  * **Dark Mode:** `--background: #09090b`, `--foreground: #fafafa`, `--card: #09090b`, `--muted: #27272a`, `--muted-foreground: #a1a1aa`, `--accent: #27272a`, `--border: #27272a`, `--input: #27272a`, `--primary: #fafafa`, `--primary-foreground: #18181b`, `--ring: #52525b` (soft focus ring `0 0 0 3px rgba(161, 161, 170, 0.12)`).
-  * Use monochrome zinc/black/white/gray for standard UI; reserve semantic colors (red, green, blue, amber) for alerts, status badges, and destructive/confirmation actions.
+  * **Light Mode:** `--background: #ffffff`, `--foreground: #09090b`, `--card: #ffffff`, `--muted: #f4f4f5`, `--muted-foreground: #71717a`, `--accent: #f4f4f5`, `--border: #e4e4e7`, `--border-control: #d4d4d8`, `--primary: #18181b`, `--primary-foreground: #fafafa`, `--ring: #a1a1aa` (`--ring-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08)`).
+  * **Dark Mode:** `--background: #09090b`, `--foreground: #fafafa`, `--card: #09090b`, `--muted: #27272a`, `--muted-foreground: #a1a1aa`, `--accent: #27272a`, `--border: #27272a`, `--border-control: #3f3f46`, `--primary: #fafafa`, `--primary-foreground: #18181b`, `--ring: #52525b` (`--ring-shadow: 0 0 0 3px rgba(161, 161, 170, 0.12)`).
+  * Use monochrome zinc/black/white/gray for standard UI; reserve semantic tones (`--tone-*`) for alerts, status badges, and destructive/confirmation actions.
 - **Unified Frosted-Glass & Pressed-Corner Buttons:**
   * **Glassmorphism:** Every standard, primary, sidebar, and semantic colored button uses a single-hue translucent background with `backdrop-filter: blur(12px–14px)` and a matching `1px solid` border:
     - Normal / neutral buttons: Light `rgba(255, 255, 255, 0.76)` + `#d4d4d8` border; Dark `rgba(24, 24, 27, 0.72)` + `#3f3f46` border.
@@ -44,7 +56,7 @@
 
 ## Frontend Build & Payload Invariant
 - All core frontend logic resides in `src/js/` (14 files, `00_core.js` through `page_map.js`) and the HTML template `_core.html` at the project root.
-- Whenever ANY file inside `src/js/` or `_core.html` is modified, you **MUST run `node build-core.js`** immediately.
+- Whenever ANY file inside `src/js/`, `src/input.css`, `src/theme-base.css`, or `_core.html` is modified, you **MUST run `node build-core.js`** immediately.
 - `node build-core.js` performs the following (see `build-core.js`):
   * Concatenates `src/js/*.js` in the fixed order defined in the script into `public/app.js` (plain text, not Base64).
   * Writes the rendered page to `public/index.html`, injecting `<script src="/app.js?v=<cacheBuster>">` before `</body>` and replacing the `BUILD_VERSION_PLACEHOLDER` token in theme CSS links.
