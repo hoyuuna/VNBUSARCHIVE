@@ -2702,12 +2702,15 @@ window.app.routePath = {
         }
 
         if (btnFwd && btnRet) {
+            const activeCls = 'flex-1 py-2.5 px-4 rounded-md bg-black text-white text-xs sm:text-sm font-bold shadow-sm transition text-center';
+            const inactiveCls = 'flex-1 py-2.5 px-4 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs sm:text-sm font-bold transition text-center';
+            const disCls = ' opacity-30 cursor-not-allowed pointer-events-none';
             if (dir === 'forward') {
-                btnFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 text-center font-bold';
-                btnRet.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 text-center font-bold';
+                btnFwd.className = activeCls + (btnFwd.disabled ? disCls : '');
+                btnRet.className = inactiveCls + (btnRet.disabled ? disCls : '');
             } else {
-                btnRet.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 text-center font-bold';
-                btnFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 text-center font-bold';
+                btnRet.className = activeCls + (btnRet.disabled ? disCls : '');
+                btnFwd.className = inactiveCls + (btnFwd.disabled ? disCls : '');
             }
         }
         app.routePath.drawViewRoute();
@@ -2812,7 +2815,7 @@ window.app.routePath = {
         }
         if (listBody) {
             if (visibleStops.length === 0) {
-                listBody.innerHTML = '<div class="text-xs text-muted-foreground italic py-2 text-center">Chưa có điểm dừng cho chiều này.</div>';
+                listBody.innerHTML = '<div class="text-xs text-muted-foreground italic py-4 text-center">Chưa có điểm dừng cho chiều này.</div>';
             } else {
                 let vIdx = 0;
                 listBody.innerHTML = stops.map((s) => {
@@ -2820,9 +2823,9 @@ window.app.routePath = {
                     const stopIdx = vIdx;
                     vIdx++;
                     return `
-                        <div class="flex items-center gap-2 p-2 rounded bg-card dark:bg-black border border-border dark:border-zinc-800 text-xs cursor-pointer hover:border-black dark:hover:border-white transition" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
+                        <div class="flex items-center gap-3 px-4 py-2.5 text-xs cursor-pointer hover:bg-accent transition-colors" onclick="app.routePath.openExpandedViewAndFocus(${s.lat}, ${s.lng}, ${stopIdx})">
                             <span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background-color: ${routeColor};">${vIdx}</span>
-                            <span class="font-bold text-foreground dark:text-white truncate flex-1">${app.utils.escapeHtml(s.name)}</span>
+                            <span class="font-medium text-foreground truncate flex-1">${app.utils.escapeHtml(s.name)}</span>
                         </div>
                     `;
                 }).join('');

@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796482267341" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796483036583" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2032,7 +2032,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796482267341" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796483036583" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -6461,46 +6461,42 @@ html.theme-dark .ct-icon {
                         <div id="route-map-wrapper" class="hidden">
                             <!-- Dòng 1: Tiêu đề -->
                             <div class="mb-2.5">
-                                <h3 class="font-bold text-xs uppercase text-foreground dark:text-white tracking-wider px-1 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-map-location-dot"></i> Lộ trình
+                                <h3 class="font-bold text-xs uppercase text-foreground tracking-wider px-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-map-location-dot text-muted-foreground"></i> Lộ trình
                                 </h3>
                             </div>
 
-                            <!-- Dòng 2: Nút chuyển chiều đi / về riêng 1 dòng ở dưới tiêu đề (Sliding Pill Animation) -->
-                            <div class="mb-3">
-                                <div class="relative w-full flex rounded-md border border-black dark:border-white p-0.5 bg-card dark:bg-black text-xs font-bold select-none overflow-hidden">
-                                    <!-- Nền trượt (Sliding Pill Indicator) -->
-                                    <div id="route-dir-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded bg-black dark:bg-white transition-transform duration-250 ease-out pointer-events-none"></div>
-                                    <button type="button" id="btn-route-dir-forward" onclick="app.routePath.switchDirection('forward')" class="relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 text-center font-bold">
-                                        Chiều đi
-                                    </button>
-                                    <button type="button" id="btn-route-dir-return" onclick="app.routePath.switchDirection('return')" class="relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 text-center font-bold">
-                                        Chiều về
-                                    </button>
-                                </div>
+                            <!-- Dòng 2: Cặp nút chuyển chiều đi / về (Frosted-Glass Pressed-Corner) -->
+                            <div class="flex gap-1 mb-3">
+                                <button type="button" id="btn-route-dir-forward" onclick="app.routePath.switchDirection('forward')" class="flex-1 py-2.5 px-4 rounded-md bg-black text-white text-xs sm:text-sm font-bold shadow-sm transition text-center">
+                                    Chiều đi
+                                </button>
+                                <button type="button" id="btn-route-dir-return" onclick="app.routePath.switchDirection('return')" class="flex-1 py-2.5 px-4 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs sm:text-sm font-bold transition text-center">
+                                    Chiều về
+                                </button>
                             </div>
 
                             <!-- Khung chứa Leaflet Map (Thumbnail cố định: chỉ hiện overview, bấm vào để mở bản đồ chi tiết) -->
-                            <div class="w-full h-64 sm:h-80 md:h-96 rounded-lg border border-black dark:border-white overflow-hidden relative mb-3 bg-muted dark:bg-zinc-900 group cursor-pointer" onclick="app.routePath.openExpandedView()">
+                            <div class="w-full h-64 sm:h-80 md:h-96 rounded-xl border border-border shadow-sm overflow-hidden relative mb-3 bg-muted group cursor-pointer" onclick="app.routePath.openExpandedView()">
                                 <div id="route-leaflet-map" class="w-full h-full z-0 pointer-events-none"></div>
-                                <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/75 to-transparent flex items-center justify-center pointer-events-none z-10 transition-opacity group-hover:opacity-90">
+                                <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/45 to-transparent flex items-end justify-center pb-2.5 pointer-events-none z-10 transition-opacity group-hover:opacity-95">
                                     <span class="text-white text-[11px] font-semibold tracking-wide drop-shadow-sm flex items-center gap-1.5">
-                                        <i class="fa-solid fa-expand text-[10px] opacity-80"></i> Nhấn để xem chi tiết
+                                        <i class="fa-solid fa-expand text-[10px] opacity-85"></i> Nhấn để xem chi tiết
                                     </span>
                                 </div>
                             </div>
                             <!-- Danh sách điểm dừng (Collapsible) -->
-                            <div class="border border-black dark:border-white rounded-lg p-3 bg-card dark:bg-[#18181b] mb-3">
-                                <button type="button" onclick="app.routePath.toggleStopList()" class="w-full flex items-center justify-between text-xs font-bold text-foreground dark:text-white uppercase tracking-wider text-left">
+                            <div class="border border-border rounded-xl bg-card shadow-sm overflow-hidden mb-3">
+                                <button type="button" onclick="app.routePath.toggleStopList()" class="w-full flex items-center justify-between px-4 py-3 text-xs font-bold text-foreground uppercase tracking-wider text-left bg-transparent border-0 rounded-none hover:bg-accent/60 transition-colors">
                                     <span id="route-stops-summary">0 điểm dừng</span>
                                     <i id="route-stops-chevron" class="fa-solid fa-chevron-down text-muted-foreground transition-transform duration-200"></i>
                                 </button>
-                                <div id="route-stops-list-body" class="hidden mt-3 max-h-48 overflow-y-auto space-y-1.5 custom-scrollbar pr-1"></div>
+                                <div id="route-stops-list-body" class="hidden border-t border-border max-h-64 overflow-y-auto divide-y divide-border custom-scrollbar"></div>
                             </div>
 
-                            <!-- Nút sửa lộ trình to ở dưới dropdown danh sách -->
+                            <!-- Nút sửa lộ trình ở dưới danh sách -->
                             <div>
-                                <button type="button" onclick="app.routePath.openEditor()" class="w-full py-3 px-4 bg-card dark:bg-black border border-black dark:border-white text-foreground dark:text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-accent dark:hover:bg-zinc-800 transition flex items-center justify-center gap-2">
+                                <button type="button" onclick="app.routePath.openEditor()" class="w-full py-3 px-4 bg-card border border-border text-foreground text-xs sm:text-sm font-bold rounded-md hover:bg-accent transition shadow-sm flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-route"></i> Chỉnh sửa lộ trình & điểm dừng tuyến này
                                 </button>
                             </div>
@@ -6508,7 +6504,7 @@ html.theme-dark .ct-icon {
 
                         <!-- Nút Thêm lộ trình khi CHƯA có dữ liệu -->
                         <div id="route-map-empty-state" class="hidden">
-                            <button type="button" onclick="app.routePath.openEditor()" class="w-full py-3 px-4 bg-card dark:bg-black border border-black dark:border-white text-foreground dark:text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-accent dark:hover:bg-zinc-800 transition flex items-center justify-center gap-2">
+                            <button type="button" onclick="app.routePath.openEditor()" class="w-full py-3 px-4 bg-card border border-border text-foreground text-xs sm:text-sm font-bold rounded-md hover:bg-accent transition shadow-sm flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-map-location-dot"></i> Cập nhật lộ trình & điểm dừng tuyến này
                             </button>
                         </div>
@@ -8581,7 +8577,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.9a93663d12e1.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.5c77e7cafa5d.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
