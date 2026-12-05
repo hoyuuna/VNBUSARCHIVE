@@ -866,7 +866,7 @@ Object.assign(window.app, {
                     grid.innerHTML = `
                         ${historyHtml}
                         <div id="search-trending-section" class="col-span-full mb-8">
-                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up text-muted-foreground"></i> Phổ biến gần đây</h3>
+                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Phổ biến gần đây</h3>
                             <div class="flex flex-col gap-2">
                                 ${trendingRows}
                             </div>

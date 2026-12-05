@@ -693,7 +693,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                         `}).join("");e.innerHTML=`
                         ${s}
                         <div id="search-trending-section" class="col-span-full mb-8">
-                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up text-muted-foreground"></i> Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
+                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
                             <div class="flex flex-col gap-2">
                                 ${d}
                             </div>
