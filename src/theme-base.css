@@ -72,9 +72,7 @@ footer {
 
 /* 4. Floating Collapsible Sidebar & Top Controls */
 #vnb-sidebar {
-    background-color: var(--glass-surface) !important;
-    -webkit-backdrop-filter: var(--glass-blur) !important;
-    backdrop-filter: var(--glass-blur) !important;
+    background-color: var(--background) !important;
     border: 1px solid var(--border) !important;
     box-shadow: var(--shadow-lg) !important;
     color: var(--foreground) !important;
@@ -194,9 +192,7 @@ div[id$="-modal"]:not(.hidden) {
 #qr-login-confirm-content, #advanced-filter-content, #achievement-content, #operator-edit-content,
 #model-edit-content, #route-edit-content, #route-selector-content, #route-delete-content, #fav-photo-content,
 #manager-edit-content, #email-verify-content, #bio-edit-content, #route-path-editor-content, #route-stop-edit-content {
-    background-color: var(--glass-surface) !important;
-    -webkit-backdrop-filter: var(--glass-blur) !important;
-    backdrop-filter: var(--glass-blur) !important;
+    background-color: var(--background) !important;
     border: 1px solid var(--border) !important;
     border-radius: var(--radius-lg) !important;
     box-shadow: var(--shadow-lg) !important;
@@ -225,14 +221,14 @@ div[id$="-modal"]:not(.hidden) {
     background-color: var(--glass-subtle) !important;
 }
 
-/* 7. Popovers & Dropdowns (frosted glass container + control borders + pressed corners) */
+/* 7. Popovers & Dropdowns (solid container + control borders + pressed corners) */
 .suggestion-box,
 .filter-menu,
 .dropdown-menu {
     border: 1px solid var(--border) !important;
-    background-color: var(--glass-surface) !important;
-    -webkit-backdrop-filter: var(--glass-blur) !important;
-    backdrop-filter: var(--glass-blur) !important;
+    background-color: var(--popover) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
     color: var(--popover-foreground) !important;
     border-radius: var(--radius) !important;
     padding: 6px !important;
