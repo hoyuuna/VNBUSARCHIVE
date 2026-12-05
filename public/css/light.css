@@ -758,9 +758,11 @@ select:focus {
 #set-menu-account button.bg-black,
 #set-menu-docs button.bg-black,
 #newsboard-toc button.bg-black {
-    background-color: var(--primary) !important;
+    background-color: rgba(24, 24, 27, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(24, 24, 27, 0.9) !important;
 }
 #set-menu-main button.bg-black i,
 #set-menu-account button.bg-black i,
@@ -777,11 +779,13 @@ select:focus {
 #set-menu-account button.border-transparent,
 #set-menu-docs button.border-transparent {
     border: 1px solid var(--border) !important;
-    background-color: var(--background) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
 }
 #set-menu-account button.border-transparent:hover,
 #set-menu-docs button.border-transparent:hover {
-    background-color: var(--accent) !important;
+    background-color: rgba(244, 244, 245, 0.92) !important;
 }
 
 /* 14. Photo Detail & Fav Photo */
@@ -812,29 +816,35 @@ select:focus {
     background-color: var(--accent) !important;
 }
 #admin button.bg-black {
-    background-color: var(--primary) !important;
+    background-color: rgba(24, 24, 27, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(24, 24, 27, 0.9) !important;
 }
 #admin button.bg-black:hover {
-    background-color: rgba(24, 24, 27, 0.9) !important;
+    background-color: rgba(24, 24, 27, 0.92) !important;
 }
 
 #adm-photo-grid-toggle-bar button,
 #adm-tab-requests, #adm-tab-delete, #adm-tab-comments, #adm-tab-manager {
     border: 1px solid var(--border) !important;
-    background-color: var(--background) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--foreground) !important;
 }
 #adm-photo-grid-toggle-bar button:hover,
 #adm-tab-requests:hover, #adm-tab-delete:hover, #adm-tab-comments:hover, #adm-tab-manager:hover {
-    background-color: var(--accent) !important;
+    background-color: rgba(244, 244, 245, 0.92) !important;
     color: var(--accent-foreground) !important;
 }
 #adm-photo-grid-toggle-bar button.bg-black {
-    background-color: var(--primary) !important;
+    background-color: rgba(24, 24, 27, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(24, 24, 27, 0.9) !important;
 }
 #adm-photo-grid-toggle-bar button.bg-black i,
 #adm-photo-grid-toggle-bar button.bg-black b {
@@ -868,22 +878,26 @@ select:focus {
     }
 }
 #btn-crop-toggle-ruler.bg-black {
-    background-color: var(--primary) !important;
+    background-color: rgba(24, 24, 27, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(24, 24, 27, 0.9) !important;
 }
 #btn-crop-toggle-ruler.bg-black:hover {
-    background-color: rgba(24, 24, 27, 0.9) !important;
+    background-color: rgba(24, 24, 27, 0.92) !important;
 }
 #btn-crop-toggle-ruler.bg-black * {
     color: var(--primary-foreground) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black) {
-    background-color: var(--background) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--foreground) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black):hover {
-    background-color: var(--accent) !important;
+    background-color: rgba(244, 244, 245, 0.92) !important;
 }
 #btn-crop-toggle-ruler:not(.bg-black) * {
     color: var(--foreground) !important;
@@ -933,11 +947,13 @@ select:focus {
 }
 #btn-manager-add-blur {
     border: 1px solid var(--border) !important;
-    background-color: var(--background) !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--foreground) !important;
 }
 #btn-manager-add-blur:hover {
-    background-color: var(--accent) !important;
+    background-color: rgba(244, 244, 245, 0.92) !important;
 }
 
 .admin-card {
@@ -962,16 +978,20 @@ select:focus {
 .page-btn {
     border: 1px solid var(--border) !important;
     color: var(--foreground) !important;
-    background-color: var(--background) !important;
-    border-radius: 0.375rem !important;
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-radius: 10px !important;
 }
 .page-btn:hover:not(:disabled):not(.active) {
-    background-color: var(--accent) !important;
+    background-color: rgba(244, 244, 245, 0.92) !important;
 }
 .page-btn.active, .page-btn.active:hover {
-    background: var(--primary) !important;
+    background-color: rgba(24, 24, 27, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(24, 24, 27, 0.9) !important;
 }
 .page-btn.dots {
     border: none !important;
@@ -1124,9 +1144,11 @@ input:disabled, select:disabled, textarea:disabled {
 }
 
 .selected-route-card {
-    background-color: var(--primary) !important;
+    background-color: rgba(24, 24, 27, 0.8) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
     color: var(--primary-foreground) !important;
-    border-color: var(--primary) !important;
+    border-color: rgba(24, 24, 27, 0.9) !important;
 }
 .selected-route-card span:not(.route-status-badge),
 .selected-route-card i {
@@ -1270,4 +1292,71 @@ input:disabled, select:disabled, textarea:disabled {
     background-color: rgba(113, 113, 122, 0.1) !important;
     border-color: #d4d4d8 !important;
     color: #71717a !important;
+}
+
+/* 25. Universal Frosted-Glass Guarantee for ALL Buttons (Light Mode) */
+:is(
+    button,
+    a.border,
+    a.bg-black,
+    a[class^="bg-"]:not(.bg-transparent),
+    a[class*=" bg-"]:not(.bg-transparent),
+    .page-btn:not(.dots),
+    .vnb-nav-btn,
+    .pref-option,
+    .donate-preset-btn,
+    .route-selector-item,
+    .selected-route-card,
+    #btn-type-bus,
+    #btn-type-coach,
+    #home-supporters-action-card
+):not(.bg-transparent):not(.underline):not(.nav-link):not(.vnb-pill-icon):not(.vnb-mobile-close):not(.tab-btn):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(#page-search-box button) {
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+}
+:is(button, a).rounded-full:is(.border, .bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-200):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *) {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    border-color: #d4d4d8 !important;
+}
+:is(button, a).rounded-full:is(.border, .bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-200):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(:disabled):hover {
+    background-color: rgba(244, 244, 245, 0.92) !important;
+}
+:is(button, a):is(.bg-red-50, .bg-red-100):not(.filter-menu *):not(.dropdown-menu *) {
+    background-color: rgba(254, 226, 226, 0.72) !important;
+}
+:is(button, a):is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(.filter-menu *):not(.dropdown-menu *) {
+    background-color: rgba(220, 252, 231, 0.72) !important;
+}
+:is(button, a):is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):not(.filter-menu *):not(.dropdown-menu *) {
+    background-color: rgba(219, 234, 254, 0.72) !important;
+}
+:is(button, a):is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):not(.filter-menu *):not(.dropdown-menu *) {
+    background-color: rgba(254, 243, 199, 0.72) !important;
+}
+:is(button, a):is(.bg-purple-50, .bg-purple-100, .bg-violet-50, .bg-violet-100):not(.filter-menu *):not(.dropdown-menu *) {
+    background-color: rgba(243, 232, 255, 0.72) !important;
+}
+:is(button, a):is(.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600) {
+    background-color: rgba(147, 51, 234, 0.78) !important;
+    border-color: rgba(192, 132, 252, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600):not(:disabled):hover {
+    background-color: rgba(126, 34, 206, 0.92) !important;
+}
+:is(button, a):is(.bg-pink-500, .bg-pink-600, .bg-rose-500, .bg-rose-600) {
+    background-color: rgba(219, 39, 119, 0.78) !important;
+    border-color: rgba(244, 114, 182, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-pink-500, .bg-pink-600, .bg-rose-500, .bg-rose-600):not(:disabled):hover {
+    background-color: rgba(190, 24, 93, 0.92) !important;
+}
+:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600) {
+    background-color: rgba(13, 148, 136, 0.78) !important;
+    border-color: rgba(45, 212, 191, 0.55) !important;
+    color: #ffffff !important;
+}
+:is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600):not(:disabled):hover {
+    background-color: rgba(15, 118, 110, 0.92) !important;
 }
