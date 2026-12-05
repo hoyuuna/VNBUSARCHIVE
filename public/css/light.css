@@ -1,11 +1,11 @@
 /* ==========================================================================
-   VNBUSARCHIVE - LIGHT THEME TOKENS
-   Shared component rules live in src/theme-base.css (compiled into tailwind.css).
-   This file only defines Light Mode CSS variables and minimal Light-only rules.
+   VNBUSARCHIVE - LIGHT THEME DESIGN TOKENS
+   Universal Design System tokens shared across the entire web app.
+   Component rules live in src/theme-base.css (compiled into tailwind.css).
    ========================================================================== */
 
 :root {
-    /* Core shadcn/ui Zinc Palette */
+    /* 1. Core Palette (shadcn/ui Zinc Standard) */
     --background: #ffffff;
     --foreground: #09090b;
     --card: #ffffff;
@@ -22,146 +22,87 @@
     --accent-foreground: #18181b;
     --destructive: #ef4444;
     --destructive-foreground: #fafafa;
+    --bg-body-color: var(--background);
+
+    /* 2. Surfaces, Radius & Elevation (3 shared levels) */
+    --surface-subtle: #f4f4f5;
+    --surface-hover: rgba(244, 244, 245, 0.5);
+    --radius: 0.5rem;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
+
+    /* 3. Shared Borders & Focus Ring */
     --border: #e4e4e7;
-    --input: #e4e4e7;
+    --input: var(--border);
+    --border-control: #d4d4d8;
+    --border-control-hover: #a1a1aa;
     --ring: #a1a1aa;
     --ring-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
-    --radius: 0.5rem;
-    --bg-body-color: #ffffff;
 
-    /* Elevation & Surface Tokens */
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-    --shadow-xl: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
-    --shadow-modal: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
-    --shadow-popover: 0 8px 24px -4px rgba(0, 0, 0, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.05);
-    --shadow-sidebar: 0 4px 20px -2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow-glass: 0 4px 12px rgba(0, 0, 0, 0.08);
-    --surface-glass: rgba(255, 255, 255, 0.8);
-    --surface-subtle-glass: rgba(244, 244, 245, 0.75);
-    --surface-disabled: var(--muted);
-    --table-head-bg: #fafafa;
-    --table-row-hover: rgba(244, 244, 245, 0.5);
-    --admin-card-header-bg: #f4f4f5;
-    --hist-stat-bg: var(--muted);
+    /* 4. Frosted Glass & Primary Controls (shared by buttons, pills, toasts, sidebar) */
+    --glass-blur: blur(14px);
+    --glass-radius: 10px;
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-bg-hover: rgba(244, 244, 245, 0.92);
+    --glass-subtle: rgba(244, 244, 245, 0.75);
+    --primary-glass-bg: rgba(24, 24, 27, 0.86);
+    --primary-glass-bg-hover: rgba(24, 24, 27, 0.96);
+    --primary-glass-border: rgba(24, 24, 27, 0.9);
+    --primary-muted: #d4d4d8;
+    --primary-overlay: rgba(255, 255, 255, 0.16);
+    --primary-overlay-border: rgba(255, 255, 255, 0.28);
 
-    /* Scrollbar */
-    --scrollbar-track: #f4f4f5;
-    --scrollbar-thumb: #d4d4d8;
-    --scrollbar-thumb-hover: #a1a1aa;
+    /* 5. Semantic Tones (shared by colored buttons, alerts, logout hover, status tracker) */
+    --tone-red: rgba(220, 38, 38, 0.8);
+    --tone-red-hover: rgba(185, 28, 28, 0.92);
+    --tone-red-border: rgba(220, 38, 38, 0.55);
+    --tone-red-soft: rgba(254, 226, 226, 0.8);
+    --tone-red-text: #dc2626;
 
-    /* Sidebar & Popover Item Tokens */
-    --nav-text: #52525b;
-    --nav-text-hover: #09090b;
-    --nav-logout-hover-bg: rgba(254, 242, 242, 0.92);
-    --nav-logout-hover-border: #fca5a5;
-    --nav-logout-hover-color: #dc2626;
-    --kbd-bg: #f4f4f5;
-    --kbd-border: #e4e4e7;
-    --kbd-color: #71717a;
-    --kbd-active-bg: rgba(255, 255, 255, 0.16);
-    --kbd-active-border: rgba(255, 255, 255, 0.25);
-    --popover-item-bg: #ffffff;
-    --popover-item-border: #d4d4d8;
-    --popover-item-hover-bg: #f4f4f5;
-    --popover-item-hover-border: #a1a1aa;
+    --tone-green: rgba(22, 163, 74, 0.8);
+    --tone-green-hover: rgba(21, 128, 61, 0.92);
+    --tone-green-border: rgba(22, 163, 74, 0.55);
+    --tone-green-soft: rgba(220, 252, 231, 0.8);
+    --tone-green-text: #16a34a;
 
-    /* Dropzone & Inverted Primary Sub-Elements */
-    --dropzone-bg: #f4f4f5;
-    --dropzone-border: #d4d4d8;
-    --dropzone-hover-bg: #e4e4e7;
-    --dropzone-hover-border: #a1a1aa;
-    --dropzone-icon-bg: #ffffff;
-    --dropzone-icon-border: #e4e4e7;
-    --dropzone-icon-color: #52525b;
-    --primary-muted-text: #d4d4d8;
-    --primary-icon-bg: rgba(255, 255, 255, 0.15);
-    --primary-icon-border: rgba(255, 255, 255, 0.25);
-    --selected-route-btn-border: rgba(255, 255, 255, 0.35);
+    --tone-blue: rgba(37, 99, 235, 0.8);
+    --tone-blue-hover: rgba(29, 78, 216, 0.92);
+    --tone-blue-border: rgba(37, 99, 235, 0.55);
+    --tone-blue-soft: rgba(219, 234, 254, 0.8);
 
-    /* Canonical Unified Frosted-Glass Button Tokens */
-    --btn-blur: blur(14px);
-    --btn-radius: 10px;
-    --btn-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    --btn-neutral-bg: rgba(255, 255, 255, 0.8);
-    --btn-neutral-bg-hover: rgba(244, 244, 245, 0.92);
-    --btn-neutral-border: #d4d4d8;
-    --btn-neutral-border-hover: #a1a1aa;
-    --btn-primary-bg: rgba(24, 24, 27, 0.86);
-    --btn-primary-bg-hover: rgba(24, 24, 27, 0.96);
-    --btn-primary-border: rgba(24, 24, 27, 0.9);
-    --btn-red-bg: rgba(220, 38, 38, 0.8);
-    --btn-red-bg-hover: rgba(185, 28, 28, 0.92);
-    --btn-red-border: rgba(220, 38, 38, 0.6);
-    --btn-green-bg: rgba(22, 163, 74, 0.8);
-    --btn-green-bg-hover: rgba(21, 128, 61, 0.92);
-    --btn-green-border: rgba(22, 163, 74, 0.6);
-    --btn-blue-bg: rgba(37, 99, 235, 0.8);
-    --btn-blue-bg-hover: rgba(29, 78, 216, 0.92);
-    --btn-blue-border: rgba(37, 99, 235, 0.6);
-    --btn-amber-bg: rgba(217, 119, 6, 0.8);
-    --btn-amber-bg-hover: rgba(180, 83, 9, 0.92);
-    --btn-amber-border: rgba(217, 119, 6, 0.6);
-    --btn-purple-bg: rgba(147, 51, 234, 0.8);
-    --btn-purple-bg-hover: rgba(126, 34, 206, 0.92);
-    --btn-purple-border: rgba(147, 51, 234, 0.6);
-    --btn-pink-bg: rgba(219, 39, 119, 0.8);
-    --btn-pink-bg-hover: rgba(190, 24, 93, 0.92);
-    --btn-pink-border: rgba(219, 39, 119, 0.6);
-    --btn-teal-bg: rgba(13, 148, 136, 0.8);
-    --btn-teal-bg-hover: rgba(15, 118, 110, 0.92);
-    --btn-teal-border: rgba(13, 148, 136, 0.6);
-    --btn-tint-red: rgba(254, 226, 226, 0.8);
-    --btn-tint-green: rgba(220, 252, 231, 0.8);
-    --btn-tint-blue: rgba(219, 234, 254, 0.8);
-    --btn-tint-amber: rgba(254, 243, 199, 0.8);
-    --btn-tint-purple: rgba(243, 232, 255, 0.8);
+    --tone-amber: rgba(217, 119, 6, 0.8);
+    --tone-amber-hover: rgba(180, 83, 9, 0.92);
+    --tone-amber-border: rgba(217, 119, 6, 0.55);
+    --tone-amber-soft: rgba(254, 243, 199, 0.8);
+    --tone-amber-text: #ca8a04;
 
-    /* Photo Status Tracker Tokens */
-    --tracker-green-bg: rgba(34, 197, 94, 0.14);
-    --tracker-green-border: rgba(34, 197, 94, 0.35);
-    --tracker-green-color: #16a34a;
-    --tracker-yellow-bg: rgba(234, 179, 8, 0.15);
-    --tracker-yellow-border: rgba(234, 179, 8, 0.4);
-    --tracker-yellow-color: #ca8a04;
-    --tracker-red-bg: rgba(239, 68, 68, 0.14);
-    --tracker-red-border: rgba(239, 68, 68, 0.35);
-    --tracker-red-color: #dc2626;
-    --tracker-gray-bg: rgba(113, 113, 122, 0.1);
-    --tracker-gray-border: #d4d4d8;
-    --tracker-gray-color: #71717a;
-    --tracker-arrow-color: #a1a1aa;
+    --tone-purple: rgba(147, 51, 234, 0.8);
+    --tone-purple-hover: rgba(126, 34, 206, 0.92);
+    --tone-purple-border: rgba(147, 51, 234, 0.55);
+    --tone-purple-soft: rgba(243, 232, 255, 0.8);
+
+    --tone-pink: rgba(219, 39, 119, 0.8);
+    --tone-pink-hover: rgba(190, 24, 93, 0.92);
+    --tone-pink-border: rgba(219, 39, 119, 0.55);
+
+    --tone-teal: rgba(13, 148, 136, 0.8);
+    --tone-teal-hover: rgba(15, 118, 110, 0.92);
+    --tone-teal-border: rgba(13, 148, 136, 0.55);
 }
 
 /* Light-only specifics */
-#auth #auth-msg {
-    background-color: #fef2f2 !important;
-}
-.pref-option.bg-black > div:first-child {
-    background-color: rgba(255, 255, 255, 0.15) !important;
-    border-color: rgba(255, 255, 255, 0.25) !important;
-}
-.pref-option.bg-black > div:first-child i {
-    color: var(--primary-foreground) !important;
-}
-.wm-draggable.wm-black,
-.wm-draggable.wm-black * {
-    color: black !important;
-}
-#zoom-toolbar button:hover {
-    color: var(--primary-foreground) !important;
-}
-#admin button:hover,
-#admin button.bg-card:hover {
-    background-color: var(--accent) !important;
-}
+#auth #auth-msg { background-color: #fef2f2 !important; }
+.wm-draggable.wm-black, .wm-draggable.wm-black * { color: #000000 !important; }
+#zoom-toolbar button:hover { color: var(--primary-foreground) !important; }
+#admin button:hover, #admin button.bg-card:hover { background-color: var(--accent) !important; }
 
 /* Inline Alerts (Light Mode) */
-.bg-red-50, .bg-red-100, #denial-reason-box { border: 1px solid #fecaca !important; border-radius: 0.5rem !important; }
-.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100 { border: 1px solid #fde68a !important; border-radius: 0.5rem !important; }
-.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { border: 1px solid #bbf7d0 !important; border-radius: 0.5rem !important; }
-.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { border: 1px solid #bfdbfe !important; border-radius: 0.5rem !important; }
-.bg-orange-50, .bg-orange-100 { border: 1px solid #fed7aa !important; border-radius: 0.5rem !important; }
+.bg-red-50, .bg-red-100, #denial-reason-box { border: 1px solid #fecaca !important; border-radius: var(--radius) !important; }
+.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100 { border: 1px solid #fde68a !important; border-radius: var(--radius) !important; }
+.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { border: 1px solid #bbf7d0 !important; border-radius: var(--radius) !important; }
+.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { border: 1px solid #bfdbfe !important; border-radius: var(--radius) !important; }
+.bg-orange-50, .bg-orange-100 { border: 1px solid #fed7aa !important; border-radius: var(--radius) !important; }
 
 .border-red-200, .border-red-300 { border-color: #fecaca !important; }
 .border-yellow-200, .border-yellow-300, .border-amber-200, .border-amber-300 { border-color: #fde68a !important; }
