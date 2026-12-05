@@ -3461,11 +3461,17 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
         const s = steps[i];
         let subtextHtml = s.subtext ? `<div class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">${s.subtext}</div>` : '';
         let textColor = (s.status === 'green') ? 'text-green-600 dark:text-green-400 font-bold' : (s.status === 'yellow') ? 'text-yellow-600 dark:text-yellow-400 font-bold' : (s.status === 'red') ? 'text-red-600 dark:text-red-400 font-bold' : 'text-gray-500 dark:text-zinc-500';
+        let iconContent = `<i class="fa-solid ${s.icon} text-sm"></i>`;
+        if (s.status === 'green') {
+            iconContent = `<i class="fa-solid fa-check text-sm"></i>`;
+        } else if (s.status === 'yellow') {
+            iconContent = `<span class="tracker-dots" aria-hidden="true"><span></span><span></span><span></span></span>`;
+        }
         
         html += `
         <div class="flex items-center gap-3.5">
             <div class="tracker-step-icon tracker-step-${s.status} w-9 h-9 flex items-center justify-center shrink-0">
-                <i class="fa-solid ${s.icon} text-sm"></i>
+                ${iconContent}
             </div>
             <div class="flex-1 min-w-0">
                 <div class="${textColor} text-sm leading-snug">${s.text}</div>
