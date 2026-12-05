@@ -6487,11 +6487,15 @@ html.theme-dark .ct-icon {
                             </div>
                             <!-- Danh sách điểm dừng (Collapsible) -->
                             <div class="border border-border rounded-xl bg-card shadow-sm overflow-hidden mb-3">
-                                <button type="button" onclick="app.routePath.toggleStopList()" class="w-full flex items-center justify-between px-4 py-3 text-xs font-bold text-foreground uppercase tracking-wider text-left bg-transparent border-0 rounded-none hover:bg-accent/60 transition-colors">
+                                <button type="button" id="route-stops-trigger" onclick="app.routePath.toggleStopList()" aria-expanded="false" class="w-full flex items-center justify-between px-4 py-3 text-xs font-bold text-foreground uppercase tracking-wider text-left transition-colors">
                                     <span id="route-stops-summary">0 điểm dừng</span>
-                                    <i id="route-stops-chevron" class="fa-solid fa-chevron-down text-muted-foreground transition-transform duration-200"></i>
+                                    <i id="route-stops-chevron" class="fa-solid fa-chevron-down text-muted-foreground transition-transform duration-300"></i>
                                 </button>
-                                <div id="route-stops-list-body" class="hidden border-t border-border p-2.5 max-h-64 overflow-y-auto custom-scrollbar"></div>
+                                <div id="route-stops-collapse">
+                                    <div>
+                                        <div id="route-stops-list-body" class="border-t border-border p-2.5 max-h-64 overflow-y-auto custom-scrollbar"></div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Nút sửa lộ trình ở dưới danh sách -->

@@ -925,6 +925,35 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 }
 #home-supporters-action-card:hover { background-color: var(--primary-glass-bg-hover) !important; }
 
+.route-stop-card {
+    border-radius: var(--glass-radius);
+}
+#route-stops-trigger {
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+#route-stops-trigger:hover {
+    background-color: var(--surface-hover) !important;
+}
+#route-stops-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+#route-stops-collapse.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+#route-stops-collapse > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
 .photo-status-card {
     background-color: var(--glass-bg) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
