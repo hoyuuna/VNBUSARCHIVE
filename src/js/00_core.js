@@ -153,7 +153,8 @@ app.sidebar = {
     },
     nav: (path) => {
         if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
-        if (app.utils && app.utils.navigate) app.utils.navigate(path);
+        const target = (path === '/search' && app.lastSearchUrl) ? app.lastSearchUrl : path;
+        if (app.utils && app.utils.navigate) app.utils.navigate(target);
     },
     openNewsboard: () => {
         if (window.innerWidth < 1024) app.sidebar.toggle(false, false);
