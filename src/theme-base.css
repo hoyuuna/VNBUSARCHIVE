@@ -56,16 +56,6 @@ html {
     box-shadow: var(--shadow-xl) !important;
 }
 
-.shadow-2xl,
-.shadow-xl,
-.shadow-lg,
-.shadow-md,
-.shadow-sm,
-.shadow-island,
-.shadow-\[0_1px_2px_0_rgba\(0\,0\,0\,0\.05\)\] {
-    border-color: var(--border) !important;
-}
-
 footer {
     background-color: var(--card) !important;
     border: 1px solid var(--border) !important;
@@ -624,6 +614,16 @@ button:disabled,
     box-shadow: none !important;
 }
 
+/* Frosted-Glass Red Outline Buttons (e.g. Yêu cầu xóa ảnh, Xóa tuyến) */
+:is(button, a):is(.border-red-500, .border-red-600):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700) {
+    background-color: var(--btn-neutral-bg) !important;
+    border-color: var(--btn-red-border) !important;
+}
+:is(button, a):is(.border-red-500, .border-red-600):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(:disabled):hover {
+    background-color: var(--btn-tint-red) !important;
+    border-color: var(--btn-red-bg) !important;
+}
+
 /* Frosted-Glass Semantic Colored Buttons */
 :is(button, a):is(.bg-red-500, .bg-red-600, .bg-red-700) {
     background-color: var(--btn-red-bg) !important;
@@ -1128,7 +1128,7 @@ textarea:disabled {
     border: 1px solid var(--border) !important;
 }
 #btn-manager-add-blur {
-    border: 1px solid var(--border) !important;
+    border: 1px solid var(--btn-neutral-border) !important;
     background-color: var(--btn-neutral-bg) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
     backdrop-filter: var(--btn-blur) !important;
