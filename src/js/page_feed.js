@@ -3453,7 +3453,7 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
         { status: 'green', text: 'Ảnh được gửi đi thành công!', subtext: null, icon: 'fa-paper-plane' },
         { status: qStatus, text: qText, subtext: (qStatus === 'yellow' ? `Ảnh chờ trước bạn: ${queueCount}` : null), icon: 'fa-image' },
         { status: iStatus, text: iText, subtext: (iStatus === 'yellow' ? `Ảnh chờ trước bạn: ${queueCount}` : null), icon: 'fa-list-check' },
-        { status: pStatus, text: pText, subtext: null, icon: isDenied ? 'fa-circle-xmark' : 'fa-circle-check' }
+        { status: pStatus, text: pText, subtext: null, icon: 'fa-earth-asia' }
     ];
     
     let html = '';
@@ -3466,6 +3466,8 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
             iconContent = `<i class="fa-solid fa-check text-sm"></i>`;
         } else if (s.status === 'yellow') {
             iconContent = `<span class="tracker-dots" aria-hidden="true"><span></span><span></span><span></span></span>`;
+        } else if (s.status === 'red') {
+            iconContent = `<i class="fa-solid fa-xmark text-sm"></i>`;
         }
         
         html += `
