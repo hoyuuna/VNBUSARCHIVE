@@ -3423,7 +3423,7 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
             Không sao cả, bạn thử lại với một bức ảnh khác chất lượng hơn nhé! Cảm ơn đóng góp của bạn.<br>Bạn có thể tham khảo <a href="/ar" class="underline font-bold">Quy định kiểm duyệt</a> tại đây. Nếu cần giải thích thêm hoặc khiếu nại, hãy <a href="https://www.facebook.com/vnbusarchive" target="_blank" class="underline font-bold">Gửi yêu cầu hỗ trợ</a> cho tụi mình nhé! Bạn vui lòng không xóa ảnh nếu có nhu cầu kháng cáo!
         `;
     } else {
-        let baseText = 'Thời gian phê duyệt sẽ linh hoạt tùy theo lượng ảnh, độ khó và tâm trạng admin (*^▽^*) thường sẽ kéo dài từ 1-12 tiếng mỗi ảnh. Cảm ơn bạn đã kiên nhẫn chờ đợi.';
+        let baseText = 'Thời gian phê duyệt sẽ linh hoạt tùy theo lượng ảnh, độ khó và tâm trạng admin (*^▽^*) thường sẽ kéo dài khoảng 6-48 tiếng mỗi ảnh. Cảm ơn bạn đã kiên nhẫn chờ đợi.';
         const opsData = app.maintenance.settings['admin_ops'];
         if (opsData && opsData.is_active && opsData.reason) {
             const times = opsData.reason.split('|');
