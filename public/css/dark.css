@@ -844,6 +844,19 @@ select:focus {
 .bg-blue-50 *, .bg-blue-100 *, .bg-indigo-50 *, .bg-indigo-100 * { color: #bfdbfe !important; }
 
 #denial-improvement-box { background-color: var(--card) !important; border-color: var(--border) !important; }
+#denial-improvement-box summary > div.bg-gradient-to-r {
+    background: linear-gradient(to right, rgba(236, 72, 153, 0.14), rgba(59, 130, 246, 0.14)) !important;
+}
+#denial-improvement-box[open] summary i {
+    color: var(--foreground) !important;
+}
+#denial-improvement-box[open] summary span {
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: var(--foreground) !important;
+    color: var(--foreground) !important;
+}
 #denial-discord-box { background-color: var(--card) !important; border: 1px solid var(--border) !important; color: var(--foreground) !important; }
 #denial-discord-box a { background-color: rgba(250, 250, 250, 0.8) !important; backdrop-filter: blur(14px) !important; -webkit-backdrop-filter: blur(14px) !important; color: var(--primary-foreground) !important; }
 #denial-discord-box a:hover { background-color: rgba(255, 255, 255, 0.92) !important; }
@@ -1051,6 +1064,9 @@ input:disabled, select:disabled, textarea:disabled {
     background-color: rgba(63, 63, 70, 0.45) !important;
     border-color: #3f3f46 !important;
     color: #a1a1aa !important;
+}
+.tracker-step-arrow {
+    color: #52525b !important;
 }
 
 /* Vehicle Hero Banner & Leaflet */

@@ -3480,6 +3480,7 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
                 ${subtextHtml}
             </div>
         </div>
+        ${i < steps.length - 1 ? '<div class="w-9 flex items-center justify-center py-0.5"><i class="fa-solid fa-chevron-down text-[9px] tracker-step-arrow leading-none"></i></div>' : ''}
         `;
     }
     

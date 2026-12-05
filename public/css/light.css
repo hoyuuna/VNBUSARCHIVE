@@ -1319,6 +1319,9 @@ input:disabled, select:disabled, textarea:disabled {
     border-color: #d4d4d8 !important;
     color: #71717a !important;
 }
+.tracker-step-arrow {
+    color: #a1a1aa !important;
+}
 
 /* 25. Universal Frosted-Glass Guarantee for ALL Buttons (Light Mode) */
 :is(
