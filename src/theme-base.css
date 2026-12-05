@@ -227,7 +227,9 @@ div[id$="-modal"]:not(.hidden) {
 .dropdown-menu a {
     border: 1px solid var(--border-control) !important;
     border-radius: var(--glass-radius) !important;
-    background-color: var(--card) !important;
+    background-color: var(--glass-bg) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
     color: var(--foreground) !important;
     margin-bottom: 4px !important;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, border-radius 0.15s ease !important;
@@ -468,13 +470,25 @@ button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none 
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600) { background-color: var(--tone-teal) !important; border-color: var(--tone-teal-border) !important; color: #ffffff !important; }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600):not(:disabled):hover { background-color: var(--tone-teal-hover) !important; }
 
-/* Universal Frosted-Glass Guarantee for ALL Buttons */
+/* Universal Frosted-Glass Guarantee for ALL Buttons (everywhere, any color or transparent) */
 :is(
-    button, a.border, a.bg-black,
-    a[class^="bg-"]:not(.bg-transparent), a[class*=" bg-"]:not(.bg-transparent),
-    .page-btn:not(.dots), .vnb-nav-btn, .pref-option, .donate-preset-btn,
-    .route-selector-item, .selected-route-card, #btn-type-bus, #btn-type-coach, #home-supporters-action-card
-):not(.bg-transparent):not(.underline):not(.nav-link):not(.vnb-pill-icon):not(.vnb-mobile-close):not(.tab-btn):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(#page-search-box button) {
+    button,
+    a.border,
+    a.bg-black,
+    a[class^="bg-"]:not(.bg-transparent),
+    a[class*=" bg-"]:not(.bg-transparent),
+    .page-btn:not(.dots),
+    .vnb-nav-btn,
+    .pref-option,
+    .donate-preset-btn,
+    .route-selector-item,
+    .selected-route-card,
+    #btn-type-bus,
+    #btn-type-coach,
+    #home-supporters-action-card,
+    .filter-menu .filter-item,
+    .suggestion-box .suggestion-item
+):not(.dots) {
     -webkit-backdrop-filter: var(--glass-blur) !important;
     backdrop-filter: var(--glass-blur) !important;
 }

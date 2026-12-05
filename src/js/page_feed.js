@@ -1954,13 +1954,13 @@ Object.assign(window.app, {
                         deleteBtn.disabled = false;
                         if (proxyUrl === 'SANDBOX_DELETED' || photo._isSandboxMissing) {
                             deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh';
-                            deleteBtn.className = "w-full border border-red-500 text-red-600 py-2.5 text-sm font-bold rounded-md hover:bg-red-50 transition shadow-sm";
+                            deleteBtn.className = "w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm";
                         } else if (isPending || isDenied) {
                             deleteBtn.innerHTML = `<i class="fa-solid fa-trash-can mr-1"></i> Xóa ảnh ${isDenied ? '(Bị từ chối)' : '(Đang chờ duyệt)'}`;
-                            deleteBtn.className = "w-full border border-gray-500 text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm";
+                            deleteBtn.className = "w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm";
                         } else {
                             deleteBtn.innerHTML = '<i class="fa-solid fa-trash-can mr-1"></i> Yêu cầu xóa ảnh';
-                            deleteBtn.className = "w-full border border-red-500 text-red-600 py-2.5 text-sm font-bold rounded-md hover:bg-red-50 transition shadow-sm";
+                            deleteBtn.className = "w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm";
                         }
                         deleteBtn.onclick = () => app.photo.requestDelete();
                     }
