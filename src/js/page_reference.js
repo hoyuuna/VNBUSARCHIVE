@@ -2978,12 +2978,14 @@ window.app.routePath = {
         }
 
         if (tabFwd && tabRet) {
+            const activeCls = 'flex-1 py-2 px-4 rounded-md bg-black text-white text-xs font-bold shadow-sm transition text-center';
+            const inactiveCls = 'flex-1 py-2 px-4 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition text-center';
             if (dir === 'forward') {
-                tabFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabRet.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabFwd.className = activeCls;
+                tabRet.className = inactiveCls;
             } else {
-                tabRet.className = 'relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabFwd.className = 'relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabRet.className = activeCls;
+                tabFwd.className = inactiveCls;
             }
         }
         app.routePath.drawExpandedRoute();
@@ -3053,10 +3055,10 @@ window.app.routePath = {
 
             const termLabel = idx === 0 ? ' (Bến đầu)' : (idx === stops.length - 1 ? ' (Bến cuối)' : '');
             marker.bindPopup(`
-                <div class="route-custom-popup p-3 font-sans bg-card dark:bg-[#18181b] text-foreground dark:text-white rounded border border-black dark:border-white">
+                <div class="route-custom-popup p-3 font-sans bg-popover text-popover-foreground rounded-lg border border-border shadow-md">
                     <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${routeColor};">Điểm dừng #${stopNumber}${termLabel} · ${isFwd ? 'Chiều đi' : 'Chiều về'}</div>
-                    <div class="text-sm font-bold mt-1 text-foreground dark:text-white">${app.utils.escapeHtml(stop.name || 'Điểm dừng')}</div>
-                    <div class="text-[10px] text-muted-foreground dark:text-zinc-400 mt-1">${stop.lat.toFixed(5)}, ${stop.lng.toFixed(5)}</div>
+                    <div class="text-sm font-bold mt-1 text-foreground">${app.utils.escapeHtml(stop.name || 'Điểm dừng')}</div>
+                    <div class="text-[10px] text-muted-foreground mt-1">${stop.lat.toFixed(5)}, ${stop.lng.toFixed(5)}</div>
                 </div>
             `, { closeButton: false });
 
@@ -3103,13 +3105,13 @@ window.app.routePath = {
                     const stopIdx = vIdx;
                     vIdx++;
                     return `
-                        <div class="flex items-center gap-2.5 p-2.5 rounded bg-card dark:bg-black border border-border dark:border-zinc-800 text-xs cursor-pointer hover:border-black dark:hover:border-white transition" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
+                        <div class="flex items-center gap-3 px-4 py-2.5 text-xs cursor-pointer hover:bg-accent transition-colors" onclick="app.routePath.panToExpandedStop(${s.lat}, ${s.lng}, ${stopIdx})">
                             <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0" style="background-color: ${routeColor};">${vIdx}</span>
                             <div class="flex-1 min-w-0 pr-1">
-                                <span class="font-bold text-foreground dark:text-white truncate block text-xs">${app.utils.escapeHtml(s.name)}</span>
-                                <span class="text-[10px] text-muted-foreground dark:text-zinc-400 block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
+                                <span class="font-medium text-foreground truncate block text-xs">${app.utils.escapeHtml(s.name)}</span>
+                                <span class="text-[10px] text-muted-foreground block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
                             </div>
-                            <i class="fa-solid fa-chevron-right text-zinc-300 dark:text-zinc-700 text-[10px] shrink-0"></i>
+                            <i class="fa-solid fa-chevron-right text-muted-foreground/50 text-[10px] shrink-0"></i>
                         </div>
                     `;
                 }).join('');
@@ -3291,12 +3293,14 @@ window.app.routePath = {
         }
 
         if (tabFwd && tabRet) {
+            const activeCls = 'px-3.5 py-2 rounded-md bg-black text-white text-xs font-bold shadow-sm transition text-center whitespace-nowrap';
+            const inactiveCls = 'px-3.5 py-2 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition text-center whitespace-nowrap';
             if (dir === 'forward') {
-                tabFwd.className = 'relative z-10 px-3.5 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabRet.className = 'relative z-10 px-3.5 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabFwd.className = activeCls;
+                tabRet.className = inactiveCls;
             } else {
-                tabRet.className = 'relative z-10 px-3.5 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center';
-                tabFwd.className = 'relative z-10 px-3.5 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center';
+                tabRet.className = activeCls;
+                tabFwd.className = inactiveCls;
             }
         }
         app.routePath.renderEditorStopsList();
@@ -3396,28 +3400,28 @@ window.app.routePath = {
             const isManualStraight = !!s.manual_straight;
             if (!isWaypoint) currentRealIdx++;
             const badgeHtml = isWaypoint
-                ? `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] bg-secondary dark:bg-zinc-800 text-muted-foreground dark:text-zinc-400 shrink-0 border border-dashed border-zinc-400 dark:border-zinc-600" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
+                ? `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] bg-secondary text-muted-foreground shrink-0 border border-dashed border-border" title="Điểm dẫn đường (ẩn khi xem)"><i class="fa-solid fa-diamond text-[8px]"></i></span>`
                 : `<span class="w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0" style="background-color: ${routeColor};">${currentRealIdx}</span>`;
 
             return `
-                <div class="rpe-stop-item flex items-center gap-2 p-2.5 rounded ${isWaypoint ? 'bg-zinc-100/70 dark:bg-zinc-900/60 opacity-85 border-dashed' : 'bg-card dark:bg-[#18181b]'} border border-black dark:border-white text-xs group transition hover:border-zinc-500" data-index="${idx}">
-                    <button type="button" class="stop-drag-handle cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground dark:hover:text-white px-0.5" title="Kéo thả để sắp xếp thứ tự">
+                <div class="rpe-stop-item flex items-center gap-2 p-2.5 rounded-lg ${isWaypoint ? 'bg-muted/50 opacity-85 border-dashed' : 'bg-card'} border border-border text-xs group transition hover:border-ring" data-index="${idx}">
+                    <button type="button" class="stop-drag-handle cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground px-0.5 bg-transparent border-0" title="Kéo thả để sắp xếp thứ tự">
                         <i class="fa-solid fa-grip-vertical"></i>
                     </button>
                     ${badgeHtml}
                     <div class="flex-1 min-w-0 pr-1 cursor-pointer" onclick="app.routePath.openStopEditModal(${idx})" title="Click để chỉnh sửa điểm này">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="font-bold truncate text-xs ${isWaypoint ? 'italic text-muted-foreground dark:text-zinc-400' : 'text-foreground dark:text-white'}">${app.utils.escapeHtml(s.name)}</span>
-                            ${isWaypoint ? '<span class="text-[9px] px-1 py-0.2 rounded bg-secondary dark:bg-zinc-800 text-muted-foreground dark:text-zinc-400 font-bold shrink-0">Ẩn</span>' : ''}
-                            ${isManualStraight ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 font-bold shrink-0" title="Nối thẳng từ điểm trước tới điểm này"><i class="fa-solid fa-arrows-split-up-and-left text-[8px] mr-1"></i>Nối thẳng</span>' : ''}
+                            <span class="font-medium truncate text-xs ${isWaypoint ? 'italic text-muted-foreground' : 'text-foreground'}">${app.utils.escapeHtml(s.name)}</span>
+                            ${isWaypoint ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground font-bold shrink-0">Ẩn</span>' : ''}
+                            ${isManualStraight ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-bold shrink-0" title="Nối thẳng từ điểm trước tới điểm này"><i class="fa-solid fa-arrows-split-up-and-left text-[8px] mr-1"></i>Nối thẳng</span>' : ''}
                         </div>
-                        <span class="text-[10px] text-muted-foreground dark:text-zinc-400 block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
+                        <span class="text-[10px] text-muted-foreground block truncate mt-0.5">${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="app.routePath.openStopEditModal(${idx})" class="p-1.5 rounded hover:bg-accent dark:hover:bg-zinc-800 text-foreground dark:text-zinc-300 hover:text-foreground dark:hover:text-white transition" title="Chỉnh sửa tên, tọa độ, loại trạm, nối thẳng">
+                        <button type="button" onclick="app.routePath.openStopEditModal(${idx})" class="w-7 h-7 rounded-md bg-transparent border-0 hover:bg-accent text-muted-foreground hover:text-foreground transition flex items-center justify-center" title="Chỉnh sửa tên, tọa độ, loại trạm, nối thẳng">
                             <i class="fa-solid fa-pen text-xs"></i>
                         </button>
-                        <button type="button" onclick="app.routePath.removeStop(${idx})" class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-muted-foreground hover:text-red-500 transition" title="Xóa điểm này">
+                        <button type="button" onclick="app.routePath.removeStop(${idx})" class="w-7 h-7 rounded-md bg-transparent border-0 hover:bg-red-50 text-muted-foreground hover:text-red-500 transition flex items-center justify-center" title="Xóa điểm này">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>

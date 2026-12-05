@@ -8153,28 +8153,27 @@ html.theme-dark .ct-icon {
 
     <!-- MODAL PHÓNG TO XEM CHI TIẾT LỘ TRÌNH (EXPANDED ROUTE VIEW) -->
     <div id="route-path-expanded-modal" class="hidden fixed inset-0 z-[3350] flex items-center justify-center p-2 sm:p-4 md:p-6 backdrop-blur-md overflow-hidden">
-        <div id="route-path-expanded-content" class="rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col bg-card dark:bg-[#18181b] border border-black dark:border-white transform transition-all opacity-0 scale-95 overflow-hidden">
+        <div id="route-path-expanded-content" class="rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col bg-background border border-border shadow-2xl transform transition-all opacity-0 scale-95 overflow-hidden">
             <!-- Modal Header -->
-            <div class="p-4 sm:p-5 flex justify-between items-center shrink-0 border-b border-black dark:border-white">
+            <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex justify-between items-center shrink-0 border-b border-border bg-card">
                 <div class="min-w-0 pr-3">
-                    <h3 class="text-base sm:text-lg font-black text-foreground dark:text-white uppercase tracking-tight truncate flex items-center gap-2">
-                        <i class="fa-solid fa-map-location-dot"></i> <span id="rpx-modal-title">Lộ trình Tuyến</span>
+                    <h3 class="text-base sm:text-lg font-bold text-foreground uppercase tracking-tight truncate flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-muted-foreground"></i> <span id="rpx-modal-title">Lộ trình Tuyến</span>
                     </h3>
-                    <p id="rpx-modal-subtitle" class="text-xs text-muted-foreground dark:text-zinc-400 font-medium truncate mt-0.5">Bản đồ chi tiết lộ trình và danh sách điểm dừng</p>
+                    <p id="rpx-modal-subtitle" class="text-xs text-muted-foreground font-medium truncate mt-0.5">Bản đồ chi tiết lộ trình và danh sách điểm dừng</p>
                 </div>
-                <button type="button" onclick="app.routePath.closeExpandedView()" class="text-muted-foreground hover:text-foreground dark:hover:text-white text-xl p-1.5 transition">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" onclick="app.routePath.closeExpandedView()" class="w-9 h-9 rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center transition shrink-0" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
             <!-- Modal Subheader: Chọn Chiều Đi / Chiều Về -->
-            <div class="p-3 sm:p-4 bg-card dark:bg-zinc-900 border-b border-black dark:border-white flex flex-col sm:flex-row items-center justify-center gap-3 shrink-0 relative z-30">
-                <div class="relative w-full sm:w-80 md:w-96 flex rounded-md border border-black dark:border-white p-0.5 bg-card dark:bg-black text-xs font-bold select-none overflow-hidden">
-                    <div id="rpx-dir-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded bg-black dark:bg-white transition-transform duration-250 ease-out pointer-events-none"></div>
-                    <button type="button" id="rpx-tab-forward" onclick="app.routePath.switchExpandedDirection('forward')" class="relative z-10 flex-1 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center">
+            <div class="px-3 py-2.5 sm:px-4 sm:py-3 bg-card border-b border-border flex flex-col sm:flex-row items-center justify-center gap-3 shrink-0 relative z-30">
+                <div class="w-full sm:w-80 md:w-96 flex gap-1">
+                    <button type="button" id="rpx-tab-forward" onclick="app.routePath.switchExpandedDirection('forward')" class="flex-1 py-2 px-4 rounded-md bg-black text-white text-xs font-bold shadow-sm transition text-center">
                         Chiều đi
                     </button>
-                    <button type="button" id="rpx-tab-return" onclick="app.routePath.switchExpandedDirection('return')" class="relative z-10 flex-1 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center">
+                    <button type="button" id="rpx-tab-return" onclick="app.routePath.switchExpandedDirection('return')" class="flex-1 py-2 px-4 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition text-center">
                         Chiều về
                     </button>
                 </div>
@@ -8183,16 +8182,16 @@ html.theme-dark .ct-icon {
             <!-- Modal Body: Map 65% + Stop List 35% -->
             <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
                 <!-- Khung Bản đồ Leaflet phóng to -->
-                <div class="flex-1 min-h-[300px] md:min-h-0 relative bg-muted dark:bg-zinc-900">
+                <div class="flex-1 min-h-[300px] md:min-h-0 relative bg-muted">
                     <div id="rpx-leaflet-map" class="w-full h-full z-0"></div>
                 </div>
 
                 <!-- Cột Danh sách điểm dừng bên cạnh -->
-                <div class="w-full md:w-96 border-t md:border-t-0 md:border-l border-black dark:border-white flex flex-col bg-card dark:bg-[#18181b] min-h-0 max-h-[45vh] md:max-h-none">
-                    <div class="p-3.5 border-b border-black dark:border-white bg-card dark:bg-zinc-900 flex items-center justify-between shrink-0">
-                        <span class="text-xs font-bold uppercase tracking-wider text-foreground dark:text-white" id="rpx-stop-count">0 điểm dừng</span>
+                <div class="w-full md:w-96 border-t md:border-t-0 md:border-l border-border flex flex-col bg-card min-h-0 max-h-[45vh] md:max-h-none">
+                    <div class="px-4 py-3 border-b border-border bg-card flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-foreground" id="rpx-stop-count">0 điểm dừng</span>
                     </div>
-                    <div id="rpx-stops-list" class="flex-1 overflow-y-auto p-2.5 space-y-2 custom-scrollbar min-h-[140px]">
+                    <div id="rpx-stops-list" class="flex-1 overflow-y-auto divide-y divide-border custom-scrollbar min-h-[140px]">
                         <!-- Render danh sách điểm dừng tại đây -->
                     </div>
                 </div>
@@ -8202,45 +8201,43 @@ html.theme-dark .ct-icon {
 
     <!-- MODAL CHỈNH SỬA LỘ TRÌNH & ĐIỂM DỪNG TUYẾN (MAP ROUTE EDITOR) -->
     <div id="route-path-editor-modal" class="hidden fixed inset-0 z-[3300] flex items-center justify-center p-2 sm:p-4 md:p-6 backdrop-blur-md overflow-hidden">
-        <div id="route-path-editor-content" class="rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col bg-card dark:bg-[#18181b] border border-black dark:border-white transform transition-all opacity-0 scale-95 overflow-hidden">
+        <div id="route-path-editor-content" class="rounded-2xl w-full max-w-6xl h-[94vh] flex flex-col bg-background border border-border shadow-2xl transform transition-all opacity-0 scale-95 overflow-hidden">
             <!-- Modal Header -->
-            <div class="p-4 sm:p-5 flex justify-between items-center shrink-0 border-b border-black dark:border-white">
+            <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex justify-between items-center shrink-0 border-b border-border bg-card">
                 <div class="min-w-0 pr-3">
-                    <h3 class="text-base sm:text-lg font-black text-foreground dark:text-white uppercase tracking-tight truncate flex items-center gap-2">
-                        <i class="fa-solid fa-map-location-dot"></i> <span id="rpe-modal-title">Chỉnh sửa Lộ trình Tuyến</span>
+                    <h3 class="text-base sm:text-lg font-bold text-foreground uppercase tracking-tight truncate flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-muted-foreground"></i> <span id="rpe-modal-title">Chỉnh sửa Lộ trình Tuyến</span>
                     </h3>
-                    <p id="rpe-modal-subtitle" class="text-xs text-muted-foreground dark:text-zinc-400 font-medium truncate mt-0.5">Thêm/sắp xếp điểm dừng để tự động nối đường đi thực tế</p>
+                    <p id="rpe-modal-subtitle" class="text-xs text-muted-foreground font-medium truncate mt-0.5">Thêm/sắp xếp điểm dừng để tự động nối đường đi thực tế</p>
                 </div>
-                <button type="button" onclick="app.routePath.closeEditor()" class="text-muted-foreground hover:text-foreground dark:hover:text-white text-xl p-1.5 transition">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" onclick="app.routePath.closeEditor()" class="w-9 h-9 rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center transition shrink-0" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
             <!-- Modal Subheader: Chọn Chiều Đi / Chiều Về & Search Tool -->
-            <div class="p-3 sm:p-4 bg-card dark:bg-zinc-900 border-b border-black dark:border-white flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-[500]">
+            <div class="px-3 py-2.5 sm:px-4 sm:py-3 bg-card border-b border-border flex flex-wrap items-center justify-between gap-3 shrink-0 relative z-[500]">
                 <div class="flex items-center gap-2">
-                    <div class="relative inline-flex rounded-md border border-black dark:border-white p-0.5 bg-card dark:bg-black text-xs font-bold select-none overflow-hidden">
-                        <!-- Nền trượt cho editor -->
-                        <div id="rpe-dir-indicator" class="absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded bg-black dark:bg-white transition-transform duration-250 ease-out pointer-events-none"></div>
-                        <button type="button" id="rpe-tab-forward" onclick="app.routePath.switchEditorDirection('forward')" class="relative z-10 px-3.5 py-1.5 rounded text-white dark:text-black transition-colors duration-200 font-bold text-center">
+                    <div class="inline-flex gap-1">
+                        <button type="button" id="rpe-tab-forward" onclick="app.routePath.switchEditorDirection('forward')" class="px-3.5 py-2 rounded-md bg-black text-white text-xs font-bold shadow-sm transition text-center whitespace-nowrap">
                             Chiều đi
                         </button>
-                        <button type="button" id="rpe-tab-return" onclick="app.routePath.switchEditorDirection('return')" class="relative z-10 px-3.5 py-1.5 rounded text-foreground dark:text-zinc-400 hover:text-foreground dark:hover:text-white transition-colors duration-200 font-bold text-center">
+                        <button type="button" id="rpe-tab-return" onclick="app.routePath.switchEditorDirection('return')" class="px-3.5 py-2 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition text-center whitespace-nowrap">
                             Chiều về
                         </button>
                     </div>
 
                     <!-- Nút Hoán đổi 2 chiều (Đảo chiều nếu điền ngược) -->
-                    <button type="button" id="btn-swap-directions" onclick="app.routePath.swapDirections()" class="px-2.5 py-1.5 text-xs font-bold bg-card dark:bg-black border border-black dark:border-white rounded-md hover:bg-accent dark:hover:bg-zinc-800 text-foreground dark:text-white transition flex items-center gap-1.5" title="Đảo đổi dữ liệu giữa Chiều đi và Chiều về">
+                    <button type="button" id="btn-swap-directions" onclick="app.routePath.swapDirections()" class="px-3 py-2 text-xs font-bold bg-card border border-border rounded-md hover:bg-accent text-foreground transition flex items-center gap-1.5 whitespace-nowrap" title="Đảo đổi dữ liệu giữa Chiều đi và Chiều về">
                         <i class="fa-solid fa-arrows-rotate text-muted-foreground"></i> <span>Đảo chiều</span>
                     </button>
                 </div>
 
                 <div class="flex items-center gap-2 flex-1 min-w-[280px] max-w-xl relative">
                     <div class="relative w-full">
-                        <input type="text" id="rpe-search-input" placeholder="Tìm trạm / địa điểm tại VN (VD: Yên Nghĩa, Bến xe Miền Đông, Cầu Giấy...)" class="w-full bg-card dark:bg-black border border-black dark:border-white rounded-md py-2 pl-9 pr-14 text-xs text-foreground dark:text-white outline-none" onkeydown="if(event.key==='Enter') app.routePath.searchPlace(this.value)">
+                        <input type="text" id="rpe-search-input" placeholder="Tìm trạm / địa điểm tại VN (VD: Yên Nghĩa, Bến xe Miền Đông, Cầu Giấy...)" class="w-full bg-background border border-border rounded-md py-2 pl-9 pr-14 text-xs text-foreground outline-none" onkeydown="if(event.key==='Enter') app.routePath.searchPlace(this.value)">
                         <i class="fa-solid fa-magnifying-glass text-muted-foreground text-xs absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <button type="button" id="rpe-search-btn" onclick="app.routePath.searchPlace(document.getElementById('rpe-search-input').value)" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-bold bg-black text-white dark:bg-white dark:text-black rounded hover:bg-zinc-800 dark:hover:bg-accent transition">Tìm</button>
+                        <button type="button" id="rpe-search-btn" onclick="app.routePath.searchPlace(document.getElementById('rpe-search-input').value)" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-bold bg-black text-white rounded-md hover:bg-zinc-800 transition">Tìm</button>
                     </div>
                     <!-- Menu kết quả tìm kiếm -->
                     <div id="rpe-search-results" class="hidden filter-menu w-full mt-1.5 left-0 right-0 origin-top max-h-64 overflow-y-auto z-[600] shadow-xl"></div>
@@ -8250,35 +8247,35 @@ html.theme-dark .ct-icon {
             <!-- Modal Body: Map 65% + Stop List 35% -->
             <div class="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden relative">
                 <!-- Khung Bản đồ Leaflet -->
-                <div class="flex-1 min-h-[300px] md:min-h-0 relative bg-muted dark:bg-zinc-900">
+                <div class="flex-1 min-h-[300px] md:min-h-0 relative bg-muted">
                     <div id="rpe-leaflet-map" class="w-full h-full z-0"></div>
-                    <div class="absolute top-3 left-3 z-[400] bg-white/95 dark:bg-black/95 border border-black dark:border-white rounded-md px-2.5 py-1.5 text-xs font-bold text-foreground dark:text-white shadow-sm pointer-events-none">
-                        <i class="fa-solid fa-arrow-pointer mr-1"></i> Bấm lên map để tạo điểm dừng
+                    <div class="absolute top-3 left-3 z-[400] bg-card/95 border border-border rounded-md px-2.5 py-1.5 text-xs font-bold text-foreground shadow-sm pointer-events-none">
+                        <i class="fa-solid fa-arrow-pointer mr-1 text-muted-foreground"></i> Bấm lên map để tạo điểm dừng
                     </div>
-                    <div id="rpe-calculating-badge" class="hidden absolute top-3 right-3 z-[400] bg-black text-white dark:bg-white dark:text-black rounded-md px-3 py-1.5 text-xs font-bold flex items-center gap-2 shadow-sm">
+                    <div id="rpe-calculating-badge" class="hidden absolute top-3 right-3 z-[400] bg-black text-white rounded-md px-3 py-1.5 text-xs font-bold flex items-center gap-2 shadow-sm">
                         <i class="fa-solid fa-circle-notch fa-spin"></i> Đang tính toán đường đi...
                     </div>
                 </div>
 
                 <!-- Cột Danh sách điểm dừng bên cạnh (Sortable List) -->
-                <div class="w-full md:w-96 border-t md:border-t-0 md:border-l border-black dark:border-white flex flex-col bg-card dark:bg-[#18181b] min-h-0 max-h-[45vh] md:max-h-none">
-                    <div class="p-3.5 border-b border-black dark:border-white bg-card dark:bg-zinc-900 flex items-center justify-between shrink-0">
-                        <span class="text-xs font-bold uppercase tracking-wider text-foreground dark:text-white" id="rpe-stop-count">0 điểm dừng</span>
+                <div class="w-full md:w-96 border-t md:border-t-0 md:border-l border-border flex flex-col bg-card min-h-0 max-h-[45vh] md:max-h-none">
+                    <div class="px-4 py-3 border-b border-border bg-card flex items-center justify-between shrink-0">
+                        <span class="text-xs font-bold uppercase tracking-wider text-foreground" id="rpe-stop-count">0 điểm dừng</span>
                     </div>
-                    <div id="rpe-stops-sortable" class="flex-1 overflow-y-auto p-2.5 space-y-2 custom-scrollbar min-h-[140px]">
+                    <div id="rpe-stops-sortable" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 custom-scrollbar min-h-[140px]">
                         <!-- Render các item điểm dừng tại đây -->
                     </div>
                 </div>
             </div>
 
             <!-- Modal Footer -->
-            <div class="p-3 sm:p-4 border-t border-black dark:border-white bg-card dark:bg-[#18181b] flex items-center justify-between gap-2 shrink-0">
+            <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-border bg-card flex items-center justify-between gap-2 shrink-0">
                 <span id="rpe-status-text" class="text-xs text-muted-foreground truncate min-w-0">Sắp xếp các điểm dừng theo thứ tự xe chạy.</span>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="app.routePath.closeEditor()" class="px-3 sm:px-4 py-2 bg-card dark:bg-black border border-black dark:border-white text-xs sm:text-sm font-bold text-foreground dark:text-white rounded-md hover:bg-accent dark:hover:bg-zinc-900 transition">
+                <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="app.routePath.closeEditor()" class="px-3.5 sm:px-4 py-2 bg-card border border-border text-xs sm:text-sm font-bold text-foreground rounded-md hover:bg-accent transition">
                         Hủy
                     </button>
-                    <button type="button" id="btn-save-route-path" onclick="app.routePath.saveRoutePath()" class="px-4 sm:px-5 py-2 bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white text-xs sm:text-sm font-bold rounded-md hover:bg-zinc-800 dark:hover:bg-accent transition flex items-center gap-1.5">
+                    <button type="button" id="btn-save-route-path" onclick="app.routePath.saveRoutePath()" class="px-4 sm:px-5 py-2 bg-black text-white text-xs sm:text-sm font-bold rounded-md hover:bg-zinc-800 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-check"></i> Lưu lộ trình
                     </button>
                 </div>
@@ -8286,70 +8283,70 @@ html.theme-dark .ct-icon {
         </div>
     </div>
 
-    <!-- MODAL CHI TIẾT / CHỈNH SỬA ĐIỂM DỪNG HOYUUI FLAT -->
+    <!-- MODAL CHI TIẾT / CHỈNH SỬA ĐIỂM DỪNG -->
     <div id="route-stop-edit-modal" class="hidden fixed inset-0 z-[3400] flex items-center justify-center p-4 backdrop-blur-md overflow-hidden">
-        <div id="route-stop-edit-content" class="rounded-xl w-full max-w-md flex flex-col bg-card dark:bg-[#18181b] border border-black dark:border-white transform transition-all opacity-0 scale-95 overflow-hidden shadow-none">
-            <div class="p-4 sm:p-5 flex justify-between items-center shrink-0 border-b border-black dark:border-white">
-                <h3 class="text-base font-bold text-foreground dark:text-white tracking-tight flex items-center gap-2">
+        <div id="route-stop-edit-content" class="rounded-2xl w-full max-w-md flex flex-col bg-background border border-border shadow-2xl transform transition-all opacity-0 scale-95 overflow-hidden">
+            <div class="px-4 py-3.5 sm:px-5 sm:py-4 flex justify-between items-center shrink-0 border-b border-border bg-card">
+                <h3 class="text-base font-bold text-foreground tracking-tight flex items-center gap-2">
                     <i class="fa-solid fa-location-dot text-muted-foreground"></i>
                     <span id="rse-modal-title">Chỉnh sửa điểm dừng</span>
                 </h3>
-                <button type="button" onclick="app.routePath.closeStopEditModal()" class="text-muted-foreground hover:text-foreground dark:hover:text-white text-lg p-1 transition">
-                    <i class="fa-solid fa-xmark"></i>
+                <button type="button" onclick="app.routePath.closeStopEditModal()" class="w-9 h-9 rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center transition shrink-0" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
-            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
+            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto bg-card">
                 <input type="hidden" id="rse-stop-idx" value="-1">
                 <input type="hidden" id="rse-stop-lat" value="">
                 <input type="hidden" id="rse-stop-lng" value="">
 
                 <div>
-                    <label class="block text-xs font-bold text-foreground dark:text-white uppercase mb-1.5">Tên điểm dừng / Mốc dẫn đường <span class="text-red-500">*</span></label>
-                    <input type="text" id="rse-stop-name" class="w-full bg-card dark:bg-black border border-black dark:border-white rounded-md p-2.5 text-xs font-medium text-foreground dark:text-white outline-none focus:ring-1 focus:ring-black dark:focus:ring-white transition" placeholder="VD: Đối diện Bưu Điện Hà Đông...">
+                    <label class="block text-xs font-bold text-foreground uppercase mb-1.5">Tên điểm dừng / Mốc dẫn đường <span class="text-red-500">*</span></label>
+                    <input type="text" id="rse-stop-name" class="w-full bg-background border border-border rounded-md p-2.5 text-xs font-medium text-foreground outline-none transition" placeholder="VD: Đối diện Bưu Điện Hà Đông...">
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[11px] font-bold text-foreground dark:text-zinc-400 uppercase mb-1">Vĩ độ (Lat)</label>
-                        <input type="text" id="rse-input-lat" class="w-full bg-card dark:bg-black border border-black dark:border-white rounded-md p-2 text-xs font-mono text-foreground dark:text-white outline-none">
+                        <label class="block text-[11px] font-bold text-muted-foreground uppercase mb-1">Vĩ độ (Lat)</label>
+                        <input type="text" id="rse-input-lat" class="w-full bg-background border border-border rounded-md p-2 text-xs font-mono text-foreground outline-none">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-foreground dark:text-zinc-400 uppercase mb-1">Kinh độ (Lng)</label>
-                        <input type="text" id="rse-input-lng" class="w-full bg-card dark:bg-black border border-black dark:border-white rounded-md p-2 text-xs font-mono text-foreground dark:text-white outline-none">
+                        <label class="block text-[11px] font-bold text-muted-foreground uppercase mb-1">Kinh độ (Lng)</label>
+                        <input type="text" id="rse-input-lng" class="w-full bg-background border border-border rounded-md p-2 text-xs font-mono text-foreground outline-none">
                     </div>
                 </div>
 
                 <!-- CÔNG TẮC CHUYỂN ĐỔI MỐC DẪN ĐƯỜNG ẨN -->
-                <div class="flex items-center justify-between p-3 rounded-md border border-black dark:border-white bg-card dark:bg-zinc-900">
+                <div class="flex items-center justify-between p-3 rounded-xl border border-border bg-card">
                     <div class="pr-2">
-                        <span class="text-xs font-bold text-foreground dark:text-white block">Mốc dẫn đường ẩn (Waypoint)</span>
-                        <p class="text-[10px] text-muted-foreground dark:text-zinc-400 mt-0.5 leading-snug">Dùng cho đường tránh, cầu vượt... Không có số thứ tự và hoàn toàn ẩn đi khi xem bên ngoài.</p>
+                        <span class="text-xs font-bold text-foreground block">Mốc dẫn đường ẩn (Waypoint)</span>
+                        <p class="text-[10px] text-muted-foreground mt-0.5 leading-snug">Dùng cho đường tránh, cầu vượt... Không có số thứ tự và hoàn toàn ẩn đi khi xem bên ngoài.</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0">
                         <input type="checkbox" id="rse-is-waypoint" class="sr-only peer">
-                        <div class="w-11 h-6 bg-zinc-300 dark:bg-zinc-700 peer-checked:bg-black dark:peer-checked:bg-white rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:after:bg-black after:border-zinc-400 dark:after:border-zinc-800 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                        <div class="w-11 h-6 bg-muted peer-checked:bg-black rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-background after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
                     </label>
                 </div>
 
                 <!-- CÔNG TẮC CHUYỂN CHẾ ĐỘ NỐI THẲNG CHO CHẶNG NÀY (BYPASS ĐƯỜNG 1 CHIỀU) -->
-                <div class="flex items-center justify-between p-3 rounded-md border border-black dark:border-white bg-card dark:bg-zinc-900">
+                <div class="flex items-center justify-between p-3 rounded-xl border border-border bg-card">
                     <div class="pr-2">
-                        <span class="text-xs font-bold text-foreground dark:text-white block flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-foreground block flex items-center gap-1.5">
                             <i class="fa-solid fa-arrows-split-up-and-left text-muted-foreground text-xs"></i> Nối thẳng từ điểm trước tới điểm này
                         </span>
-                        <p class="text-[10px] text-muted-foreground dark:text-zinc-400 mt-0.5 leading-snug">Nếu chặng đi từ điểm trước đến điểm này bị bản đồ hiểu sai khiến xe bị vòng xa, bật công tắc này để nối thẳng trực tiếp. Chỉ dùng làm phương pháp cuối cùng.</p>
+                        <p class="text-[10px] text-muted-foreground mt-0.5 leading-snug">Nếu chặng đi từ điểm trước đến điểm này bị bản đồ hiểu sai khiến xe bị vòng xa, bật công tắc này để nối thẳng trực tiếp. Chỉ dùng làm phương pháp cuối cùng.</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0">
                         <input type="checkbox" id="rse-is-manual-straight" class="sr-only peer">
-                        <div class="w-11 h-6 bg-zinc-300 dark:bg-zinc-700 peer-checked:bg-black dark:peer-checked:bg-white rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white dark:after:bg-black after:border-zinc-400 dark:after:border-zinc-800 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                        <div class="w-11 h-6 bg-muted peer-checked:bg-black rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-background after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
                     </label>
                 </div>
             </div>
-            <div class="p-3 sm:p-4 border-t border-black dark:border-white bg-card dark:bg-[#18181b] flex items-center justify-end gap-2 shrink-0">
-                <button type="button" onclick="app.routePath.closeStopEditModal()" class="px-4 py-2 bg-card dark:bg-black border border-black dark:border-white text-xs font-bold text-foreground dark:text-white rounded-md hover:bg-accent dark:hover:bg-zinc-900 transition">
+            <div class="px-4 py-3 sm:px-5 sm:py-3.5 border-t border-border bg-card flex items-center justify-end gap-1 shrink-0">
+                <button type="button" onclick="app.routePath.closeStopEditModal()" class="px-4 py-2 bg-card border border-border text-xs font-bold text-foreground rounded-md hover:bg-accent transition">
                     Hủy bỏ
                 </button>
-                <button type="button" onclick="app.routePath.saveStopEditModal()" class="px-5 py-2 bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white text-xs font-bold rounded-md hover:bg-zinc-800 dark:hover:bg-accent transition">
+                <button type="button" onclick="app.routePath.saveStopEditModal()" class="px-5 py-2 bg-black text-white text-xs font-bold rounded-md hover:bg-zinc-800 transition">
                     Xác nhận
                 </button>
             </div>

@@ -212,7 +212,7 @@ div[id$="-modal"]:not(.hidden) {
 #ban-prompt-content, #up-progress-content, #captcha-content, #webrtc-qr-content, #qr-login-host-content,
 #qr-login-confirm-content, #advanced-filter-content, #achievement-content, #operator-edit-content,
 #model-edit-content, #route-edit-content, #route-selector-content, #route-delete-content, #fav-photo-content,
-#manager-edit-content, #email-verify-content, #bio-edit-content, #route-path-editor-content, #route-stop-edit-content {
+#manager-edit-content, #email-verify-content, #bio-edit-content, #route-path-expanded-content, #route-path-editor-content, #route-stop-edit-content {
     background-color: var(--background) !important;
     border: 1px solid var(--border) !important;
     border-radius: var(--radius-lg) !important;
