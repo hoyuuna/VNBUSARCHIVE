@@ -2379,6 +2379,11 @@ html.theme-dark .ct-icon {
             text-overflow: ellipsis;
             min-width: 0;
         }
+        .vnb-brand-tld {
+            font-size: 0.8em;
+            font-weight: 700;
+            font-style: italic;
+        }
         .vnb-mobile-close {
             width: 36px;
             height: 36px;
@@ -3659,7 +3664,7 @@ html.theme-dark .ct-icon {
             <div class="vnb-sidebar-header">
                 <a href="/" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-brand-link">
                     <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-6 w-auto object-contain shrink-0" decoding="async">
-                    <span class="vnb-brand-text">VNBUSARCHIVE.io.vn</span>
+                    <span class="vnb-brand-text">VNBUSARCHIVE<span class="vnb-brand-tld">.io.vn</span></span>
                 </a>
                 <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Đóng menu" class="vnb-mobile-close">
                     <i class="fa-solid fa-angles-left text-sm"></i>
