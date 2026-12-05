@@ -1258,24 +1258,27 @@ Object.assign(window.app, {
                         });
                     } catch (e) { console.error("Lỗi ghi log:", e); }
                 },
+                updateBadge: (total) => {
+                    const badge = document.getElementById('vnb-admin-badge');
+                    if (!badge) return;
+                    if (total > 0) {
+                        badge.textContent = total > 9 ? '9+ chờ!' : `${total} chờ!`;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.textContent = '';
+                        badge.classList.add('hidden');
+                    }
+                },
                 checkNotification: async () => {
                     if (app.role !== 'admin' && app.role !== 'manager') return;
-                    const total = await app.admin.refreshCounts();
                     const iconEl = document.getElementById('nav-admin-icon');
-                    if (app.admin.adminInterval) clearInterval(app.admin.adminInterval);
-                    iconEl.className = "fa-solid fa-shield-halved";
-                    if (total > 0) {
-                        let showNumber = false;
-                        app.admin.adminInterval = setInterval(() => {
-                            showNumber = !showNumber;
-                            if (showNumber) {
-                                const num = total > 9 ? 9 : total;
-                                iconEl.className = `fa-solid fa-${num}`;
-                            } else {
-                                iconEl.className = "fa-solid fa-shield-halved";
-                            }
-                        }, 3000);
+                    if (app.admin.adminInterval) {
+                        clearInterval(app.admin.adminInterval);
+                        app.admin.adminInterval = null;
                     }
+                    if (iconEl) iconEl.className = "fa-solid fa-shield-halved";
+                    const total = await app.admin.refreshCounts();
+                    app.admin.updateBadge(total);
                 },
                 refreshCounts: async () => {
                     try {
@@ -1316,7 +1319,9 @@ Object.assign(window.app, {
                         if (window.app && window.app.views && window.app.views.updateMilestoneBanner && document.getElementById('milestone-banner')) {
                             window.app.views.updateMilestoneBanner();
                         }
-                        return qCount + infoCount + editCount + delCount;
+                        const total = qCount + infoCount + editCount + delCount;
+                        if (app.admin.updateBadge) app.admin.updateBadge(total);
+                        return total;
                     } catch (err) { console.error("Lỗi đếm:", err); return 0; }
                 },
                 openZoom: (url, showToolbar = false, isFromAdminReview = false) => {
