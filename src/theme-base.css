@@ -171,7 +171,8 @@ footer {
     border: 1px solid var(--tone-red-border) !important;
     color: var(--tone-red-text) !important;
 }
-.vnb-news-badge.hidden {
+.vnb-news-badge.hidden,
+#nav-admin.is-active #vnb-admin-badge {
     display: none !important;
 }
 #nav-user-icon-wrapper {
