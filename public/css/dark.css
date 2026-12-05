@@ -26,25 +26,27 @@ body.theme-dark {
     --destructive-foreground: #fafafa;
     --bg-body-color: var(--background);
 
-    /* 2. Surfaces, Radius & Elevation (3 shared levels) */
+    /* 2. Surfaces, Radius & Elevation (3 shared levels; nested radius: lg 14px > card 12px > control 10px) */
     --surface-subtle: #18181b;
     --surface-hover: rgba(39, 39, 42, 0.5);
-    --radius: 0.5rem;
+    --radius: 0.75rem;
+    --radius-lg: 0.875rem;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     --shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.55);
     --shadow-lg: 0 16px 32px -6px rgba(0, 0, 0, 0.75);
 
-    /* 3. Shared Borders & Focus Ring */
+    /* 3. Shared Borders & Focus Ring (structural --border vs interactive --border-control) */
     --border: #27272a;
-    --input: var(--border);
     --border-control: #3f3f46;
     --border-control-hover: #52525b;
+    --input: var(--border-control);
     --ring: #52525b;
     --ring-shadow: 0 0 0 3px rgba(161, 161, 170, 0.12);
 
-    /* 4. Frosted Glass & Primary Controls (shared by buttons, pills, toasts, sidebar) */
+    /* 4. Frosted Glass & Primary Controls (shared by buttons, pills, toasts, sidebar, popovers) */
     --glass-blur: blur(14px);
     --glass-radius: 10px;
+    --glass-surface: rgba(9, 9, 11, 0.86);
     --glass-bg: rgba(9, 9, 11, 0.8);
     --glass-bg-hover: rgba(39, 39, 42, 0.88);
     --glass-subtle: rgba(24, 24, 27, 0.72);

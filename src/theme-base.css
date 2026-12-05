@@ -50,10 +50,10 @@ footer {
     box-shadow: var(--shadow-sm) !important;
 }
 
-/* 3. Border Radius Scale & Opacity Border Normalization */
-.rounded-3xl, .rounded-2xl { border-radius: 0.75rem !important; }
+/* 3. Nested Border Radius Scale (lg 14px > card 12px > control 10px) & Opacity Border Normalization */
+.rounded-3xl, .rounded-2xl { border-radius: var(--radius-lg) !important; }
 .rounded-xl, .rounded-lg { border-radius: var(--radius) !important; }
-.rounded-md { border-radius: 0.375rem !important; }
+.rounded-md { border-radius: var(--glass-radius) !important; }
 .rounded-full { border-radius: 9999px !important; }
 
 .border-white\/20,
@@ -65,7 +65,9 @@ footer {
 
 /* 4. Floating Collapsible Sidebar & Top Controls */
 #vnb-sidebar {
-    background-color: var(--background) !important;
+    background-color: var(--glass-surface) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
     border: 1px solid var(--border) !important;
     box-shadow: var(--shadow-lg) !important;
     color: var(--foreground) !important;
@@ -96,7 +98,7 @@ footer {
     background-color: var(--glass-bg) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
     backdrop-filter: var(--glass-blur) !important;
-    border: 1px solid var(--border) !important;
+    border: 1px solid var(--border-control) !important;
     color: var(--foreground) !important;
     box-shadow: var(--shadow-md) !important;
 }
@@ -185,9 +187,11 @@ div[id$="-modal"]:not(.hidden) {
 #qr-login-confirm-content, #advanced-filter-content, #achievement-content, #operator-edit-content,
 #model-edit-content, #route-edit-content, #route-selector-content, #route-delete-content, #fav-photo-content,
 #manager-edit-content, #email-verify-content, #bio-edit-content, #route-path-editor-content, #route-stop-edit-content {
-    background-color: var(--background) !important;
+    background-color: var(--glass-surface) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
     border: 1px solid var(--border) !important;
-    border-radius: 0.75rem !important;
+    border-radius: var(--radius-lg) !important;
     box-shadow: var(--shadow-lg) !important;
     color: var(--foreground) !important;
 }
@@ -214,16 +218,16 @@ div[id$="-modal"]:not(.hidden) {
     background-color: var(--glass-subtle) !important;
 }
 
-/* 7. Popovers & Dropdowns (share control borders & pressed corners) */
+/* 7. Popovers & Dropdowns (frosted glass container + control borders + pressed corners) */
 .suggestion-box,
 .filter-menu,
 .dropdown-menu {
     border: 1px solid var(--border) !important;
-    background-color: var(--popover) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+    background-color: var(--glass-surface) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
     color: var(--popover-foreground) !important;
-    border-radius: 12px !important;
+    border-radius: var(--radius) !important;
     padding: 6px !important;
     box-shadow: var(--shadow-lg) !important;
 }
@@ -298,13 +302,13 @@ div[id$="-modal"]:not(.hidden) {
 }
 
 .info-table tr:first-child td:first-child, .info-table tr:first-child th:first-child,
-.history-table tr:first-child th:first-child, .data-table tr:first-child td:first-child, .data-table tr:first-child th:first-child { border-top-left-radius: 0.45rem !important; }
+.history-table tr:first-child th:first-child, .data-table tr:first-child td:first-child, .data-table tr:first-child th:first-child { border-top-left-radius: calc(var(--radius) - 1px) !important; }
 .info-table tr:first-child td:last-child, .info-table tr:first-child th:last-child,
-.history-table tr:first-child th:last-child, .data-table tr:first-child td:last-child, .data-table tr:first-child th:last-child { border-top-right-radius: 0.45rem !important; }
+.history-table tr:first-child th:last-child, .data-table tr:first-child td:last-child, .data-table tr:first-child th:last-child { border-top-right-radius: calc(var(--radius) - 1px) !important; }
 .info-table tr:last-child td:first-child, .info-table tr:last-child th:first-child,
-.history-table tr:last-child td:first-child, .data-table tr:last-child td:first-child, .data-table tr:last-child th:first-child { border-bottom-left-radius: 0.45rem !important; }
+.history-table tr:last-child td:first-child, .data-table tr:last-child td:first-child, .data-table tr:last-child th:first-child { border-bottom-left-radius: calc(var(--radius) - 1px) !important; }
 .info-table tr:last-child td:last-child, .info-table tr:last-child th:last-child,
-.history-table tr:last-child td:last-child, .data-table tr:last-child td:last-child, .data-table tr:last-child th:last-child { border-bottom-right-radius: 0.45rem !important; }
+.history-table tr:last-child td:last-child, .data-table tr:last-child td:last-child, .data-table tr:last-child th:last-child { border-bottom-right-radius: calc(var(--radius) - 1px) !important; }
 
 .border.border-border:has(> .info-table):not([class*=" p-"]):not([class^="p-"]),
 .border.border-border:has(> .history-table-wrapper):not([class*=" p-"]):not([class^="p-"]),
@@ -514,12 +518,12 @@ button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none 
 :is(button, a):is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):not(.filter-menu *):not(.dropdown-menu *) { background-color: var(--tone-amber-soft) !important; }
 :is(button, a):is(.bg-purple-50, .bg-purple-100, .bg-violet-50, .bg-violet-100):not(.filter-menu *):not(.dropdown-menu *) { background-color: var(--tone-purple-soft) !important; }
 
-/* 10. Inputs, Textareas, Selects & Search Box */
+/* 10. Inputs, Textareas, Selects & Search Box (match button radius & control border) */
 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 textarea, select {
     outline: none !important;
     border-color: var(--input) !important;
-    border-radius: 0.375rem !important;
+    border-radius: var(--glass-radius) !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(#page-search-input):focus,
@@ -532,7 +536,8 @@ textarea:focus, select:focus {
     border: none !important; box-shadow: none !important; outline: none !important; background: transparent !important;
 }
 #page-search-box {
-    border-radius: var(--radius) !important;
+    border-color: var(--input) !important;
+    border-radius: var(--glass-radius) !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
 }
 #page-search-box:focus-within {
@@ -543,8 +548,8 @@ textarea:focus, select:focus {
 #page-search-box > button:last-child {
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
-    border-top-right-radius: 0.45rem !important;
-    border-bottom-right-radius: 0.45rem !important;
+    border-top-right-radius: calc(var(--glass-radius) - 1px) !important;
+    border-bottom-right-radius: calc(var(--glass-radius) - 1px) !important;
     box-shadow: none !important;
 }
 input:disabled, select:disabled, textarea:disabled {
