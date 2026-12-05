@@ -160,16 +160,16 @@ footer {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 2px 6px;
+    padding: 2px 8px;
     font-size: 10px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
     white-space: nowrap;
     flex-shrink: 0;
-    border-radius: var(--radius-xs) !important;
-    background-color: var(--tone-blue-soft) !important;
-    border: 1px solid var(--tone-blue-border) !important;
-    color: var(--tone-blue-text) !important;
+    border-radius: var(--radius-md) !important;
+    background-color: var(--tone-red-soft) !important;
+    border: 1px solid var(--tone-red-border) !important;
+    color: var(--tone-red-text) !important;
 }
 .vnb-news-badge.hidden {
     display: none !important;
