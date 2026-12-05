@@ -303,7 +303,7 @@ html.theme-dark .ct-icon {
             font-size: 0.875rem;
             margin-bottom: 20px;
             border: 1px solid var(--border, #e4e4e7);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 12px);
             overflow: visible;
         }
 
@@ -351,7 +351,7 @@ html.theme-dark .ct-icon {
             background: var(--background, #ffffff);
             outline: none;
             font-size: 0.8125rem;
-            border-radius: 6px;
+            border-radius: var(--radius-sm, 10px);
             transition: box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .hist-input:focus {
@@ -612,7 +612,7 @@ html.theme-dark .ct-icon {
             width: 48px;
             height: 34px;
             border: 1px solid var(--input, #e4e4e7);
-            border-radius: 6px;
+            border-radius: var(--radius-sm, 10px);
             text-align: center;
             font-size: 0.8rem;
             font-weight: 600;
@@ -628,7 +628,7 @@ html.theme-dark .ct-icon {
             height: 34px;
             padding: 0 10px;
             border: 1px solid var(--border-control, #e4e4e7);
-            border-radius: 6px;
+            border-radius: var(--radius-sm, 10px);
             background: var(--glass-bg, #ffffff);
             font-size: 0.75rem;
             font-weight: 700;
@@ -914,7 +914,7 @@ html.theme-dark .ct-icon {
             display: inline-flex;
             align-items: center;
             padding: 0.1rem 0.3rem;
-            border-radius: 0.2rem;
+            border-radius: var(--radius-xs, 4px);
             font-size: 0.55rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -934,7 +934,7 @@ html.theme-dark .ct-icon {
             display: inline-flex;
             align-items: center;
             padding: 0.1rem 0.3rem;
-            border-radius: 0.2rem;
+            border-radius: var(--radius-xs, 4px);
             font-size: 0.55rem;
             font-weight: 700;
             text-transform: uppercase;
@@ -1192,7 +1192,7 @@ html.theme-dark .ct-icon {
         .markdown-body img {
             max-width: 100%;
             height: auto;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 12px);
             margin: 1rem 0;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         }
@@ -1217,9 +1217,9 @@ html.theme-dark .ct-icon {
 
 
         .markdown-body code {
-            background: #f4f4f5;
+            background: var(--surface-subtle, #f4f4f5);
             padding: 0.2rem 0.4rem;
-            border-radius: 3px;
+            border-radius: var(--radius-xs, 4px);
             font-family: monospace;
             font-size: 0.8em;
             color: #ef4444;
@@ -1560,7 +1560,7 @@ html.theme-dark .ct-icon {
         /* 2. MENU DROPDOWN & TÌM KIẾM (Layout; colors handled in src/theme-base.css) */
         #user-dropdown, .filter-menu, .notification-dropdown {
             box-shadow: var(--shadow-lg, 0 10px 30px rgba(0, 0, 0, 0.1));
-            border-radius: 0.75rem;
+            border-radius: var(--radius-md, 12px);
         }
 
         /* Fix suggestion box position to overlay content */
@@ -1909,7 +1909,7 @@ html.theme-dark .ct-icon {
             font-size: 10px;
             font-weight: 700;
             line-height: 16px;
-            border-radius: 3px;
+            border-radius: var(--radius-xs, 4px);
             border: 1px solid rgba(255, 255, 255, 0.35);
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
             white-space: nowrap;
@@ -1932,7 +1932,7 @@ html.theme-dark .ct-icon {
             font-size: 10px;
             font-weight: 800;
             line-height: 16px;
-            border-radius: 3px;
+            border-radius: var(--radius-xs, 4px);
             border: 1px solid rgba(0, 0, 0, 0.8);
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
             white-space: nowrap;
