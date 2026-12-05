@@ -100,8 +100,7 @@
   * Frosted glass (`rgba(255,255,255,0.94)` Light / `rgba(9,9,11,0.92)` Dark, `backdrop-filter: blur(14px)`), `1px solid var(--border)`, `border-radius: 10px`, items `border-radius: 6px` with `color: var(--foreground)` and hover `var(--accent)`.
 - **Search Page (`/search`):**
   * Composite search box `#page-search-box` shows focus ring only on the outer container (`:focus-within`), never on the inner `#page-search-input`.
-  * Clear button (`×`) resets input/filters directly back to the default `/search` view without redirecting to `/`.
-  * Empty `/search` view displays **Lịch sử tìm kiếm** (full-width vertical list) above **Phổ biến gần đây** (full-width vertical list matching history styling with `fa-arrow-trend-up` icon, showing only license plates of top 5 trending 24h vehicles, sharing `app.topPhotosCache` + `sessionStorage` 5-minute cache with Home; clicking runs a search for that license plate). Dropdown only shows live suggestions when typing (`query.length >= 1`), not search history.
+  * Empty `/search` sections (history, trending) use consistent full-width `bg-card` / `border-border` list styling; live suggestion dropdown only appears while typing.
 ## No More Supabase
 - The project no longer uses Supabase. It uses a custom middleware in /temp/api-middleware which proxies to a self-hosted PostgREST and Postgres database.
 - DO NOT ask the user to open the Supabase Dashboard.
