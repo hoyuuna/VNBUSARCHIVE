@@ -2,8 +2,6 @@ Object.assign(window.app, {
     newsboard: {
             data: [],
             activeIndex: 0,
-            _pollTimer: null,
-            _lastFetchAt: 0,
             _compareId: (a, b) => {
                 const sa = String(a || '').trim();
                 const sb = String(b || '').trim();
@@ -21,7 +19,6 @@ Object.assign(window.app, {
                     const res = await fetch('/api/discord');
                     if (!res.ok) throw new Error("Không thể tải bảng tin");
                     const data = await res.json();
-                    app.newsboard._lastFetchAt = Date.now();
                     if (Array.isArray(data) && data.length > 0) {
                         app.newsboard.data = data.sort((a, b) => app.newsboard._compareId(b.id, a.id));
                         const modal = document.getElementById('newsboard-modal');
@@ -41,16 +38,6 @@ Object.assign(window.app, {
             },
             init: async () => {
                 await app.newsboard.fetchLatest(false);
-                if (!app.newsboard._pollTimer) {
-                    app.newsboard._pollTimer = setInterval(() => {
-                        if (!document.hidden) app.newsboard.fetchLatest(true);
-                    }, 5 * 60 * 1000);
-                    document.addEventListener('visibilitychange', () => {
-                        if (!document.hidden && Date.now() - app.newsboard._lastFetchAt > 2 * 60 * 1000) {
-                            app.newsboard.fetchLatest(true);
-                        }
-                    });
-                }
             },
             getUnreadCount: () => {
                 if (!app.newsboard.data || app.newsboard.data.length === 0) return 0;
