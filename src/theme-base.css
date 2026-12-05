@@ -116,8 +116,7 @@ footer {
     background-color: var(--accent) !important;
 }
 
-.vnb-nav-btn,
-#nav-admin.vnb-nav-btn:not(.is-active) {
+.vnb-nav-btn {
     color: var(--muted-foreground) !important;
     background-color: var(--glass-bg) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
