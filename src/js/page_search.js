@@ -792,53 +792,6 @@ Object.assign(window.app, {
                         }
                     }
 
-                    if (!items || items.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nhập từ khóa để tìm kiếm...</div>';
-                        return;
-                    }
-
-                    const renderTile = (p, idx, isMain) => {
-                        const rawPlate = app.utils.cleanText(p.license_plate || '');
-                        const safeDisplayPlate = app.utils.displayPlate(rawPlate);
-                        const safeAttrPlate = rawPlate.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                        let opName = app.utils.cleanText(p.operator || 'Đang cập nhật');
-                        if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') opName = 'Dừng hoạt động';
-                        const imgUrl = app.utils.getProxiedUrl(p.url, isMain ? 'main.jpg' : 'sub.jpg', isMain ? 'full' : 'thumb');
-
-                        if (isMain) {
-                            return `
-                                <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
-                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
-                                        <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
-                                    </div>
-                                    <img fetchpriority="high" decoding="async" src="${imgUrl}"
-                                         onload="app.utils.handleImgLoad(this)"
-                                         onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
-                                         class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
-                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
-                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${opName}</p>
-                                    </div>
-                                </div>
-                            `;
-                        }
-                        return `
-                            <div onclick="app.views.loadVehiclePage('${safeAttrPlate}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
-                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
-                                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-                                </div>
-                                <img decoding="async" src="${imgUrl}"
-                                     onload="app.utils.handleImgLoad(this)"
-                                     onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${idx})"
-                                     class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
-                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeDisplayPlate}</p>
-                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${opName}</p>
-                                </div>
-                            </div>
-                        `;
-                    };
-
                     const buildHistorySection = () => {
                         let recents = [];
                         try { recents = JSON.parse(localStorage.getItem('vnbus_recent_searches') || '[]'); } catch (e) {}
@@ -878,20 +831,44 @@ Object.assign(window.app, {
                         `;
                     };
 
-                    const list = items.slice(0, 5);
-                    const mainHtml = renderTile(list[0], 0, true);
-                    const subHtml = list.slice(1).map((p, i) => renderTile(p, i + 1, false)).join('');
                     const historyHtml = buildHistorySection();
+                    const seenPlates = new Set();
+                    const uniquePlates = [];
+                    (items || []).forEach(p => {
+                        const rawPlate = app.utils.cleanText(p.license_plate || '').trim();
+                        if (!rawPlate) return;
+                        const key = rawPlate.toUpperCase();
+                        if (seenPlates.has(key)) return;
+                        seenPlates.add(key);
+                        uniquePlates.push(rawPlate);
+                    });
+                    const list = uniquePlates.slice(0, 5);
+
+                    if (list.length === 0) {
+                        grid.innerHTML = historyHtml || '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nhập từ khóa để tìm kiếm...</div>';
+                        return;
+                    }
+
+                    const trendingRows = list.map(rawPlate => {
+                        const safeDisplayPlate = app.utils.escapeHtml(app.utils.displayPlate(rawPlate));
+                        const safeRawJS = String(rawPlate).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        const clickAction = `const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${safeRawJS}'; app.search.setFilter('all', false); app.search.syncExactUI(''); app.handleSearch(true, 'page-search-input');`;
+                        return `
+                            <div onclick="${clickAction}" class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i class="fa-solid fa-arrow-trend-up text-sm text-muted-foreground shrink-0"></i>
+                                    <span class="truncate">${safeDisplayPlate}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
 
                     grid.innerHTML = `
                         ${historyHtml}
-                        <div class="col-span-full mb-8 bg-card border border-border rounded-xl p-4 shadow-sm">
-                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Phổ biến gần đây</h3>
-                            <div class="flex flex-col md:flex-row gap-3">
-                                ${mainHtml}
-                                <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
-                                    ${subHtml}
-                                </div>
+                        <div id="search-trending-section" class="col-span-full mb-8">
+                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up text-muted-foreground"></i> Phổ biến gần đây</h3>
+                            <div class="flex flex-col gap-2">
+                                ${trendingRows}
                             </div>
                         </div>
                     `;

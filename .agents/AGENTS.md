@@ -101,7 +101,7 @@
 - **Search Page (`/search`):**
   * Composite search box `#page-search-box` shows focus ring only on the outer container (`:focus-within`), never on the inner `#page-search-input`.
   * Clear button (`×`) resets input/filters directly back to the default `/search` view without redirecting to `/`.
-  * Empty `/search` view displays **Lịch sử tìm kiếm** (full-width vertical list) above **Phổ biến gần đây** (5 trending 24h vehicles in the exact 24h hero grid layout, sharing `app.topPhotosCache` + `sessionStorage` 5-minute cache with Home, clicking navigates to `app.views.loadVehiclePage`). Dropdown only shows live suggestions when typing (`query.length >= 1`), not search history.
+  * Empty `/search` view displays **Lịch sử tìm kiếm** (full-width vertical list) above **Phổ biến gần đây** (full-width vertical list matching history styling with `fa-arrow-trend-up` icon, showing only license plates of top 5 trending 24h vehicles, sharing `app.topPhotosCache` + `sessionStorage` 5-minute cache with Home; clicking runs a search for that license plate). Dropdown only shows live suggestions when typing (`query.length >= 1`), not search history.
 ## No More Supabase
 - The project no longer uses Supabase. It uses a custom middleware in /temp/api-middleware which proxies to a self-hosted PostgREST and Postgres database.
 - DO NOT ask the user to open the Supabase Dashboard.

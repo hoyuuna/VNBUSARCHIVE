@@ -661,35 +661,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                             <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                             <span class="text-xs font-medium">\u0110ang t\u1EA3i th\xF4ng tin...</span>
                         </div>
-                    `;const n=app.preference?app.preference.current:"both",a=`vnbus_trending_24h_${n}`;let o=Array.isArray(app.topPhotosCache)&&app.topPhotosCache.length>0&&app.topPhotosCachePref===n?app.topPhotosCache:null;if(!o)try{const u=sessionStorage.getItem(a);if(u){const m=JSON.parse(u);m&&Array.isArray(m.data)&&m.data.length>0&&Date.now()-m.ts<3e5&&(o=m.data,app.topPhotosCache=o,app.topPhotosCachePref=n)}}catch{}if(!o){try{const{data:u,error:m}=await window.sb.rpc("get_trending_photos_24h",{filter_type:n,limit_num:5});!m&&u&&u.length>0&&(o=u)}catch{}if(!o){let u=window.sb.from("photos").select("id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)").eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("views",{ascending:!1,nullsFirst:!1}).limit(5);app.preference&&app.preference.applyFilter&&(u=app.preference.applyFilter(u));const{data:m}=await u;o=m||[]}if(o&&o.length>0){app.topPhotosCache=o,app.topPhotosCachePref=n;try{sessionStorage.setItem(a,JSON.stringify({ts:Date.now(),data:o}))}catch{}}}if(!o||o.length===0){e.innerHTML='<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nh\u1EADp t\u1EEB kh\xF3a \u0111\u1EC3 t\xECm ki\u1EBFm...</div>';return}const i=(u,m,h)=>{const p=app.utils.cleanText(u.license_plate||""),f=app.utils.displayPlate(p),g=p.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");let v=app.utils.cleanText(u.operator||"\u0110ang c\u1EADp nh\u1EADt");u.route_no&&u.route_no.trim()==="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng"&&(v="D\u1EEBng ho\u1EA1t \u0111\u1ED9ng");const y=app.utils.getProxiedUrl(u.url,h?"main.jpg":"sub.jpg",h?"full":"thumb");return h?`
-                                <div onclick="app.views.loadVehiclePage('${g}')" class="img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300" style="min-height: 404px;">
-                                    <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
-                                        <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
-                                    </div>
-                                    <img fetchpriority="high" decoding="async" src="${y}"
-                                         onload="app.utils.handleImgLoad(this)"
-                                         onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
-                                         class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
-                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                        <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${f}</p>
-                                        <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${v}</p>
-                                    </div>
-                                </div>
-                            `:`
-                            <div onclick="app.views.loadVehiclePage('${g}')" class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
-                                <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
-                                    <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-                                </div>
-                                <img decoding="async" src="${y}"
-                                     onload="app.utils.handleImgLoad(this)"
-                                     onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${m})"
-                                     class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
-                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                    <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${f}</p>
-                                    <p class="text-gray-200 text-[10px] truncate leading-none hero-sub-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.95);">${v}</p>
-                                </div>
-                            </div>
-                        `},s=()=>{let u=[];try{u=JSON.parse(localStorage.getItem("vnbus_recent_searches")||"[]")}catch{}return!Array.isArray(u)||u.length===0?"":`
+                    `;const n=app.preference?app.preference.current:"both",a=`vnbus_trending_24h_${n}`;let o=Array.isArray(app.topPhotosCache)&&app.topPhotosCache.length>0&&app.topPhotosCachePref===n?app.topPhotosCache:null;if(!o)try{const u=sessionStorage.getItem(a);if(u){const m=JSON.parse(u);m&&Array.isArray(m.data)&&m.data.length>0&&Date.now()-m.ts<3e5&&(o=m.data,app.topPhotosCache=o,app.topPhotosCachePref=n)}}catch{}if(!o){try{const{data:u,error:m}=await window.sb.rpc("get_trending_photos_24h",{filter_type:n,limit_num:5});!m&&u&&u.length>0&&(o=u)}catch{}if(!o){let u=window.sb.from("photos").select("id, url, license_plate, operator, route_no, views, profiles!inner(id, username, role, subroles, ban_status)").eq("status","approved").filter("profiles.ban_status->>banned","neq","true").order("views",{ascending:!1,nullsFirst:!1}).limit(5);app.preference&&app.preference.applyFilter&&(u=app.preference.applyFilter(u));const{data:m}=await u;o=m||[]}if(o&&o.length>0){app.topPhotosCache=o,app.topPhotosCachePref=n;try{sessionStorage.setItem(a,JSON.stringify({ts:Date.now(),data:o}))}catch{}}}const s=(()=>{let u=[];try{u=JSON.parse(localStorage.getItem("vnbus_recent_searches")||"[]")}catch{}return!Array.isArray(u)||u.length===0?"":`
                             <div id="search-history-section" class="col-span-full mb-6">
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <h3 class="font-bold text-sm uppercase text-foreground tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-muted-foreground"></i> L\u1ECBch s\u1EED t\xECm ki\u1EBFm</h3>
@@ -711,15 +683,19 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                             `}).join("")}
                                 </div>
                             </div>
-                        `},r=o.slice(0,5),l=i(r[0],0,!0),c=r.slice(1).map((u,m)=>i(u,m+1,!1)).join(""),d=s();e.innerHTML=`
-                        ${d}
-                        <div class="col-span-full mb-8 bg-card border border-border rounded-xl p-4 shadow-sm">
-                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
-                            <div class="flex flex-col md:flex-row gap-3">
-                                ${l}
-                                <div class="w-full md:w-2/5 grid grid-cols-2 gap-3">
-                                    ${c}
+                        `})(),r=new Set,l=[];(o||[]).forEach(u=>{const m=app.utils.cleanText(u.license_plate||"").trim();if(!m)return;const h=m.toUpperCase();r.has(h)||(r.add(h),l.push(m))});const c=l.slice(0,5);if(c.length===0){e.innerHTML=s||'<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-magnifying-glass mr-1"></i> Nh\u1EADp t\u1EEB kh\xF3a \u0111\u1EC3 t\xECm ki\u1EBFm...</div>';return}const d=c.map(u=>{const m=app.utils.escapeHtml(app.utils.displayPlate(u));return`
+                            <div onclick="${`const pInp=document.getElementById('page-search-input'); if(pInp) pInp.value='${String(u).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;")}'; app.search.setFilter('all', false); app.search.syncExactUI(''); app.handleSearch(true, 'page-search-input');`}" class="group flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground hover:bg-accent transition-colors cursor-pointer">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i class="fa-solid fa-arrow-trend-up text-sm text-muted-foreground shrink-0"></i>
+                                    <span class="truncate">${m}</span>
                                 </div>
+                            </div>
+                        `}).join("");e.innerHTML=`
+                        ${s}
+                        <div id="search-trending-section" class="col-span-full mb-8">
+                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-arrow-trend-up text-muted-foreground"></i> Ph\u1ED5 bi\u1EBFn g\u1EA7n \u0111\xE2y</h3>
+                            <div class="flex flex-col gap-2">
+                                ${d}
                             </div>
                         </div>
                     `},removeRecentSearch:e=>{try{let t=JSON.parse(localStorage.getItem("vnbus_recent_searches")||"[]");Array.isArray(t)&&(t.splice(e,1),localStorage.setItem("vnbus_recent_searches",JSON.stringify(t)))}catch{}app.search.renderPopularVehicles()},clearRecentSearches:()=>{localStorage.removeItem("vnbus_recent_searches"),app.search.renderPopularVehicles()},clearInputAndReset:()=>{app.searchToken=Date.now();const e=document.getElementById("page-search-input");e&&(e.value=""),document.getElementById("page-search-suggestions")?.classList.remove("active"),document.getElementById("btn-page-clear-search")?.classList.add("hidden"),app.search.advancedFilters=[],app.search.setFilter("all",!1),typeof app.search.syncExactUI=="function"&&app.search.syncExactUI(""),typeof app.search.renderAdvancedFilterChips=="function"&&app.search.renderAdvancedFilterChips(),app.lastSearchQuery=null,app.lastSearchFilter=null,app.lastSearchPrefix=null,app.lastAdvancedFiltersStr=null,app.lastSearchUrl=null,app.currentViewMode="search",document.title="T\xECm ki\u1EBFm | VNBUSARCHIVE",(window.location.pathname!=="/search"||window.location.search)&&window.history.pushState({},"","/search"),app.search.renderPopularVehicles(),window.scrollTo(0,0),e&&e.focus({preventScroll:!0})}}}),Object.assign(window.app,{topUploaders:{},leaderboard:{load:async()=>{if(window.location.pathname!=="/leaderboard"){app.utils.navigate("/leaderboard");return}document.title="B\u1EA3ng x\u1EBFp h\u1EA1ng \u0111\xF3ng g\xF3p | VNBUSARCHIVE",app.views.switch("leaderboard",!1);const e=document.getElementById("leaderboard-content");if(e){e.innerHTML=`
