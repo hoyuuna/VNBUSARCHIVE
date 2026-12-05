@@ -1019,6 +1019,12 @@ input:disabled, select:disabled, textarea:disabled {
     -webkit-backdrop-filter: blur(14px) !important;
     border: 1px solid var(--border) !important;
 }
+.tracker-step-icon.status-badge-sm {
+    border-radius: 8px !important;
+}
+.tracker-step-icon.status-badge-xs {
+    border-radius: 5px !important;
+}
 .tracker-dots {
     display: inline-flex;
     align-items: center;
@@ -1031,6 +1037,20 @@ input:disabled, select:disabled, textarea:disabled {
     border-radius: 9999px;
     background-color: currentColor;
     animation: trackerDotWave 1.15s infinite ease-in-out;
+}
+.tracker-dots.tracker-dots-sm {
+    gap: 2px;
+}
+.tracker-dots.tracker-dots-sm span {
+    width: 3.5px;
+    height: 3.5px;
+}
+.tracker-dots.tracker-dots-xs {
+    gap: 1.5px;
+}
+.tracker-dots.tracker-dots-xs span {
+    width: 2.5px;
+    height: 2.5px;
 }
 .tracker-dots span:nth-child(1) { animation-delay: 0s; }
 .tracker-dots span:nth-child(2) { animation-delay: 0.18s; }

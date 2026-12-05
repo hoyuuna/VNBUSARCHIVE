@@ -1129,20 +1129,24 @@ Object.assign(window.app, {
                         let textHtml = `<span class="block truncate">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
                         
                         if (app._isOwnProfile) {
-                            let dotColor = '';
+                            let statusTone = '';
+                            let statusInner = '';
                             let mainText = app.utils.cleanText(app.utils.displayPlate(p.license_plate));
 
                             if (p.status === 'approved') {
-                                dotColor = 'bg-green-500';
+                                statusTone = 'green';
+                                statusInner = '<i class="fa-solid fa-check text-[9px] leading-none"></i>';
                             } else if (p.status.startsWith('pending')) {
-                                dotColor = 'bg-[#f58e27]';
+                                statusTone = 'yellow';
+                                statusInner = '<span class="tracker-dots tracker-dots-xs" aria-hidden="true"><span></span><span></span><span></span></span>';
                             } else if (p.status === 'denied') {
-                                dotColor = 'bg-red-500';
+                                statusTone = 'red';
+                                statusInner = '<i class="fa-solid fa-xmark text-[9px] leading-none"></i>';
                             }
 
-                            if (dotColor) {
+                            if (statusTone) {
                                 textHtml = `
-                                    <span class="w-2 h-2 rounded-full ${dotColor} shrink-0 mr-1.5 block"></span>
+                                    <span class="tracker-step-icon tracker-step-${statusTone} status-badge-xs w-[18px] h-[18px] flex items-center justify-center shrink-0 mr-1.5">${statusInner}</span>
                                     <div class="flex-1 min-w-0">
                                         <span class="truncate block font-bold">${mainText}</span>
                                     </div>
@@ -1266,11 +1270,11 @@ Object.assign(window.app, {
                         }
                         let dotHtml = '';
                         if (req.status === 'approved') {
-                            dotHtml = '<span class="w-2 h-2 rounded-full bg-green-500 shrink-0 block mr-3"></span>';
+                            dotHtml = '<span class="tracker-step-icon tracker-step-green status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-check text-[11px] leading-none"></i></span>';
                         } else if (req.status === 'pending') {
-                            dotHtml = '<span class="w-2 h-2 rounded-full bg-[#f58e27] shrink-0 block mr-3"></span>';
+                            dotHtml = '<span class="tracker-step-icon tracker-step-yellow status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></span>';
                         } else if (req.status === 'denied' || req.status === 'rejected') {
-                            dotHtml = '<span class="w-2 h-2 rounded-full bg-red-500 shrink-0 block mr-3"></span>';
+                            dotHtml = '<span class="tracker-step-icon tracker-step-red status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-xmark text-[11px] leading-none"></i></span>';
                         }
                         if (!app.views._requestsCache) app.views._requestsCache = {};
                         app.views._requestsCache[req.id] = req;
