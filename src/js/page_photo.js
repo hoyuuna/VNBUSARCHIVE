@@ -572,8 +572,12 @@ Object.assign(window.app, {
                     if (app.edit.isEditing) {
                         formInputs.forEach(input => {
                             if (input.tagName === 'SELECT') {
-                                input.classList.remove('pointer-events-none', 'appearance-none', 'bg-transparent', 'cursor-default');
+                                input.classList.remove('pointer-events-none', 'appearance-none', 'bg-transparent', 'cursor-default', 'hidden');
                                 input.classList.add('cursor-pointer', 'bg-card');
+                                if (input.id === 'info-type') {
+                                    const typeDisplay = document.getElementById('info-type-display');
+                                    if (typeDisplay) typeDisplay.classList.add('hidden');
+                                }
                             } 
                             else {
                                 if (input.id !== 'info-plate' && input.id !== 'info-date' && input.id !== 'info-route') input.readOnly = false;
@@ -619,6 +623,14 @@ Object.assign(window.app, {
                         if (input.tagName === 'SELECT') {
                             input.classList.add('pointer-events-none', 'appearance-none', 'bg-transparent', 'cursor-default');
                             input.classList.remove('cursor-pointer', 'bg-card');
+                            if (input.id === 'info-type') {
+                                input.classList.add('hidden');
+                                const typeDisplay = document.getElementById('info-type-display');
+                                if (typeDisplay) {
+                                    typeDisplay.textContent = input.value === 'coach' ? 'Xe khách' : 'Xe buýt';
+                                    typeDisplay.classList.remove('hidden');
+                                }
+                            }
                         }
                         else {
                             input.readOnly = true;

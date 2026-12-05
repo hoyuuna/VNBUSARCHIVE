@@ -102,7 +102,7 @@
 #auth #auth-msg { background-color: #fef2f2 !important; }
 .wm-draggable.wm-black, .wm-draggable.wm-black * { color: #000000 !important; }
 #zoom-toolbar button:hover { color: var(--primary-foreground) !important; }
-#admin button:hover, #admin button.bg-card:hover { background-color: var(--accent) !important; }
+#admin button.bg-card:hover { background-color: var(--accent) !important; }
 
 /* Inline Alerts (Light Mode) */
 .bg-red-50, .bg-red-100, #denial-reason-box { border: 1px solid #fecaca !important; border-radius: var(--radius) !important; }

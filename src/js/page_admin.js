@@ -371,11 +371,11 @@ Object.assign(window.app, {
                     const btnRgb = document.getElementById(`adm-hist-btn-rgb-${photoId}`);
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
                         } else {
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
                         }
                     }
                     
@@ -657,13 +657,13 @@ Object.assign(window.app, {
                                         ${isQuality ? `
                                             <!-- Bảng đo sáng (Exposure Histogram) -->
                                             <div class="admin-hist-box border border-black dark:border-white rounded-md p-3 bg-card dark:bg-black">
-                                                <div class="flex items-center justify-between mb-2">
-                                                    <span class="text-xs font-bold text-foreground dark:text-white flex items-center gap-1.5">
+                                                <div class="flex items-center justify-between gap-2 mb-2">
+                                                    <span class="text-[11px] font-bold text-foreground dark:text-white flex items-center gap-1.5 whitespace-nowrap">
                                                         <i class="fa-solid fa-mountain-sun"></i> Bảng đo sáng
                                                     </span>
-                                                    <div class="flex items-center gap-1">
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition">Độ sáng</button>
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition">RGB</button>
+                                                    <div class="flex items-center gap-1 shrink-0">
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap">Độ sáng</button>
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap">RGB</button>
                                                     </div>
                                                 </div>
                                                 <div class="hist-canvas-box relative w-full h-24 bg-card dark:bg-[#111113] rounded border border-black dark:border-zinc-700 overflow-hidden flex items-center justify-center">
@@ -676,22 +676,22 @@ Object.assign(window.app, {
                                                         <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang phân tích sáng...
                                                     </div>
                                                 </div>
-                                                <div class="flex justify-between items-center text-[10px] text-muted-foreground font-mono mt-1 px-1">
+                                                <div class="flex justify-between items-center gap-1 text-[9px] text-muted-foreground font-mono mt-1 px-0.5 whitespace-nowrap">
                                                     <span>Tối (0)</span>
                                                     <span>Trung gian (128)</span>
                                                     <span>Sáng (255)</span>
                                                 </div>
                                                 <div id="adm-hist-stats-${p.id}" class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
-                                                    <div class="admin-hist-stat-item p-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
-                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold">Độ sáng TB</div>
+                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
+                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Độ sáng TB</div>
                                                         <div id="adm-hist-avg-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
                                                     </div>
-                                                    <div class="admin-hist-stat-item p-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
-                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold">Cháy tối</div>
+                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
+                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Cháy tối</div>
                                                         <div id="adm-hist-shadow-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
                                                     </div>
-                                                    <div class="admin-hist-stat-item p-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
-                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold">Cháy sáng</div>
+                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
+                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Cháy sáng</div>
                                                         <div id="adm-hist-high-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
                                                     </div>
                                                 </div>
@@ -805,10 +805,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-3x3');
                     if (btn && statusText) {
                         if (app.admin.is3x3Enabled) {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -829,10 +829,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-ruler');
                     if (btn && statusText) {
                         if (mode === 0) {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         } else {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = mode.toString();
                         }
                     }
@@ -886,10 +886,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-hide-mine');
                     if (btn && statusText) {
                         if (app.admin.isHideMineEnabled) {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -1412,7 +1412,7 @@ Object.assign(window.app, {
                         noteInput.value = note;
                         setTimeout(() => {
                             noteInput.style.height = '';
-                            noteInput.style.height = noteInput.scrollHeight + 'px';
+                            noteInput.style.height = Math.min(noteInput.scrollHeight, 220) + 'px';
                         }, 50);
                         document.getElementById('adm-general-note').classList.remove('hidden');
                     } catch (e) {
@@ -1487,9 +1487,9 @@ Object.assign(window.app, {
                             if(!btn) return;
                             const isHidden = btn.classList.contains('hidden');
                             if(t === tab) {
-                                btn.className = "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition whitespace-nowrap" + (isHidden ? " hidden" : "");
+                                btn.className = "px-3.5 py-2 bg-black text-white font-bold rounded-md text-xs shadow-sm transition whitespace-nowrap" + (isHidden ? " hidden" : "");
                             } else {
-                                btn.className = "px-5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-sm hover:bg-accent transition whitespace-nowrap" + (isHidden ? " hidden" : "");
+                                btn.className = "px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap" + (isHidden ? " hidden" : "");
                             }
                         });
                         let activeSub = app.admin.manager?.activeTab || 'denied';
@@ -1503,16 +1503,16 @@ Object.assign(window.app, {
                         else if (tab === 'delete') loadingMsg = 'Đang tải danh sách yêu cầu xóa...';
                         else if (tab === 'comments') loadingMsg = 'Đang tải danh sách bình luận...';
                         else if (tab === 'manager') loadingMsg = 'Đang tải khu vực quản lý...';
-                        content.innerHTML = `<p class="text-muted-foreground italic p-4"><i class="fa-solid fa-spinner fa-spin mr-2"></i>${loadingMsg}</p>`;
+                        content.innerHTML = `<p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground italic p-4"><i class="fa-solid fa-spinner fa-spin"></i><span>${loadingMsg}</span></p>`;
                     }
                     ['quality', 'info', 'requests', 'delete', 'manager', 'comments'].forEach(t => {
                         const btn = document.getElementById(`adm-tab-${t}`);
                         if(!btn) return;
                         const isHidden = btn.classList.contains('hidden');
                         if(t === tab) {
-                            btn.className = "px-5 py-2 bg-black text-white font-bold rounded-md text-sm shadow-sm transition whitespace-nowrap" + (isHidden ? " hidden" : "");
+                            btn.className = "px-3.5 py-2 bg-black text-white font-bold rounded-md text-xs shadow-sm transition whitespace-nowrap" + (isHidden ? " hidden" : "");
                         } else {
-                            btn.className = "px-5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-sm hover:bg-accent transition whitespace-nowrap" + (isHidden ? " hidden" : "");
+                            btn.className = "px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap" + (isHidden ? " hidden" : "");
                         }
                     });
                     const toggleBar = document.getElementById('adm-photo-grid-toggle-bar');
@@ -1576,7 +1576,7 @@ Object.assign(window.app, {
             totalPending = Math.max(sbRes.count || 0, rawPhotos.length);
         } catch(e) {}
 if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) return;
-                            if (!rawPhotos || rawPhotos.length === 0) { content.innerHTML = '<p class="p-4 text-foreground">Không có ảnh nào chờ duyệt.</p>'; return; }
+                            if (!rawPhotos || rawPhotos.length === 0) { content.innerHTML = '<p class="col-span-full p-4 text-sm text-muted-foreground">Không có ảnh nào chờ duyệt.</p>'; return; }
                             await app.utils.resolveSandboxUrls(rawPhotos);
                             if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) return;
                             const addRouteVariants = (set, s) => {
@@ -1699,7 +1699,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     }
                                 });
                                 if (content.querySelectorAll('.admin-card').length === 0 && photos.length === 0) {
-                                    content.innerHTML = '<p class="p-4 text-foreground">Không có ảnh nào chờ duyệt.</p>';
+                                    content.innerHTML = '<p class="col-span-full p-4 text-sm text-muted-foreground">Không có ảnh nào chờ duyệt.</p>';
                                 }
                             } else {
                                 content.innerHTML = photos.map(p => app.admin.renderSinglePhotoCardHTML(p, approvedPlateSet, approvedOpSet, approvedRouteSet, approvedModelSet)).join('');
@@ -1824,7 +1824,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                             let { data: reqs, count, error } = await window.sb.from('edit_requests').select('*', { count: 'exact' }).eq('status', 'pending').neq('new_data->>request_type', 'delete_photo').range(fromRow, toRow);
                             if (error) throw error;
                             if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) return;
-                            if (!reqs || reqs.length === 0) { content.innerHTML = '<p class="p-4">Không có yêu cầu nào.</p>'; return; }
+                            if (!reqs || reqs.length === 0) { content.innerHTML = '<p class="col-span-full p-4 text-sm text-muted-foreground">Không có yêu cầu nào.</p>'; return; }
                             const userIds = [...new Set(reqs.map(r => r.requester_id))];
                             const { data: users } = await window.sb.from('profiles').select('id, username, role').in('id', userIds);
                             if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) return;
@@ -2464,7 +2464,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                             app.admin.renderCommentsData();
                         } else if (tab === 'manager') {
                             if (app.role !== 'manager') {
-                                content.innerHTML = '<p class="p-4 text-red-500 font-bold">Bạn không có quyền truy cập khu vực này.</p>';
+                                content.innerHTML = '<p class="col-span-full p-4 text-red-500 font-bold">Bạn không có quyền truy cập khu vực này.</p>';
                                 return;
                             }
                             content.className = "col-span-full";
@@ -2735,7 +2735,7 @@ app.admin.fetchManagerData('denied');
                              app.admin.switchManagerTab(activeSub);
                         }
                     } catch (err) {
-                        content.innerHTML = `<p class="p-4 text-red-500 font-bold">Không thể tải dữ liệu: ${err.message}</p>`;
+                        content.innerHTML = `<p class="col-span-full p-4 text-red-500 font-bold">Không thể tải dữ liệu: ${err.message}</p>`;
                     } finally {
                         if (app.admin._activeLoadToken === currentLoadToken) {
                             app.admin._isTabLoading = false;

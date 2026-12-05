@@ -50,11 +50,10 @@ Object.assign(window.app, {
                 },
                 jumpTo: (tab, parent) => {
                     app.settings.closeAccountMenu(true);
-                    app.settings.closeAccountMenu(true);
-                    if (parent === 'account') app.settings.openAccountMenu();
+                    if (parent === 'account') app.settings.openAccountMenu(false);
                     app.settings.switchTab(tab);
                 },
-                openAccountMenu: () => {
+                openAccountMenu: (autoSelect = true) => {
                     const main = document.getElementById('set-menu-main');
                     const acc = document.getElementById('set-menu-account');
                     main.classList.add('hidden');
@@ -62,6 +61,7 @@ Object.assign(window.app, {
                     acc.classList.remove('hidden');
                     acc.classList.add('flex', 'slide-left-enter');
                     acc.classList.remove('slide-right-enter');
+                    if (autoSelect) app.settings.switchTab('profile');
                 },
                 closeAccountMenu: (instant = false) => {
                     const main = document.getElementById('set-menu-main');
@@ -84,7 +84,7 @@ Object.assign(window.app, {
                     const content = document.getElementById('settings-content');
                     app.ui.toggleUserMenu(false);
                     app.settings.closeAccountMenu(true);
-                    if (targetParent === 'account') app.settings.openAccountMenu();
+                    if (targetParent === 'account') app.settings.openAccountMenu(false);
 
                     if (app.user) {
                         document.querySelectorAll('.account-only-btn').forEach(el => el.style.display = '');

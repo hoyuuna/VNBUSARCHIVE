@@ -1270,20 +1270,22 @@ Object.assign(window.app, {
                         }
                         let dotHtml = '';
                         if (req.status === 'approved') {
-                            dotHtml = '<span class="tracker-step-icon tracker-step-green status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-check text-[11px] leading-none"></i></span>';
+                            dotHtml = '<span class="tracker-step-icon tracker-step-green status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-2.5"><i class="fa-solid fa-check text-[11px] leading-none"></i></span>';
                         } else if (req.status === 'pending') {
-                            dotHtml = '<span class="tracker-step-icon tracker-step-yellow status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></span>';
+                            dotHtml = '<span class="tracker-step-icon tracker-step-yellow status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-2.5"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></span>';
                         } else if (req.status === 'denied' || req.status === 'rejected') {
-                            dotHtml = '<span class="tracker-step-icon tracker-step-red status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-xmark text-[11px] leading-none"></i></span>';
+                            dotHtml = '<span class="tracker-step-icon tracker-step-red status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-2.5"><i class="fa-solid fa-xmark text-[11px] leading-none"></i></span>';
                         }
                         if (!app.views._requestsCache) app.views._requestsCache = {};
                         app.views._requestsCache[req.id] = req;
+                        const safeTitle = `Yêu cầu ${typeText}`;
+                        const safeContext = contextText ? app.utils.cleanText(contextText) : 'Hệ thống';
                         return `
                             <div class="${cardStyleClasses}" onclick="app.views.showRequestDetails('${req.id}')">
                                 ${dotHtml}
                                 <div class="flex-1 min-w-0 flex flex-col justify-center">
-                                    <span class="truncate font-bold text-foreground text-sm leading-tight mb-0.5">Yêu cầu ${typeText}</span>
-                                    ${contextText ? `<span class="block text-muted-foreground text-xs tracking-wide w-full truncate">${app.utils.cleanText(contextText)}</span>` : '<span class="block text-muted-foreground text-xs tracking-wide w-full truncate">Hệ thống</span>'}
+                                    <span class="truncate font-bold text-foreground text-[13px] leading-tight mb-0.5" title="${app.utils.escapeAttr ? app.utils.escapeAttr(safeTitle) : safeTitle}">${safeTitle}</span>
+                                    <span class="block text-muted-foreground text-xs tracking-wide w-full truncate" title="${app.utils.escapeAttr ? app.utils.escapeAttr(safeContext) : safeContext}">${safeContext}</span>
                                 </div>
                             </div>
                         `;
@@ -1854,7 +1856,11 @@ Object.assign(window.app, {
                     const elInfoExif = document.getElementById('info-exif-params');
                     if (elInfoPlate) elInfoPlate.value = photo.license_plate;
                     if (elInfoOperator) elInfoOperator.value = snapshot.operator || 'Đã bị xóa';
-                    if (elInfoType) elInfoType.value = snapshot.type || 'bus';
+                    if (elInfoType) {
+                        elInfoType.value = snapshot.type || 'bus';
+                        const elInfoTypeDisplay = document.getElementById('info-type-display');
+                        if (elInfoTypeDisplay) elInfoTypeDisplay.textContent = elInfoType.value === 'coach' ? 'Xe khách' : 'Xe buýt';
+                    }
                     if (elInfoRoute) {
                         elInfoRoute.value = snapshot.route_no || 'Đã bị xóa';
                         let fullRoute = photo.borrowed_route;

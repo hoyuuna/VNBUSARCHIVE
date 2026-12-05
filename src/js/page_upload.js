@@ -217,15 +217,16 @@ Object.assign(window.app, {
                          btn.type = 'button';
                          btn.dataset.loc = loc;
                          
-                         let classes = 'flex items-center gap-1 bg-card border border-black dark:border-white hover:bg-accent dark:bg-[#18181b] dark:hover:bg-[#27272a] text-foreground dark:text-white text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-all duration-200 ease-out active:scale-95 select-none truncate max-w-[140px] origin-center';
+                         let classes = 'flex items-center gap-1.5 bg-card border border-border hover:bg-accent text-foreground text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-all duration-200 ease-out active:scale-95 select-none max-w-[260px] origin-center';
                          if (app.upload.pendingPopLoc === loc) {
                              classes += ' scale-0 opacity-0';
                          } else {
                              classes += ' scale-100 opacity-100';
                          }
                          btn.className = classes;
+                         btn.title = loc;
                          
-                         btn.innerHTML = `<i class="fa-solid fa-thumbtack opacity-60"></i><span class="truncate">${app.utils.escapeHtml(loc)}</span>`;
+                         btn.innerHTML = `<i class="fa-solid fa-thumbtack opacity-60 shrink-0"></i><span class="truncate">${app.utils.escapeHtml(loc)}</span>`;
                          btn.onclick = () => {
                              const input = document.getElementById('up-location');
                              if (input && !input.disabled) {
@@ -4518,13 +4519,14 @@ select: (val) => {
                             if (!btn) return;
                             const iconBg = btn.querySelector('.pref-icon');
                             const p = btn.querySelector('.pref-desc');
+                            const layoutCls = prefix === 'set-pref-btn-' ? 'flex sm:flex-col items-start gap-2.5' : 'flex items-start gap-3';
                             if (app.preference.tempSelection === type) {
-                                btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-md transition-all duration-200 flex items-start gap-3 scale-[1.02]`;
+                                btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-md transition-all duration-200 ${layoutCls} scale-[1.02]`;
                                 iconBg.classList.replace('bg-muted', 'bg-card'); iconBg.classList.add('text-foreground');
                                 iconBg.classList.replace('border-transparent', 'border-black');
                                 if (p) p.classList.replace('text-muted-foreground', 'text-gray-300');
                             } else {
-                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:shadow-md hover:border-gray-400 transition-all duration-200 flex items-start gap-3 scale-100`;
+                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:shadow-md hover:border-ring transition-all duration-200 ${layoutCls} scale-100`;
                                 iconBg.classList.replace('bg-card', 'bg-muted'); iconBg.classList.remove('text-foreground');
                                 iconBg.classList.replace('border-black', 'border-transparent');
                                 if (p) p.classList.replace('text-gray-300', 'text-muted-foreground');
