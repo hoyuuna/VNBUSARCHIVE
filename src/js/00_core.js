@@ -1703,10 +1703,17 @@ closeCustomRolePrompt: () => {
                 },
                 stripMarkdown: (md) => {
                     if (!md) return '';
-                    const html = marked.parse(md);
+                    const cleaned = String(md)
+                        .replace(/^\s*#{1,6}\s*/gm, '')
+                        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+                        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+                    const html = typeof marked !== 'undefined' ? marked.parse(cleaned) : cleaned;
                     const temp = document.createElement('div');
                     temp.innerHTML = html;
-                    return (temp.textContent || temp.innerText || '').replace(/\s+/g, ' ').trim();
+                    return (temp.textContent || temp.innerText || '')
+                        .replace(/(\*\*|__|~~|`+|#{1,6}\s?)/g, '')
+                        .replace(/\s+/g, ' ')
+                        .trim();
                 },
                 resetTurnstile: (selector) => {
                 },

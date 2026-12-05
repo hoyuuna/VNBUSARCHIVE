@@ -885,7 +885,7 @@ Object.assign(window.app, {
 
                     grid.innerHTML = `
                         ${historyHtml}
-                        <div class="col-span-full mb-8">
+                        <div class="col-span-full mb-8 bg-card border border-border rounded-xl p-4 shadow-sm">
                             <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Phổ biến gần đây</h3>
                             <div class="flex flex-col md:flex-row gap-3">
                                 ${mainHtml}

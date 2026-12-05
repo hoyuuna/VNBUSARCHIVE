@@ -356,6 +356,19 @@ div[id$="-modal"]:not(.hidden) {
     font-weight: 500 !important;
     border-right: 1px solid var(--border) !important;
 }
+#detail .lg\:w-1\/3 .data-table .label,
+#detail .lg\:w-1\/3 .info-table .label {
+    width: 44% !important;
+    white-space: nowrap;
+}
+select.info-input.pointer-events-none,
+select.info-input:disabled,
+select.info-input.appearance-none {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+}
 .data-table .value { color: var(--foreground) !important; }
 .info-table th, .data-table th, .history-table th {
     background-color: var(--surface-subtle) !important;
@@ -882,7 +895,7 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 
 /* 19. Help, Denial, Supporters & Photo Status Tracker */
 .help-icon-circle { border: 1px solid var(--border) !important; }
-.dmca-badge-wrapper { background-color: transparent !important; border: none !important; }
+.dmca-badge-wrapper { background-color: #ffffff !important; border: 1px solid var(--border) !important; border-radius: var(--radius-sm) !important; }
 .dmca-badge-wrapper img { display: block; }
 
 #up-hoyushot-thanks { color: var(--muted-foreground); }

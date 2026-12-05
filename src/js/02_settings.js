@@ -92,7 +92,7 @@ Object.assign(window.app, {
                             const currentEmailEl = document.getElementById('set-current-email');
                             if (currentEmailEl) currentEmailEl.innerText = app.user.email;
                         }
-                        app.settings.switchTab(targetTab || 'blank');
+                        app.settings.switchTab(targetTab || 'preference');
                         app.settings.loadIdentities();
                         const avatarImg = document.getElementById('set-avatar-img');
                         try {
@@ -113,7 +113,7 @@ Object.assign(window.app, {
                         avatarImg.onerror = () => { avatarImg.src = DEFAULT_AVATAR; };
                     } else {
                         document.querySelectorAll('.account-only-btn').forEach(el => el.style.display = 'none');
-                        app.settings.switchTab(targetTab || 'blank');
+                        app.settings.switchTab(targetTab || 'preference');
                         app.preference.updateUI();
                     }
                     modal.classList.remove('hidden');

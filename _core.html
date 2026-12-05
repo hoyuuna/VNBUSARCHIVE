@@ -319,7 +319,7 @@ html.theme-dark .ct-icon {
 
         .info-table .label {
             background-color: var(--card, #ffffff);
-            width: 30%;
+            width: 34%;
             color: var(--muted-foreground, #71717a);
             font-weight: 500;
             border-right: 1px solid var(--border, #e4e4e7);
@@ -796,7 +796,7 @@ html.theme-dark .ct-icon {
             z-index: 60;
             margin-top: 8px;
             padding: 6px;
-            max-height: 280px;
+            max-height: min(460px, 65vh);
             overflow-y: auto;
             opacity: 0;
             transform: translateY(-10px);
@@ -2140,7 +2140,10 @@ html.theme-dark .ct-icon {
                 transition: padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             }
             body.vnb-sidebar-open-desktop:not(.auth-view-active) {
-                padding-left: 272px !important;
+                padding-left: 326px !important;
+            }
+            body:not(.vnb-sidebar-open-desktop):not(.auth-view-active) #header-spacer {
+                height: 56px !important;
             }
         }
 
@@ -3343,12 +3346,12 @@ html.theme-dark .ct-icon {
                 class="rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] md:h-[75vh] min-h-[400px] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95 relative z-50">
 
                 <!-- Header trắng/trong suốt giống Cài đặt, có icon xám -->
-                <div class="p-3 md:p-4 flex justify-between items-center shrink-0 rounded-t-2xl">
+                <div class="p-3 md:p-4 flex justify-between items-center shrink-0 rounded-t-2xl border-b border-border">
                     <h2 class="font-bold text-base md:text-lg text-foreground uppercase tracking-tight">
                         <i class="fa-solid fa-newspaper mr-2 text-muted-foreground"></i>BẢNG TIN HỆ THỐNG
                     </h2>
-                    <button onclick="app.newsboard.close()" class="text-muted-foreground hover:text-red-500 transition text-xl px-2">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="app.newsboard.close()" aria-label="Đóng bảng tin" class="w-9 h-9 rounded-md border border-border inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition shrink-0">
+                        <i class="fa-solid fa-xmark text-base"></i>
                     </button>
                 </div>
 
@@ -3733,12 +3736,12 @@ html.theme-dark .ct-icon {
 
 
         <div id="settings-modal" class="hidden fixed inset-0 z-[3000] flex items-center justify-center p-2 md:p-6 backdrop-blur-md">
-            <div id="settings-content" class="rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] md:h-[70vh] min-h-[450px] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95 relative z-50">
+            <div id="settings-content" class="rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] md:h-[78vh] max-h-[760px] min-h-[450px] flex flex-col overflow-hidden transform transition-all opacity-0 scale-95 relative z-50">
 
                 <!-- Header -->
-                <div class="p-3 md:p-4 flex justify-between items-center shrink-0 rounded-t-2xl">
+                <div class="p-3 md:p-4 flex justify-between items-center shrink-0 rounded-t-2xl border-b border-border">
                     <h2 class="font-bold text-base md:text-lg text-foreground uppercase tracking-tight"><i class="fa-solid fa-gear mr-2 text-muted-foreground"></i>Cài đặt</h2>
-                    <button onclick="app.settings.close()" class="text-muted-foreground hover:text-red-500 transition text-xl px-2"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" onclick="app.settings.close()" aria-label="Đóng cài đặt" class="w-9 h-9 rounded-md border border-border inline-flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition shrink-0"><i class="fa-solid fa-xmark text-base"></i></button>
                 </div>
 
                 <div class="flex flex-col lg:flex-row flex-1 overflow-hidden rounded-b-2xl">
@@ -3929,7 +3932,7 @@ html.theme-dark .ct-icon {
                             <div class="bg-card p-4 md:p-6 rounded-lg border border-border shadow-sm mt-6">
                                 <h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Giao diện hiển thị</h3>
                                 <p class="text-[11px] md:text-xs text-muted-foreground mb-5 leading-relaxed">Lựa chọn chủ đề màu sắc cho toàn hệ thống.</p>
-                                <div class="grid grid-cols-3 gap-4 mb-6">
+                                <div class="grid grid-cols-3 gap-3">
                                     <div id="set-theme-btn-light" onclick="app.preference.setTheme('light')" class="theme-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2">
                                         <i class="fa-solid fa-sun text-2xl"></i>
                                         <span class="font-bold text-sm uppercase mt-1 text-center">Nền Sáng</span>
@@ -4084,7 +4087,7 @@ html.theme-dark .ct-icon {
                             </div>
 
                             <!-- Icon Ctrl K của trang Search -->
-                            <div id="page-search-ctrl-k" class="absolute right-3 hidden md:flex items-center gap-1 pointer-events-none transition-all duration-300 opacity-0 translate-x-2 peer-placeholder-shown:opacity-100 peer-placeholder-shown:translate-x-0 z-10">
+                            <div id="page-search-ctrl-k" class="absolute right-3 hidden md:flex items-center gap-1 pointer-events-none transition-all duration-200 opacity-0 translate-x-2 peer-placeholder-shown:opacity-100 peer-placeholder-shown:translate-x-0 peer-focus:!opacity-0 peer-focus:!translate-x-2 z-10">
                                 <kbd class="bg-card border border-border rounded px-1.5 py-[2px] text-[10px] font-bold text-muted-foreground shadow-sm font-sans">Ctrl</kbd>
                                 <kbd class="bg-card border border-border rounded px-1.5 py-[2px] text-[10px] font-bold text-muted-foreground shadow-sm font-sans">K</kbd>
                             </div>
@@ -4177,7 +4180,7 @@ html.theme-dark .ct-icon {
 
                         <div class="bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
                             <!-- KHUNG ẢNH CHI TIẾT SỬ DỤNG SKELETON -->
-                            <div class="img-wrapper relative w-full aspect-[4/3] bg-muted rounded-md overflow-hidden">
+                            <div class="img-wrapper relative w-full aspect-[3/2] bg-muted rounded-md overflow-hidden">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground">
                                     <i class="fa-solid fa-circle-notch fa-spin text-4xl"></i>
                                 </div>
@@ -4448,7 +4451,7 @@ html.theme-dark .ct-icon {
                                 </table>
                             </div>
                             
-                            <div class="mt-3 flex flex-col gap-2">
+                            <div class="mt-3 flex flex-col gap-1">
                                 <button id="btn-download" onclick="app.photo.downloadImage(event)"
                                     class="w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm">
                                     <i class="fa-solid fa-download mr-1"></i> Tải hình ảnh
@@ -4501,8 +4504,7 @@ html.theme-dark .ct-icon {
                 <!-- BÌNH LUẬN -->
                 <div id="comment-section" class="mt-8 mb-6 bg-card border border-border p-4 md:p-6 rounded-lg shadow-sm block">
                     <h3 class="font-bold text-lg mb-4 tracking-tight uppercase text-foreground flex items-center">
-                        <i class="fa-regular fa-comments mr-2 text-foreground"></i>Bình luận (<span id="comment-count" class="mr-1">0</span>)
-
+                        <i class="fa-regular fa-comments mr-2 text-foreground"></i>Bình luận (<span id="comment-count">0</span>)
                     </h3>
 
                     <!-- Thông báo chưa đăng nhập -->
@@ -6706,24 +6708,24 @@ html.theme-dark .ct-icon {
         </main>
 
         <div id="app-footer-wrapper" class="max-w-7xl mx-auto px-4 pb-8 mt-12">
-            <footer class="bg-white/80 border border-border shadow-island rounded-2xl p-6 lg:p-8">
-                <!-- Footer grid: logo col + up to 3 link cols -->
-                <div class="flex flex-col gap-8 lg:grid lg:grid-cols-[auto_auto_auto_auto] lg:gap-16 lg:mx-auto">
+            <footer class="bg-card border border-border shadow-sm rounded-xl p-6 lg:p-8">
+                <!-- Footer grid: logo col + 3 balanced link cols -->
+                <div class="flex flex-col gap-8 md:grid md:grid-cols-2 lg:grid-cols-[minmax(215px,1.35fr)_repeat(3,minmax(0,1fr))] lg:gap-8 xl:gap-12">
 
-                    <!-- Col 1: Logo -->
-                    <div class="flex flex-col items-start gap-2">
+                    <!-- Col 1: Logo & Trust badges (stacked cleanly to prevent column overlap) -->
+                    <div class="flex flex-col items-start gap-2 min-w-0">
                         <div class="flex items-center gap-2">
                             <img src="/media/vnba.png" alt="VNBUSARCHIVE Logo"
-                                class="h-8 w-auto object-contain" loading="lazy" decoding="async">
-                            <span class="font-extrabold italic text-lg tracking-wider text-foreground" style="font-family: 'Montserrat', sans-serif;">VNBUSARCHIVE™</span>
+                                class="h-7 w-auto object-contain" loading="lazy" decoding="async">
+                            <span class="font-extrabold italic text-base tracking-wider text-foreground" style="font-family: 'Montserrat', sans-serif;">VNBUSARCHIVE™</span>
                         </div>
-                        <p class="text-xs font-medium text-foreground">&copy; VNBUSARCHIVE&#8482; Foundation</p>
-                        <div class="mt-2.5 flex flex-col sm:flex-row sm:items-center gap-3 items-start">
-                            <div class="dmca-badge-wrapper inline-block bg-card p-1 rounded-md flex-shrink-0" style="background-color: #ffffff !important; border: none !important;">
-                                <a href="https://www.dmca.com/compliance/www.vnbusarchive.io.vn" title="DMCA Compliance information for www.vnbusarchive.io.vn"><img src="https://www.dmca.com/img/dmca-compliant-grayscale.png" alt="DMCA compliant image" /></a>
+                        <p class="text-xs font-medium text-muted-foreground">&copy; VNBUSARCHIVE&#8482; Foundation</p>
+                        <div class="mt-2 flex flex-col items-start gap-2.5 max-w-full">
+                            <div class="dmca-badge-wrapper inline-flex items-center px-2 py-1 rounded-md border border-border flex-shrink-0" style="background-color: #ffffff !important;">
+                                <a href="https://www.dmca.com/compliance/www.vnbusarchive.io.vn" title="DMCA Compliance information for www.vnbusarchive.io.vn"><img src="https://www.dmca.com/img/dmca-compliant-grayscale.png" alt="DMCA compliant image" class="h-6 w-auto" /></a>
                             </div>
                             <!-- TrustBox widget - Review Collector -->
-                            <div class="inline-block overflow-hidden flex-shrink-0" style="width: 185px; height: 39px;">
+                            <div class="inline-block overflow-hidden flex-shrink-0 rounded-md max-w-full" style="width: 185px; height: 39px; background-color: #ffffff;">
                                 <div class="trustpilot-widget" data-locale="en-US" data-template-id="56278e9abfbbba0bdcd568bc" data-businessunit-id="6ad34d42c306c18a13306d20" data-style-height="52px" data-style-width="220px" data-token="03eea876-a253-4e48-8bed-8ab0b8e389d6" style="margin-left: -18px;">
                                     <a href="https://www.trustpilot.com/review/vnbusarchive.io.vn" target="_blank" rel="noopener">Trustpilot</a>
                                 </div>
@@ -6733,30 +6735,30 @@ html.theme-dark .ct-icon {
                     </div>
 
                     <!-- Col 2: Về chúng tôi -->
-                    <div class="flex flex-col items-start gap-2">
-                        <p class="text-xs font-bold text-foreground uppercase tracking-wider mb-1">Về chúng tôi</p>
-                        <button onclick="app.utils.navigate('/intro')" class="text-sm text-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer">Giới thiệu</button>
-                        <button onclick="app.utils.navigate('/ar')" class="text-sm text-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer">Điều kiện kiểm duyệt</button>
-                        <button onclick="app.utils.navigate('/tos')" class="text-sm text-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer">Chính sách &amp; điều khoản</button>
-                        <button onclick="app.utils.navigate('/contact')" class="text-sm text-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer">Liên hệ hỗ trợ</button>
-                        <button onclick="app.utils.navigate('/help')" class="text-sm text-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer">Trung tâm hỗ trợ</button>
+                    <div class="flex flex-col items-start gap-2 min-w-0">
+                        <p class="text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Về chúng tôi</p>
+                        <button onclick="app.utils.navigate('/intro')" class="text-sm text-muted-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer leading-snug">Giới thiệu</button>
+                        <button onclick="app.utils.navigate('/ar')" class="text-sm text-muted-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer leading-snug">Điều kiện kiểm duyệt</button>
+                        <button onclick="app.utils.navigate('/tos')" class="text-sm text-muted-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer leading-snug">Chính sách &amp; điều khoản</button>
+                        <button onclick="app.utils.navigate('/contact')" class="text-sm text-muted-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer leading-snug">Liên hệ hỗ trợ</button>
+                        <button onclick="app.utils.navigate('/help')" class="text-sm text-muted-foreground hover:text-foreground transition-colors text-left bg-transparent border-0 p-0 cursor-pointer leading-snug">Trung tâm hỗ trợ</button>
                     </div>
 
                     <!-- Col 3: Kết nối -->
-                    <div class="flex flex-col items-start gap-2">
-                        <p class="text-xs font-bold text-foreground uppercase tracking-wider mb-1">Kết nối</p>
-                        <a href="https://www.facebook.com/vnbusarchive/" target="_blank" rel="noopener noreferrer" class="text-sm text-foreground hover:text-foreground transition-colors">Facebook</a>
-                        <a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" rel="noopener noreferrer" class="text-sm text-foreground hover:text-foreground transition-colors">Discord</a>
-                        <a href="https://www.youtube.com/@vnbusarchive" target="_blank" rel="noopener noreferrer" class="text-sm text-foreground hover:text-foreground transition-colors">YouTube</a>
-                        <a href="https://www.tiktok.com/@vnbusarchive" target="_blank" rel="noopener noreferrer" class="text-sm text-foreground hover:text-foreground transition-colors">TikTok</a>
-                        <a href="mailto:lienhe@vnbusarchive.io.vn" class="text-sm text-foreground hover:text-foreground transition-colors">lienhe@vnbusarchive.io.vn</a>
+                    <div class="flex flex-col items-start gap-2 min-w-0">
+                        <p class="text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Kết nối</p>
+                        <a href="https://www.facebook.com/vnbusarchive/" target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground hover:text-foreground transition-colors leading-snug">Facebook</a>
+                        <a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground hover:text-foreground transition-colors leading-snug">Discord</a>
+                        <a href="https://www.youtube.com/@vnbusarchive" target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground hover:text-foreground transition-colors leading-snug">YouTube</a>
+                        <a href="https://www.tiktok.com/@vnbusarchive" target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground hover:text-foreground transition-colors leading-snug">TikTok</a>
+                        <a href="mailto:lienhe@vnbusarchive.io.vn" class="text-sm text-muted-foreground hover:text-foreground transition-colors leading-snug break-all">lienhe@vnbusarchive.io.vn</a>
                     </div>
 
                     <!-- Col 4: Tìm hiểu thêm -->
-                    <div class="flex flex-col items-start gap-2">
-                        <p class="text-xs font-bold text-foreground uppercase tracking-wider mb-1">Tìm hiểu thêm</p>
-                        <a href="https://github.com/hoyuuna/VNBUSARCHIVE/" target="_blank" rel="noopener noreferrer" class="text-sm text-foreground hover:text-foreground transition-colors">GitHub</a>
-                        <span class="text-sm text-muted-foreground cursor-not-allowed select-none">Về đội chúng mình!</span>
+                    <div class="flex flex-col items-start gap-2 min-w-0">
+                        <p class="text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Tìm hiểu thêm</p>
+                        <a href="https://github.com/hoyuuna/VNBUSARCHIVE/" target="_blank" rel="noopener noreferrer" class="text-sm text-muted-foreground hover:text-foreground transition-colors leading-snug">GitHub</a>
+                        <span class="text-sm text-muted-foreground/60 cursor-not-allowed select-none leading-snug">Về đội chúng mình!</span>
                     </div>
 
                 </div>

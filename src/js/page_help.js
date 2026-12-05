@@ -198,9 +198,9 @@ Object.assign(window.app, {
                         container.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground font-medium">Chưa có bài viết hướng dẫn nào.</div>';
                     } else {
                         container.innerHTML = app.help.data.map(item => `
-                            <div onclick="app.utils.navigate('/help/${item.id}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col h-full group">
+                            <div onclick="app.utils.navigate('/help/${item.id}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-all cursor-pointer flex flex-col h-full group">
                                 <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${item.title}</h3>
-                                <p class="text-xs text-foreground line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.stripMarkdown(item.summary)}</p>
+                                <p class="text-xs text-muted-foreground line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.stripMarkdown(item.summary)}</p>
                                 <div class="flex items-center gap-2 mt-auto pt-2">
                                     <div class="help-icon-circle w-7 h-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                         <i class="fa-solid fa-file-lines"></i>
@@ -1703,9 +1703,10 @@ Object.assign(window.app, {
             if (list.length > countToRender) {
                 const btnId = targetType === 'home' ? 'btn-home-supporters-more' : 'btn-donate-supporters-more';
                 cards.push(`
-                    <div class="text-center py-1">
-                        <button type="button" id="${btnId}" onclick="app.donate.loadMoreSupporters('${targetType}')" class="text-xs font-semibold text-muted-foreground hover:text-foreground dark:text-gray-400 dark:hover:text-white hover:underline transition cursor-pointer">Xem thêm</button>
-                    </div>
+                    <button type="button" id="${btnId}" onclick="app.donate.loadMoreSupporters('${targetType}')" class="w-full py-2 px-4 text-xs font-medium bg-card border border-border text-foreground hover:bg-accent rounded-md shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Xem thêm</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-muted-foreground"></i>
+                    </button>
                 `);
             }
 
