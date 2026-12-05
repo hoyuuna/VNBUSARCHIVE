@@ -9,7 +9,13 @@
   * **Symmetrical Token Sheets (`public/css/light.css` & `public/css/dark.css`):** Keep `light.css` and `dark.css` strictly as 1:1 symmetrical token sheets (plus minimal Light/Dark-only specifics such as QR code white-bg protection and inline alert tints).
   * **Universal Shared Tokens Only (NO "selfish" per-component tokens):** Never invent component-specific variables (e.g., `--dropzone-*`, `--kbd-*`, `--vnb-*`, `--table-head-bg`). Reuse the 5 shared Design System token groups:
     1. **Core Palette:** `--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive` (and `*-foreground`).
-    2. **Surfaces & Elevation:** `--surface-subtle`, `--surface-hover`, `--radius`, and exactly 3 elevation levels (`--shadow-sm`, `--shadow-md`, `--shadow-lg`).
+    2. **Surfaces & Elevation:** `--surface-subtle`, `--surface-hover`, strict 4-tier radius scale (`--radius-lg: 16px`, `--radius-md: 12px`, `--radius-sm: 10px`, `--radius-xs: 4px`, `--radius-full: 9999px`), and exactly 3 elevation levels (`--shadow-sm`, `--shadow-md`, `--shadow-lg`).
+       - **Strict 4-Tier Border Radius Law (NO arbitrary radii like 5px, 6px, 8px, 14px):**
+         * `--radius-lg` (`16px` / `.rounded-2xl`, `.rounded-3xl`): Large containers — Modals (`#*-content`), Sidebar (`#vnb-sidebar` desktop & mobile), Toast (`.toast-card`), Auth box.
+         * `--radius-md` (`12px` / `--radius` / `.rounded-lg`, `.rounded-xl`): Medium surfaces — Cards, Tables (`.info-table`, `.data-table`, `.history-table`, `.admin-card`), Popovers/Dropdowns (`.filter-menu`, `.suggestion-box`, `.dropdown-menu`), Dropzone, Image containers, Inline Alerts, Footer.
+         * `--radius-sm` (`10px` / `--glass-radius` / `.rounded-md`): Interactive controls — ALL Buttons, Inputs, Selects, Textareas, `#page-search-box`, Sidebar Pill, Floating Actions, Collapse/Close buttons, Dropdown items, Pagination, Tracker icons.
+         * `--radius-xs` (`4px` / `.rounded`): Micro details & pressed corners — inner facing edges of adjacent buttons, Checkboxes, `<kbd>` keycaps, small tags/badges, scrollbar thumb.
+         * `--radius-full` (`9999px` / `.rounded-full`): Avatars, circular icon buttons, sliders, status dots.
     3. **Borders & Ring:** `--border` (structural dividers: cards, tables, modals, sidebar), `--input`, `--border-control` (ALL interactive controls: buttons, dropdown items, dropzones, pagination, sidebar nav), `--border-control-hover`, `--ring`, `--ring-shadow`.
     4. **Frosted Glass & Primary:** `--glass-blur`, `--glass-radius`, `--glass-bg`, `--glass-bg-hover`, `--glass-subtle`, `--primary-glass-bg`, `--primary-glass-bg-hover`, `--primary-glass-border`, `--primary-muted`, `--primary-overlay`, `--primary-overlay-border`.
     5. **Semantic Tones:** `--tone-{red,green,blue,amber,purple,pink,teal}` with `-hover`, `-border`, `-soft`, `-text`.

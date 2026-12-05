@@ -477,7 +477,7 @@ html.theme-dark .ct-icon {
         .auth-box {
             background-color: var(--card, #ffffff);
             padding: 2.5rem;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 16px);
             width: 100%;
             max-width: 400px;
             box-shadow: var(--shadow-lg, 0 10px 25px -5px rgba(0, 0, 0, 0.1));
@@ -518,7 +518,7 @@ html.theme-dark .ct-icon {
             border: 1px solid var(--border, #e4e4e7);
             padding: 16px;
             text-align: center;
-            border-radius: 8px;
+            border-radius: var(--radius-md, 12px);
             box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
         }
 
@@ -645,7 +645,7 @@ html.theme-dark .ct-icon {
         .admin-card {
             background: var(--card, #ffffff);
             border: 1px solid var(--border, #e4e4e7);
-            border-radius: 8px;
+            border-radius: var(--radius-md, 12px);
             overflow: hidden;
             margin-bottom: 12px;
             box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
@@ -669,13 +669,13 @@ html.theme-dark .ct-icon {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-radius: 8px 8px 0 0;
+            border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0;
         }
 
         .admin-card-body {
             padding: 12px;
             background: var(--card, #ffffff);
-            border-radius: 0 0 8px 8px;
+            border-radius: 0 0 var(--radius-md, 12px) var(--radius-md, 12px);
         }
 
         .admin-input {
@@ -2327,7 +2327,7 @@ html.theme-dark .ct-icon {
                 right: auto;
                 bottom: 16px;
                 width: 256px;
-                border-radius: 12px;
+                border-radius: var(--radius-lg, 16px);
             }
         }
         body:not(.vnb-sidebar-open) #vnb-sidebar,
@@ -2491,7 +2491,7 @@ html.theme-dark .ct-icon {
             font-weight: 600;
             line-height: 1.2;
             padding: 2px 5px;
-            border-radius: 5px;
+            border-radius: var(--radius-xs, 4px);
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         }
 

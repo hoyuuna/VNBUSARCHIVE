@@ -31,7 +31,7 @@ html {
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--surface-subtle); }
-::-webkit-scrollbar-thumb { background: var(--border-control); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border-control); border-radius: var(--radius-xs); }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-control-hover); }
 
 /* 2. Surfaces, Elevation & Footer */
@@ -57,11 +57,12 @@ footer {
     box-shadow: var(--shadow-sm) !important;
 }
 
-/* 3. Nested Border Radius Scale (lg 14px > card 12px > control 10px) & Opacity Border Normalization */
+/* 3. Strict 4-Tier Border Radius Scale (16px > 12px > 10px > 4px, plus 9999px) */
 .rounded-3xl, .rounded-2xl { border-radius: var(--radius-lg) !important; }
-.rounded-xl, .rounded-lg { border-radius: var(--radius) !important; }
-.rounded-md { border-radius: var(--glass-radius) !important; }
-.rounded-full { border-radius: 9999px !important; }
+.rounded-xl, .rounded-lg { border-radius: var(--radius-md) !important; }
+.rounded-md { border-radius: var(--radius-sm) !important; }
+.rounded { border-radius: var(--radius-xs) !important; }
+.rounded-full { border-radius: var(--radius-full) !important; }
 
 .border-white\/20,
 .border-white\/30,
@@ -74,6 +75,7 @@ footer {
 #vnb-sidebar {
     background-color: var(--background) !important;
     border: 1px solid var(--border) !important;
+    border-radius: var(--radius-lg) !important;
     box-shadow: var(--shadow-lg) !important;
     color: var(--foreground) !important;
 }
@@ -172,7 +174,7 @@ a:hover, button:hover, [role="button"]:hover {
 .header-logo-text { color: var(--foreground) !important; letter-spacing: -0.025em !important; }
 .nav-link {
     color: var(--foreground) !important;
-    border-radius: 0.375rem !important;
+    border-radius: var(--radius-sm) !important;
     transition: background-color 0.15s ease, color 0.15s ease !important;
 }
 .nav-link:hover {
@@ -584,7 +586,7 @@ input:disabled, select:disabled, textarea:disabled {
 #auth .rounded-3xl.bg-white\/70 {
     background-color: var(--card) !important;
     border: 1px solid var(--border) !important;
-    border-radius: 0.75rem !important;
+    border-radius: var(--radius-lg) !important;
     box-shadow: var(--shadow-lg) !important;
 }
 #auth .shadow-\[0_8px_32px_0_rgba\(0\,0\,0\,0\.2\)\] { box-shadow: var(--shadow-lg) !important; }
@@ -602,7 +604,7 @@ input:disabled, select:disabled, textarea:disabled {
 #drop-zone, #webrtc-mobile-btn {
     background-color: var(--surface-subtle) !important;
     border: 1px solid var(--border-control) !important;
-    border-radius: 12px !important;
+    border-radius: var(--radius-md) !important;
 }
 #drop-zone:hover, #webrtc-mobile-btn:hover {
     background-color: var(--accent) !important;
@@ -801,7 +803,7 @@ input[type="range"]::-moz-range-thumb, .vnbus-slider::-moz-range-thumb {
 .custom-cb-box {
     background-color: var(--background) !important;
     border: 1px solid var(--primary) !important;
-    border-radius: 4px !important;
+    border-radius: var(--radius-xs) !important;
     box-shadow: var(--shadow-sm) !important;
 }
 .custom-cb-input:hover ~ .custom-cb-box, label:hover .custom-cb-box { background-color: var(--accent) !important; }
@@ -908,8 +910,8 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 }
 .tracker-step-icon i { display: flex !important; align-items: center !important; justify-content: center !important; line-height: 1 !important; margin: 0 !important; padding: 0 !important; }
 .tracker-step-icon i::before { display: block; line-height: 1; }
-.tracker-step-icon.status-badge-sm { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; border-radius: 8px !important; }
-.tracker-step-icon.status-badge-xs { width: 18px !important; height: 18px !important; min-width: 18px !important; min-height: 18px !important; border-radius: 5px !important; }
+.tracker-step-icon.status-badge-sm { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; border-radius: var(--radius-sm) !important; }
+.tracker-step-icon.status-badge-xs { width: 18px !important; height: 18px !important; min-width: 18px !important; min-height: 18px !important; border-radius: var(--radius-xs) !important; }
 .tracker-dots { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .tracker-dots span { width: 4.5px; height: 4.5px; border-radius: 9999px; background-color: currentColor; animation: trackerDotWave 1.15s infinite ease-in-out; }
 .tracker-dots.tracker-dots-sm { gap: 2px; }
