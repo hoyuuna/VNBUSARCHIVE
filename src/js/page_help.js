@@ -1713,7 +1713,15 @@ Object.assign(window.app, {
                     const amtStr = new Intl.NumberFormat('vi-VN').format(item.amount) + ' đ';
                     const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString('vi-VN') : '';
                     const isPending = item.status === 'PENDING';
-                    const dotColor = isPending ? 'bg-[#f58e27]' : 'bg-green-500';
+                    const isFailed = item.status === 'CANCELLED' || item.status === 'FAILED' || item.status === 'EXPIRED';
+                    let statusBadgeHtml = '';
+                    if (isPending) {
+                        statusBadgeHtml = '<span class="tracker-step-icon tracker-step-yellow status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></span>';
+                    } else if (isFailed) {
+                        statusBadgeHtml = '<span class="tracker-step-icon tracker-step-red status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-xmark text-[11px] leading-none"></i></span>';
+                    } else {
+                        statusBadgeHtml = '<span class="tracker-step-icon tracker-step-green status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-check text-[11px] leading-none"></i></span>';
+                    }
                     const statusText = isPending ? 'Chờ thanh toán' : (dateStr || 'Đã ghi nhận');
                     const clickHandler = isPending 
                         ? `app.donate.resumePayment(${item.order_code})` 
@@ -1721,7 +1729,7 @@ Object.assign(window.app, {
 
                     return `
                         <div class="${cardStyleClasses}" onclick="${clickHandler}">
-                            <span class="w-2 h-2 rounded-full ${dotColor} shrink-0 block mr-3"></span>
+                            ${statusBadgeHtml}
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
                                 <span class="truncate font-bold text-gray-900 text-sm leading-tight mb-0.5">+${amtStr}</span>
                                 <span class="block text-gray-500 text-xs tracking-wide w-full truncate">#${item.order_code} · ${statusText}</span>
