@@ -1425,30 +1425,30 @@ input:disabled, select:disabled, textarea:disabled {
     #btn-type-coach,
     #home-supporters-action-card
 ):not(.bg-transparent):not(.underline):not(.nav-link):not(.vnb-pill-icon):not(.vnb-mobile-close):not(.tab-btn):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(#page-search-box button) {
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
+    backdrop-filter: var(--btn-blur) !important;
+    -webkit-backdrop-filter: var(--btn-blur) !important;
 }
 :is(button, a).rounded-full:is(.border, .bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-200):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *) {
-    background-color: rgba(255, 255, 255, 0.8) !important;
-    border-color: #d4d4d8 !important;
+    background-color: var(--btn-neutral-bg) !important;
+    border-color: var(--btn-neutral-border) !important;
 }
 :is(button, a).rounded-full:is(.border, .bg-white, .bg-gray-50, .bg-gray-100, .bg-gray-200):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(:disabled):hover {
-    background-color: rgba(244, 244, 245, 0.92) !important;
+    background-color: var(--btn-neutral-bg-hover) !important;
 }
 :is(button, a):is(.bg-red-50, .bg-red-100):not(.filter-menu *):not(.dropdown-menu *) {
-    background-color: rgba(254, 226, 226, 0.72) !important;
+    background-color: rgba(254, 226, 226, 0.8) !important;
 }
 :is(button, a):is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100):not(.filter-menu *):not(.dropdown-menu *) {
-    background-color: rgba(220, 252, 231, 0.72) !important;
+    background-color: rgba(220, 252, 231, 0.8) !important;
 }
 :is(button, a):is(.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100):not(.filter-menu *):not(.dropdown-menu *) {
-    background-color: rgba(219, 234, 254, 0.72) !important;
+    background-color: rgba(219, 234, 254, 0.8) !important;
 }
 :is(button, a):is(.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100):not(.filter-menu *):not(.dropdown-menu *) {
-    background-color: rgba(254, 243, 199, 0.72) !important;
+    background-color: rgba(254, 243, 199, 0.8) !important;
 }
 :is(button, a):is(.bg-purple-50, .bg-purple-100, .bg-violet-50, .bg-violet-100):not(.filter-menu *):not(.dropdown-menu *) {
-    background-color: rgba(243, 232, 255, 0.72) !important;
+    background-color: rgba(243, 232, 255, 0.8) !important;
 }
 :is(button, a):is(.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600) {
     background-color: var(--btn-purple-bg) !important;
