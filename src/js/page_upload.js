@@ -4084,7 +4084,6 @@ Object.assign(window.app, {
         },
         setModeTab: (tab) => {
             app.crop.modeTab = tab;
-            const slider = document.getElementById('crop-mode-slider');
             const btnRatio = document.getElementById('btn-crop-mode-ratio');
             const btnRotate = document.getElementById('btn-crop-mode-rotate');
             const ratioControls = document.getElementById('crop-ratios');
@@ -4092,8 +4091,8 @@ Object.assign(window.app, {
 
             [btnRatio, btnRotate].forEach(btn => {
                 if (!btn) return;
-                btn.classList.remove('text-black');
-                btn.classList.add('text-gray-500', 'hover:text-black');
+                btn.classList.remove('bg-black', 'text-white', 'border-black');
+                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
             });
             [ratioControls, rotateControls].forEach(c => {
                 if (!c) return;
@@ -4102,18 +4101,16 @@ Object.assign(window.app, {
             });
 
             if (tab === 'ratio') {
-                if (slider) {
-                    slider.style.left = '4px';
-                    slider.style.width = 'calc((100% - 14px) / 2)';
+                if (btnRatio) {
+                    btnRatio.classList.add('bg-black', 'text-white', 'border-black');
+                    btnRatio.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
                 }
-                if (btnRatio) { btnRatio.classList.add('text-black'); btnRatio.classList.remove('text-gray-500', 'hover:text-black'); }
                 if (ratioControls) { ratioControls.classList.remove('hidden'); ratioControls.classList.add('flex'); }
             } else if (tab === 'rotate') {
-                if (slider) {
-                    slider.style.left = 'calc((100% - 14px) / 2 + 7px)';
-                    slider.style.width = 'calc((100% - 14px) / 2)';
+                if (btnRotate) {
+                    btnRotate.classList.add('bg-black', 'text-white', 'border-black');
+                    btnRotate.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
                 }
-                if (btnRotate) { btnRotate.classList.add('text-black'); btnRotate.classList.remove('text-gray-500', 'hover:text-black'); }
                 if (rotateControls) { rotateControls.classList.remove('hidden'); rotateControls.classList.add('flex', 'flex-col'); }
             }
         },

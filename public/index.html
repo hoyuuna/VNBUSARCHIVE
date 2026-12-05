@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796445900649" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796447398204" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2228,7 +2228,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796445900649" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796447398204" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -3031,10 +3031,9 @@ html.theme-dark .ct-icon {
                     <button onclick="app.crop.close()" class="text-gray-500 hover:text-red-600 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
                 </div>
                 <div id="crop-mode-panel" class="p-2 bg-gray-50 flex justify-center shrink-0 z-10 hidden">
-                    <div id="crop-mode-track" class="grid grid-cols-2 gap-1.5 bg-gray-200/80 p-1 rounded-xl border border-gray-300/50 relative w-full max-w-[280px]">
-                        <div id="crop-mode-slider" class="absolute top-1 bottom-1 bg-white rounded-lg shadow-sm transition-all duration-300 cubic-bezier(0.4, 0, 0.2, 1) pointer-events-none z-10" style="left: 4px; width: calc((100% - 14px) / 2);"></div>
-                        <button type="button" id="btn-crop-mode-ratio" onclick="app.crop.setModeTab('ratio')" class="relative z-20 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors duration-200 text-black">Tỉ lệ</button>
-                        <button type="button" id="btn-crop-mode-rotate" onclick="app.crop.setModeTab('rotate')" class="relative z-20 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors duration-200 text-gray-500 hover:text-black">Xoay ảnh</button>
+                    <div id="crop-mode-track" class="flex items-center gap-1 w-full max-w-[280px]">
+                        <button type="button" id="btn-crop-mode-ratio" onclick="app.crop.setModeTab('ratio')" class="flex-1 px-3 py-1.5 text-xs font-bold border border-black bg-black text-white transition">Tỉ lệ</button>
+                        <button type="button" id="btn-crop-mode-rotate" onclick="app.crop.setModeTab('rotate')" class="flex-1 px-3 py-1.5 text-xs font-bold border border-gray-300 bg-white text-gray-700 transition">Xoay ảnh</button>
                     </div>
                 </div>
                 <div id="crop-container" class="w-full relative flex items-center justify-center select-none overflow-hidden bg-gray-300" style="height: 60vh; min-height: 300px; -webkit-touch-callout: none; touch-action: none;" oncontextmenu="return false;" onmousedown="app.crop.onDragStart(event)" onmousemove="app.crop.onDragMove(event)" onmouseup="app.crop.onDragEnd(event)" onmouseleave="app.crop.onDragEnd(event)" ontouchstart="app.crop.onDragStart(event)" ontouchmove="app.crop.onDragMove(event)" ontouchend="app.crop.onDragEnd(event)">
@@ -3051,7 +3050,7 @@ html.theme-dark .ct-icon {
                 </div>
                 <div class="flex flex-col shrink-0 bg-white z-10 w-full">
                     <div class="p-3 flex justify-center items-center w-full min-h-[56px]">
-                        <div id="crop-ratios" class="flex flex-wrap gap-2 w-full justify-center items-center">
+                        <div id="crop-ratios" class="flex flex-wrap gap-1 w-full justify-center items-center">
                             <span class="text-xs font-bold text-gray-500 self-center hidden sm:inline-block mr-1">Tỉ lệ:</span>
                             <button type="button" onclick="app.crop.setRatio(16/9)" class="crop-ratio-btn px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 font-bold transition" data-ratio="1.7777777777777777">16:9</button>
                             <button type="button" onclick="app.crop.setRatio(3/2)" class="crop-ratio-btn px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 font-bold transition" data-ratio="1.5">3:2</button>
@@ -8755,7 +8754,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.e7cdfd90fef2.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.d18c4a890a8f.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
