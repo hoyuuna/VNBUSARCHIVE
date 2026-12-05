@@ -78,6 +78,7 @@ body.theme-dark {
     --tone-blue-hover: rgba(37, 99, 235, 0.92);
     --tone-blue-border: rgba(96, 165, 250, 0.55);
     --tone-blue-soft: rgba(30, 58, 138, 0.24);
+    --tone-blue-text: #93c5fd;
 
     --tone-amber: rgba(217, 119, 6, 0.8);
     --tone-amber-hover: rgba(217, 119, 6, 0.92);

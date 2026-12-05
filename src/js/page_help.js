@@ -2,110 +2,170 @@ Object.assign(window.app, {
     newsboard: {
             data: [],
             activeIndex: 0,
-        init: async () => {
+            _pollTimer: null,
+            _lastFetchAt: 0,
+            _compareId: (a, b) => {
+                const sa = String(a || '').trim();
+                const sb = String(b || '').trim();
+                if (/^\d+$/.test(sa) && /^\d+$/.test(sb)) {
                     try {
-                        const res = await fetch('/api/discord');
-                        if (!res.ok) throw new Error("Không thể tải bảng tin");
-                        const data = await res.json();
-                        if (Array.isArray(data) && data.length > 0) {
-                            app.newsboard.data = data.sort((a, b) => b.id.localeCompare(a.id));
+                        const ba = BigInt(sa);
+                        const bb = BigInt(sb);
+                        return ba > bb ? 1 : (ba < bb ? -1 : 0);
+                    } catch (e) { }
+                }
+                return sa.localeCompare(sb);
+            },
+            fetchLatest: async (silent = true) => {
+                try {
+                    const res = await fetch('/api/discord');
+                    if (!res.ok) throw new Error("Không thể tải bảng tin");
+                    const data = await res.json();
+                    app.newsboard._lastFetchAt = Date.now();
+                    if (Array.isArray(data) && data.length > 0) {
+                        app.newsboard.data = data.sort((a, b) => app.newsboard._compareId(b.id, a.id));
+                        const modal = document.getElementById('newsboard-modal');
+                        const isOpen = modal && !modal.classList.contains('hidden');
+                        if (isOpen) {
                             app.newsboard.renderSidebar();
-                            app.newsboard.renderContent(0);
-                            if (app.currentViewMode === 'home') {
-                                app.newsboard.checkAndShow();
-                            }
-                        }
-                    } catch (e) {
-                        console.log("Newsboard Error:", e);
-                    }
-                },
-                renderSidebar: () => {
-                    const toc = document.getElementById('newsboard-toc');
-                    toc.innerHTML = app.newsboard.data.map((item, index) => {
-                        const isActive = index === app.newsboard.activeIndex;
-                        const bgClass = isActive ? 'bg-black border-black shadow-sm' : 'bg-card hover:bg-accent border-border';
-                        return `
-                        <div class="p-3 rounded-lg cursor-pointer mb-2 border transition-colors ${bgClass}" onclick="app.newsboard.renderContent(${index})">
-                            <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold uppercase mb-1">${item.date || 'Hôm nay'}</div>
-                            <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-foreground'} line-clamp-2 leading-snug">${item.title || 'Thông báo hệ thống'}</div>
-                            <div class="text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'} mt-1 line-clamp-1">${app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...'}</div>
-                        </div>
-                        `;
-                    }).join('');
-                },
-                renderContent: (index) => {
-                    app.newsboard.activeIndex = index;
-                    const item = app.newsboard.data[index];
-                    document.getElementById('news-date').innerText = item.date || 'Hôm nay';
-                    document.getElementById('news-title').innerText = item.title || 'Thông báo';
-                    const avatarEl = document.getElementById('news-author-avatar');
-                    const nameEl = document.getElementById('news-author-name');
-                    if (item.authorName) {
-                        nameEl.innerText = item.authorName;
-                        nameEl.classList.remove('hidden');
-                        if (item.authorAvatar) {
-                            avatarEl.src = item.authorAvatar;
-                            avatarEl.classList.remove('hidden');
+                            app.newsboard.markAsRead();
                         } else {
-                            avatarEl.classList.add('hidden');
+                            app.newsboard.renderSidebar();
+                            app.newsboard.renderContent(Math.min(app.newsboard.activeIndex, app.newsboard.data.length - 1));
+                            app.newsboard.updateBadge();
                         }
-                    } else {
-                        nameEl.classList.add('hidden');
-                        avatarEl.classList.add('hidden');
                     }
-                    const contentHtml = marked.parse(item.content || '');
-                    const newsBody = document.getElementById('news-body');
-                    newsBody.innerHTML = DOMPurify.sanitize(contentHtml);
-                    const firstH1 = newsBody.querySelector('h1');
-                    if (firstH1) firstH1.remove();
-                    app.newsboard.renderSidebar();
-                    const contentArea = document.querySelector('#newsboard-modal .overflow-y-auto');
-                    if (contentArea) contentArea.scrollTop = 0;
-                },
-                checkAndShow: () => {
-                    if (app.currentViewMode !== 'home' || !app.newsboard.data || app.newsboard.data.length === 0) {
-                        return;
-                    }
-                    if (!localStorage.getItem('vnbus_onboarded')) {
-                        return;
-                    }
-                    let lastSeen = null;
-                    try {
-                        lastSeen = localStorage.getItem('vnbus_news_last_seen');
-                    } catch (err) {
-                        console.warn("Trình duyệt chặn localStorage");
-                    }
-                    const today = new Date().toDateString();
-                    if (lastSeen !== today) {
-                        setTimeout(() => {
-                            app.newsboard.open();
-                            try {
-                                localStorage.setItem('vnbus_news_last_seen', today);
-                            } catch (err) { }
-                        }, 500);
-                    }
-                },
-                open: () => {
-                    const modal = document.getElementById('newsboard-modal');
-                    const content = document.getElementById('newsboard-content');
-                    modal.classList.remove('hidden');
-                    app.ui.lockScroll();
-                    setTimeout(() => {
-                        content.classList.remove('opacity-0', 'scale-95');
-                        content.classList.add('opacity-100', 'scale-100');
-                    }, 10);
-                },
-                close: () => {
-                    const modal = document.getElementById('newsboard-modal');
-                    const content = document.getElementById('newsboard-content');
-                    content.classList.remove('opacity-100', 'scale-100');
-                    content.classList.add('opacity-0', 'scale-95');
-                    setTimeout(() => {
-                        modal.classList.add('hidden');
-                        app.ui.unlockScroll();
-                    }, 200);
+                } catch (e) {
+                    if (!silent) console.log("Newsboard Error:", e);
                 }
             },
+            init: async () => {
+                await app.newsboard.fetchLatest(false);
+                if (!app.newsboard._pollTimer) {
+                    app.newsboard._pollTimer = setInterval(() => {
+                        if (!document.hidden) app.newsboard.fetchLatest(true);
+                    }, 5 * 60 * 1000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (!document.hidden && Date.now() - app.newsboard._lastFetchAt > 2 * 60 * 1000) {
+                            app.newsboard.fetchLatest(true);
+                        }
+                    });
+                }
+            },
+            getUnreadCount: () => {
+                if (!app.newsboard.data || app.newsboard.data.length === 0) return 0;
+                let lastReadId = null;
+                try {
+                    lastReadId = localStorage.getItem('vnbus_news_last_read_id');
+                } catch (err) {
+                    return 0;
+                }
+                if (!lastReadId) return app.newsboard.data.length;
+                let unread = 0;
+                for (let i = 0; i < app.newsboard.data.length; i++) {
+                    if (app.newsboard._compareId(app.newsboard.data[i].id, lastReadId) > 0) {
+                        unread++;
+                    } else {
+                        break;
+                    }
+                }
+                return unread;
+            },
+            updateBadge: () => {
+                const badge = document.getElementById('vnb-news-badge');
+                if (!badge) return;
+                const count = app.newsboard.getUnreadCount();
+                if (count > 0) {
+                    badge.textContent = count > 9 ? '9+ mới!' : `${count} mới!`;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.textContent = '';
+                    badge.classList.add('hidden');
+                }
+            },
+            markAsRead: () => {
+                if (app.newsboard.data && app.newsboard.data.length > 0) {
+                    try {
+                        localStorage.setItem('vnbus_news_last_read_id', String(app.newsboard.data[0].id));
+                        localStorage.setItem('vnbus_news_last_read_at', new Date().toISOString());
+                    } catch (err) { }
+                }
+                app.newsboard.updateBadge();
+            },
+            renderSidebar: () => {
+                const toc = document.getElementById('newsboard-toc');
+                if (!toc) return;
+                toc.innerHTML = app.newsboard.data.map((item, index) => {
+                    const isActive = index === app.newsboard.activeIndex;
+                    const bgClass = isActive ? 'bg-black border-black shadow-sm' : 'bg-card hover:bg-accent border-border';
+                    return `
+                    <div class="p-3 rounded-lg cursor-pointer mb-2 border transition-colors ${bgClass}" onclick="app.newsboard.renderContent(${index})">
+                        <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold uppercase mb-1">${item.date || 'Hôm nay'}</div>
+                        <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-foreground'} line-clamp-2 leading-snug">${item.title || 'Thông báo hệ thống'}</div>
+                        <div class="text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'} mt-1 line-clamp-1">${app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...'}</div>
+                    </div>
+                    `;
+                }).join('');
+            },
+            renderContent: (index) => {
+                app.newsboard.activeIndex = index;
+                const item = app.newsboard.data[index];
+                if (!item) return;
+                document.getElementById('news-date').innerText = item.date || 'Hôm nay';
+                document.getElementById('news-title').innerText = item.title || 'Thông báo';
+                const avatarEl = document.getElementById('news-author-avatar');
+                const nameEl = document.getElementById('news-author-name');
+                if (item.authorName) {
+                    nameEl.innerText = item.authorName;
+                    nameEl.classList.remove('hidden');
+                    if (item.authorAvatar) {
+                        avatarEl.src = item.authorAvatar;
+                        avatarEl.classList.remove('hidden');
+                    } else {
+                        avatarEl.classList.add('hidden');
+                    }
+                } else {
+                    nameEl.classList.add('hidden');
+                    avatarEl.classList.add('hidden');
+                }
+                const contentHtml = marked.parse(item.content || '');
+                const newsBody = document.getElementById('news-body');
+                newsBody.innerHTML = DOMPurify.sanitize(contentHtml);
+                const firstH1 = newsBody.querySelector('h1');
+                if (firstH1) firstH1.remove();
+                app.newsboard.renderSidebar();
+                const contentArea = document.querySelector('#newsboard-modal .overflow-y-auto');
+                if (contentArea) contentArea.scrollTop = 0;
+            },
+            checkAndShow: () => {
+                app.newsboard.updateBadge();
+            },
+            open: () => {
+                const modal = document.getElementById('newsboard-modal');
+                const content = document.getElementById('newsboard-content');
+                modal.classList.remove('hidden');
+                app.ui.lockScroll();
+                if (!app.newsboard.data || app.newsboard.data.length === 0) {
+                    app.newsboard.fetchLatest(false);
+                } else {
+                    app.newsboard.markAsRead();
+                }
+                setTimeout(() => {
+                    content.classList.remove('opacity-0', 'scale-95');
+                    content.classList.add('opacity-100', 'scale-100');
+                }, 10);
+            },
+            close: () => {
+                const modal = document.getElementById('newsboard-modal');
+                const content = document.getElementById('newsboard-content');
+                content.classList.remove('opacity-100', 'scale-100');
+                content.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    app.ui.unlockScroll();
+                }, 200);
+            }
+        },
 
     help: {
                 data: [],

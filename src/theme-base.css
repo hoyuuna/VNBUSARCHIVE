@@ -125,7 +125,7 @@ footer {
     border: 1px solid var(--border-control) !important;
 }
 .vnb-nav-btn:not(.is-active) i,
-.vnb-nav-btn:not(.is-active) span { color: inherit !important; }
+.vnb-nav-btn:not(.is-active) span:not(.vnb-news-badge) { color: inherit !important; }
 .vnb-nav-btn:not(.is-active):hover {
     background-color: var(--glass-bg-hover) !important;
     border-color: var(--border-control-hover) !important;
@@ -154,6 +154,25 @@ footer {
     background-color: var(--primary-overlay) !important;
     border-color: var(--primary-overlay-border) !important;
     color: var(--primary-foreground) !important;
+}
+.vnb-news-badge {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-radius: var(--radius-xs) !important;
+    background-color: var(--tone-blue-soft) !important;
+    border: 1px solid var(--tone-blue-border) !important;
+    color: var(--tone-blue-text) !important;
+}
+.vnb-news-badge.hidden {
+    display: none !important;
 }
 #nav-user-icon-wrapper {
     background-color: var(--muted) !important;
