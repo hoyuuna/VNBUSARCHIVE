@@ -3956,11 +3956,12 @@ cleanupState: () => {
                         const pageInp = document.getElementById('page-search-input');
                         if (headerInp) headerInp.value = decodedQ;
                         if (pageInp) pageInp.value = decodedQ;
-                        app.views.switch('search', false); 
+                        app.views.switch('search', false);
+                        app.currentViewMode = 'search';
                         if (typeof app.search.renderAdvancedFilterChips === 'function') {
                             app.search.renderAdvancedFilterChips();
                         }
-                        app.handleSearch(false);
+                        app.handleSearch(false, 'page-search-input');
                     } else {
                         app.views.switch('search', false);
                         const headerInp = document.getElementById('search-input');
@@ -4197,12 +4198,11 @@ cleanupState: () => {
                 } else if (activeId === 'page-search-input' && pageInput) {
                     query = pageInput.value.trim();
                     if (headerInput) headerInput.value = query;
-                } else if (app.currentViewMode === 'search' && pageInput) {
+                } else if (pageInput) {
                     query = pageInput.value.trim();
                     if (headerInput) headerInput.value = query;
                 } else {
                     query = headerInput ? headerInput.value.trim() : '';
-                    if (pageInput) pageInput.value = query;
                 }
                 let autoPrefix = null;
                 const provMatch = query.match(/^(.*?)\s*\((.+?)\)$/);
@@ -4214,7 +4214,7 @@ cleanupState: () => {
                         if (prov && prov.ky_hieu) {
                             autoPrefix = Array.isArray(prov.ky_hieu) ? String(prov.ky_hieu[0]).trim() : String(prov.ky_hieu).split(',')[0].trim();
                             query = extractedRoute;
-                            headerInput.value = query;
+                            if (headerInput) headerInput.value = query;
                             if (pageInput) pageInput.value = query;
                             app.currentFilter = 'route';
                             app.search.syncExactUI(autoPrefix); 
