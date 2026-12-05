@@ -243,8 +243,8 @@ circle[fill="white"] { fill: #09090b !important; }
 }
 .donate-preset-btn.border-black {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }

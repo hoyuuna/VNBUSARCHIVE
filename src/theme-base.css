@@ -121,8 +121,8 @@ footer {
 #vnb-floating-upload,
 #vnb-sidebar-collapse {
     background-color: var(--surface-glass) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border: 1px solid var(--border) !important;
     color: var(--foreground) !important;
     box-shadow: var(--shadow-glass) !important;
@@ -140,8 +140,8 @@ footer {
 #nav-admin.vnb-nav-btn:not(.is-active) {
     color: var(--nav-text) !important;
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border: 1px solid var(--btn-neutral-border) !important;
 }
 .vnb-nav-btn:not(.is-active) i,
@@ -276,14 +276,14 @@ div[id$="-modal"]:not(.hidden) {
 .bg-white\/90,
 .bg-white\/80 {
     background-color: var(--surface-glass) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border-color: var(--border) !important;
 }
 .profile-photo-item > div.absolute {
     background-color: var(--surface-glass) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border: 1px solid var(--border) !important;
     border-radius: 10px !important;
     color: var(--foreground) !important;
@@ -296,8 +296,8 @@ div[id$="-modal"]:not(.hidden) {
 .bg-white\/30,
 .bg-white\/20 {
     background-color: var(--surface-glass) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
 }
 .bg-gray-50\/50,
 .bg-gray-50\/30,
@@ -315,8 +315,8 @@ div[id$="-modal"]:not(.hidden) {
 .dropdown-menu {
     border: 1px solid var(--border) !important;
     background-color: var(--popover) !important;
-    backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
     color: var(--popover-foreground) !important;
     border-radius: 12px !important;
     padding: 6px !important;
@@ -498,8 +498,8 @@ div[id$="-modal"]:not(.hidden) {
 /* 10. Unified Frosted-Glass & Pressed-Corner Button System */
 .bg-black {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -534,8 +534,8 @@ div[id$="-modal"]:not(.hidden) {
 ):not(.rounded-full):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(#page-search-box button):not(.underline) {
     border-width: 1px !important;
     border-radius: var(--btn-radius) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     box-shadow: var(--btn-shadow) !important;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, border-radius 0.15s ease, transform 0.12s ease, opacity 0.15s ease !important;
 }
@@ -699,8 +699,8 @@ button:disabled,
     #btn-type-coach,
     #home-supporters-action-card
 ):not(.bg-transparent):not(.underline):not(.nav-link):not(.vnb-pill-icon):not(.vnb-mobile-close):not(.tab-btn):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(#page-search-box button) {
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
 }
 :is(button, a).rounded-full:is(.border, .bg-card, .bg-muted, .bg-secondary):not(.bg-black):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *) {
     background-color: var(--btn-neutral-bg) !important;
@@ -781,8 +781,8 @@ textarea:disabled {
 #auth .bg-white\/70,
 #auth .bg-white\/80 {
     background-color: var(--card) !important;
-    backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 #auth .border.border-white\/80,
 #auth .border.border-white\/60,
@@ -904,8 +904,8 @@ textarea:disabled {
 }
 #preview-footer-bar {
     background: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(4px) !important;
     -webkit-backdrop-filter: blur(4px) !important;
+    backdrop-filter: blur(4px) !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
@@ -940,8 +940,8 @@ textarea:disabled {
 #newsboard-toc button.bg-black,
 #newsboard-toc .bg-black {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -958,8 +958,8 @@ textarea:disabled {
 #set-menu-docs button.border-transparent {
     border: 1px solid var(--btn-neutral-border) !important;
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--foreground) !important;
 }
 #set-menu-account button.border-transparent:hover,
@@ -988,8 +988,8 @@ textarea:disabled {
 }
 #admin button.bg-black {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -1004,8 +1004,8 @@ textarea:disabled {
 #adm-tab-manager {
     border: 1px solid var(--btn-neutral-border) !important;
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--foreground) !important;
 }
 #adm-photo-grid-toggle-bar button:hover,
@@ -1019,8 +1019,8 @@ textarea:disabled {
 }
 #adm-photo-grid-toggle-bar button.bg-black {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -1057,8 +1057,8 @@ textarea:disabled {
 }
 #btn-crop-toggle-ruler.bg-black {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -1070,8 +1070,8 @@ textarea:disabled {
 }
 #btn-crop-toggle-ruler:not(.bg-black) {
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border-color: var(--btn-neutral-border) !important;
     color: var(--foreground) !important;
 }
@@ -1130,8 +1130,8 @@ textarea:disabled {
 #btn-manager-add-blur {
     border: 1px solid var(--border) !important;
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--foreground) !important;
 }
 #btn-manager-add-blur:hover {
@@ -1168,8 +1168,8 @@ textarea:disabled {
     border: 1px solid var(--btn-neutral-border) !important;
     color: var(--foreground) !important;
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border-radius: var(--btn-radius) !important;
 }
 .page-btn:hover:not(:disabled):not(.active) {
@@ -1179,8 +1179,8 @@ textarea:disabled {
 .page-btn.active,
 .page-btn.active:hover {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -1297,8 +1297,8 @@ body.no-scroll {
 
 .route-selector-item {
     background-color: var(--btn-neutral-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border-color: var(--btn-neutral-border) !important;
     color: var(--foreground) !important;
 }
@@ -1309,8 +1309,8 @@ body.no-scroll {
 
 .selected-route-card {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border-color: var(--btn-primary-border) !important;
 }
@@ -1384,8 +1384,8 @@ body.no-scroll {
 }
 #denial-discord-box a {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border-color: var(--btn-primary-border) !important;
     color: var(--primary-foreground) !important;
 }
@@ -1403,8 +1403,8 @@ body.no-scroll {
 
 #home-supporters-action-card {
     background-color: var(--btn-primary-bg) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     color: var(--primary-foreground) !important;
     border: 1px solid var(--btn-primary-border) !important;
     border-radius: var(--btn-radius) !important;
@@ -1416,8 +1416,8 @@ body.no-scroll {
 
 .photo-status-card {
     background-color: var(--surface-glass) !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border: 1px solid var(--border) !important;
     box-shadow: var(--shadow-sm) !important;
 }
@@ -1429,8 +1429,8 @@ body.no-scroll {
     line-height: 1 !important;
     box-sizing: border-box !important;
     border-radius: 10px !important;
-    backdrop-filter: var(--btn-blur) !important;
     -webkit-backdrop-filter: var(--btn-blur) !important;
+    backdrop-filter: var(--btn-blur) !important;
     border: 1px solid var(--border) !important;
 }
 .tracker-step-icon i {
