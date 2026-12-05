@@ -2371,8 +2371,8 @@ html.theme-dark .ct-icon {
             font-family: 'Montserrat', sans-serif;
             font-weight: 800;
             font-style: italic;
-            letter-spacing: 0.02em;
-            font-size: clamp(11px, 5.2cqi, 13.5px);
+            letter-spacing: 0.015em;
+            font-size: clamp(10.5px, 4.9cqi, 12.5px);
             line-height: 1;
             white-space: nowrap;
             overflow: hidden;
@@ -2380,15 +2380,21 @@ html.theme-dark .ct-icon {
             min-width: 0;
         }
         .vnb-mobile-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: var(--glass-radius, 10px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: none;
-            background: transparent;
+            border: 1px solid var(--border-control, #d4d4d8);
+            background-color: var(--glass-bg, rgba(255, 255, 255, 0.8));
+            -webkit-backdrop-filter: var(--glass-blur, blur(14px));
+            backdrop-filter: var(--glass-blur, blur(14px));
+            box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+            color: var(--foreground, #09090b);
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
         @media (min-width: 1024px) {
             .vnb-mobile-close {
@@ -3653,7 +3659,7 @@ html.theme-dark .ct-icon {
             <div class="vnb-sidebar-header">
                 <a href="/" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-brand-link">
                     <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-6 w-auto object-contain shrink-0" decoding="async">
-                    <span class="vnb-brand-text">VNBUSARCHIVE</span>
+                    <span class="vnb-brand-text">VNBUSARCHIVE.io.vn</span>
                 </a>
                 <button type="button" onclick="app.sidebar.toggle(false)" aria-label="Đóng menu" class="vnb-mobile-close">
                     <i class="fa-solid fa-angles-left text-sm"></i>

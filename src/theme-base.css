@@ -74,10 +74,19 @@ footer {
 #vnb-sidebar-account { border-top: 1px solid var(--border) !important; }
 .vnb-brand-text { color: var(--foreground) !important; }
 .vnb-nav-label { color: var(--muted-foreground) !important; }
-.vnb-mobile-close { color: var(--muted-foreground) !important; }
+.vnb-mobile-close {
+    color: var(--foreground) !important;
+    background-color: var(--glass-bg) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    border: 1px solid var(--border-control) !important;
+    border-radius: var(--glass-radius) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
 .vnb-mobile-close:hover {
-    background-color: var(--accent) !important;
-    color: var(--accent-foreground) !important;
+    background-color: var(--glass-bg-hover) !important;
+    border-color: var(--border-control-hover) !important;
+    color: var(--foreground) !important;
 }
 
 #vnb-sidebar-pill,
