@@ -781,7 +781,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
             `:"",h=t.length>0?`
                 <div class="mb-10">
                     <div class="flex items-center gap-3 mb-5">
-                        <h3 class="font-bold text-sm uppercase text-foreground tracking-widest"><i class="fa-solid fa-user-shield mr-1.5 text-foreground"></i> \u0110\u1ED9i ng\u0169 qu\u1EA3n tr\u1ECB</h3>
+                        <h3 class="font-bold text-sm uppercase text-foreground tracking-widest"><i class="fa-solid fa-user-shield mr-1.5 text-muted-foreground"></i> \u0110\u1ED9i ng\u0169 qu\u1EA3n tr\u1ECB</h3>
                         <div class="h-px bg-secondary flex-1"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
@@ -2379,8 +2379,8 @@ Vui l\xF2ng \u0111i\u1EC1n \u0111\u1EE7 \u0111\u1EC3 l\u01B0u, ho\u1EB7c x\xF3a 
                                     <!-- TAB: TOAST TUY BIEN (MANAGER) -->
                                     <div id="mgr-sec-toasts" class="hidden">
                                       <div class="bg-card border border-border rounded-md p-4 mb-6">
-                                        <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-1"><i class="fa-solid fa-bullhorn text-foreground mr-2"></i>Toast t\xF9y bi\u1EBFn</h4>
-                                        <p class="text-xs text-foreground">T\u1EA1o th\xF4ng b\xE1o d\u1EA1ng toast hi\u1EC3n th\u1ECB cho ng\u01B0\u1EDDi d\xF9ng khi v\xE0o trang. B\u1EADt/t\u1EAFt t\u1EEBng c\xE1i, ch\u1ECDn icon, m\xE0u v\xE0 li\xEAn k\u1EBFt t\xF9y \xFD. C\xF3 th\u1EC3 b\u1EADt nhi\u1EC1u toast c\xF9ng l\xFAc.</p>
+                                        <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-1"><i class="fa-solid fa-bullhorn text-muted-foreground mr-2"></i>Toast t\xF9y bi\u1EBFn</h4>
+                                        <p class="text-xs text-muted-foreground">T\u1EA1o th\xF4ng b\xE1o d\u1EA1ng toast hi\u1EC3n th\u1ECB cho ng\u01B0\u1EDDi d\xF9ng khi v\xE0o trang. B\u1EADt/t\u1EAFt t\u1EEBng c\xE1i, ch\u1ECDn icon, m\xE0u v\xE0 li\xEAn k\u1EBFt t\xF9y \xFD. C\xF3 th\u1EC3 b\u1EADt nhi\u1EC1u toast c\xF9ng l\xFAc.</p>
                                       </div>
                                       <div id="ct-form-box" class="border border-border rounded-md p-4 bg-card mb-6">
                                         <h5 id="ct-form-title" class="font-bold text-xs uppercase tracking-wider text-foreground mb-3">Th\xEAm toast m\u1EDBi</h5>

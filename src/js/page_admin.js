@@ -2706,8 +2706,8 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     <!-- TAB: TOAST TUY BIEN (MANAGER) -->
                                     <div id="mgr-sec-toasts" class="hidden">
                                       <div class="bg-card border border-border rounded-md p-4 mb-6">
-                                        <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-1"><i class="fa-solid fa-bullhorn text-foreground mr-2"></i>Toast tùy biến</h4>
-                                        <p class="text-xs text-foreground">Tạo thông báo dạng toast hiển thị cho người dùng khi vào trang. Bật/tắt từng cái, chọn icon, màu và liên kết tùy ý. Có thể bật nhiều toast cùng lúc.</p>
+                                        <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-1"><i class="fa-solid fa-bullhorn text-muted-foreground mr-2"></i>Toast tùy biến</h4>
+                                        <p class="text-xs text-muted-foreground">Tạo thông báo dạng toast hiển thị cho người dùng khi vào trang. Bật/tắt từng cái, chọn icon, màu và liên kết tùy ý. Có thể bật nhiều toast cùng lúc.</p>
                                       </div>
                                       <div id="ct-form-box" class="border border-border rounded-md p-4 bg-card mb-6">
                                         <h5 id="ct-form-title" class="font-bold text-xs uppercase tracking-wider text-foreground mb-3">Thêm toast mới</h5>

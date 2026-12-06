@@ -201,7 +201,7 @@ Object.assign(window.app, {
             const adminManagersHtml = adminManagers.length > 0 ? `
                 <div class="mb-10">
                     <div class="flex items-center gap-3 mb-5">
-                        <h3 class="font-bold text-sm uppercase text-foreground tracking-widest"><i class="fa-solid fa-user-shield mr-1.5 text-foreground"></i> Đội ngũ quản trị</h3>
+                        <h3 class="font-bold text-sm uppercase text-foreground tracking-widest"><i class="fa-solid fa-user-shield mr-1.5 text-muted-foreground"></i> Đội ngũ quản trị</h3>
                         <div class="h-px bg-secondary flex-1"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
