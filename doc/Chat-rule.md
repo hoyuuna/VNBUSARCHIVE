@@ -23,9 +23,9 @@ Mỗi bức ảnh tải lên là đóng góp của thành viên cho kho tư li�
   - Không lợi dụng bình luận để rủ rê, tụ tập đông người tại bến xe, bãi đỗ hoặc các khu vực công cộng.
   - Để bảo vệ an toàn và quyền riêng tư, vui lòng không đăng số điện thoại, địa chỉ nhà riêng hay link nhóm chat kín (Zalo, Messenger...) trong bình luận. Thành viên tự chịu trách nhiệm với các rủi ro phát sinh từ những cuộc gặp bên ngoài hệ thống.
 
-## 4. Không spam và quảng cáo
+## 4. Không spam, quảng cáo và liên kết độc hại
 - Không đăng nhiều bình luận giống nhau hoặc các chuỗi ký tự vô nghĩa (như "....", "123", "abc") để tăng tương tác.
-- Không chèn link quảng cáo, bán hàng hay các dịch vụ không liên quan trong phần bình luận.
+- Không chèn link quảng cáo, bán hàng, các dịch vụ không liên quan hoặc liên kết độc hại, lừa đảo (phishing) trong phần bình luận.
 
 ## 5. Tính chính xác của thông tin
 - Không đăng tin đồn thất thiệt hoặc thông tin chưa kiểm chứng về tình trạng xe (như xe đã thanh lý, tai nạn...) gây hiểu lầm hoặc ảnh hưởng đến đơn vị vận tải.
@@ -36,7 +36,7 @@ Mỗi bức ảnh tải lên là đóng góp của thành viên cho kho tư li�
 ## 6. Xử lý vi phạm
 Tùy theo mức độ vi phạm, ban quản trị sẽ áp dụng các hình thức xử lý sau:
 1. **Nhắc nhở:** Xóa bình luận vi phạm và gửi thông báo nhắc nhở qua tài khoản.
-2. **Khóa tạm thời:** Tạm khóa quyền bình luận hoặc tài khoản từ 3 đến 7 ngày nếu tái phạm nhiều lần.
-3. **Khóa vĩnh viễn:** Áp dụng khi xúc phạm nghiêm trọng nhân viên vận tải, công kích hội đồng, cố tình spam phá hoại hoặc đăng tải nội dung đồi trụy.
+2. **Xử lý tăng nặng / Tạm khóa tài khoản:** Áp dụng biện pháp trừ điểm uy tín hoặc tạm khóa tài khoản từ 3 đến 7 ngày nếu tái phạm nhiều lần.
+3. **Khóa vĩnh viễn:** Áp dụng khi xúc phạm nghiêm trọng nhân viên vận tải, công kích hội đồng, cố tình spam phá hoại, phát tán liên kết độc hại hoặc đăng tải nội dung đồi trụy.
 
 ---

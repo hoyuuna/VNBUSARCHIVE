@@ -11,7 +11,7 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
 **A1.1. Phạm vi tiếp nhận:** Hệ thống tiếp nhận dữ liệu của cả **Xe buýt** và **Xe khách**.
 
 **A1.2. Ưu tiên xét duyệt ảnh tư liệu:** 
-* Hệ thống ưu tiên duyệt các hình ảnh mang giá trị tư liệu hoặc lịch sử như ảnh chụp trong quá khứ, các tuyến hoặc xe đã ngừng hoạt động. Khi tải ảnh lên, bạn cần tích chọn ô **"Ảnh tư liệu / lịch sử"** và điền lý do cụ thể vào mục **"Ghi chú dành cho kiểm duyệt"** để ban quản trị đối soát khi duyệt ảnh.
+* Hệ thống ưu tiên duyệt các hình ảnh mang giá trị tư liệu hoặc lịch sử như ảnh chụp trong quá khứ, các tuyến hoặc xe đã ngừng hoạt động. Khi tải ảnh lên, bạn cần bật công tắc **"Đánh dấu ảnh này là ảnh tư liệu"** và điền lý do cụ thể vào mục **"Ghi chú dành cho kiểm duyệt"** để ban quản trị đối soát khi duyệt ảnh. Lạm dụng tính năng này cho ảnh không thuộc diện ưu tiên có thể bị phạt tới **50 điểm uy tín**.
 * **Các trường hợp được ưu tiên (chỉ áp dụng cho xe buýt, không áp dụng cho xe khách):**
   * Dòng xe đã ngừng khai thác trên thị trường.
   * Tuyến xe buýt đã ngừng hoạt động hoàn toàn.
@@ -21,8 +21,13 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
   * Xe đã đổi màu sơn hoặc nhận diện thương hiệu mới (ảnh ghi lại màu sơn hoặc logo cũ).
   * Xe đã hết niên hạn sử dụng hoặc bị loại biên.
   * Xe chạy hợp đồng hoặc tăng cường theo sự kiện tạm thời đã kết thúc.
-* **Phạm vi châm chước:** Có thể được bỏ qua các luật B1.3, B1.4, B2.1, B2.2, B2.3 nhưng không nghiêng quá 4 độ mỗi chiều, B2.4, B2.5, B3.1 nhưng vẫn bắt buộc phải nhìn rõ hình dáng tổng thể và nhận diện phương tiện, B3.5, B7.1 nhưng vẫn bắt buộc phải làm mờ hoàn toàn khuôn mặt của hành khách, tài xế và nhân viên, B7.3, B7.4.
+* **Phạm vi châm chước:** Có thể được bỏ qua các luật B1.3, B1.4, B2.1, B2.2, B2.3 (nhưng không nghiêng quá 4 độ mỗi chiều), B2.4, B2.5, B3.1 (nhưng vẫn bắt buộc phải nhìn rõ hình dáng tổng thể và nhận diện phương tiện), B3.5, B7.1 (nhưng vẫn bắt buộc phải làm mờ hoàn toàn khuôn mặt của hành khách, tài xế và nhân viên), B7.3, giới hạn tỷ lệ 10% ảnh nội thất và yêu cầu thấy biển số trong cabin ở B7.4. **Lưu ý:** Ảnh tư liệu **không** được châm chước các quy định về dữ liệu EXIF (B3.3), nhận diện biển số ngoại thất (B4.1), quyền riêng tư (B4.2) và an toàn/bản quyền (B5).
 * Ban quản trị giữ quyền áp dụng linh hoạt chính sách ưu tiên tùy thuộc vào giá trị tư liệu thực tế của từng bức ảnh.
+
+**A1.3. Hạn mức tải lên và quy định chống trùng lặp:**
+* **Hạn mức hàng ngày:** Từ **1 đến 30 ảnh/ngày** tùy theo điểm uy tín của tài khoản (tài khoản mới với 100 điểm uy tín có hạn mức mặc định **10 ảnh/ngày**; các ảnh đang chờ duyệt cũng được tính vào hạn mức). Hạn mức tự động làm mới vào lúc **7:00 sáng** hàng ngày (giờ Việt Nam).
+* **Giới hạn theo phương tiện trong tháng:** Mỗi tài khoản chỉ được đăng tối đa **3 ảnh/tháng** cho cùng một xe (tính gộp các biển kiểm soát liên kết của xe đó).
+* **Giới hạn trong cùng ngày chụp:** Mỗi tài khoản không được đăng **2 ảnh cùng loại** (ngoại thất hoặc nội thất) của cùng một xe được chụp trong cùng một ngày (hệ thống chỉ cho phép tối đa 1 ảnh ngoại thất và 1 ảnh nội thất chụp trong cùng ngày).
 
 ---
 
@@ -85,7 +90,7 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
 
 ### B5. An toàn và đạo đức
 * **B5.1. Quyền sở hữu:** Chỉ tải lên ảnh do chính bạn chụp.
-* **B5.2. Bắt buộc chụp tại nơi công cộng:** Toàn bộ hình ảnh gửi lên hệ thống bắt buộc phải được chụp tại các địa điểm công cộng (đường phố, trạm dừng, nhà chờ, bến xe công cộng). Nghiêm cấm các hành vi chụp lén, leo trèo hoặc xâm nhập trái phép khuôn viên xí nghiệp, depot, xưởng kỹ thuật, bến bãi nội bộ, khu vực cấm và các khu vực hạn chế, nhạy cảm dù có sự cho phép hay không. Tài khoản vi phạm quy chuẩn tác nghiệp sẽ bị đình chỉ hoạt động.
+* **B5.2. Bắt buộc chụp tại nơi công cộng:** Toàn bộ hình ảnh gửi lên hệ thống bắt buộc phải được chụp tại các địa điểm công cộng (đường phố, trạm dừng, nhà chờ, bến xe công cộng). Hệ thống không tiếp nhận hình ảnh chụp bên trong khuôn viên xí nghiệp, depot, xưởng kỹ thuật, bến bãi nội bộ, khu vực cấm và các khu vực hạn chế, nhạy cảm (kể cả trong trường hợp được cho phép). Nghiêm cấm tuyệt đối mọi hành vi chụp lén, leo trèo hoặc xâm nhập trái phép các khu vực nêu trên; tài khoản vi phạm quy chuẩn tác nghiệp sẽ bị đình chỉ hoạt động.
 * **B5.3. Khu vực cấm:** Không chụp ảnh tại các khu vực quân sự, an ninh quốc phòng hoặc nơi có biển cấm chụp ảnh.
 * **B5.4. An toàn giao thông:** Luôn chú ý an toàn khi chụp ảnh; không đứng giữa lòng đường gây nguy hiểm cho bản thân và cản trở phương tiện khác.
 
@@ -109,10 +114,12 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
 
 ### B7. Quy chuẩn đối với ảnh nội thất phương tiện
 
-Hệ thống tiếp nhận ảnh chụp nội thất (khoang hành khách và buồng lái) nhằm lưu trữ cấu trúc, cách bố trí ghế ngồi/giường nằm và trang thiết bị thực tế của phương tiện. Để đảm bảo giá trị tư liệu và bảo vệ quyền riêng tư, ảnh nội thất phải tuân thủ các quy định đặc thù sau:
+Hệ thống tiếp nhận ảnh chụp nội thất (khoang hành khách và buồng lái) nhằm lưu trữ cấu trúc, cách bố trí ghế ngồi/giường nằm và trang thiết bị thực tế của phương tiện. Khi tải ảnh nội thất lên hệ thống, người dùng bắt buộc tích chọn ô **"Chụp trong xe"** (không nhập tay vào ô Vị trí chụp). Để đảm bảo giá trị tư liệu và bảo vệ quyền riêng tư, ảnh nội thất phải tuân thủ các quy định đặc thù sau:
+
+* **B7.0. Điều kiện tỷ lệ ảnh nội thất:** Ảnh nội thất chỉ được chiếm tối đa **10% tổng số ảnh đã duyệt** của một phương tiện (cần tối thiểu **10 ảnh đã duyệt** để đăng ảnh nội thất đầu tiên, 20 ảnh cho ảnh thứ 2...). Quy định này không áp dụng cho ảnh tư liệu hợp lệ (mục A1.2).
 
 * **B7.1. Điều kiện tiên quyết về con người và quyền riêng tư:**
-  * **Khoang xe bắt buộc không có người:** Không có hành khách bên trong xe tại thời điểm chụp (khuyến khích chụp khi xe đang đỗ tại bến đầu/cuối, bãi tập kết xe công cộng hoặc trước giờ xuất bến đón khách).
+  * **Khoang xe bắt buộc không có người:** Không có hành khách bên trong xe tại thời điểm chụp (chỉ chụp khi đã lên xe hợp pháp tại bến đầu/cuối, trạm dừng công cộng trước giờ xuất bến hoặc sau khi kết thúc lượt chạy).
   * **Trường hợp duy nhất chấp nhận có người:** Chỉ cho phép sự xuất hiện của tài xế và nhân viên phục vụ/lơ xe trong xe. Tuy nhiên, **bắt buộc phải làm mờ hoàn toàn khuôn mặt** của tài xế và nhân viên.
   * **Nghiêm cấm ảnh cá nhân:** Tuyệt đối từ chối ảnh chụp selfie, ảnh cá nhân tạo dáng, chụp kỷ niệm hoặc ảnh có sự hiện diện của hành khách thông thường.
 
@@ -127,7 +134,7 @@ Hệ thống tiếp nhận ảnh chụp nội thất (khoang hành khách và bu
   * Toàn bộ khoang xe, lối đi và chất liệu nội thất phải đủ sáng, rõ nét, không bị rung nhòe hoặc nhiễu hạt quá mức do thiếu sáng.
   * Do đặc thù chụp trong xe có chênh lệch tương phản lớn với ngoài trời, hệ thống châm chước hiện tượng cháy sáng nhẹ ở các ô cửa sổ kính, miễn là nội thất bên trong xe vẫn giữ được chi tiết và màu sắc chuẩn xác.
 
-* **B7.4. Phạm vi châm chước:** Có thể được bỏ qua các luật B2.1, B2.2, B2.4, B2.5, B3.5 nhưng cần căn chỉnh cân đối trục lối đi ở giữa (cho phép sử dụng ống kính góc rộng 0.5x - 0.6x), B4.1 nhưng vẫn bắt buộc phải nhìn thấy biển kiểm soát được dán hoặc gắn ở bên trong cabin/buồng lái xe. Ngoài các luật trên, toàn bộ các quy chuẩn còn lại đều bắt buộc áp dụng tương tự như ảnh ngoại thất.
+* **B7.4. Phạm vi châm chước và nhận diện trong xe:** Có thể được bỏ qua các luật B2.1, B2.2, B2.4, B2.5, B3.5 nhưng cần căn chỉnh cân đối trục lối đi ở giữa (cho phép sử dụng ống kính góc rộng 0.5x - 0.6x), và B4.1 (biển số ngoại thất). Về nhận diện phương tiện: đối với các góc hướng về phía trước/buồng lái (góc 2, góc 3), bắt buộc phải nhìn thấy biển kiểm soát hoặc số hiệu nhận diện dán/gắn bên trong cabin/buồng lái xe; đối với góc nhìn từ đầu xe về phía đuôi xe (góc 1) mà vị trí dán biển số nằm ngoài khung hình, người chụp cần đảm bảo nhập chính xác thông tin xe và cung cấp căn cứ đối soát (nếu có) trong mục *Ghi chú dành cho kiểm duyệt*. Ngoài các luật trên, toàn bộ các quy chuẩn còn lại đều bắt buộc áp dụng tương tự như ảnh ngoại thất.
 
 ---
 
@@ -138,7 +145,7 @@ Toàn bộ thông tin cần phản ánh chính xác trạng thái của phương
 ### C1. Thông tin định danh
 * **C1.1. Biển số xe:** Nhập chuỗi ký tự viết liền, không khoảng trắng hay dấu gạch ngang (ví dụ: `29A12345`).
   * Biển tạm: Thêm tiền tố T (ví dụ: `T1234567`).
-  * Trùng biển số trên hệ thống: Gắn thêm hậu tố định danh (ví dụ: `29A12345-1`, `29A12345-2`). Xe cùng dòng, cùng biển số nhưng đổi tuyến hoặc đơn vị vận hành vẫn tính là một.
+  * Trùng biển số trên hệ thống: Gắn thêm hậu tố định danh (ví dụ: `29A12345-1`, `29A12345-2`) khi là phương tiện **khác dòng xe** nhưng mang cùng biển kiểm soát. Hệ thống không cho phép tạo xe định danh phụ trùng dòng xe với xe đã có cùng biển số; xe cùng dòng, cùng biển số nhưng đổi tuyến hoặc đơn vị vận hành vẫn tính là một.
   * Ảnh có nhiều xe: Ưu tiên nhập biển số của xe chưa có dữ liệu trên hệ thống. Nếu đều chưa có, ưu tiên đọc từ trái sang phải.
 * **C1.2. Phân loại phương tiện:** Chọn đúng **Xe buýt** hoặc **Xe khách**.
 * **C1.3. Dòng xe:** Ưu tiên chọn từ danh sách gợi ý. Nếu nhập thủ công, nhập đúng tên thương mại của xe (ví dụ: `Thaco Garden TB79CT`).
@@ -154,9 +161,9 @@ Toàn bộ thông tin cần phản ánh chính xác trạng thái của phương
 * **C2.2. Tuyến hoạt động:**
   * **Xe buýt:** Chỉ nhập mã số tuyến (ví dụ: `01`). Lộ trình chi tiết ghi vào mục *Ghi chú*. Các tuyến cuối tuần hoặc hậu tố tạm thời: không ghi hậu tố vào mã tuyến chính.
   * **Xe khách:** Nhập theo cú pháp `[Điểm đầu] - [Điểm cuối]` cấp tỉnh (ví dụ: `Hà Nội - Quảng Ninh`).
-  * **Trạng thái đặc biệt:** Chọn các nhãn có sẵn: `Dừng hoạt động`, `Chưa hoạt động`, `Ngoài giờ hoạt động`, `Hợp đồng`.
+  * **Trạng thái đặc biệt:** Chọn các nhãn có sẵn: `Dừng hoạt động`, `Chưa hoạt động`, `Ngoài giờ hoạt động`, `Hợp đồng` (hoặc `Xe hợp đồng / Đưa đón`).
 
 ### C3. Thông tin bổ sung
-* **C3.1. Ngày chụp:** Hệ thống tự động đồng bộ từ thông tin EXIF của ảnh.
-* **C3.2. Vị trí chụp:** Nhập địa chỉ hoặc tên đoạn đường mà phương tiện đang di chuyển qua tại thời điểm chụp, không lấy vị trí người đứng chụp.
+* **C3.1. Ngày chụp:** Hệ thống tự động đồng bộ từ thông tin EXIF của ảnh (bắt buộc giữ EXIF theo mục B3.3).
+* **C3.2. Vị trí chụp:** Nhập địa chỉ hoặc tên đoạn đường mà phương tiện đang di chuyển qua tại thời điểm chụp, không lấy vị trí người đứng chụp. Với ảnh nội thất, tích chọn ô **"Chụp trong xe"** thay vì nhập tay.
 * **C3.3. Ghi chú:** Điền thêm thông tin hữu ích nếu có. Nếu thiếu thông tin ở các trường trên, ghi: `"Chưa rõ thông tin [tên trường]"`.
