@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796526907502" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796527344787" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2032,7 +2032,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796526907502" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796527344787" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -2583,7 +2583,7 @@ html.theme-dark .ct-icon {
 
             <div id="captcha-container" class="min-h-[65px] flex items-center justify-center mb-2"></div>
 
-            <div id="captcha-status" class="text-xs font-bold text-muted-foreground mt-2 h-4 text-center">Đang tải biểu mẫu...</div>
+            <div id="captcha-status" class="text-xs font-bold text-muted-foreground mt-2 h-4 text-center"><span class="tracker-dots tracker-dots-xs mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải biểu mẫu...</div>
 
             <div id="captcha-actions" class="hidden mt-5 w-full flex gap-3">
                 <button onclick="app.captcha.cancel()" class="flex-1 bg-muted text-foreground py-2.5 rounded-lg font-bold text-sm hover:bg-accent transition border border-border shadow-sm">Hủy bỏ</button>
@@ -3857,7 +3857,7 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div id="set-content-security" class="space-y-4 md:space-y-6 hidden">
-                            <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Đổi Email</h3><p class="text-[11px] md:text-xs text-muted-foreground mb-3 leading-relaxed">Yêu cầu xác nhận mật khẩu hiện tại. Email đang sử dụng: <b id="set-current-email" class="text-foreground">...</b></p><div class="space-y-3"><input type="email" id="set-ce-new" placeholder="Nhập địa chỉ email mới" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none"><input type="password" id="set-ce-password" placeholder="Mật khẩu hiện tại" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none"><button onclick="app.auth.changeEmail(this)" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800">Cập nhật Email</button></div></div>
+                            <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Đổi Email</h3><p class="text-[11px] md:text-xs text-muted-foreground mb-3 leading-relaxed">Yêu cầu xác nhận mật khẩu hiện tại. Email đang sử dụng: <b id="set-current-email" class="text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></b></p><div class="space-y-3"><input type="email" id="set-ce-new" placeholder="Nhập địa chỉ email mới" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none"><input type="password" id="set-ce-password" placeholder="Mật khẩu hiện tại" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none"><button onclick="app.auth.changeEmail(this)" class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800">Cập nhật Email</button></div></div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-3 uppercase tracking-wide">Đổi mật khẩu</h3><div class="space-y-3"><input type="password" id="set-cp-new" placeholder="Mật khẩu mới (Tối thiểu 6 kí tự)" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none"><input type="password" id="set-cp-new2" placeholder="Nhập lại mật khẩu mới" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none"><div id="set-cp-otp-box" class="hidden space-y-3 pt-2"><p class="text-[11px] text-muted-foreground">Mã OTP 6 số đã được gửi tới email của bạn.</p><input type="text" id="set-cp-otp" placeholder="Nhập mã OTP 6 số" maxlength="6" class="w-full border border-black p-2.5 text-sm rounded-md focus:outline-none tracking-widest text-center"></div><button id="set-cp-btn" onclick="app.auth.changePassword()"  class="w-full bg-black text-white px-4 py-2.5 text-xs font-bold rounded-md hover:bg-gray-800">Đổi mật khẩu</button></div></div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                                 <div>
@@ -4181,14 +4181,13 @@ html.theme-dark .ct-icon {
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span class="crumb-back cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trang chủ</span>
                     <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
-                    <span id="crumb-model" class="font-bold text-foreground truncate shrink min-w-0">...</span>
+                    <span id="crumb-model" class="font-bold text-foreground truncate shrink min-w-0"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                 </div>
 
                 <div class="flex flex-col lg:flex-row gap-6">
                     <div class="w-full lg:w-2/3">
                         <div class="mb-4">
-                            <h2 id="detail-title" class="text-2xl font-bold uppercase text-foreground tracking-tight">...
-                            </h2>
+                            <h2 id="detail-title" class="text-2xl font-bold uppercase text-foreground tracking-tight"><span class="tracker-dots tracker-dots-sm text-muted-foreground mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải dữ liệu...</h2>
                         </div>
 
                         <div class="bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
@@ -4214,7 +4213,7 @@ html.theme-dark .ct-icon {
 
                             <div
                                 class="bg-card px-3 py-2 mt-1.5 flex justify-between items-center text-xs text-foreground border border-border rounded-md">
-                                <div id="detail-copyright">...</div>
+                                <div id="detail-copyright"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
                                 <button onclick="app.views.loadContact()"
                                     class="text-muted-foreground hover:text-red-600 font-bold flex items-center gap-1 transition">
                                     <i class="fa-solid fa-flag"></i> Báo cáo sai phạm
@@ -4301,7 +4300,7 @@ html.theme-dark .ct-icon {
                                         <tr>
                                             <td class="label bg-card border-r border-b border-border">Loại xe</td>
                                             <td class="value-cell border-b border-border">
-                                                <div id="info-type-display" class="info-input text-foreground bg-transparent cursor-default">Xe buýt</div>
+                                                <div id="info-type-display" class="info-input text-foreground bg-transparent cursor-default"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
                                                 <select id="info-type" onchange="const d=document.getElementById('info-type-display'); if(d) d.textContent=this.value==='coach'?'Xe khách':'Xe buýt';" class="info-input text-foreground bg-transparent cursor-default pointer-events-none appearance-none hidden">
                                                     <option value="bus">Xe buýt</option>
                                                     <option value="coach">Xe khách</option>
@@ -4448,19 +4447,19 @@ html.theme-dark .ct-icon {
                                 <table class="data-table w-full">
                                     <tr>
                                         <td class="label">Người đăng</td>
-                                        <td class="value cursor-pointer hover:underline" id="stat-uploader">...</td>
+                                        <td class="value cursor-pointer hover:underline" id="stat-uploader"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></td>
                                     </tr>
                                     <tr>
                                         <td class="label">Ngày đăng</td>
-                                        <td class="value" id="stat-date">...</td>
+                                        <td class="value" id="stat-date"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></td>
                                     </tr>
                                     <tr>
                                         <td class="label">Lượt xem</td>
-                                        <td class="value" id="stat-views">0</td>
+                                        <td class="value" id="stat-views"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></td>
                                     </tr>
                                     <tr>
                                         <td class="label">Lượt thích</td>
-                                        <td class="value" id="stat-likes">0</td>
+                                        <td class="value" id="stat-likes"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></td>
                                     </tr>
                                 </table>
                             </div>
@@ -4518,7 +4517,7 @@ html.theme-dark .ct-icon {
                 <!-- BÌNH LUẬN -->
                 <div id="comment-section" class="mt-8 mb-6 bg-card border border-border p-4 md:p-6 rounded-lg shadow-sm block">
                     <h3 class="font-bold text-lg mb-4 tracking-tight uppercase text-foreground flex items-center">
-                        <i class="fa-regular fa-comments mr-2 text-foreground"></i>Bình luận (<span id="comment-count">0</span>)
+                        <i class="fa-regular fa-comments mr-2 text-foreground"></i>Bình luận (<span id="comment-count"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>)
                     </h3>
 
                     <!-- Thông báo chưa đăng nhập -->
@@ -4601,8 +4600,8 @@ html.theme-dark .ct-icon {
                                 <img id="donate-user-avatar" src="" alt="Avatar" class="hidden absolute inset-0 w-full h-full object-cover">
                             </div>
                             <div class="min-w-0">
-                                <h3 id="donate-user-name" class="font-extrabold text-sm md:text-base text-foreground truncate">...</h3>
-                                <p id="donate-user-desc" class="text-xs text-muted-foreground truncate mt-0.5">...</p>
+                                <h3 id="donate-user-name" class="font-extrabold text-sm md:text-base text-foreground truncate"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></h3>
+                                <p id="donate-user-desc" class="text-xs text-muted-foreground truncate mt-0.5"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                             </div>
                         </div>
                     </div>
@@ -4669,20 +4668,20 @@ html.theme-dark .ct-icon {
                                 </div>
 
                                 <div class="mb-4">
-                                    <div class="text-2xl font-bold text-foreground" id="donate-qr-amount">0 đ</div>
-                                    <div class="text-xs text-muted-foreground mt-1">Mã đơn: <span id="donate-qr-ordercode" class="font-bold text-foreground">---</span></div>
+                                    <div class="text-2xl font-bold text-foreground" id="donate-qr-amount"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
+                                    <div class="text-xs text-muted-foreground mt-1">Mã đơn: <span id="donate-qr-ordercode" class="font-bold text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span></div>
                                 </div>
 
                                 <!-- Transaction details card -->
                                 <div class="bg-card border border-border rounded-lg p-4 text-left max-w-sm mx-auto mb-4 text-xs space-y-2">
                                     <div class="flex justify-between items-center">
                                         <span class="text-muted-foreground">Chủ tài khoản:</span>
-                                        <span id="donate-qr-accname" class="font-bold text-foreground">---</span>
+                                        <span id="donate-qr-accname" class="font-bold text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                                     </div>
                                     <div class="flex justify-between items-center">
                                         <span class="text-muted-foreground">Số tài khoản:</span>
                                         <div class="flex items-center gap-1.5">
-                                            <span id="donate-qr-accnum" class="font-bold font-mono text-foreground">---</span>
+                                            <span id="donate-qr-accnum" class="font-bold font-mono text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                                             <button type="button" onclick="app.donate.copyText('donate-qr-accnum', 'số tài khoản')" class="text-muted-foreground hover:text-foreground p-0.5 transition" title="Sao chép số tài khoản">
                                                 <i class="fa-regular fa-copy"></i>
                                             </button>
@@ -4691,7 +4690,7 @@ html.theme-dark .ct-icon {
                                     <div class="flex justify-between items-center">
                                         <span class="text-muted-foreground">Nội dung CK:</span>
                                         <div class="flex items-center gap-1.5">
-                                            <span id="donate-qr-desc" class="font-bold font-mono text-foreground">---</span>
+                                            <span id="donate-qr-desc" class="font-bold font-mono text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                                             <button type="button" onclick="app.donate.copyText('donate-qr-desc', 'nội dung chuyển khoản')" class="text-muted-foreground hover:text-foreground p-0.5 transition" title="Sao chép nội dung chuyển khoản">
                                                 <i class="fa-regular fa-copy"></i>
                                             </button>
@@ -5163,7 +5162,7 @@ html.theme-dark .ct-icon {
                     <div class="text-[11px] sm:text-xs text-muted-foreground mb-6 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                         <span onclick="app.utils.navigate('/help')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trung tâm hỗ trợ</span>
                         <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
-                        <span class="font-bold text-foreground truncate shrink min-w-0" id="help-breadcrumb-title">...</span>
+                        <span class="font-bold text-foreground truncate shrink min-w-0" id="help-breadcrumb-title"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                     </div>
 
                     <div class="bg-card border border-border rounded-2xl shadow-sm overflow-hidden p-6 md:p-10 min-h-[500px]">
@@ -5217,7 +5216,7 @@ html.theme-dark .ct-icon {
                     <div class="text-[11px] sm:text-xs text-muted-foreground mb-6 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                         <span onclick="app.utils.navigate('/help')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trung tâm hỗ trợ</span>
                         <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
-                        <span class="font-bold text-foreground truncate shrink min-w-0" id="policy-breadcrumb-title">...</span>
+                        <span class="font-bold text-foreground truncate shrink min-w-0" id="policy-breadcrumb-title"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                     </div>
 
                     <div class="bg-card border border-border rounded-2xl shadow-sm overflow-hidden p-6 md:p-10 min-h-[500px]">
@@ -5893,14 +5892,14 @@ html.theme-dark .ct-icon {
                 </div>
 
                 <div class="flex flex-wrap gap-1 mb-5">
-                    <button onclick="app.admin.loadTab('quality')" id="adm-tab-quality" class="hidden px-3.5 py-2 bg-black text-white font-bold rounded-md text-xs shadow-sm transition whitespace-nowrap">Duyệt chất lượng (<span id="count-quality">0</span>)</button>
-                    <button onclick="app.admin.loadTab('info')" id="adm-tab-info" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Duyệt thông tin (<span id="count-info">0</span>)</button>
+                    <button onclick="app.admin.loadTab('quality')" id="adm-tab-quality" class="hidden px-3.5 py-2 bg-black text-white font-bold rounded-md text-xs shadow-sm transition whitespace-nowrap">Duyệt chất lượng (<span id="count-quality"><span class="tracker-dots tracker-dots-xs" aria-hidden="true"><span></span><span></span><span></span></span></span>)</button>
+                    <button onclick="app.admin.loadTab('info')" id="adm-tab-info" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Duyệt thông tin (<span id="count-info"><span class="tracker-dots tracker-dots-xs" aria-hidden="true"><span></span><span></span><span></span></span></span>)</button>
                     <button onclick="app.admin.loadTab('requests')" id="adm-tab-requests"
                         class="px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Duyệt
-                        yêu cầu sửa (<span id="count-requests">0</span>)</button>
+                        yêu cầu sửa (<span id="count-requests"><span class="tracker-dots tracker-dots-xs" aria-hidden="true"><span></span><span></span><span></span></span></span>)</button>
                     <button onclick="app.admin.loadTab('delete')" id="adm-tab-delete"
                         class="px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản
-                        lý Xóa (<span id="count-delete">0</span>)</button>
+                        lý Xóa (<span id="count-delete"><span class="tracker-dots tracker-dots-xs" aria-hidden="true"><span></span><span></span><span></span></span></span>)</button>
 
                     <button onclick="app.admin.loadTab('comments')" id="adm-tab-comments" class="px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản lý bình luận</button>
                     <button onclick="app.admin.loadTab('manager')" id="adm-tab-manager" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản lý (Manager)</button>
@@ -5950,7 +5949,7 @@ html.theme-dark .ct-icon {
                                 <i id="acc-avatar-icon" class="fa-solid fa-user"></i>
                                 <img id="acc-avatar-img" src="" loading="lazy" decoding="async" class="hidden w-full h-full object-cover z-10">
                             </div>
-                            <h2 id="acc-name" class="font-bold text-lg text-foreground mb-3.5">...</h2>
+                            <h2 id="acc-name" class="font-bold text-lg text-foreground mb-3.5"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                             <div id="btn-guest-login-wrapper" class="hidden mb-4">
                                 <button id="btn-guest-login" onclick="app.utils.navigate('/auth')" class="w-full bg-black text-white dark:bg-white dark:text-black font-bold py-2.5 px-4 rounded-lg text-xs hover:bg-gray-800 dark:hover:bg-accent transition shadow-sm flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-arrow-right-to-bracket"></i> Đăng nhập
@@ -5986,15 +5985,15 @@ html.theme-dark .ct-icon {
                             <h3 class="font-bold text-lg tracking-tight uppercase text-foreground mb-4" id="profile-stats-title">THỐNG KÊ HOẠT ĐỘNG</h3>
                             <div class="stats-grid mb-4">
                                 <div class="stat-item">
-                                    <span class="stat-value" id="my-stat-photos">0</span>
+                                    <span class="stat-value" id="my-stat-photos"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                                     <span class="stat-label">Ảnh đã đăng</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-value" id="my-stat-views">0</span>
+                                    <span class="stat-value" id="my-stat-views"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                                     <span class="stat-label">Tổng lượt xem</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-value" id="my-stat-likes">0</span>
+                                    <span class="stat-value" id="my-stat-likes"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                                     <span class="stat-label">Tổng lượt thích</span>
                                 </div>
                             </div>
@@ -6163,7 +6162,7 @@ html.theme-dark .ct-icon {
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span class="crumb-back cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trang chủ</span>
                     <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
-                    <span id="crumb-operator" class="font-bold text-foreground shrink min-w-0 block">...</span>
+                    <span id="crumb-operator" class="font-bold text-foreground shrink min-w-0 block"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                 </div>
 
                 <div id="operator-empty-state" class="hidden text-center py-20 bg-card border border-border shadow-sm rounded-lg mb-6">
@@ -6189,7 +6188,7 @@ html.theme-dark .ct-icon {
                                     <div class="text-left min-w-0">
                                         <p class="text-[11px] sm:text-xs text-white/75 uppercase tracking-widest font-bold mb-1">Đơn vị vận hành</p>
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            <h2 id="operator-title" class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">...</h2>
+                                            <h2 id="operator-title" class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words"><span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                                             <div id="operator-badge" class="flex items-center"></div>
                                         </div>
                                     </div>
@@ -6220,19 +6219,19 @@ html.theme-dark .ct-icon {
                     <div id="op-stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tổng số ảnh</p>
-                            <p id="op-stat-photos" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="op-stat-photos" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Số xe được chụp</p>
-                            <p id="op-stat-vehicles" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="op-stat-vehicles" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tuyến được chụp</p>
-                            <p id="op-stat-routes" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="op-stat-routes" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tổng lượt xem</p>
-                            <p id="op-stat-views" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="op-stat-views" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                     </div>
 
@@ -6340,7 +6339,7 @@ html.theme-dark .ct-icon {
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span class="crumb-back cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trang chủ</span>
                     <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
-                    <span id="crumb-model-profile" class="font-bold text-foreground shrink min-w-0 block">...</span>
+                    <span id="crumb-model-profile" class="font-bold text-foreground shrink min-w-0 block"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                 </div>
 
                 <!-- HERO BANNER DÒNG XE -->
@@ -6356,7 +6355,7 @@ html.theme-dark .ct-icon {
                                 <img id="model-logo" src="" class="hidden w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 object-contain shrink-0 rounded-xl bg-white/95 p-1 border border-white/20 shadow-md" onerror="this.classList.add('hidden');">
                                 <div class="text-left min-w-0">
                                     <p class="text-[11px] sm:text-xs text-white/75 uppercase tracking-widest font-bold mb-1">Dòng xe</p>
-                                    <h2 id="model-profile-title" class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">...</h2>
+                                    <h2 id="model-profile-title" class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words"><span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                                 </div>
                             </div>
                         </div>
@@ -6382,19 +6381,19 @@ html.theme-dark .ct-icon {
                     <div id="mdl-stats-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tổng số ảnh</p>
-                            <p id="mdl-stat-photos" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="mdl-stat-photos" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Số xe được chụp</p>
-                            <p id="mdl-stat-vehicles" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="mdl-stat-vehicles" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Đơn vị sở hữu</p>
-                            <p id="mdl-stat-ops" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="mdl-stat-ops" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tổng lượt xem</p>
-                            <p id="mdl-stat-views" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="mdl-stat-views" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                     </div>
                 </div>
@@ -6418,7 +6417,7 @@ html.theme-dark .ct-icon {
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span class="crumb-back cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trang chủ</span>
                     <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
-                    <span id="crumb-route-profile" class="font-bold text-foreground shrink min-w-0 block">...</span>
+                    <span id="crumb-route-profile" class="font-bold text-foreground shrink min-w-0 block"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                 </div>
 
                 <!-- HERO BANNER TUYẾN -->
@@ -6434,7 +6433,7 @@ html.theme-dark .ct-icon {
                                 <div id="route-logo-fallback" class="hidden shrink-0"></div>
                                 <div class="text-left min-w-0">
                                     <p class="text-[11px] sm:text-xs text-white/75 uppercase tracking-widest font-bold mb-1" id="route-province-label">Tuyến xe</p>
-                                    <h2 id="route-profile-title" class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">...</h2>
+                                    <h2 id="route-profile-title" class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words"><span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                                     <div id="route-badge" class="mt-1.5 flex items-center"></div>
                                 </div>
                             </div>
@@ -6451,13 +6450,13 @@ html.theme-dark .ct-icon {
                                 <tr>
                                     <td class="label bg-card border-r border-b border-border" style="width: 35%">Đơn vị vận hành</td>
                                     <td class="value-cell border-b border-border">
-                                        <div id="route-info-operator" class="info-input text-foreground w-full cursor-not-allowed flex items-center h-full min-h-[36px]">...</div>
+                                        <div id="route-info-operator" class="info-input text-foreground w-full cursor-not-allowed flex items-center h-full min-h-[36px]"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="label bg-card border-r border-border">Dòng xe</td>
                                     <td class="value-cell relative">
-                                        <div id="route-info-model" class="info-input text-foreground w-full cursor-not-allowed flex items-center h-full min-h-[36px]">...</div>
+                                        <div id="route-info-model" class="info-input text-foreground w-full cursor-not-allowed flex items-center h-full min-h-[36px]"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
                                     </td>
                                 </tr>
                             </table>
@@ -6541,16 +6540,16 @@ html.theme-dark .ct-icon {
                     <div id="rte-stats-grid" class="grid grid-cols-3 gap-4 mt-6">
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tổng số ảnh</p>
-                            <p id="rte-stat-photos" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="rte-stat-photos" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Số xe hoạt động</p>
-                            <p id="rte-stat-vehicles" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="rte-stat-vehicles" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                         
                         <div class="bg-card p-4 rounded-xl border border-border">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-1">Tổng lượt xem</p>
-                            <p id="rte-stat-views" class="text-2xl font-bold text-foreground">...</p>
+                            <p id="rte-stat-views" class="text-2xl font-bold text-foreground"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                     </div>
                 </div>
@@ -8447,29 +8446,29 @@ html.theme-dark .ct-icon {
                         </div>
                         <div class="overflow-hidden min-w-0 flex-1">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5 group-hover:text-foreground transition-colors">Tuyến chụp nhiều nhất</p>
-                            <p class="text-lg font-bold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-route">---</p>
+                            <p class="text-lg font-bold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-route"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                     </div>
 
                     <!-- Xe -->
-                    <div onclick="var v=document.getElementById('my-top-plate').innerText; if(v!=='---'){app.utils.navigate('/vehicle/'+encodeURIComponent(v)); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-all hover:border-ring hover:shadow-md hover:bg-accent"  title="Nhấn để xem hồ sơ xe này">
+                    <div onclick="var el=document.getElementById('my-top-plate'); var v=el.innerText.trim(); if(v && v!=='---' && !el.querySelector('.tracker-dots')){app.utils.navigate('/vehicle/'+encodeURIComponent(v)); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-all hover:border-ring hover:shadow-md hover:bg-accent"  title="Nhấn để xem hồ sơ xe này">
                         <div class="w-12 h-12 bg-card shadow-sm rounded-full flex items-center justify-center text-foreground border border-border shrink-0 group-hover:bg-black group-hover:text-white group-hover:border-ring group-hover:scale-110 transition-all">
                             <i class="fa-solid fa-bus text-lg"></i>
                         </div>
                         <div class="overflow-hidden min-w-0 flex-1">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5 group-hover:text-foreground transition-colors">Xe chụp nhiều nhất</p>
-                            <p class="text-lg font-bold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-plate">---</p>
+                            <p class="text-lg font-bold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-plate"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                     </div>
 
                     <!-- Dòng xe -->
-                    <div onclick="var v=document.getElementById('my-top-model').innerText; if(v!=='---'){app.utils.navigate('/model/'+encodeURIComponent(v)); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-all hover:border-ring hover:shadow-md hover:bg-accent"  title="Nhấn để xem hồ sơ dòng xe này">
+                    <div onclick="var el=document.getElementById('my-top-model'); var v=el.innerText.trim(); if(v && v!=='---' && !el.querySelector('.tracker-dots')){app.utils.navigate('/model/'+encodeURIComponent(v)); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-all hover:border-ring hover:shadow-md hover:bg-accent"  title="Nhấn để xem hồ sơ dòng xe này">
                         <div class="w-12 h-12 bg-card shadow-sm rounded-full flex items-center justify-center text-foreground border border-border shrink-0 group-hover:bg-black group-hover:text-white group-hover:border-ring group-hover:scale-110 transition-all">
                             <i class="fa-solid fa-layer-group text-lg"></i>
                         </div>
                         <div class="overflow-hidden min-w-0 flex-1">
                             <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5 group-hover:text-foreground transition-colors">Dòng xe chụp nhiều nhất</p>
-                            <p class="text-lg font-bold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-model">---</p>
+                            <p class="text-lg font-bold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-model"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
                         </div>
                     </div>
                 </div>
@@ -8603,7 +8602,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.da3b0b50340e.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.879973e325f2.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

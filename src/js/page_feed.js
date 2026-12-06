@@ -687,11 +687,11 @@ Object.assign(window.app, {
                     app.lastLoadedUsername = targetUsername;
                     app.views.switch('account', false);
                     document.title = isOwnProfile ? 'Tài khoản của tôi | VNBUSARCHIVE' : `Hồ sơ: ${targetUsername} | VNBUSARCHIVE`;
-                    if (isReturningToSameProfile && document.getElementById('acc-name').innerText !== '...') {
+                    if (isReturningToSameProfile && !document.getElementById('acc-name').querySelector('.tracker-dots')) {
                         app.loadingBar.finish();
                         return;
                     }
-                    document.getElementById('acc-name').innerText = '...';
+                    document.getElementById('acc-name').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
                     document.getElementById('acc-avatar-img').classList.add('hidden');
                     document.getElementById('acc-avatar-icon').classList.remove('hidden');
                     document.getElementById('profile-bio-content').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
@@ -1501,8 +1501,9 @@ Object.assign(window.app, {
                         app.loadingBar.finish();
                         return;
                     }
-                    document.getElementById('detail-title').innerText = 'Đang tải dữ liệu...';
-                    document.getElementById('crumb-model').innerText = '...';
+                    const _dotsSm = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    document.getElementById('detail-title').innerHTML = `${_dotsSm} <span class="ml-1.5">Đang tải dữ liệu...</span>`;
+                    document.getElementById('crumb-model').innerHTML = _dotsSm;
                     const btnToggleEdit = document.getElementById('btn-toggle-edit');
                     if (btnToggleEdit) btnToggleEdit.disabled = true;
                     const imgEl = document.getElementById('detail-img');
@@ -1522,19 +1523,28 @@ Object.assign(window.app, {
                         }
                     }
                     const statUploader = document.getElementById('stat-uploader');
-                    if (statUploader) statUploader.innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    if (statUploader) statUploader.innerHTML = _dotsSm;
                     const statDate = document.getElementById('stat-date');
-                    if (statDate) statDate.innerText = '...';
+                    if (statDate) statDate.innerHTML = _dotsSm;
                     const statViews = document.getElementById('stat-views');
-                    if (statViews) statViews.innerText = '0';
+                    if (statViews) statViews.innerHTML = _dotsSm;
                     const statLikes = document.getElementById('stat-likes');
-                    if (statLikes) statLikes.innerText = '0';
+                    if (statLikes) statLikes.innerHTML = _dotsSm;
                     const detailCopyright = document.getElementById('detail-copyright');
-                    if (detailCopyright) detailCopyright.innerHTML = '...';
+                    if (detailCopyright) detailCopyright.innerHTML = _dotsSm;
+                    const commentCountEl = document.getElementById('comment-count');
+                    if (commentCountEl) commentCountEl.innerHTML = '<span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    const infoTypeDisplay = document.getElementById('info-type-display');
+                    if (infoTypeDisplay) infoTypeDisplay.innerHTML = _dotsSm;
+                    const infoNoteDisplay = document.getElementById('info-note-display');
+                    if (infoNoteDisplay) infoNoteDisplay.innerHTML = _dotsSm;
+                    const infoDateEl = document.getElementById('info-date');
+                    if (infoDateEl) infoDateEl.value = '';
                     ['info-plate', 'info-operator', 'info-route', 'info-model', 'info-location', 'info-note', 'info-camera', 'info-exif-params'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) {
                             el.value = '';
+                            el.placeholder = 'Đang tải...';
                             el.disabled = false;
                             delete el.dataset.oldValue;
                         }
@@ -1861,6 +1871,7 @@ Object.assign(window.app, {
                     const elInfoDate = document.getElementById('info-date');
                     const elInfoCamera = document.getElementById('info-camera');
                     const elInfoExif = document.getElementById('info-exif-params');
+                    [elInfoPlate, elInfoOperator, elInfoRoute, elInfoModel, elInfoLocation, elInfoNote, elInfoCamera, elInfoExif].forEach(el => { if (el) el.placeholder = ''; });
                     if (elInfoPlate) elInfoPlate.value = photo.license_plate;
                     if (elInfoOperator) elInfoOperator.value = snapshot.operator || 'Đã bị xóa';
                     if (elInfoType) {
@@ -2691,10 +2702,11 @@ let currentRouteProvName = null;
                         parentChildEl.innerHTML = '';
                         parentChildEl.classList.add('hidden');
                     }
-                    document.getElementById('op-stat-photos').innerText = '...';
-                    document.getElementById('op-stat-vehicles').innerText = '...';
-                    document.getElementById('op-stat-routes').innerText = '...';
-                    document.getElementById('op-stat-views').innerText = '...';
+                    const _opDots = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    document.getElementById('op-stat-photos').innerHTML = _opDots;
+                    document.getElementById('op-stat-vehicles').innerHTML = _opDots;
+                    document.getElementById('op-stat-routes').innerHTML = _opDots;
+                    document.getElementById('op-stat-views').innerHTML = _opDots;
                     document.getElementById('op-stats-tabs-wrapper').classList.add('hidden');
                     document.getElementById('op-stats-grid').classList.remove('hidden');
                     const grid = document.getElementById('operator-photo-grid');

@@ -305,11 +305,11 @@ Object.assign(window.app, {
                     document.getElementById('model-desc').classList.add('hidden');
                     const mdlDescSec = document.getElementById('model-desc-section');
                     if (mdlDescSec) mdlDescSec.classList.add('hidden');
-                    document.getElementById('mdl-stat-photos').innerText = '...';
-                    document.getElementById('mdl-stat-vehicles').innerText = '...';
-                    document.getElementById('mdl-stat-ops').innerText = '...';
-                    document.getElementById('mdl-stat-ops').innerText = '...';
-                    document.getElementById('mdl-stat-views').innerText = '...';
+                    const _mdlDots = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    document.getElementById('mdl-stat-photos').innerHTML = _mdlDots;
+                    document.getElementById('mdl-stat-vehicles').innerHTML = _mdlDots;
+                    document.getElementById('mdl-stat-ops').innerHTML = _mdlDots;
+                    document.getElementById('mdl-stat-views').innerHTML = _mdlDots;
                     document.getElementById('mdl-stats-grid').classList.remove('hidden');
                     const grid = document.getElementById('model-photo-grid');
                     grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tổng hợp dữ liệu...</div>';
@@ -683,10 +683,14 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     
                     
                     
-                    document.getElementById('rte-stat-photos').innerText = '...';
-                    document.getElementById('rte-stat-vehicles').innerText = '...';
-                    
-                    document.getElementById('rte-stat-views').innerText = '...';
+                    const _rteDots = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    const _rteOpEl = document.getElementById('route-info-operator');
+                    if (_rteOpEl) _rteOpEl.innerHTML = _rteDots;
+                    const _rteMdlEl = document.getElementById('route-info-model');
+                    if (_rteMdlEl) _rteMdlEl.innerHTML = _rteDots;
+                    document.getElementById('rte-stat-photos').innerHTML = _rteDots;
+                    document.getElementById('rte-stat-vehicles').innerHTML = _rteDots;
+                    document.getElementById('rte-stat-views').innerHTML = _rteDots;
                     document.getElementById('rte-stats-grid').classList.remove('hidden');
                     
                     const grid = document.getElementById('route-photo-grid');

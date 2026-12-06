@@ -32,6 +32,7 @@
     2. **Fixed-Layout Data Blocks:** Use `animate-pulse bg-muted` skeletons for stats, tables, comment lists, and history rows to prevent layout shift.
     3. **Media / Image / QR Frames (`.img-spinner`):** Keep the thin ring `fa-circle-notch fa-spin` (`0.75s`) centered inside large media containers.
     4. **Inline Buttons & Status Lines:** Use the 3 waving dots `.tracker-dots` (`.tracker-dots-sm` inline, neutral `currentColor` — NEVER yellow, which is reserved for Pending Approval status badges) for submitting/saving buttons and short loading text lines.
+    5. **No Fake Placeholders While Loading:** NEVER display placeholder/fake values (`0`, `...`, `---`, hardcoded defaults like `Xe buýt`, or stale values from a previous view) before real data arrives — always show real fetched data or an explicit loading indicator (skeleton / `.tracker-dots`).
   * **LightningCSS `backdrop-filter` Invariant:** Whenever writing `backdrop-filter` in `src/theme-base.css` or CSS compiled by Tailwind v4, ALWAYS put `-webkit-backdrop-filter` BEFORE unprefixed `backdrop-filter` (otherwise LightningCSS strips the unprefixed property).
   * **No Shadow Border Hijacking:** Never override `border-color` on `.shadow-*` utility classes; borders are governed solely by `--border`, `--border-control`, and `--tone-*-border`.
 - **Color Palette & CSS Tokens (`public/css/light.css` & `public/css/dark.css`):**
