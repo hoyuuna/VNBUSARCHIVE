@@ -1448,7 +1448,7 @@ closeCustomRolePrompt: () => {
                     desc.innerText = 'Ảnh sẽ xuất hiện sau khi được admin duyệt!';
                     if (infoBox && queueCountSpan) {
                         infoBox.classList.remove('hidden');
-                        queueCountSpan.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                        queueCountSpan.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                         window.sb.from('photos').select('id, created_at, uploader_id, profiles(role)').eq('status', 'pending')
                             .then(({ data, error }) => {
                                 if (!error && data) {
@@ -1525,7 +1525,7 @@ closeCustomRolePrompt: () => {
                     errorBox.innerHTML = `Mã lỗi: ${cleanMsg}`;
                     errorBox.classList.remove('hidden');
                     
-                    const statusTextHtml = `<span id="auto-report-status" class="text-amber-600"><i class="fa-solid fa-spinner fa-spin"></i> Đang gửi báo cáo lỗi tự động...</span>`;
+                    const statusTextHtml = `<span id="auto-report-status" class="text-amber-600"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang gửi báo cáo lỗi tự động...</span>`;
                     
                     actions.className = "mt-5 flex flex-col w-full"; 
                     actions.innerHTML = `
@@ -4134,7 +4134,7 @@ cleanupState: () => {
                         deleteBtn.onclick = () => {
                             app.ui.showAlert("Bạn có chắc chắn muốn xóa Custom Role này không? Hành động này không thể hoàn tác.", async () => {
                                 const originalDelText = deleteBtn.innerHTML;
-                                deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                                deleteBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                                 deleteBtn.disabled = true;
                                 okBtn.disabled = true;
                                 try {
@@ -4166,7 +4166,7 @@ cleanupState: () => {
                         if (!name || name.length < 2) return app.ui.showAlert("Tên Role phải từ 2 ký tự trở lên!");
                         if (!color.match(/^#[0-9A-Fa-f]{6}$/)) return app.ui.showAlert("Mã màu Hex không hợp lệ!");
                         const originalText = okBtn.innerHTML;
-                        okBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                        okBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                         okBtn.disabled = true;
                         if (deleteBtn) deleteBtn.disabled = true;
                         try {

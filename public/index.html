@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796526116342" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796526368287" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2032,7 +2032,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796526116342" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796526368287" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -2843,7 +2843,7 @@ html.theme-dark .ct-icon {
                 </div>
 
                 <div id="up-progress-info" class="hidden text-[12px] text-yellow-800 bg-yellow-50 p-3 rounded-md border border-yellow-200 mt-4 font-bold text-center shadow-sm">
-                    <i class="fa-solid fa-users-line mr-1 text-lg align-middle"></i> Ảnh chờ duyệt trước bạn: <span id="up-progress-queue-count"><i class="fa-solid fa-spinner fa-spin"></i></span>
+                    <i class="fa-solid fa-users-line mr-1 text-lg align-middle"></i> Ảnh chờ duyệt trước bạn: <span id="up-progress-queue-count"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
                 </div>
 
 
@@ -3871,7 +3871,7 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div id="set-content-links" class="space-y-4 md:space-y-6 hidden">
-                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Tài khoản liên kết</h3><div class="space-y-3" id="linked-accounts-container"><p class="text-xs text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra...</p></div></div>
+                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Tài khoản liên kết</h3><div class="space-y-3" id="linked-accounts-container"><p class="text-xs text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang kiểm tra...</p></div></div>
                              
                              <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm mt-4">
                                 <h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Xác minh Discord</h3>
@@ -3887,17 +3887,17 @@ html.theme-dark .ct-icon {
                                         </div>
                                     </div>
                                     <div id="discord-verify-action">
-                                        <button disabled class="px-4 py-2 bg-secondary text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-spinner fa-spin"></i></button>
+                                        <button disabled class="px-4 py-2 bg-secondary text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-circle-notch fa-spin"></i></button>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         <div id="set-content-badges" class="space-y-4 md:space-y-6 hidden">
-                            <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Nhận Huy hiệu Discord</h3><div id="badge-loading" class="py-6 text-center text-muted-foreground text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang kiểm tra...</div><div id="badge-requirements" class="hidden space-y-3"><div id="req-link-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-link-status"></div><button id="req-link-action" onclick="app.settings.switchTab('links')" class="text-xs bg-black text-white px-4 py-2 rounded font-bold">Liên kết</button></div><div id="req-server-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-server-status"></div><a id="req-server-action" href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="text-xs bg-[#5865F2] text-white px-4 py-2 rounded font-bold text-center">Tham gia</a></div></div><div id="badge-claim-list" class="hidden space-y-3"><div class="bg-blue-50 text-blue-800 text-xs p-3 rounded-md border border-blue-200 mb-4 font-medium flex items-center justify-between"><span>Số ảnh đã duyệt: <b id="badge-photo-count" class="text-lg ml-1">0</b></span></div><div id="badges-grid" class="grid grid-cols-1 gap-3"></div></div></div>
+                            <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Nhận Huy hiệu Discord</h3><div id="badge-loading" class="py-6 text-center text-muted-foreground text-sm"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Đang kiểm tra...</div><div id="badge-requirements" class="hidden space-y-3"><div id="req-link-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-link-status"></div><button id="req-link-action" onclick="app.settings.switchTab('links')" class="text-xs bg-black text-white px-4 py-2 rounded font-bold">Liên kết</button></div><div id="req-server-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-server-status"></div><a id="req-server-action" href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="text-xs bg-[#5865F2] text-white px-4 py-2 rounded font-bold text-center">Tham gia</a></div></div><div id="badge-claim-list" class="hidden space-y-3"><div class="bg-blue-50 text-blue-800 text-xs p-3 rounded-md border border-blue-200 mb-4 font-medium flex items-center justify-between"><span>Số ảnh đã duyệt: <b id="badge-photo-count" class="text-lg ml-1">0</b></span></div><div id="badges-grid" class="grid grid-cols-1 gap-3"></div></div></div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm mt-4">
                                 <h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Nhận Danh hiệu Web</h3>
-                                <div id="web-badge-loading" class="py-6 text-center text-muted-foreground text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang kiểm tra...</div>
+                                <div id="web-badge-loading" class="py-6 text-center text-muted-foreground text-sm"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Đang kiểm tra...</div>
                                 <div id="web-badge-claim-list" class="hidden space-y-3">
                                     <div class="grid grid-cols-1 gap-3">
                                         <!-- Danh hiệu Code Contributor -->
@@ -4040,7 +4040,7 @@ html.theme-dark .ct-icon {
                     </p>
                     <div id="home-supporters-list" class="flex flex-col gap-2.5">
                         <div class="col-span-full py-6 text-center text-xs text-muted-foreground">
-                            <i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang tải danh sách tri ân...
+                            <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Đang tải danh sách tri ân...
                         </div>
                     </div>
                 </div>
@@ -4701,7 +4701,7 @@ html.theme-dark .ct-icon {
 
                                 <!-- Live polling indicator -->
                                 <div class="flex items-center justify-center gap-2 text-xs text-foreground font-medium mb-6">
-                                    <i class="fa-solid fa-spinner fa-spin text-foreground"></i>
+                                    <i class="fa-solid fa-circle-notch fa-spin text-foreground"></i>
                                     <span>Đang chờ thanh toán...</span>
                                 </div>
 
@@ -4772,7 +4772,7 @@ html.theme-dark .ct-icon {
                         </p>
                         <div id="donate-recent-supporters-list" class="flex flex-col gap-2.5">
                             <div class="col-span-full py-4 text-center text-xs text-muted-foreground">
-                                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang tải danh sách...
+                                <i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Đang tải danh sách...
                             </div>
                         </div>
                     </div>
@@ -5114,7 +5114,7 @@ html.theme-dark .ct-icon {
                     <!-- Leaderboard Content Container -->
                     <div id="leaderboard-content" class="space-y-8">
                         <div class="py-16 text-center text-muted-foreground">
-                            <i class="fa-solid fa-spinner fa-spin text-2xl mb-3 block text-foreground"></i>
+                            <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-3 block text-foreground"></i>
                             <span class="text-sm font-medium">Đang tải bảng xếp hạng...</span>
                         </div>
                     </div>
@@ -5524,7 +5524,7 @@ html.theme-dark .ct-icon {
                                             <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
                                         </div>
                                         <div id="up-hist-loading" class="hist-loading-overlay absolute inset-0 bg-background/80 flex items-center justify-center text-xs text-muted-foreground">
-                                            <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang phân tích sáng...
+                                            <i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Đang phân tích sáng...
                                         </div>
                                     </div>
 
@@ -5936,7 +5936,7 @@ html.theme-dark .ct-icon {
                 </div>
 
                 <div id="admin-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-                    <p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground p-4"><i class="fa-solid fa-spinner fa-spin"></i><span>Đang tải dữ liệu...</span></p>
+                    <p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground p-4"><i class="fa-solid fa-circle-notch fa-spin"></i><span>Đang tải dữ liệu...</span></p>
                 </div>
             </div>
 
@@ -6577,7 +6577,7 @@ html.theme-dark .ct-icon {
                     </div>
 
                     <div id="webrtc-mobile-status" class="w-full flex flex-col items-center justify-center min-h-[120px] bg-card rounded-xl border border-border p-4 mb-2">
-                        <i class="fa-solid fa-spinner fa-spin text-2xl text-foreground mb-3"></i>
+                        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-foreground mb-3"></i>
                         <p class="text-sm font-bold text-foreground">Đang thiết lập kết nối...</p>
                     </div>
 
@@ -7348,7 +7348,7 @@ html.theme-dark .ct-icon {
             <div id="webrtc-qrcode-box" class="qr-code-wrapper bg-card p-4 border border-border shadow-sm rounded-xl mb-4 relative min-h-[240px] min-w-[240px] flex items-center justify-center" style="background-color: #ffffff !important; color: #000000 !important;">
                 <div id="webrtc-qrcode-container" class="bg-card" style="background-color: #ffffff !important;"></div>
                 <div id="webrtc-loading-qr" class="absolute inset-0 flex items-center justify-center bg-white/95 rounded-xl z-10" style="background-color: rgba(255, 255, 255, 0.95) !important;">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl text-foreground"></i>
+                    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-foreground"></i>
                 </div>
             </div>
 
@@ -8018,7 +8018,7 @@ html.theme-dark .ct-icon {
                 </div>
             </div>
             <div id="route-selector-items" class="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-5 space-y-2" style="overflow-y: auto !important; flex: 1 1 0% !important; min-height: 0 !important; flex-shrink: 1 !important;">
-                <div class="text-center py-8 text-muted-foreground text-xs"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tải danh sách tuyến...</div>
+                <div class="text-center py-8 text-muted-foreground text-xs"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang tải danh sách tuyến...</div>
             </div>
             <!-- Action buttons: Hủy và Lưu (chọn tuyến) -->
             <div id="route-selector-actions" class="px-4 md:px-5 py-3 flex gap-2 shrink-0 bg-card" style="flex-shrink: 0 !important;">
@@ -8603,7 +8603,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.58a5c4ced0a2.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.c7eedc680b11.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

@@ -42,6 +42,9 @@ h1, h2, h3, h4, h5, h6, .font-heading, #grid-title {
 #count-quality, #count-info, #count-requests, #count-delete, .font-mono {
     font-variant-numeric: tabular-nums;
 }
+.fa-circle-notch.fa-spin {
+    animation-duration: 0.75s !important;
+}
 
 /* 2. Surfaces, Elevation & Footer */
 .shadow-sm,

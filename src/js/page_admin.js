@@ -279,7 +279,7 @@ Object.assign(window.app, {
                     if (!app.currentPhoto) return;
                     const btn = document.getElementById('btn-manager-save-blur');
                     const origHtml = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
                     btn.disabled = true;
 
                     try {
@@ -673,7 +673,7 @@ Object.assign(window.app, {
                                                         <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
                                                     </div>
                                                     <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-background/80 flex items-center justify-center text-xs text-muted-foreground">
-                                                        <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang phân tích sáng...
+                                                        <i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Đang phân tích sáng...
                                                     </div>
                                                 </div>
                                                 <div class="flex justify-between items-center gap-1 text-[9px] text-muted-foreground font-mono mt-1 px-0.5 whitespace-nowrap">
@@ -1422,7 +1422,7 @@ Object.assign(window.app, {
                 saveBoardNote: async function(btn) {
                     const content = document.getElementById('adm-board-note').value.trim();
                     const ogText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                     btn.disabled = true;
                     try {
                         const { error } = await window.sb.from('admin_notes').upsert({
@@ -1503,7 +1503,7 @@ Object.assign(window.app, {
                         else if (tab === 'delete') loadingMsg = 'Đang tải danh sách yêu cầu xóa...';
                         else if (tab === 'comments') loadingMsg = 'Đang tải danh sách bình luận...';
                         else if (tab === 'manager') loadingMsg = 'Đang tải khu vực quản lý...';
-                        content.innerHTML = `<p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground italic p-4"><i class="fa-solid fa-spinner fa-spin"></i><span>${loadingMsg}</span></p>`;
+                        content.innerHTML = `<p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground italic p-4"><i class="fa-solid fa-circle-notch fa-spin"></i><span>${loadingMsg}</span></p>`;
                     }
                     ['quality', 'info', 'requests', 'delete', 'manager', 'comments'].forEach(t => {
                         const btn = document.getElementById(`adm-tab-${t}`);
@@ -2455,7 +2455,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             </tr>
                                         </thead>
                                         <tbody id="adm-comments-content" class="divide-y divide-gray-200">
-                                            <tr><td colspan="5" class="p-4 text-center text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                                            <tr><td colspan="5" class="p-4 text-center text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -2486,7 +2486,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <input type="text" placeholder="Tìm kiếm BKS, Lý do, Username..." class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('denied', this.value)">
                                         </div>
                                         <div id="mgr-denied-content" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <p class="text-muted-foreground col-span-full"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh bị từ chối...</p>
+                                            <p class="text-muted-foreground col-span-full"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải ảnh bị từ chối...</p>
                                         </div>
                                         <div id="mgr-denied-pager" class="mt-6 w-full flex justify-center"></div>
                                     </div>
@@ -2507,7 +2507,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     </tr>
                                                 </thead>
                                                 <tbody id="mgr-logs-content" class="divide-y divide-gray-200">
-                                                    <tr><td colspan="4" class="p-4 text-center text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải nhật ký...</td></tr>
+                                                    <tr><td colspan="4" class="p-4 text-center text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải nhật ký...</td></tr>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -2527,7 +2527,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <span class="text-blue-600 font-bold" id="email-selected-cnt">0 đã chọn</span>
                                                 </div>
                                                 <div id="email-user-list" class="flex-1 overflow-y-auto space-y-1 pr-1">
-                                                    <p class="text-xs text-muted-foreground text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách...</p>
+                                                    <p class="text-xs text-muted-foreground text-center py-4"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải danh sách...</p>
                                                 </div>
                                             </div>
                                             <form id="mgr-email-form" onsubmit="app.admin.sendMassEmail(event)" class="lg:col-span-2 border border-border rounded-md p-4 flex flex-col justify-between">
@@ -2555,7 +2555,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <p class="text-xs text-blue-800 font-medium"><i class="fa-solid fa-circle-info mr-1"></i> <b>Lưu ý:</b> Các công tắc dưới đây ảnh hưởng trực tiếp đến người dùng. "Thời gian dự kiến mở lại" chỉ dùng để hiển thị đếm ngược, hệ thống <b>không</b> tự mở lại khi hết giờ &mdash; bạn phải bật thủ công công tắc để mở lại.</p>
                                         </div>
                                         <div id="mgr-settings-content" class="grid grid-cols-1 gap-6">
-                                            <p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải cấu hình...</p>
+                                            <p class="text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải cấu hình...</p>
                                         </div>
                                     </div>
                                      <!-- TAB: QUẢN LÝ BAN -->
@@ -2584,7 +2584,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                      </tr>
                                                  </thead>
                                                  <tbody id="mgr-bans-content" class="divide-y divide-gray-200">
-                                                     <tr><td colspan="4" class="p-4 text-center text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>
+                                                     <tr><td colspan="4" class="p-4 text-center text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...</td></tr>
                                                  </tbody>
                                              </table>
                                          <div id="mgr-bans-pager" class="mt-6 w-full flex justify-center"></div>
@@ -2723,7 +2723,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         </div>
                                         <div class="mt-4 flex justify-end gap-2"><button type="button" id="ct-cancel-btn" onclick="app.admin.cancelEditCustomToast()" class="hidden px-4 py-2 bg-muted hover:bg-accent text-foreground text-xs font-bold rounded transition">Huỷ</button><button type="button" id="ct-submit-btn" onclick="app.admin.addCustomToast(this)" class="bg-black text-white px-5 py-2 text-xs font-bold rounded shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Thêm toast</button></div>
                                       </div>
-                                      <div id="mgr-toasts-list" class="space-y-3"><p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách toast...</p></div>
+                                      <div id="mgr-toasts-list" class="space-y-3"><p class="text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Đang tải danh sách toast...</p></div>
                                     </div>
                              `;
 app.admin.fetchManagerData('denied');
@@ -2871,7 +2871,7 @@ app.admin.fetchManagerData('denied');
                 },
                 autoFindPyramidMatch: async (refImg, patchImg) => {
                     const statusEl = document.getElementById('mgr-wm-ref-status');
-                    if (statusEl) statusEl.innerHTML = `<span class="text-purple-600 font-bold"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang đối chiếu mảnh cắt với ảnh gốc...</span>`;
+                    if (statusEl) statusEl.innerHTML = `<span class="text-purple-600 font-bold"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Đang đối chiếu mảnh cắt với ảnh gốc...</span>`;
                     await new Promise(r => setTimeout(r, 20));
                     const getGray = (img, w, h) => {
                         const canvas = document.createElement('canvas');
@@ -3019,7 +3019,7 @@ app.admin.fetchManagerData('denied');
                     const canvasSrc = document.getElementById('mgr-wm-canvas-src');
                     if (!img || !canvasSrc) return;
                     const btn = document.getElementById('mgr-wm-autoscan-btn');
-                    if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang dò lệch viền...`;
+                    if (btn) btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang dò lệch viền...`;
                     await new Promise(r => setTimeout(r, 20));
                     if (app.admin._refBlindImg && img.width > 0) {
                         await app.admin.autoFindPyramidMatch(app.admin._refBlindImg, img);
@@ -3537,7 +3537,7 @@ app.admin.fetchManagerData('denied');
                         reason = selectedChecks.join(' + ');
                     }
                     if (!reason) return app.ui.showAlert("Vui lòng chọn hoặc nhập lý do cấm!");
-                    document.getElementById('btn-submit-ban').innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang xử lý...';
+                    document.getElementById('btn-submit-ban').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang xử lý...';
                     document.getElementById('btn-submit-ban').disabled = true;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
@@ -3851,7 +3851,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                     const btn = document.getElementById('email-send-btn');
                     if (!btn) return;
                     const origHTML = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi...';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang gửi...';
                     btn.disabled = true;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
@@ -3904,7 +3904,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                 },
                 renderManagerSettings: async () => {
                     const container = document.getElementById('mgr-settings-content');
-                    container.innerHTML = '<p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải dữ liệu...</p>';
+                    container.innerHTML = '<p class="text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Đang tải dữ liệu...</p>';
                     try {
                         await app.maintenance.fetch();
                     } catch (err) {
@@ -3973,7 +3973,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                 
                 saveAdminOpsSetting: async (btn) => {
                     const originalHTML = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>'; btn.disabled = true;
                     const isActive = document.getElementById('mt-active-admin_ops').checked;
                     const startNghi = document.getElementById('mt-break-start').value || '22:00';
                     const startHoatDong = document.getElementById('mt-break-end').value || '08:00';
@@ -3990,7 +3990,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                 },
                 saveManagerSetting: async (sysId, btn) => {
                     const originalHTML = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>'; btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>'; btn.disabled = true;
                     const isActive = document.getElementById(`mt-active-${sysId}`).checked;
                     const reason = document.getElementById(`mt-reason-${sysId}`).value.trim();
                     const hasTime = document.getElementById(`mt-has-time-${sysId}`).checked;
@@ -4009,7 +4009,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                 renderCustomToasts: async () => {
                     const list = document.getElementById('mgr-toasts-list');
                     if (!list) return;
-                    list.innerHTML = `<p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách toast...</p>`;
+                    list.innerHTML = `<p class="text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i>Đang tải danh sách toast...</p>`;
                     const { data, error } = await window.sb.from('custom_toasts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
                     if (error) { list.innerHTML = `<p class="text-red-500">Lỗi tải danh sách: ${app.utils.escapeHtml(error.message)}</p>`; return; }
                     if (!data || data.length === 0) { list.innerHTML = `<p class="text-muted-foreground text-sm text-center py-4">Chưa có toast tùy biến nào.</p>`; return; }
@@ -4071,7 +4071,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                         link_label: document.getElementById('ct-new-link-label').value.trim() || null
                     };
                     const editingId = app.admin._editingToastId;
-                    const orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                    const orig = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
                     try {
                         if (editingId) {
                             const { error } = await window.sb.from('custom_toasts').update(payload).eq('id', editingId);
@@ -5124,9 +5124,9 @@ if (cbQuality) newSubroles.push('quality_aud');
                 open: async () => {
                     const modal = document.getElementById('achievement-modal');
                     const content = document.getElementById('achievement-content');
-                    document.getElementById('my-top-route').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm text-muted-foreground"></i>';
-                    document.getElementById('my-top-plate').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm text-muted-foreground"></i>';
-                    document.getElementById('my-top-model').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm text-muted-foreground"></i>';
+                    document.getElementById('my-top-route').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm text-muted-foreground"></i>';
+                    document.getElementById('my-top-plate').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm text-muted-foreground"></i>';
+                    document.getElementById('my-top-model').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-sm text-muted-foreground"></i>';
                     modal.classList.remove('hidden');
                     app.ui.lockScroll();
                     setTimeout(() => {

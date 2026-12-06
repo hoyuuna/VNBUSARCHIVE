@@ -947,7 +947,7 @@ Object.assign(window.app, {
                 return;
             }
             const origHTML = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu thông tin...';
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu thông tin...';
             btn.disabled = true;
             const payload = {
                 action: 'contact_submit',
@@ -1160,7 +1160,7 @@ Object.assign(window.app, {
             const origHTML = btn ? btn.innerHTML : 'Ủng hộ ngay';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Đang tạo mã...';
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Đang tạo mã...';
             }
 
             try {
@@ -1597,7 +1597,7 @@ Object.assign(window.app, {
             const btn = document.getElementById(btnId);
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[10px]"></i> Đang tải...';
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-[10px]"></i> Đang tải...';
             }
 
             // Brief interaction feedback like home feed load more
@@ -1976,7 +1976,7 @@ Object.assign(window.app, {
 
             if (mainBtn && mainLabel) {
                 mainBtn.disabled = true;
-                mainLabel.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang lưu...';
+                mainLabel.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Đang lưu...';
             }
 
             try {

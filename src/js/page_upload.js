@@ -1569,7 +1569,7 @@ Object.assign(window.app, {
                     }
                     const originalText = btn ? btn.innerHTML : '<i class="fa-solid fa-image"></i> Xem trước bản xuất ra';
                     if (btn) {
-                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang render...';
+                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang render...';
                         btn.disabled = true;
                     }
                     try {
@@ -2838,7 +2838,7 @@ Object.assign(window.app, {
                     const originalText = btn.innerHTML;
                     btn.disabled = true;
                     btn.dataset.submitting = "true";
-                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...`;
+                    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...`;
                     // Chốt dữ liệu NGAY TRƯỚC khi xử lý nền: người dùng được phép rời trang upload khi đang tải
                     // (mỗi lần điều hướng handleRoute -> cleanupState đặt app.rawFile = null và reset form),
                     // nên toàn bộ pipeline bất đồng bộ phải dùng bản snapshot cục bộ này thay vì state toàn cục.
@@ -3130,7 +3130,7 @@ Object.assign(window.app, {
                     const dropZone = document.getElementById('drop-zone');
                     if (!pill) return;
                     pill.classList.remove('hidden');
-                    textEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    textEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
                     try {
                         const { data: profile } = await window.sb.from('profiles').select('reputation_score').eq('id', app.user.id).single();
                         const score = profile?.reputation_score !== undefined ? profile.reputation_score : 100;
@@ -4306,7 +4306,7 @@ Object.assign(window.app, {
             
             const btn = document.querySelector('#crop-modal button:last-child');
             const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
             
             const allControls = document.querySelectorAll('#crop-modal button, #crop-modal input, .crop-ratio-btn');
             allControls.forEach(c => {

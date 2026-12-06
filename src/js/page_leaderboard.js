@@ -13,7 +13,7 @@ Object.assign(window.app, {
             if (!container) return;
             container.innerHTML = `
                 <div class="py-16 text-center text-muted-foreground">
-                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-3 block text-foreground"></i>
+                    <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-3 block text-foreground"></i>
                     <span class="text-sm font-medium">Đang tải bảng xếp hạng...</span>
                 </div>
             `;

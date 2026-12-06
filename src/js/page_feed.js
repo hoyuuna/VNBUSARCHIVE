@@ -484,7 +484,7 @@ Object.assign(window.app, {
                 },
                 fetchSearchPage: async (page) => {
                     const grid = document.getElementById('search-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10"><i class="fa-solid fa-spinner fa-spin text-2xl text-muted-foreground"></i></div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-muted-foreground"></i></div>';
                     const fromRow = (page - 1) * app.searchPageSize;
                     const toRow = fromRow + app.searchPageSize - 1;
                     try {
@@ -572,7 +572,7 @@ Object.assign(window.app, {
                 },
                 loadMorePhotos: async () => {
                     const btn = document.getElementById('btn-home-load-more');
-                    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...'; }
+                    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...'; }
                     const grid = document.getElementById('photo-grid');
                     app.homeCurrentPage++;
                     const homeSize = 20;
@@ -694,7 +694,7 @@ Object.assign(window.app, {
                     document.getElementById('acc-name').innerText = '...';
                     document.getElementById('acc-avatar-img').classList.add('hidden');
                     document.getElementById('acc-avatar-icon').classList.remove('hidden');
-                    document.getElementById('profile-bio-content').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('profile-bio-content').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
                     document.getElementById('profile-fav-photo-container').innerHTML = '';
                     if (app.role === 'admin' || app.role === 'manager') {
                         document.getElementById('btn-profile-admin')?.classList.remove('hidden');
@@ -706,11 +706,11 @@ Object.assign(window.app, {
                     } else {
                                                 document.getElementById('btn-profile-logout')?.classList.add('hidden');
                     }
-                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
-                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
-                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
-                    document.getElementById('my-photos-grid').innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
-                    document.getElementById('liked-photos-grid').innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-photos-grid').innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</p>';
+                    document.getElementById('liked-photos-grid').innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</p>';
 
                     const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUsername);
                     const queryCol = isUUID ? 'id' : 'username';
@@ -912,9 +912,9 @@ Object.assign(window.app, {
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ CỦA " + displayUsername.toUpperCase();
                         document.getElementById('profile-photos-title').innerText = "Ảnh đã đăng";
                     }
-                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
-                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
-                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-photos').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-views').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
+                    document.getElementById('my-stat-likes').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
                     
                     // 1. CHẠY NGẦM THỐNG KÊ (BỎ AWAIT)
                     window.sb.rpc('get_user_profile_stats', { target_user_id: targetUserId, is_own_profile: isOwnProfile })
@@ -1049,7 +1049,7 @@ Object.assign(window.app, {
                         return;
                     }
                     if (grid.children.length === 0) {
-                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</p>';
                     } else {
                         grid.style.opacity = '0.5';
                         grid.style.pointerEvents = 'none';
@@ -1205,7 +1205,7 @@ Object.assign(window.app, {
                 fetchProfileRequests: async (page = 1) => {
                     const grid = document.getElementById('my-requests-grid');
                     if (!app.user) return;
-                    if (page === 1) grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu...</p>';
+                    if (page === 1) grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải dữ liệu...</p>';
                     const pageSize = 12;
                     const fromRow = (page - 1) * pageSize;
                     const toRow = fromRow + pageSize - 1;
@@ -1446,7 +1446,7 @@ Object.assign(window.app, {
                         return;
                     }
                     if (grid.children.length === 0) {
-                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh đã thích...</p>';
+                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải ảnh đã thích...</p>';
                     } else {
                         grid.style.opacity = '0.5';
                         grid.style.pointerEvents = 'none';
@@ -1522,7 +1522,7 @@ Object.assign(window.app, {
                         }
                     }
                     const statUploader = document.getElementById('stat-uploader');
-                    if (statUploader) statUploader.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i>';
+                    if (statUploader) statUploader.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
                     const statDate = document.getElementById('stat-date');
                     if (statDate) statDate.innerText = '...';
                     const statViews = document.getElementById('stat-views');
@@ -1994,7 +1994,7 @@ Object.assign(window.app, {
                                 app.ui.showDenyPrompt("QUẢN LÝ - Xóa ảnh này", async (reason) => {
                                     try {
                                         const originalBtnText = deleteBtn.innerHTML;
-                                        deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang xử lý...';
+                                        deleteBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang xử lý...';
                                         deleteBtn.disabled = true;
                                         const res = await app.utils.authFetch('/api/admin/action', {
                                             method: 'POST',
@@ -2039,7 +2039,7 @@ Object.assign(window.app, {
                                 app.ui.showPrompt("Nhập ghi chú cho việc duyệt lại / đẩy ảnh lên CDN (Tùy chọn):", "", async (reason) => {
                                     try {
                                         const originalText = reapproveBtn.innerHTML;
-                                        reapproveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang tải lên CDN...';
+                                        reapproveBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang tải lên CDN...';
                                         reapproveBtn.disabled = true;
                                         const res = await app.utils.authFetch('/api/admin/action', {
                                             method: 'POST',
@@ -2192,7 +2192,7 @@ Object.assign(window.app, {
                     const lockedMsg = document.getElementById('history-locked-message');
                     const tableContainer = document.getElementById('history-table-container');
                     const btnContainer = document.getElementById('btn-edit-history-container');
-                    if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin text-muted-foreground"></i> Đang tải...</td></tr>';
+                    if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i> Đang tải...</td></tr>';
                     let historyPlate = plate;
                     try {
                         const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();

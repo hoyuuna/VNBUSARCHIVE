@@ -164,7 +164,7 @@ Object.assign(window.app, {
                                 return app.ui.showAlert("Logo URL phải bắt đầu bằng http:// hoặc https://");
                             }
                             const origTextTemp = btn.innerHTML;
-                            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra ảnh...';
+                            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang kiểm tra ảnh...';
                             btn.disabled = true;
                             const isValidImg = await new Promise(resolve => {
                                 const img = new Image();
@@ -200,7 +200,7 @@ Object.assign(window.app, {
                             }
                         }
                         const origText = btn.innerHTML;
-                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
                         btn.disabled = true;
                         try {
                             if (app.role === 'admin' || app.role === 'manager') {
@@ -496,7 +496,7 @@ Object.assign(window.app, {
                                 return app.ui.showAlert("Logo URL phải bắt đầu bằng http:// hoặc https://");
                             }
                             const origTextTemp = btn.innerHTML;
-                            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra ảnh...';
+                            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang kiểm tra ảnh...';
                             btn.disabled = true;
                             const isValidImg = await new Promise(resolve => {
                                 const img = new Image();
@@ -516,7 +516,7 @@ Object.assign(window.app, {
                             try { await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
                         }
                         const origText = btn.innerHTML;
-                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
                         btn.disabled = true;
                         try {
                             const brandName = app.model.currentModel.split(' ')[0];
@@ -2240,7 +2240,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
 
                     const btn = document.getElementById('btn-save-route');
                     const origText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang xử lý...';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang xử lý...';
                     btn.disabled = true;
 
                     try {
@@ -2408,7 +2408,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
 
                     const btn = document.getElementById('btn-confirm-delete-route');
                     const origText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang xóa...';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang xóa...';
                     btn.disabled = true;
 
                     try {

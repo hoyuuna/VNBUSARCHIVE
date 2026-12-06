@@ -18,7 +18,7 @@ Object.assign(window.app, {
                 resendVerification: async () => {
                     const btn = document.getElementById('btn-resend-verify');
                     const origHTML = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi...';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang gửi...';
                     btn.disabled = true;
                     try {
                         const { error } = await window.sb.auth.resend({
@@ -82,7 +82,7 @@ Object.assign(window.app, {
                     const originalHTML = btn.innerHTML;
                     msgEl.innerText = "";
                     btn.disabled = true;
-                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...`;
+                    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...`;
                     try {
                         if (app.auth.mode === 'login') {
                             console.log("DEBUG: Calling signInWithPassword...");
@@ -274,7 +274,7 @@ changePassword: async () => {
         try { await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
         
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi...';
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang gửi...';
         try {
             const res = await fetch('/api/auth/request-password-otp', {
                 method: 'POST',
@@ -296,7 +296,7 @@ changePassword: async () => {
         if (!otp || otp.length !== 6) return app.ui.showAlert("Vui lòng nhập đủ mã OTP 6 số.");
         
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
         try {
             const res = await fetch('/api/auth/update', {
                 method: 'POST',
@@ -331,7 +331,7 @@ changePassword: async () => {
                     let captchaResponse;
                     try { captchaResponse = await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
                     const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
                     btn.disabled = true;
                     try {
                         const currentEmail = app.user.email;
@@ -397,7 +397,7 @@ changePassword: async () => {
                     const updateAvatarBtn = document.getElementById('set-update-avatar-btn');
                     const btnOriginalText = updateAvatarBtn ? updateAvatarBtn.innerHTML : '';
                     if (updateAvatarBtn) {
-                        updateAvatarBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang upload...';
+                        updateAvatarBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang upload...';
                         updateAvatarBtn.disabled = true;
                         updateAvatarBtn.classList.add('opacity-50', 'cursor-not-allowed');
                     }
@@ -993,7 +993,7 @@ changePassword: async () => {
             confirmClient: async () => {
                 const btn = document.getElementById('qr-confirm-btn');
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
                 try {
                     const { data, error } = await window.sb.auth.getSession();
                     if (error || !data.session || !data.session.access_token) {
@@ -1131,7 +1131,7 @@ changePassword: async () => {
                     const { id, url } = app.profileIntro.previewedPhoto;
                     const btnSave = document.getElementById('btn-save-fav-photo');
                     const origText = btnSave.innerHTML;
-                    btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+                    btnSave.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
                     btnSave.disabled = true;
                     await app.profileIntro.saveFavPhoto(id, url);
                     btnSave.innerHTML = origText;
