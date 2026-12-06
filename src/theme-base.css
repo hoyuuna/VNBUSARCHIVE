@@ -444,7 +444,7 @@ select.info-input.appearance-none {
     .pref-option:not(.bg-black),
     .donate-preset-btn:not(.border-black),
     .route-selector-item
-):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button) {
+):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button):not(.selected-route-card *) {
     background-color: var(--glass-bg) !important;
     border-color: var(--border-control) !important;
     color: var(--foreground) !important;
@@ -459,7 +459,7 @@ select.info-input.appearance-none {
     .pref-option:not(.bg-black),
     .donate-preset-btn:not(.border-black),
     .route-selector-item
-):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button):not(:disabled):hover {
+):not(.rounded-full):not(.bg-black):not(.bg-red-50):not(.bg-red-100):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.border-red-500):not(.border-red-600):not(.bg-green-50):not(.bg-green-100):not(.bg-green-500):not(.bg-green-600):not(.bg-emerald-600):not(.bg-blue-50):not(.bg-blue-100):not(.bg-blue-500):not(.bg-blue-600):not(.bg-indigo-600):not(.bg-yellow-50):not(.bg-yellow-100):not(.bg-yellow-500):not(.bg-amber-50):not(.bg-amber-500):not(.bg-orange-500):not(.filter-menu *):not(.dropdown-menu *):not(.suggestion-box *):not(footer *):not(#page-search-box button):not(.selected-route-card *):not(:disabled):hover {
     background-color: var(--glass-bg-hover) !important;
     border-color: var(--border-control-hover) !important;
     color: var(--foreground) !important;
@@ -924,11 +924,12 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
     color: var(--primary-foreground) !important;
     border-color: var(--primary-glass-border) !important;
 }
-.selected-route-card span:not(.route-status-badge), .selected-route-card i { color: var(--primary-foreground) !important; }
+.selected-route-card span:not(.route-status-badge) { color: var(--primary-foreground) !important; }
 .selected-route-card .route-path-label { color: var(--primary-muted) !important; }
 .selected-route-card .route-status-badge { background-color: var(--background) !important; color: var(--foreground) !important; border-color: var(--background) !important; }
-.selected-route-card button, .selected-route-card a { border-color: var(--primary-overlay-border) !important; color: var(--primary-foreground) !important; background-color: transparent !important; }
-.selected-route-card button:hover, .selected-route-card a:hover { background-color: var(--background) !important; color: var(--foreground) !important; }
+.selected-route-card button, .selected-route-card a { border-color: var(--primary-overlay-border) !important; color: var(--primary-foreground) !important; background-color: var(--primary-overlay) !important; }
+.selected-route-card button i, .selected-route-card a i { color: inherit !important; }
+.selected-route-card button:hover, .selected-route-card a:hover { background-color: var(--background) !important; border-color: var(--background) !important; color: var(--foreground) !important; }
 
 .caret-transparent, #up-route, #info-route, #hist-new-route, #veh-hist-new-route,
 #vehicle-edit-route, #del-route-dest-display, [id^="adm-p-route-"], [id^="req-route-"], [id^="req-h-route-"] {

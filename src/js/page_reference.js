@@ -1888,16 +1888,16 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                         </div>
                                         ${pathLabel}
                                     </div>
-                                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                                         <button type="button" title="Chỉnh sửa thông tin tuyến" onclick="app.route.openEditPrompt('${app.utils.escapeAttr(r.route_name)}', '${app.utils.escapeAttr(r.province || '')}', true)"
-                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${isSel ? 'border-white text-white' : 'text-foreground hover:bg-black hover:text-white'} transition text-xs">
+                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-border ${isSel ? '' : 'text-foreground hover:bg-black hover:text-white'} transition text-xs">
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
                                         ${!isCoach ? `
                                         <a href="/route/${r.province ? encodeURIComponent(r.province) + '/' : ''}${encodeURIComponent(r.route_no)}"
                                            onclick="app.route.closeSelector()"
                                            title="Xem hồ sơ tuyến"
-                                           class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${isSel ? 'border-white text-white' : 'text-foreground hover:bg-black hover:text-white'} transition text-xs">
+                                           class="w-7 h-7 flex items-center justify-center rounded-md border border-border ${isSel ? '' : 'text-foreground hover:bg-black hover:text-white'} transition text-xs">
                                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                         </a>` : ''}
                                     </div>

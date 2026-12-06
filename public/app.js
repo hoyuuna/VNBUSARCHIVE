@@ -1128,16 +1128,16 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                                         </div>
                                         ${S}
                                     </div>
-                                    <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                                         <button type="button" title="Ch\u1EC9nh s\u1EEDa th\xF4ng tin tuy\u1EBFn" onclick="app.route.openEditPrompt('${app.utils.escapeAttr(b.route_name)}', '${app.utils.escapeAttr(b.province||"")}', true)"
-                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${w?"border-white text-white":"text-foreground hover:bg-black hover:text-white"} transition text-xs">
+                                                class="w-7 h-7 flex items-center justify-center rounded-md border border-border ${w?"":"text-foreground hover:bg-black hover:text-white"} transition text-xs">
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
                                         ${I?"":`
                                         <a href="/route/${b.province?encodeURIComponent(b.province)+"/":""}${encodeURIComponent(b.route_no)}"
                                            onclick="app.route.closeSelector()"
                                            title="Xem h\u1ED3 s\u01A1 tuy\u1EBFn"
-                                           class="w-7 h-7 flex items-center justify-center rounded-md border border-black ${w?"border-white text-white":"text-foreground hover:bg-black hover:text-white"} transition text-xs">
+                                           class="w-7 h-7 flex items-center justify-center rounded-md border border-border ${w?"":"text-foreground hover:bg-black hover:text-white"} transition text-xs">
                                             <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                         </a>`}
                                     </div>
