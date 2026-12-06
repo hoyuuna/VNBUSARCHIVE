@@ -744,7 +744,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                     if (exactInfo.metadata.ticket_price) {
                                         extraInfoContainer.innerHTML += `
                                             <div class="flex items-center gap-3 bg-card rounded-lg p-2.5 shadow-sm border border-border">
-                                                <div class="w-7 h-7 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0">
+                                                <div class="w-7 h-7 rounded-full bg-muted border border-border text-foreground flex items-center justify-center shrink-0">
                                                     <i class="fa-solid fa-ticket text-xs"></i>
                                                 </div>
                                                 <span class="text-xs font-bold text-foreground">Giá vé lượt: ${app.utils.escapeHtml(exactInfo.metadata.ticket_price)}</span>
@@ -755,7 +755,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                     if (exactInfo.metadata.headway) {
                                         extraInfoContainer.innerHTML += `
                                             <div class="flex items-center gap-3 bg-card rounded-lg p-2.5 shadow-sm border border-border">
-                                                <div class="w-7 h-7 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center shrink-0">
+                                                <div class="w-7 h-7 rounded-full bg-muted border border-border text-foreground flex items-center justify-center shrink-0">
                                                     <i class="fa-solid fa-clock text-xs"></i>
                                                 </div>
                                                 <span class="text-xs font-bold text-foreground">Giãn cách, TG hoạt động: ${app.utils.escapeHtml(exactInfo.metadata.headway)}</span>
@@ -766,7 +766,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                     if (exactInfo.metadata.wheelchair_support) {
                                         extraInfoContainer.innerHTML += `
                                             <div class="flex items-center gap-3 bg-card rounded-lg p-2.5 shadow-sm border border-border">
-                                                <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                <div class="w-7 h-7 rounded-full bg-muted border border-border text-foreground flex items-center justify-center shrink-0">
                                                     <i class="fa-solid fa-wheelchair text-xs"></i>
                                                 </div>
                                                 <span class="text-xs font-bold text-foreground">Có hỗ trợ xe lăn</span>

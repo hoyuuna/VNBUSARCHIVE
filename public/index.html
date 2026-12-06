@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796527696916" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796528290413" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2032,7 +2032,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796527696916" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796528290413" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -3604,14 +3604,14 @@ html.theme-dark .ct-icon {
     </button>
 
     <!-- Các nút Social -->
-    <div class="flex gap-2" x-show="mode === 'login'" x-cloak>
-        <button type="button" onclick="app.auth.signInWithProvider('google')" class="flex-1 flex items-center justify-center gap-1.5 bg-card border border-gray-300/80 py-3 rounded-xl hover:bg-accent transition font-bold text-foreground shadow-sm text-xs sm:text-sm">
-            <i class="fa-brands fa-google text-red-500 text-base"></i> Google
+    <div class="flex gap-1" x-show="mode === 'login'" x-cloak>
+        <button type="button" onclick="app.auth.signInWithProvider('google')" class="flex-1 flex items-center justify-center gap-1.5 bg-card border border-border py-3 rounded-md hover:bg-accent transition font-bold text-foreground shadow-sm text-xs sm:text-sm">
+            <i class="fa-brands fa-google text-base"></i> Google
         </button>
-        <button type="button" onclick="app.auth.signInWithProvider('discord')" class="flex-1 flex items-center justify-center gap-1.5 bg-[#5865F2] py-3 rounded-xl hover:bg-[#4752C4] transition font-bold text-white shadow-sm text-xs sm:text-sm">
+        <button type="button" onclick="app.auth.signInWithProvider('discord')" class="flex-1 flex items-center justify-center gap-1.5 bg-card border border-border py-3 rounded-md hover:bg-accent transition font-bold text-foreground shadow-sm text-xs sm:text-sm">
             <i class="fa-brands fa-discord text-base"></i> Discord
         </button>
-        <button type="button" onclick="app.auth.signInWithProvider('github')" class="flex-1 flex items-center justify-center gap-1.5 bg-[#24292e] py-3 rounded-xl hover:bg-[#1b1f23] transition font-bold text-white shadow-sm text-xs sm:text-sm">
+        <button type="button" onclick="app.auth.signInWithProvider('github')" class="flex-1 flex items-center justify-center gap-1.5 bg-card border border-border py-3 rounded-md hover:bg-accent transition font-bold text-foreground shadow-sm text-xs sm:text-sm">
             <i class="fa-brands fa-github text-base"></i> GitHub
         </button>
     </div>
@@ -3878,7 +3878,7 @@ html.theme-dark .ct-icon {
                                 <p class="text-[11px] md:text-xs text-muted-foreground mb-3 leading-relaxed">Mở khóa trò chuyện trong server Discord của VNBUSARCHIVE, bạn không cần tương tác nếu không có nhu cầu. <a href="https://www.vnbusarchive.io.vn/help/1519298010138411191" target="_blank" class="font-bold text-foreground hover:underline">Tìm hiểu thêm</a></p>
                                 <div class="flex items-center justify-between p-3 border border-border rounded-md bg-card">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-8 h-8 rounded-full bg-[#5865F2]/10 flex items-center justify-center text-[#5865F2] shrink-0">
+                                        <div class="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-foreground shrink-0">
                                             <i class="fa-brands fa-discord"></i>
                                         </div>
                                         <div>
@@ -3894,7 +3894,7 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div id="set-content-badges" class="space-y-4 md:space-y-6 hidden">
-                            <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Nhận Huy hiệu Discord</h3><div id="badge-loading" class="py-6 text-center text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra...</div><div id="badge-requirements" class="hidden space-y-3"><div id="req-link-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-link-status"></div><button id="req-link-action" onclick="app.settings.switchTab('links')" class="text-xs bg-black text-white px-4 py-2 rounded font-bold">Liên kết</button></div><div id="req-server-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-server-status"></div><a id="req-server-action" href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="text-xs bg-[#5865F2] text-white px-4 py-2 rounded font-bold text-center">Tham gia</a></div></div><div id="badge-claim-list" class="hidden space-y-3"><div class="bg-blue-50 text-blue-800 text-xs p-3 rounded-md border border-blue-200 mb-4 font-medium flex items-center justify-between"><span>Số ảnh đã duyệt: <b id="badge-photo-count" class="text-lg ml-1">0</b></span></div><div id="badges-grid" class="grid grid-cols-1 gap-3"></div></div></div>
+                            <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Nhận Huy hiệu Discord</h3><div id="badge-loading" class="py-6 text-center text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra...</div><div id="badge-requirements" class="hidden space-y-3"><div id="req-link-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-link-status"></div><button id="req-link-action" onclick="app.settings.switchTab('links')" class="text-xs bg-black text-white px-4 py-2 rounded font-bold">Liên kết</button></div><div id="req-server-container" class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-lg"><div id="req-server-status"></div><a id="req-server-action" href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="text-xs bg-black text-white px-4 py-2 rounded-md font-bold text-center">Tham gia</a></div></div><div id="badge-claim-list" class="hidden space-y-3"><div class="bg-muted/50 text-foreground text-xs p-3 rounded-md border border-border mb-4 font-medium flex items-center justify-between"><span>Số ảnh đã duyệt: <b id="badge-photo-count" class="text-lg ml-1">0</b></span></div><div id="badges-grid" class="grid grid-cols-1 gap-3"></div></div></div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm mt-4">
                                 <h3 class="font-bold text-xs md:text-sm text-foreground mb-2 uppercase tracking-wide">Nhận Danh hiệu Web</h3>
                                 <div id="web-badge-loading" class="py-6 text-center text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra...</div>
@@ -4245,14 +4245,13 @@ html.theme-dark .ct-icon {
 
                         <!-- Dropdown Góp ý cải thiện ảnh (Độc lập) -->
                         <details id="denial-improvement-box" class="hidden mb-6 group bg-card border border-border rounded-xl shadow-sm transition-all duration-300">
-                            <summary class="relative cursor-pointer text-sm flex items-center select-none overflow-hidden rounded-xl">
-                                <div class="absolute inset-0 bg-gradient-to-r from-pink-50 to-blue-50 transition-opacity duration-500 group-open:opacity-0"></div>
-                                <div class="relative z-10 w-full flex items-center gap-2 p-4">
-                                    <i class="fa-solid fa-lightbulb transition-colors duration-500 text-pink-500 group-open:text-black text-lg"></i>
-                                    <span class="font-bold transition-all duration-500 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 to-blue-500 group-open:from-black group-open:to-black">
+                            <summary class="relative cursor-pointer text-sm flex items-center select-none overflow-hidden rounded-xl hover:bg-accent/50 transition-colors">
+                                <div class="relative z-10 w-full flex items-center gap-2.5 p-4">
+                                    <i class="fa-solid fa-lightbulb text-muted-foreground text-base"></i>
+                                    <span class="font-bold text-foreground">
                                         Góp ý cải thiện ảnh
                                     </span>
-                                    <i class="fa-solid fa-chevron-right text-xs transition-all duration-200 group-open:rotate-90 ml-auto text-blue-500 group-open:text-black"></i>
+                                    <i class="fa-solid fa-chevron-right text-xs transition-all duration-200 group-open:rotate-90 ml-auto text-muted-foreground"></i>
                                 </div>
                             </summary>
                             <div id="denial-improvement-content" class="px-4 pb-4 group-open:animate-[slideDownFade_0.3s_ease-out_forwards]">
@@ -4531,10 +4530,10 @@ html.theme-dark .ct-icon {
                             <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5 text-xs"></i>
                             <p class="text-[11px] text-red-700 font-bold leading-tight">Bình luận không phù hợp có thể dẫn tới đình chỉ tài khoản. HÃY CÓ Ý THỨC!</p>
                         </div>
-                        <div id="reply-indicator" class="hidden mb-3 p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-2 shadow-sm">
-                            <i class="fa-solid fa-reply text-blue-600 text-xs"></i>
-                            <span class="text-[12px] text-blue-800 font-bold m-0">Đang phản hồi: <b id="reply-to-name" class="text-foreground"></b></span>
-                            <button type="button" onclick="app.comments.cancelReply()" class="ml-auto w-6 h-6 rounded-full bg-blue-100 text-blue-600 hover:bg-red-100 hover:text-red-600 transition flex items-center justify-center">
+                        <div id="reply-indicator" class="hidden mb-3 p-3 bg-muted/60 border border-border rounded-xl flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-reply text-muted-foreground text-xs"></i>
+                            <span class="text-[12px] text-muted-foreground font-medium m-0">Đang phản hồi: <b id="reply-to-name" class="text-foreground font-bold"></b></span>
+                            <button type="button" onclick="app.comments.cancelReply()" class="ml-auto w-6 h-6 rounded-full bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent transition flex items-center justify-center">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -8602,7 +8601,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.6cca652c6314.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.f7fdb7ee0100.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

@@ -196,7 +196,7 @@ Object.assign(window.app, {
                             return;
                         }
                         if (!data.inServer) {
-                            actionBtn.innerHTML = `<a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="px-4 py-2 bg-[#5865F2] text-white text-xs font-bold rounded hover:bg-[#4752C4] transition shadow-sm border border-[#5865F2] whitespace-nowrap inline-block text-center">Tham gia Server</a>`;
+                            actionBtn.innerHTML = `<a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="px-4 py-2 bg-black text-white text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap inline-block text-center">Tham gia Server</a>`;
                             return;
                         }
                         const isClaimed = data.claimedRoles && data.claimedRoles.includes('1519296926477058203');
@@ -243,34 +243,34 @@ Object.assign(window.app, {
                         if (error || !user) throw error;
                         const identities = user.identities || [];
                         const providers = identities.map(id => id.provider);
-                        const renderProvider = (name, iconClass, colorClass, providerKey) => {
+                        const renderProvider = (name, iconClass, providerKey) => {
                             const isLinked = providers.includes(providerKey);
                             const identity = identities.find(id => id.provider === providerKey);
                             const identityId = identity ? (identity.id || identity.identity_id) : null;
                             return `
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 border border-border rounded-md bg-card gap-3">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full ${colorClass} text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                                    <div class="w-8 h-8 rounded-full bg-muted border border-border text-foreground flex items-center justify-center text-base shrink-0">
                                         <i class="${iconClass}"></i>
                                     </div>
                                     <div>
                                         <p class="font-bold text-sm text-foreground">${name}</p>
-                                        <p class="text-[10px] ${isLinked ? 'text-green-600 font-bold' : 'text-muted-foreground'}">${isLinked ? '<i class="fa-solid fa-check mr-1"></i> Đã liên kết' : 'Chưa liên kết'}</p>
+                                        <p class="text-[10px] ${isLinked ? 'text-foreground font-bold' : 'text-muted-foreground'}">${isLinked ? '<i class="fa-solid fa-check mr-1"></i> Đã liên kết' : 'Chưa liên kết'}</p>
                                     </div>
                                 </div>
                                 <div>
                                     ${isLinked
-                                        ? `<button onclick="app.settings.unlinkIdentity('${identityId}', '${name}')" class="w-full sm:w-auto text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-4 py-2 rounded-md hover:bg-red-100 transition shadow-sm">Hủy liên kết</button>`
-                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold text-foreground bg-card border border-border px-4 py-2 rounded-md hover:bg-accent transition shadow-sm">Thêm liên kết</button>`
+                                        ? `<button onclick="app.settings.unlinkIdentity('${identityId}', '${name}')" class="w-full sm:w-auto text-xs font-bold text-foreground bg-card border border-border px-4 py-2 rounded-md hover:bg-accent transition shadow-sm">Hủy liên kết</button>`
+                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold bg-black text-white px-4 py-2 rounded-md hover:bg-gray-800 transition shadow-sm">Thêm liên kết</button>`
                                     }
                                 </div>
                             </div>
                             `;
                         };
                         container.innerHTML =
-                            renderProvider('Google', 'fa-brands fa-google', 'bg-red-500', 'google') +
-                            renderProvider('Discord', 'fa-brands fa-discord', 'bg-[#5865F2]', 'discord') +
-                            renderProvider('GitHub', 'fa-brands fa-github', 'bg-[#24292e]', 'github');
+                            renderProvider('Google', 'fa-brands fa-google', 'google') +
+                            renderProvider('Discord', 'fa-brands fa-discord', 'discord') +
+                            renderProvider('GitHub', 'fa-brands fa-github', 'github');
                     } catch (err) {
                         container.innerHTML = `<p class="text-xs text-red-500">Lỗi lấy thông tin liên kết: ${err.message}</p>`;
                     }
@@ -474,19 +474,19 @@ grid.innerHTML = tiers.map(tier => {
         if (hasCustomRole) {
             btnHtml = `<button onclick="app.openCustomRolePrompt(true)" class="px-4 py-2 bg-muted text-foreground text-xs font-bold rounded-md border border-border hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-pen mr-1"></i> Sửa Role</button>`;
         } else if (isEligible) {
-            btnHtml = `<button onclick="app.openCustomRolePrompt(false)" class="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs font-bold rounded-md hover:opacity-90 transition shadow-sm whitespace-nowrap">Tạo Role Riêng</button>`;
+            btnHtml = `<button onclick="app.openCustomRolePrompt(false)" class="px-4 py-2 bg-black text-white text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm whitespace-nowrap">Tạo Role Riêng</button>`;
         } else {
-            btnHtml = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
+            btnHtml = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded-md cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
         }
         return `
-        <div class="flex items-center justify-between p-3 border border-purple-200 rounded-md bg-purple-50">
+        <div class="flex items-center justify-between p-3 border border-border rounded-md bg-card">
             <div class="flex items-center gap-3 overflow-hidden">
-                <div class="w-10 h-10 rounded-full bg-purple-100 border border-purple-200 flex items-center justify-center text-lg text-purple-600 shrink-0">
+                <div class="w-10 h-10 rounded-full bg-muted border border-border flex items-center justify-center text-lg text-foreground shrink-0">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
                 <div class="overflow-hidden">
-                    <p class="font-bold text-sm text-purple-900 truncate">Cột mốc 2000 ảnh</p>
-                    <p class="text-[10px] text-purple-700">Đặc quyền tạo Role Custom riêng biệt.</p>
+                    <p class="font-bold text-sm text-foreground truncate">Cột mốc 2000 ảnh</p>
+                    <p class="text-[10px] text-muted-foreground">Đặc quyền tạo Role Custom riêng biệt.</p>
                 </div>
             </div>
             <div>${btnHtml}</div>
