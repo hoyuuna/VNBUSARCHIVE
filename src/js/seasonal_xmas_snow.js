@@ -39,7 +39,7 @@
         seed: Math.random() * 1000,
         flakes: [],      // Gently falling sparse snowflakes
         shedFlakes: [],  // Physics particles shed when a container shrinks/hides
-        cols: new Map(), // colIndex -> { height, maxH, seep, surfaceY, boxLeft, boxRight, seepSeed }
+        piles: new Map(), // boxId -> Map(localCol -> { height, maxH, seep, surfaceY, lastX, seepSeed })
         windPhase: Math.random() * Math.PI * 2
     };
 
@@ -71,14 +71,15 @@
         document.body.appendChild(c);
         state.canvas = c;
         state.ctx = c.getContext('2d');
-        resizeCanvas();
+        resizeCanvas(true);
         return c;
     }
 
-    function resizeCanvas() {
+    function resizeCanvas(force) {
         if (!state.canvas || !state.ctx) return;
         const w = window.innerWidth || document.documentElement.clientWidth || 1024;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (!force && w === state.width && dpr === state.dpr) return;
         state.width = w;
         state.dpr = dpr;
         state.canvas.width = Math.round(w * dpr);
@@ -88,14 +89,14 @@
     }
 
     // Exact Y coordinate on the top surface of a container, following its top-left & top-right rounded corners
-    function getSurfaceY(box, x) {
-        if (box.rTL > 0 && x < box.rawLeft + box.rTL) {
-            const dx = (box.rawLeft + box.rTL) - x;
+    function getSurfaceY(box, localX) {
+        if (box.rTL > 0 && localX < box.rTL) {
+            const dx = box.rTL - localX;
             const drop = box.rTL - Math.sqrt(Math.max(0, box.rTL * box.rTL - dx * dx));
             return box.top + drop;
         }
-        if (box.rTR > 0 && x > box.rawRight - box.rTR) {
-            const dx = x - (box.rawRight - box.rTR);
+        if (box.rTR > 0 && localX > box.width - box.rTR) {
+            const dx = localX - (box.width - box.rTR);
             const drop = box.rTR - Math.sqrt(Math.max(0, box.rTR * box.rTR - dx * dx));
             return box.top + drop;
         }
@@ -103,21 +104,20 @@
     }
 
     // Smooth pseudo-random height cap (2..5 cells = 4..10px) so drifts vary gently
-    function getColumnMaxH(col, x, box) {
-        const s = state.seed;
+    function getColumnMaxH(boxIdx, localCol, localX, box) {
+        const s = state.seed + boxIdx * 37.3;
         const n =
-            0.50 * Math.sin(col * 0.21 + s) +
-            0.30 * Math.sin(col * 0.47 + s * 1.7) +
-            0.20 * Math.sin(col * 0.89 + s * 2.3);
-        // Normalize -1..1 -> 0..1, map to 2.2..4.8 cells (4px..10px)
+            0.50 * Math.sin(localCol * 0.21 + s) +
+            0.30 * Math.sin(localCol * 0.47 + s * 1.7) +
+            0.20 * Math.sin(localCol * 0.89 + s * 2.3);
         const base = 2.2 + ((n + 1) * 0.5) * 2.6;
         // Gently taper thickness along the steeper part of the rounded corner (never piling thick on the vertical side)
         let cornerTaper = 1;
-        if (box.rTL > 0 && x < box.rawLeft + box.rTL) {
-            const frac = ((box.rawLeft + box.rTL) - x) / box.rTL; // 0 (flat) -> 1 (vertical edge)
+        if (box.rTL > 0 && localX < box.rTL) {
+            const frac = (box.rTL - localX) / box.rTL;
             cornerTaper = Math.max(0.28, 1 - frac * frac * 0.72);
-        } else if (box.rTR > 0 && x > box.rawRight - box.rTR) {
-            const frac = (x - (box.rawRight - box.rTR)) / box.rTR;
+        } else if (box.rTR > 0 && localX > box.width - box.rTR) {
+            const frac = (localX - (box.width - box.rTR)) / box.rTR;
             cornerTaper = Math.max(0.28, 1 - frac * frac * 0.72);
         }
         return Math.max(1, Math.round(base * cornerTaper));
@@ -147,11 +147,12 @@
             const maxR = Math.min(rect.width * 0.5, rect.height * 0.5);
             const rTL = Math.min(maxR, parseFloat(cs.borderTopLeftRadius) || 0);
             const rTR = Math.min(maxR, parseFloat(cs.borderTopRightRadius) || 0);
-            // Inset 1.5px from vertical side walls so snow hugs the rounded arc without sticking to the vertical edge
             boxes.push({
                 id: TARGET_IDS[i],
+                idx: i,
                 rawLeft: rect.left,
                 rawRight: rect.right,
+                width: rect.width,
                 left: rect.left + 1.5,
                 right: rect.right - 1.5,
                 top: rect.top,
@@ -170,8 +171,17 @@
         return null;
     }
 
-    function shedColumn(col, entry) {
-        const x = col * CELL;
+    function getOrCreatePile(boxId) {
+        let pile = state.piles.get(boxId);
+        if (!pile) {
+            pile = new Map();
+            state.piles.set(boxId, pile);
+        }
+        return pile;
+    }
+
+    function shedEntry(entry) {
+        const x = entry.lastX;
         const count = Math.ceil(entry.height);
         for (let k = 0; k < count; k++) {
             state.shedFlakes.push({
@@ -200,10 +210,12 @@
     }
 
     function shedAllSnow() {
-        state.cols.forEach((entry, col) => {
-            if (entry.height > 0 || entry.seep > 0) shedColumn(col, entry);
+        state.piles.forEach((pile) => {
+            pile.forEach((entry) => {
+                if (entry.height > 0 || entry.seep > 0) shedEntry(entry);
+            });
         });
-        state.cols.clear();
+        state.piles.clear();
     }
 
     function spawnFlake(boxes) {
@@ -230,39 +242,44 @@
         });
     }
 
-    function depositAt(col, box, depth = 0) {
-        const x = col * CELL + CELL * 0.5;
-        let entry = state.cols.get(col);
-        const maxH = getColumnMaxH(col, x, box);
-        const surfY = getSurfaceY(box, x);
+    function depositAt(box, localCol, depth = 0) {
+        const localX = localCol * CELL + CELL * 0.5;
+        if (localX < 1.5 || localX > box.width - 1.5) return;
+        const pile = getOrCreatePile(box.id);
+        let entry = pile.get(localCol);
+        const maxH = getColumnMaxH(box.idx, localCol, localX, box);
+        const surfY = getSurfaceY(box, localX);
+        const worldX = box.rawLeft + localCol * CELL;
         if (!entry) {
             entry = {
                 height: 0,
                 maxH,
                 seep: 0,
                 surfaceY: surfY,
+                lastX: worldX,
                 seepSeed: Math.random() * 100
             };
-            state.cols.set(col, entry);
+            pile.set(localCol, entry);
         } else {
             entry.maxH = maxH;
             entry.surfaceY = surfY;
+            entry.lastX = worldX;
         }
 
         if (entry.height < entry.maxH) {
             entry.height = Math.min(entry.maxH, entry.height + 1);
             // Gentle sandpile relaxation: slide excess 1 cell to lower supported neighbor
             if (depth < 4) {
-                const leftBox = findBoxForX([box], (col - 1) * CELL);
-                const rightBox = findBoxForX([box], (col + 1) * CELL);
-                const leftH = state.cols.get(col - 1)?.height || 0;
-                const rightH = state.cols.get(col + 1)?.height || 0;
-                if (leftBox && entry.height - leftH >= 2) {
+                const canLeft = (localCol - 1) * CELL + CELL * 0.5 >= 1.5;
+                const canRight = (localCol + 1) * CELL + CELL * 0.5 <= box.width - 1.5;
+                const leftH = pile.get(localCol - 1)?.height || 0;
+                const rightH = pile.get(localCol + 1)?.height || 0;
+                if (canLeft && entry.height - leftH >= 2) {
                     entry.height -= 1;
-                    depositAt(col - 1, box, depth + 1);
-                } else if (rightBox && entry.height - rightH >= 2) {
+                    depositAt(box, localCol - 1, depth + 1);
+                } else if (canRight && entry.height - rightH >= 2) {
                     entry.height -= 1;
-                    depositAt(col + 1, box, depth + 1);
+                    depositAt(box, localCol + 1, depth + 1);
                 }
             }
         } else {
@@ -293,52 +310,68 @@
         ctx.clearRect(0, 0, w, HEADER_H);
 
         const boxes = state.enabled ? getActiveBoxes() : [];
+        const boxById = new Map();
+        for (let i = 0; i < boxes.length; i++) boxById.set(boxes[i].id, boxes[i]);
+
         const t = now * 0.001;
         state.windPhase += dt * 0.35;
         const globalWind = Math.sin(state.windPhase) * 6;
 
-        // 1. Validate support under every accumulated snow column (REAL PHYSICS!)
-        const toDelete = [];
-        state.cols.forEach((entry, col) => {
-            const x = col * CELL + CELL * 0.5;
-            const box = findBoxForX(boxes, x);
-            const surfY = box ? getSurfaceY(box, x) : -999;
-            if (!box || Math.abs(surfY - entry.surfaceY) > 6) {
-                // Support vanished (e.g., logo scrolled away or sidebar opened) -> shed into falling pixels!
-                shedColumn(col, entry);
-                toDelete.push(col);
-            } else {
-                entry.surfaceY = surfY;
-                entry.maxH = getColumnMaxH(col, x, box);
-                if (entry.height > entry.maxH) {
-                    const excess = entry.height - entry.maxH;
-                    entry.height = entry.maxH;
-                    for (let k = 0; k < excess; k++) {
-                        state.shedFlakes.push({
-                            x: col * CELL,
-                            y: entry.surfaceY - entry.height * CELL,
-                            vx: (Math.random() - 0.5) * 18,
-                            vy: 12 + Math.random() * 20,
-                            size: CELL,
-                            alpha: 0.75,
-                            life: 0,
-                            maxLife: 0.55
-                        });
+        // 1. Sync per-container snow piles (survives resize/scrollbar shifts; sheds ONLY when container hides or shrinks!)
+        const emptyPiles = [];
+        state.piles.forEach((pile, boxId) => {
+            const box = boxById.get(boxId);
+            if (!box) {
+                // Container disappeared (e.g. sidebar opened, or /upload hid upload btn) -> shed all its snow
+                pile.forEach((entry) => {
+                    if (entry.height > 0 || entry.seep > 0) shedEntry(entry);
+                });
+                emptyPiles.push(boxId);
+                return;
+            }
+            const toDelete = [];
+            pile.forEach((entry, localCol) => {
+                const localX = localCol * CELL + CELL * 0.5;
+                if (localX < 1.5 || localX > box.width - 1.5) {
+                    // Container shrank (e.g. #vnb-pill-brand collapsed on scroll) -> shed overhanging snow!
+                    shedEntry(entry);
+                    toDelete.push(localCol);
+                } else {
+                    entry.lastX = box.rawLeft + localCol * CELL;
+                    entry.surfaceY = getSurfaceY(box, localX);
+                    entry.maxH = getColumnMaxH(box.idx, localCol, localX, box);
+                    if (entry.height > entry.maxH) {
+                        const excess = entry.height - entry.maxH;
+                        entry.height = entry.maxH;
+                        for (let k = 0; k < excess; k++) {
+                            state.shedFlakes.push({
+                                x: entry.lastX,
+                                y: entry.surfaceY - entry.height * CELL,
+                                vx: (Math.random() - 0.5) * 18,
+                                vy: 12 + Math.random() * 20,
+                                size: CELL,
+                                alpha: 0.75,
+                                life: 0,
+                                maxLife: 0.55
+                            });
+                        }
+                    }
+                    // Gradual natural soak into container glass as snow sits on it
+                    if (entry.height >= 1 && entry.seep < entry.height / Math.max(2, entry.maxH)) {
+                        entry.seep = Math.min(1, entry.seep + dt * 0.035);
                     }
                 }
-                // Gradual natural soak into container glass as snow sits on it
-                if (entry.height >= 1 && entry.seep < entry.height / Math.max(2, entry.maxH)) {
-                    entry.seep = Math.min(1, entry.seep + dt * 0.035);
-                }
-            }
+            });
+            for (let i = 0; i < toDelete.length; i++) pile.delete(toDelete[i]);
+            if (pile.size === 0) emptyPiles.push(boxId);
         });
-        for (let i = 0; i < toDelete.length; i++) state.cols.delete(toDelete[i]);
+        for (let i = 0; i < emptyPiles.length; i++) state.piles.delete(emptyPiles[i]);
 
         // 2. Spawn sparse falling flakes
         if (state.enabled && boxes.length > 0) {
             const maxFlakes = Math.max(10, Math.min(26, Math.floor(w / 62)));
             state.spawnAcc += dt;
-            const spawnInterval = 0.21; // sparse & calm
+            const spawnInterval = 0.21;
             if (state.spawnAcc >= spawnInterval && state.flakes.length < maxFlakes) {
                 state.spawnAcc = 0;
                 spawnFlake(boxes);
@@ -363,12 +396,13 @@
                 const cx = f.x + f.size * 0.5;
                 const box = findBoxForX(boxes, cx);
                 if (box) {
-                    const col = Math.floor(cx / CELL);
-                    const surfY = getSurfaceY(box, cx);
-                    const curH = (state.cols.get(col)?.height || 0) * CELL;
+                    const localX = cx - box.rawLeft;
+                    const localCol = Math.floor(localX / CELL);
+                    const surfY = getSurfaceY(box, localX);
+                    const curH = (state.piles.get(box.id)?.get(localCol)?.height || 0) * CELL;
                     const landY = surfY - curH;
                     if (f.y + f.size >= landY && f.y <= surfY + 4) {
-                        depositAt(col, box);
+                        depositAt(box, localCol);
                         landed = true;
                     }
                 }
@@ -415,40 +449,39 @@
         }
 
         // 5. Draw accumulated snow drifts + soaked-in ("ngấm") pixels on container top edge
-        state.cols.forEach((entry, col) => {
-            const x = col * CELL;
-            const hCells = Math.floor(entry.height);
-            const topY = Math.round(entry.surfaceY);
+        state.piles.forEach((pile) => {
+            pile.forEach((entry, localCol) => {
+                const x = Math.round(entry.lastX);
+                const hCells = Math.floor(entry.height);
+                const topY = Math.round(entry.surfaceY);
 
-            // Stacked pixel snow above top border
-            for (let k = 0; k < hCells; k++) {
-                const py = topY - (k + 1) * CELL;
-                // Subtle vertical shading: slightly softer/grayer near base, crisper on top crust
-                const isTop = k === hCells - 1;
-                const a = isTop ? (dark ? 0.88 : 0.78) : (dark ? 0.72 : 0.62);
-                ctx.fillStyle = `rgba(${isTop ? snowRGB : deepRGB},${a})`;
-                ctx.fillRect(x, py, CELL, CELL);
-            }
+                for (let k = 0; k < hCells; k++) {
+                    const py = topY - (k + 1) * CELL;
+                    const isTop = k === hCells - 1;
+                    const a = isTop ? (dark ? 0.88 : 0.78) : (dark ? 0.72 : 0.62);
+                    ctx.fillStyle = `rgba(${isTop ? snowRGB : deepRGB},${a})`;
+                    ctx.fillRect(x, py, CELL, CELL);
+                }
 
-            // "Ngấm" (seep/frost creeping 1..6px inside the container's top glass border)
-            if (entry.seep > 0.12) {
-                const seepDepth = Math.min(3, Math.ceil(entry.seep * 3)); // 1..3 cells (2..6px)
-                for (let d = 0; d < seepDepth; d++) {
-                    // Sparse organic dither pattern so it looks like frosted soak rather than a solid bar
-                    const hash = Math.sin(col * 12.9898 + d * 78.233 + entry.seepSeed) * 43758.5453;
-                    const frac = hash - Math.floor(hash);
-                    const threshold = d === 0 ? 0.68 : (d === 1 ? 0.42 : 0.24);
-                    if (frac < threshold * entry.seep) {
-                        const sa = (dark ? 0.22 : 0.20) * (1 - d * 0.28) * entry.seep;
-                        ctx.fillStyle = `rgba(${deepRGB},${sa.toFixed(3)})`;
-                        ctx.fillRect(x, topY + d * CELL, CELL, CELL);
+                // "Ngấm" (seep/frost creeping 1..6px inside the container's top glass border)
+                if (entry.seep > 0.12) {
+                    const seepDepth = Math.min(3, Math.ceil(entry.seep * 3));
+                    for (let d = 0; d < seepDepth; d++) {
+                        const hash = Math.sin(localCol * 12.9898 + d * 78.233 + entry.seepSeed) * 43758.5453;
+                        const frac = hash - Math.floor(hash);
+                        const threshold = d === 0 ? 0.68 : (d === 1 ? 0.42 : 0.24);
+                        if (frac < threshold * entry.seep) {
+                            const sa = (dark ? 0.22 : 0.20) * (1 - d * 0.28) * entry.seep;
+                            ctx.fillStyle = `rgba(${deepRGB},${sa.toFixed(3)})`;
+                            ctx.fillRect(x, topY + d * CELL, CELL, CELL);
+                        }
                     }
                 }
-            }
+            });
         });
 
         // Stop RAF cleanly once disabled and all shed/falling particles have faded out
-        if (state.draining && state.flakes.length === 0 && state.shedFlakes.length === 0 && state.cols.size === 0) {
+        if (state.draining && state.flakes.length === 0 && state.shedFlakes.length === 0 && state.piles.size === 0) {
             state.draining = false;
             ctx.clearRect(0, 0, w, HEADER_H);
             window.cancelAnimationFrame(state.rafId);
@@ -489,7 +522,6 @@
             state.draining = false;
             startLoop();
         } else {
-            // Shed piled snow realistically before pausing
             shedAllSnow();
             state.draining = true;
             startLoop();
@@ -531,9 +563,9 @@
             obs.observe(accountLinks, { childList: true });
         }
 
+        // Only resize canvas when viewport width/DPR actually changes — NEVER wipe snow on mobile address-bar/keyboard resize!
         window.addEventListener('resize', () => {
-            resizeCanvas();
-            shedAllSnow();
+            resizeCanvas(false);
         }, { passive: true });
 
         if (state.enabled) {
@@ -541,7 +573,6 @@
         }
     }
 
-    // Expose tiny helper on window.app for easy debugging/toggling
     if (window.app) {
         window.app.xmasSnow = { toggle: toggleSnow, isEnabled: () => state.enabled };
     }
