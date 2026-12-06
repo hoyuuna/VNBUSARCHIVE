@@ -87,8 +87,23 @@
         state.ctx.imageSmoothingEnabled = false;
     }
 
+    // Exact Y coordinate on the top surface of a container, following its top-left & top-right rounded corners
+    function getSurfaceY(box, x) {
+        if (box.rTL > 0 && x < box.rawLeft + box.rTL) {
+            const dx = (box.rawLeft + box.rTL) - x;
+            const drop = box.rTL - Math.sqrt(Math.max(0, box.rTL * box.rTL - dx * dx));
+            return box.top + drop;
+        }
+        if (box.rTR > 0 && x > box.rawRight - box.rTR) {
+            const dx = x - (box.rawRight - box.rTR);
+            const drop = box.rTR - Math.sqrt(Math.max(0, box.rTR * box.rTR - dx * dx));
+            return box.top + drop;
+        }
+        return box.top;
+    }
+
     // Smooth pseudo-random height cap (2..5 cells = 4..10px) so drifts vary gently
-    function getColumnMaxH(col, x, boxLeft, boxRight) {
+    function getColumnMaxH(col, x, box) {
         const s = state.seed;
         const n =
             0.50 * Math.sin(col * 0.21 + s) +
@@ -96,9 +111,15 @@
             0.20 * Math.sin(col * 0.89 + s * 2.3);
         // Normalize -1..1 -> 0..1, map to 2.2..4.8 cells (4px..10px)
         const base = 2.2 + ((n + 1) * 0.5) * 2.6;
-        // Softly taper near the 10px rounded corners of each floating container
-        const distEdge = Math.min(x - boxLeft, boxRight - x);
-        const cornerTaper = distEdge < 7 ? Math.max(0.35, distEdge / 7) : 1;
+        // Gently taper thickness along the steeper part of the rounded corner (never piling thick on the vertical side)
+        let cornerTaper = 1;
+        if (box.rTL > 0 && x < box.rawLeft + box.rTL) {
+            const frac = ((box.rawLeft + box.rTL) - x) / box.rTL; // 0 (flat) -> 1 (vertical edge)
+            cornerTaper = Math.max(0.28, 1 - frac * frac * 0.72);
+        } else if (box.rTR > 0 && x > box.rawRight - box.rTR) {
+            const frac = (x - (box.rawRight - box.rTR)) / box.rTR;
+            cornerTaper = Math.max(0.28, 1 - frac * frac * 0.72);
+        }
         return Math.max(1, Math.round(base * cornerTaper));
     }
 
@@ -122,12 +143,21 @@
             if (!el || !isElementVisible(el)) continue;
             const rect = el.getBoundingClientRect();
             if (rect.width < 10 || rect.height < 10 || rect.top < -5 || rect.top > HEADER_H - 12) continue;
+            const cs = window.getComputedStyle(el);
+            const maxR = Math.min(rect.width * 0.5, rect.height * 0.5);
+            const rTL = Math.min(maxR, parseFloat(cs.borderTopLeftRadius) || 0);
+            const rTR = Math.min(maxR, parseFloat(cs.borderTopRightRadius) || 0);
+            // Inset 1.5px from vertical side walls so snow hugs the rounded arc without sticking to the vertical edge
             boxes.push({
                 id: TARGET_IDS[i],
-                left: rect.left + 2,
-                right: rect.right - 2,
+                rawLeft: rect.left,
+                rawRight: rect.right,
+                left: rect.left + 1.5,
+                right: rect.right - 1.5,
                 top: rect.top,
-                bottom: rect.bottom
+                bottom: rect.bottom,
+                rTL,
+                rTR
             });
         }
         return boxes;
@@ -201,21 +231,22 @@
     }
 
     function depositAt(col, box, depth = 0) {
-        const x = col * CELL;
+        const x = col * CELL + CELL * 0.5;
         let entry = state.cols.get(col);
-        const maxH = getColumnMaxH(col, x, box.left, box.right);
+        const maxH = getColumnMaxH(col, x, box);
+        const surfY = getSurfaceY(box, x);
         if (!entry) {
             entry = {
                 height: 0,
                 maxH,
                 seep: 0,
-                surfaceY: box.top,
+                surfaceY: surfY,
                 seepSeed: Math.random() * 100
             };
             state.cols.set(col, entry);
         } else {
             entry.maxH = maxH;
-            entry.surfaceY = box.top;
+            entry.surfaceY = surfY;
         }
 
         if (entry.height < entry.maxH) {
@@ -271,13 +302,14 @@
         state.cols.forEach((entry, col) => {
             const x = col * CELL + CELL * 0.5;
             const box = findBoxForX(boxes, x);
-            if (!box || Math.abs(box.top - entry.surfaceY) > 6) {
+            const surfY = box ? getSurfaceY(box, x) : -999;
+            if (!box || Math.abs(surfY - entry.surfaceY) > 6) {
                 // Support vanished (e.g., logo scrolled away or sidebar opened) -> shed into falling pixels!
                 shedColumn(col, entry);
                 toDelete.push(col);
             } else {
-                entry.surfaceY = box.top;
-                entry.maxH = getColumnMaxH(col, x, box.left, box.right);
+                entry.surfaceY = surfY;
+                entry.maxH = getColumnMaxH(col, x, box);
                 if (entry.height > entry.maxH) {
                     const excess = entry.height - entry.maxH;
                     entry.height = entry.maxH;
@@ -325,15 +357,17 @@
             f.x += driftVx * dt;
             f.y += f.vy * dt;
 
-            // Check landing on any floating header container
+            // Check landing on any floating header container (following rounded corner arc!)
             let landed = false;
             if (state.enabled) {
-                const box = findBoxForX(boxes, f.x + f.size * 0.5);
+                const cx = f.x + f.size * 0.5;
+                const box = findBoxForX(boxes, cx);
                 if (box) {
-                    const col = Math.floor((f.x + f.size * 0.5) / CELL);
+                    const col = Math.floor(cx / CELL);
+                    const surfY = getSurfaceY(box, cx);
                     const curH = (state.cols.get(col)?.height || 0) * CELL;
-                    const landY = box.top - curH;
-                    if (f.y + f.size >= landY && f.y <= box.top + 4) {
+                    const landY = surfY - curH;
+                    if (f.y + f.size >= landY && f.y <= surfY + 4) {
                         depositAt(col, box);
                         landed = true;
                     }
