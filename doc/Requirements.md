@@ -21,7 +21,15 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
   * Xe đã đổi màu sơn hoặc nhận diện thương hiệu mới (ảnh ghi lại màu sơn hoặc logo cũ).
   * Xe đã hết niên hạn sử dụng hoặc bị loại biên.
   * Xe chạy hợp đồng hoặc tăng cường theo sự kiện tạm thời đã kết thúc.
-* **Phạm vi châm chước:** Có thể được bỏ qua các luật B1.3, B1.4, B2.1, B2.2, B2.3 (nhưng không nghiêng quá 4 độ mỗi chiều), B2.4, B2.5, B3.1 (nhưng vẫn bắt buộc phải nhìn rõ hình dáng tổng thể và nhận diện phương tiện), B3.5, B7.1 (nhưng vẫn bắt buộc phải làm mờ hoàn toàn khuôn mặt của hành khách, tài xế và nhân viên), B7.3, giới hạn tỷ lệ 10% ảnh nội thất và yêu cầu thấy biển số trong cabin ở B7.4. **Lưu ý:** Ảnh tư liệu **không** được châm chước các quy định về dữ liệu EXIF (B3.3), nhận diện biển số ngoại thất (B4.1), quyền riêng tư (B4.2) và an toàn/bản quyền (B5).
+* **Quy trình kiểm duyệt và miễn duyệt chất lượng:**
+  * Ảnh bật chế độ ưu tiên vẫn hiển thị cảnh báo **Ảnh tư liệu** để kiểm duyệt viên đối soát, tuy nhiên **mặc định vẫn phải trải qua bước kiểm duyệt chất lượng** như ảnh thường.
+  * Hệ thống **chỉ miễn bước kiểm duyệt chất lượng** (chuyển thẳng sang duyệt thông tin) khi đối soát thời gian chụp gốc từ dữ liệu EXIF và thời điểm đăng tải có khoảng cách **trên 2 năm**.
+* **Phân tầng và phạm vi châm chước (có ngưỡng sàn tối thiểu):**
+  * **Mức cao (Tư liệu hiếm / chụp trên 2 năm):** Có thể được châm chước rộng hơn các luật B1.3, B1.4, B2.2, B2.3 (nhưng không nghiêng quá 4 độ mỗi chiều), B2.4, B3.5, B7.1 (nhưng vẫn bắt buộc làm mờ hoàn toàn khuôn mặt hành khách, tài xế và nhân viên), B7.3, giới hạn tỷ lệ 10% ảnh nội thất và yêu cầu thấy biển số trong cabin ở B7.4. Đối với các tiêu chí cốt lõi, hệ thống **không bỏ qua hoàn toàn** mà áp dụng **ngưỡng sàn tối thiểu**:
+    * **B2.1 & B2.5 (Vị trí chủ thể & Vật cản):** Vẫn phải thấy rõ tối thiểu **70–80% thân xe**, không cắt cụt phần đầu/đuôi chính; vật cản không được che lấp biển số, số hiệu hoặc logo nhận diện.
+    * **B3.1 (Độ nét & Ánh sáng):** Chỉ châm chước nhiễu hạt nhẹ hoặc thiếu sáng nhẹ do thiết bị cũ/chụp đêm. **Vẫn từ chối** ảnh rung nhòe nặng (motion blur), out nét hoàn toàn, hoặc tối đen/cháy trắng làm mất chi tiết thân xe.
+  * **Mức thường (Thay đổi gần đây / chụp trong vòng 2 năm):** Chỉ châm chước nhẹ về bối cảnh (B1.3), khoảng lề (B2.2), góc chụp (B2.4) hoặc vật cản nhỏ không che chi tiết nhận diện (B2.5); **không** châm chước độ nét, ánh sáng (B3.1) hay cắt cụt xe (B2.1).
+  * **Lưu ý:** Ảnh tư liệu **không** được châm chước các quy định về dữ liệu EXIF (B3.3), nhận diện biển số ngoại thất (B4.1), quyền riêng tư (B4.2) và an toàn/bản quyền (B5).
 * Ban quản trị giữ quyền áp dụng linh hoạt chính sách ưu tiên tùy thuộc vào giá trị tư liệu thực tế của từng bức ảnh.
 
 **A1.3. Hạn mức tải lên và quy định chống trùng lặp:**
@@ -63,11 +71,16 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
 
 ### B3. Thông số kỹ thuật và hậu kỳ
 * **B3.1. Độ nét và ánh sáng:** 
-  * Ảnh cần rõ nét, đủ sáng, không bị mờ nhòe do rung tay hoặc nhiễu hạt quá nặng do thiếu sáng.
-  * Không chấp nhận ảnh bị ngược sáng hoàn toàn. Phương tiện phải có ít nhất một mặt chính được chiếu sáng đúng mức và rõ chi tiết:
-    * Đối với góc chụp kết hợp (thấy cả đầu/đuôi và thân xe): Bắt buộc ít nhất một trong hai mặt phải đúng sáng. Nếu một mặt đúng sáng nhưng mặt còn lại bị quá tối (mất hoàn toàn chi tiết), ảnh vẫn sẽ bị từ chối duyệt.
-    * Đối với góc chụp chính diện hoặc ngang thân: Toàn bộ mặt xuất hiện trong khung hình bắt buộc phải đủ sáng và rõ nét.
-  * Đối với trường hợp chụp trong điều kiện không có ánh sáng mặt trời: Ban quản trị sẽ linh hoạt đánh giá, ảnh vẫn được chấp thuận nếu tổng thể phương tiện không quá tối và vẫn giữ được các chi tiết nhận diện cơ bản.
+  * Ảnh cần rõ nét, đủ sáng, không bị mờ nhòe do rung tay, out nét hoặc nhiễu hạt quá nặng do thiếu sáng.
+  * **Ngược sáng và thiếu sáng:** Không chấp nhận ảnh bị ngược sáng hoàn toàn hoặc thân xe tối sẫm làm mất chi tiết các vùng tối (bánh xe, hốc bánh, lưới tản nhiệt, kính lái, đường gân thân xe) hoặc nhiễu hạt làm bệt chữ/logo.
+    * *Đối với góc chụp kết hợp 3/4 (thấy cả đầu/đuôi và thân xe):* Bắt buộc ít nhất một mặt chính phải đúng sáng và phần **hông xe** (chiếm diện tích lớn nhất) không được chìm hoàn toàn trong bóng tối. Nếu một mặt đúng sáng nhưng mặt còn lại bị quá tối (mất chi tiết), ảnh vẫn sẽ bị từ chối.
+    * *Đối với góc chụp chính diện hoặc ngang thân:* Toàn bộ mặt xuất hiện trong khung hình bắt buộc phải đủ sáng và rõ nét.
+  * **Cháy sáng (Overexposure):** Từ chối các ảnh bị cháy trắng vùng thân xe, nóc xe hoặc đầu xe (đặc biệt trên xe sơn trắng, vàng nhạt) làm mất đường nét thân vỏ, không đọc được logo, số hiệu hoặc tem tuyến.
+  * **Bóng đổ gắt (Harsh Shadows):** Không chấp nhận bóng đổ đậm từ cây cối, cầu vượt, tòa nhà hoặc phương tiện khác cắt ngang làm loang lổ phần lớn thân xe (trên 1/3 diện tích thân xe) hoặc đè trực tiếp lên các vùng nhận diện chính (đầu xe, biển số, logo).
+  * **Điều kiện chụp ban đêm hoặc trời âm u (không có ánh sáng mặt trời):** Ảnh chỉ được chấp thuận khi đáp ứng đồng thời các yêu cầu sau:
+    * Có nguồn sáng nhân tạo chiếu vào thân xe (đèn đường, đèn bến, đèn trạm dừng) đủ để nhìn rõ màu sơn thực tế và chi tiết ngoại thất.
+    * Không bị lóa đèn pha (glare/flare) làm mù biển số hoặc mất chi tiết mặt trước xe.
+    * Không bị sai cân bằng trắng (white balance) quá nặng khiến màu sơn xe bị biến dạng hoàn toàn (ví dụ: xe sơn trắng bị ám vàng cam đặc do đèn cao áp).
   * Do tiêu chuẩn áp dụng chung, ban quản trị không thể châm chước cho ảnh quá mờ nhòe hoặc sai lệch ánh sáng vì lý do thiết bị chụp đời cũ.
   
 * **B3.2. Chỉnh sửa và giữ tính chân thực:** 

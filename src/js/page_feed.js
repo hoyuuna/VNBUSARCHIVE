@@ -3439,6 +3439,10 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
     document.getElementById('tracker-header').innerText = 'Trạng thái ảnh';
     
     const isDoc = photo.is_documentary;
+    const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
+    const takenMs = photo.taken_at ? new Date(photo.taken_at).getTime() : NaN;
+    const createdMs = photo.created_at ? new Date(photo.created_at).getTime() : Date.now();
+    const isQualitySkipped = Boolean(isDoc && !Number.isNaN(takenMs) && !Number.isNaN(createdMs) && (createdMs - takenMs) > TWO_YEARS_MS);
     const warningEl = document.getElementById('tracker-warning');
     if (isDoc && !isDenied) {
         warningEl.classList.remove('hidden');
@@ -3484,14 +3488,14 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
     
     if (photo.status === 'pending_info') {
         qStatus = 'green';
-        qText = isDoc ? 'Miễn kiểm duyệt ảnh (Ảnh tư liệu)' : 'Kiểm duyệt ảnh hoàn tất';
+        qText = isQualitySkipped ? 'Miễn kiểm duyệt ảnh (Ảnh tư liệu)' : 'Kiểm duyệt ảnh hoàn tất';
         iStatus = 'yellow';
     } else if (photo.status === 'pending' || photo.status === 'pending_quality') {
         qStatus = 'yellow';
     } else if (isDenied) {
         if (failedStep === 'info') {
             qStatus = 'green';
-            qText = isDoc ? 'Miễn kiểm duyệt ảnh (Ảnh tư liệu)' : 'Kiểm duyệt ảnh hoàn tất';
+            qText = isQualitySkipped ? 'Miễn kiểm duyệt ảnh (Ảnh tư liệu)' : 'Kiểm duyệt ảnh hoàn tất';
             iStatus = 'red';
             iText = 'Từ chối thông tin ảnh';
         } else {

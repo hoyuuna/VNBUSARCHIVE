@@ -263,7 +263,11 @@ export async function onRequest(context) {
             throw vErr;
         }
 
-        // Documentary flag may still be inspected by staff, but always enters pending_info only if non-empty mod_note explains provenance
+        // Documentary photos still show documentary alert to admins, but only skip quality review if taken > 2 years before upload
+        const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
+        const takenTimeMs = metadata.taken_at ? new Date(metadata.taken_at).getTime() : NaN;
+        const canSkipQuality = Boolean(metadata.is_documentary && !Number.isNaN(takenTimeMs) && (Date.now() - takenTimeMs) > TWO_YEARS_MS);
+
         const { error: dbError } = await sbAdmin
             .from('photos')
             .insert({
@@ -272,7 +276,7 @@ export async function onRequest(context) {
                 license_plate: cleanPlate,
                 location: metadata.location,
                 note: metadata.note,
-                status: metadata.is_documentary ? 'pending_info' : 'pending_quality',
+                status: canSkipQuality ? 'pending_info' : 'pending_quality',
                 mod_note: metadata.mod_note || null,
                 is_documentary: metadata.is_documentary,
                 camera_model: metadata.camera_model,
