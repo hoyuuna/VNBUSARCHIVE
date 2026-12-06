@@ -874,7 +874,7 @@ Object.assign(window.app, {
                         input.style.lineHeight = '1';
 
                         const unitSpan = document.createElement('span');
-                        unitSpan.className = 'font-mono font-bold text-[10px] text-muted-foreground dark:text-gray-400 select-none pointer-events-none';
+                        unitSpan.className = 'font-mono font-bold text-[10px] text-muted-foreground select-none pointer-events-none';
                         unitSpan.style.lineHeight = '1';
                         unitSpan.innerText = unit;
 

@@ -803,8 +803,8 @@ app.map = {
             <div class="text-left w-full">
                 <div>${badge}</div>
                 <h3 class="font-bold text-lg text-foreground dark:text-white mb-2">${app.utils.escapeHtml(zone.name)}</h3>
-                <p class="text-sm text-foreground dark:text-gray-300 whitespace-pre-wrap">${app.utils.escapeHtml(cleanDesc || 'Không có mô tả.')}</p>
-                <p class="text-xs text-muted-foreground dark:text-gray-400 mt-3 leading-relaxed">${noteText}</p>
+                <p class="text-sm text-foreground whitespace-pre-wrap">${app.utils.escapeHtml(cleanDesc || 'Không có mô tả.')}</p>
+                <p class="text-xs text-muted-foreground mt-3 leading-relaxed">${noteText}</p>
             </div>
         `;
         
@@ -987,7 +987,7 @@ app.map = {
                     <div class="w-full border border-black dark:border-white rounded-md p-3">
                         <div class="flex items-baseline gap-2 mb-3">
                             <span class="text-2xl font-bold dark:text-white leading-none">${cur.temperature_2m}°C</span>
-                            <span class="text-base font-bold text-foreground dark:text-gray-300 leading-none">${condition}</span>
+                            <span class="text-base font-bold text-foreground leading-none">${condition}</span>
                         </div>
                         <div class="flex flex-wrap gap-4">
                             <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Tầm nhìn</span><span class="font-bold text-sm">${vis}</span></div>

@@ -1158,7 +1158,7 @@ Object.assign(window.app, {
                             return `
                                 <div class="${cardStyleClasses}" onclick="app.views.loadDetail('${p.id}')">
                                     <div class="w-full h-full bg-gray-500 flex flex-col items-center justify-center p-2 text-center text-white select-none">
-                                        <i class="fa-solid fa-clock-rotate-left text-xl text-gray-300 mb-1"></i>
+                                        <i class="fa-solid fa-clock-rotate-left text-xl text-muted-foreground mb-1"></i>
                                         <span class="font-bold text-xs tracking-wider">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
                                         <span class="text-[10px] text-gray-200 mt-0.5">Ảnh đã bị xóa</span>
                                     </div>
@@ -1171,7 +1171,7 @@ Object.assign(window.app, {
                             return `
                                 <div class="${cardStyleClasses}" onclick="app.views.loadDetail('${p.id}')">
                                     <div class="w-full h-full bg-gray-500 flex flex-col items-center justify-center p-2 text-center text-white select-none">
-                                        <i class="fa-solid fa-clock-rotate-left text-xl text-gray-300 mb-1"></i>
+                                        <i class="fa-solid fa-clock-rotate-left text-xl text-muted-foreground mb-1"></i>
                                         <span class="font-bold text-xs tracking-wider">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
                                         <span class="text-[10px] text-gray-200 mt-0.5">Ảnh không khả dụng</span>
                                     </div>
@@ -2535,14 +2535,14 @@ let currentRouteProvName = null;
                                     <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-2/3 sm:h-1/2 z-10"></div>
                                     <div class="relative w-full pt-20 sm:pt-24 p-4 sm:p-6 z-20 flex flex-col items-start justify-end pointer-events-none">
                                         <div class="text-left min-w-0 max-w-full pointer-events-auto">
-                                            <p class="text-[11px] sm:text-xs text-zinc-300 uppercase tracking-widest font-bold mb-1">${isCoach ? 'Xe khách' : 'Xe buýt'}</p>
+                                            <p class="text-[11px] sm:text-xs text-white/75 uppercase tracking-widest font-bold mb-1">${isCoach ? 'Xe khách' : 'Xe buýt'}</p>
                                             <h2 class="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">${app.utils.displayPlate(vehicle.license_plate)}</h2>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             ${topPhoto && topUploader ? `
-                            <div class="flex items-center gap-1.5 text-xs text-muted-foreground dark:text-zinc-400 mb-6 px-1 flex-wrap">
+                            <div class="flex items-center gap-1.5 text-xs text-muted-foreground mb-6 px-1 flex-wrap">
                                 <span>Ảnh mới nhất bởi</span>
                                 <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${topUploader.linkId}')">
                                     <img loading="lazy" decoding="async" src="${topUploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
@@ -3476,8 +3476,8 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
     let html = '';
     for (let i = 0; i < steps.length; i++) {
         const s = steps[i];
-        let subtextHtml = s.subtext ? `<div class="text-xs text-muted-foreground dark:text-zinc-400 mt-0.5">${s.subtext}</div>` : '';
-        let textColor = (s.status === 'green') ? 'text-green-600 dark:text-green-400 font-bold' : (s.status === 'yellow') ? 'text-yellow-600 dark:text-yellow-400 font-bold' : (s.status === 'red') ? 'text-red-600 dark:text-red-400 font-bold' : 'text-muted-foreground dark:text-zinc-500';
+        let subtextHtml = s.subtext ? `<div class="text-xs text-muted-foreground mt-0.5">${s.subtext}</div>` : '';
+        let textColor = (s.status === 'green') ? 'text-green-600 dark:text-green-400 font-bold' : (s.status === 'yellow') ? 'text-yellow-600 dark:text-yellow-400 font-bold' : (s.status === 'red') ? 'text-red-600 dark:text-red-400 font-bold' : 'text-muted-foreground ';
         let iconContent = `<i class="fa-solid ${s.icon} text-sm"></i>`;
         if (s.status === 'green') {
             iconContent = `<i class="fa-solid fa-check text-sm"></i>`;

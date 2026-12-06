@@ -330,8 +330,8 @@ Object.assign(window.app, {
                                         ${badges}
                                     </div>
                                 </div>
-                                <span class="text-[11px] font-bold text-muted-foreground block mb-2 dark:text-gray-500"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
-                                <p class="text-sm text-foreground leading-relaxed break-words whitespace-pre-wrap m-0 dark:text-gray-300">${app.utils.cleanText(c.content)}</p>
+                                <span class="text-[11px] font-bold text-muted-foreground block mb-2"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
+                                <p class="text-sm text-foreground leading-relaxed break-words whitespace-pre-wrap m-0">${app.utils.cleanText(c.content)}</p>
                                 ${toolbar}
                             </div>
                         </div>
@@ -366,8 +366,8 @@ Object.assign(window.app, {
                                     ${badges}
                                 </div>
                             </div>
-                            <span class="text-[10px] font-bold text-muted-foreground block mb-1 dark:text-gray-500"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(r.created_at).toLocaleString('vi-VN')}</span>
-                            <p class="text-xs text-foreground leading-relaxed break-words whitespace-pre-wrap m-0 dark:text-gray-300">${app.utils.cleanText(r.content)}</p>
+                            <span class="text-[10px] font-bold text-muted-foreground block mb-1"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i>${new Date(r.created_at).toLocaleString('vi-VN')}</span>
+                            <p class="text-xs text-foreground leading-relaxed break-words whitespace-pre-wrap m-0">${app.utils.cleanText(r.content)}</p>
                             ${toolbar}
                         </div>
                     </div>`;
@@ -477,7 +477,7 @@ Object.assign(window.app, {
                             created_at: new Date().toISOString(),
                             profiles: { username: app.username || 'Bạn', avatar_url: app.user.user_metadata?.avatar_url || '' }
                         }, []);
-                        const modifiedFakeHtml = fakeHtml.replace('<div class="flex justify-between items-start gap-3 bg-card border border-border', '<div id="'+fakeId+'" class="flex justify-between items-start gap-3 bg-card border border-border opacity-70').replace('</div>\n                                            <button', '<span class="text-[10px] text-blue-500 font-bold ml-2 italic">Đang gửi...</span></div>\n                                            <button');
+                        const modifiedFakeHtml = fakeHtml.replace('<div class="flex justify-between items-start gap-3 bg-card border border-border', '<div id="'+fakeId+'" class="flex justify-between items-start gap-3 bg-card border border-border opacity-70').replace('</div>\n <button', '<span class="text-[10px] text-blue-500 font-bold ml-2 italic">Đang gửi...</span></div>\n                                            <button');
                         if (listEl.innerHTML.includes('Chưa có bình luận')) listEl.innerHTML = '';
                         listEl.insertAdjacentHTML('afterbegin', modifiedFakeHtml);
                         input.value = '';

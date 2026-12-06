@@ -852,7 +852,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         const renderInfoValue = (el, items, clickHandler) => {
                             if (!el) return;
                             el.innerHTML = '';
-                            el.className = 'info-input text-foreground dark:text-gray-200 w-full flex items-center flex-wrap h-full min-h-[36px] py-1';
+                            el.className = 'info-input text-foreground w-full flex items-center flex-wrap h-full min-h-[36px] py-1';
                             el.onclick = null;
                             if (!items || items.length === 0) {
                                 el.innerText = '---';
@@ -863,7 +863,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 if (index > 0) {
                                     const sep = document.createElement('span');
                                     sep.textContent = ',';
-                                    sep.className = 'text-foreground dark:text-gray-400 mr-1.5 select-none';
+                                    sep.className = 'text-foreground mr-1.5 select-none';
                                     el.appendChild(sep);
                                 }
                                 const span = document.createElement('span');
@@ -1855,7 +1855,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     if (normalList.length === 0) {
                         html += `
                             <div class="text-center py-8 text-muted-foreground text-xs">
-                                <i class="fa-solid fa-route text-gray-300 text-2xl block mb-2"></i>
+                                <i class="fa-solid fa-route text-muted-foreground text-2xl block mb-2"></i>
                                 Không tìm thấy tuyến phù hợp. Bạn có thể nhấn <strong>"+ Tạo tuyến mới"</strong> ở trên để thêm tuyến này.
                             </div>
                         `;
@@ -3650,7 +3650,7 @@ window.app.routePath = {
             resultsEl.innerHTML = items.map(item => `
                 <div class="filter-item text-xs p-2.5 hover:bg-accent dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 dark:border-zinc-800 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
                     <p class="font-bold text-foreground dark:text-white truncate w-full"><i class="fa-solid fa-location-dot text-muted-foreground mr-1.5 text-[11px]"></i>${app.utils.escapeHtml(item.name)}</p>
-                    <p class="text-[10px] text-muted-foreground dark:text-zinc-400 truncate w-full">${app.utils.escapeHtml(item.display_name)}</p>
+                    <p class="text-[10px] text-muted-foreground truncate w-full">${app.utils.escapeHtml(item.display_name)}</p>
                 </div>
             `).join('');
         } catch(e) {
@@ -3894,7 +3894,7 @@ window.app.routePath = {
                 <div class="route-custom-popup p-2.5 font-sans bg-card dark:bg-[#18181b] text-foreground dark:text-white rounded border border-black dark:border-white">
                     <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${isWaypoint ? '#a1a1aa' : routeColor};">${badgeTitle}</div>
                     <div class="text-xs font-bold mt-1 text-foreground dark:text-white">${app.utils.escapeHtml(stop.name)}</div>
-                    <div class="text-[10px] text-muted-foreground dark:text-zinc-400 mt-1"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Kéo thả icon trên map để đổi vị trí</div>
+                    <div class="text-[10px] text-muted-foreground mt-1"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Kéo thả icon trên map để đổi vị trí</div>
                 </div>
             `, { closeButton: false });
         });

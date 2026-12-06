@@ -672,7 +672,7 @@ Object.assign(window.app, {
                                                         <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
                                                         <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
                                                     </div>
-                                                    <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-white/80 dark:bg-[#111113]/80 flex items-center justify-center text-xs text-muted-foreground dark:text-gray-400">
+                                                    <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-white/80 dark:bg-[#111113]/80 flex items-center justify-center text-xs text-muted-foreground">
                                                         <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang phân tích sáng...
                                                     </div>
                                                 </div>
@@ -695,8 +695,8 @@ Object.assign(window.app, {
                                                         <div id="adm-hist-high-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
                                                     </div>
                                                 </div>
-                                                <div id="adm-hist-diag-${p.id}" class="mt-2 text-center text-[11px] font-bold text-foreground dark:text-gray-300"></div>
-                                                <div id="adm-hist-color-diag-${p.id}" class="mt-1 text-center text-[11px] font-bold text-foreground dark:text-gray-300"></div>
+                                                <div id="adm-hist-diag-${p.id}" class="mt-2 text-center text-[11px] font-bold text-foreground"></div>
+                                                <div id="adm-hist-color-diag-${p.id}" class="mt-1 text-center text-[11px] font-bold text-foreground"></div>
                                             </div>
 
                                             ${p.mod_note ? `<div class="mt-2 p-2.5 bg-muted dark:bg-zinc-900 border border-black dark:border-white rounded-md"><span class="block text-xs font-bold text-foreground dark:text-white mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Note dành cho kiểm duyệt (Không công khai):</span><div class="text-xs text-foreground dark:text-white font-mono leading-relaxed whitespace-pre-wrap">${app.utils.escapeHtml(p.mod_note)}</div></div>` : ''}
@@ -747,7 +747,7 @@ Object.assign(window.app, {
                                                             <div class="custom-cb-box shrink-0 shadow-sm">
                                                                 <i class="fa-solid fa-check"></i>
                                                             </div>
-                                                            <span class="text-xs font-semibold text-foreground dark:text-gray-200 group-hover:text-foreground dark:group-hover:text-white transition leading-relaxed pt-0.5 ml-1">Chụp trong xe</span>
+                                                            <span class="text-xs font-semibold text-foreground group-hover:text-foreground dark:group-hover:text-white transition leading-relaxed pt-0.5 ml-1">Chụp trong xe</span>
                                                         </label>
                                                     </div>
                                                 </div>
@@ -2098,21 +2098,21 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <div class="font-bold text-foreground dark:text-white flex items-center justify-between mb-1">
                                                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-right text-[10px] text-teal-600"></i> Chiều đi:</span>
                                                         <div class="flex items-center gap-2">
-                                                            <span class="text-muted-foreground dark:text-zinc-400 text-[10px] font-bold">${fwdLen} điểm dừng</span>
+                                                            <span class="text-muted-foreground text-[10px] font-bold">${fwdLen} điểm dừng</span>
                                                             <span class="text-[10px] font-semibold text-teal-600 dark:text-teal-400 opacity-80 group-hover:opacity-100 flex items-center gap-1"><i class="fa-solid fa-map"></i> Xem bản đồ</span>
                                                         </div>
                                                     </div>
-                                                    <div class="text-[11px] text-foreground dark:text-zinc-300 truncate">${app.utils.escapeHtml(fwdTerm)}</div>
+                                                    <div class="text-[11px] text-foreground truncate">${app.utils.escapeHtml(fwdTerm)}</div>
                                                 </div>
                                                 <div onclick="app.admin.previewRoutePath('${r.id}', 'return')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-black dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều về">
                                                     <div class="font-bold text-foreground dark:text-white flex items-center justify-between mb-1">
                                                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-left text-[10px] text-teal-600"></i> Chiều về:</span>
                                                         <div class="flex items-center gap-2">
-                                                            <span class="text-muted-foreground dark:text-zinc-400 text-[10px] font-bold">${retLen} điểm dừng</span>
+                                                            <span class="text-muted-foreground text-[10px] font-bold">${retLen} điểm dừng</span>
                                                             <span class="text-[10px] font-semibold text-teal-600 dark:text-teal-400 opacity-80 group-hover:opacity-100 flex items-center gap-1"><i class="fa-solid fa-map"></i> Xem bản đồ</span>
                                                         </div>
                                                     </div>
-                                                    <div class="text-[11px] text-foreground dark:text-zinc-300 truncate">${app.utils.escapeHtml(retTerm)}</div>
+                                                    <div class="text-[11px] text-foreground truncate">${app.utils.escapeHtml(retTerm)}</div>
                                                 </div>
                                             </div>
 
@@ -2442,7 +2442,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                             app.admin.commentsData.page = 1;
                             content.innerHTML = `
                             <div class="col-span-full">
-                                <h3 class="font-bold mb-4 uppercase tracking-widest text-sm text-muted-foreground">Quản lý bình luận toàn hệ thống</h3>
+                                <h3 class="font-bold mb-4 uppercase tracking-widest text-sm text-foreground">Quản lý bình luận toàn hệ thống</h3>
                                 <div class="overflow-x-auto border border-border rounded-md">
                                     <table class="w-full text-left text-sm">
                                         <thead class="bg-card border-b border-border text-foreground uppercase text-[11px] tracking-wider">
