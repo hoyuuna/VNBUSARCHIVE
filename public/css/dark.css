@@ -198,19 +198,6 @@ circle[fill="white"] { fill: #09090b !important; }
     color: #e9d5ff !important;
 }
 
-#denial-improvement-box { background-color: var(--card) !important; border-color: var(--border) !important; }
-#denial-improvement-box summary > div.bg-gradient-to-r {
-    background: linear-gradient(to right, rgba(236, 72, 153, 0.14), rgba(59, 130, 246, 0.14)) !important;
-}
-#denial-improvement-box[open] summary i { color: var(--foreground) !important; }
-#denial-improvement-box[open] summary span {
-    background-image: none !important;
-    -webkit-background-clip: border-box !important;
-    background-clip: border-box !important;
-    -webkit-text-fill-color: var(--foreground) !important;
-    color: var(--foreground) !important;
-}
-
 /* Soften white third-party footer badges on dark background */
 footer .dmca-badge-wrapper,
 footer div:has(> .trustpilot-widget) {

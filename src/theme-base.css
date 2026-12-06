@@ -955,7 +955,6 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 }
 #denial-discord-box a:hover { background-color: var(--primary-glass-bg-hover) !important; }
 #denial-discord-box a i { color: var(--primary-foreground) !important; }
-#denial-improvement-box:not([open]) { border: 1px solid var(--border) !important; background-color: var(--muted) !important; box-shadow: var(--shadow-sm) !important; }
 
 #home-supporters-action-card {
     background-color: var(--primary-glass-bg) !important;

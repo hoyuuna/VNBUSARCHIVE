@@ -1727,13 +1727,13 @@ Object.assign(window.app, {
                                 let html = '<div class="space-y-3">';
                                 codes.forEach(c => {
                                     const titleStr = fullReasons[c] ? `LỖI [${c}]: ${fullReasons[c]}` : `LỖI [${c}]:`;
-                                    html += `<div class="bg-card p-3.5 md:p-4 rounded-xl border border-border shadow-inner">
+                                    html += `<div class="bg-card p-3.5 md:p-4 rounded-xl border border-border">
                                                 <span class="text-sm font-bold text-foreground block mb-2 leading-snug">${titleStr}</span>
                                                 <p class="text-[13px] text-foreground leading-relaxed">${suggestionsMap[c]}</p>
                                              </div>`;
                                 });
                                 html += '</div>';
-                                html += '<p class="text-[11px] text-muted-foreground italic mt-4 flex items-start gap-1.5"><i class="fa-solid fa-circle-info mt-0.5"></i> <span>Đây là góp ý tự động, có thể sẽ không phản ánh thực tế tình trạng ảnh. Vui lòng chỉ sử dụng để tham khảo.</span></p>';
+                                html += '<p class="text-[11px] text-muted-foreground mt-4 flex items-start gap-1.5"><i class="fa-solid fa-circle-info mt-0.5 text-muted-foreground"></i> <span>Đây là góp ý tự động, có thể sẽ không phản ánh thực tế tình trạng ảnh. Vui lòng chỉ sử dụng để tham khảo.</span></p>';
                                 suggestContent.innerHTML = html;
                                 suggestBox.removeAttribute('open');
                                 suggestBox.classList.remove('hidden');
