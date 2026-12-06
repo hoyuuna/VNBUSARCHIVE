@@ -20,6 +20,7 @@
     const CELL = 2; // 2x2 CSS px pixel grid
     const HEADER_H = 116; // Only cover top floating header strip
     const TARGET_IDS = [
+        'vnb-sidebar',
         'vnb-sidebar-pill',
         'vnb-floating-search',
         'vnb-floating-upload',
@@ -139,10 +140,13 @@
         if (document.body.classList.contains('auth-view-active')) return [];
         const boxes = [];
         for (let i = 0; i < TARGET_IDS.length; i++) {
-            const el = document.getElementById(TARGET_IDS[i]);
+            const id = TARGET_IDS[i];
+            // Only accumulate snow on #vnb-sidebar on desktop (>= 1024px) where it floats alongside content
+            if (id === 'vnb-sidebar' && (window.innerWidth < 1024 || !document.body.classList.contains('vnb-sidebar-open'))) continue;
+            const el = document.getElementById(id);
             if (!el || !isElementVisible(el)) continue;
             const rect = el.getBoundingClientRect();
-            if (rect.width < 10 || rect.height < 10 || rect.top < -5 || rect.top > HEADER_H - 12) continue;
+            if (rect.width < 10 || rect.height < 10 || rect.right < 10 || rect.top < -5 || rect.top > HEADER_H - 12) continue;
             const cs = window.getComputedStyle(el);
             const maxR = Math.min(rect.width * 0.5, rect.height * 0.5);
             const rTL = Math.min(maxR, parseFloat(cs.borderTopLeftRadius) || 0);
