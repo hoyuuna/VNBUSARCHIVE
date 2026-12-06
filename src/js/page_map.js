@@ -964,7 +964,7 @@ app.map = {
         document.getElementById('map-loc-sun-btn').classList.remove('!bg-card', '!text-foreground');
         
         const weatherContainer = document.getElementById('map-loc-weather-data');
-        weatherContainer.innerHTML = '<span class="text-muted-foreground">Đang tải dữ liệu thời tiết...</span>';
+        weatherContainer.innerHTML = '<span class="text-muted-foreground"><span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải dữ liệu thời tiết...</span>';
         
         try {
             const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,visibility`);

@@ -1502,7 +1502,7 @@ Object.assign(window.app, {
                         return;
                     }
                     const _dotsSm = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
-                    document.getElementById('detail-title').innerHTML = `${_dotsSm} <span class="ml-1.5">Đang tải dữ liệu...</span>`;
+                    document.getElementById('detail-title').innerHTML = '<span class="tracker-dots text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
                     document.getElementById('crumb-model').innerHTML = _dotsSm;
                     const btnToggleEdit = document.getElementById('btn-toggle-edit');
                     if (btnToggleEdit) btnToggleEdit.disabled = true;
@@ -1539,16 +1539,36 @@ Object.assign(window.app, {
                     const infoNoteDisplay = document.getElementById('info-note-display');
                     if (infoNoteDisplay) infoNoteDisplay.innerHTML = _dotsSm;
                     const infoDateEl = document.getElementById('info-date');
-                    if (infoDateEl) infoDateEl.value = '';
-                    ['info-plate', 'info-operator', 'info-route', 'info-model', 'info-location', 'info-note', 'info-camera', 'info-exif-params'].forEach(id => {
+                    if (infoDateEl) {
+                        infoDateEl.value = '';
+                        infoDateEl.classList.add('hidden');
+                        const wrap = infoDateEl.parentElement;
+                        if (wrap && !wrap.querySelector('.cell-loading-dots')) {
+                            wrap.insertAdjacentHTML('beforeend', `<span class="cell-loading-dots info-input flex items-center text-muted-foreground pointer-events-none" aria-hidden="true">${_dotsSm}</span>`);
+                        }
+                    }
+                    const trInfoDateLoading = document.getElementById('tr-info-date');
+                    if (trInfoDateLoading) trInfoDateLoading.style.display = '';
+                    ['info-plate', 'info-operator', 'info-route', 'info-model', 'info-location', 'info-camera', 'info-exif-params'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) {
                             el.value = '';
-                            el.placeholder = 'Đang tải...';
+                            el.placeholder = '';
                             el.disabled = false;
                             delete el.dataset.oldValue;
+                            el.classList.add('hidden');
+                            const wrap = el.parentElement;
+                            if (wrap && !wrap.querySelector('.cell-loading-dots')) {
+                                wrap.insertAdjacentHTML('beforeend', `<span class="cell-loading-dots info-input flex items-center text-muted-foreground pointer-events-none" aria-hidden="true">${_dotsSm}</span>`);
+                            }
                         }
                     });
+                    const infoNoteEl = document.getElementById('info-note');
+                    if (infoNoteEl) {
+                        infoNoteEl.value = '';
+                        infoNoteEl.disabled = false;
+                        delete infoNoteEl.dataset.oldValue;
+                    }
                     const opRow = document.getElementById('info-operator-row');
                     if (opRow) opRow.classList.remove('hidden');
                     const historyList = document.getElementById('history-list');
@@ -1871,7 +1891,13 @@ Object.assign(window.app, {
                     const elInfoDate = document.getElementById('info-date');
                     const elInfoCamera = document.getElementById('info-camera');
                     const elInfoExif = document.getElementById('info-exif-params');
-                    [elInfoPlate, elInfoOperator, elInfoRoute, elInfoModel, elInfoLocation, elInfoNote, elInfoCamera, elInfoExif].forEach(el => { if (el) el.placeholder = ''; });
+                    document.querySelectorAll('#detail .cell-loading-dots').forEach(el => el.remove());
+                    [elInfoPlate, elInfoDate, elInfoOperator, elInfoRoute, elInfoModel, elInfoLocation, elInfoCamera, elInfoExif].forEach(el => {
+                        if (el) {
+                            el.placeholder = '';
+                            el.classList.remove('hidden');
+                        }
+                    });
                     if (elInfoPlate) elInfoPlate.value = photo.license_plate;
                     if (elInfoOperator) elInfoOperator.value = snapshot.operator || 'Đã bị xóa';
                     if (elInfoType) {

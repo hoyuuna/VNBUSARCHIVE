@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796527344787" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796527504947" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2032,7 +2032,7 @@ html.theme-dark .ct-icon {
             if (stored === 'system') {
                 theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796527344787" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796527504947" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -4187,7 +4187,7 @@ html.theme-dark .ct-icon {
                 <div class="flex flex-col lg:flex-row gap-6">
                     <div class="w-full lg:w-2/3">
                         <div class="mb-4">
-                            <h2 id="detail-title" class="text-2xl font-bold uppercase text-foreground tracking-tight"><span class="tracker-dots tracker-dots-sm text-muted-foreground mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải dữ liệu...</h2>
+                            <h2 id="detail-title" class="text-2xl font-bold uppercase text-foreground tracking-tight"><span class="tracker-dots text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                         </div>
 
                         <div class="bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
@@ -6121,7 +6121,7 @@ html.theme-dark .ct-icon {
                             </div>
 
                             <div id="my-photos-grid" class="profile-photo-grid">
-                                <p class="text-xs text-muted-foreground">Đang tải...</p>
+                                <p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải...</p>
                             </div>
                             
                             <div id="profile-load-more-container" class="mt-6 flex justify-center hidden">
@@ -6131,7 +6131,7 @@ html.theme-dark .ct-icon {
                             <div id="my-requests-section" class="hidden mt-10">
                                 <h4 class="font-bold text-sm uppercase mb-3 text-foreground">Yêu cầu của bạn</h4>
                                 <div id="my-requests-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                                    <p class="text-xs text-muted-foreground col-span-full">Đang tải...</p>
+                                    <p class="text-xs text-muted-foreground col-span-full"><span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải...</p>
                                 </div>
 
                             </div>
@@ -6145,7 +6145,7 @@ html.theme-dark .ct-icon {
                             <div id="acc-liked-section" class="hidden">
                                 <h4 class="font-bold text-sm uppercase mt-10 mb-3 text-foreground">Ảnh đã thích</h4>
                                 <div id="liked-photos-grid" class="profile-photo-grid">
-                                    <p class="text-xs text-muted-foreground">Đang tải...</p>
+                                    <p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải...</p>
                                 </div>
                             </div>
                             </div> <!-- /profile-auth-only-content -->
@@ -6642,7 +6642,7 @@ html.theme-dark .ct-icon {
                             <div id="map-loc-weather" class="text-xs text-foreground mt-4">
                                 <div class="text-[10px] font-bold text-muted-foreground mb-2 uppercase tracking-wider">Thời tiết</div>
                                 <div class="flex flex-wrap gap-x-4 gap-y-2" id="map-loc-weather-data">
-                                    <span class="text-muted-foreground">Đang tải dữ liệu...</span>
+                                    <span class="text-muted-foreground"><span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải dữ liệu...</span>
                                 </div>
                             </div>
 
@@ -8602,7 +8602,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.879973e325f2.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.714e3e751b46.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

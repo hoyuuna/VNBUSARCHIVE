@@ -233,7 +233,7 @@ Object.assign(window.app, {
                     container.classList.add('hidden');
                     tocBox.classList.add('hidden');
                     loading.classList.remove('hidden');
-                    document.getElementById('help-breadcrumb-title').innerText = "Đang tải...";
+                    document.getElementById('help-breadcrumb-title').innerHTML = '<span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
                     try {
                         let item = app.help.data.find(h => h.id === id);
                         if (!item) {

@@ -4173,7 +4173,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                         cardEl.style.pointerEvents = 'none';
                     }
                     window.scrollTo({ top: currentScrollY, behavior: 'instant' });
-                    btn.innerText = "Đang tải lên CDN..."; btn.disabled = true; btn.classList.add('btn-loading');
+                    btn.innerHTML = '<span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải lên CDN...'; btn.disabled = true; btn.classList.add('btn-loading');
                     try {
                         const plateEl = document.getElementById(`adm-p-plate-${id}`);
                         const plate = plateEl ? plateEl.value.trim() : (app.admin.originalData?.['photo_' + id]?.plate || '');

@@ -729,7 +729,7 @@ changePassword: async () => {
                     const actions = document.getElementById('captcha-actions');
                     const status = document.getElementById('captcha-status');
                     actions.classList.add('hidden');
-                    status.innerText = "Đang tải lại...";
+                    status.innerHTML = '<span class="tracker-dots tracker-dots-xs mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải lại...';
                     status.className = "text-xs font-bold text-muted-foreground mt-2 h-4 text-center";
                     if (window.turnstile && app.captcha.widgetId !== null) {
                         window.turnstile.reset(app.captcha.widgetId);
