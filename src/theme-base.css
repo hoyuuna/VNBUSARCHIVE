@@ -523,9 +523,12 @@ button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none 
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600) { background-color: var(--tone-teal) !important; border-color: var(--tone-teal-border) !important; color: #ffffff !important; }
 :is(button, a):is(.bg-teal-500, .bg-teal-600, .bg-cyan-500, .bg-cyan-600):not(:disabled):hover { background-color: var(--tone-teal-hover) !important; }
 
-/* Universal Frosted-Glass Guarantee for ALL Buttons (everywhere, any color or transparent) */
+/* Frosted-Glass Guarantee for Actual Button-Shaped Controls ONLY (never transparent / borderless icon or text buttons) */
 :is(
-    button,
+    button.border,
+    button.bg-black,
+    button[class^="bg-"]:not(.bg-transparent),
+    button[class*=" bg-"]:not(.bg-transparent),
     a.border,
     a.bg-black,
     a[class^="bg-"]:not(.bg-transparent),
@@ -541,7 +544,7 @@ button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none 
     #home-supporters-action-card,
     .filter-menu .filter-item,
     .suggestion-box .suggestion-item
-):not(.dots) {
+):not(.dots):not(.bg-transparent):not(.border-0):not(footer *):not(#page-search-box button):not(.underline) {
     -webkit-backdrop-filter: var(--glass-blur) !important;
     backdrop-filter: var(--glass-blur) !important;
 }
