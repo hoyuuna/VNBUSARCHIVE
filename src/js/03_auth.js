@@ -507,6 +507,7 @@ changePassword: async () => {
                     if (!app.user) return;
                     const newName = document.getElementById('set-new-username').value.trim();
                     if (!newName) return app.ui.showAlert("Vui lòng nhập Tên hiển thị mới.");
+                    if (app.username && newName === app.username) return app.ui.showAlert("Tên hiển thị mới đang trùng với tên hiện tại của bạn.");
                     if (!app.utils.isValidUsername(newName)) return app.ui.showAlert("Tên hiển thị từ 3 đến 20 ký tự, chỉ gồm chữ cái, số và dấu cách (không chứa ký tự đặc biệt, kí hiệu hay emoji).");
                     const lowerNewName = newName.toLowerCase();
                     if (lowerNewName === 'người dùng bị cấm' || lowerNewName === 'nguoi dung bi cam' || lowerNewName.includes('bị cấm') || lowerNewName.includes('bi cam')) {
@@ -532,8 +533,10 @@ changePassword: async () => {
                                 }
                                 app.username = newName; 
                                 app.toast.show('success', 'Thành công', 'Đổi Tên hiển thị thành công!');
-                                document.getElementById('set-new-username').value = '';
-                                document.getElementById('nav-username').innerText = newName;
+                                const usernameInput = document.getElementById('set-new-username');
+                                if (usernameInput) usernameInput.value = newName;
+                                const navUsernameEl = document.getElementById('nav-username');
+                                if (navUsernameEl) navUsernameEl.innerText = newName;
                                 app.views.loadAccount();
                             } catch (err) {
                                 app.ui.showAlert("Lỗi: " + err.message);

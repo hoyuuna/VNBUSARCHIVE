@@ -92,11 +92,16 @@ Object.assign(window.app, {
                             const currentEmailEl = document.getElementById('set-current-email');
                             if (currentEmailEl) currentEmailEl.innerText = app.user.email;
                         }
+                        const usernameInput = document.getElementById('set-new-username');
+                        if (usernameInput && app.username) usernameInput.value = app.username;
                         app.settings.switchTab(targetTab || 'preference');
                         app.settings.loadIdentities();
                         const avatarImg = document.getElementById('set-avatar-img');
                         try {
-                            const { data: profile } = await window.sb.from('profiles').select('avatar_url, preferences').eq('id', app.user.id).single();
+                            const { data: profile } = await window.sb.from('profiles').select('username, avatar_url, preferences').eq('id', app.user.id).single();
+                            if (usernameInput) {
+                                usernameInput.value = (profile && profile.username) ? profile.username : (app.username || '');
+                            }
                             if (profile && profile.avatar_url) {
                                 const safeUrl = profile.avatar_url.replace(/"/g, '');
                                 avatarImg.src = app.utils.getProxiedUrl(safeUrl, 'avatar.jpg', 'avatar');
@@ -146,6 +151,12 @@ Object.assign(window.app, {
                             btn.classList.add(...activeClasses);
                             content.classList.remove('hidden');
                             content.classList.add('block');
+                            if (t === 'profile') {
+                                const usernameInput = document.getElementById('set-new-username');
+                                if (usernameInput && !usernameInput.value && app.username) {
+                                    usernameInput.value = app.username;
+                                }
+                            }
                             if (t === 'preference') {
                                 app.preference.tempSelection = app.preference.current || 'both';
                                 app.preference.updateUI();
