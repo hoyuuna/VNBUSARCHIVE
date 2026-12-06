@@ -1514,6 +1514,7 @@ Object.assign(window.app, {
                         imgEl.removeAttribute('src'); 
                         const wrapper = imgEl.closest('.img-wrapper');
                         if (wrapper) {
+                            wrapper.classList.add('min-h-[260px]');
                             const errorBox = wrapper.querySelector('.img-error');
                             const spinner = wrapper.querySelector('.img-spinner');
                             if (errorBox) errorBox.classList.add('hidden');
@@ -1824,8 +1825,14 @@ Object.assign(window.app, {
                             errBox2.classList.add('hidden');
                         }
                         if (spinner2) spinner2.style.display = 'flex';
-                        imgEl.onload = () => app.utils.handleImgLoad(imgEl);
-                        imgEl.onerror = () => app.utils.handleImgError(imgEl);
+                        imgEl.onload = () => {
+                            if (wrapper2) wrapper2.classList.remove('min-h-[260px]');
+                            app.utils.handleImgLoad(imgEl);
+                        };
+                        imgEl.onerror = () => {
+                            if (wrapper2) wrapper2.classList.add('min-h-[260px]');
+                            app.utils.handleImgError(imgEl);
+                        };
                         imgEl.crossOrigin = "anonymous";
                         imgEl.src = proxyUrl;
                         imgEl.alt = `Hình ảnh xe buýt ${app.utils.displayPlate(photo.license_plate)} - ${snapshot.operator || 'Đã bị xóa'}`;

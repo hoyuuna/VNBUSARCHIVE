@@ -4195,13 +4195,13 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div class="bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
-                            <!-- KHUNG ẢNH CHI TIẾT SỬ DỤNG SKELETON -->
-                            <div class="img-wrapper relative w-full aspect-[3/2] bg-muted rounded-md overflow-hidden">
+                            <!-- KHUNG ẢNH CHI TIẾT TỰ CO GIÃN THEO TỈ LỆ ẢNH -->
+                            <div id="detail-img-wrapper" class="img-wrapper relative w-full min-h-[260px] bg-muted rounded-md overflow-hidden">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground">
                                     <i class="fa-solid fa-circle-notch fa-spin text-4xl"></i>
                                 </div>
 
-                                <img id="detail-img" src="" crossorigin="anonymous" class="absolute inset-0 w-full h-full object-contain opacity-0 transition-all duration-300 block">
+                                <img id="detail-img" src="" crossorigin="anonymous" class="relative z-10 w-full h-auto block opacity-0 transition-opacity duration-300">
 
                                 <div class="img-error absolute inset-0 hidden flex-col items-center justify-center p-6 text-center bg-card">
                                     <i class="fa-solid fa-image-slash text-red-400 text-5xl mb-4"></i>
