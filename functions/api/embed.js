@@ -1,15 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
+import { escapeHtmlAttr, isBannedProfile, INTERNAL_SB_OPTS } from '../../src/api-security.js';
 
+const CANONICAL_BASE = 'https://www.vnbusarchive.io.vn';
 const DEFAULT_TITLE = 'VNBUSARCHIVE';
 const DEFAULT_DESCRIPTION = 'Dự án lưu trữ ảnh xe buýt phi lợi nhuận';
 const DEFAULT_IMAGE = '';
 
-const escapeHtml = (value) => String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-const escapeAttr = escapeHtml;
+const escapeHtml = escapeHtmlAttr;
+const escapeAttr = escapeHtmlAttr;
 
 const cleanLicensePlateForDisplay = (plate) => {
     if (!plate) return '';
@@ -52,16 +50,21 @@ const normalizePlate = (plate) => {
     return decoded.replace(/[^A-Z0-9.-]/gi, '').toUpperCase();
 };
 
-const getImageProxyUrl = (url, filename = 'image.jpg') => {
-    if (!url) return DEFAULT_IMAGE;
-    return String(url);
+const getImageProxyUrl = (url) => {
+    if (!url || typeof url !== 'string') return DEFAULT_IMAGE;
+    try {
+        const u = new URL(url);
+        return u.protocol === 'https:' ? u.toString() : DEFAULT_IMAGE;
+    } catch {
+        return DEFAULT_IMAGE;
+    }
 };
 
 const createSupabase = (env) => {
     if (!env.SUPABASE_URL) return null;
-    const key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY || env.SUPABASE_ANON_KEY;
+    const key = env.SUPABASE_KEY || env.SUPABASE_ANON_KEY;
     if (!key) return null;
-    return createClient(env.SUPABASE_URL, key);
+    return createClient(env.SUPABASE_URL, key, INTERNAL_SB_OPTS);
 };
 
 const fetchPhotoEmbed = async (photoId, baseUrl, env) => {
@@ -70,12 +73,12 @@ const fetchPhotoEmbed = async (photoId, baseUrl, env) => {
 
     const { data, error } = await supabase
         .from('photos')
-        .select('id, url, license_plate, operator, route_no, type, location, note, taken_at, vehicles(model), profiles(username)')
+        .select('id, url, license_plate, operator, route_no, type, location, vehicles(model), profiles(username, ban_status)')
         .eq('id', photoId)
         .eq('status', 'approved')
         .maybeSingle();
 
-    if (error || !data) return null;
+    if (error || !data || isBannedProfile(data.profiles)) return null;
 
     const displayPlate = cleanLicensePlateForDisplay(data.license_plate);
     const operator = data.operator || 'Đã bị xóa';
@@ -151,16 +154,17 @@ const fetchVehicleEmbed = async (plate, baseUrl, env) => {
     };
 };
 
+// Use callback replacer so `$'`, `$&`, `$1` inside DB text cannot splice raw HTML
 const setTitle = (html, title) => html.replace(
     /<title\b[^>]*>[\s\S]*?<\/title>/i,
-    `<title id="meta-title">${escapeHtml(title)}</title>`
+    () => `<title id="meta-title">${escapeHtml(title)}</title>`
 );
 
 const setMetaContent = (html, id, value) => {
     const escaped = escapeAttr(value);
     return html.replace(
         new RegExp(`(<meta\\b(?=[^>]*\\bid=["']${id}["'])[^>]*\\bcontent=["'])(?:[^"']*)(["'])`, 'i'),
-        `$1${escaped}$2`
+        (_, pre, post) => `${pre}${escaped}${post}`
     );
 };
 
@@ -168,7 +172,7 @@ const setMetaAttribute = (html, id, attribute, value) => {
     const escaped = escapeAttr(value);
     return html.replace(
         new RegExp(`(<meta\\b(?=[^>]*\\bid=["']${id}["'])[^>]*\\b${attribute}=["'])(?:[^"']*)(["'])`, 'i'),
-        `$1${escaped}$2`
+        (_, pre, post) => `${pre}${escaped}${post}`
     );
 };
 
@@ -176,7 +180,7 @@ const setCanonical = (html, url) => {
     const escaped = escapeAttr(url);
     return html.replace(
         /(<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["'])(?:[^"']*)(["'])/i,
-        `$1${escaped}$2`
+        (_, pre, post) => `${pre}${escaped}${post}`
     );
 };
 
@@ -217,26 +221,21 @@ export async function onRequest(context) {
 
     try {
         const requestUrl = new URL(request.url);
-        const protocol = request.headers.get('x-forwarded-proto') || 'https';
-        let host = request.headers.get('host') || requestUrl.host;
-        if (host === 'vnbusarchive.io.vn') {
-            host = 'www.vnbusarchive.io.vn';
-        }
-        const baseUrl = `${protocol}://${host}`;
+        const baseUrl = CANONICAL_BASE;
 
         const type = requestUrl.searchParams.get('type');
         const id = requestUrl.searchParams.get('id');
         const plate = normalizePlate(requestUrl.searchParams.get('plate') || '');
 
-        let meta = defaultMetaFor(baseUrl);
+        const metaPromise = (type === 'photo' && /^\d{1,15}$/.test(id || ''))
+            ? fetchPhotoEmbed(id, baseUrl, env)
+            : (type === 'vehicle' && plate ? fetchVehicleEmbed(plate, baseUrl, env) : Promise.resolve(null));
 
-        if (type === 'photo' && /^\d+$/.test(id || '')) {
-            meta = await fetchPhotoEmbed(id, baseUrl, env) || meta;
-        } else if (type === 'vehicle' && plate) {
-            meta = await fetchVehicleEmbed(plate, baseUrl, env) || meta;
-        }
-
-        const indexResponse = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
+        const [fetchedMeta, indexResponse] = await Promise.all([
+            metaPromise,
+            env.ASSETS.fetch(new Request(new URL('/index.html', request.url), { method: 'GET' }))
+        ]);
+        const meta = fetchedMeta || defaultMetaFor(baseUrl);
         const indexHtml = await indexResponse.text();
 
         const html = applyMeta(indexHtml, meta);

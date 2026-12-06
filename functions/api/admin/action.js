@@ -1,95 +1,59 @@
 import { createClient } from '@supabase/supabase-js';
-function validateOriginAndReferer(request) {
-    const referer = request.headers.get('referer') || '';
-    const origin = request.headers.get('origin') || '';
-    const host = request.headers.get('host') || '';
-    const isProduction = host.includes('vnbusarchive.io.vn');
-    
-    if (!isProduction) return true;
-    if (!origin && !referer) return false;
-    
-    function checkDomain(str) {
-        if (!str) return false;
-        try {
-            const u = new URL(str);
-            return u.hostname === 'vnbusarchive.io.vn' || u.hostname.endsWith('.vnbusarchive.io.vn');
-        } catch (e) {
-            return false;
-        }
-    }
-    return checkDomain(origin) || checkDomain(referer);
-}
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    isBannedProfile,
+    parsePositiveSafeInt,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../../src/api-security.js';
 
+const ALLOWED_ACTIONS = new Set(['approve', 'deny', 'recheck_quality']);
 
 export async function onRequestPost(context) {
     const { request, env } = context;
-    
-    if (!env.SUPABASE_URL || !env.SUPABASE_KEY) {
-        return new Response(JSON.stringify({ error: 'Server misconfiguration' }), { status: 500 });
+
+    if (!validateOriginAndReferer(request)) {
+        return jsonRes({ error: 'Forbidden' }, 403);
     }
-    
+
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+        return jsonRes({ error: 'Server misconfiguration' }, 500);
+    }
+
     try {
-        const authHeader = request.headers.get('Authorization');
-        if (!authHeader) {
-            return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-        }
-        
-        const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-        if (!token || token === 'undefined' || token === 'null') {
-            return new Response(JSON.stringify({ error: 'Phiên đăng nhập đã hết hạn, vui lòng tải lại trang hoặc đăng nhập lại.' }), { status: 401 });
+        const token = getBearerToken(request);
+        if (!token) {
+            return jsonRes({ error: 'Phiên đăng nhập đã hết hạn, vui lòng tải lại trang hoặc đăng nhập lại.' }, 401);
         }
 
-        const fallbackBase = 'https://vnbusarchive-middle-api.nghoanganhtuann.workers.dev';
-        let activeSupabaseUrl = env.SUPABASE_URL || fallbackBase;
-        const makeClients = (baseUrl) => {
-            const clientHeaders = {
-                Authorization: `Bearer ${token}`,
-                Origin: 'https://vnbusarchive.io.vn',
-                Referer: 'https://vnbusarchive.io.vn/',
-                'x-vnba-source': 'pages-internal'
-            };
-            const userClient = createClient(baseUrl, env.SUPABASE_KEY, {
-                global: { headers: clientHeaders },
-                auth: { persistSession: false }
-            });
-            const adminClient = env.SUPABASE_SERVICE_ROLE_KEY
-                ? createClient(baseUrl, env.SUPABASE_SERVICE_ROLE_KEY, { global: { headers: { Origin: 'https://vnbusarchive.io.vn', Referer: 'https://vnbusarchive.io.vn/', 'x-vnba-source': 'pages-internal' } }, auth: { persistSession: false } })
-                : userClient;
-            return { userClient, adminClient };
-        };
-
-        let { userClient: sb, adminClient: sbAdmin } = makeClients(activeSupabaseUrl);
-        let { data: { user }, error: userError } = await sb.auth.getUser(token);
-        if ((userError || !user) && activeSupabaseUrl !== fallbackBase) {
-            const msg = userError?.message || '';
-            if (msg.includes("Unexpected token '<'") || !userError?.status || userError.status >= 500 || userError.status === 403) {
-                activeSupabaseUrl = fallbackBase;
-                ({ userClient: sb, adminClient: sbAdmin } = makeClients(activeSupabaseUrl));
-                const retryRes = await sb.auth.getUser(token);
-                user = retryRes.data?.user;
-                userError = retryRes.error;
-            }
-        }
-        
+        const sbAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+        const { data: { user }, error: userError } = await sbAdmin.auth.getUser(token);
         if (userError || !user) {
-            return new Response(JSON.stringify({ error: 'Invalid token', details: userError ? userError.message : 'User is null' }), { status: 401 });
+            return jsonRes({ error: 'Phiên đăng nhập không hợp lệ.' }, 401);
         }
-        
-        const { data: profiles } = await sbAdmin.from('profiles').select('role, subroles').eq('id', user.id);
-        
-        if (!profiles || profiles.length === 0 || !['admin', 'manager'].includes(profiles[0].role)) {
-            return new Response(JSON.stringify({ error: 'Forbidden: Admin access required' }), { status: 403 });
+
+        const { data: profiles } = await sbAdmin.from('profiles').select('role, subroles, ban_status').eq('id', user.id);
+
+        if (!profiles || profiles.length === 0 || isBannedProfile(profiles[0]) || !['admin', 'manager'].includes(profiles[0].role)) {
+            return jsonRes({ error: 'Forbidden: Admin access required' }, 403);
         }
-        
-        const body = await request.json();
-        const { action, photoId, reason, plate, op, type, route, model, location, note, province } = body;
-        
-        if (!action || !photoId) {
-            return new Response(JSON.stringify({ error: 'Missing parameters' }), { status: 400 });
+
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== 'object') {
+            return jsonRes({ error: 'Invalid JSON body' }, 400);
         }
-        
-        const { data: currentPhotoRes, error: pGetErr } = await sbAdmin.from('photos').select('*').eq('id', photoId).single();
-        if (pGetErr || !currentPhotoRes) { return new Response(JSON.stringify({ error: 'Khong tim thay anh', details: pGetErr }), { status: 404 }); }
+        const { action, reason, plate, op, type, route, model, location, note } = body;
+        const photoId = parsePositiveSafeInt(body.photoId);
+
+        if (!ALLOWED_ACTIONS.has(action) || !photoId) {
+            return jsonRes({ error: 'Tham số không hợp lệ.' }, 400);
+        }
+
+        const { data: currentPhotoRes, error: pGetErr } = await sbAdmin.from('photos').select('*').eq('id', photoId).maybeSingle();
+        if (pGetErr || !currentPhotoRes) {
+            return jsonRes({ error: 'Không tìm thấy ảnh.' }, 404);
+        }
         const photo = currentPhotoRes;
 
         let isFinalApprove = false;
@@ -123,16 +87,16 @@ export async function onRequestPost(context) {
                 reviewer_count: 0
             }).eq('id', photoId);
             
-            if (updErr) return new Response(JSON.stringify({ error: updErr.message }), { status: 500 });
-            
-            await sbAdmin.from('admin_logs').insert({
+            if (updErr) return jsonRes({ error: 'Lỗi cập nhật trạng thái ảnh.' }, 500);
+
+            await sbAdmin.from('admin_audit_logs').insert({
                 admin_id: user.id,
-                target_user_id: photo.uploader_id,
                 action_type: 'recheck_quality',
-                details: JSON.stringify({ photoId, note: 'Đá lại duyệt chất lượng' })
+                target_id: String(photoId),
+                details: JSON.stringify({ photoId, target_user_id: photo.uploader_id, note: 'Đá lại duyệt chất lượng' })
             });
-            
-            return new Response(JSON.stringify({ success: true, message: 'Đã trả về bước Duyệt chất lượng.' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+            return jsonRes({ success: true, message: 'Đã trả về bước Duyệt chất lượng.' }, 200);
         }
 
         if (photo.status === 'approved' || photo.status === 'denied') {
@@ -156,9 +120,15 @@ export async function onRequestPost(context) {
             if (photo.status === 'pending_quality') {
                 if (action === 'approve') {
                     // Chuyển sang duyệt thông tin
-                    const { error: qErr } = await sbAdmin.from('photos').update({ status: 'pending_info', review_progress: 'Passed Quality' }).eq('id', photoId);
-                    if (qErr) return new Response(JSON.stringify({ error: `Lỗi cập nhật trạng thái: ${qErr.message}` }), { status: 500 });
-                    return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+                    const { error: qErr } = await sbAdmin.from('photos').update({ status: 'pending_info', review_progress: 'Passed Quality' }).eq('id', photoId).eq('status', 'pending_quality');
+                    if (qErr) return jsonRes({ error: 'Lỗi cập nhật trạng thái ảnh.' }, 500);
+                    await sbAdmin.from('admin_audit_logs').insert({
+                        admin_id: user.id,
+                        action_type: 'pass_quality',
+                        target_id: String(photoId),
+                        details: JSON.stringify({ plate: photo.license_plate })
+                    });
+                    return jsonRes({ success: true }, 200);
                 } else if (action === 'deny') {
                     isFinalDeny = true;
                 }
@@ -249,23 +219,37 @@ export async function onRequestPost(context) {
                 }
             }
 
-            // Hệ thống Sandbox đã bị khai tử: ảnh pending/denied đã nằm trên CDN thật.
-            // finalUrl lấy trực tiếp từ photo.url (phải là URL https hợp lệ).
-            let finalUrl = photo.url;
+            // Hệ thống Sandbox đã bị khai tử: finalUrl phải là URL https:// hợp lệ (không chấp nhận http/javascript/sandbox/data)
+            const finalUrl = typeof photo.url === 'string' ? photo.url.trim() : '';
+            let validHttpsUrl = false;
+            try {
+                const parsedImg = new URL(finalUrl);
+                validHttpsUrl = parsedImg.protocol === 'https:';
+            } catch {}
 
-            if (!finalUrl || (typeof finalUrl === 'string' && (finalUrl.startsWith('sandbox:') || finalUrl.startsWith('data:') || finalUrl === 'SANDBOX_DELETED'))) {
-                return new Response(JSON.stringify({ error: "Không thể duyệt: Dữ liệu ảnh không hợp lệ hoặc chưa được tải thành công lên máy chủ CDN thực!" }), { status: 400 });
+            if (!validHttpsUrl || finalUrl.startsWith('sandbox:') || finalUrl.startsWith('data:') || finalUrl === 'SANDBOX_DELETED') {
+                return jsonRes({ error: 'Không thể duyệt: URL ảnh không hợp lệ (bắt buộc https://).' }, 400);
             }
 
-                        let borrowedRouteToAssign = null;
+            const effectivePlate = String(plate || photo.license_plate || '').trim();
+            if (!effectivePlate) {
+                return jsonRes({ error: 'Thiếu biển kiểm soát hợp lệ.' }, 400);
+            }
+            const parsedTaken = photo.taken_at ? new Date(photo.taken_at) : new Date();
+            if (Number.isNaN(parsedTaken.getTime())) {
+                return jsonRes({ error: 'Ngày chụp ảnh không hợp lệ.' }, 400);
+            }
+
+            let borrowedRouteToAssign = null;
             if (route) {
+                const safeRoutePrefix = String(route).replace(/[\\%_]/g, '\\$&');
                 const { data: rtInfo } = await sbAdmin.from('route_info')
                     .select('route_name, metadata')
-                    .like('route_name', `${route} - %`);
+                    .like('route_name', `${safeRoutePrefix} - %`);
                 if (rtInfo) {
                     for (const rt of rtInfo) {
-                        if (rt.metadata && rt.metadata.borrowed_plates && Array.isArray(rt.metadata.borrowed_plates)) {
-                            if (rt.metadata.borrowed_plates.some(p => p.toLowerCase() === plate.toLowerCase())) {
+                        if (rt.metadata && Array.isArray(rt.metadata.borrowed_plates)) {
+                            if (rt.metadata.borrowed_plates.some(p => typeof p === 'string' && p.toLowerCase() === effectivePlate.toLowerCase())) {
                                 borrowedRouteToAssign = rt.route_name;
                                 break;
                             }
@@ -301,7 +285,8 @@ export async function onRequestPost(context) {
             const { error: photoUpdateErr } = await sbAdmin.from('photos').update(updatePayload).eq('id', photoId);
             
             if (photoUpdateErr) {
-                return new Response(JSON.stringify({ error: `Lỗi lưu trạng thái duyệt cuối cùng: ${photoUpdateErr.message}` }), { status: 500 });
+                console.error('[ADMIN ACTION] photo update failed:', photoUpdateErr.message);
+                return jsonRes({ error: 'Lỗi lưu trạng thái duyệt cuối cùng.' }, 500);
             }
 
             if (!isSpecialRoute(route) && !isStoppedRoute(route)) {
@@ -438,22 +423,11 @@ export async function onRequestPost(context) {
                 }
             }
 
-            // Dọn dẹp biển số cũ nếu đây là thao tác đổi biển số khi duyệt ảnh
-            if (photo.license_plate && photo.license_plate !== plate) {
-                try {
-                    const oldPlate = photo.license_plate;
-                    const { data: oldApprovedPhotos } = await sbAdmin.from('photos').select('route_no, operator').eq('license_plate', oldPlate).eq('status', 'approved');
-                    // Giữ nguyên lịch sử biển số cũ, không tự ý xóa mốc khi đổi biển
-                } catch (cleanOldErr) {
-                    console.warn('[WARN] Lỗi dọn dẹp lịch sử biển số cũ khi duyệt:', cleanOldErr);
-                }
-            }
-
             await sbAdmin.from('admin_audit_logs').insert({
                 admin_id: user.id,
                 action_type: 'approve_photo',
-                target_id: photoId,
-                details: JSON.stringify({ plate, operator: op })
+                target_id: String(photoId),
+                details: JSON.stringify({ plate: effectivePlate, operator: op })
             });
 
         } else if (isFinalDeny) {
@@ -472,22 +446,14 @@ export async function onRequestPost(context) {
                 audit_date: new Date().toISOString()
             }).eq('id', photoId);
             if (updateErr) {
-                return new Response(JSON.stringify({ error: `Lỗi cập nhật trạng thái ảnh (${updateErr.message})` }), { status: 500 });
+                console.error('[ADMIN ACTION] deny update failed:', updateErr.message);
+                return jsonRes({ error: 'Lỗi cập nhật trạng thái ảnh.' }, 500);
             }
-            
-            if (targetPlate) {
-                try {
-                    const { data: approvedPhotos } = await sbAdmin.from('photos').select('route_no, operator').eq('license_plate', targetPlate).eq('status', 'approved');
-                    // Giữ nguyên lịch sử xe, không tự ý xóa mốc khi từ chối ảnh
-                } catch (histErr) {
-                    console.warn('[WARN] Lỗi dọn dẹp lịch sử xe sau khi xóa ảnh:', histErr);
-                }
-            }
-            
+
             await sbAdmin.from('admin_audit_logs').insert({
                 admin_id: user.id,
                 action_type: 'deny_photo',
-                target_id: photoId,
+                target_id: String(photoId),
                 details: JSON.stringify({ plate: targetPlate, reason: finalDenialReason })
             });
         } else {
@@ -512,7 +478,8 @@ export async function onRequestPost(context) {
             }
             const { error: updateErr } = await sbAdmin.from('photos').update(updatePayload).eq('id', photoId);
             if (updateErr) {
-                return new Response(JSON.stringify({ error: `Lỗi cập nhật tiến độ ảnh: ${updateErr.message}` }), { status: 500 });
+                console.error('[ADMIN ACTION] progress update failed:', updateErr.message);
+                return jsonRes({ error: 'Lỗi cập nhật tiến độ ảnh.' }, 500);
             }
             
             await sbAdmin.from('admin_audit_logs').insert({
@@ -524,28 +491,27 @@ export async function onRequestPost(context) {
         }
 
         
-            // Reputation Points Logic
+            // Reputation Points Logic (only fire on actual status transition to prevent repeated-click farming)
             const uploaderId = photo.uploader_id;
-            if (uploaderId && (isFinalApprove || isFinalDeny)) {
+            const statusActuallyChanged = (isFinalApprove && photo.status !== 'approved') || (isFinalDeny && photo.status !== 'denied');
+            if (uploaderId && statusActuallyChanged) {
                 const { data: uploader } = await sbAdmin.from('profiles').select('reputation_score').eq('id', uploaderId).single();
                 let currentScore = (uploader && uploader.reputation_score !== null) ? uploader.reputation_score : 100;
                 let change = 0;
-                
+
                 if (isFinalApprove) {
+                    const baseBonus = photo.is_documentary ? 6 : 3;
+                    const exifBonus = (body.exif_perfect && !photo.suspected_exif_fraud && photo.camera_model) ? 1 : 0;
                     if (photo.status === 'denied') {
-                        let originalBonus = photo.is_documentary ? 6 : 3;
-                        if (body.exif_perfect) originalBonus += 1;
-                        let refundedPenalty = 5;
+                        // Refund last penalty + grant single normal bonus (prevents alternating deny/approve 2x farming)
+                        let refundedPenalty = 0;
                         try {
                             const { data: prevLog } = await sbAdmin.from('reputation_logs').select('change_amount').eq('photo_id', photoId).lt('change_amount', 0).order('created_at', { ascending: false }).limit(1).maybeSingle();
-                            if (prevLog && prevLog.change_amount < 0) {
-                                refundedPenalty = Math.abs(prevLog.change_amount);
-                            }
-                        } catch(e) {}
-                        change = refundedPenalty + (originalBonus * 2);
+                            if (prevLog && prevLog.change_amount < 0) refundedPenalty = Math.abs(prevLog.change_amount);
+                        } catch {}
+                        change = refundedPenalty + baseBonus + exifBonus;
                     } else {
-                        change = photo.is_documentary ? 6 : 3;
-                        if (body.exif_perfect) change += 1;
+                        change = baseBonus + exifBonus;
                     }
                 } else if (isFinalDeny) {
                     let penalty = 0;
@@ -566,10 +532,8 @@ export async function onRequestPost(context) {
                     if (isDocAbuse && penalty > 50) penalty = 50;
                     change = -penalty;
                 }
-                
-                let newScore = currentScore + change;
-                if (newScore > 220) newScore = 220;
-                
+
+                const newScore = Math.max(0, Math.min(220, currentScore + change));
                 await sbAdmin.from('profiles').update({ reputation_score: newScore }).eq('id', uploaderId);
                 await sbAdmin.from('reputation_logs').insert({
                     user_id: uploaderId,

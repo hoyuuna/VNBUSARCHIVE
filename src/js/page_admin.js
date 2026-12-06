@@ -703,11 +703,11 @@ Object.assign(window.app, {
 
                                             <div class="mt-2">
                                                 <span class="admin-label">Thiết bị chụp</span>
-                                                <input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${p.camera_model || 'Không rõ'}" disabled title="${p.camera_model || 'Không rõ'}">
+                                                <input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${app.utils.escapeHtml(p.camera_model || 'Không rõ')}" disabled title="${app.utils.escapeHtml(p.camera_model || 'Không rõ')}">
                                             </div>
-                                            ${p.exif_params ? `<div class="mt-2"><span class="admin-label">Thông số EXIF</span><input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${p.exif_params}" disabled title="${p.exif_params}"></div>` : ''}
+                                            ${p.exif_params ? `<div class="mt-2"><span class="admin-label">Thông số EXIF</span><input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${app.utils.escapeHtml(p.exif_params)}" disabled title="${app.utils.escapeHtml(p.exif_params)}"></div>` : ''}
 
-                                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>" class="hidden" onerror="app.admin.renderHistogram('${p.id}', '${app.utils.escapeAttr(p.url)}')">
+                                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>" class="hidden" onerror="app.admin.renderHistogram('${app.utils.escapeJsAttr(p.id)}', '${app.utils.escapeJsAttr(p.url)}')">
                                         ` : `
                                             <div class="grid grid-cols-2 gap-2 mb-2">
                                                 <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${safePlate}" class="admin-input transition-all" oninput="app.utils.formatPlateInput(this)" onchange="app.admin.checkPlateAdmin(this, '${p.id}', 'photo')"></div>
@@ -733,7 +733,7 @@ Object.assign(window.app, {
                                                         ${isNewVehicle ? `
                                                             <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input" autocomplete="off" oninput="app.utils.triggerSuggestion('adm-p-model-${p.id}', 'adm-sug-model-${p.id}', this.value, 'model')">
                                                         ` : `
-                                                            <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input cursor-pointer" autocomplete="off" readonly onclick="app.admin.showModelDisabledAlert('${app.utils.escapeAttr(safePlate)}', '${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();app.admin.showModelDisabledAlert('${app.utils.escapeAttr(safePlate)}', '${p.id}');}" title="Bấm để xem hồ sơ xe">
+                                                            <input type="text" id="adm-p-model-${p.id}" value="${model}" class="admin-input cursor-pointer" autocomplete="off" readonly onclick="app.admin.showModelDisabledAlert('${app.utils.escapeJsAttr(safePlate)}', '${app.utils.escapeJsAttr(p.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();app.admin.showModelDisabledAlert('${app.utils.escapeJsAttr(safePlate)}', '${app.utils.escapeJsAttr(p.id)}');}" title="Bấm để xem hồ sơ xe">
                                                         `}
                                                         <div id="adm-sug-model-${p.id}" class="suggestion-box"></div>
                                                     </div>
@@ -757,10 +757,10 @@ Object.assign(window.app, {
                                             ${p.mod_note ? `<div class="mt-2 p-2.5 bg-muted border border-border rounded-md"><span class="block text-xs font-bold text-foreground mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Note dành cho kiểm duyệt (Không công khai):</span><div class="text-xs text-foreground font-mono leading-relaxed whitespace-pre-wrap">${app.utils.escapeHtml(p.mod_note)}</div></div>` : ''}
                                             
                                             <div class="grid grid-cols-2 gap-2 mt-2">
-                                                <div><span class="admin-label">Ngày chụp gốc</span><input type="text" class="admin-input bg-card !text-muted-foreground" value="${p.taken_at ? p.taken_at.split('T')[0] : 'Không rõ'}" disabled></div>
-                                                <div><span class="admin-label">Thiết bị chụp</span><input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${p.camera_model || 'Không rõ'}" disabled title="${p.camera_model || 'Không rõ'}"></div>
+                                                <div><span class="admin-label">Ngày chụp gốc</span><input type="text" class="admin-input bg-card !text-muted-foreground" value="${app.utils.escapeHtml(p.taken_at ? String(p.taken_at).split('T')[0] : 'Không rõ')}" disabled></div>
+                                                <div><span class="admin-label">Thiết bị chụp</span><input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${app.utils.escapeHtml(p.camera_model || 'Không rõ')}" disabled title="${app.utils.escapeHtml(p.camera_model || 'Không rõ')}"></div>
                                             </div>
-                                            ${p.exif_params ? `<div class="mt-2"><span class="admin-label">Thông số EXIF</span><input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${p.exif_params}" disabled title="${p.exif_params}"></div>` : ''}
+                                            ${p.exif_params ? `<div class="mt-2"><span class="admin-label">Thông số EXIF</span><input type="text" class="admin-input bg-card !text-muted-foreground truncate" value="${app.utils.escapeHtml(p.exif_params)}" disabled title="${app.utils.escapeHtml(p.exif_params)}"></div>` : ''}
                                         `}
                                         ${(() => {
                                         const isOwnPhoto = p.uploader_id === app.user.id;
@@ -1787,10 +1787,10 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <div class="grid-3x3-line-h" style="top: 66.6666%;"></div>
                                         </div>
                                         ${app.admin.getRulerOverlayHTML()}
-                                        <button onclick="app.admin.openZoom('${app.utils.getProxiedUrl(photo?.url)}', false, true)" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition z-20" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
+                                        <button onclick="app.admin.openZoom('${app.utils.escapeJsAttr(app.utils.getProxiedUrl(photo?.url))}', false, true)" class="absolute top-2 right-2 bg-black/50 text-white w-8 h-8 rounded hover:bg-black flex items-center justify-center transition z-20" title="Soi ảnh"><i class="fa-solid fa-expand"></i></button>
                                     </div>
                                     <div class="admin-card-body text-xs">
-                                        <p class="font-bold text-sm mb-1">${photo?.license_plate || 'Đã mất dữ liệu'}</p>
+                                        <p class="font-bold text-sm mb-1">${app.utils.escapeHtml(photo?.license_plate || 'Đã mất dữ liệu')}</p>
                                         <div class="mb-3 mt-2"><span class="admin-label">Lý do user nhập:</span><p class="bg-card p-2 border rounded text-red-700 italic">"${userReason}"</p></div>
                                         <div class="flex gap-2 mt-3">
                                         ${app.role === 'manager' ? `

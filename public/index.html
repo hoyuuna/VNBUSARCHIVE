@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1796529000966" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1796532439632" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,18 +2021,17 @@ html.theme-dark .ct-icon {
         body.is-offline button[type="submit"], body.is-offline .submit-btn, body.is-offline #btn-submit, body.is-offline #btn-post-comment, body.is-offline #btn-like { pointer-events: none !important; opacity: 0.5 !important; }
     </style>
 
-    <!-- Thư viện cho WebRTC QR Upload -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <!-- Thư viện cho WebRTC QR Upload (defer để không chặn render đầu trang) -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <meta property="fb:app_id" content="1523055899365050" />
     <script>
         (function() {
             var stored = localStorage.getItem('vnbus_theme') || 'system';
-            var theme = stored;
-            if (stored === 'system') {
-                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-            }
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796529000966" id="theme-css">');
+            var theme = (stored === 'dark' || stored === 'light')
+                ? stored
+                : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1796532439632" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -7019,7 +7018,13 @@ html.theme-dark .ct-icon {
                 const WORKERS_DEV_FALLBACK = 'https://vnbusarchive-middle-api.nghoanganhtuann.workers.dev';
                 try {
                     const cached = sessionStorage.getItem('VNBA_SYS_CONF');
-                    if (cached) config = JSON.parse(cached);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        const sbHost = parsed?.SUPABASE_URL ? new URL(parsed.SUPABASE_URL).hostname.toLowerCase() : '';
+                        if (sbHost === 'api.vnbusarchive.io.vn' || sbHost === 'vnbusarchive-middle-api.nghoanganhtuann.workers.dev' || sbHost.endsWith('.supabase.co')) {
+                            config = parsed;
+                        }
+                    }
                 } catch(e) {}
                 
                 if (!config) {
@@ -7037,29 +7042,8 @@ html.theme-dark .ct-icon {
                     }
                     try { sessionStorage.setItem('VNBA_SYS_CONF', JSON.stringify(config)); } catch(e) {}
                 }
-                
-                // --- DEBUG INTERCEPTOR ---
-                const originalFetch = window.fetch;
-                window.fetch = async function() {
-                    const url = arguments[0];
-                    if (typeof url === 'string' && url.includes('/auth/v1/user')) {
-                        console.log("DEBUG: Fetching /auth/v1/user with arguments:", arguments);
-                        try {
-                            const res = await originalFetch.apply(this, arguments);
-                            const clone = res.clone();
-                            const text = await clone.text();
-                            console.log("DEBUG: /auth/v1/user response status:", res.status, "body:", text);
-                            return res;
-                        } catch (err) {
-                            console.error("DEBUG: /auth/v1/user fetch error:", err);
-                            throw err;
-                        }
-                    }
-                    return originalFetch.apply(this, arguments);
-                };
-                // -------------------------
 
-                // PostgREST Render Pool (Trực tiếp, không tốn quota Cloudflare Worker 100k)
+                // PostgREST Render Pool (Trực tiếp, không tốn quota Cloudflare Worker 100k; bảo vệ bằng PostgreSQL RLS)
                 const RENDER_PRIMARY = 'https://postgrest-latest-p0q8.onrender.com';
                 const RENDER_FALLBACK = 'https://postgrest-latest-se4u.onrender.com';
                 const MIDDLEWARE_API_FALLBACK = 'https://api.vnbusarchive.io.vn';
@@ -7422,6 +7406,10 @@ html.theme-dark .ct-icon {
                 });
 
                 app.webrtc.peer.on('connection', (conn) => {
+                    if (app.webrtc.conn && app.webrtc.conn.open) {
+                        try { conn.close(); } catch {}
+                        return;
+                    }
                     app.webrtc.conn = conn;
 
                     conn.on('open', () => {
@@ -7436,20 +7424,48 @@ html.theme-dark .ct-icon {
                         document.getElementById('webrtc-connected-zone').classList.add('flex');
                     });
 
+                    const MAX_WEBRTC_BYTES = 20 * 1024 * 1024;
+                    const MAX_WEBRTC_CHUNKS = 2048;
+                    const ALLOWED_IMG_EXT = /\.(jpe?g|png|webp|gif|heic|heif|dng|cr2|cr3|nef|arw|raw|orf|raf|rw2)$/i;
                     let pendingMeta = null;
                     let receivedChunks = [];
+                    let receivedBytes = 0;
 
                     conn.on('data', (data) => {
+                        if (!data || typeof data !== 'object') return;
                         if (data.type === 'file_meta') {
-                            pendingMeta = data;
+                            const total = Number(data.totalChunks);
+                            const name = String(data.name || '').replace(/[^\w.\-\s()]/g, '_').slice(0, 140);
+                            const mime = String(data.mime || 'image/jpeg').toLowerCase();
+                            const allowedMime = mime.startsWith('image/') && !mime.includes('svg');
+                            if (!Number.isInteger(total) || total <= 0 || total > MAX_WEBRTC_CHUNKS || !ALLOWED_IMG_EXT.test(name) || (!allowedMime && mime !== 'application/octet-stream')) {
+                                pendingMeta = null;
+                                receivedChunks = [];
+                                receivedBytes = 0;
+                                return;
+                            }
+                            pendingMeta = { totalChunks: total, name, mime: allowedMime ? mime : 'application/octet-stream' };
                             receivedChunks = [];
+                            receivedBytes = 0;
                         }
                         else if (data.type === 'chunk') {
+                            if (!pendingMeta || !data.data) return;
+                            const chunkSize = data.data.byteLength ?? data.data.size ?? data.data.length ?? 0;
+                            receivedBytes += chunkSize;
+                            if (receivedBytes > MAX_WEBRTC_BYTES || receivedChunks.length >= pendingMeta.totalChunks) {
+                                pendingMeta = null;
+                                receivedChunks = [];
+                                receivedBytes = 0;
+                                return;
+                            }
                             receivedChunks.push(data.data);
 
                             if (receivedChunks.length === pendingMeta.totalChunks) {
                                 const blob = new Blob(receivedChunks, { type: pendingMeta.mime });
                                 const receivedFile = new File([blob], pendingMeta.name, { type: pendingMeta.mime });
+                                pendingMeta = null;
+                                receivedChunks = [];
+                                receivedBytes = 0;
 
                                 const fakeEvent = { target: { files: [receivedFile] } };
                                 app.upload.handleFileSelect(fakeEvent);
@@ -8601,7 +8617,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.a47513bd0bae.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.f45cacd6c42a.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

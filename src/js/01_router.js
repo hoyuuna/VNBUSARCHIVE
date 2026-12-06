@@ -89,7 +89,6 @@ Object.assign(window.app, {
                 await app.setUser(session ? session.user : null);
                 if (app.customToasts && app.customToasts.show) app.customToasts.show();
                 window.sb.auth.onAuthStateChange(async (event, session) => {
-                        console.log("DEBUG: onAuthStateChange fired! Event:", event, "Session:", session);
                         if (event === 'PASSWORD_RECOVERY') {
     // Support both old hash-based flow and new PKCE query-param flow
     const _initSearch = window.INITIAL_SEARCH || window.location.search;

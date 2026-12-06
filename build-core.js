@@ -71,22 +71,7 @@ try {
         // Vẫn ghi public/app.js để tương thích ngược
         fs.writeFileSync(path.join(publicDir, 'app.js'), combinedJs);
 
-        // Tạo/giữ các hash gần đây để phục vụ client có index.html cũ chưa kịp refresh
-        const recentLegacyHashes = [
-            'app.a5da4f08ea78.js',
-            'app.173e67643aa2.js',
-            'app.9c0a48a0fcd6.js',
-            'app.5eed30d20a62.js',
-            'app.ddce8fe63cac.js'
-        ];
-        recentLegacyHashes.forEach(h => {
-            const hPath = path.join(publicDir, h);
-            if (!fs.existsSync(hPath)) {
-                fs.writeFileSync(hPath, combinedJs);
-            }
-        });
-
-        // Giữ lại tối đa 30 bundle gần nhất thay vì xóa ngay lập tức
+        // Giữ lại tối đa 3 bundle gần nhất (dọn các bundle cũ lỗi thời/chứa lỗ hổng cũ để giảm ~40MB deploy)
         if (fs.existsSync(publicDir)) {
             const allBundles = fs.readdirSync(publicDir)
                 .filter(f => /^app\.[0-9a-f]{12}\.js$/.test(f))
@@ -96,11 +81,8 @@ try {
                 })
                 .sort((a, b) => b.time - a.time);
 
-            // Xóa các bundle vượt quá 30 files gần nhất (ngoại trừ các hash legacy quan trọng)
-            allBundles.slice(30).forEach(b => {
-                if (!recentLegacyHashes.includes(b.name)) {
-                    try { fs.unlinkSync(path.join(publicDir, b.name)); } catch (e) {}
-                }
+            allBundles.slice(3).forEach(b => {
+                try { fs.unlinkSync(path.join(publicDir, b.name)); } catch (e) {}
             });
         }
 
@@ -142,6 +124,10 @@ try {
             `/*`,
             `  Content-Security-Policy: ${cspString}`,
             `  Referrer-Policy: strict-origin-when-cross-origin`,
+            `  X-Content-Type-Options: nosniff`,
+            `  X-Frame-Options: DENY`,
+            `  Strict-Transport-Security: max-age=31536000; includeSubDomains`,
+            `  Permissions-Policy: camera=(self), microphone=(), geolocation=(self)`,
             ``,
             `/index.html`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,

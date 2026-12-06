@@ -84,14 +84,16 @@ Object.assign(window.app, {
                  startDraftAutoSave: () => {
                      if (!app.upload.draftInterval) {
                          app.upload.draftInterval = setInterval(() => {
-                             if (document.getElementById('upload') && !document.getElementById('upload').classList.contains('hidden')) {
+                             const upEl = document.getElementById('upload');
+                             if (upEl && upEl.classList.contains('active')) {
                                  app.upload.saveDraft();
                              }
                          }, 5000);
                      }
                      if (!app.upload.draftUnloadBound) {
                          window.addEventListener('beforeunload', () => {
-                             if (document.getElementById('upload') && !document.getElementById('upload').classList.contains('hidden')) {
+                             const upEl = document.getElementById('upload');
+                             if (upEl && upEl.classList.contains('active')) {
                                  app.upload.saveDraft();
                              }
                          });
@@ -3209,6 +3211,7 @@ Object.assign(window.app, {
                         let uploadAttempts = 0;
                         const maxUploadAttempts = 2; // Tự động thử lại 1 lần nếu gặp lỗi mạng chập chờn
                         let lastUploadErr = null;
+                        let refreshedOnce = false;
                         while (uploadAttempts < maxUploadAttempts) {
                             uploadAttempts++;
                             try {
@@ -3218,18 +3221,20 @@ Object.assign(window.app, {
                                     body: item.formData
                                 });
                                 result = await response.json().catch(err => {
-                                    console.error('[EXHAUSTIVE UPLOAD LOG - JSON PARSE ERROR]:', err, response);
-                                    return { success: false, error: 'Phản hồi từ máy chủ không phải JSON: ' + err.message };
+                                    return { success: false, error: 'Phản hồi từ máy chủ không hợp lệ.' };
                                 });
-                                console.log(`[EXHAUSTIVE UPLOAD LOG - Response Attempt ${uploadAttempts}]:`, { status: response.status, result });
                                 if (response.status === 401 || (result && result.error && result.error.message && result.error.message.includes('JWT'))) {
-                                    app.upload.activeProgressToast.update(60, 'Phiên hết hạn, đang kết nối lại...', `Thử lại lần ${uploadAttempts}`);
-                                    const { data: { session: newSession } } = await window.sb.auth.refreshSession();
-                                    if (newSession && newSession.access_token) {
-                                        token = newSession.access_token;
-                                        uploadAttempts--;
-                                        continue;
-                                    } else { throw new Error('Phiên đã hết hạn. Vui lòng tải lại trang và đăng nhập lại. ' + (result && result.details ? result.details : '')); }
+                                    if (!refreshedOnce) {
+                                        refreshedOnce = true;
+                                        app.upload.activeProgressToast.update(60, 'Phiên hết hạn, đang kết nối lại...', `Thử lại`);
+                                        const { data: { session: newSession } } = await window.sb.auth.refreshSession();
+                                        if (newSession && newSession.access_token && newSession.access_token !== token) {
+                                            token = newSession.access_token;
+                                            uploadAttempts--;
+                                            continue;
+                                        }
+                                    }
+                                    throw new Error('Phiên đã hết hạn. Vui lòng tải lại trang và đăng nhập lại.');
                                 }
                                 if (!result.success) {
                                     console.error('[EXHAUSTIVE UPLOAD LOG - SERVER RETURNED FAILURE]:', JSON.stringify(result, null, 2));
@@ -3296,9 +3301,11 @@ Object.assign(window.app, {
 
                             if (shouldReport) {
                                 try {
+                                    const reportHeaders = { 'Content-Type': 'application/json' };
+                                    if (token) reportHeaders['Authorization'] = `Bearer ${token}`;
                                     const reportRes = await fetch('/api/notify', {
                                         method: 'POST',
-                                        headers: { 'Content-Type': 'application/json' },
+                                        headers: reportHeaders,
                                         body: JSON.stringify({
                                             action: 'bug',
                                             errorMessage: displayError,
@@ -3830,6 +3837,9 @@ Object.assign(window.app, {
             if (container && !app.crop.eventsAttached) {
                 app.crop.eventsAttached = true;
                 container.addEventListener('wheel', app.crop.onWheel, { passive: false });
+            }
+            if (app.crop.baseSrc && String(app.crop.baseSrc).startsWith('blob:')) {
+                try { URL.revokeObjectURL(app.crop.baseSrc); } catch {}
             }
             const url = URL.createObjectURL(app.crop.originalFile);
             app.crop.baseSrc = url;

@@ -1,279 +1,340 @@
 import { createClient } from '@supabase/supabase-js';
-function validateOriginAndReferer(request) {
-    const referer = request.headers.get('referer') || '';
-    const origin = request.headers.get('origin') || '';
-    const host = request.headers.get('host') || '';
-    const isProduction = host.includes('vnbusarchive.io.vn');
-    
-    if (!isProduction) return true;
-    if (!origin && !referer) return false;
-    
-    function checkDomain(str) {
-        if (!str) return false;
-        try {
-            const u = new URL(str);
-            return u.hostname === 'vnbusarchive.io.vn' || u.hostname.endsWith('.vnbusarchive.io.vn');
-        } catch (e) {
-            return false;
-        }
-    }
-    return checkDomain(origin) || checkDomain(referer);
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    isBannedProfile,
+    isValidIp,
+    UUID_RE,
+    SNOWFLAKE_RE,
+    EMAIL_RE,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../src/api-security.js';
+
+const ALLOWED_ROLES = new Set(['user', 'admin', 'manager']);
+const MANAGED_DISCORD_ROLES = [
+    '1519296926477058203',
+    '1506239795175620728',
+    '1505158627747561482',
+    '1505158752372920320',
+    '1505158986725462078',
+    '1505159111686488164'
+];
+
+async function cfBanIp(ip, banReason, env) {
+    if (!env.CF_ZONE_ID || !env.CF_API_TOKEN || !isValidIp(ip)) return;
+    try {
+        await fetch(`https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/firewall/access_rules/rules`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${env.CF_API_TOKEN}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'block', configuration: { target: 'ip', value: ip }, notes: String(banReason || '').slice(0, 100) })
+        });
+    } catch {}
 }
 
+async function cfUnbanIp(ip, env) {
+    if (!env.CF_ZONE_ID || !env.CF_API_TOKEN || !isValidIp(ip)) return;
+    try {
+        const q = new URLSearchParams({ 'configuration.target': 'ip', 'configuration.value': ip });
+        const searchRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/firewall/access_rules/rules?${q.toString()}`, {
+            headers: { 'Authorization': `Bearer ${env.CF_API_TOKEN}` }
+        });
+        if (!searchRes.ok) return;
+        const searchData = await searchRes.json();
+        const rules = Array.isArray(searchData?.result) ? searchData.result : [];
+        await Promise.allSettled(rules.map(rule =>
+            fetch(`https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/firewall/access_rules/rules/${encodeURIComponent(rule.id)}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${env.CF_API_TOKEN}` }
+            })
+        ));
+    } catch {}
+}
 
 export async function onRequest(context) {
     const { request, env } = context;
-    
-    if (request.method !== 'POST') {
-        return new Response(JSON.stringify({ success: false, error: 'Method Not Allowed' }), { status: 405, headers: { 'Content-Type': 'application/json' }});
-    }
+
+    if (request.method !== 'POST') return jsonRes({ success: false, error: 'Method Not Allowed' }, 405);
+    if (!validateOriginAndReferer(request)) return jsonRes({ success: false, error: 'Forbidden' }, 403);
 
     try {
-        const body = await request.json();
-        const authHeader = request.headers.get('authorization');
-        const token = authHeader ? authHeader.replace(/^Bearer\s+/i, '').trim() : body.token;
+        // Strict Authorization: Bearer header only (never accept token in JSON body)
+        const token = getBearerToken(request);
+        if (!token) return jsonRes({ success: false, error: 'Chưa xác thực.' }, 401);
+
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+            return jsonRes({ success: false, error: 'Lỗi cấu hình hệ thống.' }, 500);
+        }
+
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== 'object') {
+            return jsonRes({ success: false, error: 'Dữ liệu không hợp lệ.' }, 400);
+        }
+
+        const supabaseAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+        const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
+        if (authError || !user) return jsonRes({ success: false, error: 'Xác thực thất bại, token không hợp lệ.' }, 401);
+
+        const { data: profile } = await supabaseAdmin
+            .from('profiles')
+            .select('role, ban_status')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (!profile || isBannedProfile(profile) || (profile.role !== 'manager' && profile.role !== 'admin')) {
+            return jsonRes({ success: false, error: 'Truy cập bị từ chối: Bạn không có quyền truy cập.' }, 403);
+        }
+
+        const isManager = profile.role === 'manager';
         const { action, targetUserId, newUsername, newRole, newEmail, newPass, reason } = body;
 
-        if (!env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Lỗi cấu hình hệ thống: Thiếu Service Role Key.");
-        const supabaseAdmin = createClient(
-            env.SUPABASE_URL,
-            env.SUPABASE_SERVICE_ROLE_KEY, 
-            { auth: { autoRefreshToken: false, persistSession: false } }
-        );
-
-        const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
-        if (authError || !user) throw new Error("Xác thực thất bại, token không hợp lệ.");
-
-        const { data: profile } = await supabaseAdmin.from('profiles').select('role').eq('id', user.id).single();
-        if (!profile || (profile.role !== 'manager' && profile.role !== 'admin')) {
-            throw new Error("Truy cập bị từ chối: Bạn không có quyền truy cập.");
-        }
-
-        // [BẢO MẬT - SEPARATION OF DUTIES] Kiểm tra quyền phân cấp khi thao tác lên tài khoản khác
-        if (targetUserId) {
-            const { data: targetProfile } = await supabaseAdmin.from('profiles').select('role').eq('id', targetUserId).single();
-            if (targetProfile) {
-                if (profile.role === 'admin' && (targetProfile.role === 'manager' || (targetProfile.role === 'admin' && targetUserId !== user.id))) {
-                    throw new Error("Truy cập bị từ chối: Kiểm duyệt viên (Admin) không thể thao tác lên Quản lý (Manager) hoặc Kiểm duyệt viên khác.");
-                }
-                if (profile.role === 'manager' && targetProfile.role === 'manager' && targetUserId !== user.id) {
-                    throw new Error("Truy cập bị từ chối: Quản lý (Manager) không thể thao tác lên tài khoản Quản lý khác.");
-                }
-            }
-        }
-
+        // 1. Paginated user list via single SQL RPC (eliminates 103-subrequest N+1 bomb!)
         if (action === 'get_users') {
-            const pageNum = parseInt(body.page) || 1;
-            const pageSize = parseInt(body.limit) || 50;
-            const search = body.search || '';
-            const status = body.status || 'all';
+            const pageNum = Math.max(1, parseInt(body.page, 10) || 1);
+            const pageSize = Math.min(100, Math.max(1, parseInt(body.limit, 10) || 50));
+            const search = typeof body.search === 'string' ? body.search.slice(0, 100) : '';
+            const status = body.status === 'banned' ? 'banned' : 'all';
 
-            let query = supabaseAdmin.from('profiles').select('id, username, ban_status, role, subroles', { count: 'exact' });
-            if (search) query = query.ilike('username', `%${search}%`);
-            if (status === 'banned') {
-                query = query.ilike('ban_status', '%"banned":true%');
+            const { data: rows, error } = await supabaseAdmin.rpc('rpc_admin_list_users', {
+                p_search: search,
+                p_status: status,
+                p_limit: pageSize,
+                p_offset: (pageNum - 1) * pageSize,
+                p_include_email: isManager // Only managers receive private emails & known_ips
+            });
+            if (error) {
+                console.error('[Manager get_users RPC error]:', error.message);
+                return jsonRes({ success: false, error: 'Không thể tải danh sách người dùng.' }, 500);
             }
-            
-            const { data: profiles, count, error } = await query
-                .order('username')
-                .range((pageNum - 1) * pageSize, pageNum * pageSize - 1);
-                
-            if (error) throw error;
 
-            const merged = await Promise.all(profiles.map(async (p) => {
-                let email = '';
-                let created_at = new Date(0).toISOString();
-                let last_sign_in_at = new Date(0).toISOString();
-                try {
-                    const { data: userAuth } = await supabaseAdmin.auth.admin.getUserById(p.id);
-                    if (userAuth && userAuth.user) {
-                        email = userAuth.user.email;
-                        created_at = userAuth.user.created_at;
-                        last_sign_in_at = userAuth.user.last_sign_in_at;
-                    }
-                } catch(e) {}
-
-                let photo_count = 0;
-                try {
-                    const { count: pCount } = await supabaseAdmin.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', p.id).eq('status', 'approved');
-                    photo_count = pCount || 0;
-                } catch(e) {}
-
+            const list = Array.isArray(rows) ? rows : [];
+            const total = list.length > 0 ? Number(list[0].total_count) : 0;
+            const merged = list.map(r => {
                 let banInfo = { banned: false, reason: '' };
-                if (p.ban_status) {
-                    try { banInfo = typeof p.ban_status === 'string' ? JSON.parse(p.ban_status) : p.ban_status; } catch(e){}
+                if (r.ban_status) {
+                    try { banInfo = typeof r.ban_status === 'string' ? JSON.parse(r.ban_status) : r.ban_status; } catch {}
                 }
-
                 return {
-                    id: p.id,
-                    username: p.username || 'Unknown',
+                    id: r.id,
+                    username: r.username || 'Unknown',
                     ban_status: banInfo,
-                    role: p.role,
-                    subroles: p.subroles || [],
-                    photo_count,
-                    email,
-                    created_at,
-                    last_sign_in_at
+                    role: r.role,
+                    subroles: Array.isArray(r.subroles) ? r.subroles : [],
+                    known_ips: isManager && Array.isArray(r.known_ips) ? r.known_ips : [],
+                    photo_count: Number(r.photo_count) || 0,
+                    email: isManager ? (r.email || '') : '',
+                    created_at: r.created_at,
+                    last_sign_in_at: r.last_sign_in_at
                 };
-            }));
+            });
 
-            return new Response(JSON.stringify({ success: true, users: merged, total: count }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+            return jsonRes({ success: true, users: merged, total }, 200);
+        }
+
+        // All remaining actions require a valid targetUserId UUID & separation-of-duties check
+        if (!targetUserId || !UUID_RE.test(String(targetUserId))) {
+            return jsonRes({ success: false, error: 'targetUserId không hợp lệ.' }, 400);
+        }
+
+        const { data: targetProfile } = await supabaseAdmin
+            .from('profiles')
+            .select('role, known_ips, discord_custom_role_id')
+            .eq('id', targetUserId)
+            .maybeSingle();
+
+        if (!targetProfile) {
+            return jsonRes({ success: false, error: 'Không tìm thấy tài khoản mục tiêu.' }, 404);
+        }
+
+        // Separation of duties: fail closed
+        if (!isManager && (targetProfile.role === 'manager' || targetProfile.role === 'admin')) {
+            return jsonRes({ success: false, error: 'Kiểm duyệt viên (Admin) không thể thao tác lên Quản lý hoặc Kiểm duyệt viên (kể cả tự nâng quyền).' }, 403);
+        }
+        if (isManager && targetProfile.role === 'manager' && targetUserId !== user.id) {
+            return jsonRes({ success: false, error: 'Quản lý (Manager) không thể thao tác lên tài khoản Quản lý khác.' }, 403);
         }
 
         if (action === 'ban' || action === 'unban') {
-            if (!targetUserId) throw new Error("Thiếu targetUserId.");
-            
-            const banStatus = action === 'ban' 
-                ? { banned: true, reason: reason || 'Không có lý do' } 
+            if (targetUserId === user.id) {
+                return jsonRes({ success: false, error: 'Không thể tự cấm/gỡ cấm chính mình.' }, 400);
+            }
+            const cleanReason = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
+            const banStatus = action === 'ban'
+                ? { banned: true, reason: cleanReason || 'Không có lý do' }
                 : { banned: false, reason: '' };
-                
+
             const updateData = { ban_status: banStatus };
             if (action === 'ban') {
                 updateData.subroles = [];
-                // --- DISCORD REMOVE ROLES ON BAN ---
                 try {
-                    const { data: userData } = await supabaseAdmin.auth.admin.getUserById(targetUserId);
-                    if (userData && userData.user && userData.user.identities) {
-                        const discordIdentity = userData.user.identities.find(id => id.provider === 'discord');
-                        if (discordIdentity) {
-                            const discordUserId = discordIdentity.identity_data?.provider_id || discordIdentity.id;
-                            const guildId = env.DISCORD_GUILD_ID;
-                            const botToken = env.DISCORD_BOT_TOKEN;
-                            if (guildId && botToken) {
-                                const { data: profileForDiscord } = await supabaseAdmin.from('profiles').select('discord_custom_role_id').eq('id', targetUserId).single();
-                                if (profileForDiscord?.discord_custom_role_id) {
-                                    await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles/${profileForDiscord.discord_custom_role_id}`, {
-                                        method: 'DELETE',
-                                        headers: { 'Authorization': `Bot ${botToken}` }
-                                    });
-                                    updateData.discord_custom_role_id = null;
-                                }
-                                const tierRoles = [env.DISCORD_ROLE_50, env.DISCORD_ROLE_200, env.DISCORD_ROLE_500, env.DISCORD_ROLE_1000, env.DISCORD_ROLE_2000].filter(Boolean);
-                                for (const roleId of tierRoles) {
-                                    await fetch(`https://discord.com/api/v10/guilds/${guildId}/members/${discordUserId}/roles/${roleId}`, {
-                                        method: 'DELETE',
-                                        headers: { 'Authorization': `Bot ${botToken}` }
-                                    });
-                                }
-                            }
+                    const { data: identities } = await supabaseAdmin.rpc('rpc_get_user_identities', { p_user_id: targetUserId });
+                    const discordIdentity = Array.isArray(identities) ? identities.find(i => i.provider === 'discord') : null;
+                    const discordUserId = String(discordIdentity?.identity_data?.provider_id || '');
+                    const guildId = env.DISCORD_GUILD_ID;
+                    const botToken = env.DISCORD_BOT_TOKEN;
+                    if (guildId && botToken && SNOWFLAKE_RE.test(discordUserId)) {
+                        const customRoleId = targetProfile.discord_custom_role_id ? String(targetProfile.discord_custom_role_id) : '';
+                        if (customRoleId && SNOWFLAKE_RE.test(customRoleId)) {
+                            await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles/${customRoleId}`, {
+                                method: 'DELETE',
+                                headers: { 'Authorization': `Bot ${botToken}` }
+                            }).catch(() => {});
+                            updateData.discord_custom_role_id = null;
                         }
+                        const tierRoles = [...new Set([
+                            ...MANAGED_DISCORD_ROLES,
+                            env.DISCORD_ROLE_50, env.DISCORD_ROLE_200, env.DISCORD_ROLE_500, env.DISCORD_ROLE_1000, env.DISCORD_ROLE_2000
+                        ].filter(r => r && SNOWFLAKE_RE.test(String(r))))];
+                        await Promise.allSettled(tierRoles.map(roleId =>
+                            fetch(`https://discord.com/api/v10/guilds/${guildId}/members/${discordUserId}/roles/${roleId}`, {
+                                method: 'DELETE',
+                                headers: { 'Authorization': `Bot ${botToken}` }
+                            })
+                        ));
                     }
                 } catch (e) {
-                    console.error("Lỗi khi xóa Discord roles khi ban:", e);
+                    console.error('Error removing Discord roles on ban:', e.message);
                 }
-                // -----------------------------------
             }
-                
+
             const { error: banError } = await supabaseAdmin.from('profiles').update(updateData).eq('id', targetUserId);
-            
             if (banError) throw banError;
 
-            // Helper t?o / xo Cloudflare WAF rule
-            async function cfBanIp(ip, banReason, env) {
-                if (!env.CF_ZONE_ID || !env.CF_API_TOKEN) return;
-                try {
-                    await fetch(`https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/firewall/access_rules/rules`, {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${env.CF_API_TOKEN}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ mode: 'block', configuration: { target: 'ip', value: ip }, notes: banReason.substring(0, 100) })
-                    });
-                } catch(e){}
-            }
-
-            async function cfUnbanIp(ip, env) {
-                if (!env.CF_ZONE_ID || !env.CF_API_TOKEN) return;
-                try {
-                    const searchRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/firewall/access_rules/rules?configuration.target=ip&configuration.value=${ip}`, {
-                        headers: { 'Authorization': `Bearer ${env.CF_API_TOKEN}` }
-                    });
-                    const searchData = await searchRes.json();
-                    if (searchData.result && searchData.result.length > 0) {
-                        for (const rule of searchData.result) {
-                            await fetch(`https://api.cloudflare.com/client/v4/zones/${env.CF_ZONE_ID}/firewall/access_rules/rules/${rule.id}`, {
-                                method: 'DELETE',
-                                headers: { 'Authorization': `Bearer ${env.CF_API_TOKEN}` }
-                            });
-                        }
-                    }
-                } catch(e){}
-            }
-
-            // Cập nhật toàn bộ IP đã truy cập của tài khoản vào bảng banned_ips
-            const { data: targetProfile } = await supabaseAdmin.from('profiles').select('known_ips').eq('id', targetUserId).single();
-            if (targetProfile && Array.isArray(targetProfile.known_ips)) {
+            const validIps = (Array.isArray(targetProfile.known_ips) ? targetProfile.known_ips : []).filter(isValidIp);
+            if (validIps.length > 0) {
                 if (action === 'ban') {
-                    for (const ip of targetProfile.known_ips) {
-                        if (ip) {
-                            const banReason = `Tài khoản ID ${targetUserId} bị cấm: ${reason || ''}`;
-                            try { await supabaseAdmin.from('banned_ips').upsert({ ip: ip, reason: banReason }, { onConflict: 'ip' }); } catch(err){}
-                            await cfBanIp(ip, banReason, env);
-                        }
-                    }
+                    const banReason = `Tài khoản ID ${targetUserId} bị cấm: ${cleanReason}`.slice(0, 200);
+                    await supabaseAdmin.from('banned_ips').upsert(
+                        validIps.map(ip => ({ ip, reason: banReason })),
+                        { onConflict: 'ip' }
+                    );
+                    await Promise.allSettled(validIps.map(ip => cfBanIp(ip, banReason, env)));
                 } else {
-                    for (const ip of targetProfile.known_ips) {
-                        if (ip) {
-                            try { await supabaseAdmin.from('banned_ips').delete().eq('ip', ip); } catch(err){}
-                            await cfUnbanIp(ip, env);
-                        }
-                    }
-                    try { await supabaseAdmin.from('banned_ips').delete().like('reason', `%ID ${targetUserId}%`); } catch(err){}
+                    // Only remove IPs tagged to this exact userId (avoids unbanning shared CGNAT IPs of other banned users)
+                    await supabaseAdmin.from('banned_ips').delete().like('reason', `Tài khoản ID ${targetUserId} bị cấm:%`);
+                    const { data: stillBanned } = await supabaseAdmin.from('banned_ips').select('ip').in('ip', validIps);
+                    const stillSet = new Set((stillBanned || []).map(r => r.ip));
+                    await Promise.allSettled(validIps.filter(ip => !stillSet.has(ip)).map(ip => cfUnbanIp(ip, env)));
                 }
             }
 
-            return new Response(JSON.stringify({ success: true, message: action === 'ban' ? "Đã cấm tài khoản, lưu IP vào CSDL và cập nhật Cloudflare WAF thành công!" : "Đã gỡ cấm tài khoản và gỡ Cloudflare WAF thành công!" }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: action === 'ban' ? 'ban_user' : 'unban_user',
+                target_id: targetUserId,
+                details: JSON.stringify({ reason: cleanReason })
+            });
+
+            return jsonRes({
+                success: true,
+                message: action === 'ban'
+                    ? 'Đã cấm tài khoản, lưu IP vào CSDL và cập nhật Cloudflare WAF thành công!'
+                    : 'Đã gỡ cấm tài khoản và gỡ Cloudflare WAF thành công!'
+            }, 200);
         }
 
         if (action === 'delete_user') {
-            if (!targetUserId) throw new Error("Thiếu targetUserId.");
-            
-            await supabaseAdmin.from('photos').update({ uploader_id: null }).eq('uploader_id', targetUserId);
-            await supabaseAdmin.from('photo_comments').update({ user_id: null }).eq('user_id', targetUserId);
-            await supabaseAdmin.from('edit_requests').update({ requester_id: null }).eq('requester_id', targetUserId);
-            
-            const { error: deleteErr } = await supabaseAdmin.auth.admin.deleteUser(targetUserId);
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền xóa tài khoản.' }, 403);
+            if (targetUserId === user.id) return jsonRes({ success: false, error: 'Không thể tự xóa tài khoản của chính mình.' }, 400);
+
+            await Promise.all([
+                supabaseAdmin.from('photos').update({ uploader_id: null }).eq('uploader_id', targetUserId),
+                supabaseAdmin.from('photo_comments').update({ user_id: null }).eq('user_id', targetUserId),
+                supabaseAdmin.from('edit_requests').update({ requester_id: null }).eq('requester_id', targetUserId)
+            ]);
+
+            const { error: deleteErr } = await supabaseAdmin.rpc('rpc_admin_delete_user', { p_id: targetUserId });
             if (deleteErr) throw deleteErr;
-            
-            return new Response(JSON.stringify({ success: true, message: "Đã xóa tài khoản vĩnh viễn (các ảnh đã tải lên vẫn được giữ lại)!" }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'delete_user',
+                target_id: targetUserId,
+                details: '{}'
+            });
+
+            return jsonRes({ success: true, message: 'Đã xóa tài khoản vĩnh viễn (các ảnh đã tải lên vẫn được giữ lại)!' }, 200);
         }
 
         if (action === 'update_subroles') {
-            if (!targetUserId) throw new Error("Thiếu targetUserId.");
-            const { newSubroles } = body;
-            
-            const { error: profileError } = await supabaseAdmin.from('profiles').update({
-                subroles: newSubroles
-            }).eq('id', targetUserId);
-            
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền cập nhật subroles.' }, 403);
+            if (!Array.isArray(body.newSubroles) || body.newSubroles.length > 20) {
+                return jsonRes({ success: false, error: 'Danh sách subroles không hợp lệ.' }, 400);
+            }
+            const cleanSubroles = [...new Set(body.newSubroles
+                .filter(s => typeof s === 'string')
+                .map(s => s.trim().slice(0, 40))
+                .filter(Boolean))];
+
+            const { error: profileError } = await supabaseAdmin.from('profiles').update({ subroles: cleanSubroles }).eq('id', targetUserId);
             if (profileError) throw profileError;
-            
-            return new Response(JSON.stringify({ success: true, message: "Cập nhật subroles thành công!" }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'update_subroles',
+                target_id: targetUserId,
+                details: JSON.stringify({ subroles: cleanSubroles })
+            });
+
+            return jsonRes({ success: true, message: 'Cập nhật subroles thành công!' }, 200);
         }
 
-        if (!targetUserId) throw new Error("Thiếu targetUserId.");
-        if (newRole && ['admin', 'manager'].includes(newRole) && profile.role === 'admin') {
-            throw new Error("Truy cập bị từ chối: Kiểm duyệt viên (Admin) không có quyền cấp vai trò Kiểm duyệt hoặc Quản lý.");
+        if (action === 'update_user' || !action) {
+            const updates = {};
+            if (newUsername !== undefined) {
+                if (typeof newUsername !== 'string' || newUsername.trim().length < 2 || newUsername.trim().length > 40) {
+                    return jsonRes({ success: false, error: 'Tên người dùng không hợp lệ (2-40 ký tự).' }, 400);
+                }
+                updates.username = newUsername.trim();
+            }
+            if (newRole !== undefined) {
+                const normalizedRole = String(newRole).trim().toLowerCase();
+                if (!ALLOWED_ROLES.has(normalizedRole)) {
+                    return jsonRes({ success: false, error: 'Vai trò không hợp lệ.' }, 400);
+                }
+                if (!isManager && normalizedRole !== 'user') {
+                    return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền cấp vai trò Kiểm duyệt hoặc Quản lý.' }, 403);
+                }
+                updates.role = normalizedRole;
+            }
+            if (Object.keys(updates).length > 0) {
+                const { error: profileError } = await supabaseAdmin.from('profiles').update(updates).eq('id', targetUserId);
+                if (profileError) throw profileError;
+            }
+
+            if (newEmail || newPass) {
+                if (!isManager) {
+                    return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền đổi email/mật khẩu tài khoản khác.' }, 403);
+                }
+                const cleanEmail = newEmail ? String(newEmail).trim().toLowerCase() : null;
+                if (cleanEmail && (!EMAIL_RE.test(cleanEmail) || cleanEmail.length > 254)) {
+                    return jsonRes({ success: false, error: 'Email mới không hợp lệ.' }, 400);
+                }
+                const cleanPass = newPass ? String(newPass) : null;
+                if (cleanPass && (cleanPass.length < 8 || cleanPass.length > 128)) {
+                    return jsonRes({ success: false, error: 'Mật khẩu mới phải từ 8 đến 128 ký tự.' }, 400);
+                }
+                const { error: authUpErr } = await supabaseAdmin.rpc('rpc_admin_update_user', {
+                    p_id: targetUserId,
+                    p_email: cleanEmail,
+                    p_password: cleanPass
+                });
+                if (authUpErr) throw authUpErr;
+            }
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'update_user',
+                target_id: targetUserId,
+                details: JSON.stringify({ ...updates, changedEmail: Boolean(newEmail), changedPass: Boolean(newPass) })
+            });
+
+            return jsonRes({ success: true, message: 'Cập nhật user thành công!' }, 200);
         }
 
-        const { error: profileError } = await supabaseAdmin.from('profiles').update({
-            username: newUsername,
-            role: newRole
-        }).eq('id', targetUserId);
-        
-        if (profileError) throw profileError;
-
-        let authUpdates = {};
-        if (newEmail) authUpdates.email = newEmail;
-        if (newPass) authUpdates.password = newPass;
-
-        if (Object.keys(authUpdates).length > 0) {
-            const { error: updateAuthErr } = await supabaseAdmin.auth.admin.updateUserById(targetUserId, authUpdates);
-            if (updateAuthErr) throw updateAuthErr;
-        }
-
-        return new Response(JSON.stringify({ success: true, message: "Cập nhật user thành công!" }), { status: 200, headers: { 'Content-Type': 'application/json' }});
-
+        return jsonRes({ success: false, error: 'Hành động không hợp lệ.' }, 400);
     } catch (error) {
-        console.error('[Manager Error]:', error.message);
-        return new Response(JSON.stringify({ success: false, error: 'Lỗi quản lý: ' + error.message }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+        console.error('[Manager Error]:', error);
+        return jsonRes({ success: false, error: 'Đã xảy ra lỗi hệ thống khi xử lý yêu cầu quản lý.' }, 500);
     }
 }

@@ -87,9 +87,9 @@ Object.assign(window.app, {
                     const bgClass = isActive ? 'bg-black border-black shadow-sm' : 'bg-card hover:bg-accent border-border';
                     return `
                     <div class="p-3 rounded-lg cursor-pointer mb-2 border transition-colors ${bgClass}" onclick="app.newsboard.renderContent(${index})">
-                        <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold uppercase mb-1">${item.date || 'Hôm nay'}</div>
-                        <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-foreground'} line-clamp-2 leading-snug">${item.title || 'Thông báo hệ thống'}</div>
-                        <div class="text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'} mt-1 line-clamp-1">${app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...'}</div>
+                        <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold uppercase mb-1">${app.utils.escapeHtml(item.date || 'Hôm nay')}</div>
+                        <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-foreground'} line-clamp-2 leading-snug">${app.utils.escapeHtml(item.title || 'Thông báo hệ thống')}</div>
+                        <div class="text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'} mt-1 line-clamp-1">${app.utils.escapeHtml(app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...')}</div>
                     </div>
                     `;
                 }).join('');
@@ -198,14 +198,14 @@ Object.assign(window.app, {
                         container.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground font-medium">Chưa có bài viết hướng dẫn nào.</div>';
                     } else {
                         container.innerHTML = app.help.data.map(item => `
-                            <div onclick="app.utils.navigate('/help/${item.id}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-all cursor-pointer flex flex-col h-full group">
-                                <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${item.title}</h3>
-                                <p class="text-xs text-muted-foreground line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.stripMarkdown(item.summary)}</p>
+                            <div onclick="app.utils.navigate('/help/${app.utils.escapeJsAttr(item.id)}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-all cursor-pointer flex flex-col h-full group">
+                                <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${app.utils.escapeHtml(item.title)}</h3>
+                                <p class="text-xs text-muted-foreground line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.escapeHtml(app.utils.stripMarkdown(item.summary))}</p>
                                 <div class="flex items-center gap-2 mt-auto pt-2">
                                     <div class="help-icon-circle w-7 h-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                         <i class="fa-solid fa-file-lines"></i>
                                     </div>
-                                    <span class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">${item.date}</span>
+                                    <span class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">${app.utils.escapeHtml(item.date)}</span>
                                 </div>
                             </div>
                         `).join('');
@@ -1054,12 +1054,23 @@ Object.assign(window.app, {
 
             const searchParams = new URLSearchParams(window.location.search);
             const orderCodeParam = searchParams.get('orderCode');
+            const otParam = searchParams.get('ot');
             const statusParam = searchParams.get('status');
+            if (orderCodeParam && otParam) {
+                try { sessionStorage.setItem('vnba_ot_' + orderCodeParam, otParam); } catch {}
+            }
 
             if (orderCodeParam && statusParam !== 'cancelled') {
                 app.loadingBar.start();
                 try {
-                    const res = await fetch(`/api/donate/check?orderCode=${encodeURIComponent(orderCodeParam)}`);
+                    const chkHeaders = {};
+                    if (window.sb && window.sb.auth) {
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        if (session?.access_token) chkHeaders['Authorization'] = `Bearer ${session.access_token}`;
+                    }
+                    const savedOt = otParam || (() => { try { return sessionStorage.getItem('vnba_ot_' + orderCodeParam) || ''; } catch { return ''; } })();
+                    if (savedOt) chkHeaders['x-order-token'] = savedOt;
+                    const res = await fetch(`/api/donate/check?orderCode=${encodeURIComponent(orderCodeParam)}`, { headers: chkHeaders });
                     const checkData = await res.json();
                     if (checkData.success && checkData.status === 'PAID') {
                         app.loadingBar.finish();
@@ -1183,11 +1194,14 @@ Object.assign(window.app, {
                     throw new Error(data.error || 'Không thể tạo mã thanh toán.');
                 }
 
+                if (data.orderCode && data.orderToken) {
+                    try { sessionStorage.setItem('vnba_ot_' + data.orderCode, data.orderToken); } catch {}
+                }
                 app.donate.currentOrder = data;
                 app.donate.renderQrStep(data);
 
             } catch (err) {
-                app.ui.showAlert("Không thể khởi tạo mã thanh toán: " + err.message);
+                app.ui.showAlert("Không thể khởi tạo mã thanh toán: " + app.utils.escapeHtml(err?.message || ''));
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -1233,15 +1247,29 @@ Object.assign(window.app, {
             if (accNameEl) accNameEl.innerText = data.accountName || '---';
 
             if (app.donate._pollTimer) clearInterval(app.donate._pollTimer);
+            let pollTicks = 0;
             app.donate._pollTimer = setInterval(async () => {
+                pollTicks++;
+                if (pollTicks > 360 || window.location.pathname !== '/support-us') {
+                    clearInterval(app.donate._pollTimer);
+                    app.donate._pollTimer = null;
+                    return;
+                }
                 try {
-                    const res = await fetch(`/api/donate/check?orderCode=${data.orderCode}`);
+                    const chkHeaders = {};
+                    if (window.sb && window.sb.auth) {
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        if (session?.access_token) chkHeaders['Authorization'] = `Bearer ${session.access_token}`;
+                    }
+                    const ot = data.orderToken || (() => { try { return sessionStorage.getItem('vnba_ot_' + data.orderCode) || ''; } catch { return ''; } })();
+                    if (ot) chkHeaders['x-order-token'] = ot;
+                    const res = await fetch(`/api/donate/check?orderCode=${encodeURIComponent(data.orderCode)}`, { headers: chkHeaders });
                     const chk = await res.json();
                     if (chk.success && chk.status === 'PAID') {
                         clearInterval(app.donate._pollTimer);
                         app.donate._pollTimer = null;
                         app.donate.renderThankYou(data.orderCode, data.amount, !chk.is_logged_in, chk.is_anonymous);
-                    } else if (chk.success && (chk.status === 'CANCELLED' || chk.status === 'EXPIRED')) {
+                    } else if (chk.status === 'CANCELLED' || chk.status === 'EXPIRED') {
                         clearInterval(app.donate._pollTimer);
                         app.donate._pollTimer = null;
                         app.ui.showAlert('Đơn ủng hộ đã hết hiệu lực hoặc bị hủy.', () => {
@@ -1292,11 +1320,13 @@ Object.assign(window.app, {
                                     headers['Authorization'] = `Bearer ${session.access_token}`;
                                 }
                             }
+                            const ot = (() => { try { return sessionStorage.getItem('vnba_ot_' + orderCode) || ''; } catch { return ''; } })();
                             await fetch('/api/donate/toggle-anonymous', {
                                 method: 'POST',
                                 headers,
                                 body: JSON.stringify({
                                     orderCode: Number(orderCode),
+                                    orderToken: ot || undefined,
                                     is_anonymous: toggle.checked
                                 })
                             });
@@ -1380,10 +1410,16 @@ Object.assign(window.app, {
 
             if (order && order.orderCode) {
                 try {
+                    const cHeaders = { 'Content-Type': 'application/json' };
+                    if (window.sb && window.sb.auth) {
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        if (session?.access_token) cHeaders['Authorization'] = `Bearer ${session.access_token}`;
+                    }
+                    const ot = order.orderToken || (() => { try { return sessionStorage.getItem('vnba_ot_' + order.orderCode) || ''; } catch { return ''; } })();
                     const res = await fetch('/api/donate/cancel', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ orderCode: order.orderCode })
+                        headers: cHeaders,
+                        body: JSON.stringify({ orderCode: order.orderCode, orderToken: ot || undefined })
                     });
                     const resJson = await res.json().catch(() => ({}));
                     if (resJson && resJson.paid) {
@@ -1405,7 +1441,14 @@ Object.assign(window.app, {
             app.utils.navigate('/support-us');
             app.loadingBar.start();
             try {
-                const res = await fetch(`/api/donate/check?orderCode=${encodeURIComponent(orderCode)}`);
+                const rHeaders = {};
+                if (window.sb && window.sb.auth) {
+                    const { data: { session } } = await window.sb.auth.getSession();
+                    if (session?.access_token) rHeaders['Authorization'] = `Bearer ${session.access_token}`;
+                }
+                const savedOt = (() => { try { return sessionStorage.getItem('vnba_ot_' + orderCode) || ''; } catch { return ''; } })();
+                if (savedOt) rHeaders['x-order-token'] = savedOt;
+                const res = await fetch(`/api/donate/check?orderCode=${encodeURIComponent(orderCode)}`, { headers: rHeaders });
                 const checkData = await res.json();
                 app.loadingBar.finish();
 
@@ -1553,8 +1596,13 @@ Object.assign(window.app, {
             }
 
             try {
-                const url = forceRefresh ? `/api/donate/supporters?force=1&t=${now}` : '/api/donate/supporters';
-                const res = await fetch(url);
+                const url = forceRefresh ? `/api/donate/supporters?force=1` : '/api/donate/supporters';
+                const sHeaders = {};
+                if (forceRefresh && window.sb && window.sb.auth) {
+                    const { data: { session } } = await window.sb.auth.getSession();
+                    if (session?.access_token) sHeaders['Authorization'] = `Bearer ${session.access_token}`;
+                }
+                const res = await fetch(url, { headers: sHeaders });
                 const resData = await res.json();
                 const list = (resData && resData.success && Array.isArray(resData.data)) ? resData.data : [];
 
@@ -1578,8 +1626,13 @@ Object.assign(window.app, {
             }
 
             try {
-                const url = forceRefresh ? `/api/donate/supporters?force=1&t=${now}` : '/api/donate/supporters';
-                const res = await fetch(url);
+                const url = forceRefresh ? `/api/donate/supporters?force=1` : '/api/donate/supporters';
+                const sHeaders = {};
+                if (forceRefresh && window.sb && window.sb.auth) {
+                    const { data: { session } } = await window.sb.auth.getSession();
+                    if (session?.access_token) sHeaders['Authorization'] = `Bearer ${session.access_token}`;
+                }
+                const res = await fetch(url, { headers: sHeaders });
                 const resData = await res.json();
                 const list = (resData && resData.success && Array.isArray(resData.data)) ? resData.data : [];
 

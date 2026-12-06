@@ -1,47 +1,45 @@
 import { createClient } from '@supabase/supabase-js';
-
-function validateOriginAndReferer(request) {
-    const referer = request.headers.get('referer') || '';
-    const origin = request.headers.get('origin') || '';
-    const host = request.headers.get('host') || '';
-    const isProduction = host.includes('vnbusarchive.io.vn');
-    
-    if (!isProduction) return true;
-    if (!origin && !referer) return false;
-    
-    function checkDomain(str) {
-        if (!str) return false;
-        try {
-            const u = new URL(str);
-            return u.hostname === 'vnbusarchive.io.vn' || u.hostname.endsWith('.vnbusarchive.io.vn');
-        } catch (e) {
-            return false;
-        }
-    }
-    return checkDomain(origin) || checkDomain(referer);
-}
-
 import { Resend } from 'resend';
-
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    getClientIp,
+    isBannedProfile,
+    escapeHtmlAttr,
+    sanitizeDiscordMentions,
+    verifyTurnstileToken,
+    SNOWFLAKE_RE,
+    EMAIL_RE,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../src/api-security.js';
 
 const generateTicketId = () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const bytes = new Uint8Array(6);
+    crypto.getRandomValues(bytes);
     let result = '';
-    for (let i = 0; i < 6; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    for (let i = 0; i < 6; i++) result += chars.charAt(bytes[i] % chars.length);
     return result;
 };
 
-const escapeHtml = (str) => String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+const escapeHtml = escapeHtmlAttr;
+const sanitizeMentions = sanitizeDiscordMentions;
 
-const sanitizeMentions = (str) => String(str ?? '')
-    .replace(/@(everyone|here)/gi, '@\u200b$1')
-    .replace(/<@&?\d+>/g, '[mention]');
+// Per-isolate caches & rate limits for ip-api.com and contact emails
+const _ipGeoCache = new Map();
+const _contactRate = new Map();
+function allowContact(ip, maxReq = 3, windowMs = 600000) {
+    const key = ip || 'unknown';
+    const now = Date.now();
+    const e = _contactRate.get(key);
+    if (!e || now > e.resetAt) {
+        _contactRate.set(key, { count: 1, resetAt: now + windowMs });
+        return true;
+    }
+    e.count += 1;
+    return e.count <= maxReq;
+}
 
 const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
     return `<!DOCTYPE html>
@@ -137,7 +135,10 @@ async function handleNewsOrHelp(request, env) {
     const missingEnv = requiredEnv.filter((name) => !env[name]);
 
     if (!token || !channelId) {
-        return new Response(JSON.stringify({ error: `Missing ${missingEnv.join(', ')} in Environment Variables` }), { status: 500, headers: { 'Content-Type': 'application/json' }});
+        return jsonRes({ error: 'Server configuration error' }, 500);
+    }
+    if (id && !SNOWFLAKE_RE.test(id)) {
+        return jsonRes({ error: 'Invalid message ID' }, 400);
     }
 
     try {
@@ -215,7 +216,13 @@ async function handleNewsOrHelp(request, env) {
             };
         });
 
-        return new Response(JSON.stringify(id ? formattedData[0] : formattedData), { status: 200, headers: { 'Content-Type': 'application/json' }});
+        return new Response(JSON.stringify(id ? formattedData[0] : formattedData), {
+            status: 200,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': 'public, max-age=180, s-maxage=300, stale-while-revalidate=600'
+            }
+        });
     } catch (error) {
         console.error('API Error:', error);
         return new Response(JSON.stringify({ error: "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau" }), { status: 500, headers: { 'Content-Type': 'application/json' }});
@@ -233,24 +240,34 @@ async function handleRoleClaim(request, env) {
     };
     const CUSTOM_ROLE_ANCHOR = '1457222204344238110';
 
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.split(' ')[1];
-    if (!token) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' }});
+    const token = getBearerToken(request);
+    if (!token) return jsonRes({ error: 'Unauthorized' }, 401);
 
     const supabaseUrl = env.SUPABASE_URL;
     const supabaseServiceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    if (!supabaseUrl || !supabaseServiceKey) return jsonRes({ error: 'Lỗi cấu hình máy chủ.' }, 500);
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, INTERNAL_SB_OPTS);
 
     try {
         const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-        if (authError || !user) throw new Error('Invalid token');
+        if (authError || !user) return jsonRes({ error: 'Invalid token' }, 401);
+
+        const { data: callerProfile } = await supabase
+            .from('profiles')
+            .select('ban_status, discord_custom_role_id')
+            .eq('id', user.id)
+            .maybeSingle();
+        if (isBannedProfile(callerProfile)) return jsonRes({ error: 'Tài khoản của bạn đã bị cấm.' }, 403);
 
         const discordIdentity = user.identities?.find(id => id.provider === 'discord');
         if (!discordIdentity) {
-            return new Response(JSON.stringify({ linked: false, inServer: false, claimedRoles: [] }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+            return jsonRes({ linked: false, inServer: false, claimedRoles: [] }, 200);
         }
 
-        const discordUserId = discordIdentity.identity_data?.provider_id || discordIdentity.id;
+        const discordUserId = String(discordIdentity.identity_data?.provider_id || discordIdentity.id || '');
+        if (!SNOWFLAKE_RE.test(discordUserId)) {
+            return jsonRes({ linked: false, inServer: false, claimedRoles: [] }, 200);
+        }
 
         const guildId = env.DISCORD_GUILD_ID;
         const botToken = env.DISCORD_BOT_TOKEN;
@@ -312,27 +329,26 @@ async function handleRoleClaim(request, env) {
         if (countError) throw countError;
 
         if (tier === 2000 && action === 'claim') {
-            if (!customName || customName.length < 2 || customName.length > 100) {
-                return new Response(JSON.stringify({ error: 'Tên Role phải từ 2-100 ký tự.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+            if (typeof customName !== 'string' || customName.trim().length < 2 || customName.trim().length > 100) {
+                return jsonRes({ error: 'Tên Role phải từ 2-100 ký tự.' }, 400);
             }
-            if (!customColor || !/^#[0-9A-F]{6}$/i.test(customColor)) {
-                return new Response(JSON.stringify({ error: 'Mã màu Hex không hợp lệ.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+            if (typeof customColor !== 'string' || !/^#[0-9A-F]{6}$/i.test(customColor)) {
+                return jsonRes({ error: 'Mã màu Hex không hợp lệ.' }, 400);
             }
             if ((count || 0) < 2000) {
-                return new Response(JSON.stringify({ error: 'Bạn cần 2000 ảnh để tạo Custom Role.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+                return jsonRes({ error: 'Bạn cần 2000 ảnh để tạo Custom Role.' }, 400);
             }
 
             const colorInt = parseInt(customColor.replace('#', ''), 16);
-            const { data: profile } = await supabase.from('profiles').select('discord_custom_role_id').eq('id', user.id).single();
-
-            if (profile?.discord_custom_role_id) {
-                const updateRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles/${profile.discord_custom_role_id}`, {
+            const existingRoleId = callerProfile?.discord_custom_role_id ? String(callerProfile.discord_custom_role_id) : '';
+            if (existingRoleId && SNOWFLAKE_RE.test(existingRoleId)) {
+                const updateRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles/${existingRoleId}`, {
                     method: 'PATCH',
                     headers: { 'Authorization': `Bot ${botToken}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: customName, color: colorInt })
+                    body: JSON.stringify({ name: customName.trim(), color: colorInt })
                 });
                 if (!updateRes.ok) throw new Error('Không thể cập nhật Custom Role Discord.');
-                return new Response(JSON.stringify({ success: true, message: 'Đã cập nhật Custom Role thành công!' }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+                return jsonRes({ success: true, message: 'Đã cập nhật Custom Role thành công!' }, 200);
             } else {
                 const createRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles`, {
                     method: 'POST',
@@ -368,45 +384,31 @@ async function handleRoleClaim(request, env) {
         }
 
         if (tier === 2000 && action === 'delete') {
-            const { data: profile } = await supabase.from('profiles').select('discord_custom_role_id').eq('id', user.id).single();
-            if (profile?.discord_custom_role_id) {
-                const deleteRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles/${profile.discord_custom_role_id}`, {
+            const existingRoleId = callerProfile?.discord_custom_role_id ? String(callerProfile.discord_custom_role_id) : '';
+            const protectedIds = new Set([...Object.values(ROLE_MAP), CUSTOM_ROLE_ANCHOR]);
+            if (existingRoleId && SNOWFLAKE_RE.test(existingRoleId) && !protectedIds.has(existingRoleId)) {
+                if ((count || 0) < 2000) {
+                    return jsonRes({ error: 'Bạn không đủ điều kiện thao tác Custom Role.' }, 403);
+                }
+                const deleteRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/roles/${existingRoleId}`, {
                     method: 'DELETE',
                     headers: { 'Authorization': `Bot ${botToken}` }
                 });
-                
-                if (!deleteRes.ok) {
-                    console.error("Lỗi xóa role Discord:", await deleteRes.text());
-                }
-
+                if (!deleteRes.ok) console.error('Lỗi xóa role Discord:', deleteRes.status);
                 await supabase.from('profiles').update({ discord_custom_role_id: null }).eq('id', user.id);
-                return new Response(JSON.stringify({ success: true, message: 'Đã xóa Custom Role thành công!' }), { status: 200, headers: { 'Content-Type': 'application/json' }});
-            } else {
-                return new Response(JSON.stringify({ error: 'Bạn không có Custom Role để xóa.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+                return jsonRes({ success: true, message: 'Đã xóa Custom Role thành công!' }, 200);
             }
+            return jsonRes({ error: 'Bạn không có Custom Role để xóa.' }, 400);
         }
 
-        if (action === 'claim' && ROLE_MAP[tier]) {
-            const roleId = ROLE_MAP[tier];
-
-            if (tier === 50) {
-                const { data: profile, error: profileError } = await supabase
-                    .from('profiles')
-                    .select('discord_custom_role_id')
-                    .eq('id', user.id)
-                    .single();
-                if (profileError) throw profileError;
-                if (profile?.discord_custom_role_id) {
-                    return new Response(JSON.stringify({ error: 'Bạn đã nhận phần thưởng này rồi!' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-                }
-            } else {
-                if (currentRoles.includes(roleId)) {
-                    return new Response(JSON.stringify({ error: 'Bạn đã nhận phần thưởng này rồi!' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-                }
+        const tierNum = Number(tier);
+        if (action === 'claim' && Number.isInteger(tierNum) && Object.prototype.hasOwnProperty.call(ROLE_MAP, tierNum)) {
+            const roleId = ROLE_MAP[tierNum];
+            if (currentRoles.includes(roleId)) {
+                return jsonRes({ error: 'Bạn đã nhận phần thưởng này rồi!' }, 400);
             }
-
-            if (count < parseInt(tier)) {
-                return new Response(JSON.stringify({ error: `Bạn cần ${tier} ảnh đã duyệt. Hiện tại bạn có ${count} ảnh.` }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+            if ((count || 0) < tierNum) {
+                return jsonRes({ error: `Bạn cần ${tierNum} ảnh đã duyệt. Hiện tại bạn có ${count || 0} ảnh.` }, 400);
             }
 
             const addRoleRes = await fetch(`https://discord.com/api/v10/guilds/${guildId}/members/${discordUserId}/roles/${roleId}`, {
@@ -428,73 +430,58 @@ async function handleRoleClaim(request, env) {
 }
 
 async function checkGuestNetworkViaIpApi(request) {
-    const clientIp = (
-        request.headers.get('CF-Connecting-IP') ||
-        request.headers.get('X-Real-IP') ||
-        (request.headers.get('X-Forwarded-For') || '').split(',')[0] ||
-        ''
-    ).trim();
-
-    if (!clientIp || clientIp === '127.0.0.1' || clientIp === '::1' || clientIp === 'localhost') {
+    const clientIp = getClientIp(request);
+    if (!clientIp || clientIp === '127.0.0.1' || clientIp === '::1') {
         return { ok: true, skippedLocal: true, geo: null };
     }
+
+    const cached = _ipGeoCache.get(clientIp);
+    if (cached && Date.now() < cached.expiresAt) return cached.result;
 
     const fields = 'status,message,country,countryCode,regionName,city,isp,org,as,mobile,proxy,hosting,query';
     const rateLimitMsg = 'Đã hết lượt báo cáo ẩn danh hoặc tạm thời không thể xác minh địa chỉ IP. Vui lòng tạo tài khoản / đăng nhập để tiếp tục hoặc thử lại sau.';
     let ipApiRes;
     try {
+        // shortcut: ip-api.com free tier is HTTP-only; cached 10 min per IP to prevent quota DoS (45 req/min)
         ipApiRes = await fetch(`http://ip-api.com/json/${encodeURIComponent(clientIp)}?fields=${fields}`);
-    } catch (e) {
+    } catch {
         return { ok: false, reason: rateLimitMsg };
     }
-    const rlRemain = ipApiRes.headers.get('X-Rl');
-    if (rlRemain === '0') {
-        console.warn('ip-api.com rate limit reached, X-Ttl:', ipApiRes.headers.get('X-Ttl'));
-    }
-    if (ipApiRes.status === 429 || !ipApiRes.ok) {
-        return { ok: false, reason: rateLimitMsg };
-    }
-
-    let geo;
-    try {
-        geo = await ipApiRes.json();
-    } catch (e) {
-        return { ok: false, reason: rateLimitMsg };
-    }
-    if (!geo || geo.status !== 'success') {
-        return { ok: false, reason: rateLimitMsg, geo };
-    }
+    if (ipApiRes.status === 429 || !ipApiRes.ok) return { ok: false, reason: rateLimitMsg };
+    const geo = await ipApiRes.json().catch(() => null);
+    if (!geo || geo.status !== 'success') return { ok: false, reason: rateLimitMsg };
 
     const reasons = [];
     if (geo.mobile) reasons.push('đang dùng mạng di động (3G/4G/5G)');
     if (geo.proxy) reasons.push('đang dùng Proxy / VPN / Tor');
     if (geo.hosting) reasons.push('đang dùng mạng máy chủ / Hosting');
 
-    if (reasons.length > 0) {
-        return {
+    const result = reasons.length > 0
+        ? {
             ok: false,
-            isMobile: !!geo.mobile,
-            isProxy: !!geo.proxy,
-            isHosting: !!geo.hosting,
-            reason: `Không đủ điều kiện mạng. Hệ thống phát hiện bạn ${reasons.join(' / ')}. Yêu cầu sử dụng mạng Wi-Fi / Internet cố định tại nhà (không dùng dữ liệu di động, VPN hoặc Proxy) hoặc đăng nhập tài khoản để gửi báo cáo.`,
+            isMobile: Boolean(geo.mobile),
+            isProxy: Boolean(geo.proxy),
+            isHosting: Boolean(geo.hosting),
+            reason: `Không đủ điều kiện mạng. Hệ thống phát hiện bạn ${reasons.join(' / ')}. Yêu cầu sử dụng mạng Wi-Fi / Internet cố định tại nhà hoặc đăng nhập tài khoản để gửi báo cáo.`,
             geo
-        };
-    }
+        }
+        : { ok: true, geo };
 
-    return { ok: true, geo };
+    if (_ipGeoCache.size > 1000) _ipGeoCache.clear();
+    _ipGeoCache.set(clientIp, { result, expiresAt: Date.now() + 600000 });
+    return result;
 }
 
 async function getAuthenticatedUser(request, env) {
-    const authHeader = request.headers.get('Authorization') || '';
-    if (!authHeader.startsWith('Bearer ')) return null;
-    const token = authHeader.replace('Bearer ', '').trim();
-    if (!token || !env.SUPABASE_URL || !(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY)) return null;
+    const token = getBearerToken(request);
+    if (!token || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
     try {
-        const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY);
+        const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
         const { data: { user }, error } = await supabase.auth.getUser(token);
         if (error || !user) return null;
-        return user;
-    } catch (e) {
+        const { data: prof } = await supabase.from('profiles').select('username').eq('id', user.id).maybeSingle();
+        return { ...user, verifiedUsername: prof?.username || 'Thành viên' };
+    } catch {
         return null;
     }
 }
@@ -518,50 +505,42 @@ async function handleContactNetworkCheck(request, env) {
     });
 }
 
-async function handleContactSubmit(request, env) {
-    const body = await request.json();
-    const { topic, description, contactMethod, contactInfo, captcha, userId, userName, photoId, externalLink, originalWork, legalName, copyrightType } = body;
+async function handleContactSubmit(request, env, body) {
+    const clientIp = getClientIp(request);
+    if (!allowContact(clientIp, 3, 600000)) {
+        return jsonRes({ error: 'Bạn đã gửi quá nhiều yêu cầu liên hệ. Vui lòng thử lại sau 10 phút.' }, 429);
+    }
+
+    const topic = typeof body.topic === 'string' ? body.topic : 'other';
+    const description = typeof body.description === 'string' ? body.description.trim().slice(0, 2000) : '';
+    const contactMethod = typeof body.contactMethod === 'string' ? body.contactMethod.slice(0, 40) : '';
+    const contactInfo = typeof body.contactInfo === 'string' ? body.contactInfo.trim().slice(0, 200) : '';
+    const captcha = body.captcha;
+    const photoId = body.photoId ? String(body.photoId).trim().slice(0, 100) : '';
+    const externalLink = typeof body.externalLink === 'string' ? body.externalLink.trim().slice(0, 500) : '';
+    const originalWork = typeof body.originalWork === 'string' ? body.originalWork.trim().slice(0, 500) : '';
+    const legalName = typeof body.legalName === 'string' ? body.legalName.trim().slice(0, 120) : '';
+    const copyrightType = body.copyrightType === 'external' ? 'external' : 'internal';
 
     const authUser = await getAuthenticatedUser(request, env);
+    // Use server-verified identity (prevents user/admin impersonation in tickets)
+    const userId = authUser ? authUser.id : null;
+    const userName = authUser ? authUser.verifiedUsername : 'Khách (Chưa đăng nhập)';
+
     let guestGeo = null;
     if (!authUser) {
         const netCheck = await checkGuestNetworkViaIpApi(request);
         if (!netCheck.ok) {
-            return new Response(JSON.stringify({ error: netCheck.reason, networkBlocked: true }), {
-                status: 403,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return jsonRes({ error: netCheck.reason, networkBlocked: true }, 403);
         }
         guestGeo = netCheck.geo || null;
     }
 
-    // 1. Validate CAPTCHA (Đồng bộ cấu hình với upload.js)
-    if (!captcha) return new Response(JSON.stringify({ error: 'Thiếu mã Captcha' }), { status: 400 });
-    
-    // Sử dụng chung biến env.CAPTCHA_SECRET với chức năng upload ảnh (hoặc TURNSTILE_SECRET_KEY nếu có)
-    const secretKey = env.CAPTCHA_SECRET || env.TURNSTILE_SECRET_KEY;
-    if (!secretKey) {
-        console.error("Lỗi cấu hình: Thiếu biến môi trường CAPTCHA_SECRET hoặc TURNSTILE_SECRET_KEY");
-        return new Response(JSON.stringify({ error: 'Lỗi cấu hình máy chủ: Thiếu Secret Key của Captcha.' }), { status: 500 });
-    }
-
-    const formData = new URLSearchParams();
-    formData.append('secret', secretKey);
-    formData.append('response', captcha);
-
-    const captchaVerify = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formData.toString()
-    });
-    
-    const captchaResult = await captchaVerify.json();
-    
-    // Bắt lỗi chi tiết nếu Cloudflare từ chối để dễ debug
-    if (!captchaResult.success) {
-        console.error("Turnstile Error Codes:", captchaResult['error-codes']);
-        return new Response(JSON.stringify({ error: 'Captcha không hợp lệ hoặc đã hết hạn.' }), { status: 400 });
-    }
+    // 1. Validate CAPTCHA with remoteip
+    if (!captcha) return jsonRes({ error: 'Thiếu mã Captcha.' }, 400);
+    const cap = await verifyTurnstileToken(captcha, env, clientIp);
+    if (cap.misconfigured) return jsonRes({ error: 'Lỗi cấu hình máy chủ.' }, 500);
+    if (!cap.ok) return jsonRes({ error: 'Captcha không hợp lệ hoặc đã hết hạn.' }, 400);
 
     // 2. Chuyển đổi ID Kênh và Màu sắc theo chủ đề
     const reportChannelId = env.DISCORD_REPORT_CHANNEL_ID;
@@ -582,7 +561,7 @@ async function handleContactSubmit(request, env) {
         'other': { title: 'Vấn đề khác', color: 0x999999 }
     };
     
-    const config = TOPIC_CONFIG[topic] || TOPIC_CONFIG['other'];
+    const config = Object.prototype.hasOwnProperty.call(TOPIC_CONFIG, topic) ? TOPIC_CONFIG[topic] : TOPIC_CONFIG['other'];
 
     // 3. Xây dựng nội dung RAW chuẩn thứ tự người dùng nhập trên form (Có in đậm tiêu đề và xuống dòng dễ nhìn)
     const ticketId = generateTicketId();
@@ -646,7 +625,9 @@ async function handleContactSubmit(request, env) {
         'discord': 'Discord',
         'facebook': 'Facebook'
     };
-    const methodName = METHOD_NAMES[contactMethod] || (contactMethod ? contactMethod.toUpperCase() : 'Khác');
+    const methodName = Object.prototype.hasOwnProperty.call(METHOD_NAMES, contactMethod)
+        ? METHOD_NAMES[contactMethod]
+        : (contactMethod ? String(contactMethod).toUpperCase() : 'Khác');
 
     rawText += `**2. Phương thức nhận phản hồi \\***\n${methodName}\n${contactInfo}`;
 
@@ -663,111 +644,97 @@ async function handleContactSubmit(request, env) {
     const embed = {
         title: `🚨 [Ticket #${ticketId}] ${config.title}`,
         color: config.color,
-        description: sanitizeMentions(rawText),
+        description: sanitizeMentions(rawText).slice(0, 4000),
         timestamp: new Date().toISOString()
     };
 
-    // 4. Gửi Request Discord
-    const discordPromise = fetch(`https://discord.com/api/v10/channels/${reportChannelId}/messages`, {
+    // 4. Send to Discord FIRST so rejected/failed tickets never silently relay external emails
+    const discordRes = await fetch(`https://discord.com/api/v10/channels/${reportChannelId}/messages`, {
         method: 'POST',
         headers: {
             'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}`,
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ embeds: [embed] })
+        body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } })
     });
 
-    // 5. Gửi Email tự động cho User qua Resend
-    let resendPromise = Promise.resolve();
-    if (env.RESEND_API_KEY && contactInfo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactInfo)) {
+    if (!discordRes || !discordRes.ok) {
+        console.error('Lỗi gửi Discord:', discordRes?.status);
+        return jsonRes({ error: 'Không thể kết nối máy chủ hỗ trợ.' }, 502);
+    }
+
+    // 5. Only send confirmation email to the logged-in user's verified email OR valid contact email (already rate-limited & Turnstile-verified)
+    const emailTarget = (authUser && contactMethod === 'account_email' && authUser.email) ? authUser.email : contactInfo;
+    if (env.RESEND_API_KEY && emailTarget && EMAIL_RE.test(emailTarget)) {
         try {
             const resend = new Resend(env.RESEND_API_KEY);
-            
             let userMsg = description || '';
             if (topic === 'copyright') {
                 const typeStr = (copyrightType === 'external') ? 'Ảnh trên nền tảng của tôi bị đăng trái luật lên nền tảng bên ngoài' : 'Ảnh của tôi bị đăng trái luật lên nền tảng';
                 userMsg = `Hình thức vi phạm: ${typeStr}\n\n${userMsg}`;
             }
             if (photoId) {
-                if (String(photoId).startsWith('user:')) {
-                    const uName = String(photoId).replace('user:', '');
-                    userMsg = `Hồ sơ User liên quan: https://www.vnbusarchive.io.vn/user/${encodeURIComponent(uName)}\n\n${userMsg}`;
+                if (photoId.startsWith('user:')) {
+                    userMsg = `Hồ sơ User liên quan: https://www.vnbusarchive.io.vn/user/${encodeURIComponent(photoId.slice(5))}\n\n${userMsg}`;
                 } else {
                     const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Ảnh liên quan';
-                    userMsg = `${titleStr}: https://www.vnbusarchive.io.vn/photo/${photoId}\n\n${userMsg}`;
+                    userMsg = `${titleStr}: https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(photoId)}\n\n${userMsg}`;
                 }
             } else if (externalLink) {
                 const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Link liên quan';
                 userMsg = `${titleStr}: ${externalLink}\n\n${userMsg}`;
             }
-            if (legalName) {
-                userMsg += `\n\nHọ và tên hợp pháp: ${legalName}`;
-            }
-            if (originalWork) {
-                userMsg += `\n\nMinh chứng / Tác phẩm gốc: ${originalWork}`;
-            }
+            if (legalName) userMsg += `\n\nHọ và tên hợp pháp: ${legalName}`;
+            if (originalWork) userMsg += `\n\nMinh chứng / Tác phẩm gốc: ${originalWork}`;
 
-            const recipientName = (userName && userName !== 'Khách (Chưa đăng nhập)') ? userName : 'bạn';
             const emailHtml = buildContactEmailHtml({
-                name: recipientName,
+                name: authUser ? authUser.verifiedUsername : 'bạn',
                 ticketId: `#${ticketId}`,
                 supportType: config.title,
-                message: userMsg
+                message: userMsg.slice(0, 3000)
             });
 
-            resendPromise = resend.emails.send({
+            await resend.emails.send({
                 from: 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
-                to: [contactInfo],
+                to: [emailTarget],
                 subject: `[Ticket #${ticketId}] Thông tin hỗ trợ của bạn đã được gửi - VNBUSARCHIVE`,
                 html: emailHtml
-            });
+            }).catch(e => console.error('Lỗi gửi email Resend:', e));
         } catch (emailErr) {
-            console.error("Lỗi khởi tạo Resend email:", emailErr);
+            console.error('Lỗi khởi tạo Resend email:', emailErr);
         }
     }
 
-    const [discordRes] = await Promise.all([
-        discordPromise,
-        resendPromise.catch(e => console.error("Lỗi gửi email Resend:", e))
-    ]);
-
-    if (!discordRes) {
-        return new Response(JSON.stringify({ error: 'Lỗi hệ thống.' }), { status: 500 });
-    }
-    if (!discordRes.ok) {
-        const dErr = await discordRes.text();
-        console.error("Lỗi gửi Discord:", dErr);
-        return new Response(JSON.stringify({ error: 'Không thể kết nối máy chủ Discord.' }), { status: 500 });
-    }
-
-    return new Response(JSON.stringify({ success: true, ticketId: `#${ticketId}` }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+    return jsonRes({ success: true, ticketId: `#${ticketId}` }, 200);
 }
 
 export async function onRequest(context) {
     const { request, env } = context;
-    const url = new URL(request.url);
-    
+
     if (request.method === 'GET') {
         return handleNewsOrHelp(request, env);
-    } else if (request.method === 'POST') {
+    }
+    if (request.method === 'POST') {
+        if (!validateOriginAndReferer(request)) return jsonRes({ error: 'Forbidden' }, 403);
         try {
-            // Đọc body một lần duy nhất để phân luồng (Tránh lỗi body already read)
             const clonedReq = request.clone();
             const body = await clonedReq.json();
-            
+            if (!body || typeof body !== 'object') return jsonRes({ error: 'Yêu cầu không hợp lệ' }, 400);
+
             if (body.action === 'contact_submit') {
-                return handleContactSubmit(request, env);
-            } else if (body.action === 'contact_network_check') {
-                return handleContactNetworkCheck(request, env);
-            } else if (body.action === 'claim' || body.action === 'status' || body.action === 'delete') {
-                return handleRoleClaim(request, env);
-            } else {
-                return new Response(JSON.stringify({ error: 'Action không hợp lệ' }), { status: 400 });
+                return handleContactSubmit(request, env, body);
             }
-        } catch(e) {
-            return new Response(JSON.stringify({ error: 'Yêu cầu không hợp lệ' }), { status: 400 });
+            if (body.action === 'contact_network_check') {
+                return handleContactNetworkCheck(request, env);
+            }
+            if (body.action === 'claim' || body.action === 'status' || body.action === 'delete') {
+                return handleRoleClaim(request, env);
+            }
+            return jsonRes({ error: 'Action không hợp lệ' }, 400);
+        } catch {
+            return jsonRes({ error: 'Yêu cầu không hợp lệ' }, 400);
         }
     }
-    
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), { status: 405, headers: { 'Content-Type': 'application/json' }});
+
+    return jsonRes({ error: 'Method Not Allowed' }, 405);
 }

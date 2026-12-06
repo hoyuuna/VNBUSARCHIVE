@@ -1,54 +1,61 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    isBannedProfile,
+    parsePositiveSafeInt,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../src/api-security.js';
+
+const ALLOWED_STATUSES = new Set(['pending', 'pending_quality', 'pending_info', 'approved', 'denied']);
+const PUBLIC_PHOTO_FIELDS = 'id, license_plate, url, uploader_id, status, views, location, note, created_at, camera_model, exif_params, taken_at, route_no, operator, type, audit_date, borrowed_route, is_documentary, profiles(id, username, avatar_url, role, subroles), vehicles(model)';
+const OWNER_PHOTO_FIELDS = `${PUBLIC_PHOTO_FIELDS}, denial_reason, review_progress`;
+const STAFF_PHOTO_FIELDS = '*, profiles(id, username, avatar_url, role, subroles, ban_status), vehicles(model), photo_reviews(action, reason, admin_id)';
 
 export async function onRequest(context) {
     const { request, env } = context;
-    if (request.method !== 'GET') {
-        return new Response(JSON.stringify({ success: false, error: 'Method Not Allowed' }), { status: 405, headers: { 'Content-Type': 'application/json' }});
-    }
+    if (request.method !== 'GET') return jsonRes({ success: false, error: 'Method Not Allowed' }, 405);
+    if (!validateOriginAndReferer(request)) return jsonRes({ success: false, error: 'Forbidden' }, 403);
 
     try {
         const url = new URL(request.url);
-        const id = url.searchParams.get('id');
+        const rawId = url.searchParams.get('id');
         const status = url.searchParams.get('status');
 
-        const authHeader = request.headers.get('authorization');
-        if (!authHeader) {
-            return new Response(JSON.stringify({ success: false, error: 'Chưa xác thực.' }), { status: 401, headers: { 'Content-Type': 'application/json' }});
+        const token = getBearerToken(request);
+        if (!token) return jsonRes({ success: false, error: 'Chưa xác thực.' }, 401);
+
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+            return jsonRes({ success: false, error: 'Lỗi cấu hình máy chủ.' }, 500);
         }
 
-        const supabase = createClient(
-            env.SUPABASE_URL,
-            env.SUPABASE_KEY,
-            { global: { headers: { Authorization: authHeader } } }
-        );
+        const supabaseAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+        const { data: { user }, error: authErr } = await supabaseAdmin.auth.getUser(token);
+        if (authErr || !user) return jsonRes({ success: false, error: 'Token không hợp lệ.' }, 401);
 
-        const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-        const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
-        if (authErr || !user) {
-            return new Response(JSON.stringify({ success: false, error: 'Token không hợp lệ.' }), { status: 401, headers: { 'Content-Type': 'application/json' }});
+        const { data: profile } = await supabaseAdmin
+            .from('profiles')
+            .select('role, ban_status')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (isBannedProfile(profile)) {
+            return jsonRes({ success: false, error: 'Tài khoản của bạn đã bị cấm.' }, 403);
         }
 
-        if (!env.SUPABASE_SERVICE_ROLE_KEY) {
-            throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY');
-        }
+        const isManagerOrAdmin = Boolean(profile && (profile.role === 'admin' || profile.role === 'manager'));
 
-        const supabaseAdmin = createClient(
-            env.SUPABASE_URL,
-            env.SUPABASE_SERVICE_ROLE_KEY,
-            { auth: { autoRefreshToken: false, persistSession: false } }
-        );
+        if (rawId !== null) {
+            const id = parsePositiveSafeInt(rawId);
+            if (!id) return jsonRes({ success: false, error: 'ID ảnh không hợp lệ.' }, 400);
 
-        const { data: profile } = await supabaseAdmin.from('profiles').select('role').eq('id', user.id).single();
-        const isManagerOrAdmin = profile && (profile.role === 'admin' || profile.role === 'manager');
-
-        if (id) {
             let query = supabaseAdmin
                 .from('photos')
-                .select(`*, profiles(id, username, avatar_url, role, subroles, ban_status), vehicles(model), photo_reviews(action, reason, admin_id)`)
+                .select(isManagerOrAdmin ? STAFF_PHOTO_FIELDS : `${OWNER_PHOTO_FIELDS}, profiles(id, username, avatar_url, role, subroles, ban_status)`)
                 .eq('id', id);
 
             if (!isManagerOrAdmin) {
-                // User bình thường chỉ đọc được ảnh approved hoặc ảnh của chính họ
                 query = query.or(`status.eq.approved,uploader_id.eq.${user.id}`);
             }
 
@@ -56,28 +63,23 @@ export async function onRequest(context) {
             if (dbErr) throw dbErr;
 
             if (photo && !isManagerOrAdmin) {
-                let banInfo = null;
-                if (photo.profiles?.ban_status) {
-                    try { banInfo = typeof photo.profiles.ban_status === 'string' ? JSON.parse(photo.profiles.ban_status) : photo.profiles.ban_status; } catch(e){}
+                if (isBannedProfile(photo.profiles)) {
+                    return jsonRes({ success: false, error: 'Photo not found' }, 404);
                 }
-                if (banInfo && (banInfo.banned === true || banInfo.banned === 'true')) {
-                    return new Response(JSON.stringify({ success: false, error: 'Photo not found' }), {
-                        status: 404,
-                        headers: { 'Content-Type': 'application/json' }
-                    });
+                // Strip internal moderation fields & uploader ban_status from non-staff responses
+                if (photo.profiles) delete photo.profiles.ban_status;
+                if (photo.uploader_id !== user.id) {
+                    delete photo.denial_reason;
+                    delete photo.review_progress;
                 }
             }
 
-            return new Response(JSON.stringify({ success: true, data: photo }), {
-                status: 200,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return jsonRes({ success: true, data: photo }, 200);
         }
 
         if (status) {
-            if (!isManagerOrAdmin) {
-                return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: { 'Content-Type': 'application/json' }});
-            }
+            if (!isManagerOrAdmin) return jsonRes({ success: false, error: 'Forbidden' }, 403);
+            if (!ALLOWED_STATUSES.has(status)) return jsonRes({ success: false, error: 'Trạng thái không hợp lệ.' }, 400);
 
             const { data: photos, error: dbErr } = await supabaseAdmin
                 .from('photos')
@@ -87,17 +89,12 @@ export async function onRequest(context) {
                 .limit(500);
 
             if (dbErr) throw dbErr;
-
-            return new Response(JSON.stringify({ success: true, data: photos || [] }), {
-                status: 200,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return jsonRes({ success: true, data: photos || [] }, 200);
         }
 
-        return new Response(JSON.stringify({ success: false, error: 'Missing parameters' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-
+        return jsonRes({ success: false, error: 'Missing parameters' }, 400);
     } catch (e) {
         console.error('[API /api/photo Error]:', e);
-        return new Response(JSON.stringify({ success: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' }});
+        return jsonRes({ success: false, error: 'Đã xảy ra lỗi hệ thống máy chủ.' }, 500);
     }
 }

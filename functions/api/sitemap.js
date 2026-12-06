@@ -1,4 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@supabase/supabase-js';
+import { INTERNAL_SB_OPTS } from '../../src/api-security.js';
+
+const CANONICAL_BASE = 'https://www.vnbusarchive.io.vn';
 
 const escapeXML = (str) => {
   if (!str) return '';
@@ -10,16 +13,11 @@ const escapeXML = (str) => {
     .replace(/'/g, '&apos;');
 };
 
-const cleanLicensePlateForDisplay = (plate) => {
-  if (!plate) return '';
-  return plate.replace(/-\d+$/, '');
-};
-
-async function fetchAllData(supabase, table, select, conditions = {}) {
+async function fetchApprovedPlates(supabase) {
   const step = 1000;
-  const maxPages = 20; // Hỗ trợ tới 20,000 bản ghi mỗi bảng
-  const batchSize = 2; // Giới hạn 2 request song song mỗi lượt để tránh quá tải PostgREST/middleware
-  let allData = [];
+  const maxPages = 20;
+  const batchSize = 2;
+  const plates = new Set();
 
   for (let startPage = 0; startPage < maxPages; startPage += batchSize) {
     const pagePromises = [];
@@ -27,93 +25,79 @@ async function fetchAllData(supabase, table, select, conditions = {}) {
       const i = startPage + j;
       const from = i * step;
       const to = from + step - 1;
-      let query = supabase.from(table).select(select).range(from, to);
-      if (conditions.column && conditions.value !== undefined) {
-        query = query.eq(conditions.column, conditions.value);
-      }
-      pagePromises.push(query);
+      pagePromises.push(
+        supabase
+          .from('vehicles')
+          .select('license_plate, merged_into, photos!inner(id)')
+          .eq('photos.status', 'approved')
+          .is('merged_into', null)
+          .order('license_plate', { ascending: true })
+          .range(from, to)
+      );
     }
 
     const results = await Promise.all(pagePromises);
     let reachedEnd = false;
-
     for (const res of results) {
-      if (res.error) {
-        throw new Error(`Lỗi lấy dữ liệu bảng ${table}: ${JSON.stringify(res.error)}`);
-      }
+      if (res.error) throw new Error('Sitemap query failed');
       if (!res.data || res.data.length === 0) {
         reachedEnd = true;
         break;
       }
-      allData = allData.concat(res.data);
+      for (const v of res.data) {
+        if (v && v.license_plate && !v.merged_into) plates.add(v.license_plate);
+      }
       if (res.data.length < step) {
         reachedEnd = true;
         break;
       }
     }
-
     if (reachedEnd) break;
   }
-  return allData;
+  return Array.from(plates);
 }
 
 export async function onRequest(context) {
   const { request, env } = context;
-  
-  const cache = caches.default;
-  const cacheKey = new Request(request.url, request);
-  let cachedResponse = await cache.match(cacheKey);
-  if (cachedResponse) {
-    return cachedResponse;
-  }
-  
-  const requestUrl = new URL(request.url);
-  const protocol = request.headers.get('x-forwarded-proto') || 'https';
-  let host = request.headers.get('host') || requestUrl.host;
-  if (host === 'vnbusarchive.io.vn') {
-    host = 'www.vnbusarchive.io.vn';
-  }
-  const baseUrl = `${protocol}://${host}`;
 
-  const key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY || env.SUPABASE_ANON_KEY;
+  // Reject non-GET/HEAD requests so attackers cannot bypass caches.default via POST
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method Not Allowed', { status: 405 });
+  }
+
+  // Canonical cache key (strips arbitrary query strings & ignores forged Host/X-Forwarded-Proto)
+  const cache = (typeof caches !== 'undefined' && caches.default) ? caches.default : null;
+  const cacheKey = new Request(`${CANONICAL_BASE}/sitemap.xml`, { method: 'GET' });
+  if (cache) {
+    const cachedResponse = await cache.match(cacheKey);
+    if (cachedResponse) return cachedResponse;
+  }
+
+  const key = env.SUPABASE_KEY || env.SUPABASE_ANON_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
   if (!env.SUPABASE_URL || !key) {
-    console.error("Thiếu SUPABASE_URL hoặc SUPABASE_KEY cho sitemap");
     return new Response('', { status: 500, headers: { 'Cache-Control': 'no-store' } });
   }
-  const supabase = createClient(env.SUPABASE_URL, key);
+  const supabase = createClient(env.SUPABASE_URL, key, INTERNAL_SB_OPTS);
 
   try {
-    const vehicles = await fetchAllData(supabase, 'vehicles', 'license_plate, merged_into, photos!inner(status)', { column: 'photos.status', value: 'approved' });
-    if (!vehicles || vehicles.length === 0) {
+    const plates = await fetchApprovedPlates(supabase);
+    if (plates.length === 0) {
       throw new Error('Sitemap vehicles query returned empty result');
     }
 
-    const xmlChunks = [];
+    const xmlChunks = [
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+      `\n  <url>\n    <loc>${CANONICAL_BASE}/</loc>\n    <priority>1.0</priority>\n    <changefreq>daily</changefreq>\n  </url>`
+    ];
 
-    xmlChunks.push(`<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      <url>
-        <loc>${escapeXML(baseUrl)}/</loc>
-        <priority>1.0</priority>
-        <changefreq>daily</changefreq>
-      </url>`);
+    for (const plate of plates) {
+      xmlChunks.push(
+        `\n  <url>\n    <loc>${escapeXML(`${CANONICAL_BASE}/vehicle/${encodeURIComponent(plate)}`)}</loc>\n    <priority>0.8</priority>\n    <changefreq>weekly</changefreq>\n  </url>`
+      );
+    }
+    xmlChunks.push('\n</urlset>');
 
-    vehicles.forEach(v => {
-      if (v && v.license_plate && !v.merged_into) {
-        xmlChunks.push(`
-      <url>
-        <loc>${escapeXML(baseUrl)}/vehicle/${encodeURIComponent(v.license_plate)}</loc>
-        <priority>0.8</priority>
-        <changefreq>weekly</changefreq>
-      </url>`);
-      }
-    });
-
-    xmlChunks.push(`\n    </urlset>`);
-
-    const finalXML = xmlChunks.join(''); 
-
-    const response = new Response(finalXML, {
+    const response = new Response(xmlChunks.join(''), {
       status: 200,
       headers: {
         'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
@@ -121,11 +105,12 @@ export async function onRequest(context) {
       }
     });
 
-    context.waitUntil(cache.put(cacheKey, response.clone()));
+    if (cache) {
+      context.waitUntil(cache.put(cacheKey, response.clone()));
+    }
     return response;
-
   } catch (error) {
-    console.error("Lỗi tạo sitemap:", error);
+    console.error('Lỗi tạo sitemap:', error.message);
     return new Response('', { status: 500, headers: { 'Cache-Control': 'no-store' } });
   }
 }

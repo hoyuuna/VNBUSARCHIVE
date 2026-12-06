@@ -197,10 +197,10 @@ Object.assign(window.app, {
                         }
                         box.classList.remove('hidden');
                         let html = (app.search.advancedFilters || []).map(f => `
-                            <div class="inline-flex items-center gap-1.5 py-1 px-2.5 text-xs font-semibold text-foreground bg-card border border-border hover:border-gray-500 rounded-md shadow-sm shrink-0 cursor-pointer transition-colors" onclick="event.stopPropagation(); app.search.editAdvancedFilter('${f.id}')">
-                                <span class="text-muted-foreground font-normal">${f.fieldLabel}:</span>
-                                <span class="font-bold text-foreground">${f.opLabel} "${f.displayVal}"</span>
-                                <button type="button" onclick="event.stopPropagation(); app.search.removeAdvancedFilter('${f.id}')" class="ml-1 text-muted-foreground hover:text-red-600 transition">
+                            <div class="inline-flex items-center gap-1.5 py-1 px-2.5 text-xs font-semibold text-foreground bg-card border border-border hover:border-gray-500 rounded-md shadow-sm shrink-0 cursor-pointer transition-colors" onclick="event.stopPropagation(); app.search.editAdvancedFilter('${app.utils.escapeJsAttr(f.id)}')">
+                                <span class="text-muted-foreground font-normal">${app.utils.escapeHtml(f.fieldLabel)}:</span>
+                                <span class="font-bold text-foreground">${app.utils.escapeHtml(f.opLabel)} &quot;${app.utils.escapeHtml(f.displayVal)}&quot;</span>
+                                <button type="button" onclick="event.stopPropagation(); app.search.removeAdvancedFilter('${app.utils.escapeJsAttr(f.id)}')" class="ml-1 text-muted-foreground hover:text-red-600 transition">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             </div>
@@ -255,8 +255,15 @@ Object.assign(window.app, {
                 },
                 applyAdvancedFiltersToQuery: (q) => {
                     if (!app.search.advancedFilters || app.search.advancedFilters.length === 0) return q;
+                    // Strict column allowlist prevents arbitrary column/relation querying via URL ?f=
+                    const ALLOWED_FIELDS = new Set([
+                        'license_plate', 'operator', 'route_no', 'borrowed_route', 'location',
+                        'note', 'type', 'taken_at', 'created_at', 'views', 'camera_model',
+                        'exif_params', 'uploader', 'model', 'is_documentary'
+                    ]);
                     const grouped = {};
                     app.search.advancedFilters.forEach(f => {
+                        if (!f || !ALLOWED_FIELDS.has(f.field)) return;
                         if (!grouped[f.field]) grouped[f.field] = [];
                         grouped[f.field].push(f);
                     });
@@ -275,14 +282,16 @@ Object.assign(window.app, {
                         const otherFilters = filters.filter(f => f.op !== 'eq' && f.op !== 'ilike');
                         if (eqLikeFilters.length > 1) {
                             const orConds = eqLikeFilters.map(f => {
-                                const safeVal = (f.value || '').replace(/"/g, '').replace(/,/g, '\\,');
+                                const safeVal = String(f.value || '').replace(/[\\"]/g, '').replace(/[(),]/g, ' ').trim();
                                 if (f.op === 'eq') return `${fld}.eq."${safeVal}"`;
                                 if (f.op === 'ilike') return `${fld}.ilike."%${safeVal}%"`;
-                            });
-                            if (foreignTbl) {
-                                q = q.or(orConds.join(','), { referencedTable: foreignTbl });
-                            } else {
-                                q = q.or(orConds.join(','));
+                            }).filter(Boolean);
+                            if (orConds.length > 0) {
+                                if (foreignTbl) {
+                                    q = q.or(orConds.join(','), { referencedTable: foreignTbl });
+                                } else {
+                                    q = q.or(orConds.join(','));
+                                }
                             }
                         } else {
                             eqLikeFilters.forEach(f => otherFilters.push(f));
@@ -299,7 +308,7 @@ Object.assign(window.app, {
                             }
                             else if (f.op === 'neq') q = q.neq(dbFld, f.value);
                             else if (f.op === 'ilike') q = q.ilike(dbFld, `%${f.value}%`);
-                            else if (f.op === 'not_ilike') q = q.not('ilike', dbFld, `%${f.value}%`);
+                            else if (f.op === 'not_ilike') q = q.not(dbFld, 'ilike', `%${f.value}%`);
                             else if (f.op === 'gt') q = q.gt(dbFld, f.value);
                             else if (f.op === 'gte') q = q.gte(dbFld, f.value);
                             else if (f.op === 'lt') q = q.lt(dbFld, f.value);
@@ -481,10 +490,10 @@ Object.assign(window.app, {
                                 const valList = Array.from(uniqueVals).slice(0, 10);
                                 if (valList.length > 0) {
                                     const html = valList.map(v => {
-                                        let safeRawJS = v.replace(/'/g, "\\'").replace(/"/g, '\\"');
-                                        let clickAction = `document.getElementById('adv-filter-value').value = '${safeRawJS}'; document.getElementById('adv-filter-suggestions').classList.remove('active');`;
+                                        const safeRawJS = app.utils.escapeJsAttr(v);
+                                        const clickAction = `document.getElementById('adv-filter-value').value = '${safeRawJS}'; document.getElementById('adv-filter-suggestions').classList.remove('active');`;
                                         return `<div class="filter-item flex items-center p-2.5 rounded-lg cursor-pointer hover:bg-black/5 text-sm transition-colors text-foreground" onmousedown="event.preventDefault(); ${clickAction}">
-                                            <span class="font-bold">${v}</span>
+                                            <span class="font-bold">${app.utils.escapeHtml(v)}</span>
                                         </div>`;
                                     }).join('');
                                     if (box) {

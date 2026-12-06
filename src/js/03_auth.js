@@ -85,9 +85,7 @@ Object.assign(window.app, {
                     btn.innerHTML = `<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...`;
                     try {
                         if (app.auth.mode === 'login') {
-                            console.log("DEBUG: Calling signInWithPassword...");
                             const { data, error } = await window.sb.auth.signInWithPassword({ email, password, options: { captchaToken: captchaResponse } });
-                            console.log("DEBUG: signInWithPassword result:", { data, error });
                             if (error) {
                                 if (error.message.includes('Email not confirmed') || error.message.includes('not confirmed')) {
                                     app.auth.showVerificationModal(email);
@@ -326,7 +324,7 @@ changePassword: async () => {
                     if (!newEmail) return app.ui.showAlert("Vui lòng nhập địa chỉ email mới.");
                     if (!password) return app.ui.showAlert("Vui lòng nhập mật khẩu hiện tại để xác nhận.");
                     if (newEmail === app.user.email) return app.ui.showAlert("Email mới không được trùng với email hiện tại.");
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    const emailRegex = /^[^\s@<>"'\\]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
                     if (!emailRegex.test(newEmail)) return app.ui.showAlert("Định dạng email không hợp lệ.");
                     let captchaResponse;
                     try { captchaResponse = await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
@@ -345,7 +343,7 @@ changePassword: async () => {
                         }
                         app.ui.showAlert(
                             `<div class="text-left mt-1">
-                                <p class="text-sm text-foreground mb-3">Vui lòng kiểm tra hộp thư của <b>${newEmail}</b> và bấm vào link xác nhận.</p>
+                                <p class="text-sm text-foreground mb-3">Vui lòng kiểm tra hộp thư của <b>${app.utils.escapeHtml(newEmail)}</b> và bấm vào link xác nhận.</p>
                                 <div class="bg-amber-50 border border-amber-200 rounded-md p-3">
                                     <p class="text-xs text-amber-800 font-medium leading-relaxed">
                                         <i class="fa-solid fa-envelope-open-text mr-1 text-amber-600 text-sm"></i>
@@ -803,6 +801,10 @@ changePassword: async () => {
                     statusText.innerText = "Lỗi kết nối máy chủ QR. Đang thử lại...";
                 });
                 app.qrLogin.peer.on('connection', (conn) => {
+                    if (app.qrLogin.conn && app.qrLogin.conn.open) {
+                        try { conn.close(); } catch {}
+                        return;
+                    }
                     app.qrLogin.conn = conn;
                     conn.on('open', () => {
                         loading.classList.remove('hidden');
@@ -812,14 +814,21 @@ changePassword: async () => {
                         conn.send({ type: 'host_info', userAgent: navigator.userAgent });
                     });
                     conn.on('data', async (data) => {
+                        if (!data || typeof data !== 'object') return;
                         if (data.type === 'login_token') {
+                            if (typeof data.access_token !== 'string' || typeof data.refresh_token !== 'string') {
+                                app.ui.showAlert('Dữ liệu phiên QR không hợp lệ.');
+                                app.qrLogin.cancelHost();
+                                return;
+                            }
                             statusText.innerText = "Đang đăng nhập hệ thống...";
                             try {
+                                // Strictly verify tokens via setSession (never write unverified peer tokens into localStorage)
                                 const { data: sessData, error: sessErr } = await window.sb.auth.setSession({
                                     access_token: data.access_token,
                                     refresh_token: data.refresh_token
                                 });
-                                if (sessErr) throw sessErr;
+                                if (sessErr || !sessData?.session) throw (sessErr || new Error('Phiên không hợp lệ'));
 
                                 conn.send({ type: 'success' });
                                 setTimeout(() => {
@@ -827,31 +836,25 @@ changePassword: async () => {
                                 }, 800);
                             } catch (e) {
                                 console.error("setSession error:", e);
-                                try {
-                                    const projectUrl = window.sb?.supabaseUrl || '';
-                                    const ref = projectUrl.split('//')[1]?.split('.')[0] || 'auth';
-                                    const storageKey = 'sb-' + ref + '-auth-token';
-                                    localStorage.setItem(storageKey, JSON.stringify({
-                                        access_token: data.access_token,
-                                        refresh_token: data.refresh_token,
-                                        token_type: 'bearer',
-                                        user: data.user || null
-                                    }));
-                                    conn.send({ type: 'success' });
-                                    setTimeout(() => {
-                                        window.location.href = '/';
-                                    }, 800);
-                                    return;
-                                } catch(fbErr) {}
-                                app.ui.showAlert("Lỗi khi đăng nhập bằng QR: " + (e.message || e));
+                                app.ui.showAlert("Lỗi khi đăng nhập bằng QR: " + app.utils.escapeHtml(e?.message || 'Phiên không hợp lệ'));
                                 app.qrLogin.cancelHost();
                             }
-                        } else if (data.type === 'login_link' && data.url) {
-                            statusText.innerText = "Đang chuyển hướng đăng nhập...";
-                            conn.send({ type: 'success' });
-                            setTimeout(() => {
-                                window.location.href = data.url;
-                            }, 800);
+                        } else if (data.type === 'login_link' && typeof data.url === 'string') {
+                            // Block open redirects and javascript:/data: URIs from untrusted peers
+                            try {
+                                const parsed = new URL(data.url, window.location.origin);
+                                if (parsed.origin !== window.location.origin || (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')) {
+                                    throw new Error('Untrusted redirect origin');
+                                }
+                                statusText.innerText = "Đang chuyển hướng đăng nhập...";
+                                conn.send({ type: 'success' });
+                                setTimeout(() => {
+                                    window.location.href = parsed.toString();
+                                }, 800);
+                            } catch {
+                                app.ui.showAlert('Liên kết đăng nhập QR không hợp lệ.');
+                                app.qrLogin.cancelHost();
+                            }
                         } else if (data.type === 'cancel') {
                             app.ui.showAlert("Đăng nhập bị từ chối từ thiết bị quét.");
                             app.qrLogin.cancelHost();
@@ -918,6 +921,7 @@ changePassword: async () => {
                 modal.classList.remove('hidden');
                 app.ui.lockScroll();
 
+                let timeLeft = 5;
                 if (app.qrLogin.clientTimer) clearInterval(app.qrLogin.clientTimer);
                 app.qrLogin.clientTimer = setInterval(() => {
                     timeLeft--;

@@ -1,121 +1,73 @@
 import { createClient } from '@supabase/supabase-js';
-
-function validateOriginAndReferer(request) {
-    const referer = request.headers.get('referer') || '';
-    const origin = request.headers.get('origin') || '';
-    const host = request.headers.get('host') || '';
-    const isProduction = host.includes('vnbusarchive.io.vn');
-    
-    if (!isProduction) return true;
-    if (!origin && !referer) return false;
-    
-    function checkDomain(str) {
-        if (!str) return false;
-        try {
-            const u = new URL(str);
-            return u.hostname === 'vnbusarchive.io.vn' || u.hostname.endsWith('.vnbusarchive.io.vn');
-        } catch (e) {
-            return false;
-        }
-    }
-    return checkDomain(origin) || checkDomain(referer);
-}
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    parsePositiveSafeInt,
+    verifyGuestOrderToken,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../../src/api-security.js';
 
 export async function onRequestPost(context) {
     const { request, env } = context;
 
     if (!validateOriginAndReferer(request)) {
-        return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), {
-            status: 403,
-            headers: { 'Content-Type': 'application/json' }
-        });
+        return jsonRes({ success: false, error: 'Forbidden' }, 403);
     }
 
     try {
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+            return jsonRes({ success: false, error: 'Lỗi cấu hình máy chủ.' }, 500);
+        }
+
         const body = await request.json().catch(() => ({}));
-        const { orderCode, is_anonymous } = body;
-
-        if (!orderCode) {
-            return new Response(JSON.stringify({ success: false, error: 'Thiếu orderCode' }), {
-                status: 400,
-                headers: { 'Content-Type': 'application/json' }
-            });
+        const codeNum = parsePositiveSafeInt(body.orderCode);
+        if (!codeNum) {
+            return jsonRes({ success: false, error: 'orderCode không hợp lệ.' }, 400);
         }
 
-        const authHeader = request.headers.get('authorization') || request.headers.get('Authorization');
-        const token = authHeader ? authHeader.replace(/^Bearer\s+/i, '').trim() : null;
+        const sbAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
 
-        const sbHeaders = { Origin: 'https://www.vnbusarchive.io.vn', Referer: 'https://www.vnbusarchive.io.vn/', 'User-Agent': 'Mozilla/5.0 (compatible; VNBUSARCHIVE-Pages/1.0)' };
-        const sbOpts = { global: { headers: sbHeaders }, auth: { persistSession: false } };
-        const sb = createClient(env.SUPABASE_URL, env.SUPABASE_KEY, sbOpts);
-        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, sbOpts) : sb;
-
-        let user = null;
-        if (token) {
-            const { data: userData } = await sb.auth.getUser(token);
-            user = userData?.user || null;
-        }
-
-        // Fetch donation to verify existence and ownership
         const { data: donation, error: dErr } = await sbAdmin
             .from('donations')
             .select('id, user_id, is_anonymous')
-            .eq('order_code', Number(orderCode))
+            .eq('order_code', codeNum)
             .maybeSingle();
 
         if (dErr || !donation) {
-            return new Response(JSON.stringify({ success: false, error: 'Không tìm thấy thông tin ủng hộ' }), {
-                status: 404,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return jsonRes({ success: false, error: 'Không tìm thấy thông tin ủng hộ.' }, 404);
         }
 
-        // If donation belongs to a user, verify authentication
+        const token = getBearerToken(request);
+        let authorized = false;
         if (donation.user_id) {
-            if (!user || user.id !== donation.user_id) {
-                return new Response(JSON.stringify({ success: false, error: 'Bạn không có quyền chỉnh sửa khoản ủng hộ này' }), {
-                    status: 403,
-                    headers: { 'Content-Type': 'application/json' }
-                });
+            if (token) {
+                const { data: { user } } = await sbAdmin.auth.getUser(token);
+                if (user && user.id === donation.user_id) authorized = true;
             }
+        } else {
+            const orderToken = body.orderToken || request.headers.get('x-order-token') || '';
+            authorized = await verifyGuestOrderToken(codeNum, orderToken, env);
         }
 
-        const finalAnonymous = !!is_anonymous;
+        if (!authorized) {
+            return jsonRes({ success: false, error: 'Bạn không có quyền chỉnh sửa khoản ủng hộ này.' }, 403);
+        }
 
-        // Choose appropriate client for update
-        const clientToUpdate = env.SUPABASE_SERVICE_ROLE_KEY 
-            ? sbAdmin 
-            : (token ? createClient(env.SUPABASE_URL, env.SUPABASE_KEY, { global: { headers: { ...sbHeaders, Authorization: `Bearer ${token}` } }, auth: { persistSession: false } }) : sb);
-
-        const { error: upErr } = await clientToUpdate
+        const finalAnonymous = Boolean(body.is_anonymous);
+        const { error: upErr } = await sbAdmin
             .from('donations')
-            .update({
-                is_anonymous: finalAnonymous,
-                updated_at: new Date().toISOString()
-            })
-            .eq('order_code', Number(orderCode));
+            .update({ is_anonymous: finalAnonymous, updated_at: new Date().toISOString() })
+            .eq('order_code', codeNum);
 
         if (upErr) {
-            console.error('Error updating donation anonymity:', upErr);
-            return new Response(JSON.stringify({ success: false, error: 'Lỗi cập nhật cơ sở dữ liệu: ' + upErr.message }), {
-                status: 500,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            console.error('Error updating donation anonymity:', upErr.message);
+            return jsonRes({ success: false, error: 'Lỗi cập nhật cơ sở dữ liệu.' }, 500);
         }
 
-        return new Response(JSON.stringify({
-            success: true,
-            is_anonymous: finalAnonymous
-        }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' }
-        });
-
+        return jsonRes({ success: true, is_anonymous: finalAnonymous }, 200);
     } catch (err) {
         console.error('Error in donate/toggle-anonymous:', err);
-        return new Response(JSON.stringify({ success: false, error: 'Lỗi máy chủ' }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' }
-        });
+        return jsonRes({ success: false, error: 'Lỗi máy chủ.' }, 500);
     }
 }

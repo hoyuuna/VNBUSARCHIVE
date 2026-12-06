@@ -1,111 +1,139 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    isBannedProfile,
+    parsePositiveSafeInt,
+    hasValidImageMagic,
+    extractCdnFileName,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../../src/api-security.js';
 
 export async function onRequest(context) {
     const { request, env } = context;
-    if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+    if (request.method !== 'POST') return jsonRes({ success: false, error: 'Method Not Allowed' }, 405);
+    if (!validateOriginAndReferer(request)) return jsonRes({ success: false, error: 'Forbidden' }, 403);
 
     try {
-        const authHeader = request.headers.get('authorization');
-        if (!authHeader) {
-            return new Response(JSON.stringify({ success: false, error: 'Chưa xác thực. Thiếu Token đăng nhập.' }), { status: 401, headers: { 'Content-Type': 'application/json' }});
+        const token = getBearerToken(request);
+        if (!token) return jsonRes({ success: false, error: 'Chưa xác thực. Thiếu Token đăng nhập.' }, 401);
+
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.CF_IMGBED_TOKEN) {
+            return jsonRes({ success: false, error: 'Lỗi cấu hình máy chủ.' }, 500);
         }
 
-        const supabase = createClient(
-            env.SUPABASE_URL,
-            env.SUPABASE_KEY,
-            { global: { headers: { Authorization: authHeader } } }
-        );
+        const sbAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+        const { data: { user }, error: authErr } = await sbAdmin.auth.getUser(token);
+        if (authErr || !user) return jsonRes({ success: false, error: 'Phiên đăng nhập không hợp lệ.' }, 401);
 
-        const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-        const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
-        if (authErr || !user) return new Response(JSON.stringify({ success: false, error: 'Phiên đăng nhập không hợp lệ.' }), { status: 401, headers: { 'Content-Type': 'application/json' }});
-        const userId = user.id;
+        const { data: profile } = await sbAdmin
+            .from('profiles')
+            .select('role, ban_status')
+            .eq('id', user.id)
+            .maybeSingle();
 
-        const sbAdmin = env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : supabase;
-        
-        const { data: profiles } = await sbAdmin.from('profiles').select('role').eq('id', user.id);
-        if (!profiles || profiles.length === 0 || !['admin', 'manager'].includes(profiles[0].role)) {
-            return new Response(JSON.stringify({ success: false, error: 'Forbidden: Yêu cầu quyền Admin hoặc Manager' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+        if (!profile || isBannedProfile(profile) || !['admin', 'manager'].includes(profile.role)) {
+            return jsonRes({ success: false, error: 'Forbidden: Yêu cầu quyền Admin hoặc Manager.' }, 403);
         }
 
         const formData = await request.formData();
-        const photoId = formData.get('photoId');
+        const photoId = parsePositiveSafeInt(formData.get('photoId'));
         const file = formData.get('file');
 
-        if (!photoId || !file || typeof file === 'string') {
-            return new Response(JSON.stringify({ success: false, error: 'Dữ liệu không hợp lệ.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+        if (!photoId || !file || typeof file === 'string' || file.size <= 0) {
+            return jsonRes({ success: false, error: 'Dữ liệu không hợp lệ.' }, 400);
         }
 
         const MAX_SIZE = 20 * 1024 * 1024;
         if (file.size > MAX_SIZE) {
-            return new Response(JSON.stringify({ success: false, error: 'File quá lớn (tối đa 20MB).' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+            return jsonRes({ success: false, error: 'File quá lớn (tối đa 20MB).' }, 400);
         }
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-            return new Response(JSON.stringify({ success: false, error: 'Chỉ hỗ trợ JPG, PNG, WEBP.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+            return jsonRes({ success: false, error: 'Chỉ hỗ trợ JPG, PNG, WEBP.' }, 400);
         }
+
+        const headBytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+        if (!hasValidImageMagic(headBytes)) {
+            return jsonRes({ success: false, error: 'Nội dung file không phải định dạng ảnh hợp lệ.' }, 400);
+        }
+
         let ext = 'jpg';
         if (file.type === 'image/png') ext = 'png';
         if (file.type === 'image/webp') ext = 'webp';
 
-        // Get current photo
-        const { data: photoData, error: photoErr } = await sbAdmin.from('photos').select('url, license_plate').eq('id', photoId).single();
-        if (photoErr || !photoData) {
-            return new Response(JSON.stringify({ success: false, error: 'Không tìm thấy ảnh cũ.' }), { status: 404, headers: { 'Content-Type': 'application/json' }});
-        }
-        const oldUrl = photoData.url;
+        const { data: photoData, error: photoErr } = await sbAdmin
+            .from('photos')
+            .select('url, license_plate, uploader_id, status')
+            .eq('id', photoId)
+            .maybeSingle();
 
-        // Upload new to CDN
+        if (photoErr || !photoData) {
+            return jsonRes({ success: false, error: 'Không tìm thấy ảnh cũ.' }, 404);
+        }
+
+        if (profile.role !== 'manager' && photoData.uploader_id === user.id) {
+            return jsonRes({ success: false, error: 'Bạn không thể tự thay thế ảnh của chính mình.' }, 403);
+        }
+
+        const oldUrl = photoData.url;
         const randomValues = crypto.getRandomValues(new Uint8Array(6));
         const safeHash = Array.from(randomValues).map(b => b.toString(16).padStart(2, '0')).join('');
         const fileName = `edited_${Date.now()}_${safeHash}.${ext}`;
-        
+
         const newFormData = new FormData();
         newFormData.append('file', file, fileName);
 
-        const uploadResult = await fetch('https://cdn.vnbusarchive.io.vn/upload', {
+        const cdnRes = await fetch('https://cdn.vnbusarchive.io.vn/upload', {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${env.CF_IMGBED_TOKEN}` },
             body: newFormData
-        }).then(res => res.json());
-
-        if (!uploadResult || !uploadResult[0] || !uploadResult[0].src) {
-            console.error('[CDN UPLOAD ERROR]:', JSON.stringify(uploadResult));
-            throw new Error(`Lỗi phản hồi từ máy chủ lưu trữ ảnh: ${JSON.stringify(uploadResult)}`);
+        });
+        if (!cdnRes.ok) {
+            console.error('[CDN UPLOAD ERROR]: HTTP', cdnRes.status);
+            return jsonRes({ success: false, error: 'Không thể tải ảnh mới lên máy chủ lưu trữ.' }, 502);
         }
-        let rawSrc = uploadResult[0].src;
+        const uploadResult = await cdnRes.json().catch(() => null);
+        if (!uploadResult || !uploadResult[0] || !uploadResult[0].src) {
+            console.error('[CDN UPLOAD ERROR]: invalid payload');
+            return jsonRes({ success: false, error: 'Phản hồi từ máy chủ lưu trữ không hợp lệ.' }, 502);
+        }
+
+        const rawSrc = String(uploadResult[0].src);
         const finalUrl = rawSrc.startsWith('/') ? `https://cdn.vnbusarchive.io.vn${rawSrc}` : rawSrc;
 
-        // Update photo DB
         const { error: updateErr } = await sbAdmin.from('photos').update({ url: finalUrl }).eq('id', photoId);
-        if (updateErr) throw updateErr;
-
-        // Delete old from CDN
-        if (oldUrl && oldUrl.includes('vnbusarchive.io.vn')) {
-            try {
-                const oldUrlObj = new URL(oldUrl);
-                const oldFileName = oldUrlObj.pathname.split('/').pop();
-                if (oldFileName) {
-                    const safeFileName = encodeURIComponent(oldFileName);
-                    await fetch(`https://cdn.vnbusarchive.io.vn/api/manage/delete/${safeFileName}`, {
-                        method: 'DELETE',
-                        headers: { 'Authorization': `Bearer ${env.CF_IMGBED_TOKEN}` }
-                    }).catch(() => {});
-                }
-            } catch (e) {
-                // Ignore delete errors
+        if (updateErr) {
+            // Roll back newly uploaded CDN file to avoid orphans
+            const newName = extractCdnFileName(finalUrl);
+            if (newName) {
+                await fetch(`https://cdn.vnbusarchive.io.vn/api/manage/delete/${encodeURIComponent(newName)}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${env.CF_IMGBED_TOKEN}` }
+                }).catch(() => {});
             }
+            console.error('[Replace Image DB Error]:', updateErr);
+            return jsonRes({ success: false, error: 'Không thể cập nhật ảnh trong cơ sở dữ liệu.' }, 500);
         }
 
-        // Log
+        const oldFileName = extractCdnFileName(oldUrl);
+        if (oldFileName && oldUrl !== finalUrl) {
+            await fetch(`https://cdn.vnbusarchive.io.vn/api/manage/delete/${encodeURIComponent(oldFileName)}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${env.CF_IMGBED_TOKEN}` }
+            }).catch(() => {});
+        }
+
         await sbAdmin.from('admin_audit_logs').insert({
-            admin_id: userId,
+            admin_id: user.id,
             action_type: 'edit_photo_image',
-            target_id: photoId,
+            target_id: String(photoId),
             details: JSON.stringify({ plate: photoData.license_plate, newUrl: finalUrl })
         });
 
-        return new Response(JSON.stringify({ success: true, url: finalUrl }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+        return jsonRes({ success: true, url: finalUrl }, 200);
     } catch (error) {
-        return new Response(JSON.stringify({ success: false, error: error.message }), { status: 500, headers: { 'Content-Type': 'application/json' }});
+        console.error('[Replace Image Fatal Error]:', error);
+        return jsonRes({ success: false, error: 'Đã xảy ra lỗi hệ thống máy chủ.' }, 500);
     }
 }

@@ -1,85 +1,83 @@
 import { createClient } from '@supabase/supabase-js';
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    isBannedProfile,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../src/api-security.js';
+
+const GH_USERNAME_RE = /^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i;
 
 export async function onRequest(context) {
     const { request, env } = context;
 
-    if (request.method !== 'POST') {
-        return new Response(JSON.stringify({ error: 'Method Not Allowed' }), { status: 405 });
+    if (request.method !== 'POST') return jsonRes({ error: 'Method Not Allowed' }, 405);
+    if (!validateOriginAndReferer(request)) return jsonRes({ error: 'Forbidden' }, 403);
+
+    const token = getBearerToken(request);
+    if (!token) return jsonRes({ error: 'Unauthorized' }, 401);
+
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+        return jsonRes({ error: 'Lỗi cấu hình máy chủ.' }, 500);
     }
 
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.split(' ')[1];
-    if (!token) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-
-    const supabaseUrl = env.SUPABASE_URL;
-    const supabaseServiceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
 
     try {
         const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-        if (authError || !user) throw new Error('Invalid token');
+        if (authError || !user) return jsonRes({ error: 'Invalid token' }, 401);
 
-        let body;
-        try {
-            body = await request.json();
-        } catch (e) {
-            return new Response(JSON.stringify({ error: 'Invalid JSON body' }), { status: 400 });
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('subroles, ban_status')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (isBannedProfile(profile)) {
+            return jsonRes({ error: 'Tài khoản của bạn đã bị cấm.' }, 403);
         }
 
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== 'object') return jsonRes({ error: 'Invalid JSON body' }, 400);
+
+        const githubIdentity = user.identities?.find(id => id.provider === 'github');
+        const rawGhUsername = githubIdentity?.identity_data?.preferred_username || githubIdentity?.identity_data?.user_name || '';
+        const githubUsername = GH_USERNAME_RE.test(String(rawGhUsername)) ? String(rawGhUsername) : null;
+        const currentSubroles = Array.isArray(profile?.subroles) ? [...profile.subroles] : [];
+
         if (body.action === 'status') {
-            const githubIdentity = user.identities?.find(id => id.provider === 'github');
-            if (!githubIdentity) {
-                return new Response(JSON.stringify({ linked: false, githubUsername: null, isDev: false }), { status: 200, headers: { 'Content-Type': 'application/json' }});
-            }
-            const githubUsername = githubIdentity.identity_data?.preferred_username || githubIdentity.identity_data?.user_name;
-
-            const { data: profile } = await supabase.from('profiles').select('subroles').eq('id', user.id).single();
-            const isDev = profile?.subroles?.includes('dev');
-
-            return new Response(JSON.stringify({ linked: true, githubUsername, isDev }), { status: 200, headers: { 'Content-Type': 'application/json' }});
+            if (!githubIdentity) return jsonRes({ linked: false, githubUsername: null, isDev: false }, 200);
+            return jsonRes({ linked: true, githubUsername, isDev: currentSubroles.includes('dev') }, 200);
         }
 
         if (body.action === 'claim') {
-            const githubIdentity = user.identities?.find(id => id.provider === 'github');
-            if (!githubIdentity) {
-                return new Response(JSON.stringify({ error: 'Bạn chưa liên kết tài khoản GitHub' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-            }
-            const githubUsername = githubIdentity.identity_data?.preferred_username || githubIdentity.identity_data?.user_name;
-            if (!githubUsername) {
-                return new Response(JSON.stringify({ error: 'Không lấy được username GitHub. Vui lòng liên kết lại.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-            }
-
-            const { data: profile } = await supabase.from('profiles').select('subroles').eq('id', user.id).single();
-            const currentSubroles = profile?.subroles || [];
-            
-            if (currentSubroles.includes('dev')) {
-                return new Response(JSON.stringify({ error: 'Bạn đã có danh hiệu này rồi!' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-            }
+            if (!githubIdentity) return jsonRes({ error: 'Bạn chưa liên kết tài khoản GitHub.' }, 400);
+            if (!githubUsername) return jsonRes({ error: 'Không lấy được username GitHub hợp lệ. Vui lòng liên kết lại.' }, 400);
+            if (currentSubroles.includes('dev')) return jsonRes({ error: 'Bạn đã có danh hiệu này rồi!' }, 400);
 
             const q = `repo:hoyuuna/VNBUSARCHIVE is:pr is:merged author:${githubUsername}`;
-            const ghRes = await fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(q)}`, {
-                headers: {
-                    'User-Agent': 'VNBUSARCHIVE-Worker'
-                }
-            });
-            
+            const ghHeaders = { 'User-Agent': 'VNBUSARCHIVE-Worker', 'Accept': 'application/vnd.github+json' };
+            if (env.GITHUB_TOKEN) ghHeaders['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
+
+            const ghRes = await fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(q)}`, { headers: ghHeaders });
             if (!ghRes.ok) {
-                return new Response(JSON.stringify({ error: 'Lỗi khi kết nối với GitHub API. Vui lòng thử lại sau.' }), { status: 500, headers: { 'Content-Type': 'application/json' }});
+                return jsonRes({ error: 'Lỗi khi kết nối với GitHub API. Vui lòng thử lại sau.' }, 502);
             }
             const ghData = await ghRes.json();
 
-            if (ghData.total_count > 0) {
+            if (Number(ghData?.total_count) > 0) {
                 currentSubroles.push('dev');
-                await supabase.from('profiles').update({ subroles: currentSubroles }).eq('id', user.id);
-                return new Response(JSON.stringify({ success: true, message: 'Chúc mừng! Bạn đã nhận được danh hiệu Code Contributor!' }), { status: 200, headers: { 'Content-Type': 'application/json' }});
-            } else {
-                return new Response(JSON.stringify({ error: 'Không tìm thấy Pull Request nào đã được merge của bạn trên repository dự án.' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
+                const { error: upErr } = await supabase.from('profiles').update({ subroles: currentSubroles }).eq('id', user.id);
+                if (upErr) throw upErr;
+                return jsonRes({ success: true, message: 'Chúc mừng! Bạn đã nhận được danh hiệu Code Contributor!' }, 200);
             }
+            return jsonRes({ error: 'Không tìm thấy Pull Request nào đã được merge của bạn trên repository dự án.' }, 400);
         }
 
-        return new Response(JSON.stringify({ error: 'Invalid action' }), { status: 400, headers: { 'Content-Type': 'application/json' }});
-
+        return jsonRes({ error: 'Invalid action' }, 400);
     } catch (err) {
-        return new Response(JSON.stringify({ error: err.message }), { status: 500, headers: { 'Content-Type': 'application/json' }});
+        console.error('[API /api/github Error]:', err);
+        return jsonRes({ error: 'Đã xảy ra lỗi hệ thống máy chủ.' }, 500);
     }
 }

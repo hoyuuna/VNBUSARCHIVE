@@ -289,14 +289,19 @@ Object.assign(window.app, {
                     if (app.currentPhoto && c.user_id === app.currentPhoto.uploader_id) {
                         badges += `<span class="badge-shiny" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
+                    const safeCid = app.utils.escapeJsAttr(c.id);
+                    const safeAuthorName = app.utils.escapeHtml(authorDisplay.username);
+                    const safeAuthorJs = app.utils.escapeJsAttr(authorDisplay.username);
+                    const safeLinkJs = app.utils.escapeJsAttr(authorDisplay.linkId);
+                    const safeAvatar = app.utils.escapeAttr(avatar);
                     const toolbar = app.user ? `
                         <div class="flex flex-wrap gap-1 mt-3">
-                            <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.comments.startReply('${c.id}', '${authorDisplay.username}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
+                            <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.comments.startReply('${safeCid}', '${safeAuthorJs}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
                             <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
-                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${safeCid}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>` : `
                         <div class="flex flex-wrap gap-1 mt-3">
-                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${c.id}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                            ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${safeCid}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>`;
                     let repliesHTML = '';
                     if (replies.length > 0) {
@@ -321,11 +326,11 @@ Object.assign(window.app, {
                     }
                     return `
                     <div style="margin-bottom: 20px;">
-                        <div id="comment-${c.id}" class="bg-card border border-border shadow-sm z-10 relative p-4 rounded-2xl flex gap-3 items-start">
-                            <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
+                        <div id="comment-${app.utils.escapeAttr(c.id)}" class="bg-card border border-border shadow-sm z-10 relative p-4 rounded-2xl flex gap-3 items-start">
+                            <img src="${safeAvatar}" onclick="app.views.loadUserProfile('${safeLinkJs}')" class="cursor-pointer hover:opacity-85 transition" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
-                                    <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-sm font-bold text-foreground cursor-pointer shrink-0">${authorDisplay.username}</span>
+                                    <span onclick="app.views.loadUserProfile('${safeLinkJs}')" class="text-sm font-bold text-foreground cursor-pointer shrink-0">${safeAuthorName}</span>
                                     <div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center;">
                                         ${badges}
                                     </div>
@@ -356,12 +361,15 @@ Object.assign(window.app, {
                         <div class="flex flex-wrap gap-1 mt-2">
                             ${canDelete ? `<button class="flex items-center gap-1 bg-card border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
                         </div>`;
+                    const safeReplyAvatar = app.utils.escapeAttr(avatar);
+                    const safeReplyLinkJs = app.utils.escapeJsAttr(authorDisplay.linkId);
+                    const safeReplyAuthor = app.utils.escapeHtml(authorDisplay.username);
                     return `
-                    <div id="comment-${r.id}" class="bg-card border border-border shadow-sm z-10 relative p-3 rounded-xl flex gap-2.5 items-start mb-3">
-                        <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
+                    <div id="comment-${app.utils.escapeAttr(r.id)}" class="bg-card border border-border shadow-sm z-10 relative p-3 rounded-xl flex gap-2.5 items-start mb-3">
+                        <img src="${safeReplyAvatar}" onclick="app.views.loadUserProfile('${safeReplyLinkJs}')" class="cursor-pointer hover:opacity-85 transition" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                         <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
-                                <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-xs font-bold text-foreground cursor-pointer shrink-0">${authorDisplay.username}</span>
+                                <span onclick="app.views.loadUserProfile('${safeReplyLinkJs}')" class="text-xs font-bold text-foreground cursor-pointer shrink-0">${safeReplyAuthor}</span>
                                 <div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center; transform: scale(0.8); transform-origin: left;">
                                     ${badges}
                                 </div>
@@ -408,9 +416,9 @@ Object.assign(window.app, {
                         });
                         const html = Object.values(groups).map(g => `
                             <div class="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-                                <div class="bg-card px-4 py-3 flex items-center gap-3 border-b border-border cursor-pointer hover:bg-accent transition" onclick="app.views.loadDetail('${g.info.id}')">
-                                    <img src="${app.utils.getProxiedUrl(g.info.url, 'thumb.jpg', 'thumb')}" class="w-12 h-8 object-cover rounded shadow-sm border border-white">
-                                    <span class="font-bold text-sm text-foreground uppercase">${g.info.license_plate}</span>
+                                <div class="bg-card px-4 py-3 flex items-center gap-3 border-b border-border cursor-pointer hover:bg-accent transition" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(g.info.id)}')">
+                                    <img src="${app.utils.escapeAttr(app.utils.getProxiedUrl(g.info.url, 'thumb.jpg', 'thumb'))}" class="w-12 h-8 object-cover rounded shadow-sm border border-white">
+                                    <span class="font-bold text-sm text-foreground uppercase">${app.utils.escapeHtml(g.info.license_plate)}</span>
                                     <span class="text-[10px] text-muted-foreground font-bold ml-auto">${g.comments.length} TƯƠNG TÁC</span>
                                 </div>
                                 <div class="p-3 space-y-2 bg-white/50">
@@ -418,24 +426,26 @@ Object.assign(window.app, {
                                         const isReplyToMe = myCommentIds.includes(c.parent_id);
                                         const canDelete = c.user_id === app.user.id || c.photos.uploader_id === app.user.id;
                                         const replyBadge = isReplyToMe ? `<span class="bg-blue-100 text-blue-700 text-[9px] px-1.5 py-0.5 rounded ml-2 font-bold border border-blue-200 whitespace-nowrap"><i class="fa-solid fa-reply"></i> Trả lời bạn</span>` : '';
+                                        const safeCid = app.utils.escapeJsAttr(c.id);
+                                        const safePid = app.utils.escapeJsAttr(g.info.id);
                                         return `
-                                        <div class="flex justify-between items-start gap-3 bg-card border border-border p-3 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="app.utils.navigate('/photo/${g.info.id}'); setTimeout(()=> { const el = document.getElementById('comment-${c.id}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 1000);">
+                                        <div class="flex justify-between items-start gap-3 bg-card border border-border p-3 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="app.utils.navigate('/photo/${safePid}'); setTimeout(()=> { const el = document.getElementById('comment-${safeCid}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 1000);">
                                             <div class="overflow-hidden flex-1">
                                                 <div class="flex items-center">
-                                                    <span class="text-[11px] font-bold text-foreground">${c.profiles.username}</span>
+                                                    <span class="text-[11px] font-bold text-foreground">${app.utils.escapeHtml(c.profiles?.username || 'Ẩn danh')}</span>
                                                     ${replyBadge}
                                                 </div>
-                                                <p class="text-xs text-foreground mt-1 mb-1.5 line-clamp-2 leading-relaxed">${c.content}</p>
+                                                <p class="text-xs text-foreground mt-1 mb-1.5 line-clamp-2 leading-relaxed">${app.utils.escapeHtml(c.content)}</p>
                                                 <span class="text-[9px] text-muted-foreground font-bold uppercase"><i class="fa-regular fa-clock mr-1"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
                                             </div>
-                                            ${canDelete ? `<button onclick="event.stopPropagation(); app.comments.delete('${c.id}')" class="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-lg transition shrink-0"><i class="fa-solid fa-trash-can text-sm"></i></button>` : ''}
+                                            ${canDelete ? `<button onclick="event.stopPropagation(); app.comments.delete('${safeCid}')" class="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-lg transition shrink-0"><i class="fa-solid fa-trash-can text-sm"></i></button>` : ''}
                                         </div>
                                     `}).join('')}
                                 </div>
                             </div>
                         `).join('');
                         container.innerHTML = html || '<p class="text-center py-20 text-muted-foreground">Chưa có ai bình luận trên bài đăng của bạn hoặc phản hồi lại bạn.</p>';
-                    } catch (e) { container.innerHTML = '<p class="text-red-500 text-center mt-10">Lỗi: ' + e.message + '</p>'; }
+                    } catch (e) { container.innerHTML = '<p class="text-red-500 text-center mt-10">Lỗi: ' + app.utils.escapeHtml(e?.message || 'Không rõ lỗi') + '</p>'; }
                 },
                 post: async () => {
                     const input = document.getElementById('comment-input');

@@ -1,138 +1,77 @@
 import { createClient } from '@supabase/supabase-js';
-
-function validateOriginAndReferer(request) {
-    const referer = request.headers.get('referer') || '';
-    const origin = request.headers.get('origin') || '';
-    const host = request.headers.get('host') || '';
-    const isProduction = host.includes('vnbusarchive.io.vn');
-    
-    if (!isProduction) return true;
-    if (!origin && !referer) return false;
-    
-    function checkDomain(str) {
-        if (!str) return false;
-        try {
-            const u = new URL(str);
-            return u.hostname === 'vnbusarchive.io.vn' || u.hostname.endsWith('.vnbusarchive.io.vn');
-        } catch (e) {
-            return false;
-        }
-    }
-    return checkDomain(origin) || checkDomain(referer);
-}
+import {
+    validateOriginAndReferer,
+    getBearerToken,
+    isBannedProfile,
+    parsePositiveSafeInt,
+    jsonRes,
+    INTERNAL_SB_OPTS
+} from '../../src/api-security.js';
 
 export async function onRequestPost(context) {
     const { request, env } = context;
 
-    if (!validateOriginAndReferer(request)) {
-        return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), {
-            status: 403,
-            headers: { 'Content-Type': 'application/json' }
-        });
-    }
+    if (!validateOriginAndReferer(request)) return jsonRes({ success: false, error: 'Forbidden' }, 403);
 
     try {
-        const authHeader = request.headers.get('authorization');
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return new Response(JSON.stringify({ success: false, error: 'Chưa xác thực.' }), {
-                status: 401,
-                headers: { 'Content-Type': 'application/json' }
-            });
+        const token = getBearerToken(request);
+        if (!token) return jsonRes({ success: false, error: 'Chưa xác thực.' }, 401);
+
+        if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+            return jsonRes({ success: false, error: 'Lỗi cấu hình máy chủ.' }, 500);
         }
 
-        const supabase = createClient(
-            env.SUPABASE_URL,
-            env.SUPABASE_KEY,
-            { global: { headers: { Authorization: authHeader } } }
-        );
-
-        const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-        const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
-        if (authErr || !user) {
-            return new Response(JSON.stringify({ success: false, error: 'Token không hợp lệ.' }), {
-                status: 401,
-                headers: { 'Content-Type': 'application/json' }
-            });
-        }
+        const supabaseAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+        const { data: { user }, error: authErr } = await supabaseAdmin.auth.getUser(token);
+        if (authErr || !user) return jsonRes({ success: false, error: 'Token không hợp lệ.' }, 401);
 
         const body = await request.json().catch(() => ({}));
-        const { requestId } = body;
-        if (!requestId) {
-            return new Response(JSON.stringify({ success: false, error: 'Thiếu requestId.' }), {
-                status: 400,
-                headers: { 'Content-Type': 'application/json' }
-            });
+        const requestId = parsePositiveSafeInt(body.requestId);
+        if (!requestId) return jsonRes({ success: false, error: 'requestId không hợp lệ.' }, 400);
+
+        const { data: profile } = await supabaseAdmin
+            .from('profiles')
+            .select('role, ban_status')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (isBannedProfile(profile)) {
+            return jsonRes({ success: false, error: 'Tài khoản của bạn đã bị cấm.' }, 403);
         }
+        const isStaff = Boolean(profile && ['admin', 'manager'].includes(profile.role));
 
-        if (!env.SUPABASE_SERVICE_ROLE_KEY) {
-            throw new Error('Lỗi cấu hình hệ thống: Thiếu Service Role Key.');
-        }
-
-        const supabaseAdmin = createClient(
-            env.SUPABASE_URL,
-            env.SUPABASE_SERVICE_ROLE_KEY,
-            { auth: { autoRefreshToken: false, persistSession: false } }
-        );
-
-        // Lấy thông tin yêu cầu để kiểm tra quyền sở hữu và trạng thái
         const { data: reqData, error: reqErr } = await supabaseAdmin
             .from('edit_requests')
-            .select('id, requester_id, status, license_plate, new_data')
+            .select('id, requester_id, status')
             .eq('id', requestId)
             .maybeSingle();
 
         if (reqErr) throw reqErr;
-        if (!reqData) {
-            return new Response(JSON.stringify({ success: false, error: 'Không tìm thấy yêu cầu.' }), {
-                status: 404,
-                headers: { 'Content-Type': 'application/json' }
-            });
+        if (!reqData) return jsonRes({ success: false, error: 'Không tìm thấy yêu cầu.' }, 404);
+        if (!isStaff && reqData.requester_id !== user.id) {
+            return jsonRes({ success: false, error: 'Bạn không có quyền hủy yêu cầu này.' }, 403);
         }
-
-        // Kiểm tra xem có phải chính chủ tạo yêu cầu không
-        if (reqData.requester_id !== user.id) {
-            // Kiểm tra xem user có phải admin/manager không
-            const { data: profile } = await supabaseAdmin
-                .from('profiles')
-                .select('role')
-                .eq('id', user.id)
-                .single();
-
-            const isStaff = profile && ['admin', 'manager'].includes(profile.role);
-            if (!isStaff) {
-                return new Response(JSON.stringify({ success: false, error: 'Bạn không có quyền hủy yêu cầu này.' }), {
-                    status: 403,
-                    headers: { 'Content-Type': 'application/json' }
-                });
-            }
-        }
-
-        // Chỉ cho phép hủy khi yêu cầu đang ở trạng thái pending
         if (reqData.status !== 'pending') {
-            return new Response(JSON.stringify({ success: false, error: 'Chỉ có thể hủy yêu cầu đang chờ duyệt.' }), {
-                status: 400,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return jsonRes({ success: false, error: 'Chỉ có thể hủy yêu cầu đang chờ duyệt.' }, 400);
         }
 
-        // Tiến hành xóa yêu cầu qua service role key
-        const { error: delErr } = await supabaseAdmin
+        // Atomic status (+ requester_id for non-staff) predicate prevents TOCTOU deletion of already-processed requests
+        let delQuery = supabaseAdmin
             .from('edit_requests')
             .delete()
-            .eq('id', requestId);
+            .eq('id', requestId)
+            .eq('status', 'pending');
+        if (!isStaff) delQuery = delQuery.eq('requester_id', user.id);
 
+        const { data: deleted, error: delErr } = await delQuery.select('id');
         if (delErr) throw delErr;
+        if (!deleted || deleted.length === 0) {
+            return jsonRes({ success: false, error: 'Yêu cầu đã được xử lý trước đó.' }, 409);
+        }
 
-        return new Response(JSON.stringify({ success: true, message: 'Đã hủy yêu cầu thành công.' }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' }
-        });
-
+        return jsonRes({ success: true, message: 'Đã hủy yêu cầu thành công.' }, 200);
     } catch (err) {
         console.error('[API cancel-request Error]:', err);
-        return new Response(JSON.stringify({ success: false, error: err.message || 'Lỗi hệ thống máy chủ.' }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' }
-        });
+        return jsonRes({ success: false, error: 'Lỗi hệ thống máy chủ.' }, 500);
     }
 }

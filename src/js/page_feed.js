@@ -1793,12 +1793,8 @@ Object.assign(window.app, {
                     const isMyOwnPhoto = app.user && app.user.id === photo.uploader_id;
                     const isValidViewer = !isMyOwnPhoto && !isDenied;
                     const views = isDenied ? 0 : (isValidViewer ? ((photo.views || 0) + 1) : (photo.views || 0));
-                    if (isValidViewer) {
-                        window.sb.from('photos').update({ views: views }).eq('id', photoId).then();
-                        window.sb.from('photo_views_log').insert({
-                            photo_id: photoId,
-                            viewer_id: app.user ? app.user.id : null
-                        }).then();
+                    if (isValidViewer && photo.status === 'approved') {
+                        window.sb.rpc('record_photo_view', { target_photo_id: Number(photoId) }).then();
                     }
                     const pageDisplayOp = (snapshot.route_no || '').trim() === 'Dừng hoạt động' ? 'Dừng hoạt động' : (snapshot.operator || 'Đã bị xóa');
                     document.getElementById('detail-title').innerText = `${app.utils.displayPlate(photo.license_plate)} - ${pageDisplayOp}`;

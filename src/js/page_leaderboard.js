@@ -18,47 +18,32 @@ Object.assign(window.app, {
                 </div>
             `;
             try {
-                await app.utils.fetchTopUploaders();
-                const counts = app.topUploadersCounts || {};
-                let allApprovedPhotos = [];
-                let lastCreatedAt = null;
-                let hasMore = true;
-                while (hasMore) {
-                    let query = window.sb
-                        .from('photos')
-                        .select('uploader_id, views, created_at, profiles!inner(ban_status)')
-                        .eq('status', 'approved')
-                        .filter('profiles.ban_status->>banned', 'neq', 'true')
-                        .order('created_at', { ascending: false })
-                        .limit(1000);
-                    if (lastCreatedAt) {
-                        query = query.lt('created_at', lastCreatedAt);
-                    }
-                    const { data, error: phErr } = await query;
-                    if (phErr || !data || data.length === 0) break;
-                    allApprovedPhotos.push(...data);
-                    if (data.length < 1000) hasMore = false;
-                    else lastCreatedAt = data[data.length - 1].created_at;
-                }
-                const viewCounts = {};
-                allApprovedPhotos.forEach(p => {
-                    if (!p.uploader_id) return;
-                    viewCounts[p.uploader_id] = (viewCounts[p.uploader_id] || 0) + (Number(p.views) || 0);
-                });
-                const { data: allProfiles, error: prErr } = await window.sb.from('profiles').select('id, username, avatar_url, role, subroles, ban_status').filter('ban_status->>banned', 'neq', 'true');
-                if (prErr) throw prErr;
-                const activeProfiles = (allProfiles || []).filter(p => !app.utils.formatProfileDisplay(p).isBanned && p.username);
+                // Single SQL aggregation RPC replaces downloading 20,000+ photos to browser memory
+                const { data: rows, error: rpcErr } = await window.sb.rpc('get_leaderboard_uploaders', { p_limit: 500 });
+                if (rpcErr) throw rpcErr;
+                const activeProfiles = (rows || [])
+                    .filter(p => p && p.username && !app.utils.formatProfileDisplay(p).isBanned)
+                    .map(p => ({
+                        id: p.id,
+                        username: p.username,
+                        avatar_url: p.avatar_url,
+                        role: p.role,
+                        subroles: p.subroles || [],
+                        ban_status: p.ban_status,
+                        photoCount: Number(p.photo_count) || 0,
+                        viewCount: Number(p.total_views) || 0
+                    }));
+                const counts = {};
+                activeProfiles.forEach(p => { counts[p.id] = p.photoCount; });
+                app.topUploadersCounts = counts;
                 const totalAccounts = activeProfiles.length;
-                activeProfiles.forEach(p => {
-                    p.photoCount = counts[p.id] || 0;
-                    p.viewCount = viewCounts[p.id] || 0;
-                });
                 const spotters = activeProfiles
                     .filter(p => p.photoCount > 0)
-                    .sort((a, b) => {
-                        if (b.photoCount !== a.photoCount) return b.photoCount - a.photoCount;
-                        return b.viewCount - a.viewCount;
-                    });
+                    .sort((a, b) => (b.photoCount !== a.photoCount ? b.photoCount - a.photoCount : b.viewCount - a.viewCount));
+                app.topUploaders = {};
+                if (spotters[0]) app.topUploaders[spotters[0].id] = 1;
+                if (spotters[1]) app.topUploaders[spotters[1].id] = 2;
+                if (spotters[2]) app.topUploaders[spotters[2].id] = 3;
                 const topSpotters = spotters.slice(0, 10);
                 const adminManagers = activeProfiles
                     .filter(p => p.role === 'admin' || p.role === 'manager')
@@ -74,7 +59,7 @@ Object.assign(window.app, {
                 container.innerHTML = `
                     <div class="bg-card border border-border rounded-2xl shadow-sm p-10 text-center text-red-500 font-medium">
                         <i class="fa-solid fa-triangle-exclamation text-2xl mb-2 block"></i>
-                        Lỗi khi tải dữ liệu bảng xếp hạng: ${err.message}
+                        Lỗi khi tải dữ liệu bảng xếp hạng: ${app.utils.escapeHtml(err?.message || 'Không rõ lỗi')}
                     </div>
                 `;
             } finally {

@@ -1710,10 +1710,13 @@ closeCustomRolePrompt: () => {
                         .replace(/^\s*#{1,6}\s*/gm, '')
                         .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
                         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
-                    const html = typeof marked !== 'undefined' ? marked.parse(cleaned) : cleaned;
-                    const temp = document.createElement('div');
-                    temp.innerHTML = html;
-                    return (temp.textContent || temp.innerText || '')
+                    const rawHtml = typeof marked !== 'undefined' ? marked.parse(cleaned) : cleaned;
+                    // Strip all HTML tags via DOMPurify BEFORE ever touching DOM to block inline media onerror XSS
+                    const plain = typeof DOMPurify !== 'undefined'
+                        ? DOMPurify.sanitize(rawHtml, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })
+                        : rawHtml.replace(/<[^>]*>/g, '');
+                    return String(plain)
+                        .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
                         .replace(/(\*\*|__|~~|`+|#{1,6}\s?)/g, '')
                         .replace(/\s+/g, ' ')
                         .trim();
@@ -2355,8 +2358,11 @@ cleanupState: () => {
                     document.getElementById('search-filter-menu')?.classList.remove('active');
                     app.ui.toggleUserMenu(false);
                     if (app.edit && app.edit.isEditing) app.edit.cancel();
+                    if (app.donate && app.donate._pollTimer && window.location.pathname !== '/support-us') {
+                        clearInterval(app.donate._pollTimer);
+                        app.donate._pollTimer = null;
+                    }
                     app.ui.unlockScroll();
-                    app.upload.checkQuota();
                 },
                 provinceData: [],
                 loadProvinceData: async () => {
@@ -2702,12 +2708,24 @@ cleanupState: () => {
                     return s;
                 },
                 cleanText: (str) => {
-                    if (!str) return '';
-                    return DOMPurify.sanitize(str, { ALLOWED_TAGS: [] });
+                    if (str === null || str === undefined) return '';
+                    const stripped = typeof DOMPurify !== 'undefined'
+                        ? DOMPurify.sanitize(String(str), { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })
+                        : String(str);
+                    return String(stripped)
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
                 },
                 escapeHtml: (str) => {
-                    if (!str) return '';
-                    return DOMPurify.sanitize(str, { ALLOWED_TAGS: [] });
+                    if (str === null || str === undefined) return '';
+                    return String(str)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;');
                 },
                 _routeIconFontPromise: null,
                 ensureRouteIconFont: () => {
@@ -2858,7 +2876,7 @@ cleanupState: () => {
                     return p;
                 },
                 escapeAttr: (str) => {
-                    if (!str) return '';
+                    if (str === null || str === undefined) return '';
                     return String(str)
                         .replace(/&/g, '&amp;')
                         .replace(/"/g, '&quot;')
@@ -2866,11 +2884,23 @@ cleanupState: () => {
                         .replace(/</g, '&lt;')
                         .replace(/>/g, '&gt;');
                 },
+                escapeJsAttr: (str) => {
+                    if (str === null || str === undefined) return '';
+                    return String(str)
+                        .replace(/\\/g, '\\\\')
+                        .replace(/'/g, "\\'")
+                        .replace(/"/g, '&quot;')
+                        .replace(/\r/g, '\\r')
+                        .replace(/\n/g, '\\n')
+                        .replace(/</g, '\\x3c')
+                        .replace(/>/g, '\\x3e');
+                },
                 linkify: (str) => {
                     if (!str) return '';
-                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
                     return str.replace(urlRegex, function(url) {
-                        return `<a href="${url}" target="_blank" class="text-foreground font-medium hover:underline break-all">${url}</a>`;
+                        const safeHref = app.utils.escapeAttr(url.replace(/&amp;/g, '&'));
+                        return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="text-foreground font-medium hover:underline break-all">${url}</a>`;
                     });
                 },
                 resolveSandboxUrls: async (items) => {
@@ -3691,41 +3721,47 @@ cleanupState: () => {
                 loadAnnouncements: () => {
                     app.newsboard.init();
                 },
-                fetchTopUploaders: async () => {
-                    try {
-                        let allUploaders = [];
-                        let lastCreatedAt = null;
-                        let fetchMore = true;
-                        while (fetchMore) {
-                            let query = window.sb
-                                .from('photos')
-                                .select('uploader_id, created_at, profiles!inner(ban_status)')
-                                .eq('status', 'approved')
-                                .filter('profiles.ban_status->>banned', 'neq', 'true')
-                                .order('created_at', { ascending: false })
-                                .limit(1000);
-                            
-                            if (lastCreatedAt) {
-                                query = query.lt('created_at', lastCreatedAt);
+                _topUploadersPromise: null,
+                _topUploadersFetchedAt: 0,
+                fetchTopUploaders: async (force = false) => {
+                    const now = Date.now();
+                    if (!force && app.topUploaders && Object.keys(app.topUploaders).length > 0 && (now - app.utils._topUploadersFetchedAt < 300000)) {
+                        return;
+                    }
+                    if (!force) {
+                        try {
+                            const cached = JSON.parse(sessionStorage.getItem('vnba_top3_cache') || 'null');
+                            if (cached && cached.ts && (now - cached.ts < 300000) && cached.top) {
+                                app.topUploaders = cached.top;
+                                app.topUploadersCounts = cached.counts || {};
+                                app.utils._topUploadersFetchedAt = cached.ts;
+                                return;
                             }
-                            
-                            const { data, error } = await query;
-                            if (error || !data || data.length === 0) break;
-                            allUploaders.push(...data);
-                            if (data.length < 1000) fetchMore = false;
-                            lastCreatedAt = data[data.length - 1].created_at;
+                        } catch {}
+                    }
+                    if (app.utils._topUploadersPromise) return app.utils._topUploadersPromise;
+                    app.utils._topUploadersPromise = (async () => {
+                        try {
+                            const { data, error } = await window.sb.rpc('get_top_uploaders');
+                            if (error || !Array.isArray(data)) return;
+                            const top = {};
+                            const counts = {};
+                            data.forEach((row, idx) => {
+                                if (!row || !row.uploader_id) return;
+                                counts[row.uploader_id] = Number(row.photo_count) || 0;
+                                if (idx < 3) top[row.uploader_id] = idx + 1;
+                            });
+                            app.topUploaders = top;
+                            app.topUploadersCounts = counts;
+                            app.utils._topUploadersFetchedAt = Date.now();
+                            try { sessionStorage.setItem('vnba_top3_cache', JSON.stringify({ ts: app.utils._topUploadersFetchedAt, top, counts })); } catch {}
+                        } catch (e) {
+                            console.warn('Lỗi tải Top:', e?.message || e);
+                        } finally {
+                            app.utils._topUploadersPromise = null;
                         }
-                        const counts = {};
-                        allUploaders.forEach(p => {
-                            if (p.uploader_id) counts[p.uploader_id] = (counts[p.uploader_id] || 0) + 1;
-                        });
-                        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-                        app.topUploaders = {};
-                        app.topUploadersCounts = counts;
-                        if (sorted.length > 0) app.topUploaders[sorted[0][0]] = 1;
-                        if (sorted.length > 1) app.topUploaders[sorted[1][0]] = 2;
-                        if (sorted.length > 2) app.topUploaders[sorted[2][0]] = 3;
-                    } catch (e) { console.log("Lỗi tải Top:", e); }
+                    })();
+                    return app.utils._topUploadersPromise;
                 },
                 formatProfileDisplay: (profile) => {
                     if (!profile) return { username: 'Ẩn danh', avatar: DEFAULT_AVATAR, isBanned: false, id: '', linkId: '' };
