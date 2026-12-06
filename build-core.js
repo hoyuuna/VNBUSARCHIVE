@@ -25,7 +25,8 @@ try {
             'page_photo.js',
             'page_vehicle.js',
             'page_admin.js',
-            'page_map.js'
+            'page_map.js',
+            'seasonal_xmas_snow.js' // [SEASONAL: CHRISTMAS SNOW] Delete this line + file after Christmas
         ];
         
         // Generate version string (Force UTC+7)
