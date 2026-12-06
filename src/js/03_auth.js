@@ -1278,11 +1278,11 @@ changePassword: async () => {
                         const btn = document.getElementById(`onb-pref-${type}`);
                         if (!btn) return;
                         if (app.preference.tempSelection === type) {
-                            btn.className = "pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-3.5 shadow-md transition-all flex items-center gap-4 scale-[1.02]";
+                            btn.className = "pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-3.5 shadow-sm transition-all flex items-center gap-4";
                             btn.querySelector('.rounded-full').className = "w-10 h-10 rounded-full bg-card text-foreground border-transparent flex items-center justify-center shrink-0 transition-colors";
                             btn.querySelector('p').className = "text-[11px] font-medium text-gray-300 mt-0.5";
                         } else {
-                            btn.className = "pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-3.5 shadow-sm hover:shadow-md hover:border-gray-400 transition-all flex items-center gap-4 scale-100";
+                            btn.className = "pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-3.5 shadow-sm hover:border-ring transition-all flex items-center gap-4";
                             btn.querySelector('.rounded-full').className = "w-10 h-10 rounded-full bg-muted text-foreground border-transparent flex items-center justify-center shrink-0 transition-colors";
                             btn.querySelector('p').className = "text-[11px] font-medium text-muted-foreground mt-0.5";
                         }

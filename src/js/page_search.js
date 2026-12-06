@@ -32,7 +32,7 @@ Object.assign(window.app, {
                     document.getElementById('adv-operator-label').innerText = '-- Chọn điều kiện --';
                     document.getElementById('adv-operator-btn').disabled = true;
                     const valContainer = document.getElementById('adv-filter-value-container');
-                    valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" value="" class="w-full bg-card border border-border hover:border-black rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none disabled:bg-gray-100 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:border-ring disabled:font-medium disabled:text-gray-400" disabled>';
+                    valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" value="" class="w-full bg-card border border-border hover:border-ring rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none disabled:bg-gray-100 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:border-ring disabled:font-medium disabled:text-gray-400" disabled>';
                     const valInp = document.getElementById('adv-filter-value');
                     if (valInp) valInp.value = '';
                     document.querySelectorAll('#advanced-filter-modal .filter-item').forEach(item => {
@@ -129,11 +129,11 @@ Object.assign(window.app, {
                     document.getElementById('adv-operator-btn').disabled = false;
                     const valContainer = document.getElementById('adv-filter-value-container');
                     if (config.type === 'date') {
-                        valContainer.innerHTML = '<input type="date" id="adv-filter-value" class="w-full px-3.5 py-2.5 text-sm font-medium bg-white/90 border border-border hover:border-black rounded-xl outline-none focus:ring-2 focus:ring-black transition-all shadow-sm text-foreground">';
+                        valContainer.innerHTML = '<input type="date" id="adv-filter-value" class="w-full px-3.5 py-2.5 text-sm font-medium bg-white/90 border border-border hover:border-ring rounded-xl outline-none focus:ring-2 focus:ring-black transition-all shadow-sm text-foreground">';
                     } else if (config.type === 'select_type') {
                         valContainer.innerHTML = `
                             <input type="hidden" id="adv-filter-value" value="">
-                            <button type="button" id="adv-val-btn" onclick="document.getElementById('adv-val-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:border-black hover:bg-accent rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">
+                            <button type="button" id="adv-val-btn" onclick="document.getElementById('adv-val-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:border-ring hover:bg-accent rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">
                                 <span id="adv-val-label" class="truncate pr-4">-- Chọn loại xe --</span>
                                 <i class="fa-solid fa-chevron-down text-muted-foreground shrink-0"></i>
                             </button>
@@ -143,7 +143,7 @@ Object.assign(window.app, {
                             </div>
                         `;
                     } else {
-                        valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" oninput="app.search.triggerAdvSuggestion(this.value)" onkeydown="if(event.key===\'Escape\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); } if(event.key===\'Enter\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); app.search.applyAdvancedFilter(); }" class="w-full bg-card border border-border hover:border-black rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">';
+                        valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" oninput="app.search.triggerAdvSuggestion(this.value)" onkeydown="if(event.key===\'Escape\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); } if(event.key===\'Enter\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); app.search.applyAdvancedFilter(); }" class="w-full bg-card border border-border hover:border-ring rounded-xl p-3.5 text-sm font-bold text-foreground transition-all shadow-sm focus:ring-2 focus:ring-black outline-none">';
                     }
                 },
                 applyAdvancedFilter: () => {

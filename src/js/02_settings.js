@@ -250,7 +250,7 @@ Object.assign(window.app, {
                                 <div>
                                     ${isLinked
                                         ? `<button onclick="app.settings.unlinkIdentity('${identityId}', '${name}')" class="w-full sm:w-auto text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-4 py-2 rounded-md hover:bg-red-100 transition shadow-sm">Hủy liên kết</button>`
-                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold text-foreground bg-card border border-black px-4 py-2 rounded-md hover:bg-accent transition shadow-sm">Thêm liên kết</button>`
+                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold text-foreground bg-card border border-border px-4 py-2 rounded-md hover:bg-accent transition shadow-sm">Thêm liên kết</button>`
                                     }
                                 </div>
                             </div>

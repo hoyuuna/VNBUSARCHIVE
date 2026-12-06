@@ -25,14 +25,23 @@ h1, h2, h3, h4, h5, h6, .font-heading, #grid-title {
     background-image: none !important;
 }
 
-html {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-control) var(--surface-subtle);
+@supports not selector(::-webkit-scrollbar) {
+    html, * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-control) transparent;
+    }
 }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--surface-subtle); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-control); border-radius: var(--radius-xs); }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-control-hover); }
+
+.stat-value, #stat-views, #stat-likes, #stat-date, .page-btn,
+.admin-hist-stat-item, #uptime-timer, #badge-photo-count,
+#count-quality, #count-info, #count-requests, #count-delete, .font-mono {
+    font-variant-numeric: tabular-nums;
+}
 
 /* 2. Surfaces, Elevation & Footer */
 .shadow-sm,
@@ -601,6 +610,33 @@ input:disabled, select:disabled, textarea:disabled {
     border-color: var(--border) !important;
     cursor: not-allowed !important;
     opacity: 0.6 !important;
+}
+
+/* Unified Toggle Switches (Light & Dark Mode) */
+input.sr-only.peer[type="checkbox"]:not(:checked) + div.rounded-full {
+    background-color: var(--input) !important;
+    border: 1px solid var(--border-control) !important;
+}
+input.sr-only.peer[type="checkbox"]:not(:checked) + div.rounded-full::after {
+    background-color: var(--background) !important;
+    border: none !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+html.theme-dark input.sr-only.peer[type="checkbox"]:not(:checked) + div.rounded-full::after {
+    background-color: var(--foreground) !important;
+}
+input.sr-only.peer[type="checkbox"]:checked + div.rounded-full:not([class*="peer-checked:bg-"]):not([class*="bg-red-"]):not([class*="bg-purple-"]),
+input.sr-only.peer[type="checkbox"]:checked + div.rounded-full[class*="peer-checked:bg-black"],
+input.sr-only.peer[type="checkbox"]:checked + div.rounded-full[class*="peer-checked:bg-primary"] {
+    background-color: var(--primary) !important;
+    border: 1px solid var(--primary) !important;
+}
+input.sr-only.peer[type="checkbox"]:checked + div.rounded-full::after {
+    background-color: var(--primary-foreground) !important;
+    border: none !important;
+}
+input.sr-only.peer[type="checkbox"]:checked + div.rounded-full[class*="peer-checked:bg-"]:not([class*="peer-checked:bg-black"]):not([class*="peer-checked:bg-primary"])::after {
+    background-color: #ffffff !important;
 }
 
 /* 11. Auth Page */

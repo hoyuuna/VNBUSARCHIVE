@@ -276,7 +276,7 @@ Object.assign(window.app, {
                         }
                         const html = (parents || []).map(c => app.comments.renderItem(c, repliesMap[c.id] || [])).join('');
                         if (append) listEl.innerHTML += html;
-                        else listEl.innerHTML = html || '<p class="text-center text-muted-foreground py-10 text-xs italic">Chưa có bình luận nào.</p>';
+                        else listEl.innerHTML = html || '<p class="text-center text-muted-foreground py-10 text-xs">Chưa có bình luận nào.</p>';
                     } catch (e) { console.error(e); }
                 },
                 renderItem: (c, replies = []) => {
@@ -325,7 +325,7 @@ Object.assign(window.app, {
                             <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                             <div style="flex: 1; min-width: 0;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
-                                    <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-sm font-bold text-foreground cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
+                                    <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-sm font-bold text-foreground cursor-pointer shrink-0">${authorDisplay.username}</span>
                                     <div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center;">
                                         ${badges}
                                     </div>
@@ -361,7 +361,7 @@ Object.assign(window.app, {
                         <img src="${avatar}" onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="cursor-pointer hover:opacity-85 transition" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); margin-top: 2px;">
                         <div style="flex: 1; min-width: 0;">
                             <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px; overflow-x: auto; white-space: nowrap; scrollbar-width: none;">
-                                <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-xs font-bold text-foreground cursor-pointer shrink-0 dark:text-white">${authorDisplay.username}</span>
+                                <span onclick="app.views.loadUserProfile('${authorDisplay.linkId}')" class="text-xs font-bold text-foreground cursor-pointer shrink-0">${authorDisplay.username}</span>
                                 <div style="display: flex; gap: 4px; flex-shrink: 0; align-items: center; transform: scale(0.8); transform-origin: left;">
                                     ${badges}
                                 </div>
@@ -410,7 +410,7 @@ Object.assign(window.app, {
                             <div class="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
                                 <div class="bg-card px-4 py-3 flex items-center gap-3 border-b border-border cursor-pointer hover:bg-accent transition" onclick="app.views.loadDetail('${g.info.id}')">
                                     <img src="${app.utils.getProxiedUrl(g.info.url, 'thumb.jpg', 'thumb')}" class="w-12 h-8 object-cover rounded shadow-sm border border-white">
-                                    <span class="font-black text-sm text-foreground uppercase">${g.info.license_plate}</span>
+                                    <span class="font-bold text-sm text-foreground uppercase">${g.info.license_plate}</span>
                                     <span class="text-[10px] text-muted-foreground font-bold ml-auto">${g.comments.length} TƯƠNG TÁC</span>
                                 </div>
                                 <div class="p-3 space-y-2 bg-white/50">

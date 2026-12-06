@@ -374,7 +374,7 @@ Object.assign(window.app, {
                                     const formattedDate = ("0" + dateObj.getDate()).slice(-2) + "/" + ("0" + (dateObj.getMonth() + 1)).slice(-2) + "/" + dateObj.getFullYear();
                                     
                                     const updateBlock = `
-                                        <div class="border border-black dark:border-white p-3 rounded-md mb-6 text-sm bg-card dark:bg-[#18181b] text-foreground dark:text-white font-medium">
+                                        <div class="border border-border p-3 rounded-md mb-6 text-sm bg-card text-foreground font-medium">
                                             <i class="fa-solid fa-clock-rotate-left mr-2"></i>Thay đổi lần cuối: ${formattedDate} 
                                             <a href="https://github.com/hoyuuna/VNBUSARCHIVE/commits/main/doc/Requirements.md" target="_blank" class="!text-foreground dark:!text-white underline hover:opacity-80 transition-opacity ml-1">(xem thay đổi)</a>
                                         </div>
@@ -962,7 +962,7 @@ Object.assign(window.app, {
                     const list = document.getElementById('blur-list');
                     if (list) {
                         if (count === 0) {
-                            list.innerHTML = `<p class="text-[11px] text-muted-foreground font-medium italic text-center py-1">Chưa có vùng làm mờ nào.</p>`;
+                            list.innerHTML = `<p class="text-[11px] text-muted-foreground font-medium text-center py-1">Chưa có vùng làm mờ nào.</p>`;
                         } else {
                             let html = '';
                             for (let i = 0; i < count; i++) {
@@ -970,8 +970,8 @@ Object.assign(window.app, {
                                 html += `<div class="flex items-center justify-between gap-2 bg-card border border-border rounded-lg px-3 py-2">
                                     <span class="text-[11px] font-bold text-foreground truncate flex-1"><i class="fa-solid fa-droplet-slash mr-1.5 text-muted-foreground"></i>Vùng ${i + 1}${auto ? ' <span class="text-[10px] text-blue-600 font-semibold">(tự động)</span>' : ''}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="app.upload.duplicateBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-black transition" title="Nhân bản vùng này"><i class="fa-solid fa-copy text-xs"></i></button>
-                                        <button type="button" onclick="app.upload.removeBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-black transition" title="Xóa vùng này"><i class="fa-solid fa-xmark text-xs"></i></button>
+                                        <button type="button" onclick="app.upload.duplicateBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-ring transition" title="Nhân bản vùng này"><i class="fa-solid fa-copy text-xs"></i></button>
+                                        <button type="button" onclick="app.upload.removeBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-ring transition" title="Xóa vùng này"><i class="fa-solid fa-xmark text-xs"></i></button>
                                     </div>
                                 </div>`;
                             }
@@ -1244,7 +1244,7 @@ Object.assign(window.app, {
                     const btnBus = document.getElementById('btn-type-bus');
                     const btnCoach = document.getElementById('btn-type-coach');
                     [btnBus, btnCoach].forEach(btn => {
-                        btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-all duration-200 group relative" + (app.vehicleLocked ? " opacity-60 cursor-not-allowed" : "");
+                        btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-ring transition-all duration-200 group relative" + (app.vehicleLocked ? " opacity-60 cursor-not-allowed" : "");
                         const iconBg = btn.querySelector('.icon-bg');
                         iconBg.classList.remove('bg-white/20');
                         iconBg.classList.add('bg-muted');
@@ -1255,7 +1255,7 @@ Object.assign(window.app, {
                         p.classList.add('text-muted-foreground');
                     });
                     const activeBtn = type === 'bus' ? btnBus : btnCoach;
-                    activeBtn.className = "cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-md transition-all duration-200 scale-[1.02]" + (app.vehicleLocked ? " opacity-80 cursor-not-allowed scale-100" : "");
+                    activeBtn.className = "cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-sm transition-all duration-200" + (app.vehicleLocked ? " opacity-80 cursor-not-allowed" : "");
                     const iconActiveBg = activeBtn.querySelector('.icon-bg');
                     iconActiveBg.classList.remove('bg-muted');
                     iconActiveBg.classList.add('bg-white/20');
@@ -1707,10 +1707,10 @@ Object.assign(window.app, {
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
                             btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
                         } else {
                             btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
                         }
                     }
 
@@ -1728,12 +1728,12 @@ Object.assign(window.app, {
                     if (shadowEl) {
                         shadowEl.innerText = `${data.shadowPercent.toFixed(1)}%`;
                         if (data.shadowPercent > 18) shadowEl.className = "text-xs font-bold text-red-600 font-mono";
-                        else shadowEl.className = "text-xs font-bold text-foreground dark:text-white font-mono";
+                        else shadowEl.className = "text-xs font-bold text-foreground font-mono";
                     }
                     if (highEl) {
                         highEl.innerText = `${data.highlightPercent.toFixed(1)}%`;
                         if (data.highlightPercent > 5) highEl.className = "text-xs font-bold text-red-600 font-mono";
-                        else highEl.className = "text-xs font-bold text-foreground dark:text-white font-mono";
+                        else highEl.className = "text-xs font-bold text-foreground font-mono";
                     }
                 },
                 currentDenoise: 0,
@@ -4210,7 +4210,7 @@ Object.assign(window.app, {
             const btn = document.getElementById('btn-crop-toggle-ruler');
             if (btn) {
                 if (mode === 0) {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground dark:text-white border border-black dark:border-white rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
+                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground border border-black dark:border-white rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang</span>`;
                 } else {
                     btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-black dark:bg-white text-white dark:text-black border border-black dark:border-white rounded-md hover:bg-gray-800 dark:hover:bg-accent font-bold transition flex items-center justify-center";
@@ -4488,8 +4488,8 @@ Object.assign(window.app, {
                     const btnSystem = document.getElementById('set-theme-btn-system');
                     if (!btnLight || !btnDark) return;
 
-                    const active = 'theme-option cursor-pointer border border-black bg-black text-white rounded-xl p-5 shadow-md transition-all duration-200 flex flex-col items-center justify-center gap-2 scale-[1.02]';
-                    const inactive = 'theme-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2 scale-100';
+                    const active = 'theme-option cursor-pointer border border-black bg-black text-white rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2';
+                    const inactive = 'theme-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2';
 
                     const cur = app.preference.theme;
                     btnLight.className = cur === 'light' ? active : inactive;
@@ -4521,12 +4521,12 @@ select: (val) => {
                             const p = btn.querySelector('.pref-desc');
                             const layoutCls = prefix === 'set-pref-btn-' ? 'flex sm:flex-col items-start gap-2.5' : 'flex items-start gap-3';
                             if (app.preference.tempSelection === type) {
-                                btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-md transition-all duration-200 ${layoutCls} scale-[1.02]`;
+                                btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-sm transition-all duration-200 ${layoutCls}`;
                                 iconBg.classList.replace('bg-muted', 'bg-card'); iconBg.classList.add('text-foreground');
                                 iconBg.classList.replace('border-transparent', 'border-black');
                                 if (p) p.classList.replace('text-muted-foreground', 'text-gray-300');
                             } else {
-                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:shadow-md hover:border-ring transition-all duration-200 ${layoutCls} scale-100`;
+                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-ring transition-all duration-200 ${layoutCls}`;
                                 iconBg.classList.replace('bg-card', 'bg-muted'); iconBg.classList.remove('text-foreground');
                                 iconBg.classList.replace('border-black', 'border-transparent');
                                 if (p) p.classList.replace('text-gray-300', 'text-muted-foreground');

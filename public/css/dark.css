@@ -210,3 +210,14 @@ circle[fill="white"] { fill: #09090b !important; }
     -webkit-text-fill-color: var(--foreground) !important;
     color: var(--foreground) !important;
 }
+
+/* Soften white third-party footer badges on dark background */
+footer .dmca-badge-wrapper,
+footer div:has(> .trustpilot-widget) {
+    opacity: 0.82;
+    transition: opacity 0.2s ease;
+}
+footer .dmca-badge-wrapper:hover,
+footer div:has(> .trustpilot-widget):hover {
+    opacity: 1;
+}

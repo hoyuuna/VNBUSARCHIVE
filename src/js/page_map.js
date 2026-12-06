@@ -271,8 +271,8 @@ app.map = {
         const btnSoft = document.getElementById('map-zone-type-soft');
         const descEl = document.getElementById('map-zone-type-desc');
         
-        const activeClasses = ['border-black', 'bg-black', 'text-white', 'dark:border-white', 'dark:bg-white', 'dark:text-black'];
-        const inactiveClasses = ['border-border', 'bg-card', 'text-foreground', 'hover:border-black', 'dark:border-gray-700', 'dark:bg-[#18181b]', 'dark:text-gray-300', 'dark:hover:border-white'];
+        const activeClasses = ['border-black', 'bg-black', 'text-white'];
+        const inactiveClasses = ['border-border', 'bg-card', 'text-foreground', 'hover:border-ring'];
 
         if (btnHard && btnSoft) {
             if (isSoft) {
@@ -368,13 +368,13 @@ app.map = {
                         const displayName = props.name ? `${props.name}, ${props.city || props.state || ''}`.replace(/,\s*$/, '') : props.label || 'Không rõ tên';
                         
                         const div = document.createElement('div');
-                        div.className = 'p-3 hover:bg-accent dark:hover:bg-[#27272a] cursor-pointer border-b border-border dark:border-gray-800 last:border-0 transition-colors flex items-center gap-3';
+                        div.className = 'p-3 hover:bg-accent hover:bg-accent cursor-pointer border-b border-border dark:border-gray-800 last:border-0 transition-colors flex items-center gap-3';
                         div.innerHTML = `
-                            <div class="w-8 h-8 rounded-full bg-muted dark:bg-black border border-border dark:border-gray-700 flex items-center justify-center flex-shrink-0">
+                            <div class="w-8 h-8 rounded-full bg-muted dark:bg-black border border-border flex items-center justify-center flex-shrink-0">
                                 <i class="fa-solid fa-location-dot text-muted-foreground"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <div class="font-bold text-sm text-foreground dark:text-white truncate">${app.utils.escapeHtml(props.name || 'Không rõ tên')}</div>
+                                <div class="font-bold text-sm text-foreground truncate">${app.utils.escapeHtml(props.name || 'Không rõ tên')}</div>
                                 <div class="text-[11px] text-muted-foreground truncate">${app.utils.escapeHtml(displayName)}</div>
                             </div>
                         `;
@@ -567,13 +567,13 @@ app.map = {
         
         listEl.innerHTML = '';
         if (this.currentDraftShapes.length === 0) {
-            listEl.innerHTML = '<p class="text-[10px] text-muted-foreground italic">Chưa có vùng nào được thêm.</p>';
+            listEl.innerHTML = '<p class="text-[10px] text-muted-foreground">Chưa có vùng nào được thêm.</p>';
             return;
         }
         
         this.currentDraftShapes.forEach((shape, index) => {
             const div = document.createElement('div');
-            div.className = 'flex items-center justify-between bg-card dark:bg-[#18181b] border border-black dark:border-white p-2 rounded-md';
+            div.className = 'flex items-center justify-between bg-card border border-border p-2 rounded-md';
             
             const span = document.createElement('span');
             span.className = 'text-xs font-bold dark:text-white';
@@ -802,7 +802,7 @@ app.map = {
         let msg = `
             <div class="text-left w-full">
                 <div>${badge}</div>
-                <h3 class="font-bold text-lg text-foreground dark:text-white mb-2">${app.utils.escapeHtml(zone.name)}</h3>
+                <h3 class="font-bold text-lg text-foreground mb-2">${app.utils.escapeHtml(zone.name)}</h3>
                 <p class="text-sm text-foreground whitespace-pre-wrap">${app.utils.escapeHtml(cleanDesc || 'Không có mô tả.')}</p>
                 <p class="text-xs text-muted-foreground mt-3 leading-relaxed">${noteText}</p>
             </div>
@@ -964,7 +964,7 @@ app.map = {
         document.getElementById('map-loc-sun-btn').classList.remove('!bg-card', '!text-foreground');
         
         const weatherContainer = document.getElementById('map-loc-weather-data');
-        weatherContainer.innerHTML = '<span class="text-muted-foreground italic">Đang tải dữ liệu thời tiết...</span>';
+        weatherContainer.innerHTML = '<span class="text-muted-foreground">Đang tải dữ liệu thời tiết...</span>';
         
         try {
             const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,visibility`);
@@ -984,7 +984,7 @@ app.map = {
                 const vis = cur.visibility ? (cur.visibility / 1000).toFixed(1) + 'km' : 'N/A';
                 
                 weatherContainer.innerHTML = `
-                    <div class="w-full border border-black dark:border-white rounded-md p-3">
+                    <div class="w-full border border-border rounded-md p-3">
                         <div class="flex items-baseline gap-2 mb-3">
                             <span class="text-2xl font-bold dark:text-white leading-none">${cur.temperature_2m}°C</span>
                             <span class="text-base font-bold text-foreground leading-none">${condition}</span>
@@ -997,10 +997,10 @@ app.map = {
                     </div>
                 `;
             } else {
-                weatherContainer.innerHTML = '<span class="text-red-500 italic">Không có dữ liệu</span>';
+                weatherContainer.innerHTML = '<span class="text-red-500">Không có dữ liệu</span>';
             }
         } catch (err) {
-            weatherContainer.innerHTML = '<span class="text-red-500 italic">Lỗi nạp thời tiết</span>';
+            weatherContainer.innerHTML = '<span class="text-red-500">Lỗi nạp thời tiết</span>';
         }
         
         this.currentLocationForSun = { lat, lon };

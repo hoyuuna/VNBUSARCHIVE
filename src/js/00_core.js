@@ -582,7 +582,7 @@ Object.assign(window.app, {
                             </svg>
                             <div class="absolute inset-0 z-10 flex justify-center items-center pointer-events-none">
                                 <div class="w-[14px] h-[14px] overflow-hidden flex justify-center items-center mask-y-fade">
-                                    <i class="fa-solid fa-up-long text-[13px] text-foreground dark:text-white upload-arrow-anim text-center"></i>
+                                    <i class="fa-solid fa-up-long text-[13px] text-foreground upload-arrow-anim text-center"></i>
                                 </div>
                             </div>
                         </div>
@@ -734,7 +734,7 @@ Object.assign(window.app, {
                                 if (icon) icon.className = 'fa-solid fa-circle-notch fa-spin text-xs';
                                 if (inner) {
                                     inner.classList.add('bg-black', 'text-white', 'dark:bg-white', 'dark:text-black');
-                                    inner.classList.remove('bg-card', 'text-foreground', 'dark:bg-black', 'dark:text-white');
+                                    inner.classList.remove('bg-card', 'text-foreground', 'dark:bg-black', '');
                                 }
                             };
                             if (document.readyState === 'loading') {
@@ -869,7 +869,7 @@ Object.assign(window.app, {
                         input.type = 'text';
                         input.inputMode = (min < 0 || step < 1) ? 'text' : 'numeric';
                         input.value = currentVal;
-                        input.className = 'bg-transparent text-center font-mono font-bold text-[10px] text-foreground dark:text-white outline-none p-0 m-0 border-none';
+                        input.className = 'bg-transparent text-center font-mono font-bold text-[10px] text-foreground outline-none p-0 m-0 border-none';
                         input.style.width = Math.max(22, (String(currentVal).length + 0.5) * 7.5) + 'px';
                         input.style.lineHeight = '1';
 

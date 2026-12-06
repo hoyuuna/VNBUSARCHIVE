@@ -22,7 +22,7 @@ Object.assign(window.app, {
                             </td>
                             <td class="text-center font-bold text-foreground border-r border-border">${m.active > 0 ? m.active : ''}</td>
                             <td class="text-center font-bold text-foreground border-r border-border">${m.inactive > 0 ? m.inactive : ''}</td>
-                            <td class="text-center font-black text-foreground">${m.total}</td>
+                            <td class="text-center font-bold text-foreground">${m.total}</td>
                         </tr>
                     `).join('');
                     document.getElementById('op-model-total-active').innerText = totals.active > 0 ? totals.active : '';
@@ -414,7 +414,7 @@ Object.assign(window.app, {
                                 if (mdlUploaderRow && uploader) {
                                     mdlUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
-                                        <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
+                                        <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
                                             <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
@@ -868,7 +868,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 }
                                 const span = document.createElement('span');
                                 span.textContent = item;
-                                span.className = 'cursor-pointer text-foreground dark:text-white font-medium hover:underline transition';
+                                span.className = 'cursor-pointer text-foreground font-medium hover:underline transition';
                                 span.onclick = (e) => {
                                     e.stopPropagation();
                                     clickHandler(item);
@@ -899,7 +899,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 if (rteUploaderRow && uploader) {
                                     rteUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
-                                        <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
+                                        <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
                                             <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
@@ -1221,7 +1221,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     if (!btnAll || !btnBus || !btnCoach) return;
                     
                     const activeCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold border border-black bg-black text-white transition';
-                    const inactiveCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold border border-black bg-card text-foreground hover:bg-accent transition';
+                    const inactiveCls = 'px-2.5 py-1 rounded-md text-[11px] font-bold border border-border bg-card text-foreground hover:bg-accent transition';
                     
                     if (locked === 'bus') {
                         btnAll.classList.add('hidden');
@@ -1368,7 +1368,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     const btnCoach = document.getElementById('btn-route-type-coach');
                     
                     const activeCls = 'py-2.5 px-3 rounded-md border border-black text-xs font-bold bg-black text-white transition flex items-center justify-center gap-1.5';
-                    const inactiveCls = 'py-2.5 px-3 rounded-md border border-black text-xs font-bold bg-card text-foreground hover:bg-accent transition flex items-center justify-center gap-1.5';
+                    const inactiveCls = 'py-2.5 px-3 rounded-md border border-border text-xs font-bold bg-card text-foreground hover:bg-accent transition flex items-center justify-center gap-1.5';
                     
                     if (btnBus) btnBus.className = val === 'bus' ? activeCls : inactiveCls;
                     if (btnCoach) btnCoach.className = val === 'coach' ? activeCls : inactiveCls;
@@ -1834,7 +1834,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                             return `
                                                 <div onclick="app.route.highlightSelectorRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
                                                      ondblclick="app.route.selectRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
-                                                     class="cursor-pointer border border-black rounded-md p-2.5 flex items-center gap-2 transition active:scale-98 select-none ${cardCls}">
+                                                     class="cursor-pointer border border-border rounded-md p-2.5 flex items-center gap-2 transition active:scale-98 select-none ${cardCls}">
                                                     <i class="fa-solid fa-tag text-xs ${isSel ? '' : 'text-foreground'}"></i>
                                                     <span class="text-xs font-bold truncate ${isSel ? '' : 'text-foreground'}">${app.utils.escapeHtml(r.route_no)}</span>
                                                 </div>
@@ -1875,7 +1875,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                 <div onclick="app.route.highlightSelectorRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
                                      ondblclick="app.route.selectRoute('${app.utils.escapeAttr(r.route_no)}', '${app.utils.escapeAttr(r.route_name)}')"
                                      data-route-item-key="${app.utils.escapeAttr(r.route_name || r.route_no)}"
-                                     class="route-card-item cursor-pointer border border-black rounded-md p-2.5 flex items-center justify-between gap-3 active:scale-[0.99] select-none group ${cardCls}">
+                                     class="route-card-item cursor-pointer border border-border rounded-md p-2.5 flex items-center justify-between gap-3 active:scale-[0.99] select-none group ${cardCls}">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <span class="font-extrabold text-xs tracking-wide ${isSel ? '' : 'text-foreground'}">${app.utils.escapeHtml(r.route_no)}</span>
@@ -1905,7 +1905,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         if (normalList.length > displayLimit) {
                             html += `
                                 <div class="pt-2 text-center">
-                                    <button type="button" onclick="app.route.loadMoreSelectorItems()" class="w-full py-2.5 border border-black dark:border-white rounded-md text-xs font-bold bg-card dark:bg-[#18181b] text-foreground dark:text-white hover:bg-accent dark:hover:bg-[#27272a] transition active:scale-[0.99]">
+                                    <button type="button" onclick="app.route.loadMoreSelectorItems()" class="w-full py-2.5 border border-border rounded-md text-xs font-bold bg-card text-foreground hover:bg-accent hover:bg-accent transition active:scale-[0.99]">
                                         <i class="fa-solid fa-angles-down mr-1"></i> Xem thêm (${normalList.length - displayLimit} tuyến khác)
                                     </button>
                                 </div>
@@ -2815,7 +2815,7 @@ window.app.routePath = {
         }
         if (listBody) {
             if (visibleStops.length === 0) {
-                listBody.innerHTML = '<div class="text-xs text-muted-foreground italic py-4 text-center">Chưa có điểm dừng cho chiều này.</div>';
+                listBody.innerHTML = '<div class="text-xs text-muted-foreground py-4 text-center">Chưa có điểm dừng cho chiều này.</div>';
             } else {
                 let vIdx = 0;
                 const rowsHtml = stops.map((s) => {
@@ -3094,7 +3094,7 @@ window.app.routePath = {
         }
         if (listEl) {
             if (visibleStops.length === 0) {
-                listEl.innerHTML = '<div class="text-xs text-muted-foreground italic py-8 text-center">Chưa có điểm dừng cho chiều này.</div>';
+                listEl.innerHTML = '<div class="text-xs text-muted-foreground py-8 text-center">Chưa có điểm dừng cho chiều này.</div>';
             } else {
                 let vIdx = 0;
                 listEl.innerHTML = stops.map((s) => {
@@ -3648,8 +3648,8 @@ window.app.routePath = {
             }
 
             resultsEl.innerHTML = items.map(item => `
-                <div class="filter-item text-xs p-2.5 hover:bg-accent dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 dark:border-zinc-800 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
-                    <p class="font-bold text-foreground dark:text-white truncate w-full"><i class="fa-solid fa-location-dot text-muted-foreground mr-1.5 text-[11px]"></i>${app.utils.escapeHtml(item.name)}</p>
+                <div class="filter-item text-xs p-2.5 hover:bg-accent dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
+                    <p class="font-bold text-foreground truncate w-full"><i class="fa-solid fa-location-dot text-muted-foreground mr-1.5 text-[11px]"></i>${app.utils.escapeHtml(item.name)}</p>
                     <p class="text-[10px] text-muted-foreground truncate w-full">${app.utils.escapeHtml(item.display_name)}</p>
                 </div>
             `).join('');
@@ -3891,9 +3891,9 @@ window.app.routePath = {
                 : `Điểm dừng #${realStopCounter}${termLabel} · ${isFwd ? 'Chiều đi' : 'Chiều về'}`;
 
             marker.bindPopup(`
-                <div class="route-custom-popup p-2.5 font-sans bg-card dark:bg-[#18181b] text-foreground dark:text-white rounded border border-black dark:border-white">
+                <div class="route-custom-popup p-2.5 font-sans bg-popover text-popover-foreground rounded-lg border border-border shadow-md">
                     <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${isWaypoint ? '#a1a1aa' : routeColor};">${badgeTitle}</div>
-                    <div class="text-xs font-bold mt-1 text-foreground dark:text-white">${app.utils.escapeHtml(stop.name)}</div>
+                    <div class="text-xs font-bold mt-1 text-foreground">${app.utils.escapeHtml(stop.name)}</div>
                     <div class="text-[10px] text-muted-foreground mt-1"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Kéo thả icon trên map để đổi vị trí</div>
                 </div>
             `, { closeButton: false });

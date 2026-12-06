@@ -224,7 +224,7 @@ Object.assign(window.app, {
                     const heroMainEl = document.getElementById('hero-main');
                     const heroSubEl = document.getElementById('hero-sub');
                     if (heroMainEl && heroSubEl) {
-                        heroMainEl.className = "w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
+                        heroMainEl.className = "w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:border-ring transition-colors";
                         heroMainEl.innerHTML = `
                             <div class="w-full flex items-center justify-center text-muted-foreground" style="min-height: 404px;">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
@@ -298,7 +298,7 @@ Object.assign(window.app, {
                         // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
                         let safeMainOperator = app.utils.cleanText(main.operator || 'Đang cập nhật');
                         if (main.route_no && main.route_no.trim() === 'Dừng hoạt động') safeMainOperator = 'Dừng hoạt động';
-                        heroMain.className = "img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
+                        heroMain.className = "img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:border-ring transition-colors";
                         heroMain.innerHTML = `
                             <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
@@ -306,10 +306,10 @@ Object.assign(window.app, {
                             <img fetchpriority="high" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
                                  onload="app.utils.handleImgLoad(this)"
                                  onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
-                                 class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 z-10">
-                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 2px 4px rgba(0,0,0,0.95);">${safeMainPlate}</p>
-                                <p class="text-white text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeMainOperator}</p>
+                                 class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 group-hover:scale-[1.02] z-10">
+                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
+                                <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
+                                <p class="text-white/80 text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
                             </div>
                         `;
                         heroMain.onclick = () => app.views.loadDetail(main.id);
@@ -321,17 +321,17 @@ Object.assign(window.app, {
                             let safeSubOperator = app.utils.cleanText(p.operator || 'Đang cập nhật');
                             if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') safeSubOperator = 'Dừng hoạt động';
                             heroSub.innerHTML += `
-                                <div class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
+                                <div class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:border-ring transition-colors" onclick="app.views.loadDetail(${p.id})">
                                     <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                         <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
                                     </div>
                                     <img decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${i})"
-                                         class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 z-10">
-                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                        <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeSubPlate}</p>
-                                        <p class="text-white text-[11px] truncate leading-none font-medium hero-sub-operator" style="text-shadow: 0 1px 3px rgba(0,0,0,0.95);">${safeSubOperator}</p>
+                                         class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-[1.02] z-10">
+                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
+                                        <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
+                                        <p class="text-white/80 text-[11px] truncate leading-none font-medium hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
                                     </div>
                                 </div>`;
                         }
@@ -436,7 +436,7 @@ Object.assign(window.app, {
                                 <span class="font-extrabold text-foreground text-sm md:text-base tracking-tight">
                                     Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh${isAchieved ? ' 🎉' : ''}
                                 </span>
-                                <span class="font-black text-base md:text-lg tracking-tight" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));">
+                                <span class="font-bold text-base md:text-lg tracking-tight" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));">
                                     ${totalPhotos.toLocaleString('vi-VN')}/${targetMilestone.toLocaleString('vi-VN')}
                                 </span>
                             </div>
@@ -446,7 +446,7 @@ Object.assign(window.app, {
                             <div class="flex justify-start sm:justify-end">
                                 <button onclick="app.utils.navigate('/upload')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-black text-white font-bold text-sm rounded-lg hover:bg-gray-800 transition shadow-md group">
                                     <i class="fa-solid fa-cloud-arrow-up text-white group-hover:-translate-y-0.5 transition-transform"></i>
-                                    ${isAchieved ? `<span>Đóng góp ngay</span>` : `<span>Đóng góp ngay, còn lại <span class="font-black" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${remaining.toLocaleString('vi-VN')}</span> ảnh</span>`}
+                                    ${isAchieved ? `<span>Đóng góp ngay</span>` : `<span>Đóng góp ngay, còn lại <span class="font-bold" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${remaining.toLocaleString('vi-VN')}</span> ảnh</span>`}
                                 </button>
                             </div>
                         `;
@@ -616,7 +616,7 @@ Object.assign(window.app, {
                     const dateHtml = p.taken_at ? `<span class="shrink-0"><i class="fa-regular fa-calendar mr-1"></i>${p.taken_at.split('T')[0].split('-').reverse().join('/')}</span>` : '';
                     const imgPriorityAttr = (typeof index === 'number' && index < 4) ? 'fetchpriority="high"' : 'loading="lazy"';
                     return `
-                        <div data-id="${p.id}" class="bg-card border border-border hover:border-ring hover:shadow-lg hover:-translate-y-1 cursor-pointer rounded-xl p-2 transition-all duration-300 flex flex-col fade-zoom-in-page" onclick="app.views.loadDetail(${p.id})">
+                        <div data-id="${p.id}" class="group bg-card border border-border hover:border-ring hover:shadow-md cursor-pointer rounded-xl p-2 transition-colors flex flex-col fade-zoom-in-page" onclick="app.views.loadDetail(${p.id})">
                             <div class="img-wrapper relative w-full aspect-[4/3] bg-muted rounded-lg overflow-hidden shrink-0 border border-border">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
@@ -625,7 +625,7 @@ Object.assign(window.app, {
                                      onload="app.utils.handleImgLoad(this)"
                                      onerror="app.utils.handleImgError(this)"
                                      alt="Xe buýt ${safePlate}"
-                                     class="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-500">
+                                     class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:scale-[1.02] transition-all duration-500">
                                 <div class="img-error absolute inset-0 hidden flex-col items-center justify-center p-4 text-center bg-red-50/50">
                                     <i class="fa-solid fa-image-slash text-red-400 text-2xl mb-1"></i>
                                     <span class="text-[10px] font-bold text-red-500 leading-tight">Ảnh hiện không thể<br>được tải</span>
@@ -1125,7 +1125,7 @@ Object.assign(window.app, {
                     grid.style.pointerEvents = 'auto';
                     grid.innerHTML = photos.map(p => {
                         let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-all duration-300 max-w-[calc(100%-1rem)] inline-flex";
-                        let cardStyleClasses = "profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300";
+                        let cardStyleClasses = "profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:border-ring transition-colors";
                         let textHtml = `<span class="block truncate">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
                         
                         if (app._isOwnProfile) {
@@ -1250,7 +1250,7 @@ Object.assign(window.app, {
                         'unmerge_vehicle': 'tách xe'
                     };
                     grid.innerHTML = requests.map(req => {
-                        let cardStyleClasses = "cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-md hover:-translate-y-1 hover:shadow-xl";
+                        let cardStyleClasses = "cursor-pointer transition-colors relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring hover:bg-accent/50";
                         let typeText = reqTypeMap[req.new_data?.request_type] || 'khác';
                         let contextText = '';
                         if (req.new_data?.request_type === 'delete_photo' && req.new_data?.photo_id) {
@@ -1472,8 +1472,8 @@ Object.assign(window.app, {
                     grid.innerHTML = likedData.map(item => {
                         const p = item.photos;
                         return `
-                        <div class="profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300" onclick="app.views.loadDetail(${p.id})">
-                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'liked.jpg', 'thumb')}" class="w-full h-full object-cover">
+                        <div class="profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:border-ring transition-colors" onclick="app.views.loadDetail(${p.id})">
+                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'liked.jpg', 'thumb')}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500">
                             <div class="absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border px-2 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
                                 <span class="truncate w-full">${app.utils.displayPlate(p.license_plate)} - ${p.operator || 'N/A'}</span>
                             </div>
@@ -1542,9 +1542,9 @@ Object.assign(window.app, {
                     const opRow = document.getElementById('info-operator-row');
                     if (opRow) opRow.classList.remove('hidden');
                     const historyList = document.getElementById('history-list');
-                    if (historyList) historyList.innerHTML = '<tr><td colspan="4" class="text-center py-2"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</td></tr>';
+                    if (historyList) historyList.innerHTML = '<tr><td colspan="4" class="py-3 px-3"><div class="h-4 w-full rounded bg-muted animate-pulse"></div></td></tr>';
                     const commentList = document.getElementById('comment-list');
-                    if (commentList) commentList.innerHTML = '<p class="text-center text-muted-foreground py-10"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tải...</p>';
+                    if (commentList) commentList.innerHTML = '<div class="space-y-2.5 p-1"><div class="p-3.5 rounded-xl border border-border bg-card space-y-2"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-muted animate-pulse shrink-0"></div><div class="h-3 w-28 rounded bg-muted animate-pulse"></div></div><div class="h-3 w-5/6 rounded bg-muted animate-pulse"></div></div><div class="p-3.5 rounded-xl border border-border bg-card space-y-2"><div class="flex items-center gap-2.5"><div class="w-7 h-7 rounded-full bg-muted animate-pulse shrink-0"></div><div class="h-3 w-24 rounded bg-muted animate-pulse"></div></div><div class="h-3 w-3/4 rounded bg-muted animate-pulse"></div></div></div>';
                     const detailRecGrid = document.getElementById('detail-rec-grid');
                     if (detailRecGrid) detailRecGrid.innerHTML = '';
                     const fbCommentsWrapper = document.getElementById('fb-comments-wrapper');
@@ -2164,7 +2164,7 @@ Object.assign(window.app, {
                     if (!blurRow) return;
                     const thead = wrapperEl.querySelector('table.history-table thead');
                     const overlay = document.createElement('div');
-                    overlay.className = 'history-guest-overlay text-xs font-semibold text-foreground dark:text-white leading-snug';
+                    overlay.className = 'history-guest-overlay text-xs font-semibold text-foreground leading-snug';
                     overlay.style.cssText = 'position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; padding: 6px 14px; text-align: center; z-index: 5;';
                     overlay.innerHTML = `<span><a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">Đăng nhập</a> hoặc <a href="/auth" onclick="event.preventDefault(); app.utils.navigate('/auth');" class="underline font-bold">đăng ký</a> để xem toàn bộ thông tin nhé! <a href="https://www.vnbusarchive.io.vn/help/1576971938662842489" onclick="event.preventDefault(); app.utils.navigate('/help/1576971938662842489');" class="underline font-bold">Ủa tại sao??</a></span>`;
                     const syncPos = () => {
@@ -2536,7 +2536,7 @@ let currentRouteProvName = null;
                                     <div class="relative w-full pt-20 sm:pt-24 p-4 sm:p-6 z-20 flex flex-col items-start justify-end pointer-events-none">
                                         <div class="text-left min-w-0 max-w-full pointer-events-auto">
                                             <p class="text-[11px] sm:text-xs text-white/75 uppercase tracking-widest font-bold mb-1">${isCoach ? 'Xe khách' : 'Xe buýt'}</p>
-                                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">${app.utils.displayPlate(vehicle.license_plate)}</h2>
+                                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">${app.utils.displayPlate(vehicle.license_plate)}</h2>
                                         </div>
                                     </div>
                                 </div>
@@ -2544,7 +2544,7 @@ let currentRouteProvName = null;
                             ${topPhoto && topUploader ? `
                             <div class="flex items-center gap-1.5 text-xs text-muted-foreground mb-6 px-1 flex-wrap">
                                 <span>Ảnh mới nhất bởi</span>
-                                <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${topUploader.linkId}')">
+                                <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${topUploader.linkId}')">
                                     <img loading="lazy" decoding="async" src="${topUploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                     ${app.utils.escapeHtml(topUploader.username)}
                                 </span>
@@ -3049,7 +3049,7 @@ let currentRouteProvName = null;
                                 if (opUploaderRow && uploader) {
                                     opUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
-                                        <span class="font-bold text-foreground dark:text-white cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
+                                        <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
                                             <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>

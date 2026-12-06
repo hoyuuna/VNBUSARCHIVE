@@ -166,7 +166,7 @@ Object.assign(window.app, {
                     const grid = document.getElementById('policy-grid');
                     if (!grid) return;
                     grid.innerHTML = app.help.policies.map(p => `
-                        <div onclick="app.utils.navigate('/${p.slug}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-black transition-all cursor-pointer flex flex-col h-full group">
+                        <div onclick="app.utils.navigate('/${p.slug}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-all cursor-pointer flex flex-col h-full group">
                             <div class="help-icon-circle w-10 h-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-base mb-4 shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                 <i class="fa-solid ${p.icon}"></i>
                             </div>
@@ -257,7 +257,7 @@ Object.assign(window.app, {
                         tocList.innerHTML = '';
                         tocBox.classList.remove('hidden'); 
                         if (headings.length === 0) {
-                            tocList.innerHTML = '<li class="text-muted-foreground italic text-[13px] font-medium">Không có phân mục nội dung cụ thể.</li>';
+                            tocList.innerHTML = '<li class="text-muted-foreground text-[13px] font-medium">Không có phân mục nội dung cụ thể.</li>';
                         } else {
                             headings.forEach((heading, index) => {
                                 const targetId = `help-heading-${index}`;
@@ -308,7 +308,7 @@ Object.assign(window.app, {
                                     const formattedDate = ("0" + dateObj.getDate()).slice(-2) + "/" + ("0" + (dateObj.getMonth() + 1)).slice(-2) + "/" + dateObj.getFullYear();
                                     
                                     const updateBlock = `
-                                        <div class="border border-black dark:border-white p-3 rounded-md mb-6 text-sm bg-card dark:bg-[#18181b] text-foreground dark:text-white font-medium">
+                                        <div class="border border-border p-3 rounded-md mb-6 text-sm bg-card text-foreground font-medium">
                                             <i class="fa-solid fa-clock-rotate-left mr-2"></i>Thay đổi lần cuối: ${formattedDate} 
                                             <a href="https://github.com/hoyuuna/VNBUSARCHIVE/commits/main/doc/${fileName}" target="_blank" class="!text-foreground dark:!text-white underline hover:opacity-80 transition-opacity ml-1">(xem thay đổi)</a>
                                         </div>
@@ -871,7 +871,7 @@ Object.assign(window.app, {
                     if (m === method) {
                         box.className = "cursor-pointer bg-black text-white border-black border-2 rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none' : '');
                     } else {
-                        box.className = "cursor-pointer bg-card text-foreground border-border border hover:border-black rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none bg-muted border-border text-muted-foreground' : '');
+                        box.className = "cursor-pointer bg-card text-foreground border-border border hover:border-ring rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none bg-muted border-border text-muted-foreground' : '');
                     }
                 }
             });
@@ -1106,7 +1106,7 @@ Object.assign(window.app, {
                 if (bVal === val) {
                     btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-black bg-black text-white transition';
                 } else {
-                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-border hover:border-black bg-card text-foreground transition';
+                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-border hover:border-ring bg-card text-foreground transition';
                 }
             });
         },
@@ -1127,7 +1127,7 @@ Object.assign(window.app, {
                 if (bVal === num) {
                     btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-black bg-black text-white transition';
                 } else {
-                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-border hover:border-black bg-card text-foreground transition';
+                    btn.className = 'donate-preset-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg border border-border hover:border-ring bg-card text-foreground transition';
                 }
             });
         },
@@ -1478,7 +1478,7 @@ Object.assign(window.app, {
                     : defaultAv;
 
                 accountBoxHtml = `
-                    <div onclick="app.ui.closeAlert(); app.utils.navigate('/user/${encodeURIComponent(item.username)}')" class="supporter-modal-user-box cursor-pointer flex items-center gap-3 p-3 bg-card hover:bg-accent rounded-xl border border-border hover:border-black transition-all text-left" title="Xem trang cá nhân của ${safeName}">
+                    <div onclick="app.ui.closeAlert(); app.utils.navigate('/user/${encodeURIComponent(item.username)}')" class="supporter-modal-user-box cursor-pointer flex items-center gap-3 p-3 bg-card hover:bg-accent rounded-xl border border-border hover:border-ring transition-all text-left" title="Xem trang cá nhân của ${safeName}">
                         <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border overflow-hidden">
                             <img src="${finalAv}" alt="${safeName}" onerror="this.src='${defaultAv}'" class="w-full h-full object-cover">
                         </div>
@@ -1510,7 +1510,7 @@ Object.assign(window.app, {
                     <!-- Ô 2: Số tiền ủng hộ -->
                     <div class="p-3 bg-card rounded-xl border border-border text-center">
                         <span class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Số tiền ủng hộ</span>
-                        <div class="text-2xl font-black text-foreground">+${amtStr}</div>
+                        <div class="text-2xl font-bold text-foreground">+${amtStr}</div>
                         <div class="text-[11px] text-muted-foreground mt-1">${dateStr}</div>
                     </div>
 
@@ -1643,7 +1643,7 @@ Object.assign(window.app, {
 
                     let iconOrAvatarHtml = '';
                     const clickAttr = `onclick="app.donate.showHomeSupporterModal(${i})"`;
-                    const cursorClass = 'cursor-pointer hover:border-black';
+                    const cursorClass = 'cursor-pointer hover:border-ring';
 
                     if (!item.is_anonymous && item.username) {
                         const rawAv = item.avatar_url;
@@ -1667,7 +1667,7 @@ Object.assign(window.app, {
                     const subMsg = item.message ? app.utils.escapeHtml(item.message) : '';
 
                     cards.push(`
-                        <div class="${cursorClass} transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-black" ${clickAttr} ${tooltipAttr}>
+                        <div class="${cursorClass} transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring" ${clickAttr} ${tooltipAttr}>
                             ${iconOrAvatarHtml}
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
                                 <div class="flex items-center justify-between gap-2">
@@ -1754,7 +1754,7 @@ Object.assign(window.app, {
                 if (section) section.classList.remove('hidden');
                 app.donate._profileCache = {};
 
-                const cardStyleClasses = "cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-md hover:-translate-y-1 hover:shadow-xl";
+                const cardStyleClasses = "cursor-pointer transition-colors relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring hover:bg-accent/50";
 
                 grid.innerHTML = list.map(item => {
                     app.donate._profileCache[item.order_code] = item;
@@ -1847,7 +1847,7 @@ Object.assign(window.app, {
                     </div>` : ''}
 
                     <div class="mt-4 pt-2">
-                        <label class="flex items-center justify-between gap-3 p-3 bg-card rounded-lg border border-black cursor-pointer select-none">
+                        <label class="flex items-center justify-between gap-3 p-3 bg-card rounded-lg border border-border cursor-pointer select-none">
                             <div class="min-w-0 pr-2">
                                 <div class="text-xs font-bold text-foreground">
                                     Ủng hộ ẩn danh
@@ -1873,7 +1873,7 @@ Object.assign(window.app, {
                     <div class="mt-4 pt-1 flex items-center w-full relative" id="donation-modal-button-group">
                         <!-- Nút Hủy (Trái) -->
                         <div id="donation-modal-cancel-wrapper" class="overflow-hidden transition-all duration-300 ease-out shrink-0" style="width: 0px; opacity: 0; pointer-events: none; margin-right: 0px;">
-                            <button type="button" onclick="app.donate.cancelDetailChanges()" class="w-full py-2.5 px-4 bg-card border border-black hover:bg-accent text-foreground rounded-lg text-xs font-bold transition shadow-sm whitespace-nowrap">
+                            <button type="button" onclick="app.donate.cancelDetailChanges()" class="w-full py-2.5 px-4 bg-card border border-border hover:bg-accent text-foreground rounded-lg text-xs font-bold transition shadow-sm whitespace-nowrap">
                                 Hủy
                             </button>
                         </div>

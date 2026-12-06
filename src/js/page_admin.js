@@ -259,15 +259,15 @@ Object.assign(window.app, {
                     const list = document.getElementById('manager-blur-list');
                     if (list) {
                         if (count === 0) {
-                            list.innerHTML = `<p class="text-[11px] text-muted-foreground font-medium italic text-center py-1">Chưa có vùng làm mờ nào.</p>`;
+                            list.innerHTML = `<p class="text-[11px] text-muted-foreground font-medium text-center py-1">Chưa có vùng làm mờ nào.</p>`;
                         } else {
                             let html = '';
                             for (let i = 0; i < count; i++) {
                                 html += `<div class="flex items-center justify-between gap-2 bg-card border border-border rounded-lg px-3 py-2">
                                     <span class="text-[11px] font-bold text-foreground truncate flex-1"><i class="fa-solid fa-droplet-slash mr-1.5 text-muted-foreground"></i>Vùng ${i + 1}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="app.admin.duplicateManagerBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-black transition" title="Nhân bản vùng này"><i class="fa-solid fa-copy text-xs"></i></button>
-                                        <button type="button" onclick="app.admin.removeManagerBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-black transition" title="Xóa vùng này"><i class="fa-solid fa-xmark text-xs"></i></button>
+                                        <button type="button" onclick="app.admin.duplicateManagerBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-ring transition" title="Nhân bản vùng này"><i class="fa-solid fa-copy text-xs"></i></button>
+                                        <button type="button" onclick="app.admin.removeManagerBlurPanelByIndex(${i})" class="shrink-0 flex items-center justify-center w-7 h-7 rounded-md bg-card border border-border text-foreground hover:bg-black hover:text-white hover:border-ring transition" title="Xóa vùng này"><i class="fa-solid fa-xmark text-xs"></i></button>
                                     </div>
                                 </div>`;
                             }
@@ -372,10 +372,10 @@ Object.assign(window.app, {
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
                             btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
                         } else {
                             btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
                         }
                     }
                     
@@ -391,12 +391,12 @@ Object.assign(window.app, {
                     if (shadowEl) {
                         shadowEl.innerText = `${data.shadowPercent.toFixed(1)}%`;
                         if (data.shadowPercent > 18) shadowEl.className = "text-xs font-bold text-red-600 font-mono";
-                        else shadowEl.className = "text-xs font-bold text-foreground dark:text-white font-mono";
+                        else shadowEl.className = "text-xs font-bold text-foreground font-mono";
                     }
                     if (highEl) {
                         highEl.innerText = `${data.highlightPercent.toFixed(1)}%`;
                         if (data.highlightPercent > 5) highEl.className = "text-xs font-bold text-red-600 font-mono";
-                        else highEl.className = "text-xs font-bold text-foreground dark:text-white font-mono";
+                        else highEl.className = "text-xs font-bold text-foreground font-mono";
                     }
                     if (diagEl) {
                         const lightIssues = [];
@@ -658,21 +658,21 @@ Object.assign(window.app, {
                                             <!-- Bảng đo sáng (Exposure Histogram) -->
                                             <div class="admin-hist-box border border-black dark:border-white rounded-md p-3 bg-card dark:bg-black">
                                                 <div class="flex items-center justify-between gap-2 mb-2">
-                                                    <span class="text-[11px] font-bold text-foreground dark:text-white flex items-center gap-1.5 whitespace-nowrap">
+                                                    <span class="text-[11px] font-bold text-foreground flex items-center gap-1.5 whitespace-nowrap">
                                                         <i class="fa-solid fa-mountain-sun"></i> Bảng đo sáng
                                                     </span>
                                                     <div class="flex items-center gap-1 shrink-0">
                                                         <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap">Độ sáng</button>
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black dark:text-white hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap">RGB</button>
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap">RGB</button>
                                                     </div>
                                                 </div>
-                                                <div class="hist-canvas-box relative w-full h-24 bg-card dark:bg-[#111113] rounded border border-black dark:border-zinc-700 overflow-hidden flex items-center justify-center">
+                                                <div class="hist-canvas-box relative w-full h-24 bg-card rounded border border-border overflow-hidden flex items-center justify-center">
                                                     <canvas id="adm-hist-canvas-${p.id}" width="512" height="180" class="w-full h-full block"></canvas>
                                                     <div class="absolute inset-0 pointer-events-none flex justify-between px-[25%] opacity-20">
                                                         <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
                                                         <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
                                                     </div>
-                                                    <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-white/80 dark:bg-[#111113]/80 flex items-center justify-center text-xs text-muted-foreground">
+                                                    <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-background/80 flex items-center justify-center text-xs text-muted-foreground">
                                                         <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Đang phân tích sáng...
                                                     </div>
                                                 </div>
@@ -682,24 +682,24 @@ Object.assign(window.app, {
                                                     <span>Sáng (255)</span>
                                                 </div>
                                                 <div id="adm-hist-stats-${p.id}" class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
-                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
+                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card border border-border rounded">
                                                         <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Độ sáng TB</div>
-                                                        <div id="adm-hist-avg-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
+                                                        <div id="adm-hist-avg-${p.id}" class="text-xs font-bold text-foreground font-mono">--%</div>
                                                     </div>
-                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
+                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card border border-border rounded">
                                                         <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Cháy tối</div>
-                                                        <div id="adm-hist-shadow-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
+                                                        <div id="adm-hist-shadow-${p.id}" class="text-xs font-bold text-foreground font-mono">--%</div>
                                                     </div>
-                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card dark:bg-zinc-900 border border-black dark:border-zinc-700 rounded">
+                                                    <div class="admin-hist-stat-item px-1 py-1.5 bg-card border border-border rounded">
                                                         <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Cháy sáng</div>
-                                                        <div id="adm-hist-high-${p.id}" class="text-xs font-bold text-foreground dark:text-white font-mono">--%</div>
+                                                        <div id="adm-hist-high-${p.id}" class="text-xs font-bold text-foreground font-mono">--%</div>
                                                     </div>
                                                 </div>
                                                 <div id="adm-hist-diag-${p.id}" class="mt-2 text-center text-[11px] font-bold text-foreground"></div>
                                                 <div id="adm-hist-color-diag-${p.id}" class="mt-1 text-center text-[11px] font-bold text-foreground"></div>
                                             </div>
 
-                                            ${p.mod_note ? `<div class="mt-2 p-2.5 bg-muted dark:bg-zinc-900 border border-black dark:border-white rounded-md"><span class="block text-xs font-bold text-foreground dark:text-white mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Note dành cho kiểm duyệt (Không công khai):</span><div class="text-xs text-foreground dark:text-white font-mono leading-relaxed whitespace-pre-wrap">${app.utils.escapeHtml(p.mod_note)}</div></div>` : ''}
+                                            ${p.mod_note ? `<div class="mt-2 p-2.5 bg-muted border border-border rounded-md"><span class="block text-xs font-bold text-foreground mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Note dành cho kiểm duyệt (Không công khai):</span><div class="text-xs text-foreground font-mono leading-relaxed whitespace-pre-wrap">${app.utils.escapeHtml(p.mod_note)}</div></div>` : ''}
 
                                             <div class="mt-2">
                                                 <span class="admin-label">Thiết bị chụp</span>
@@ -754,7 +754,7 @@ Object.assign(window.app, {
                                             </div>
 
                                             <div><span class="admin-label">Ghi chú ảnh (Công khai)</span><textarea id="adm-p-note-${p.id}" rows="2" class="admin-input">${note}</textarea></div>
-                                            ${p.mod_note ? `<div class="mt-2 p-2.5 bg-muted border border-black rounded-md"><span class="block text-xs font-bold text-foreground mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Note dành cho kiểm duyệt (Không công khai):</span><div class="text-xs text-foreground font-mono leading-relaxed whitespace-pre-wrap">${app.utils.escapeHtml(p.mod_note)}</div></div>` : ''}
+                                            ${p.mod_note ? `<div class="mt-2 p-2.5 bg-muted border border-border rounded-md"><span class="block text-xs font-bold text-foreground mb-1"><i class="fa-solid fa-shield-halved mr-1"></i>Note dành cho kiểm duyệt (Không công khai):</span><div class="text-xs text-foreground font-mono leading-relaxed whitespace-pre-wrap">${app.utils.escapeHtml(p.mod_note)}</div></div>` : ''}
                                             
                                             <div class="grid grid-cols-2 gap-2 mt-2">
                                                 <div><span class="admin-label">Ngày chụp gốc</span><input type="text" class="admin-input bg-card !text-muted-foreground" value="${p.taken_at ? p.taken_at.split('T')[0] : 'Không rõ'}" disabled></div>
@@ -808,7 +808,7 @@ Object.assign(window.app, {
                             btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -829,7 +829,7 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-ruler');
                     if (btn && statusText) {
                         if (mode === 0) {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         } else {
                             btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
@@ -889,7 +889,7 @@ Object.assign(window.app, {
                             btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground dark:text-white hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -1177,7 +1177,7 @@ Object.assign(window.app, {
                     if (label) {
                         label.innerText = provName || '-- Chọn Tỉnh / Thành phố --';
                         if (provName) {
-                            label.className = 'truncate text-foreground dark:text-white font-medium';
+                            label.className = 'truncate text-foreground font-medium';
                         } else {
                             label.className = 'truncate text-muted-foreground';
                         }
@@ -1904,13 +1904,13 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 return `
                                     <div class="relative z-30">
                                         <input type="hidden" id="req-${tag}route-prov-${id}" value="${app.utils.escapeAttr(curVal)}">
-                                        <button type="button" id="btn-req-${tag}route-prov-${id}" onclick="app.admin.toggleReqProvMenu('${id}', '${pfx}', event)" class="admin-input cursor-pointer flex justify-between items-center text-left bg-card dark:bg-[#18181b]">
-                                            <span id="label-req-${tag}route-prov-${id}" class="truncate ${curVal ? 'text-foreground dark:text-white font-medium' : 'text-muted-foreground'}">${app.utils.escapeHtml(curVal || '-- Chọn Tỉnh / Thành phố --')}</span>
+                                        <button type="button" id="btn-req-${tag}route-prov-${id}" onclick="app.admin.toggleReqProvMenu('${id}', '${pfx}', event)" class="admin-input cursor-pointer flex justify-between items-center text-left bg-card">
+                                            <span id="label-req-${tag}route-prov-${id}" class="truncate ${curVal ? 'text-foreground font-medium' : 'text-muted-foreground'}">${app.utils.escapeHtml(curVal || '-- Chọn Tỉnh / Thành phố --')}</span>
                                             <i class="fa-solid fa-chevron-down text-muted-foreground text-[10px] shrink-0 ml-1"></i>
                                         </button>
                                         <div id="menu-req-${tag}route-prov-${id}" class="filter-menu w-full mt-1 left-0 origin-top max-h-56 overflow-y-auto">
-                                            <div class="p-1.5 border-b border-black mb-1 sticky top-0 bg-card dark:bg-[#18181b] z-10">
-                                                <input type="text" placeholder="Tìm kiếm tỉnh thành..." class="w-full bg-card dark:bg-black border border-black rounded p-1.5 text-xs text-foreground dark:text-white outline-none" oninput="app.admin.filterReqProvSearch('${id}', '${pfx}', this.value)">
+                                            <div class="p-1.5 border-b border-border mb-1 sticky top-0 bg-card z-10">
+                                                <input type="text" placeholder="Tìm kiếm tỉnh thành..." class="w-full bg-card dark:bg-black border border-black rounded p-1.5 text-xs text-foreground outline-none" oninput="app.admin.filterReqProvSearch('${id}', '${pfx}', this.value)">
                                             </div>
                                             <div id="list-req-${tag}route-prov-${id}" class="space-y-0.5">
                                                 ${listHtml}
@@ -2094,8 +2094,8 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-map-location-dot mr-1 text-teal-600"></i> ${app.utils.escapeAttr(d.route_name)}</p>
                                             
                                             <div class="space-y-2 mb-3">
-                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'forward')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-black dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều đi">
-                                                    <div class="font-bold text-foreground dark:text-white flex items-center justify-between mb-1">
+                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'forward')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-ring dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều đi">
+                                                    <div class="font-bold text-foreground flex items-center justify-between mb-1">
                                                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-right text-[10px] text-teal-600"></i> Chiều đi:</span>
                                                         <div class="flex items-center gap-2">
                                                             <span class="text-muted-foreground text-[10px] font-bold">${fwdLen} điểm dừng</span>
@@ -2104,8 +2104,8 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     </div>
                                                     <div class="text-[11px] text-foreground truncate">${app.utils.escapeHtml(fwdTerm)}</div>
                                                 </div>
-                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'return')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-black dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều về">
-                                                    <div class="font-bold text-foreground dark:text-white flex items-center justify-between mb-1">
+                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'return')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-ring dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều về">
+                                                    <div class="font-bold text-foreground flex items-center justify-between mb-1">
                                                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-left text-[10px] text-teal-600"></i> Chiều về:</span>
                                                         <div class="flex items-center gap-2">
                                                             <span class="text-muted-foreground text-[10px] font-bold">${retLen} điểm dừng</span>
@@ -2229,7 +2229,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     oldHistories.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
                                     let oldHHtml = `<p class="mb-2 text-xs font-bold text-muted-foreground">Lịch sử hiện tại (${oldHistories.length} mục):</p><div class="space-y-1 mb-4 text-xs opacity-75">`;
                                     if (oldHistories.length === 0) {
-                                        oldHHtml += `<div class="italic text-muted-foreground">Không có dữ liệu lịch sử cũ</div>`;
+                                        oldHHtml += `<div class="text-muted-foreground">Không có dữ liệu lịch sử cũ</div>`;
                                     } else {
                                         oldHistories.forEach(old => {
                                             oldHHtml += `<div class="border p-1.5 rounded bg-card">Biển: <span class="font-bold">${app.utils.escapeAttr(old.plate||'-')}</span> | Ngày: ${old.effective_date||'-'} | ĐV: ${app.utils.escapeAttr(old.operator||'-')} | Tuyến: ${app.utils.escapeAttr(old.route||'-')}</div>`;
@@ -2486,7 +2486,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <input type="text" placeholder="Tìm kiếm BKS, Lý do, Username..." class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('denied', this.value)">
                                         </div>
                                         <div id="mgr-denied-content" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <p class="text-muted-foreground italic col-span-full"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh bị từ chối...</p>
+                                            <p class="text-muted-foreground col-span-full"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải ảnh bị từ chối...</p>
                                         </div>
                                         <div id="mgr-denied-pager" class="mt-6 w-full flex justify-center"></div>
                                     </div>
@@ -2527,7 +2527,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <span class="text-blue-600 font-bold" id="email-selected-cnt">0 đã chọn</span>
                                                 </div>
                                                 <div id="email-user-list" class="flex-1 overflow-y-auto space-y-1 pr-1">
-                                                    <p class="text-xs text-muted-foreground italic text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách...</p>
+                                                    <p class="text-xs text-muted-foreground text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách...</p>
                                                 </div>
                                             </div>
                                             <form id="mgr-email-form" onsubmit="app.admin.sendMassEmail(event)" class="lg:col-span-2 border border-border rounded-md p-4 flex flex-col justify-between">
@@ -2555,7 +2555,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <p class="text-xs text-blue-800 font-medium"><i class="fa-solid fa-circle-info mr-1"></i> <b>Lưu ý:</b> Các công tắc dưới đây ảnh hưởng trực tiếp đến người dùng. "Thời gian dự kiến mở lại" chỉ dùng để hiển thị đếm ngược, hệ thống <b>không</b> tự mở lại khi hết giờ &mdash; bạn phải bật thủ công công tắc để mở lại.</p>
                                         </div>
                                         <div id="mgr-settings-content" class="grid grid-cols-1 gap-6">
-                                            <p class="text-muted-foreground italic"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải cấu hình...</p>
+                                            <p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải cấu hình...</p>
                                         </div>
                                     </div>
                                      <!-- TAB: QUẢN LÝ BAN -->
@@ -2723,7 +2723,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         </div>
                                         <div class="mt-4 flex justify-end gap-2"><button type="button" id="ct-cancel-btn" onclick="app.admin.cancelEditCustomToast()" class="hidden px-4 py-2 bg-muted hover:bg-accent text-foreground text-xs font-bold rounded transition">Huỷ</button><button type="button" id="ct-submit-btn" onclick="app.admin.addCustomToast(this)" class="bg-black text-white px-5 py-2 text-xs font-bold rounded shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Thêm toast</button></div>
                                       </div>
-                                      <div id="mgr-toasts-list" class="space-y-3"><p class="text-muted-foreground italic"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách toast...</p></div>
+                                      <div id="mgr-toasts-list" class="space-y-3"><p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách toast...</p></div>
                                     </div>
                              `;
 app.admin.fetchManagerData('denied');
@@ -3391,7 +3391,7 @@ app.admin.fetchManagerData('denied');
                         <tr class="hover:bg-accent transition">
                             <td class="p-3 text-[11px] text-muted-foreground">${new Date(c.created_at).toLocaleString('vi-VN')}</td>
                             <td class="p-3 font-bold text-foreground text-[12px]">${app.utils.cleanText(c.profiles?.username || 'Ẩn danh')}</td>
-                            <td class="p-3 text-blue-600 font-black cursor-pointer" onclick="app.views.loadDetail(${c.photo_id})">${app.utils.cleanText(c.photos?.license_plate || 'N/A')}</td>
+                            <td class="p-3 text-blue-600 font-bold cursor-pointer" onclick="app.views.loadDetail(${c.photo_id})">${app.utils.cleanText(c.photos?.license_plate || 'N/A')}</td>
                             <td class="p-3 text-[12px] text-foreground whitespace-normal min-w-[200px] break-words">${app.utils.cleanText(c.content)}</td>
                             <td class="p-3 text-center">
                                 <button onclick="app.comments.delete('${c.id}')" class="text-red-600 hover:scale-110 transition p-1"><i class="fa-solid fa-trash-can"></i></button>
@@ -3644,7 +3644,7 @@ const isQualityAud = subroles.includes('quality_aud');
                                 </span>
                             </label>
                             <div id="subrole-vvcc-link-wrapper" class="${isVvcc ? '' : 'hidden'} pl-6 mt-1">
-                                <input type="text" id="subrole-vvcc-link" placeholder="Nhập Link Kênh (Youtube, Tiktok...)" value="${app.utils.escapeHtml(vvccLink)}" class="w-full bg-card border border-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-black focus:border-black outline-none transition-all shadow-inner text-foreground">
+                                <input type="text" id="subrole-vvcc-link" placeholder="Nhập Link Kênh (Youtube, Tiktok...)" value="${app.utils.escapeHtml(vvccLink)}" class="w-full bg-card border border-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-black focus:border-ring outline-none transition-all shadow-inner text-foreground">
                             </div>
                         </div>
                     `;
@@ -3744,7 +3744,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                     const customInputDiv = document.createElement('div');
                     customInputDiv.id = 'email-custom-input-box';
                     customInputDiv.className = 'hidden mb-2 px-2';
-                    customInputDiv.innerHTML = `<input type="text" id="email-custom-address" placeholder="Nhập email (ngăn cách bằng dấu phẩy)..." class="w-full text-xs p-2 border border-border rounded focus:border-black outline-none" oninput="app.admin.saveEmailDraft()">`;
+                    customInputDiv.innerHTML = `<input type="text" id="email-custom-address" placeholder="Nhập email (ngăn cách bằng dấu phẩy)..." class="w-full text-xs p-2 border border-border rounded focus:border-ring outline-none" oninput="app.admin.saveEmailDraft()">`;
                     listEl.appendChild(customInputDiv);
                     users.forEach(u => {
                         const div = document.createElement('div');
@@ -3904,7 +3904,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                 },
                 renderManagerSettings: async () => {
                     const container = document.getElementById('mgr-settings-content');
-                    container.innerHTML = '<p class="text-muted-foreground italic"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải dữ liệu...</p>';
+                    container.innerHTML = '<p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải dữ liệu...</p>';
                     try {
                         await app.maintenance.fetch();
                     } catch (err) {
@@ -4009,10 +4009,10 @@ if (cbQuality) newSubroles.push('quality_aud');
                 renderCustomToasts: async () => {
                     const list = document.getElementById('mgr-toasts-list');
                     if (!list) return;
-                    list.innerHTML = `<p class="text-muted-foreground italic"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách toast...</p>`;
+                    list.innerHTML = `<p class="text-muted-foreground"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải danh sách toast...</p>`;
                     const { data, error } = await window.sb.from('custom_toasts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
                     if (error) { list.innerHTML = `<p class="text-red-500">Lỗi tải danh sách: ${app.utils.escapeHtml(error.message)}</p>`; return; }
-                    if (!data || data.length === 0) { list.innerHTML = `<p class="text-muted-foreground italic text-sm text-center py-4">Chưa có toast tùy biến nào.</p>`; return; }
+                    if (!data || data.length === 0) { list.innerHTML = `<p class="text-muted-foreground text-sm text-center py-4">Chưa có toast tùy biến nào.</p>`; return; }
                     list.innerHTML = data.map(t => {
                         const color = /^#[0-9a-fA-F]{3,8}$/.test(t.color || '') ? t.color : '#18181b';
                         const modeLabel = t.show_mode === 'once' ? 'Chỉ 1 lần' : 'Mỗi lần vào';
