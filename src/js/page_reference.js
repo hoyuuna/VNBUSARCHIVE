@@ -164,7 +164,7 @@ Object.assign(window.app, {
                                 return app.ui.showAlert("Logo URL phải bắt đầu bằng http:// hoặc https://");
                             }
                             const origTextTemp = btn.innerHTML;
-                            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang kiểm tra ảnh...';
+                            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra ảnh...';
                             btn.disabled = true;
                             const isValidImg = await new Promise(resolve => {
                                 const img = new Image();
@@ -200,7 +200,7 @@ Object.assign(window.app, {
                             }
                         }
                         const origText = btn.innerHTML;
-                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
+                        btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...';
                         btn.disabled = true;
                         try {
                             if (app.role === 'admin' || app.role === 'manager') {
@@ -312,7 +312,7 @@ Object.assign(window.app, {
                     document.getElementById('mdl-stat-views').innerText = '...';
                     document.getElementById('mdl-stats-grid').classList.remove('hidden');
                     const grid = document.getElementById('model-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tổng hợp dữ liệu...</div>';
                     document.getElementById('model-load-more-container').innerHTML = '';
                     document.getElementById('model-load-more-container').classList.add('hidden');
                     try {
@@ -496,7 +496,7 @@ Object.assign(window.app, {
                                 return app.ui.showAlert("Logo URL phải bắt đầu bằng http:// hoặc https://");
                             }
                             const origTextTemp = btn.innerHTML;
-                            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang kiểm tra ảnh...';
+                            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra ảnh...';
                             btn.disabled = true;
                             const isValidImg = await new Promise(resolve => {
                                 const img = new Image();
@@ -516,7 +516,7 @@ Object.assign(window.app, {
                             try { await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
                         }
                         const origText = btn.innerHTML;
-                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
+                        btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...';
                         btn.disabled = true;
                         try {
                             const brandName = app.model.currentModel.split(' ')[0];
@@ -690,7 +690,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     document.getElementById('rte-stats-grid').classList.remove('hidden');
                     
                     const grid = document.getElementById('route-photo-grid');
-                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp dữ liệu...</div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tổng hợp dữ liệu...</div>';
                     document.getElementById('route-load-more-container').innerHTML = '';
                     document.getElementById('route-load-more-container').classList.add('hidden');
                     
@@ -2240,7 +2240,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
 
                     const btn = document.getElementById('btn-save-route');
                     const origText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang xử lý...';
+                    btn.innerHTML = '<span class="tracker-dots tracker-dots-sm mr-1" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...';
                     btn.disabled = true;
 
                     try {
@@ -2408,7 +2408,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
 
                     const btn = document.getElementById('btn-confirm-delete-route');
                     const origText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang xóa...';
+                    btn.innerHTML = '<span class="tracker-dots tracker-dots-sm mr-1" aria-hidden="true"><span></span><span></span><span></span></span> Đang xóa...';
                     btn.disabled = true;
 
                     try {
@@ -3597,7 +3597,7 @@ window.app.routePath = {
         const resultsEl = document.getElementById('rpe-search-results');
         if (!query || !resultsEl) return;
 
-        resultsEl.innerHTML = '<div class="p-3 text-center text-xs text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
+        resultsEl.innerHTML = '<div class="p-3 text-center text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tìm kiếm...</div>';
         resultsEl.classList.remove('hidden');
         resultsEl.classList.add('active');
 
@@ -3937,7 +3937,7 @@ window.app.routePath = {
 
         try {
             if (btnSave) {
-                btnSave.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...';
+                btnSave.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang lưu...';
                 btnSave.disabled = true;
             }
 

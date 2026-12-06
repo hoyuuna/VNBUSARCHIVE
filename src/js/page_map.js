@@ -512,7 +512,7 @@ app.map = {
             }
             
             this.isLocatingUser = true;
-            locateBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-lg"></i>';
+            locateBtn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
             locateBtn.disabled = true;
             this.startLocation(true);
         });

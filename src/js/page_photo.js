@@ -16,7 +16,7 @@ Object.assign(window.app, {
                     
                     const downloadLogic = async () => {
                         const origHtml = btn.innerHTML;
-                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Đang tải...';
+                        btn.innerHTML = '<span class="tracker-dots tracker-dots-sm mr-1" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...';
                         try {
                             const plateName = app.utils.displayPlate(app.currentPhoto.license_plate) || 'VNBUSARCHIVE';
                             let proxyUrl = app.utils.getProxiedUrl(app.currentPhoto.url, `${plateName}.jpg`);
@@ -375,7 +375,7 @@ Object.assign(window.app, {
                 openDashboard: async () => {
                     app.views.switch('comment-dashboard', false);
                     const container = document.getElementById('dashboard-content');
-                    container.innerHTML = '<p class="text-center py-20 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tổng hợp bình luận...</p>';
+                    container.innerHTML = '<p class="text-center py-20 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tổng hợp bình luận...</p>';
                     try {
                         const { data: myComments } = await window.sb.from('photo_comments').select('id').eq('user_id', app.user.id);
                         const myCommentIds = myComments ? myComments.map(c => c.id).slice(0, 500) : []; 

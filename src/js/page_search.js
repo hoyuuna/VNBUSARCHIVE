@@ -739,7 +739,7 @@ Object.assign(window.app, {
 
                     grid.innerHTML = `
                         <div class="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground gap-2">
-                            <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
+                            <span class="tracker-dots" aria-hidden="true"><span></span><span></span><span></span></span>
                             <span class="text-xs font-medium">Đang tải thông tin...</span>
                         </div>
                     `;

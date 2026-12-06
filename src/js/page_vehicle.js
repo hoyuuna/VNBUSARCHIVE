@@ -757,7 +757,7 @@ Object.assign(window.app, {
                 saveVehiclePageChanges: async (plate) => {
                     const btnSave = document.getElementById('btn-vehicle-save');
                     btnSave.disabled = true;
-                    btnSave.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu...';
+                    btnSave.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang lưu...';
                     const newData = {
                         model: document.getElementById('vehicle-edit-model').value.trim(),
                         note: document.getElementById('vehicle-edit-note').value.trim()

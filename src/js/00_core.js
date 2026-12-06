@@ -731,7 +731,10 @@ Object.assign(window.app, {
                                 const inner = document.getElementById('app-pull-refresh-inner');
                                 if (badge) badge.classList.remove('opacity-0');
                                 if (text) text.innerText = 'Đang làm mới...';
-                                if (icon) icon.className = 'fa-solid fa-circle-notch fa-spin text-xs';
+                                if (icon) {
+                                    icon.className = 'tracker-dots tracker-dots-sm';
+                                    icon.innerHTML = '<span></span><span></span><span></span>';
+                                }
                                 if (inner) {
                                     inner.classList.add('bg-black', 'text-white', 'dark:bg-white', 'dark:text-black');
                                     inner.classList.remove('bg-card', 'text-foreground', 'dark:bg-black', '');
@@ -1448,7 +1451,7 @@ closeCustomRolePrompt: () => {
                     desc.innerText = 'Ảnh sẽ xuất hiện sau khi được admin duyệt!';
                     if (infoBox && queueCountSpan) {
                         infoBox.classList.remove('hidden');
-                        queueCountSpan.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                        queueCountSpan.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
                         window.sb.from('photos').select('id, created_at, uploader_id, profiles(role)').eq('status', 'pending')
                             .then(({ data, error }) => {
                                 if (!error && data) {
@@ -1525,7 +1528,7 @@ closeCustomRolePrompt: () => {
                     errorBox.innerHTML = `Mã lỗi: ${cleanMsg}`;
                     errorBox.classList.remove('hidden');
                     
-                    const statusTextHtml = `<span id="auto-report-status" class="text-amber-600"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang gửi báo cáo lỗi tự động...</span>`;
+                    const statusTextHtml = `<span id="auto-report-status" class="text-amber-600"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang gửi báo cáo lỗi tự động...</span>`;
                     
                     actions.className = "mt-5 flex flex-col w-full"; 
                     actions.innerHTML = `
@@ -4134,7 +4137,7 @@ cleanupState: () => {
                         deleteBtn.onclick = () => {
                             app.ui.showAlert("Bạn có chắc chắn muốn xóa Custom Role này không? Hành động này không thể hoàn tác.", async () => {
                                 const originalDelText = deleteBtn.innerHTML;
-                                deleteBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                                deleteBtn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
                                 deleteBtn.disabled = true;
                                 okBtn.disabled = true;
                                 try {
@@ -4166,7 +4169,7 @@ cleanupState: () => {
                         if (!name || name.length < 2) return app.ui.showAlert("Tên Role phải từ 2 ký tự trở lên!");
                         if (!color.match(/^#[0-9A-Fa-f]{6}$/)) return app.ui.showAlert("Mã màu Hex không hợp lệ!");
                         const originalText = okBtn.innerHTML;
-                        okBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                        okBtn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
                         okBtn.disabled = true;
                         if (deleteBtn) deleteBtn.disabled = true;
                         try {
@@ -4291,7 +4294,7 @@ cleanupState: () => {
                 app.currentSearchCards =[];
                 app.loadedSearchCardsCount = 0;
                 const grid = document.getElementById('search-photo-grid');
-                grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tìm kiếm...</div>';
+                grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tìm kiếm...</div>';
                 document.getElementById('search-load-more-container')?.classList.add('hidden');
                 try {
                     const isIdSearch = query.match(/\/photo\/(\d+)/i) || (filterType === 'all' ? query.match(/^#(\d+)$/) : null);

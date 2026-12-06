@@ -182,7 +182,7 @@ Object.assign(window.app, {
                     app.help.renderPolicyGrid();
                     const container = document.getElementById('help-grid');
                     if (app.help.data.length === 0) {
-                        container.innerHTML = '<div class="col-span-full text-center py-20 text-muted-foreground"><i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-foreground"></i><p>Đang tải dữ liệu...</p></div>';
+                        container.innerHTML = '<div class="col-span-full text-center py-20 text-muted-foreground"><span class="tracker-dots mb-2 text-foreground" aria-hidden="true"><span></span><span></span><span></span></span><p>Đang tải dữ liệu...</p></div>';
                         try {
                             const res = await fetch('/api/discord?type=help');
                             if (!res.ok) throw new Error("Lỗi fetch API");
@@ -288,7 +288,7 @@ Object.assign(window.app, {
                     const loading = document.getElementById('policy-detail-loading');
                     container.classList.add('hidden');
                     loading.classList.remove('hidden');
-                    loading.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-3xl mb-3 text-foreground"></i><p class="font-medium">Đang tải tài liệu...</p>';
+                    loading.innerHTML = '<span class="tracker-dots mb-3 text-foreground" aria-hidden="true"><span></span><span></span><span></span></span><p class="font-medium">Đang tải tài liệu...</p>';
                     document.title = `${policy.title} | VNBUSARCHIVE`;
                     document.getElementById('policy-breadcrumb-title').innerText = policy.title;
                     document.getElementById('policy-detail-title').innerText = policy.title;
@@ -947,7 +947,7 @@ Object.assign(window.app, {
                 return;
             }
             const origHTML = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang lưu thông tin...';
+            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang lưu thông tin...';
             btn.disabled = true;
             const payload = {
                 action: 'contact_submit',
@@ -1160,7 +1160,7 @@ Object.assign(window.app, {
             const origHTML = btn ? btn.innerHTML : 'Ủng hộ ngay';
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Đang tạo mã...';
+                btn.innerHTML = '<span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span> Đang tạo mã...';
             }
 
             try {
@@ -1597,7 +1597,7 @@ Object.assign(window.app, {
             const btn = document.getElementById(btnId);
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-[10px]"></i> Đang tải...';
+                btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...';
             }
 
             // Brief interaction feedback like home feed load more
@@ -1976,7 +1976,7 @@ Object.assign(window.app, {
 
             if (mainBtn && mainLabel) {
                 mainBtn.disabled = true;
-                mainLabel.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Đang lưu...';
+                mainLabel.innerHTML = '<span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span> Đang lưu...';
             }
 
             try {

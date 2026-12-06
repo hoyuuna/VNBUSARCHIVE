@@ -1015,7 +1015,7 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 .tracker-step-icon i::before { display: block; line-height: 1; }
 .tracker-step-icon.status-badge-sm { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; border-radius: var(--radius-sm) !important; }
 .tracker-step-icon.status-badge-xs { width: 18px !important; height: 18px !important; min-width: 18px !important; min-height: 18px !important; border-radius: var(--radius-xs) !important; }
-.tracker-dots { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.tracker-dots { display: inline-flex; align-items: center; justify-content: center; gap: 3px; vertical-align: middle; }
 .tracker-dots span { width: 4.5px; height: 4.5px; border-radius: 9999px; background-color: currentColor; animation: trackerDotWave 1.15s infinite ease-in-out; }
 .tracker-dots.tracker-dots-sm { gap: 2px; }
 .tracker-dots.tracker-dots-sm span { width: 3.5px; height: 3.5px; }

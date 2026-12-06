@@ -1569,7 +1569,7 @@ Object.assign(window.app, {
                     }
                     const originalText = btn ? btn.innerHTML : '<i class="fa-solid fa-image"></i> Xem trước bản xuất ra';
                     if (btn) {
-                        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang render...';
+                        btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang render...';
                         btn.disabled = true;
                     }
                     try {
@@ -1946,7 +1946,7 @@ Object.assign(window.app, {
                         const cIcon = document.getElementById('webrtc-connected-icon');
                         const cTitle = document.getElementById('webrtc-connected-title');
                         const cSub = document.getElementById('webrtc-connected-sub');
-                        if (cIcon) cIcon.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-2xl text-foreground"></i>';
+                        if (cIcon) cIcon.innerHTML = '<span class="tracker-dots text-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
                         if (cTitle) cTitle.innerText = 'Đang xử lý ảnh...';
                         if (cSub) cSub.innerText = 'Vui lòng đợi trong giây lát';
                     } else if (dropZone && visualEl) {
@@ -1955,7 +1955,7 @@ Object.assign(window.app, {
                         }
                         const qrWrapper = document.getElementById('qr-btn-wrapper');
                         dropZone.style.pointerEvents = 'none';
-                        visualEl.innerHTML = '<div class="flex flex-col items-center gap-3 py-4"><i class="fa-solid fa-circle-notch fa-spin text-4xl text-foreground"></i><p class="text-sm font-bold text-foreground mt-3">Đang xử lý ảnh, vui lòng đợi...</p></div>';
+                        visualEl.innerHTML = '<div class="flex flex-col items-center gap-3 py-4"><span class="tracker-dots text-foreground" aria-hidden="true"><span></span><span></span><span></span></span><p class="text-sm font-bold text-foreground mt-3">Đang xử lý ảnh, vui lòng đợi...</p></div>';
                         if (qrWrapper) qrWrapper.classList.add('hidden');
                     }
                     app.upload.restoreDropZone = () => {
@@ -2838,7 +2838,7 @@ Object.assign(window.app, {
                     const originalText = btn.innerHTML;
                     btn.disabled = true;
                     btn.dataset.submitting = "true";
-                    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...`;
+                    btn.innerHTML = `<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...`;
                     // Chốt dữ liệu NGAY TRƯỚC khi xử lý nền: người dùng được phép rời trang upload khi đang tải
                     // (mỗi lần điều hướng handleRoute -> cleanupState đặt app.rawFile = null và reset form),
                     // nên toàn bộ pipeline bất đồng bộ phải dùng bản snapshot cục bộ này thay vì state toàn cục.
@@ -3130,7 +3130,7 @@ Object.assign(window.app, {
                     const dropZone = document.getElementById('drop-zone');
                     if (!pill) return;
                     pill.classList.remove('hidden');
-                    textEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-muted-foreground"></i>';
+                    textEl.innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
                     try {
                         const { data: profile } = await window.sb.from('profiles').select('reputation_score').eq('id', app.user.id).single();
                         const score = profile?.reputation_score !== undefined ? profile.reputation_score : 100;
@@ -4306,7 +4306,7 @@ Object.assign(window.app, {
             
             const btn = document.querySelector('#crop-modal button:last-child');
             const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...';
+            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...';
             
             const allControls = document.querySelectorAll('#crop-modal button, #crop-modal input, .crop-ratio-btn');
             allControls.forEach(c => {

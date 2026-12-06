@@ -169,7 +169,7 @@ Object.assign(window.app, {
                 loadDiscordVerifyStatus: async () => {
                     const actionBtn = document.getElementById('discord-verify-action');
                     if (!actionBtn) return;
-                    actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-secondary text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-circle-notch fa-spin"></i></button>`;
+                    actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-secondary text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></button>`;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
                         if (!session) return;
@@ -203,7 +203,7 @@ Object.assign(window.app, {
                 },
                 claimDiscordVerify: async () => {
                     const btn = document.getElementById('btn-claim-discord-1');
-                    if (btn) btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i>`;
+                    if (btn) btn.innerHTML = `<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>`;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
                         const res = await fetch('/api/discord', {
@@ -314,7 +314,7 @@ Object.assign(window.app, {
                 },
                 claimWebBadge: async () => {
                     const btn = document.getElementById('web-req-claim-action');
-                    if (btn) btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i>`;
+                    if (btn) btn.innerHTML = `<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>`;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
                         const res = await fetch('/api/github', {
@@ -515,7 +515,7 @@ grid.innerHTML = tiers.map(tier => {
                 claimBadge: async (tier) => {
                     const btn = document.getElementById(`btn-claim-${tier}`);
                     const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+                    btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
                     btn.disabled = true;
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
