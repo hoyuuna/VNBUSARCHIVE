@@ -1303,8 +1303,9 @@ changePassword: async () => {
                         localStorage.setItem('vnbus_preference', app.preference.current);
                         if (app.user) {
                             const curWmMode = localStorage.getItem('vnbus_wm_mode') || (app.wmState && app.wmState.mode) || 'basic';
-                            window.sb.from('profiles').select('preferences').eq('id', app.user.id).single().then(({data}) => {
-                                const existingPrefs = (data && data.preferences) ? data.preferences : {};
+                            window.sb.from('profiles').select('preferences').eq('id', app.user.id).single().then(({ data, error }) => {
+                                if (error || !data) return;
+                                const existingPrefs = data.preferences ? { ...data.preferences } : {};
                                 existingPrefs.type = app.preference.current;
                                 existingPrefs.wmMode = curWmMode;
                                 existingPrefs.pinnedLocations = app.preference.pinnedLocations || [];

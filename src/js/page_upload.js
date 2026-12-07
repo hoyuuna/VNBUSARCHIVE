@@ -143,8 +143,9 @@ Object.assign(window.app, {
                  savePreferencesToServer: async () => {
                      if (!app.user) return;
                      try {
-                         const { data } = await window.sb.from('profiles').select('preferences').eq('id', app.user.id).single();
-                         const existingPrefs = (data && data.preferences) ? data.preferences : {};
+                         const { data, error } = await window.sb.from('profiles').select('preferences').eq('id', app.user.id).single();
+                         if (error || !data) return;
+                         const existingPrefs = data.preferences ? { ...data.preferences } : {};
                          existingPrefs.type = app.preference.current;
                          existingPrefs.wmMode = app.wmState ? app.wmState.mode : 'basic';
                          existingPrefs.pinnedLocations = app.preference.pinnedLocations || [];
@@ -1288,8 +1289,9 @@ Object.assign(window.app, {
                         if (typeof localStorage !== 'undefined') localStorage.setItem('vnbus_wm_mode', mode);
                         if (animate && app.user && window.sb) {
                             const curPref = localStorage.getItem('vnbus_preference') || 'both';
-                            window.sb.from('profiles').select('preferences').eq('id', app.user.id).single().then(({data}) => {
-                                const existingPrefs = (data && data.preferences) ? data.preferences : {};
+                            window.sb.from('profiles').select('preferences').eq('id', app.user.id).single().then(({ data, error }) => {
+                                if (error || !data) return;
+                                const existingPrefs = data.preferences ? { ...data.preferences } : {};
                                 existingPrefs.type = curPref;
                                 existingPrefs.wmMode = mode;
                                 existingPrefs.pinnedLocations = (app.preference && app.preference.pinnedLocations) || [];
@@ -3220,9 +3222,24 @@ Object.assign(window.app, {
                                     headers: { 'Authorization': `Bearer ${token}` },
                                     body: item.formData
                                 });
-                                result = await response.json().catch(err => {
-                                    return { success: false, error: 'Phản hồi từ máy chủ không hợp lệ.' };
-                                });
+                                const rawBodyText = await response.text().catch(() => '');
+                                try {
+                                    result = rawBodyText ? JSON.parse(rawBodyText) : null;
+                                } catch (parseErr) {
+                                    console.error('[EXHAUSTIVE UPLOAD LOG - NON-JSON RESPONSE]:', {
+                                        status: response.status,
+                                        statusText: response.statusText,
+                                        snippet: rawBodyText.slice(0, 240)
+                                    });
+                                    result = { success: false, error: `Phản hồi từ máy chủ không hợp lệ (HTTP ${response.status}).` };
+                                    if (response.status >= 500 || response.status === 0) {
+                                        throw new Error(result.error);
+                                    }
+                                }
+                                if (!result) {
+                                    result = { success: false, error: `Phản hồi trống từ máy chủ (HTTP ${response.status}).` };
+                                    if (response.status >= 500) throw new Error(result.error);
+                                }
                                 if (response.status === 401 || (result && result.error && result.error.message && result.error.message.includes('JWT'))) {
                                     if (!refreshedOnce) {
                                         refreshedOnce = true;
@@ -4550,8 +4567,9 @@ select: (val) => {
                     localStorage.setItem('vnbus_preference', app.preference.current);
                     if (app.user) {
                         const curWmMode = localStorage.getItem('vnbus_wm_mode') || (app.wmState && app.wmState.mode) || 'basic';
-                        window.sb.from('profiles').select('preferences').eq('id', app.user.id).single().then(({data}) => {
-                            const existingPrefs = (data && data.preferences) ? data.preferences : {};
+                        window.sb.from('profiles').select('preferences').eq('id', app.user.id).single().then(({ data, error }) => {
+                            if (error || !data) return;
+                            const existingPrefs = data.preferences ? { ...data.preferences } : {};
                             existingPrefs.type = app.preference.current;
                             existingPrefs.wmMode = curWmMode;
                             existingPrefs.pinnedLocations = app.preference.pinnedLocations || [];

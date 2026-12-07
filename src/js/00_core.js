@@ -4768,7 +4768,13 @@ cleanupState: () => {
                     let finalAvatar = user.user_metadata?.avatar_url || user.user_metadata?.picture || null;
                     let currentAvatar = finalAvatar;
                     try {
-                        const { data: profile } = await window.sb.from('profiles').select('username, avatar_url, role, subroles, preferences, ban_status').eq('id', user.id).maybeSingle();
+                        const { data: profile, error: profileErr } = await window.sb.from('profiles').select('username, avatar_url, role, subroles, preferences, ban_status').eq('id', user.id).maybeSingle();
+                        if (profileErr) {
+                            console.warn('[Auth] Không thể tải profile từ máy chủ, bỏ qua bước khởi tạo để tránh ghi đè dữ liệu:', profileErr);
+                            if (!app.username || app.username === 'Guest') app.username = finalName;
+                            if (!app.role) app.role = 'user';
+                            throw profileErr;
+                        }
                         if (profile) currentAvatar = profile.avatar_url || finalAvatar;
                         if (profile && profile.ban_status) {
                             let banInfo = null;
@@ -4820,16 +4826,24 @@ cleanupState: () => {
                         let localPref = localStorage.getItem('vnbus_preference') || 'both';
 
                         let localWmMode = localStorage.getItem('vnbus_wm_mode') || 'basic';
-                        if (!profile || !profile.username) {
+                        if (!profile) {
+                            // CRITICAL: ignoreDuplicates: true (ON CONFLICT DO NOTHING) guarantees an existing profile row is NEVER overwritten!
                             await window.sb.from('profiles').upsert({
                                 id: user.id,
                                 username: finalName,
                                 avatar_url: finalAvatar,
                                 preferences: { type: localPref, wmMode: localWmMode, pinnedLocations: [] }
-                            }, { onConflict: 'id' });
+                            }, { onConflict: 'id', ignoreDuplicates: true });
                             app.username = finalName;
                             app.role = 'user';
                             app.preference.current = localPref;
+                        } else if (!profile.username) {
+                            // Row exists but username is missing: ONLY update username, never touch avatar_url or preferences
+                            await window.sb.from('profiles').update({ username: finalName }).eq('id', user.id);
+                            app.username = finalName;
+                            app.role = profile.role || 'user';
+                            app.subroles = profile.subroles || [];
+                            app.preference.current = (profile.preferences && profile.preferences.type) || localPref;
                         } else {
                             app.username = profile.username;
                             app.role = profile.role || 'user';
@@ -4876,8 +4890,9 @@ cleanupState: () => {
                             if(currentLocInput) app.upload.checkLocationPinStatus(currentLocInput.value);
                         }
                     } catch (e) {
-                        app.username = finalName;
-                        app.role = 'user';
+                        if (!app.username || app.username === 'Guest') app.username = finalName;
+                        if (!app.role) app.role = 'user';
+                        if (app.avatarUrl) currentAvatar = app.avatarUrl;
                     }
                     document.getElementById('nav-username').innerText = app.username;
                     app.avatarUrl = currentAvatar;
