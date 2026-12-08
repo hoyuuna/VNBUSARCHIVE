@@ -1790,11 +1790,60 @@ Object.assign(window.app, {
                         const tracker = document.getElementById('photo-progress-tracker');
                         if (tracker) tracker.classList.add('hidden');
                     }
-                    const isMyOwnPhoto = app.user && app.user.id === photo.uploader_id;
-                    const isValidViewer = !isMyOwnPhoto && !isDenied;
-                    const views = isDenied ? 0 : (isValidViewer ? ((photo.views || 0) + 1) : (photo.views || 0));
-                    if (isValidViewer && photo.status === 'approved') {
-                        window.sb.rpc('record_photo_view', { target_photo_id: Number(photoId) }).then();
+                    if (app.views._viewTimer) {
+                        clearTimeout(app.views._viewTimer);
+                        app.views._viewTimer = null;
+                    }
+                    const isLoggedIn = !!(app.user && app.user.id);
+                    const isMyOwnPhoto = isLoggedIn && app.user.id === photo.uploader_id;
+                    const isValidViewer = isLoggedIn && !isMyOwnPhoto && !isDenied && photo.status === 'approved';
+                    const VIEW_COOLDOWN_MS = 30 * 60 * 1000; // 30 phút chống spam F5
+                    const VIEW_STORE_KEY = 'vnb_viewed_photos_v1';
+                    let shouldCountView = false;
+                    if (isValidViewer) {
+                        try {
+                            const rawMap = JSON.parse(localStorage.getItem(VIEW_STORE_KEY) || '{}');
+                            const nowTs = Date.now();
+                            const viewKey = `${app.user.id}:${photoId}`;
+                            const lastSeen = Number(rawMap[viewKey] || 0);
+                            if (!lastSeen || (nowTs - lastSeen) >= VIEW_COOLDOWN_MS) {
+                                shouldCountView = true;
+                            }
+                        } catch (e) {
+                            shouldCountView = true;
+                        }
+                    }
+                    const views = isDenied ? 0 : (photo.views || 0);
+                    if (shouldCountView) {
+                        const targetPid = String(photoId);
+                        const targetUid = app.user.id;
+                        app.views._viewTimer = setTimeout(() => {
+                            app.views._viewTimer = null;
+                            if (document.hidden || window.location.pathname !== `/photo/${targetPid}`) return;
+                            if (!app.user || app.user.id !== targetUid) return;
+                            try {
+                                const nowTs = Date.now();
+                                const rawMap = JSON.parse(localStorage.getItem(VIEW_STORE_KEY) || '{}');
+                                // Dọn các mục hết hạn để tránh phình localStorage
+                                const cleaned = {};
+                                const keys = Object.keys(rawMap);
+                                for (let i = 0; i < keys.length; i++) {
+                                    if (nowTs - Number(rawMap[keys[i]] || 0) < VIEW_COOLDOWN_MS) {
+                                        cleaned[keys[i]] = rawMap[keys[i]];
+                                    }
+                                }
+                                const viewKey = `${targetUid}:${targetPid}`;
+                                if (cleaned[viewKey]) return;
+                                cleaned[viewKey] = nowTs;
+                                localStorage.setItem(VIEW_STORE_KEY, JSON.stringify(cleaned));
+                            } catch (e) {}
+                            window.sb.rpc('record_photo_view', { target_photo_id: Number(targetPid) }).then(({ error }) => {
+                                if (!error && window.location.pathname === `/photo/${targetPid}`) {
+                                    const sv = document.getElementById('stat-views');
+                                    if (sv) sv.innerText = ((photo.views || 0) + 1).toLocaleString('vi-VN');
+                                }
+                            });
+                        }, 1500);
                     }
                     const pageDisplayOp = (snapshot.route_no || '').trim() === 'Dừng hoạt động' ? 'Dừng hoạt động' : (snapshot.operator || 'Đã bị xóa');
                     document.getElementById('detail-title').innerText = `${app.utils.displayPlate(photo.license_plate)} - ${pageDisplayOp}`;
