@@ -513,6 +513,27 @@
         }
     }
 
+    const TREE_A_SVG =
+        '<span class="vnb-xmas-tree-a" aria-label="A" style="display:inline-flex;align-items:baseline;font-style:normal;">' +
+        '<svg viewBox="0 0 16 18" fill="currentColor" aria-hidden="true" ' +
+        'style="display:inline-block;width:0.78em;height:0.82em;vertical-align:-0.02em;transform:skewX(-10deg);margin:0 0.03em 0 0.01em;overflow:visible;">' +
+        '<path d="M8 0.4L12.1 6.1H9.9L13.8 10.6H11.1L15.4 15.3H9.5V17.6H6.5V15.3H0.6L4.9 10.6H2.2L6.1 6.1H3.9Z"/>' +
+        '</svg></span>';
+
+    function applyBrandTreeLogo(showTree) {
+        const els = document.querySelectorAll('#vnb-pill-brand .vnb-brand-text, #vnb-sidebar .vnb-brand-text');
+        els.forEach((el) => {
+            if (!el.dataset.vnbOrigHtml) {
+                el.dataset.vnbOrigHtml = el.innerHTML;
+            }
+            if (showTree) {
+                el.innerHTML = el.dataset.vnbOrigHtml.replace('VNBUSARCHIVE', `VNBUS${TREE_A_SVG}RCHIVE`);
+            } else {
+                el.innerHTML = el.dataset.vnbOrigHtml;
+            }
+        });
+    }
+
     function toggleSnow() {
         state.enabled = !state.enabled;
         try {
@@ -521,6 +542,7 @@
         } catch (e) {}
 
         updateToggleButtonUI();
+        applyBrandTreeLogo(state.enabled);
 
         if (state.enabled) {
             state.draining = false;
@@ -555,6 +577,7 @@
 
     function init() {
         injectToggleButton();
+        applyBrandTreeLogo(state.enabled);
 
         // Re-inject automatically whenever #vnb-account-links is re-rendered on login/logout
         const accountLinks = document.getElementById('vnb-account-links');
