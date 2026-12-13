@@ -319,7 +319,7 @@ Object.assign(window.app, {
                 },
                 currentExactPrefix: '', 
                 initExactRouteMenu: () => {
-                    const renderHtml = `<div class="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider border-b border-border mb-1 bg-card">Tìm theo khu vực</div>`
+                    const renderHtml = `<div class="px-3 py-2 text-[10px] font-bold text-muted-foreground border-b border-border mb-1 bg-card">Tìm theo khu vực</div>`
                         + `<div class="filter-item ${!app.search.currentExactPrefix ? 'selected' : ''}" onclick="app.search.setExactRoute('')"><span>Toàn quốc</span> <i class="fa-solid fa-check ${!app.search.currentExactPrefix ? '' : 'opacity-0'} check-icon"></i></div>` 
                         + app.utils.provinceData.map(p => {
                             const prefix = Array.isArray(p.ky_hieu) ? p.ky_hieu[0] : p.ky_hieu.split(',')[0];
@@ -828,7 +828,7 @@ Object.assign(window.app, {
                         return `
                             <div id="search-history-section" class="col-span-full mb-6">
                                 <div class="flex items-center justify-between gap-2 mb-3">
-                                    <h3 class="font-bold text-sm uppercase text-foreground tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-muted-foreground"></i> Lịch sử tìm kiếm</h3>
+                                    <h3 class="font-bold text-sm text-foreground tracking-wide flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left text-muted-foreground"></i> Lịch sử tìm kiếm</h3>
                                     <button type="button" onclick="app.search.clearRecentSearches()" class="text-xs font-medium text-muted-foreground hover:text-red-500 transition-colors inline-flex items-center gap-1 px-2 py-1 rounded-md border border-transparent">
                                         <i class="fa-solid fa-trash text-[11px]"></i> Xóa tất cả
                                     </button>
@@ -875,7 +875,7 @@ Object.assign(window.app, {
                     grid.innerHTML = `
                         ${historyHtml}
                         <div id="search-trending-section" class="col-span-full mb-8">
-                            <h3 class="font-bold text-sm uppercase text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Phổ biến gần đây</h3>
+                            <h3 class="font-bold text-sm text-foreground tracking-wide mb-3 flex items-center gap-1.5"><i class="fa-solid fa-fire text-muted-foreground"></i> Phổ biến gần đây</h3>
                             <div class="flex flex-col gap-2">
                                 ${trendingRows}
                             </div>

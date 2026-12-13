@@ -4435,7 +4435,7 @@ cleanupState: () => {
                                             ${iconHtml}
                                             <div class="overflow-hidden min-w-0 flex-1 flex flex-col justify-center">
                                                 <div class="font-bold text-foreground text-sm truncate leading-tight">${app.utils.cleanText(op)}</div>
-                                                <div class="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-bold">Đơn vị vận hành</div>
+                                                <div class="text-[10px] text-muted-foreground mt-1 font-bold">Đơn vị vận hành</div>
                                             </div>
                                         </div>
                                     `);
@@ -4508,7 +4508,7 @@ cleanupState: () => {
                                             ${iconHtml}
                                             <div class="overflow-hidden min-w-0 flex-1 flex flex-col justify-center">
                                                 <div class="font-bold text-foreground text-sm truncate leading-tight">${app.utils.cleanText(m)}</div>
-                                                <div class="text-[10px] text-muted-foreground uppercase tracking-widest mt-1 font-bold">Dòng xe</div>
+                                                <div class="text-[10px] text-muted-foreground mt-1 font-bold">Dòng xe</div>
                                             </div>
                                         </div>
                                     `);
@@ -4580,7 +4580,7 @@ cleanupState: () => {
                                                 <div class="${iconClass}">${iconHtml}</div>
                                                 <div class="overflow-hidden min-w-0 flex-1">
                                                     <div class="font-bold text-foreground text-sm">${displayR}</div>
-                                                    <div class="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5 font-bold">Tuyến xe</div>
+                                                    <div class="text-[10px] text-muted-foreground mt-0.5 font-bold">Tuyến xe</div>
                                                 </div>
                                             </div>
                                         `);
@@ -4802,22 +4802,22 @@ cleanupState: () => {
                                             <div style="width: 64px; height: 64px; border-radius: 50%; background: #f4f4f5; border: 1px solid #e4e4e7; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto;">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
                                             </div>
-                                            <h2 style="font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 16px 0; color: #09090b; text-transform: uppercase;">
-                                                TRUY CẬP ĐÃ BỊ HẠN CHẾ
+                                            <h2 style="font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 16px 0; color: #09090b;">
+                                                Truy cập đã bị hạn chế
                                             </h2>
                                             <div style="background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; text-align: left;">
-                                                <div style="font-size: 0.72rem; font-weight: 700; color: #71717a; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
-                                                    LÝ DO HẠN CHẾ TRUY CẬP / BAN LOG
+                                                <div style="font-size: 0.75rem; font-weight: 600; color: #71717a; margin-bottom: 6px;">
+                                                    Lý do hạn chế truy cập / Ban Log
                                                 </div>
                                                 <div style="font-size: 0.92rem; font-weight: 500; color: #27272a; line-height: 1.6; word-break: break-word;">
                                                     ${banReason}
                                                 </div>
                                             </div>
                                             <p style="font-size: 0.85rem; line-height: 1.65; margin: 0; color: #52525b;">
-                                                Vui lòng tải lại trang hoặc liên hệ: <a href="mailto:lienhe@vnbusarchive.io.vn" style="color: #09090b; font-weight: 700; text-decoration: underline; text-underline-offset: 4px;">lienhe@vnbusarchive.io.vn</a> nếu bạn nghĩ đây là một sai lầm! Xin cảm ơn.
+                                                Vui lòng tải lại trang hoặc liên hệ: <a href="mailto:lienhe@vnbusarchive.io.vn" style="color: #09090b; font-weight: 600; text-decoration: underline; text-underline-offset: 4px;">lienhe@vnbusarchive.io.vn</a> nếu bạn nghĩ đây là một sai lầm. Xin cảm ơn.
                                             </p>
                                         </div>
-                                        <p style="font-size: 0.72rem; letter-spacing: 0.22em; color: #a1a1aa; text-transform: uppercase; font-weight: 600; margin: 0;">VNBUSARCHIVE Foundation</p>
+                                        <p style="font-size: 0.75rem; color: #71717a; font-weight: 500; margin: 0;">VNBUSARCHIVE Foundation</p>
                                     </div>
                                 `;
                                 return;

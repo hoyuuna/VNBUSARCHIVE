@@ -764,7 +764,7 @@ Object.assign(window.app, {
                                 <div class="p-4 bg-red-50 border border-red-200 rounded-xl text-red-900 flex items-start gap-3 shadow-sm">
                                     <i class="fa-solid fa-ban text-red-600 mt-0.5 text-base shrink-0"></i>
                                     <div>
-                                        <h4 class="font-bold text-sm text-red-700 uppercase tracking-wide">Tài khoản bị cấm</h4>
+                                        <h4 class="font-bold text-sm text-red-700 tracking-wide">Tài khoản bị cấm</h4>
                                         <p class="text-xs text-red-900 mt-1 leading-relaxed">Tài khoản này đã bị cấm với lí do: <b class="font-bold text-red-950">${app.utils.cleanText(banInfo.reason || 'Vi phạm quy định của VNBUSARCHIVE')}</b></p>
                                     </div>
                                 </div>
@@ -859,7 +859,7 @@ Object.assign(window.app, {
                                     <p class="text-sm text-foreground mb-3">Liên hệ với <b>${app.utils.escapeHtml(displayUsername)}</b>:</p>
                                     <div class="flex flex-col sm:flex-row gap-2">
                                         <input type="text" readonly value="${emailEscaped}" class="w-full border border-border py-3 px-3.5 text-xs md:text-sm rounded-xl bg-card font-mono text-center text-foreground select-all outline-none font-bold shadow-inner">
-                                        <button onclick="navigator.clipboard.writeText('${emailEscaped}').then(()=>app.toast.show('success', 'Thành công', 'Đã copy email liên hệ!'))" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-gray-800 transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
+                                        <button onclick="navigator.clipboard.writeText('${emailEscaped}').then(()=>app.toast.show('success', 'Thành công', 'Đã copy email liên hệ!'))" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl hover:bg-gray-800 transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
                                             <i class="fa-solid fa-copy"></i> Sao chép
                                         </button>
                                     </div>
@@ -1159,7 +1159,7 @@ Object.assign(window.app, {
                                 <div class="${cardStyleClasses}" onclick="app.views.loadDetail('${p.id}')">
                                     <div class="w-full h-full bg-gray-500 flex flex-col items-center justify-center p-2 text-center text-white select-none">
                                         <i class="fa-solid fa-clock-rotate-left text-xl text-muted-foreground mb-1"></i>
-                                        <span class="font-bold text-xs tracking-wider">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
+                                        <span class="font-bold text-xs">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
                                         <span class="text-[10px] text-gray-200 mt-0.5">Ảnh đã bị xóa</span>
                                     </div>
                                     <div class="${footerStyleClasses}">
@@ -1172,7 +1172,7 @@ Object.assign(window.app, {
                                 <div class="${cardStyleClasses}" onclick="app.views.loadDetail('${p.id}')">
                                     <div class="w-full h-full bg-gray-500 flex flex-col items-center justify-center p-2 text-center text-white select-none">
                                         <i class="fa-solid fa-clock-rotate-left text-xl text-muted-foreground mb-1"></i>
-                                        <span class="font-bold text-xs tracking-wider">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
+                                        <span class="font-bold text-xs">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>
                                         <span class="text-[10px] text-gray-200 mt-0.5">Ảnh không khả dụng</span>
                                     </div>
                                     <div class="${footerStyleClasses}">
@@ -2605,7 +2605,7 @@ let currentRouteProvName = null;
                                 <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
                                 <span id="crumb-vehicle-profile" class="font-bold text-foreground shrink min-w-0 block">${app.utils.displayPlate(vehicle.license_plate)}</span>
                             </div>
-                            <div class="vehicle-hero-banner rounded-lg border border-black dark:border-white bg-black text-white relative overflow-hidden mb-3 shadow-sm">
+                            <div class="vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden mb-3 shadow-sm">
                                 <div class="relative w-full min-h-[180px] sm:min-h-[220px] md:min-h-[260px] bg-black overflow-hidden flex items-end justify-center">
                                     ${topPhoto ? `
                                     <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(topPhoto.url, 'vehicle-top.jpg', 'full')}" onerror="app.utils.fallbackHeroImage(this, 'vehiclePhotosCache', 0)" onclick="app.views.loadDetail(${topPhoto.id})" class="absolute inset-0 w-full h-full object-cover object-center block cursor-pointer transition duration-300">
@@ -2617,8 +2617,8 @@ let currentRouteProvName = null;
                                     <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-2/3 sm:h-1/2 z-10"></div>
                                     <div class="relative w-full pt-20 sm:pt-24 p-4 sm:p-6 z-20 flex flex-col items-start justify-end pointer-events-none">
                                         <div class="text-left min-w-0 max-w-full pointer-events-auto">
-                                            <p class="text-[11px] sm:text-xs text-white/75 uppercase tracking-widest font-bold mb-1">${isCoach ? 'Xe khách' : 'Xe buýt'}</p>
-                                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold uppercase text-white tracking-tight leading-tight drop-shadow-md break-words">${app.utils.displayPlate(vehicle.license_plate)}</h2>
+                                            <p class="text-[11px] sm:text-xs text-white/75 font-bold mb-1">${isCoach ? 'Xe khách' : 'Xe buýt'}</p>
+                                            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight leading-tight drop-shadow-md break-words">${app.utils.displayPlate(vehicle.license_plate)}</h2>
                                         </div>
                                     </div>
                                 </div>
@@ -2633,7 +2633,7 @@ let currentRouteProvName = null;
                             </div>
                             ` : ''}
                                 <div class="mb-8">
-                                    <h3 class="font-bold text-xs uppercase text-foreground tracking-wider mb-2.5 px-1">Thông tin chi tiết</h3>
+                                    <h3 class="font-bold text-xs text-foreground mb-2.5 px-1">Thông tin chi tiết</h3>
                                     <div class="border border-border rounded-lg overflow-hidden bg-card mb-3 shadow-sm">
                                         <table class="info-table border-border w-full" style="margin-bottom: 0 !important;">
                                             <tr id="vehicle-edit-operator-row" ${currentRouteClientSide === 'Dừng hoạt động' ? 'class="hidden"' : ''}>
@@ -2691,7 +2691,7 @@ let currentRouteProvName = null;
                                     </div>
                                 </div>
                                 <div>
-                                    <h3 class="font-bold text-xs uppercase text-foreground tracking-wider mb-2.5 px-1">Lịch sử hoạt động</h3>
+                                    <h3 class="font-bold text-xs text-foreground mb-2.5 px-1">Lịch sử hoạt động</h3>
                                     <div id="veh-history-table-container" class="border border-border rounded-lg overflow-hidden bg-card mb-3 shadow-sm">
                                         ${historyHTML}
                                     </div>
@@ -2704,7 +2704,7 @@ let currentRouteProvName = null;
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 mb-4">
-                                <h3 class="text-lg font-bold uppercase text-foreground tracking-tight">Thư viện ảnh (${app.vehicle.totalCount})</h3>
+                                <h3 class="text-lg font-bold text-foreground tracking-tight">Thư viện ảnh (${app.vehicle.totalCount})</h3>
                             </div>
                             ${photosHTML}
                             ${loadMoreHtml}
@@ -2822,7 +2822,7 @@ let currentRouteProvName = null;
                             let desc = opInfo.description;
                             let inactiveBadge = '';
                             if (desc.startsWith('[STOPPED]')) {
-                                inactiveBadge = '<span class="bg-black text-white text-[10px] px-2 py-0.5 rounded font-bold border border-black shrink-0 uppercase tracking-widest">Dừng hoạt động</span>';
+                                inactiveBadge = '<span class="bg-black text-white text-[10px] px-2 py-0.5 rounded font-bold border border-black shrink-0">Dừng hoạt động</span>';
                                 desc = desc.replace(/^\[STOPPED\]\s*/, '');
                             }
                             if (inactiveBadge) {
@@ -2858,7 +2858,7 @@ let currentRouteProvName = null;
                                     const suffix = isParentInactive ? " (Dừng hoạt động)" : "";
                                     return `<div><a href="javascript:void(0)" onclick="app.utils.navigate('/operator/' + encodeURIComponent('${app.utils.escapeAttr(p)}'))" class="${classes}">${app.utils.escapeHtml(p)}${suffix}</a></div>`;
                                 }).join('');
-                                ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-muted-foreground uppercase text-[10px] tracking-widest mr-2 shrink-0">ĐVVH mẹ:</div><div class="flex flex-col gap-1.5">${parentLinks}</div></div>`;
+                                ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-muted-foreground text-[10px] mr-2 shrink-0">ĐVVH mẹ:</div><div class="flex flex-col gap-1.5">${parentLinks}</div></div>`;
                             }
                         }
                         if (childOps && childOps.length > 0) {
@@ -2868,7 +2868,7 @@ let currentRouteProvName = null;
                                 const suffix = isChildInactive ? " (Dừng hoạt động)" : "";
                                 return `<div><a href="javascript:void(0)" onclick="app.utils.navigate('/operator/' + encodeURIComponent('${app.utils.escapeAttr(c.operator_name)}'))" class="${classes}">${app.utils.escapeHtml(c.operator_name)}${suffix}</a></div>`;
                             }).join('');
-                            ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-muted-foreground uppercase text-[10px] tracking-widest mr-2 shrink-0">ĐVVH con:</div><div class="flex flex-col gap-1.5">${childLinks}</div></div>`;
+                            ecoHtml += `<div class="flex items-baseline"><div class="font-bold text-muted-foreground text-[10px] mr-2 shrink-0">ĐVVH con:</div><div class="flex flex-col gap-1.5">${childLinks}</div></div>`;
                         }
                         if (ecoHtml) {
                             ecoEl.innerHTML = ecoHtml;
@@ -3206,7 +3206,7 @@ let currentRouteProvName = null;
                                 let html = `
                                     <div class="child-operator-section">
                                         <div class="flex items-center gap-2 mb-3">
-                                            <h4 class="text-md font-bold uppercase text-foreground tracking-tight">${app.utils.escapeHtml(child.operator_name)}</h4>
+                                            <h4 class="text-md font-bold text-foreground tracking-tight">${app.utils.escapeHtml(child.operator_name)}</h4>
                                         </div>
                                         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                             ${cPhotos.map(p => app.views.renderPhotoCard(p)).join('')}

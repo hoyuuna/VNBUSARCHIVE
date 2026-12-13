@@ -87,7 +87,7 @@ Object.assign(window.app, {
                     const bgClass = isActive ? 'bg-black border-black shadow-sm' : 'bg-card hover:bg-accent border-border';
                     return `
                     <div class="p-3 rounded-lg cursor-pointer mb-2 border transition-colors ${bgClass}" onclick="app.newsboard.renderContent(${index})">
-                        <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold uppercase mb-1">${app.utils.escapeHtml(item.date || 'Hôm nay')}</div>
+                        <div class="text-[10px] ${isActive ? 'text-gray-300' : 'text-muted-foreground'} font-bold mb-1">${app.utils.escapeHtml(item.date || 'Hôm nay')}</div>
                         <div class="text-sm font-bold ${isActive ? 'text-white' : 'text-foreground'} line-clamp-2 leading-snug">${app.utils.escapeHtml(item.title || 'Thông báo hệ thống')}</div>
                         <div class="text-xs ${isActive ? 'text-muted-foreground' : 'text-muted-foreground'} mt-1 line-clamp-1">${app.utils.escapeHtml(app.utils.stripMarkdown(item.summary) || 'Nhấn để xem chi tiết...')}</div>
                     </div>
@@ -172,7 +172,7 @@ Object.assign(window.app, {
                             </div>
                             <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${p.title}</h3>
                             <p class="text-xs text-foreground line-clamp-3 mb-2 flex-1 leading-relaxed">${p.desc}</p>
-                            <span class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mt-auto pt-2">Xem chi tiết <i class="fa-solid fa-arrow-right ml-1"></i></span>
+                            <span class="text-[10px] text-muted-foreground font-bold mt-auto pt-2">Xem chi tiết <i class="fa-solid fa-arrow-right ml-1"></i></span>
                         </div>
                     `).join('');
                 },
@@ -205,7 +205,7 @@ Object.assign(window.app, {
                                     <div class="help-icon-circle w-7 h-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-[10px] shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                         <i class="fa-solid fa-file-lines"></i>
                                     </div>
-                                    <span class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">${app.utils.escapeHtml(item.date)}</span>
+                                    <span class="text-[10px] text-muted-foreground font-bold">${app.utils.escapeHtml(item.date)}</span>
                                 </div>
                             </div>
                         `).join('');
@@ -340,7 +340,7 @@ Object.assign(window.app, {
                         loading.innerHTML = `
                             <div class="text-red-500 font-bold"><i class="fa-solid fa-triangle-exclamation text-3xl mb-3"></i><p>Không thể tải nội dung tự động.</p></div>
                             <div class="text-center mt-3">
-                                <a href="${policy.url.replace('raw.githubusercontent.com/hoyuuna', 'github.com/hoyuuna').replace('/refs/heads/', '/blob/')}" target="_blank" class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold hover:bg-gray-800 transition text-[11px] uppercase">
+                                <a href="${policy.url.replace('raw.githubusercontent.com/hoyuuna', 'github.com/hoyuuna').replace('/refs/heads/', '/blob/')}" target="_blank" class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold hover:bg-gray-800 transition text-[11px]">
                                     <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i> Xem chi tiết
                                 </a>
                             </div>
@@ -1552,14 +1552,14 @@ Object.assign(window.app, {
 
                     <!-- Ô 2: Số tiền ủng hộ -->
                     <div class="p-3 bg-card rounded-xl border border-border text-center">
-                        <span class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Số tiền ủng hộ</span>
+                        <span class="text-[11px] font-bold text-muted-foreground block mb-1">Số tiền ủng hộ</span>
                         <div class="text-2xl font-bold text-foreground">+${amtStr}</div>
                         <div class="text-[11px] text-muted-foreground mt-1">${dateStr}</div>
                     </div>
 
                     <!-- Ô 3: Lời nhắn -->
                     <div class="text-left">
-                        <span class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-1.5">Lời nhắn gửi</span>
+                        <span class="text-[11px] font-bold text-muted-foreground block mb-1.5">Lời nhắn gửi</span>
                         <div class="p-3 bg-card rounded-xl border border-border text-foreground italic text-xs leading-relaxed">
                             "${safeMsg || 'Đồng hành và tiếp sức duy trì dự án lưu trữ hình ảnh xe buýt Việt Nam hoàn toàn miễn phí.'}"
                         </div>

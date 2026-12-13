@@ -990,9 +990,9 @@ app.map = {
                             <span class="text-base font-bold text-foreground leading-none">${condition}</span>
                         </div>
                         <div class="flex flex-wrap gap-4">
-                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Tầm nhìn</span><span class="font-bold text-sm">${vis}</span></div>
-                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Độ phủ mây</span><span class="font-bold text-sm">${cur.cloud_cover}%</span></div>
-                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground uppercase">Cảm giác</span><span class="font-bold text-sm">${cur.apparent_temperature}°C</span></div>
+                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground">Tầm nhìn</span><span class="font-bold text-sm">${vis}</span></div>
+                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground">Độ phủ mây</span><span class="font-bold text-sm">${cur.cloud_cover}%</span></div>
+                            <div class="flex flex-col"><span class="text-[10px] text-muted-foreground">Cảm giác</span><span class="font-bold text-sm">${cur.apparent_temperature}°C</span></div>
                         </div>
                     </div>
                 `;

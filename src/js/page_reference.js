@@ -710,7 +710,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
 
                         if (exactInfo) {
                             if (exactInfo.is_inactive) {
-                                inactiveBadge = '<span class="bg-black text-white text-[10px] px-2 py-0.5 rounded font-bold border border-black shrink-0 uppercase tracking-widest">Dừng hoạt động</span>';
+                                inactiveBadge = '<span class="bg-black text-white text-[10px] px-2 py-0.5 rounded font-bold border border-black shrink-0">Dừng hoạt động</span>';
                             }
                             if (exactInfo.short_path) {
                                 titleText = `${decodedRoute} (${exactInfo.short_path})`;
@@ -1830,7 +1830,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                         if (matchedSpecials.length > 0) {
                             html += `
                                 <div class="mb-3">
-                                    <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 px-1">Tuyến trạng thái đặc biệt</p>
+                                    <p class="text-[10px] font-bold text-muted-foreground mb-1.5 px-1">Tuyến trạng thái đặc biệt</p>
                                     <div class="grid grid-cols-2 gap-1.5">
                                         ${matchedSpecials.map(r => {
                                             const isSel = curSelected && ((r.route_no || '').toLowerCase() === curSelected || (r.route_name || '').toLowerCase() === curSelected);
@@ -1854,7 +1854,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     const displayLimit = app.route.selectorDisplayLimit || 40;
                     const displayedItems = normalList.slice(0, displayLimit);
 
-                    html += `<div class="mb-2"><p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 px-1">Danh sách tuyến xe (${normalList.length})</p>`;
+                    html += `<div class="mb-2"><p class="text-[10px] font-bold text-muted-foreground mb-1.5 px-1">Danh sách tuyến xe (${normalList.length})</p>`;
 
                     if (normalList.length === 0) {
                         html += `
@@ -3057,7 +3057,7 @@ window.app.routePath = {
             const termLabel = idx === 0 ? ' (Bến đầu)' : (idx === stops.length - 1 ? ' (Bến cuối)' : '');
             marker.bindPopup(`
                 <div class="route-custom-popup p-3 font-sans bg-popover text-popover-foreground rounded-lg border border-border shadow-md">
-                    <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${routeColor};">Điểm dừng #${stopNumber}${termLabel} · ${isFwd ? 'Chiều đi' : 'Chiều về'}</div>
+                    <div class="text-[10px] font-bold" style="color: ${routeColor};">Điểm dừng #${stopNumber}${termLabel} · ${isFwd ? 'Chiều đi' : 'Chiều về'}</div>
                     <div class="text-sm font-bold mt-1 text-foreground">${app.utils.escapeHtml(stop.name || 'Điểm dừng')}</div>
                     <div class="text-[10px] text-muted-foreground mt-1">${stop.lat.toFixed(5)}, ${stop.lng.toFixed(5)}</div>
                 </div>
@@ -3896,7 +3896,7 @@ window.app.routePath = {
 
             marker.bindPopup(`
                 <div class="route-custom-popup p-2.5 font-sans bg-popover text-popover-foreground rounded-lg border border-border shadow-md">
-                    <div class="text-[10px] font-bold uppercase tracking-wider" style="color: ${isWaypoint ? '#a1a1aa' : routeColor};">${badgeTitle}</div>
+                    <div class="text-[10px] font-bold" style="color: ${isWaypoint ? '#a1a1aa' : routeColor};">${badgeTitle}</div>
                     <div class="text-xs font-bold mt-1 text-foreground">${app.utils.escapeHtml(stop.name)}</div>
                     <div class="text-[10px] text-muted-foreground mt-1"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>Kéo thả icon trên map để đổi vị trí</div>
                 </div>

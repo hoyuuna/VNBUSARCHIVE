@@ -418,7 +418,7 @@ Object.assign(window.app, {
                             <div class="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
                                 <div class="bg-card px-4 py-3 flex items-center gap-3 border-b border-border cursor-pointer hover:bg-accent transition" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(g.info.id)}')">
                                     <img src="${app.utils.escapeAttr(app.utils.getProxiedUrl(g.info.url, 'thumb.jpg', 'thumb'))}" class="w-12 h-8 object-cover rounded shadow-sm border border-white">
-                                    <span class="font-bold text-sm text-foreground uppercase">${app.utils.escapeHtml(g.info.license_plate)}</span>
+                                    <span class="font-bold text-sm text-foreground">${app.utils.escapeHtml(g.info.license_plate)}</span>
                                     <span class="text-[10px] text-muted-foreground font-bold ml-auto">${g.comments.length} TƯƠNG TÁC</span>
                                 </div>
                                 <div class="p-3 space-y-2 bg-white/50">
@@ -436,7 +436,7 @@ Object.assign(window.app, {
                                                     ${replyBadge}
                                                 </div>
                                                 <p class="text-xs text-foreground mt-1 mb-1.5 line-clamp-2 leading-relaxed">${app.utils.escapeHtml(c.content)}</p>
-                                                <span class="text-[9px] text-muted-foreground font-bold uppercase"><i class="fa-regular fa-clock mr-1"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
+                                                <span class="text-[9px] text-muted-foreground font-bold"><i class="fa-regular fa-clock mr-1"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
                                             </div>
                                             ${canDelete ? `<button onclick="event.stopPropagation(); app.comments.delete('${safeCid}')" class="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-lg transition shrink-0"><i class="fa-solid fa-trash-can text-sm"></i></button>` : ''}
                                         </div>

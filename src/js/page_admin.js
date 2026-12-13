@@ -371,11 +371,11 @@ Object.assign(window.app, {
                     const btnRgb = document.getElementById(`adm-hist-btn-rgb-${photoId}`);
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
                         } else {
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
                         }
                     }
                     
@@ -611,7 +611,7 @@ Object.assign(window.app, {
                     const isInteriorPhoto = (location || '').trim() === 'Chụp trong xe';
                     if (!app.admin.originalData) app.admin.originalData = {};
                     app.admin.originalData['photo_' + p.id] = { plate: safePlate, operator: op, type: type, route: route, model: model, location: location, isNewVehicle: isNewVehicle, uploaderId: p.uploader_id, takenAt: p.taken_at ? p.taken_at.split('T')[0] : '' };
-                    const tagNew = '<span class="bg-black text-white px-1.5 py-0.5 rounded text-[9px] font-bold ml-1 tracking-wider">MỚI</span>';
+                    const tagNew = '<span class="bg-black text-white px-1.5 py-0.5 rounded text-[9px] font-bold ml-1">MỚI</span>';
                     const opKey = app.utils.cleanText(op || '').trim().toLowerCase();
                     const rawRouteKey = app.utils.cleanText(route || '').trim().toLowerCase();
                     const strippedRouteKey = rawRouteKey.replace(/^tuyến\s+/i, '').trim();
@@ -638,7 +638,7 @@ Object.assign(window.app, {
                                             <span class="font-bold text-sm">${safePlate || ('Ảnh #' + p.id)}</span>
                                             ${plateKey && plateKey !== '---' && !approvedPlateSet.has(plateKey) ? '<span class="badge-xe-moi"><i class="fa-solid fa-sparkles"></i> XE MỚI</span>' : ''}
                                             ${isInteriorPhoto ? `<span id="adm-p-badge-interior-${p.id}" class="badge-noi-that"><i class="fa-solid fa-chair"></i> NỘI THẤT</span>` : ''}
-                                            ${p.suspected_exif_fraud ? '<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold ml-1 tracking-wider whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Nghi ngờ gian lận</span>' : ''}
+                                            ${p.suspected_exif_fraud ? '<span class="bg-red-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold ml-1 whitespace-nowrap"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Nghi ngờ gian lận</span>' : ''}
                                         </div>
                                         <span class="text-xs text-muted-foreground">${safeUsername}</span>
                                     </div>
@@ -656,21 +656,21 @@ Object.assign(window.app, {
                                     <div class="admin-card-body">
                                         ${isQuality ? `
                                             <!-- Bảng đo sáng (Exposure Histogram) -->
-                                            <div class="admin-hist-box border border-black dark:border-white rounded-md p-3 bg-card dark:bg-black">
+                                            <div class="admin-hist-box border border-border rounded-md p-3 bg-card dark:bg-black">
                                                 <div class="flex items-center justify-between gap-2 mb-2">
                                                     <span class="text-[11px] font-bold text-foreground flex items-center gap-1.5 whitespace-nowrap">
                                                         <i class="fa-solid fa-mountain-sun"></i> Bảng đo sáng
                                                     </span>
                                                     <div class="flex items-center gap-1 shrink-0">
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap">Độ sáng</button>
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap">RGB</button>
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap">Độ sáng</button>
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap">RGB</button>
                                                     </div>
                                                 </div>
                                                 <div class="hist-canvas-box relative w-full h-24 bg-card rounded border border-border overflow-hidden flex items-center justify-center">
                                                     <canvas id="adm-hist-canvas-${p.id}" width="512" height="180" class="w-full h-full block"></canvas>
                                                     <div class="absolute inset-0 pointer-events-none flex justify-between px-[25%] opacity-20">
-                                                        <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
-                                                        <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-black dark:border-white"></div>
+                                                        <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-border"></div>
+                                                        <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-border"></div>
                                                     </div>
                                                     <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-background/80 flex items-center justify-center text-xs text-muted-foreground">
                                                         <span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span> Đang phân tích sáng...
@@ -792,7 +792,7 @@ Object.assign(window.app, {
                                         actionButtons += '</div>';
                                         if (p.status === 'pending_info' || p.status === 'pending') {
                                             actionButtons += `<div class="flex mt-2">
-                                                <button onclick="app.admin.requestQualityRecheck('${p.id}', this)" class="w-full bg-black text-white border border-black dark:border-white dark:bg-white dark:text-black py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 dark:hover:bg-accent active:scale-[0.98] transition-colors">Yêu cầu kiểm tra lại chất lượng</button>
+                                                <button onclick="app.admin.requestQualityRecheck('${p.id}', this)" class="w-full bg-black text-white border border-border dark:bg-white dark:text-black py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 dark:hover:bg-accent active:scale-[0.98] transition-colors">Yêu cầu kiểm tra lại chất lượng</button>
                                             </div>`;
                                         }
                                         return actionButtons;
@@ -805,10 +805,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-3x3');
                     if (btn && statusText) {
                         if (app.admin.is3x3Enabled) {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-border rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -829,10 +829,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-ruler');
                     if (btn && statusText) {
                         if (mode === 0) {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         } else {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-black dark:bg-white border border-border rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = mode.toString();
                         }
                     }
@@ -886,10 +886,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-hide-mine');
                     if (btn && statusText) {
                         if (app.admin.isHideMineEnabled) {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-black dark:border-white rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-border rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-black dark:border-white rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -1728,7 +1728,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                             if (app.role === 'manager') {
                                 html += `
                                 <div class="col-span-full mb-6 p-5 bg-red-50 border border-red-200 rounded-lg shadow-sm">
-                                    <h3 class="font-bold text-sm mb-3 text-red-700 uppercase"><i class="fa-solid fa-triangle-exclamation"></i> Quản lý Xóa ảnh trực tiếp</h3>
+                                    <h3 class="font-bold text-sm mb-3 text-red-700"><i class="fa-solid fa-triangle-exclamation"></i> Quản lý Xóa ảnh trực tiếp</h3>
                                     <div class="flex flex-col md:flex-row gap-3">
                                         <input type="text" id="adm-direct-delete-id" placeholder="ID ảnh hoặc Link ảnh..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
                                         <input type="text" id="adm-direct-delete-reason" placeholder="Lý do xóa..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
@@ -1737,7 +1737,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 </div>
                                 `;
                             }
-                            html += '<div class="col-span-full"><h3 class="font-bold text-sm mb-3 uppercase">Danh sách user yêu cầu xóa</h3></div>';
+                            html += '<div class="col-span-full"><h3 class="font-bold text-sm mb-3">Danh sách user yêu cầu xóa</h3></div>';
                             app.adminDeletePage = app.adminDeletePage || 1;
                             const pageSize = 20;
                             const fromRow = (app.adminDeletePage - 1) * pageSize;
@@ -1775,7 +1775,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 return `
                                 <div class="admin-card overflow-visible">
                                     <div class="admin-card-header bg-red-50">
-                                        <span class="font-bold text-xs uppercase text-red-600">YÊU CẦU XÓA</span>
+                                        <span class="font-bold text-xs text-red-600">YÊU CẦU XÓA</span>
                                         <span class="text-xs text-muted-foreground">${username}</span>
                                     </div>
                                     <div class="relative w-full bg-secondary border-y border-border overflow-hidden">
@@ -1941,7 +1941,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     app.admin.originalData['req_' + r.id] = { plate: d.license_plate, operator: d.operator, type: d.type, route: d.route, model: d.model, location: curP.location };
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-blue-600">SỬA THÔNG TIN</span><span class="text-xs text-muted-foreground">${app.utils.cleanText(username)}</span></div>
+                                        <div class="admin-card-header"><span class="font-bold text-xs text-blue-600">SỬA THÔNG TIN</span><span class="text-xs text-muted-foreground">${app.utils.cleanText(username)}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="mb-2 text-xs font-bold text-muted-foreground">Thông tin gốc (Hiện tại):</p>
                                             <div class="space-y-1 mb-4 text-xs opacity-75 border p-2 rounded bg-card">
@@ -2003,7 +2003,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-teal-50"><span class="font-bold text-xs uppercase text-teal-600">CẬP NHẬT TUYẾN</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-teal-50"><span class="font-bold text-xs text-teal-600">CẬP NHẬT TUYẾN</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-route mr-1 text-muted-foreground"></i> ${app.utils.escapeAttr(d.route_name)}</p>
                                             <p class="mb-2 text-xs font-bold text-muted-foreground">Thông tin gốc (Hiện tại):</p>
@@ -2089,7 +2089,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
 
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-teal-50"><span class="font-bold text-xs uppercase text-teal-600">LỘ TRÌNH & ĐIỂM DỪNG</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-teal-50"><span class="font-bold text-xs text-teal-600">LỘ TRÌNH & ĐIỂM DỪNG</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-map-location-dot mr-1 text-teal-600"></i> ${app.utils.escapeAttr(d.route_name)}</p>
                                             
@@ -2127,7 +2127,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     const cType = d.metadata?.vehicle_type || 'bus';
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-teal-50"><span class="font-bold text-xs uppercase text-teal-600">TẠO TUYẾN MỚI</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-teal-50"><span class="font-bold text-xs text-teal-600">TẠO TUYẾN MỚI</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-route mr-1 text-muted-foreground"></i> ${app.utils.escapeAttr(d.route_name)}</p>
                                             <div class="grid grid-cols-2 gap-2 mb-2">
@@ -2189,7 +2189,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 } else if (type === 'delete_route') {
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-red-50"><span class="font-bold text-xs uppercase text-red-600">YÊU CẦU XÓA TUYẾN</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-red-50"><span class="font-bold text-xs text-red-600">YÊU CẦU XÓA TUYẾN</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-triangle-exclamation mr-1 text-red-500"></i> Xóa tuyến: ${app.utils.escapeAttr(d.route_name)}</p>
                                             <div class="p-2.5 bg-card border border-border rounded text-xs leading-relaxed mb-3">
@@ -2257,7 +2257,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <input type="text" id="req-h-plate-${r.id}-${i}" value="${app.utils.escapeAttr(h.plate || '')}" class="admin-input font-bold" oninput="app.utils.formatPlateInput(this)" onchange="app.admin.checkPlateAdmin(this, '${r.id}_${i}', 'req-h')">
                                                 </div>
                                                 <div class="flex flex-col min-w-[120px] flex-1">
-                                                    <label class="text-[10px] text-muted-foreground font-bold mb-1 ml-1 uppercase">Ngày ${dateTag}</label>
+                                                    <label class="text-[10px] text-muted-foreground font-bold mb-1 ml-1">Ngày ${dateTag}</label>
                                                     <input type="text" id="req-h-date-${r.id}-${i}" placeholder="DD/MM/YYYY" maxlength="10" oninput="app.utils.formatDateInput(this)" value="${app.utils.escapeAttr(app.utils.formatDateToDDMMYYYY(h.effective_date) || '')}" class="admin-input font-mono text-center">
                                                 </div>
                                             </div>
@@ -2286,7 +2286,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     details += `</div>`;
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-amber-600">SỬA LỊCH SỬ XE: ${r.license_plate}</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header"><span class="font-bold text-xs text-amber-600">SỬA LỊCH SỬ XE: ${r.license_plate}</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <div class="mb-3 overflow-visible">${details}</div>
                                             <div class="flex gap-2">
@@ -2301,7 +2301,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     app.admin.originalData['req_' + r.id] = { plate: d.license_plate, operator: d.operator, type: d.type, route: d.route, model: d.model };
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header"><span class="font-bold text-xs uppercase text-purple-600">SỬA HỒ SƠ XE: ${r.license_plate}</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header"><span class="font-bold text-xs text-purple-600">SỬA HỒ SƠ XE: ${r.license_plate}</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="mb-2 text-xs font-bold text-muted-foreground">Thông tin gốc (Hiện tại):</p>
                                             <div class="space-y-1 mb-4 text-xs opacity-75 border p-2 rounded bg-card">
@@ -2330,7 +2330,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 } else if (type === 'update_operator_info') {
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-orange-50"><span class="font-bold text-xs uppercase text-orange-600">CẬP NHẬT NHÀ XE</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-orange-50"><span class="font-bold text-xs text-orange-600">CẬP NHẬT NHÀ XE</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-building mr-1 text-muted-foreground"></i> ${app.utils.escapeAttr(d.operator_name)}</p>
                                             <p class="mb-2 text-xs font-bold text-muted-foreground">Thông tin gốc (Hiện tại):</p>
@@ -2362,7 +2362,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <textarea id="req-op-desc-${r.id}" class="admin-input" rows="4">${app.utils.escapeAttr(rawDescReq)}</textarea>
                                                 </div>
                                                 <div class="mb-3 mt-1 flex items-center justify-between bg-red-50 p-2 rounded border border-red-200">
-                                                    <span class="text-xs font-bold text-red-700 uppercase">Đánh dấu đơn vị này đã dừng hoạt động</span>
+                                                    <span class="text-xs font-bold text-red-700">Đánh dấu đơn vị này đã dừng hoạt động</span>
                                                     <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4 self-center">
                                                         <input type="checkbox" id="req-op-inactive-${r.id}" ${isInactiveReq ? 'checked' : ''} class="sr-only peer">
                                                         <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-red-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all shadow-inner"></div>
@@ -2379,7 +2379,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 } else if (type === 'update_model_info') {
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-purple-50"><span class="font-bold text-xs uppercase text-purple-600">CẬP NHẬT DÒNG XE</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-purple-50"><span class="font-bold text-xs text-purple-600">CẬP NHẬT DÒNG XE</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-layer-group mr-1 text-muted-foreground"></i> ${app.utils.escapeAttr(d.model_name)}</p>
                                             <p class="mb-2 text-xs font-bold text-muted-foreground">Thông tin gốc (Hiện tại):</p>
@@ -2406,7 +2406,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 } else {
                                     return `
                                     <div class="admin-card overflow-visible">
-                                        <div class="admin-card-header bg-muted"><span class="font-bold text-xs uppercase text-foreground">YÊU CẦU: ${app.utils.escapeAttr(type || 'KHÁC')}</span><span class="text-xs text-muted-foreground">${username}</span></div>
+                                        <div class="admin-card-header bg-muted"><span class="font-bold text-xs text-foreground">YÊU CẦU: ${app.utils.escapeAttr(type || 'KHÁC')}</span><span class="text-xs text-muted-foreground">${username}</span></div>
                                         <div class="admin-card-body text-xs">
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-file-lines mr-1 text-muted-foreground"></i> ${app.utils.escapeAttr(r.license_plate || r.id)}</p>
                                             <div class="space-y-1 mb-4 text-xs border p-2 rounded bg-card font-mono overflow-auto max-h-40">
@@ -2442,10 +2442,10 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                             app.admin.commentsData.page = 1;
                             content.innerHTML = `
                             <div class="col-span-full">
-                                <h3 class="font-bold mb-4 uppercase tracking-widest text-sm text-foreground">Quản lý bình luận toàn hệ thống</h3>
+                                <h3 class="font-bold mb-4 text-sm text-foreground">Quản lý bình luận toàn hệ thống</h3>
                                 <div class="overflow-x-auto border border-border rounded-md">
                                     <table class="w-full text-left text-sm">
-                                        <thead class="bg-card border-b border-border text-foreground uppercase text-[11px] tracking-wider">
+                                        <thead class="bg-card border-b border-border text-foreground text-[11px]">
                                             <tr>
                                                 <th class="p-3">Thời gian</th>
                                                 <th class="p-3">Người đăng</th>
@@ -2454,7 +2454,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                 <th class="p-3 text-center">Hành động</th>
                                             </tr>
                                         </thead>
-                                        <tbody id="adm-comments-content" class="divide-y divide-gray-200">
+                                        <tbody id="adm-comments-content" class="divide-y divide-border">
                                             <tr><td colspan="5" class="p-4 text-center text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</td></tr>
                                         </tbody>
                                     </table>
@@ -2498,7 +2498,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         </div>
                                         <div class="overflow-x-auto border border-border rounded-md">
                                             <table class="w-full text-left text-sm">
-                                                <thead class="bg-card border-b border-border text-foreground uppercase text-[11px] tracking-wider">
+                                                <thead class="bg-card border-b border-border text-foreground text-[11px]">
                                                     <tr>
                                                         <th class="p-3">Thời gian</th>
                                                         <th class="p-3">Người thực hiện</th>
@@ -2506,7 +2506,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                         <th class="p-3">Chi tiết</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody id="mgr-logs-content" class="divide-y divide-gray-200">
+                                                <tbody id="mgr-logs-content" class="divide-y divide-border">
                                                     <tr><td colspan="4" class="p-4 text-center text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải nhật ký...</td></tr>
                                                 </tbody>
                                             </table>
@@ -2517,7 +2517,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     <div id="mgr-sec-email" class="hidden">
                                         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                             <div class="lg:col-span-1 border border-border rounded-md p-4 flex flex-col h-[500px]">
-                                                <h4 class="font-bold text-sm mb-3 uppercase tracking-wider text-foreground">Chọn người nhận</h4>
+                                                <h4 class="font-bold text-sm mb-3 text-foreground">Chọn người nhận</h4>
                                                 <div class="flex items-center gap-2 mb-3 bg-card border border-border rounded px-2.5 py-1.5">
                                                     <i class="fa-solid fa-magnifying-glass text-muted-foreground text-xs"></i>
                                                     <input type="text" placeholder="Tìm tên, email, role..." class="w-full bg-transparent outline-none text-xs" oninput="app.admin.filterEmailUsers(this.value)">
@@ -2532,7 +2532,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             </div>
                                             <form id="mgr-email-form" onsubmit="app.admin.sendMassEmail(event)" class="lg:col-span-2 border border-border rounded-md p-4 flex flex-col justify-between">
                                                 <div class="space-y-4">
-                                                    <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-2">Soạn thảo nội dung</h4>
+                                                    <h4 class="font-bold text-sm text-foreground mb-2">Soạn thảo nội dung</h4>
                                                     <div>
                                                         <label class="admin-label">Tiêu đề Email <span class="text-red-500">*</span></label>
                                                         <input type="text" id="email-subject" required placeholder="Nhập tiêu đề thông báo..." class="admin-input font-medium" oninput="app.admin.saveEmailDraft()">
@@ -2574,7 +2574,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                          </div>
                                          <div class="overflow-x-auto border border-border rounded-md">
                                              <table class="w-full text-left text-sm">
-                                                 <thead class="bg-card border-b border-border text-foreground uppercase text-[11px] tracking-wider">
+                                                 <thead class="bg-card border-b border-border text-foreground text-[11px]">
                                                      <tr>
                                                          <th class="p-3">Người dùng</th>
                                                          <th class="p-3 text-center">Số ảnh</th>
@@ -2583,7 +2583,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                          <th class="p-3 text-right">Hành động</th>
                                                      </tr>
                                                  </thead>
-                                                 <tbody id="mgr-bans-content" class="divide-y divide-gray-200">
+                                                 <tbody id="mgr-bans-content" class="divide-y divide-border">
                                                      <tr><td colspan="4" class="p-4 text-center text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</td></tr>
                                                  </tbody>
                                              </table>
@@ -2595,7 +2595,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                          <div class="bg-card border border-border rounded-md p-4 mb-6">
                                              <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                                                  <div>
-                                                     <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-1"><i class="fa-solid fa-fingerprint text-purple-600 mr-2"></i>Công cụ Kiểm định Dấu chìm ẩn (Blind Watermark DCT)</h4>
+                                                     <h4 class="font-bold text-sm text-foreground mb-1"><i class="fa-solid fa-fingerprint text-purple-600 mr-2"></i>Công cụ Kiểm định Dấu chìm ẩn (Blind Watermark DCT)</h4>
                                                      <p class="text-xs text-foreground">Trích xuất và xác thực dấu chìm tần số DCT từ ảnh nghi ngờ (hỗ trợ ảnh đã qua nén hoặc chụp lại).</p>
                                                  </div>
                                                  <div class="flex items-center gap-3">
@@ -2680,20 +2680,20 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                              </div>
                                              <div class="lg:col-span-2 space-y-6">
                                                  <div class="border border-border rounded-md p-4 bg-card">
-                                                     <h5 class="font-bold text-xs uppercase tracking-wider text-foreground mb-3">1. Ảnh gốc tải lên</h5>
+                                                     <h5 class="font-bold text-xs text-foreground mb-3">1. Ảnh gốc tải lên</h5>
                                                      <div class="bg-card border border-border rounded-md p-2 flex items-center justify-center min-h-[200px] max-h-[350px] overflow-auto">
                                                          <canvas id="mgr-wm-canvas-src" class="max-w-full h-auto object-contain"></canvas>
                                                      </div>
                                                  </div>
                                                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                      <div class="border border-border rounded-md p-4 bg-card">
-                                                         <h5 class="font-bold text-xs uppercase tracking-wider text-foreground mb-3">2. Phân bố tín hiệu toàn ảnh</h5>
+                                                         <h5 class="font-bold text-xs text-foreground mb-3">2. Phân bố tín hiệu toàn ảnh</h5>
                                                          <div class="bg-card border border-border rounded-md p-2 flex items-center justify-center min-h-[160px]">
                                                              <canvas id="mgr-wm-canvas-full" class="max-w-full h-auto object-contain"></canvas>
                                                          </div>
                                                      </div>
                                                      <div class="border border-border rounded-md p-4 bg-card">
-                                                         <h5 class="font-bold text-xs uppercase tracking-wider text-foreground mb-3">3. Dấu chìm khôi phục (90x60)</h5>
+                                                         <h5 class="font-bold text-xs text-foreground mb-3">3. Dấu chìm khôi phục (90x60)</h5>
                                                          <div class="bg-card border border-border rounded-md p-2 flex items-center justify-center min-h-[160px]">
                                                              <canvas id="mgr-wm-canvas-tile" class="max-w-full h-auto object-contain scale-150"></canvas>
                                                          </div>
@@ -2706,11 +2706,11 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     <!-- TAB: TOAST TUY BIEN (MANAGER) -->
                                     <div id="mgr-sec-toasts" class="hidden">
                                       <div class="bg-card border border-border rounded-md p-4 mb-6">
-                                        <h4 class="font-bold text-sm uppercase tracking-wider text-foreground mb-1"><i class="fa-solid fa-bullhorn text-muted-foreground mr-2"></i>Toast tùy biến</h4>
+                                        <h4 class="font-bold text-sm text-foreground mb-1"><i class="fa-solid fa-bullhorn text-muted-foreground mr-2"></i>Toast tùy biến</h4>
                                         <p class="text-xs text-muted-foreground">Tạo thông báo dạng toast hiển thị cho người dùng khi vào trang. Bật/tắt từng cái, chọn icon, màu và liên kết tùy ý. Có thể bật nhiều toast cùng lúc.</p>
                                       </div>
                                       <div id="ct-form-box" class="border border-border rounded-md p-4 bg-card mb-6">
-                                        <h5 id="ct-form-title" class="font-bold text-xs uppercase tracking-wider text-foreground mb-3">Thêm toast mới</h5>
+                                        <h5 id="ct-form-title" class="font-bold text-xs text-foreground mb-3">Thêm toast mới</h5>
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                           <div><label class="text-xs font-bold text-foreground block mb-1">Tiêu đề *</label><input type="text" id="ct-new-title" class="admin-input" placeholder="Ví dụ: Bảo trì hệ thống"></div>
                                           <div><label class="text-xs font-bold text-foreground block mb-1">Nội dung</label><input type="text" id="ct-new-message" class="admin-input" placeholder="Mô tả ngắn gọn"></div>
@@ -3428,7 +3428,7 @@ app.admin.fetchManagerData('denied');
                             return `<div class="flex gap-4 p-3 bg-card border border-border rounded-lg hover:shadow-md cursor-pointer transition items-start" onclick="app.views.loadDetail('${p.id}')">
                                 ${imgHtml}
                                 <div class="flex flex-col h-24 justify-between overflow-hidden w-full">
-                                    <div><h4 class="font-bold text-sm text-foreground truncate uppercase">${app.utils.cleanText(p.license_plate)}</h4><p class="text-xs text-red-600 font-medium line-clamp-2 mt-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${app.utils.cleanText(p.denial_reason)}</p></div>
+                                    <div><h4 class="font-bold text-sm text-foreground truncate">${app.utils.cleanText(p.license_plate)}</h4><p class="text-xs text-red-600 font-medium line-clamp-2 mt-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${app.utils.cleanText(p.denial_reason)}</p></div>
                                     <div class="text-[10px] text-muted-foreground truncate bg-card p-1.5 rounded">Đăng: <b class="text-foreground">${uploader}</b> | Khóa: <b class="text-red-700">${denier}</b> | ${time}</div>
                                 </div>
                             </div>`;
@@ -3756,7 +3756,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                     <p class="text-xs font-bold text-foreground">${app.utils.escapeHtml(u.username)}</p>
                                     <p class="text-[10px] text-muted-foreground">${app.utils.escapeHtml(u.id)}</p>
                                 </div>
-                                <span class="text-[9px] px-1.5 py-0.5 rounded ${u.role === 'manager' || u.role === 'admin' ? 'bg-red-100 text-red-600' : 'bg-muted text-foreground'} font-bold uppercase">${u.role}</span>
+                                <span class="text-[9px] px-1.5 py-0.5 rounded ${u.role === 'manager' || u.role === 'admin' ? 'bg-red-100 text-red-600' : 'bg-muted text-foreground'} font-bold">${u.role}</span>
                             </label>
                         `;
                         listEl.appendChild(div);
@@ -3928,7 +3928,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                         }
                         html += `<div class="border border-border rounded-lg p-5 bg-card mb-4">
                             <div class="flex justify-between items-center mb-4">
-                                <h3 class="font-bold text-${cfg.color}-600 uppercase text-sm"><i class="fa-solid ${cfg.icon} mr-2"></i>${cfg.title}</h3>
+                                <h3 class="font-bold text-${cfg.color}-600 text-sm"><i class="fa-solid ${cfg.icon} mr-2"></i>${cfg.title}</h3>
                                 <label class="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" id="mt-active-${cfg.id}" class="sr-only peer" ${data.is_active ? 'checked' : ''}>
                                     <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-${cfg.color}-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
@@ -3953,7 +3953,7 @@ if (cbQuality) newSubroles.push('quality_aud');
 
                       html += `<div class="border border-border rounded-lg p-5 bg-card mb-4">
                             <div class="flex justify-between items-center mb-4">
-                                <h3 class="font-bold text-purple-600 uppercase text-sm"><i class="fa-solid fa-clock mr-2"></i>Giờ hoạt động Admin (Kiểm duyệt)</h3>
+                                <h3 class="font-bold text-purple-600 text-sm"><i class="fa-solid fa-clock mr-2"></i>Giờ hoạt động Admin (Kiểm duyệt)</h3>
                                 <label class="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" id="mt-active-admin_ops" class="sr-only peer" ${opsData.is_active ? 'checked' : ''}>
                                     <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-purple-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
@@ -4027,11 +4027,11 @@ if (cbQuality) newSubroles.push('quality_aud');
                                 <div class="font-bold text-sm text-foreground truncate">${app.utils.escapeHtml(t.title)}</div>
                                 <div class="text-xs text-muted-foreground truncate">${app.utils.escapeHtml(t.message || '')}</div>
                                 <div class="text-[11px] text-muted-foreground mt-0.5">
-                                    <span class="font-bold uppercase">${modeLabel}</span> · ${durLabel}${t.link_url ? ` · <i class="fa-solid fa-link"></i> ${app.utils.escapeHtml(t.link_url)}` : ''}
+                                    <span class="font-bold">${modeLabel}</span> · ${durLabel}${t.link_url ? ` · <i class="fa-solid fa-link"></i> ${app.utils.escapeHtml(t.link_url)}` : ''}
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <span class="text-[10px] font-bold uppercase ${t.is_active ? 'text-green-600' : 'text-muted-foreground'}">${t.is_active ? 'Đang bật' : 'Đang tắt'}</span>
+                                <span class="text-[10px] font-bold ${t.is_active ? 'text-green-600' : 'text-muted-foreground'}">${t.is_active ? 'Đang bật' : 'Đang tắt'}</span>
                                 <label class="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" class="sr-only peer" ${t.is_active ? 'checked' : ''} onchange="app.admin.toggleCustomToast('${t.id}', this.checked)">
                                     <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>

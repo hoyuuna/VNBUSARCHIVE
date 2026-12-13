@@ -1710,11 +1710,11 @@ Object.assign(window.app, {
                     const btnRgb = document.getElementById('up-hist-btn-rgb');
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
-                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition";
+                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
                         } else {
-                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black transition";
-                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-black dark:border-white bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition";
+                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
                         }
                     }
 
@@ -4183,7 +4183,7 @@ Object.assign(window.app, {
                             <li><b>Gương chiếu hậu:</b> Dù không tính vào điểm căn mép xe, nhưng gương chiếu hậu vẫn phải hiển thị đầy đủ trong khung hình, không bị cắt mất.</li>
                             <li><b>Khoảng cách:</b> Đảm bảo tổng thể xe không quá gần hoặc quá xa khung hình, góc chụp rõ ràng và thẩm mỹ.</li>
                         </ul>
-                        <p class="text-[11px] font-bold text-red-500 uppercase">HƯỚNG DẪN NÀY CHỈ XUẤT HIỆN 1 LẦN</p>
+                        <p class="text-[11px] font-bold text-red-500">HƯỚNG DẪN NÀY CHỈ XUẤT HIỆN 1 LẦN</p>
                     </div>`,
                     () => {
                         localStorage.setItem('vnbus_ruler_guide_shown', 'true');
@@ -4237,10 +4237,10 @@ Object.assign(window.app, {
             const btn = document.getElementById('btn-crop-toggle-ruler');
             if (btn) {
                 if (mode === 0) {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground border border-black dark:border-white rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
+                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground border border-border rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang</span>`;
                 } else {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-black dark:bg-white text-white dark:text-black border border-black dark:border-white rounded-md hover:bg-gray-800 dark:hover:bg-accent font-bold transition flex items-center justify-center";
+                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-black dark:bg-white text-white dark:text-black border border-border rounded-md hover:bg-gray-800 dark:hover:bg-accent font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang <b class="font-mono font-bold">${mode}</b></span><span class="sm:hidden ml-1 font-mono font-bold text-xs leading-none">${mode}</span>`;
                 }
             }
