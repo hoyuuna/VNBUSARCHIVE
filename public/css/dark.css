@@ -125,7 +125,8 @@ select {
     color: var(--foreground) !important;
 }
 #home-supporters-action-card .text-white { color: var(--primary-foreground) !important; }
-#home-supporters-action-card .text-white\/70 { color: var(--primary-muted) !important; }
+#home-supporters-action-card .text-white\/70,
+#home-supporters-action-card .text-white\/85 { color: var(--primary-muted) !important; }
 #home-supporters-action-card .supporter-action-icon { background-color: var(--surface-subtle) !important; border-color: var(--surface-subtle) !important; }
 #home-supporters-action-card .supporter-action-icon i { color: var(--foreground) !important; }
 #zoom-toolbar button:not(.bg-black):hover { color: var(--muted-foreground) !important; }

@@ -683,16 +683,16 @@ Object.assign(window.app, {
                                                 </div>
                                                 <div id="adm-hist-stats-${p.id}" class="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
                                                     <div class="admin-hist-stat-item px-1 py-1.5 bg-card border border-border rounded">
-                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Độ sáng TB</div>
-                                                        <div id="adm-hist-avg-${p.id}" class="text-xs font-bold text-foreground font-mono">--%</div>
+                                                        <div class="text-[10px] text-muted-foreground font-medium whitespace-nowrap">Độ sáng TB</div>
+                                                        <div id="adm-hist-avg-${p.id}" class="text-xs font-semibold text-foreground font-mono">--%</div>
                                                     </div>
                                                     <div class="admin-hist-stat-item px-1 py-1.5 bg-card border border-border rounded">
-                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Cháy tối</div>
-                                                        <div id="adm-hist-shadow-${p.id}" class="text-xs font-bold text-foreground font-mono">--%</div>
+                                                        <div class="text-[10px] text-muted-foreground font-medium whitespace-nowrap">Cháy tối</div>
+                                                        <div id="adm-hist-shadow-${p.id}" class="text-xs font-semibold text-foreground font-mono">--%</div>
                                                     </div>
                                                     <div class="admin-hist-stat-item px-1 py-1.5 bg-card border border-border rounded">
-                                                        <div class="text-[9px] text-muted-foreground uppercase font-bold whitespace-nowrap tracking-tight">Cháy sáng</div>
-                                                        <div id="adm-hist-high-${p.id}" class="text-xs font-bold text-foreground font-mono">--%</div>
+                                                        <div class="text-[10px] text-muted-foreground font-medium whitespace-nowrap">Cháy sáng</div>
+                                                        <div id="adm-hist-high-${p.id}" class="text-xs font-semibold text-foreground font-mono">--%</div>
                                                     </div>
                                                 </div>
                                                 <div id="adm-hist-diag-${p.id}" class="mt-2 text-center text-[11px] font-bold text-foreground"></div>
@@ -710,7 +710,7 @@ Object.assign(window.app, {
                                             <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>" class="hidden" onerror="app.admin.renderHistogram('${app.utils.escapeJsAttr(p.id)}', '${app.utils.escapeJsAttr(p.url)}')">
                                         ` : `
                                             <div class="grid grid-cols-2 gap-2 mb-2">
-                                                <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${safePlate}" class="admin-input transition-all" oninput="app.utils.formatPlateInput(this)" onchange="app.admin.checkPlateAdmin(this, '${p.id}', 'photo')"></div>
+                                                <div><span class="admin-label">Biển số</span><input type="text" id="adm-p-plate-${p.id}" value="${safePlate}" class="admin-input transition-colors" oninput="app.utils.formatPlateInput(this)" onchange="app.admin.checkPlateAdmin(this, '${p.id}', 'photo')"></div>
                                                 <div>
                                                     <span class="admin-label">Đơn vị${isNewOp ? tagNew : ''}</span>
                                                     <div class="relative">
@@ -779,20 +779,20 @@ Object.assign(window.app, {
                                             </div>`;
                                         } else {
                                             if (canApprove) {
-                                                actionButtons += `<button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-transparent border-0 p-0 hover:opacity-80 active:scale-90 transition-all duration-200 flex justify-center items-center"><img src="/media/umazing.png" alt="DUYỆT" class="h-[52px] w-auto object-contain"></button>`;
+                                                actionButtons += `<button onclick="app.admin.approvePhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-transparent border-0 p-0 hover:opacity-80 active:scale-90 transition-colors duration-200 flex justify-center items-center"><img src="/media/umazing.png" alt="DUYỆT" class="h-[52px] w-auto object-contain"></button>`;
                                             } else {
                                                 actionButtons += `<div class="flex-1 bg-muted text-muted-foreground text-xs font-bold rounded text-center border border-border cursor-not-allowed flex items-center justify-center min-h-[52px]">
                                                     <i class="fa-solid fa-lock mr-1"></i> Không tự duyệt
                                                 </div>`;
                                             }
                                             if (canDeny) {
-                                                actionButtons += `<button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-transparent border-0 p-0 hover:opacity-80 active:scale-90 transition-all duration-200 flex justify-center items-center"><img src="/media/not-umazing.png" alt="TỪ CHỐI" class="h-[52px] w-auto object-contain"></button>`;
+                                                actionButtons += `<button onclick="app.admin.denyPhoto('${p.id}', '${p.uploader_id}', this)" class="flex-1 bg-transparent border-0 p-0 hover:opacity-80 active:scale-90 transition-colors duration-200 flex justify-center items-center"><img src="/media/not-umazing.png" alt="TỪ CHỐI" class="h-[52px] w-auto object-contain"></button>`;
                                             }
                                         }
                                         actionButtons += '</div>';
                                         if (p.status === 'pending_info' || p.status === 'pending') {
                                             actionButtons += `<div class="flex mt-2">
-                                                <button onclick="app.admin.requestQualityRecheck('${p.id}', this)" class="w-full bg-black text-white border border-black dark:border-white dark:bg-white dark:text-black py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 dark:hover:bg-accent active:scale-[0.98] transition-all">Yêu cầu kiểm tra lại chất lượng</button>
+                                                <button onclick="app.admin.requestQualityRecheck('${p.id}', this)" class="w-full bg-black text-white border border-black dark:border-white dark:bg-white dark:text-black py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 dark:hover:bg-accent active:scale-[0.98] transition-colors">Yêu cầu kiểm tra lại chất lượng</button>
                                             </div>`;
                                         }
                                         return actionButtons;
@@ -1262,7 +1262,7 @@ Object.assign(window.app, {
                     const badge = document.getElementById('vnb-admin-badge');
                     if (!badge) return;
                     if (total > 0) {
-                        badge.textContent = total > 9 ? '9+ chờ!' : `${total} chờ!`;
+                        badge.textContent = total > 9 ? '9+ chờ' : `${total} chờ`;
                         badge.classList.remove('hidden');
                     } else {
                         badge.textContent = '';
@@ -1955,7 +1955,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             </div>
                                             <p class="mb-2 font-bold text-red-500">[MỚI] Yêu cầu cập nhật thành:</p>
                                             <div class="grid grid-cols-2 gap-2 mb-2">
-                                                <div><span class="admin-label">BKS ${d.license_plate !== curV.license_plate ? tagNew : ''}</span><input type="text" id="req-plate-${r.id}" value="${app.utils.escapeAttr(d.license_plate)}" class="admin-input font-bold transition-all" oninput="app.utils.formatPlateInput(this)" onchange="app.admin.checkPlateAdmin(this, '${r.id}', 'req')"></div>
+                                                <div><span class="admin-label">BKS ${d.license_plate !== curV.license_plate ? tagNew : ''}</span><input type="text" id="req-plate-${r.id}" value="${app.utils.escapeAttr(d.license_plate)}" class="admin-input font-bold transition-colors" oninput="app.utils.formatPlateInput(this)" onchange="app.admin.checkPlateAdmin(this, '${r.id}', 'req')"></div>
                                                 <div>
                                                     <span class="admin-label">Đơn vị ${d.operator !== curP.operator ? tagNew : ''}</span>
                                                     <div class="relative">
@@ -3644,7 +3644,7 @@ const isQualityAud = subroles.includes('quality_aud');
                                 </span>
                             </label>
                             <div id="subrole-vvcc-link-wrapper" class="${isVvcc ? '' : 'hidden'} pl-6 mt-1">
-                                <input type="text" id="subrole-vvcc-link" placeholder="Nhập Link Kênh (Youtube, Tiktok...)" value="${app.utils.escapeHtml(vvccLink)}" class="w-full bg-card border border-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-black focus:border-ring outline-none transition-all shadow-inner text-foreground">
+                                <input type="text" id="subrole-vvcc-link" placeholder="Nhập Link Kênh (Youtube, Tiktok...)" value="${app.utils.escapeHtml(vvccLink)}" class="w-full bg-card border border-border rounded-lg p-2 text-xs focus:ring-1 focus:ring-black focus:border-ring outline-none transition-colors shadow-inner text-foreground">
                             </div>
                         </div>
                     `;

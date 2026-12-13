@@ -49,13 +49,13 @@ Object.assign(window.app, {
                     const contentModel = document.getElementById('op-tab-content-model');
                     const contentRoute = document.getElementById('op-tab-content-route');
                     if (tab === 'model') {
-                        btnModel.className = "px-4 py-2 font-bold text-sm bg-black text-white rounded-md whitespace-nowrap transition-all shadow-sm";
-                        btnRoute.className = "px-4 py-2 font-bold text-sm bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground rounded-md whitespace-nowrap transition-all";
+                        btnModel.className = "px-4 py-2 font-bold text-sm bg-black text-white rounded-md whitespace-nowrap transition-colors shadow-sm";
+                        btnRoute.className = "px-4 py-2 font-bold text-sm bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground rounded-md whitespace-nowrap transition-colors";
                         contentModel.classList.remove('hidden');
                         contentRoute.classList.add('hidden');
                     } else {
-                        btnRoute.className = "px-4 py-2 font-bold text-sm bg-black text-white rounded-md whitespace-nowrap transition-all shadow-sm";
-                        btnModel.className = "px-4 py-2 font-bold text-sm bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground rounded-md whitespace-nowrap transition-all";
+                        btnRoute.className = "px-4 py-2 font-bold text-sm bg-black text-white rounded-md whitespace-nowrap transition-colors shadow-sm";
+                        btnModel.className = "px-4 py-2 font-bold text-sm bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground rounded-md whitespace-nowrap transition-colors";
                         contentRoute.classList.remove('hidden');
                         contentModel.classList.add('hidden');
                     }

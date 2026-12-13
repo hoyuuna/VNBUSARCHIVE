@@ -220,7 +220,7 @@ Object.assign(window.app, {
                          btn.type = 'button';
                          btn.dataset.loc = loc;
                          
-                         let classes = 'flex items-center gap-1.5 bg-card border border-border hover:bg-accent text-foreground text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-all duration-200 ease-out active:scale-95 select-none max-w-[260px] origin-center';
+                         let classes = 'flex items-center gap-1.5 bg-card border border-border hover:bg-accent text-foreground text-[11px] font-bold px-2.5 py-1.5 rounded-md transition-colors duration-200 ease-out active:scale-95 select-none max-w-[260px] origin-center';
                          if (app.upload.pendingPopLoc === loc) {
                              classes += ' scale-0 opacity-0';
                          } else {
@@ -335,7 +335,7 @@ Object.assign(window.app, {
                         document.getElementById('up-type').value = '';
                         [btnBus, btnCoach].forEach(btn => {
                             if(btn) {
-                                btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-all duration-200 group relative";
+                                btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-gray-400 hover:shadow-md transition-colors duration-200 group relative";
                                 const iconBg = btn.querySelector('.icon-bg');
                                 if (iconBg) {
                                     iconBg.classList.remove('bg-white/20', 'border-white/30');
@@ -1247,7 +1247,7 @@ Object.assign(window.app, {
                     const btnBus = document.getElementById('btn-type-bus');
                     const btnCoach = document.getElementById('btn-type-coach');
                     [btnBus, btnCoach].forEach(btn => {
-                        btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-ring transition-all duration-200 group relative" + (app.vehicleLocked ? " opacity-60 cursor-not-allowed" : "");
+                        btn.className = "cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-ring transition-colors duration-200 group relative" + (app.vehicleLocked ? " opacity-60 cursor-not-allowed" : "");
                         const iconBg = btn.querySelector('.icon-bg');
                         iconBg.classList.remove('bg-white/20');
                         iconBg.classList.add('bg-muted');
@@ -1258,7 +1258,7 @@ Object.assign(window.app, {
                         p.classList.add('text-muted-foreground');
                     });
                     const activeBtn = type === 'bus' ? btnBus : btnCoach;
-                    activeBtn.className = "cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-sm transition-all duration-200" + (app.vehicleLocked ? " opacity-80 cursor-not-allowed" : "");
+                    activeBtn.className = "cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-sm transition-colors duration-200" + (app.vehicleLocked ? " opacity-80 cursor-not-allowed" : "");
                     const iconActiveBg = activeBtn.querySelector('.icon-bg');
                     iconActiveBg.classList.remove('bg-muted');
                     iconActiveBg.classList.add('bg-white/20');
@@ -4515,8 +4515,8 @@ Object.assign(window.app, {
                     const btnSystem = document.getElementById('set-theme-btn-system');
                     if (!btnLight || !btnDark) return;
 
-                    const active = 'theme-option cursor-pointer border border-black bg-black text-white rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2';
-                    const inactive = 'theme-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-5 shadow-sm transition-all duration-200 flex flex-col items-center justify-center gap-2';
+                    const active = 'theme-option cursor-pointer border border-black bg-black text-white rounded-xl p-5 shadow-sm transition-colors duration-200 flex flex-col items-center justify-center gap-2';
+                    const inactive = 'theme-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-5 shadow-sm transition-colors duration-200 flex flex-col items-center justify-center gap-2';
 
                     const cur = app.preference.theme;
                     btnLight.className = cur === 'light' ? active : inactive;
@@ -4548,12 +4548,12 @@ select: (val) => {
                             const p = btn.querySelector('.pref-desc');
                             const layoutCls = prefix === 'set-pref-btn-' ? 'flex sm:flex-col items-start gap-2.5' : 'flex items-start gap-3';
                             if (app.preference.tempSelection === type) {
-                                btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-sm transition-all duration-200 ${layoutCls}`;
+                                btn.className = `pref-option cursor-pointer border border-black bg-black text-white rounded-xl p-4 shadow-sm transition-colors duration-200 ${layoutCls}`;
                                 iconBg.classList.replace('bg-muted', 'bg-card'); iconBg.classList.add('text-foreground');
                                 iconBg.classList.replace('border-transparent', 'border-black');
                                 if (p) p.classList.replace('text-muted-foreground', 'text-gray-300');
                             } else {
-                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-ring transition-all duration-200 ${layoutCls}`;
+                                btn.className = `pref-option cursor-pointer border border-border bg-card text-foreground rounded-xl p-4 shadow-sm hover:border-ring transition-colors duration-200 ${layoutCls}`;
                                 iconBg.classList.replace('bg-card', 'bg-muted'); iconBg.classList.remove('text-foreground');
                                 iconBg.classList.replace('border-black', 'border-transparent');
                                 if (p) p.classList.replace('text-gray-300', 'text-muted-foreground');

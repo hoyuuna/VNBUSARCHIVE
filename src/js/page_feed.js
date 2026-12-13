@@ -307,9 +307,9 @@ Object.assign(window.app, {
                                  onload="app.utils.handleImgLoad(this)"
                                  onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
                                  class="absolute inset-0 w-full h-full object-cover object-center block transition-opacity duration-200 opacity-0 z-10">
-                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
-                                <p class="text-white/80 text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
+                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-6 pt-16 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
+                                <p class="text-white font-semibold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
+                                <p class="text-white/85 text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
                             </div>
                         `;
                         heroMain.onclick = () => app.views.loadDetail(main.id);
@@ -329,9 +329,9 @@ Object.assign(window.app, {
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${i})"
                                          class="absolute inset-0 w-full h-full object-cover transition-opacity duration-200 opacity-0 z-10">
-                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                        <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
-                                        <p class="text-white/80 text-[11px] truncate leading-none font-medium hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
+                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
+                                        <p class="text-white font-semibold text-xs truncate leading-tight hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
+                                        <p class="text-white/85 text-[11px] truncate leading-tight font-medium hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
                                     </div>
                                 </div>`;
                         }
@@ -1124,7 +1124,7 @@ Object.assign(window.app, {
                     grid.style.opacity = '1';
                     grid.style.pointerEvents = 'auto';
                     grid.innerHTML = photos.map(p => {
-                        let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-all duration-300 max-w-[calc(100%-1rem)] inline-flex";
+                        let footerStyleClasses = "absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border pl-1.5 pr-2.5 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium transition-colors duration-300 max-w-[calc(100%-1rem)] inline-flex";
                         let cardStyleClasses = "profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:border-ring transition-colors";
                         let textHtml = `<span class="block truncate">${app.utils.cleanText(app.utils.displayPlate(p.license_plate))}</span>`;
                         

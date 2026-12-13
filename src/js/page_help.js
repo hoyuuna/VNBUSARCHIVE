@@ -166,7 +166,7 @@ Object.assign(window.app, {
                     const grid = document.getElementById('policy-grid');
                     if (!grid) return;
                     grid.innerHTML = app.help.policies.map(p => `
-                        <div onclick="app.utils.navigate('/${p.slug}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-all cursor-pointer flex flex-col h-full group">
+                        <div onclick="app.utils.navigate('/${p.slug}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-colors cursor-pointer flex flex-col h-full group">
                             <div class="help-icon-circle w-10 h-10 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-base mb-4 shrink-0 group-hover:bg-black group-hover:text-white transition-colors">
                                 <i class="fa-solid ${p.icon}"></i>
                             </div>
@@ -198,7 +198,7 @@ Object.assign(window.app, {
                         container.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground font-medium">Chưa có bài viết hướng dẫn nào.</div>';
                     } else {
                         container.innerHTML = app.help.data.map(item => `
-                            <div onclick="app.utils.navigate('/help/${app.utils.escapeJsAttr(item.id)}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-all cursor-pointer flex flex-col h-full group">
+                            <div onclick="app.utils.navigate('/help/${app.utils.escapeJsAttr(item.id)}')" class="bg-card border border-border rounded-xl p-5 hover:shadow-md hover:border-ring transition-colors cursor-pointer flex flex-col h-full group">
                                 <h3 class="font-bold text-base text-foreground mb-2 line-clamp-2 transition-colors">${app.utils.escapeHtml(item.title)}</h3>
                                 <p class="text-xs text-muted-foreground line-clamp-3 mb-5 flex-1 leading-relaxed">${app.utils.escapeHtml(app.utils.stripMarkdown(item.summary))}</p>
                                 <div class="flex items-center gap-2 mt-auto pt-2">
@@ -266,7 +266,7 @@ Object.assign(window.app, {
                                 const level = parseInt(heading.tagName.substring(1));
                                 if (level === 3) li.classList.add('pl-4', 'text-[13px]', 'text-foreground');
                                 else if (level === 4) li.classList.add('pl-8', 'text-[12px]', 'text-muted-foreground');
-                                li.innerHTML = `<a href="javascript:void(0)" onclick="app.help.scrollToHeading('${targetId}')" class="hover:text-foreground hover:underline transition-all flex items-start gap-2 leading-snug">
+                                li.innerHTML = `<a href="javascript:void(0)" onclick="app.help.scrollToHeading('${targetId}')" class="hover:text-foreground hover:underline transition-colors flex items-start gap-2 leading-snug">
                                     <span class="text-foreground opacity-40 mt-[3px] shrink-0"><i class="fa-solid fa-angle-right text-[10px]"></i></span> 
                                     <span>${heading.innerText}</span>
                                 </a>`;
@@ -869,9 +869,9 @@ Object.assign(window.app, {
                 if (box) {
                     const isDisabledAccount = (m === 'account_email' && (!app.user || !app.user.email));
                     if (m === method) {
-                        box.className = "cursor-pointer bg-black text-white border-black border-2 rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none' : '');
+                        box.className = "cursor-pointer bg-black text-white border-black border-2 rounded-xl p-3 text-center transition-colors shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none' : '');
                     } else {
-                        box.className = "cursor-pointer bg-card text-foreground border-border border hover:border-ring rounded-xl p-3 text-center transition-all shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none bg-muted border-border text-muted-foreground' : '');
+                        box.className = "cursor-pointer bg-card text-foreground border-border border hover:border-ring rounded-xl p-3 text-center transition-colors shadow-sm flex flex-col items-center justify-center " + (isDisabledAccount ? 'opacity-50 pointer-events-none bg-muted border-border text-muted-foreground' : '');
                     }
                 }
             });
@@ -1521,7 +1521,7 @@ Object.assign(window.app, {
                     : defaultAv;
 
                 accountBoxHtml = `
-                    <div onclick="app.ui.closeAlert(); app.utils.navigate('/user/${encodeURIComponent(item.username)}')" class="supporter-modal-user-box cursor-pointer flex items-center gap-3 p-3 bg-card hover:bg-accent rounded-xl border border-border hover:border-ring transition-all text-left" title="Xem trang cá nhân của ${safeName}">
+                    <div onclick="app.ui.closeAlert(); app.utils.navigate('/user/${encodeURIComponent(item.username)}')" class="supporter-modal-user-box cursor-pointer flex items-center gap-3 p-3 bg-card hover:bg-accent rounded-xl border border-border hover:border-ring transition-colors text-left" title="Xem trang cá nhân của ${safeName}">
                         <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border overflow-hidden">
                             <img src="${finalAv}" alt="${safeName}" onerror="this.src='${defaultAv}'" class="w-full h-full object-cover">
                         </div>
@@ -1720,23 +1720,23 @@ Object.assign(window.app, {
                     const subMsg = item.message ? app.utils.escapeHtml(item.message) : '';
 
                     cards.push(`
-                        <div class="${cursorClass} transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring" ${clickAttr} ${tooltipAttr}>
+                        <div class="${cursorClass} transition-colors duration-150 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring" ${clickAttr} ${tooltipAttr}>
                             ${iconOrAvatarHtml}
                             <div class="flex-1 min-w-0 flex flex-col justify-center">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="truncate font-bold text-foreground text-sm leading-tight">${safeName}</span>
-                                    <span class="text-xs font-extrabold text-foreground shrink-0">+${amtStr}</span>
+                                    <span class="truncate font-semibold text-foreground text-sm leading-tight">${safeName}</span>
+                                    <span class="text-xs font-semibold text-foreground shrink-0 tabular-nums">+${amtStr}</span>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-0.5">
-                                    <span class="block text-muted-foreground text-xs tracking-wide truncate">${subMsg || 'Đồng hành cùng dự án'}</span>
-                                    <span class="text-[11px] text-muted-foreground shrink-0">${dateStr}</span>
+                                    <span class="block text-muted-foreground text-xs truncate">${subMsg || 'Đồng hành cùng dự án'}</span>
+                                    <span class="text-[11px] text-muted-foreground shrink-0 tabular-nums">${dateStr}</span>
                                 </div>
                             </div>
                         </div>
                     `);
                 } else {
                     cards.push(`
-                        <div class="transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm opacity-60">
+                        <div class="transition-colors duration-300 relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm opacity-60">
                             <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0 border border-border mr-3">
                                 <i class="fa-solid fa-heart text-foreground text-xs"></i>
                             </div>
@@ -1765,13 +1765,13 @@ Object.assign(window.app, {
 
             if (includeActionCard) {
                 cards.push(`
-                    <div id="home-supporters-action-card" onclick="app.utils.navigate('/support-us')" class="cursor-pointer transition-all duration-300 relative flex flex-row items-center p-3 text-left bg-black text-white rounded-xl border border-black shadow-sm hover:bg-gray-900 group">
-                        <div class="supporter-action-icon w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0 border border-white/20 transition mr-3">
+                    <div id="home-supporters-action-card" onclick="app.utils.navigate('/support-us')" class="cursor-pointer transition-colors duration-150 relative flex flex-row items-center p-3 text-left bg-black text-white rounded-xl border border-black shadow-sm group">
+                        <div class="supporter-action-icon w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0 border border-white/20 transition-colors mr-3">
                             <i class="fa-solid fa-heart text-white text-xs"></i>
                         </div>
                         <div class="flex-1 min-w-0 flex flex-col justify-center">
-                            <span class="truncate font-bold text-white text-sm leading-tight">Tôi cũng muốn ủng hộ!</span>
-                            <span class="block text-white/70 text-xs tracking-wide w-full truncate mt-0.5">Tiếp sức duy trì dự án</span>
+                            <span class="truncate font-semibold text-white text-sm leading-tight">Tôi cũng muốn ủng hộ</span>
+                            <span class="block text-white/85 text-xs w-full truncate mt-0.5">Tiếp sức duy trì dự án</span>
                         </div>
                     </div>
                 `);
@@ -1881,7 +1881,7 @@ Object.assign(window.app, {
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-muted-foreground font-medium">Số tiền:</span>
-                        <span class="font-extrabold text-sm text-foreground">+${amtStr}</span>
+                        <span class="font-semibold text-sm text-foreground">+${amtStr}</span>
                     </div>
                     <div class="flex justify-between items-center">
                         <span class="text-muted-foreground font-medium">Trạng thái:</span>
@@ -1894,7 +1894,7 @@ Object.assign(window.app, {
                     ${safeMsg ? `
                     <div class="mt-2 text-left">
                         <span class="text-muted-foreground font-medium block mb-1">Lời nhắn:</span>
-                        <div class="bg-card p-2.5 rounded border border-border text-foreground italic text-xs">
+                        <div class="bg-card p-2.5 rounded border border-border text-foreground text-xs">
                             "${safeMsg}"
                         </div>
                     </div>` : ''}
