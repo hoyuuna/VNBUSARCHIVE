@@ -235,22 +235,20 @@ Object.assign(window.app, {
                         if (fileInput && fileInput.disabled) return;
                         dragCounter++;
                         if (dragCounter === 1) {
-                            dropZone.style.backgroundColor = '#eff6ff';
-                            dropZone.style.borderColor = '#3b82f6';
-                            dropZone.style.color = '#1e40af';
-                            dropZone.style.transform = 'scale(1.03)';
-                            dropZone.style.boxShadow = '0 25px 50px -12px rgba(59, 130, 246, 0.3)';
-                            dropZone.style.transition = 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                            dropZone.style.backgroundColor = 'var(--accent)';
+                            dropZone.style.borderColor = 'var(--ring)';
+                            dropZone.style.color = 'var(--foreground)';
+                            dropZone.style.boxShadow = 'var(--ring-shadow)';
+                            dropZone.style.transition = 'background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease';
                             const icon = dropZone.querySelector('i');
                             const iconContainer = dropZone.querySelector('.w-16');
                             if (icon) {
-                                icon.classList.add('animate-bounce');
-                                icon.style.color = '#000000'; 
+                                icon.style.color = 'var(--foreground)';
                             }
                             if (iconContainer) {
-                                iconContainer.style.backgroundColor = '#ffffff'; 
-                                iconContainer.style.border = 'none';            
-                                iconContainer.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)'; 
+                                iconContainer.style.backgroundColor = 'var(--card)';
+                                iconContainer.style.borderColor = 'var(--border-control-hover)';
+                                iconContainer.style.boxShadow = 'var(--shadow-sm)';
                             }
                         }
                     });
@@ -258,17 +256,15 @@ Object.assign(window.app, {
                         dropZone.style.backgroundColor = '';
                         dropZone.style.borderColor = '';
                         dropZone.style.color = '';
-                        dropZone.style.transform = '';
                         dropZone.style.boxShadow = '';
                         const icon = dropZone.querySelector('i');
                         const iconContainer = dropZone.querySelector('.w-16');
                         if (icon) {
-                            icon.classList.remove('animate-bounce');
                             icon.style.color = '';
                         }
                         if (iconContainer) {
                             iconContainer.style.backgroundColor = '';
-                            iconContainer.style.border = '';
+                            iconContainer.style.borderColor = '';
                             iconContainer.style.boxShadow = '';
                         }
                     };

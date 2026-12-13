@@ -306,7 +306,7 @@ Object.assign(window.app, {
                             <img fetchpriority="high" decoding="async" src="${app.utils.getProxiedUrl(main.url, 'main.jpg', 'full')}"
                                  onload="app.utils.handleImgLoad(this)"
                                  onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
-                                 class="absolute inset-0 w-full h-full object-cover object-center block transition-all duration-700 opacity-0 group-hover:scale-[1.02] z-10">
+                                 class="absolute inset-0 w-full h-full object-cover object-center block transition-opacity duration-200 opacity-0 z-10">
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 pt-14 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
                                 <p class="text-white font-bold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
                                 <p class="text-white/80 text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
@@ -328,7 +328,7 @@ Object.assign(window.app, {
                                     <img decoding="async" src="${app.utils.getProxiedUrl(p.url, 'sub.jpg', 'thumb')}"
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${i})"
-                                         class="absolute inset-0 w-full h-full object-cover transition-all duration-500 opacity-0 group-hover:scale-[1.02] z-10">
+                                         class="absolute inset-0 w-full h-full object-cover transition-opacity duration-200 opacity-0 z-10">
                                     <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
                                         <p class="text-white font-bold text-xs tracking-tight truncate leading-none hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
                                         <p class="text-white/80 text-[11px] truncate leading-none font-medium hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
@@ -353,7 +353,7 @@ Object.assign(window.app, {
                     if (app.homeTotalPages > 1) {
                         const btnContainer = document.getElementById('load-more-container');
                         btnContainer.classList.remove('hidden');
-                        btnContainer.innerHTML = `<button id="btn-home-load-more" onclick="app.views.loadMorePhotos()" class="bg-card border border-border text-foreground px-6 py-2.5 text-sm font-bold rounded-md hover:bg-accent hover:border-gray-400 transition shadow-sm">Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i></button>`;
+                        btnContainer.innerHTML = `<button id="btn-home-load-more" onclick="app.views.loadMorePhotos()" class="bg-card border border-border text-foreground px-6 py-2.5 text-sm font-medium rounded-md hover:bg-accent hover:border-ring transition-colors shadow-sm">Xem thêm <i class="fa-solid fa-chevron-down ml-1"></i></button>`;
                     } else {
                         document.getElementById('load-more-container').classList.add('hidden');
                     }
@@ -432,21 +432,21 @@ Object.assign(window.app, {
                         const prevMilestone = targetMilestone - 5000;
                         const progressPercent = isAchieved ? 100 : Math.min(100, Math.max(0, ((totalPhotos - prevMilestone) / (targetMilestone - prevMilestone)) * 100));
                         banner.innerHTML = `
-                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3.5">
-                                <span class="font-extrabold text-foreground text-sm md:text-base tracking-tight">
-                                    Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh${isAchieved ? ' 🎉' : ''}
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
+                                <span class="font-semibold text-foreground text-sm md:text-base tracking-tight">
+                                    Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh
                                 </span>
-                                <span class="font-bold text-base md:text-lg tracking-tight" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));">
-                                    ${totalPhotos.toLocaleString('vi-VN')}/${targetMilestone.toLocaleString('vi-VN')}
+                                <span class="font-semibold text-sm md:text-base text-foreground tabular-nums">
+                                    ${totalPhotos.toLocaleString('vi-VN')} / ${targetMilestone.toLocaleString('vi-VN')}
                                 </span>
                             </div>
-                            <div class="w-full bg-muted border border-border rounded-full mb-4 overflow-hidden shadow-inner flex items-center" style="height: 14px;">
-                                <div class="rounded-full transition-all duration-1000" style="height: 100%; width: ${progressPercent}%; background: linear-gradient(to right, #ff9005, #ff0000); min-width: 6px;"></div>
+                            <div class="w-full bg-muted border border-border rounded-full mb-4 overflow-hidden flex items-center h-2.5">
+                                <div class="rounded-full bg-primary transition-[width] duration-500 ease-out h-full" style="width: ${progressPercent}%; min-width: 6px;"></div>
                             </div>
                             <div class="flex justify-start sm:justify-end">
-                                <button onclick="app.utils.navigate('/upload')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-black text-white font-bold text-sm rounded-lg hover:bg-gray-800 transition shadow-md group">
-                                    <i class="fa-solid fa-cloud-arrow-up text-white group-hover:-translate-y-0.5 transition-transform"></i>
-                                    ${isAchieved ? `<span>Đóng góp ngay</span>` : `<span>Đóng góp ngay, còn lại <span class="font-bold" style="background: linear-gradient(to right, #ff9005, #ff0000); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">${remaining.toLocaleString('vi-VN')}</span> ảnh</span>`}
+                                <button onclick="app.utils.navigate('/upload')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-black text-white font-medium text-sm rounded-md transition-colors shadow-sm">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    ${isAchieved ? `<span>Đóng góp ngay</span>` : `<span>Đóng góp ngay · còn ${remaining.toLocaleString('vi-VN')} ảnh</span>`}
                                 </button>
                             </div>
                         `;
@@ -625,7 +625,7 @@ Object.assign(window.app, {
                                      onload="app.utils.handleImgLoad(this)"
                                      onerror="app.utils.handleImgError(this)"
                                      alt="Xe buýt ${safePlate}"
-                                     class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:scale-[1.02] transition-all duration-500">
+                                     class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200">
                                 <div class="img-error absolute inset-0 hidden flex-col items-center justify-center p-4 text-center bg-red-50/50">
                                     <i class="fa-solid fa-image-slash text-red-400 text-2xl mb-1"></i>
                                     <span class="text-[10px] font-bold text-red-500 leading-tight">Ảnh hiện không thể<br>được tải</span>
@@ -633,8 +633,8 @@ Object.assign(window.app, {
                             </div>
                             <div class="pt-3 px-1.5 pb-1 flex-1 flex flex-col justify-between">
                                 <div>
-                                    <div class="font-bold text-sm text-foreground">${safePlate}</div>
-                                    <div class="text-xs text-foreground font-semibold truncate">${safeOp}</div>
+                                    <div class="font-semibold text-sm text-foreground">${safePlate}</div>
+                                    <div class="text-xs text-muted-foreground font-medium truncate">${safeOp}</div>
                                 </div>
                                 <div class="text-[10px] text-muted-foreground mt-2 flex justify-between">
                                     <span class="truncate pr-2">${safeUser}</span>
@@ -1473,8 +1473,8 @@ Object.assign(window.app, {
                         const p = item.photos;
                         return `
                         <div class="profile-photo-item cursor-pointer group relative bg-muted rounded-md overflow-hidden border border-border shadow-sm hover:border-ring transition-colors" onclick="app.views.loadDetail(${p.id})">
-                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'liked.jpg', 'thumb')}" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500">
-                            <div class="absolute bottom-2 left-2 bg-white/90 text-foreground text-[10px] rounded-lg border border-border px-2 h-[28px] flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
+                            <img loading="lazy" decoding="async" src="${app.utils.getProxiedUrl(p.url, 'liked.jpg', 'thumb')}" class="w-full h-full object-cover">
+                            <div class="absolute bottom-2 left-2 bg-card/90 text-foreground text-[11px] rounded-md border border-border px-2 h-7 flex items-center backdrop-blur-md shadow-sm font-medium max-w-[calc(100%-1rem)] inline-flex">
                                 <span class="truncate w-full">${app.utils.displayPlate(p.license_plate)} - ${p.operator || 'N/A'}</span>
                             </div>
                         </div>`

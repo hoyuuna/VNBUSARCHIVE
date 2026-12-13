@@ -3394,7 +3394,7 @@ app.admin.fetchManagerData('denied');
                             <td class="p-3 text-blue-600 font-bold cursor-pointer" onclick="app.views.loadDetail(${c.photo_id})">${app.utils.cleanText(c.photos?.license_plate || 'N/A')}</td>
                             <td class="p-3 text-[12px] text-foreground whitespace-normal min-w-[200px] break-words">${app.utils.cleanText(c.content)}</td>
                             <td class="p-3 text-center">
-                                <button onclick="app.comments.delete('${c.id}')" class="text-red-600 hover:scale-110 transition p-1"><i class="fa-solid fa-trash-can"></i></button>
+                                <button onclick="app.comments.delete('${c.id}')" class="text-red-600 hover:opacity-80 transition-opacity p-1"><i class="fa-solid fa-trash-can"></i></button>
                             </td>
                         </tr>
                     `).join('');
