@@ -370,7 +370,7 @@ app.map = {
                         const div = document.createElement('div');
                         div.className = 'p-3 hover:bg-accent hover:bg-accent cursor-pointer border-b border-border dark:border-gray-800 last:border-0 transition-colors flex items-center gap-3';
                         div.innerHTML = `
-                            <div class="w-8 h-8 rounded-full bg-muted dark:bg-black border border-border flex items-center justify-center flex-shrink-0">
+                            <div class="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center flex-shrink-0">
                                 <i class="fa-solid fa-location-dot text-muted-foreground"></i>
                             </div>
                             <div class="flex-1 min-w-0">
@@ -388,7 +388,7 @@ app.map = {
                             
                             if (this.searchMarker) this.instance.removeLayer(this.searchMarker);
                             
-                            const popupContent = `<div class="text-sm font-bold p-1 dark:text-white">${app.utils.escapeHtml(displayName)}</div>`;
+                            const popupContent = `<div class="text-sm font-bold p-1">${app.utils.escapeHtml(displayName)}</div>`;
                             this.searchMarker = L.marker([lat, lon], { icon: searchIcon }).addTo(this.instance);
                             
                             this.searchMarker.on('click', () => {
@@ -986,7 +986,7 @@ app.map = {
                 weatherContainer.innerHTML = `
                     <div class="w-full border border-border rounded-md p-3">
                         <div class="flex items-baseline gap-2 mb-3">
-                            <span class="text-2xl font-bold dark:text-white leading-none">${cur.temperature_2m}°C</span>
+                            <span class="text-2xl font-bold leading-none">${cur.temperature_2m}°C</span>
                             <span class="text-base font-bold text-foreground leading-none">${condition}</span>
                         </div>
                         <div class="flex flex-wrap gap-4">

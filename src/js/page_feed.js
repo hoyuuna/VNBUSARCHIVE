@@ -433,7 +433,7 @@ Object.assign(window.app, {
                         const progressPercent = isAchieved ? 100 : Math.min(100, Math.max(0, ((totalPhotos - prevMilestone) / (targetMilestone - prevMilestone)) * 100));
                         banner.innerHTML = `
                             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
-                                <span class="font-semibold text-foreground text-sm md:text-base tracking-tight">
+                                <span class="font-semibold text-foreground text-sm md:text-base">
                                     Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh
                                 </span>
                                 <span class="font-semibold text-sm md:text-base text-foreground tabular-nums">
@@ -859,7 +859,7 @@ Object.assign(window.app, {
                                     <p class="text-sm text-foreground mb-3">Liên hệ với <b>${app.utils.escapeHtml(displayUsername)}</b>:</p>
                                     <div class="flex flex-col sm:flex-row gap-2">
                                         <input type="text" readonly value="${emailEscaped}" class="w-full border border-border py-3 px-3.5 text-xs md:text-sm rounded-xl bg-card font-mono text-center text-foreground select-all outline-none font-bold shadow-inner">
-                                        <button onclick="navigator.clipboard.writeText('${emailEscaped}').then(()=>app.toast.show('success', 'Thành công', 'Đã copy email liên hệ!'))" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl hover:bg-gray-800 transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
+                                        <button onclick="navigator.clipboard.writeText('${emailEscaped}').then(()=>app.toast.show('success', 'Thành công', 'Đã copy email liên hệ!'))" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
                                             <i class="fa-solid fa-copy"></i> Sao chép
                                         </button>
                                     </div>
@@ -1360,7 +1360,7 @@ Object.assign(window.app, {
                         detailsHtml += `
                             <div class="mt-4 text-left">
                                 <span class="text-muted-foreground font-medium block mb-1">Lý do/Ghi chú:</span>
-                                <div class="bg-card p-2.5 rounded border border-border text-foreground italic text-sm">
+                                <div class="bg-card p-2.5 rounded border border-border text-foreground text-sm">
                                     ${app.utils.cleanText(req.new_data.reason)}
                                 </div>
                             </div>
@@ -1372,15 +1372,15 @@ Object.assign(window.app, {
                         const reasonDisplay = adminNoteText ? app.utils.cleanText(adminNoteText) : 'Yêu cầu đã bị từ chối bởi người kiểm duyệt.';
                         detailsHtml += `
                             <div class="mt-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md text-left">
-                                <span class="font-bold text-red-700 dark:text-red-400 block mb-1 italic">Lý do từ chối:</span>
-                                <span class="text-red-600 dark:text-red-300 italic text-sm break-words whitespace-pre-wrap">${reasonDisplay}</span>
+                                <span class="font-bold text-red-700 dark:text-red-400 block mb-1">Lý do từ chối:</span>
+                                <span class="text-red-600 dark:text-red-300 text-sm break-words whitespace-pre-wrap">${reasonDisplay}</span>
                             </div>
                         `;
                     } else if (adminNoteText) {
                         detailsHtml += `
                             <div class="mt-4 p-3 bg-card border border-border rounded-md text-left">
-                                <span class="text-muted-foreground font-medium block mb-1 italic">Ghi chú của Admin:</span>
-                                <span class="text-foreground italic text-sm break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
+                                <span class="text-muted-foreground font-medium block mb-1">Ghi chú của Admin:</span>
+                                <span class="text-foreground text-sm break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
                             </div>
                         `;
                     }
@@ -1895,7 +1895,7 @@ Object.assign(window.app, {
                                     <li>Báo cáo với bộ phận CSKH để kiểm tra</li>
                                     <li>Thử lại sau ít phút</li>
                                 </ul>
-                                <p class="text-xs text-muted-foreground italic">Bạn có thể truy cập vào <a href="https://www.vnbusarchive.io.vn/help/1519976872316764260" class="text-blue-600 hover:underline font-medium">đây</a> để tìm hiểu thêm và tham khảo các cách khắc phục. Xin cảm ơn sự thấu hiểu của bạn!</p>
+                                <p class="text-xs text-muted-foreground">Bạn có thể truy cập vào <a href="https://www.vnbusarchive.io.vn/help/1519976872316764260" class="text-blue-600 hover:underline font-medium">đây</a> để tìm hiểu thêm và tham khảo các cách khắc phục. Xin cảm ơn sự thấu hiểu của bạn!</p>
                             `;
                             errBox2.classList.add('hidden');
                         }
@@ -2572,7 +2572,7 @@ let currentRouteProvName = null;
                                         </div>
                                         <div class="flex flex-col sm:flex-1 min-w-0">
                                             <span class="sm:hidden font-bold text-muted-foreground mb-1">Tuyến</span>
-                                            <input type="text" id="veh-hist-new-route" readonly placeholder="Chọn tuyến..." onfocus="this.blur()" class="hist-input cursor-pointer bg-card select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: 'veh-hist-new-route', isHistory: true, onSelect: (r) => { const plate = document.getElementById('veh-hist-new-plate')?.value.trim() || app.currentPlate || ''; const vehProv = plate ? app.utils.getProvinceFromPlate(plate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; const el = document.getElementById('veh-hist-new-route'); if (el) { el.value = routeVal; el.dataset.routeName = r.route_name || routeVal; } app.utils.checkRouteStatus(r.route_no, 'veh-hist-new-op', 'veh-hist-new-op-wrapper'); } })">
+                                            <input type="text" id="veh-hist-new-route" readonly placeholder="Chọn tuyến" onfocus="this.blur()" class="hist-input cursor-pointer bg-card select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: 'veh-hist-new-route', isHistory: true, onSelect: (r) => { const plate = document.getElementById('veh-hist-new-plate')?.value.trim() || app.currentPlate || ''; const vehProv = plate ? app.utils.getProvinceFromPlate(plate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; const el = document.getElementById('veh-hist-new-route'); if (el) { el.value = routeVal; el.dataset.routeName = r.route_name || routeVal; } app.utils.checkRouteStatus(r.route_no, 'veh-hist-new-op', 'veh-hist-new-op-wrapper'); } })">
                                         </div>
                                     </div>
                                     <div class="flex flex-col sm:flex-row gap-2 items-start mt-1">
@@ -2581,13 +2581,13 @@ let currentRouteProvName = null;
                                             <textarea id="veh-hist-new-note" placeholder="Ghi chú" class="hist-input resize-y min-h-[50px] p-2 overflow-hidden w-full" oninput="this.style.height = 'auto'; this.style.height = (this.scrollHeight + (this.offsetHeight - this.clientHeight)) + 'px'"></textarea>
                                         </div>
                                         <div class="flex justify-end gap-2 mt-2 sm:mt-0 w-full sm:w-auto h-full">
-                                            <button type="button" onclick="app.vehicle.addHistoryItem('veh-')" class="bg-black text-white px-4 py-2 text-xs rounded-md font-bold hover:bg-gray-800 transition shadow-sm w-full sm:w-auto min-h-[42px] whitespace-nowrap">Thêm Mới</button>
+                                            <button type="button" onclick="app.vehicle.addHistoryItem('veh-')" class="bg-black text-white px-4 py-2 text-xs rounded-md font-bold transition shadow-sm w-full sm:w-auto min-h-[42px] whitespace-nowrap">Thêm Mới</button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="mt-3 flex justify-end gap-3">
                                     <button onclick="app.vehicle.toggleEditHistory('veh-')" class="text-xs text-muted-foreground hover:text-foreground font-medium">Hủy bỏ</button>
-                                    <button id="btn-save-veh-history" onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Lưu thông tin</button>
+                                    <button id="btn-save-veh-history" onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md transition shadow-sm">Lưu thông tin</button>
                                 </div>
                             </div>
                         `;
@@ -2627,7 +2627,7 @@ let currentRouteProvName = null;
                             <div class="flex items-center gap-1.5 text-xs text-muted-foreground mb-6 px-1 flex-wrap">
                                 <span>Ảnh mới nhất bởi</span>
                                 <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${topUploader.linkId}')">
-                                    <img loading="lazy" decoding="async" src="${topUploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
+                                    <img loading="lazy" decoding="async" src="${topUploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border">
                                     ${app.utils.escapeHtml(topUploader.username)}
                                 </span>
                             </div>
@@ -2678,7 +2678,7 @@ let currentRouteProvName = null;
                                     <div id="vehicle-edit-actions" class="hidden mb-6 flex-col gap-3">
                                         <div class="flex justify-end gap-3">
                                             <button onclick="app.vehicle.toggleVehiclePageEdit('${plate}')" class="text-xs text-muted-foreground hover:text-foreground font-medium">Hủy bỏ</button>
-                                            <button id="btn-vehicle-save" onclick="app.vehicle.saveVehiclePageChanges('${plate}')" class="bg-black text-white text-xs font-bold px-4 py-2 rounded-md hover:bg-gray-800 transition shadow-sm">Lưu thông tin</button>
+                                            <button id="btn-vehicle-save" onclick="app.vehicle.saveVehiclePageChanges('${plate}')" class="bg-black text-white text-xs font-bold px-4 py-2 rounded-md transition shadow-sm">Lưu thông tin</button>
                                         </div>
                                         <div class="bg-amber-50 text-amber-800 text-xs p-3 border border-amber-200 rounded-lg">
                                             <div class="flex gap-2 items-start">
@@ -3133,7 +3133,7 @@ let currentRouteProvName = null;
                                     opUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
                                         <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
-                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
+                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
                                     `;

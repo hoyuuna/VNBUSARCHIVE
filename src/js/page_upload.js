@@ -1975,7 +1975,7 @@ Object.assign(window.app, {
                         const cTitle = document.getElementById('webrtc-connected-title');
                         const cSub = document.getElementById('webrtc-connected-sub');
                         if (cIcon) cIcon.innerHTML = '<i class="fa-solid fa-mobile-screen-button text-2xl animate-pulse"></i>';
-                        if (cTitle) cTitle.innerText = 'Thiết bị đã được kết nối!';
+                        if (cTitle) cTitle.innerText = 'Thiết bị đã được kết nối';
                         if (cSub) cSub.innerText = 'Vui lòng chọn ảnh trên thiết bị còn lại';
                     };
                     if (file.size > 30 * 1024 * 1024) {

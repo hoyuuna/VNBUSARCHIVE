@@ -241,7 +241,7 @@ Object.assign(window.app, {
                                     `<div class="text-left">
                                         <p class="text-sm font-bold text-green-600 mb-2"><i class="fa-solid fa-check-circle mr-1"></i> Lệnh đăng xuất đã được gửi!</p>
                                         <p class="text-xs text-foreground">Hệ thống đang tiến hành hủy các phiên làm việc cũ.</p>
-                                        <p class="text-[10px] text-amber-600 font-bold mt-2 italic"><i class="fa-solid fa-clock mr-1"></i> Lưu ý: Có thể mất từ 1-5 phút để tất cả các thiết bị khác bị thoát hoàn toàn.</p>
+                                        <p class="text-[10px] text-amber-600 font-bold mt-2"><i class="fa-solid fa-clock mr-1"></i> Lưu ý: Có thể mất từ 1-5 phút để tất cả các thiết bị khác bị thoát hoàn toàn.</p>
                                     </div>`,
                                     () => { window.location.reload(); }
                                 );

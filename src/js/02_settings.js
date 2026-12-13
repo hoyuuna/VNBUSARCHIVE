@@ -192,11 +192,11 @@ Object.assign(window.app, {
                         });
                         const data = await res.json();
                         if (!data.linked) {
-                            actionBtn.innerHTML = `<button onclick="app.settings.jumpTo('badges', 'main')" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap">Liên kết Discord</button>`;
+                            actionBtn.innerHTML = `<button onclick="app.settings.jumpTo('badges', 'main')" class="px-4 py-2 bg-black text-white text-xs font-bold rounded transition shadow-sm border border-black whitespace-nowrap">Liên kết Discord</button>`;
                             return;
                         }
                         if (!data.inServer) {
-                            actionBtn.innerHTML = `<a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="px-4 py-2 bg-black text-white text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap inline-block text-center">Tham gia Server</a>`;
+                            actionBtn.innerHTML = `<a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" class="px-4 py-2 bg-black text-white text-xs font-bold rounded-md transition shadow-sm border border-black whitespace-nowrap inline-block text-center">Tham gia Server</a>`;
                             return;
                         }
                         const isClaimed = data.claimedRoles && data.claimedRoles.includes('1519296926477058203');
@@ -204,7 +204,7 @@ Object.assign(window.app, {
                         if (isClaimed) {
                             actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-muted text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã xác minh</button>`;
                         } else if (isEligible) {
-                            actionBtn.innerHTML = `<button id="btn-claim-discord-1" onclick="app.settings.claimDiscordVerify()" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap">Xác minh ngay</button>`;
+                            actionBtn.innerHTML = `<button id="btn-claim-discord-1" onclick="app.settings.claimDiscordVerify()" class="px-4 py-2 bg-black text-white text-xs font-bold rounded transition shadow-sm border border-black whitespace-nowrap">Xác minh ngay</button>`;
                         } else {
                             actionBtn.innerHTML = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
                         }
@@ -261,7 +261,7 @@ Object.assign(window.app, {
                                 <div>
                                     ${isLinked
                                         ? `<button onclick="app.settings.unlinkIdentity('${identityId}', '${name}')" class="w-full sm:w-auto text-xs font-bold text-foreground bg-card border border-border px-4 py-2 rounded-md hover:bg-accent transition shadow-sm">Hủy liên kết</button>`
-                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold bg-black text-white px-4 py-2 rounded-md hover:bg-gray-800 transition shadow-sm">Thêm liên kết</button>`
+                                        : `<button onclick="app.settings.linkIdentity('${providerKey}')" class="w-full sm:w-auto text-xs font-bold bg-black text-white px-4 py-2 rounded-md transition shadow-sm">Thêm liên kết</button>`
                                     }
                                 </div>
                             </div>
@@ -378,11 +378,11 @@ Object.assign(window.app, {
                         
                         if (data.linked) {
                             if (claimActionContainer) {
-                                claimActionContainer.innerHTML = `<button id="web-req-claim-action" onclick="app.settings.claimWebBadge()" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm whitespace-nowrap w-full sm:w-auto">Xác minh ngay</button>`;
+                                claimActionContainer.innerHTML = `<button id="web-req-claim-action" onclick="app.settings.claimWebBadge()" class="px-4 py-2 bg-black text-white text-xs font-bold rounded transition shadow-sm whitespace-nowrap w-full sm:w-auto">Xác minh ngay</button>`;
                             }
                         } else {
                             if (claimActionContainer) {
-                                claimActionContainer.innerHTML = `<button onclick="app.settings.switchTab('links')" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm whitespace-nowrap w-full sm:w-auto">Liên kết GitHub</button>`;
+                                claimActionContainer.innerHTML = `<button onclick="app.settings.switchTab('links')" class="px-4 py-2 bg-black text-white text-xs font-bold rounded transition shadow-sm whitespace-nowrap w-full sm:w-auto">Liên kết GitHub</button>`;
                             }
                         }
                     } catch (err) {
@@ -474,7 +474,7 @@ grid.innerHTML = tiers.map(tier => {
         if (hasCustomRole) {
             btnHtml = `<button onclick="app.openCustomRolePrompt(true)" class="px-4 py-2 bg-muted text-foreground text-xs font-bold rounded-md border border-border hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-pen mr-1"></i> Sửa Role</button>`;
         } else if (isEligible) {
-            btnHtml = `<button onclick="app.openCustomRolePrompt(false)" class="px-4 py-2 bg-black text-white text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm whitespace-nowrap">Tạo Role Riêng</button>`;
+            btnHtml = `<button onclick="app.openCustomRolePrompt(false)" class="px-4 py-2 bg-black text-white text-xs font-bold rounded-md transition shadow-sm whitespace-nowrap">Tạo Role Riêng</button>`;
         } else {
             btnHtml = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded-md cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
         }
@@ -499,7 +499,7 @@ grid.innerHTML = tiers.map(tier => {
     if (isClaimed) {
         btnHtml = `<button disabled class="px-4 py-2 bg-muted text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i> Đã nhận</button>`;
     } else if (isEligible) {
-        btnHtml = `<button id="btn-claim-${tier}" onclick="app.settings.claimBadge(${tier})" class="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-gray-800 transition shadow-sm border border-black whitespace-nowrap">Nhận Role</button>`;
+        btnHtml = `<button id="btn-claim-${tier}" onclick="app.settings.claimBadge(${tier})" class="px-4 py-2 bg-black text-white text-xs font-bold rounded transition shadow-sm border border-black whitespace-nowrap">Nhận Role</button>`;
     } else {
         btnHtml = `<button disabled class="px-4 py-2 bg-card text-muted-foreground text-xs font-bold rounded cursor-not-allowed border border-border whitespace-nowrap"><i class="fa-solid fa-lock mr-1"></i> Chưa đủ đ/k</button>`;
     }

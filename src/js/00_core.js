@@ -1485,7 +1485,7 @@ closeCustomRolePrompt: () => {
                     actions.className = "mt-6 flex gap-3 justify-center w-full"; 
                     actions.innerHTML = `
                         <button onclick="app.utils.cleanupState(); window.scrollTo({ top: 0, behavior: 'smooth' });" class="flex-1 bg-card border border-border text-foreground py-2.5 rounded-md font-bold text-xs hover:bg-accent transition shadow-sm">Upload thêm</button>
-                        <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                        <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs transition shadow-sm">Trang chủ</button>
                     `;
                     actions.classList.remove('hidden');
                 },
@@ -1540,7 +1540,7 @@ closeCustomRolePrompt: () => {
                         </div>
                         <div class="flex gap-3 w-full">
                             <button onclick="app.ui.closeUploadProgress(); app.utils.resetTurnstile('#upload .cf-turnstile');" class="flex-1 bg-card border border-border text-foreground py-2.5 rounded-md font-bold text-xs hover:bg-accent transition shadow-sm">Thử lại</button>
-                            <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs hover:bg-gray-800 transition shadow-sm">Trang chủ</button>
+                            <button onclick="app.utils.navigate('/');" class="flex-1 bg-black text-white py-2.5 rounded-md font-bold text-xs transition shadow-sm">Trang chủ</button>
                         </div>
                     `;
                 },
@@ -3701,7 +3701,7 @@ cleanupState: () => {
                                     if (searchWords.length > 0) {
                                         const escapedWords = searchWords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
                                         const regex = new RegExp(`(${escapedWords})`, 'gi');
-                                        displayHTML = safeHTML.replace(regex, '<strong class="font-extrabold">$1</strong>');
+                                        displayHTML = safeHTML.replace(regex, '<strong class="font-semibold">$1</strong>');
                                     }
                                     const labelHtml = (query.length < 1 && field === 'model' && routeVal.length > 0)
                                         ? `<span class="text-[9px] text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded ml-2 font-bold whitespace-nowrap border border-blue-100">Dùng ở Tuyến ${app.utils.cleanText(routeVal)}</span>`

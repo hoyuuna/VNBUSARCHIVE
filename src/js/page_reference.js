@@ -415,7 +415,7 @@ Object.assign(window.app, {
                                     mdlUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
                                         <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
-                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
+                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
                                     `;
@@ -904,7 +904,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                     rteUploaderRow.innerHTML = `
                                         <span>Ảnh mới nhất bởi</span>
                                         <span class="font-bold text-foreground cursor-pointer hover:underline inline-flex items-center gap-1" onclick="app.views.loadUserProfile('${uploader.linkId}')">
-                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border dark:border-zinc-700">
+                                            <img loading="lazy" decoding="async" src="${uploader.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-4 h-4 rounded-full object-cover inline-block border border-border">
                                             ${app.utils.escapeHtml(uploader.username)}
                                         </span>
                                     `;
@@ -1869,7 +1869,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                             const isSel = isNormalSelected(r);
                             const cardCls = isSel ? 'selected-route-card' : 'bg-card hover:bg-accent';
                             const badge = r.is_inactive 
-                                ? `<span class="route-status-badge text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${isSel ? '' : 'bg-black text-white dark:bg-white dark:text-black'}">Dừng HĐ</span>` 
+                                ? `<span class="route-status-badge text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${isSel ? '' : 'bg-black text-white '}">Dừng HĐ</span>` 
                                 : '';
                             const isCoach = r.metadata?.vehicle_type === 'coach';
                             const provLabel = r.province ? `<span class="text-[11px] ${isSel ? 'text-gray-200' : 'text-muted-foreground'} font-medium">(${app.utils.escapeHtml(r.province)})</span>` : '';
@@ -1882,7 +1882,7 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                                      class="route-card-item cursor-pointer border border-border rounded-md p-2.5 flex items-center justify-between gap-3 active:scale-[0.99] select-none group ${cardCls}">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-extrabold text-xs tracking-wide ${isSel ? '' : 'text-foreground'}">${app.utils.escapeHtml(r.route_no)}</span>
+                                            <span class="font-semibold text-xs tracking-wide ${isSel ? '' : 'text-foreground'}">${app.utils.escapeHtml(r.route_no)}</span>
                                             ${provLabel}
                                             ${badge}
                                         </div>
@@ -3652,7 +3652,7 @@ window.app.routePath = {
             }
 
             resultsEl.innerHTML = items.map(item => `
-                <div class="filter-item text-xs p-2.5 hover:bg-accent dark:hover:bg-zinc-800 cursor-pointer border-b border-zinc-100 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
+                <div class="filter-item text-xs p-2.5 hover:bg-accent cursor-pointer border-b border-zinc-100 last:border-none flex flex-col items-start gap-0.5 text-left" onclick="app.routePath.selectSearchResult(${item.lat}, ${item.lon}, '${app.utils.escapeAttr(item.name)}')">
                     <p class="font-bold text-foreground truncate w-full"><i class="fa-solid fa-location-dot text-muted-foreground mr-1.5 text-[11px]"></i>${app.utils.escapeHtml(item.name)}</p>
                     <p class="text-[10px] text-muted-foreground truncate w-full">${app.utils.escapeHtml(item.display_name)}</p>
                 </div>

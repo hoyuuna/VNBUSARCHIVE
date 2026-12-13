@@ -589,7 +589,7 @@ Object.assign(window.app, {
                     }
                     const diagEl = document.getElementById(`adm-hist-diag-${photoId}`);
                     if (diagEl) {
-                        diagEl.innerHTML = `<span class="text-[11px] text-muted-foreground italic">Không thể phân tích dữ liệu điểm ảnh</span>`;
+                        diagEl.innerHTML = `<span class="text-[11px] text-muted-foreground">Không thể phân tích dữ liệu điểm ảnh</span>`;
                     }
                     const colorDiagEl = document.getElementById(`adm-hist-color-diag-${photoId}`);
                     if (colorDiagEl) colorDiagEl.innerHTML = '';
@@ -656,21 +656,21 @@ Object.assign(window.app, {
                                     <div class="admin-card-body">
                                         ${isQuality ? `
                                             <!-- Bảng đo sáng (Exposure Histogram) -->
-                                            <div class="admin-hist-box border border-border rounded-md p-3 bg-card dark:bg-black">
+                                            <div class="admin-hist-box border border-border rounded-md p-3 bg-card">
                                                 <div class="flex items-center justify-between gap-2 mb-2">
                                                     <span class="text-[11px] font-bold text-foreground flex items-center gap-1.5 whitespace-nowrap">
                                                         <i class="fa-solid fa-mountain-sun"></i> Bảng đo sáng
                                                     </span>
                                                     <div class="flex items-center gap-1 shrink-0">
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap">Độ sáng</button>
-                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap">RGB</button>
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'luma')" id="adm-hist-btn-luma-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white transition whitespace-nowrap">Độ sáng</button>
+                                                        <button type="button" onclick="app.admin.switchHistogramMode('${p.id}', 'rgb')" id="adm-hist-btn-rgb-${p.id}" class="text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground hover:bg-accent transition whitespace-nowrap">RGB</button>
                                                     </div>
                                                 </div>
                                                 <div class="hist-canvas-box relative w-full h-24 bg-card rounded border border-border overflow-hidden flex items-center justify-center">
                                                     <canvas id="adm-hist-canvas-${p.id}" width="512" height="180" class="w-full h-full block"></canvas>
                                                     <div class="absolute inset-0 pointer-events-none flex justify-between px-[25%] opacity-20">
-                                                        <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-border"></div>
-                                                        <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-border"></div>
+                                                        <div class="hist-grid-line w-px h-full bg-black border-r border-dashed border-border"></div>
+                                                        <div class="hist-grid-line w-px h-full bg-black border-r border-dashed border-border"></div>
                                                     </div>
                                                     <div id="adm-hist-loading-${p.id}" class="hist-loading-overlay absolute inset-0 bg-background/80 flex items-center justify-center text-xs text-muted-foreground">
                                                         <span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span> Đang phân tích sáng...
@@ -792,7 +792,7 @@ Object.assign(window.app, {
                                         actionButtons += '</div>';
                                         if (p.status === 'pending_info' || p.status === 'pending') {
                                             actionButtons += `<div class="flex mt-2">
-                                                <button onclick="app.admin.requestQualityRecheck('${p.id}', this)" class="w-full bg-black text-white border border-border dark:bg-white dark:text-black py-2.5 text-xs font-bold rounded-md hover:bg-gray-800 dark:hover:bg-accent active:scale-[0.98] transition-colors">Yêu cầu kiểm tra lại chất lượng</button>
+                                                <button onclick="app.admin.requestQualityRecheck('${p.id}', this)" class="w-full bg-black text-white border border-border py-2.5 text-xs font-bold rounded-md dark:hover:bg-accent active:scale-[0.98] transition-colors">Yêu cầu kiểm tra lại chất lượng</button>
                                             </div>`;
                                         }
                                         return actionButtons;
@@ -1503,7 +1503,7 @@ Object.assign(window.app, {
                         else if (tab === 'delete') loadingMsg = 'Đang tải danh sách yêu cầu xóa...';
                         else if (tab === 'comments') loadingMsg = 'Đang tải danh sách bình luận...';
                         else if (tab === 'manager') loadingMsg = 'Đang tải khu vực quản lý...';
-                        content.innerHTML = `<p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground italic p-4"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span><span>${loadingMsg}</span></p>`;
+                        content.innerHTML = `<p class="col-span-full flex items-center gap-2 text-sm text-muted-foreground p-4"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span><span>${loadingMsg}</span></p>`;
                     }
                     ['quality', 'info', 'requests', 'delete', 'manager', 'comments'].forEach(t => {
                         const btn = document.getElementById(`adm-tab-${t}`);
@@ -1730,8 +1730,8 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 <div class="col-span-full mb-6 p-5 bg-red-50 border border-red-200 rounded-lg shadow-sm">
                                     <h3 class="font-bold text-sm mb-3 text-red-700"><i class="fa-solid fa-triangle-exclamation"></i> Quản lý Xóa ảnh trực tiếp</h3>
                                     <div class="flex flex-col md:flex-row gap-3">
-                                        <input type="text" id="adm-direct-delete-id" placeholder="ID ảnh hoặc Link ảnh..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
-                                        <input type="text" id="adm-direct-delete-reason" placeholder="Lý do xóa..." class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
+                                        <input type="text" id="adm-direct-delete-id" placeholder="ID ảnh hoặc Link ảnh" class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
+                                        <input type="text" id="adm-direct-delete-reason" placeholder="Lý do xóa" class="flex-1 border border-red-200 p-2.5 text-sm rounded-md outline-none focus:ring-2 focus:ring-red-500">
                                         <button onclick="app.admin.directDeleteInput(this)" class="bg-red-600 text-white px-6 py-2.5 font-bold rounded-md hover:bg-red-700 transition whitespace-nowrap">Xóa Ngay</button>
                                     </div>
                                 </div>
@@ -1791,7 +1791,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     </div>
                                     <div class="admin-card-body text-xs">
                                         <p class="font-bold text-sm mb-1">${app.utils.escapeHtml(photo?.license_plate || 'Đã mất dữ liệu')}</p>
-                                        <div class="mb-3 mt-2"><span class="admin-label">Lý do user nhập:</span><p class="bg-card p-2 border rounded text-red-700 italic">"${userReason}"</p></div>
+                                        <div class="mb-3 mt-2"><span class="admin-label">Lý do user nhập:</span><p class="bg-card p-2 border rounded text-red-700">"${userReason}"</p></div>
                                         <div class="flex gap-2 mt-3">
                                         ${app.role === 'manager' ? `
                                             <button onclick="app.admin.approveDeleteReq('${req.id}', '${req.new_data?.photo_id || ''}', this)" class="flex-1 bg-red-600 text-white py-1.5 font-bold rounded hover:bg-red-700">DUYỆT XÓA</button>
@@ -1910,7 +1910,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         </button>
                                         <div id="menu-req-${tag}route-prov-${id}" class="filter-menu w-full mt-1 left-0 origin-top max-h-56 overflow-y-auto">
                                             <div class="p-1.5 border-b border-border mb-1 sticky top-0 bg-card z-10">
-                                                <input type="text" placeholder="Tìm kiếm tỉnh thành..." class="w-full bg-card dark:bg-black border border-black rounded p-1.5 text-xs text-foreground outline-none" oninput="app.admin.filterReqProvSearch('${id}', '${pfx}', this.value)">
+                                                <input type="text" placeholder="Tìm kiếm tỉnh thành" class="w-full bg-card border border-black rounded p-1.5 text-xs text-foreground outline-none" oninput="app.admin.filterReqProvSearch('${id}', '${pfx}', this.value)">
                                             </div>
                                             <div id="list-req-${tag}route-prov-${id}" class="space-y-0.5">
                                                 ${listHtml}
@@ -2094,7 +2094,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                             <p class="font-bold text-sm mb-2 text-foreground"><i class="fa-solid fa-map-location-dot mr-1 text-teal-600"></i> ${app.utils.escapeAttr(d.route_name)}</p>
                                             
                                             <div class="space-y-2 mb-3">
-                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'forward')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-ring dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều đi">
+                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'forward')" class="p-2.5 rounded bg-card border border-border cursor-pointer hover:border-ring dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều đi">
                                                     <div class="font-bold text-foreground flex items-center justify-between mb-1">
                                                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-right text-[10px] text-teal-600"></i> Chiều đi:</span>
                                                         <div class="flex items-center gap-2">
@@ -2104,7 +2104,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     </div>
                                                     <div class="text-[11px] text-foreground truncate">${app.utils.escapeHtml(fwdTerm)}</div>
                                                 </div>
-                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'return')" class="p-2.5 rounded bg-card dark:bg-black border border-border dark:border-white cursor-pointer hover:border-ring dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều về">
+                                                <div onclick="app.admin.previewRoutePath('${r.id}', 'return')" class="p-2.5 rounded bg-card border border-border cursor-pointer hover:border-ring dark:hover:border-zinc-400 transition group" title="Bấm để xem bản đồ lộ trình chiều về">
                                                     <div class="font-bold text-foreground flex items-center justify-between mb-1">
                                                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrow-left text-[10px] text-teal-600"></i> Chiều về:</span>
                                                         <div class="flex items-center gap-2">
@@ -2205,7 +2205,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     let details = `<div class="p-3 bg-red-50 border border-red-200 rounded text-red-800 text-sm">
                                         <p class="font-bold mb-1"><i class="fa-solid fa-scissors mr-1"></i> Yêu cầu tách xe</p>
                                         <p>Đề xuất tách biển số <strong>${app.utils.escapeAttr(d.target_plate)}</strong> ra khỏi xe <strong>${app.utils.escapeAttr(r.license_plate)}</strong>.</p>
-                                        ${d.reason ? `<p class="mt-2 text-xs italic text-red-600">Lý do: ${app.utils.escapeAttr(d.reason)}</p>` : ''}
+                                        ${d.reason ? `<p class="mt-2 text-xs text-red-600">Lý do: ${app.utils.escapeAttr(d.reason)}</p>` : ''}
                                     </div>`;
                                     
                                     return `
@@ -2365,7 +2365,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <span class="text-xs font-bold text-red-700">Đánh dấu đơn vị này đã dừng hoạt động</span>
                                                     <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4 self-center">
                                                         <input type="checkbox" id="req-op-inactive-${r.id}" ${isInactiveReq ? 'checked' : ''} class="sr-only peer">
-                                                        <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-red-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all shadow-inner"></div>
+                                                        <div class="w-11 h-6 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-red-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all shadow-inner"></div>
                                                     </label>
                                                 </div>
                                                 `;
@@ -2483,7 +2483,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     <div id="mgr-sec-denied" class="block">
                                         <div class="flex items-center gap-2 mb-4 bg-card border border-border rounded-md px-3">
                                             <i class="fa-solid fa-magnifying-glass text-muted-foreground"></i>
-                                            <input type="text" placeholder="Tìm kiếm BKS, Lý do, Username..." class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('denied', this.value)">
+                                            <input type="text" placeholder="Tìm kiếm BKS, Lý do, Username" class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('denied', this.value)">
                                         </div>
                                         <div id="mgr-denied-content" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <p class="text-muted-foreground col-span-full"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải ảnh bị từ chối...</p>
@@ -2494,7 +2494,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     <div id="mgr-sec-logs" class="hidden">
                                         <div class="flex items-center gap-2 mb-4 bg-card border border-border rounded-md px-3">
                                             <i class="fa-solid fa-magnifying-glass text-muted-foreground"></i>
-                                            <input type="text" placeholder="Tìm kiếm nhật ký..." class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('logs', this.value)">
+                                            <input type="text" placeholder="Tìm kiếm nhật ký" class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('logs', this.value)">
                                         </div>
                                         <div class="overflow-x-auto border border-border rounded-md">
                                             <table class="w-full text-left text-sm">
@@ -2520,7 +2520,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                 <h4 class="font-bold text-sm mb-3 text-foreground">Chọn người nhận</h4>
                                                 <div class="flex items-center gap-2 mb-3 bg-card border border-border rounded px-2.5 py-1.5">
                                                     <i class="fa-solid fa-magnifying-glass text-muted-foreground text-xs"></i>
-                                                    <input type="text" placeholder="Tìm tên, email, role..." class="w-full bg-transparent outline-none text-xs" oninput="app.admin.filterEmailUsers(this.value)">
+                                                    <input type="text" placeholder="Tìm tên, email, role" class="w-full bg-transparent outline-none text-xs" oninput="app.admin.filterEmailUsers(this.value)">
                                                 </div>
                                                 <div class="flex justify-between items-center mb-2 pb-2 border-b border-border text-xs">
                                                     <label class="flex items-center gap-1.5 font-bold cursor-pointer"><input type="checkbox" id="email-select-all" onchange="app.admin.toggleSelectAllEmail(this.checked)"> Chọn tất cả (<span id="email-total-cnt">0</span>)</label>
@@ -2535,11 +2535,11 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     <h4 class="font-bold text-sm text-foreground mb-2">Soạn thảo nội dung</h4>
                                                     <div>
                                                         <label class="admin-label">Tiêu đề Email <span class="text-red-500">*</span></label>
-                                                        <input type="text" id="email-subject" required placeholder="Nhập tiêu đề thông báo..." class="admin-input font-medium" oninput="app.admin.saveEmailDraft()">
+                                                        <input type="text" id="email-subject" required placeholder="Nhập tiêu đề thông báo" class="admin-input font-medium" oninput="app.admin.saveEmailDraft()">
                                                     </div>
                                                     <div>
                                                         <label class="admin-label">Nội dung <span class="text-red-500">*</span> (Hỗ trợ xuống dòng)</label>
-                                                        <textarea id="email-content" required rows="10" placeholder="Nhập nội dung email gởi đến thành viên..." class="admin-input font-mono text-xs leading-relaxed" oninput="app.admin.saveEmailDraft()"></textarea>
+                                                        <textarea id="email-content" required rows="10" placeholder="Nhập nội dung email gởi đến thành viên" class="admin-input font-mono text-xs leading-relaxed" oninput="app.admin.saveEmailDraft()"></textarea>
                                                     </div>
                                                 </div>
                                                 <div class="pt-4 border-t border-border flex justify-end gap-3 mt-4">
@@ -2563,7 +2563,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                          <div class="flex flex-col gap-3 mb-4">
                                              <div class="flex items-center gap-2 bg-card border border-border rounded-md px-3">
                                                  <i class="fa-solid fa-magnifying-glass text-muted-foreground"></i>
-                                                 <input type="text" id="mgr-ban-search" placeholder="Tìm kiếm Username, UUID..." class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('bans', this.value)">
+                                                 <input type="text" id="mgr-ban-search" placeholder="Tìm kiếm Username, UUID" class="w-full py-2.5 bg-transparent outline-none text-sm" oninput="app.admin.filterManagerData('bans', this.value)">
                                              </div>
                                              <div class="flex flex-wrap gap-2">
                                                  <button id="ban-flt-all" onclick="app.admin.setBanFilter('all')" class="ban-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition">Tất cả</button>
@@ -2607,7 +2607,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                          <input type="checkbox" id="mgr-wm-smooth" checked onchange="if(document.getElementById('mgr-wm-canvas-src')?.width > 0) app.admin.extractBlindWmDCT()" class="w-4 h-4 rounded border-border text-foreground focus:ring-black cursor-pointer">
                                                          Lọc Smooth
                                                      </label>
-                                                     <button type="button" id="mgr-wm-reextract-btn" onclick="app.admin.extractBlindWmDCT()" class="hidden px-3 py-1.5 bg-black text-white rounded-md text-xs font-bold hover:bg-gray-800 transition"><i class="fa-solid fa-rotate-right mr-1"></i> Giải mã lại</button>
+                                                     <button type="button" id="mgr-wm-reextract-btn" onclick="app.admin.extractBlindWmDCT()" class="hidden px-3 py-1.5 bg-black text-white rounded-md text-xs font-bold transition"><i class="fa-solid fa-rotate-right mr-1"></i> Giải mã lại</button>
                                                  </div>
                                              </div>
                                          </div>
@@ -3450,7 +3450,7 @@ app.admin.fetchManagerData('denied');
                             } else {
                                 statusBadge = `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold inline-block"><i class="fa-solid fa-circle-check"></i> Hoạt động</span>`;
                             }
-                            const subroleBtn = `<button onclick="app.admin.managerEditSubrole('${u.id}')" class="px-3 py-1.5 bg-black text-white rounded-md text-xs hover:bg-gray-800 font-bold shadow-sm transition mr-1"><i class="fa-solid fa-tags"></i> Subroles</button>`;
+                            const subroleBtn = `<button onclick="app.admin.managerEditSubrole('${u.id}')" class="px-3 py-1.5 bg-black text-white rounded-md text-xs font-bold shadow-sm transition mr-1"><i class="fa-solid fa-tags"></i> Subroles</button>`;
                             const actionBtn = banInfo.banned
                                 ? `<button onclick="app.admin.managerUnbanUser('${u.id}')" class="px-3 py-1.5 bg-card border border-border rounded-md text-xs hover:bg-accent text-foreground font-bold shadow-sm transition">Gỡ cấm</button>`
                                 : `<button onclick="app.admin.managerBanUser('${u.id}')" class="px-3 py-1.5 bg-red-600 text-white rounded-md text-xs hover:bg-red-700 font-bold shadow-sm transition">Cấm</button>`;
@@ -3620,7 +3620,7 @@ const isQualityAud = subroles.includes('quality_aud');
                                 <div class="custom-cb-box shrink-0 shadow-sm">
                                     <i class="fa-solid fa-check"></i>
                                 </div>
-                                <span class="ml-2 mt-0.5 text-sm text-foreground font-bold tracking-tight">Quality Auditor</span>
+                                <span class="ml-2 mt-0.5 text-sm text-foreground font-bold">Quality Auditor</span>
                             </label>
                             <label class="flex items-start cursor-pointer group select-none mt-4">
                                 <input type="checkbox" id="subrole-cb-dev" class="custom-cb-input sr-only" ${isDev ? 'checked' : ''}>
@@ -3744,7 +3744,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                     const customInputDiv = document.createElement('div');
                     customInputDiv.id = 'email-custom-input-box';
                     customInputDiv.className = 'hidden mb-2 px-2';
-                    customInputDiv.innerHTML = `<input type="text" id="email-custom-address" placeholder="Nhập email (ngăn cách bằng dấu phẩy)..." class="w-full text-xs p-2 border border-border rounded focus:border-ring outline-none" oninput="app.admin.saveEmailDraft()">`;
+                    customInputDiv.innerHTML = `<input type="text" id="email-custom-address" placeholder="Nhập email (ngăn cách bằng dấu phẩy)" class="w-full text-xs p-2 border border-border rounded focus:border-ring outline-none" oninput="app.admin.saveEmailDraft()">`;
                     listEl.appendChild(customInputDiv);
                     users.forEach(u => {
                         const div = document.createElement('div');
@@ -3938,7 +3938,7 @@ if (cbQuality) newSubroles.push('quality_aud');
                                 <div><label class="text-xs text-muted-foreground font-bold block mb-1">Lý do bảo trì</label><input type="text" id="mt-reason-${cfg.id}" value="${app.utils.escapeAttr(data.reason)}" class="w-full border p-2.5 text-sm rounded"></div>
                                 <div>
                                     <label class="text-xs text-muted-foreground font-bold flex justify-between mb-1"><span>Thời gian dự kiến mở lại</span> <input type="checkbox" id="mt-has-time-${cfg.id}" ${hasTime ? 'checked' : ''} onchange="document.getElementById('mt-time-${cfg.id}').disabled = !this.checked"></label>
-                                    <input type="datetime-local" id="mt-time-${cfg.id}" value="${timeVal}" ${!hasTime ? 'disabled' : ''} class="w-full border p-2.5 text-sm rounded disabled:bg-gray-100">
+                                    <input type="datetime-local" id="mt-time-${cfg.id}" value="${timeVal}" ${!hasTime ? 'disabled' : ''} class="w-full border p-2.5 text-sm rounded disabled:bg-muted">
                                 </div>
                             </div>
                             <div class="mt-4 text-right"><button onclick="app.admin.saveManagerSetting('${cfg.id}', this)" class="bg-black text-white px-5 py-2 text-xs font-bold rounded shadow-sm">Lưu thông tin</button></div>

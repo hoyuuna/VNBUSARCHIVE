@@ -32,7 +32,7 @@ Object.assign(window.app, {
                     document.getElementById('adv-operator-label').innerText = '-- Chọn điều kiện --';
                     document.getElementById('adv-operator-btn').disabled = true;
                     const valContainer = document.getElementById('adv-filter-value-container');
-                    valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" value="" class="w-full bg-card border border-border hover:border-ring rounded-xl p-3.5 text-sm font-bold text-foreground transition-colors shadow-sm focus:ring-2 focus:ring-black outline-none disabled:bg-gray-100 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:border-ring disabled:font-medium disabled:text-gray-400" disabled>';
+                    valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị" autocomplete="off" value="" class="w-full bg-card border border-border hover:border-ring rounded-xl p-3.5 text-sm font-bold text-foreground transition-colors shadow-sm focus:ring-2 focus:ring-black outline-none disabled:bg-muted disabled:shadow-none disabled:cursor-not-allowed disabled:hover:border-ring disabled:font-medium disabled:text-muted-foreground" disabled>';
                     const valInp = document.getElementById('adv-filter-value');
                     if (valInp) valInp.value = '';
                     document.querySelectorAll('#advanced-filter-modal .filter-item').forEach(item => {
@@ -143,7 +143,7 @@ Object.assign(window.app, {
                             </div>
                         `;
                     } else {
-                        valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị..." autocomplete="off" oninput="app.search.triggerAdvSuggestion(this.value)" onkeydown="if(event.key===\'Escape\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); } if(event.key===\'Enter\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); app.search.applyAdvancedFilter(); }" class="w-full bg-card border border-border hover:border-ring rounded-xl p-3.5 text-sm font-bold text-foreground transition-colors shadow-sm focus:ring-2 focus:ring-black outline-none">';
+                        valContainer.innerHTML = '<input type="text" id="adv-filter-value" placeholder="Nhập giá trị" autocomplete="off" oninput="app.search.triggerAdvSuggestion(this.value)" onkeydown="if(event.key===\'Escape\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); } if(event.key===\'Enter\') { const box = document.getElementById(\'adv-filter-suggestions\'); if(box) box.classList.remove(\'active\'); app.search.applyAdvancedFilter(); }" class="w-full bg-card border border-border hover:border-ring rounded-xl p-3.5 text-sm font-bold text-foreground transition-colors shadow-sm focus:ring-2 focus:ring-black outline-none">';
                     }
                 },
                 applyAdvancedFilter: () => {
@@ -711,7 +711,7 @@ Object.assign(window.app, {
                                     if (searchWords.length > 0) {
                                         const escapedWords = searchWords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
                                         const regex = new RegExp(`(${escapedWords})`, 'gi');
-                                        displayHTML = safeText.replace(regex, '<strong class="font-extrabold">$1</strong>');
+                                        displayHTML = safeText.replace(regex, '<strong class="font-semibold">$1</strong>');
                                     }
                                     const labelHTML = (filter === 'all' || item.label.includes('(')) ? `<div class=\"text-[10px] text-muted-foreground font-normal mt-0.5\">${item.label}</div>` : '';
                                     let filterKey = filter;

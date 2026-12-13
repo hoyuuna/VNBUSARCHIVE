@@ -94,7 +94,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1797154191480" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1797154537132" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -498,7 +498,7 @@ html.theme-dark .ct-icon {
             border-bottom: 2px solid transparent;
             color: var(--muted-foreground, #71717a);
             font-weight: 500;
-            transition: all 0.2s;
+            transition: color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .tab-btn.active {
@@ -587,7 +587,7 @@ html.theme-dark .ct-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.15s;
+            transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
             user-select: none;
         }
         .page-btn:hover:not(:disabled):not(.active) {
@@ -643,7 +643,7 @@ html.theme-dark .ct-icon {
             font-weight: 700;
             cursor: pointer;
             color: var(--foreground, #09090b);
-            transition: all 0.15s;
+            transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .page-jump-btn:hover {
             background: var(--primary-glass-bg, #09090b);
@@ -810,7 +810,7 @@ html.theme-dark .ct-icon {
             opacity: 0;
             transform: translateY(-10px);
             pointer-events: none;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .filter-menu.active {
@@ -829,7 +829,7 @@ html.theme-dark .ct-icon {
             align-items: center;
             border-radius: 10px;
             margin-bottom: 4px;
-            transition: all 0.15s ease;
+            transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .filter-item:hover {
@@ -922,19 +922,16 @@ html.theme-dark .ct-icon {
             overflow: hidden;
             display: inline-flex;
             align-items: center;
-            padding: 0.1rem 0.3rem;
+            padding: 2px 6px;
             border-radius: var(--radius-xs, 4px);
-            font-size: 0.55rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: white;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #ffffff;
             vertical-align: middle;
             margin-top: -2px;
             margin-left: 4px;
             user-select: none;
-            line-height: 1;
+            line-height: 1.1;
         }
 
 
@@ -958,30 +955,39 @@ html.theme-dark .ct-icon {
             transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .badge-beta:hover {
-            transform: scale(1.05);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            opacity: 0.85;
         }
 
 
 
         .badge-admin {
-            background: linear-gradient(135deg, #eab308, #ca8a04);
+            background-color: var(--tone-amber-soft);
+            border: 1px solid var(--tone-amber-border);
+            color: var(--tone-amber-text);
         }
 
         .badge-manager {
-            background: linear-gradient(135deg, #4f46e5, #a855f7);
+            background-color: var(--tone-purple-soft);
+            border: 1px solid var(--tone-purple-border);
+            color: var(--foreground);
         }
 
         .badge-top1 {
-            background: linear-gradient(135deg, #fbbf24, #b45309);
+            background-color: var(--tone-amber-soft);
+            border: 1px solid var(--tone-amber-border);
+            color: var(--tone-amber-text);
         }
 
         .badge-top2 {
-            background: linear-gradient(135deg, #9ca3af, #4b5563);
+            background-color: var(--muted);
+            border: 1px solid var(--border-control);
+            color: var(--foreground);
         }
 
         .badge-top3 {
-            background: linear-gradient(135deg, #d97706, #78350f);
+            background-color: var(--tone-amber-soft);
+            border: 1px solid var(--tone-amber-border);
+            color: var(--tone-amber-text);
         }
 
         .blur-panel {
@@ -1587,14 +1593,14 @@ html.theme-dark .ct-icon {
             justify-content: center !important;
             margin-top: 2px !important;
             margin-right: 12px !important;
-            transition: all 0.15s ease-in-out !important;
+            transition: background-color 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s cubic-bezier(0.22, 1, 0.36, 1) !important;
             color: transparent !important;
             cursor: pointer !important;
         }
         .custom-cb-box i {
             opacity: 0;
             transform: scale(0.5);
-            transition: all 0.15s ease-in-out !important;
+            transition: opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s cubic-bezier(0.22, 1, 0.36, 1) !important;
             font-size: 11px !important;
             font-weight: 900 !important;
         }
@@ -1764,7 +1770,7 @@ html.theme-dark .ct-icon {
             flex: 1;
             background-color: var(--muted, rgba(0, 0, 0, 0.1));
             border-radius: 4px;
-            transition: all 0.4s ease;
+            transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .onb-segment.active {
             background-color: var(--primary, #000);
@@ -1996,7 +2002,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1797154191480" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1797154537132" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -2481,9 +2487,9 @@ html.theme-dark .ct-icon {
     <!-- THÔNG BÁO DỪNG HOẠT ĐỘNG DÀNH CHO APP ANDROID -->
     <div id="app-discontinued-screen" class="hidden fixed inset-0 z-[999999] flex-col items-center justify-center p-6 bg-card dark:bg-[#121212] text-center select-none">
         <div class="max-w-sm w-full mx-auto flex flex-col items-center">
-            <img src="/media/icon.png" alt="VNBUSARCHIVE" class="w-20 h-20 rounded-2xl object-contain border border-border p-2 bg-card dark:bg-black shadow-sm mb-5">
+            <img src="/media/icon.png" alt="VNBUSARCHIVE" class="w-20 h-20 rounded-2xl object-contain border border-border p-2 bg-card shadow-sm mb-5">
             <h1 class="text-xl md:text-2xl font-bold text-foreground tracking-tight mb-2">VNBUSARCHIVE</h1>
-            <span class="inline-block px-2.5 py-1 text-[11px] font-bold rounded-md bg-muted dark:bg-zinc-800 text-foreground border border-border mb-4">
+            <span class="inline-block px-2.5 py-1 text-[11px] font-bold rounded-md bg-muted text-foreground border border-border mb-4">
                 Ứng dụng Android
             </span>
             <div class="p-4 rounded-xl border border-border bg-card w-full mb-5">
@@ -2494,7 +2500,7 @@ html.theme-dark .ct-icon {
                     Để tiếp tục sử dụng dịch vụ với đầy đủ tính năng và trải nghiệm mới nhất, vui lòng truy cập trực tiếp bằng trình duyệt web. Bạn có thể gỡ cài đặt ứng dụng này khỏi thiết bị.
                 </p>
             </div>
-            <a id="btn-open-in-browser" href="https://www.vnbusarchive.io.vn/" class="w-full bg-black text-white dark:bg-white dark:text-black border border-border font-bold py-3 px-5 rounded-lg text-xs hover:bg-zinc-800 dark:hover:bg-accent transition flex items-center justify-center gap-2 shadow-sm no-underline">
+            <a id="btn-open-in-browser" href="https://www.vnbusarchive.io.vn/" class="w-full bg-black text-white border border-border font-bold py-3 px-5 rounded-lg text-xs hover:bg-zinc-800 dark:hover:bg-accent transition flex items-center justify-center gap-2 shadow-sm no-underline">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở trên trình duyệt web
             </a>
         </div>
@@ -2535,7 +2541,7 @@ html.theme-dark .ct-icon {
 
             <div id="captcha-actions" class="hidden mt-5 w-full flex gap-3">
                 <button onclick="app.captcha.cancel()" class="flex-1 bg-muted text-foreground py-2.5 rounded-lg font-bold text-sm hover:bg-accent transition border border-border shadow-sm">Hủy bỏ</button>
-                <button onclick="app.captcha.retry()" class="flex-1 bg-black text-white py-2.5 rounded-lg font-bold text-sm hover:bg-gray-800 transition shadow-sm border border-black">Thử lại</button>
+                <button onclick="app.captcha.retry()" class="flex-1 bg-black text-white py-2.5 rounded-lg font-bold text-sm transition shadow-sm border border-black">Thử lại</button>
             </div>
         </div>
     </div>
@@ -2560,10 +2566,10 @@ html.theme-dark .ct-icon {
             </div>
 
             <div class="px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse" style="">
-                <button type="button" id="btn-resend-verify" onclick="app.auth.resendVerification()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
+                <button type="button" id="btn-resend-verify" onclick="app.auth.resendVerification()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
                     Gửi lại mail
                 </button>
-                <button type="button" onclick="app.auth.logoutUnverified()" class="mt-3 w-full inline-flex justify-center rounded-md border border-black shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">
+                <button type="button" onclick="app.auth.logoutUnverified()" class="mt-3 w-full inline-flex justify-center rounded-md border border-black shadow-sm px-4 py-2 bg-black text-base font-medium text-white focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">
                     Đăng xuất
                 </button>
             </div>
@@ -2680,7 +2686,7 @@ html.theme-dark .ct-icon {
                     <button id="onb-btn-prev" onclick="app.onboarding.prev()" class="w-10 h-10 rounded-full hover: text-foreground transition flex items-center justify-center invisible" title="Quay lại">
                         <i class="fa-solid fa-arrow-left"></i>
                     </button>
-                    <button id="onb-btn-next" onclick="app.onboarding.next()" class="bg-black text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-md hover:bg-gray-800 transition flex items-center gap-2">
+                    <button id="onb-btn-next" onclick="app.onboarding.next()" class="bg-black text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-md transition flex items-center gap-2">
                         Tiếp tục <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
@@ -2717,7 +2723,7 @@ html.theme-dark .ct-icon {
         <div class="space-y-3">
             <p class="text-[11px] font-bold text-muted-foreground mb-4">Cập nhật thông tin tại</p>
 
-            <button onclick="app.newsboard.open()" class="w-full bg-black text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-black/10 hover:bg-gray-800 transition flex items-center justify-center gap-2">
+            <button onclick="app.newsboard.open()" class="w-full bg-black text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-black/10 transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-newspaper"></i> Bảng tin hệ thống
             </button>
 
@@ -2750,7 +2756,7 @@ html.theme-dark .ct-icon {
                 <div class="bg-card px-5 pb-5 pt-3 sm:flex sm:flex-row-reverse">
 
                     <button type="button" id="custom-alert-ok-btn" onclick="app.ui.closeAlert(true)"
-                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
+                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">
                         Đồng ý
                     </button>
                     <button type="button" id="custom-alert-cancel-btn" onclick="app.ui.closeAlert(false)"
@@ -2853,7 +2859,7 @@ html.theme-dark .ct-icon {
                     </div>
                     <div class="p-3 md:p-4 flex justify-between items-center w-full">
                         <div class="flex items-center">
-                            <button type="button" id="btn-crop-toggle-ruler" onclick="app.crop.toggleRuler()" class="w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground border border-border rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center" title="Bật/Tắt thước ngang canh xe">
+                            <button type="button" id="btn-crop-toggle-ruler" onclick="app.crop.toggleRuler()" class="w-[48px] sm:w-[136px] shrink-0 text-xs bg-card text-foreground border border-border rounded-md hover:bg-accent font-bold transition flex items-center justify-center" title="Bật/Tắt thước ngang canh xe">
                                 <i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang</span>
                             </button>
                         </div>
@@ -2865,7 +2871,7 @@ html.theme-dark .ct-icon {
                                 <button type="button" id="btn-crop-cancel" onclick="app.crop.close()" class="px-4 py-2 sm:px-5 sm:py-2.5 bg-muted border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center" title="Hủy bỏ">
                                     <i class="fa-solid fa-xmark sm:mr-1.5"></i><span class="hidden sm:inline">Hủy bỏ</span>
                                 </button>
-                                <button type="button" id="btn-crop-apply" onclick="app.crop.apply()" class="px-4 py-2 sm:px-5 sm:py-2.5 bg-black text-white text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-1.5" title="Áp dụng">
+                                <button type="button" id="btn-crop-apply" onclick="app.crop.apply()" class="px-4 py-2 sm:px-5 sm:py-2.5 bg-black text-white text-xs font-bold rounded-md transition shadow-sm disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-1.5" title="Áp dụng">
                                     <i class="fa-solid fa-check text-sm sm:text-xs"></i> <span class="hidden sm:inline">Áp dụng</span>
                                 </button>
                             </div>
@@ -2889,7 +2895,7 @@ html.theme-dark .ct-icon {
                 </div>
                 <div class="bg-card px-5 pb-5 pt-3 sm:flex sm:flex-row-reverse">
                     <button type="button" id="custom-prompt-ok-btn"
-                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white hover:bg-gray-800 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">Xác
+                        class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-black text-base font-medium text-white focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition">Xác
                         nhận</button>
                     <button type="button" onclick="app.ui.closePrompt(false)"
                         class="mt-3 w-full inline-flex justify-center rounded-md border border-border shadow-sm px-4 py-2 bg-card text-base font-medium text-foreground hover:bg-accent focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition">Hủy bỏ</button>
@@ -2929,14 +2935,14 @@ html.theme-dark .ct-icon {
                         </div>
                     </div>
                 </div>
-                <div class="bg-gray-50/50 px-5 py-4 flex gap-3 rounded-b-xl">
+                <div class="bg-muted/50 px-5 py-4 flex gap-3 rounded-b-xl">
                     <button type="button" onclick="app.ui.closeCustomRolePrompt()" class="flex-1 inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2.5 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent focus:outline-none transition-colors">
                         Hủy bỏ
                     </button>
                     <button type="button" id="cr-delete-btn" class="hidden flex-none inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2.5 bg-red-600 border border-red-600 text-sm font-bold text-white hover:bg-red-700 focus:outline-none transition-colors" title="Xóa Role">
                         <i class="fa-solid fa-trash"></i>
                     </button>
-                    <button type="button" id="cr-ok-btn" class="flex-1 inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 focus:outline-none transition-colors">
+                    <button type="button" id="cr-ok-btn" class="flex-1 inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white focus:outline-none transition-colors">
                         Lưu thông tin
                     </button>
                 </div>
@@ -2985,7 +2991,7 @@ html.theme-dark .ct-icon {
                     <button type="button" onclick="document.getElementById('subrole-prompt-modal').classList.add('hidden')" class="flex-1 inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent focus:outline-none transition-colors">
                         Hủy bỏ
                     </button>
-                    <button type="button" id="btn-save-subroles" onclick="app.admin.managerSaveSubroles()" class="flex-1 inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 focus:outline-none transition-colors">
+                    <button type="button" id="btn-save-subroles" onclick="app.admin.managerSaveSubroles()" class="flex-1 inline-flex justify-center items-center rounded-lg shadow-sm px-4 py-2 bg-black border border-black text-sm font-bold text-white focus:outline-none transition-colors">
                         Lưu Thay Đổi
                     </button>
                 </div>
@@ -3323,7 +3329,7 @@ html.theme-dark .ct-icon {
                 <div class="flex flex-col lg:flex-row flex-1 overflow-hidden rounded-b-2xl">
 
                     <!-- Sidebar mục lục -->
-                    <div class="w-full lg:w-1/3 border-b lg:border-b-0 lg:border-r border-gray-200/50 overflow-y-auto p-3 shrink-0 h-1/3 lg:h-full bg-white/30" id="newsboard-toc">
+                    <div class="w-full lg:w-1/3 border-b lg:border-b-0 lg:border-r border-border/50 overflow-y-auto p-3 shrink-0 h-1/3 lg:h-full bg-white/30" id="newsboard-toc">
                         <!-- Javascript sẽ tự động chèn mục lục vào đây -->
                     </div>
 
@@ -4299,7 +4305,7 @@ html.theme-dark .ct-icon {
                                 <!-- Action sau khi bấm sửa -->
                                 <div id="edit-actions" class="hidden mt-3 justify-end gap-3">
                                     <button type="button" onclick="app.edit.cancel()" class="text-xs text-muted-foreground hover:text-foreground font-medium">Hủy bỏ</button>
-                                    <button type="submit" id="btn-save-inline" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Lưu thông tin</button>
+                                    <button type="submit" id="btn-save-inline" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md transition shadow-sm">Lưu thông tin</button>
                                 </div>
                             </form>
                         </div>
@@ -4363,7 +4369,7 @@ html.theme-dark .ct-icon {
                                     </div>
                                     <div class="flex flex-col sm:flex-1 min-w-0">
                                         <span class="sm:hidden font-bold text-muted-foreground mb-1">Tuyến</span>
-                                        <input type="text" id="hist-new-route" readonly placeholder="Chọn tuyến..." onfocus="this.blur()" class="hist-input cursor-pointer bg-card select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: 'hist-new-route', isHistory: true, onSelect: (r) => { const plate = document.getElementById('hist-new-plate')?.value.trim() || app.currentPlate || ''; const vehProv = plate ? app.utils.getProvinceFromPlate(plate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; const el = document.getElementById('hist-new-route'); if (el) { el.value = routeVal; el.dataset.routeName = r.route_name || routeVal; } app.utils.checkRouteStatus(r.route_no, 'hist-new-op', 'hist-new-op-wrapper'); } })">
+                                        <input type="text" id="hist-new-route" readonly placeholder="Chọn tuyến" onfocus="this.blur()" class="hist-input cursor-pointer bg-card select-none caret-transparent" onclick="this.blur(); app.route.openSelector({ targetInputId: 'hist-new-route', isHistory: true, onSelect: (r) => { const plate = document.getElementById('hist-new-plate')?.value.trim() || app.currentPlate || ''; const vehProv = plate ? app.utils.getProvinceFromPlate(plate) : ''; const routeProv = r.route_name && r.route_name.includes(' - ') ? r.route_name.split(' - ').slice(1).join(' - ').trim() : ''; const routeVal = (routeProv && vehProv && routeProv.toLowerCase() !== vehProv.toLowerCase()) ? r.route_name : r.route_no; const el = document.getElementById('hist-new-route'); if (el) { el.value = routeVal; el.dataset.routeName = r.route_name || routeVal; } app.utils.checkRouteStatus(r.route_no, 'hist-new-op', 'hist-new-op-wrapper'); } })">
                                     </div>
                                 </div>
                                 <div class="flex flex-col sm:flex-row gap-2 items-start mt-1">
@@ -4372,13 +4378,13 @@ html.theme-dark .ct-icon {
                                         <textarea id="hist-new-note" placeholder="Ghi chú" class="hist-input resize-y min-h-[50px] p-2 overflow-hidden w-full" oninput="this.style.height = 'auto'; this.style.height = (this.scrollHeight + (this.offsetHeight - this.clientHeight)) + 'px'"></textarea>
                                     </div>
                                     <div class="flex justify-end gap-2 mt-2 sm:mt-0 w-full sm:w-auto h-full">
-                                        <button type="button" id="btn-hist-add" onclick="app.vehicle.addHistoryItem('')" class="bg-black text-white px-4 py-2 text-xs rounded-md font-bold hover:bg-gray-800 transition shadow-sm w-full sm:w-auto min-h-[42px] whitespace-nowrap">Thêm Mới</button>
+                                        <button type="button" id="btn-hist-add" onclick="app.vehicle.addHistoryItem('')" class="bg-black text-white px-4 py-2 text-xs rounded-md font-bold transition shadow-sm w-full sm:w-auto min-h-[42px] whitespace-nowrap">Thêm Mới</button>
                                     </div>
                                 </div>
                             </div>
                             <div class="mt-3 flex justify-end gap-3">
                                 <button onclick="app.vehicle.toggleEditHistory('')" class="text-xs text-muted-foreground hover:text-foreground font-medium">Hủy bỏ</button>
-                                <button id="btn-save-history" onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md hover:bg-gray-800 transition shadow-sm">Lưu thông tin</button>
+                                <button id="btn-save-history" onclick="app.vehicle.saveHistory()" class="bg-black text-white px-4 py-2 text-xs font-bold rounded-md transition shadow-sm">Lưu thông tin</button>
                             </div>
                         </div>
                     </div>
@@ -4417,7 +4423,7 @@ html.theme-dark .ct-icon {
                                     <i class="fa-solid fa-download mr-1"></i> Tải hình ảnh
                                 </button>
                                 <button id="btn-like" onclick="app.utils.handleLike()"
-                                    class="w-full bg-black text-white py-2.5 text-sm font-bold rounded-md hover:bg-gray-800 transition shadow-sm">
+                                    class="w-full bg-black text-white py-2.5 text-sm font-bold rounded-md transition shadow-sm">
                                     <i class="fa-regular fa-thumbs-up mr-1"></i> Thích ảnh này
                                 </button>
                                 <button id="btn-manager-edit-photo" onclick="app.admin.openEditPhotoModal()"
@@ -4489,7 +4495,7 @@ html.theme-dark .ct-icon {
                             <textarea id="comment-input" rows="2" placeholder="Viết bình luận..."
                                 class="flex-1 border border-border rounded-xl p-3 text-sm focus:ring-2 focus:ring-black outline-none transition-colors resize-none text-foreground bg-background"></textarea>
                             <button onclick="app.comments.post()" id="btn-post-comment"
-                                class="bg-black text-white px-6 rounded-xl font-bold text-sm hover:bg-gray-800 transition shadow-sm flex items-center justify-center shrink-0"> Gửi </button>
+                                class="bg-black text-white px-6 rounded-xl font-bold text-sm transition shadow-sm flex items-center justify-center shrink-0"> Gửi </button>
                         </div>
                         <p class="text-[10px] text-muted-foreground mt-2 leading-relaxed">Bằng việc bình luận, bạn đã hoàn toàn đồng ý với <a href="/cr" class="text-foreground font-bold underline hover:text-foreground">Tiêu chuẩn bình luận</a> của chúng tôi.</p>
                     </div>
@@ -4593,10 +4599,10 @@ html.theme-dark .ct-icon {
                             <!-- Lời nhắn -->
                             <div class="mb-6">
                                 <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Lời nhắn gửi đến VNBUSARCHIVE</label>
-                                <textarea id="donate-message" rows="2" maxlength="200" placeholder="Cảm ơn đội ngũ phát triển, chúc dự án ngày càng phát triển..." class="w-full bg-card border border-border focus:border-ring rounded-lg p-3 text-xs md:text-sm font-medium text-foreground outline-none transition shadow-sm resize-none"></textarea>
+                                <textarea id="donate-message" rows="2" maxlength="200" placeholder="Cảm ơn đội ngũ phát triển, chúc dự án ngày càng phát triển" class="w-full bg-card border border-border focus:border-ring rounded-lg p-3 text-xs md:text-sm font-medium text-foreground outline-none transition shadow-sm resize-none"></textarea>
                             </div>
 
-                            <button type="button" id="btn-donate-submit" onclick="app.donate.createPayment()" class="w-full py-3.5 bg-black hover:bg-gray-800 text-white rounded-lg text-sm font-medium tracking-wide transition shadow-sm flex items-center justify-center gap-2">
+                            <button type="button" id="btn-donate-submit" onclick="app.donate.createPayment()" class="w-full py-3.5 bg-black text-white rounded-lg text-sm font-medium tracking-wide transition shadow-sm flex items-center justify-center gap-2">
                                 Ủng hộ ngay
                             </button>
                             <p class="text-center text-[12px] text-muted-foreground mt-3 leading-normal">
@@ -4652,7 +4658,7 @@ html.theme-dark .ct-icon {
                                 </div>
 
                                 <div class="flex flex-col sm:flex-row gap-2 max-w-sm mx-auto">
-                                    <button type="button" id="btn-donate-download-qr" onclick="app.donate.downloadQr()" class="flex-1 py-2.5 px-4 bg-black hover:bg-gray-800 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                    <button type="button" id="btn-donate-download-qr" onclick="app.donate.downloadQr()" class="flex-1 py-2.5 px-4 bg-black text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
                                         <i class="fa-solid fa-download"></i> Tải mã QR
                                     </button>
                                     <button type="button" onclick="app.donate.cancelPayment()" class="py-2.5 px-4 bg-card border border-border hover:border-ring text-foreground hover:text-foreground rounded-lg text-xs font-bold transition">
@@ -4668,7 +4674,7 @@ html.theme-dark .ct-icon {
                                 <i class="fa-solid fa-heart"></i>
                             </div>
 
-                            <h3 class="text-2xl font-bold text-foreground tracking-tight mb-2">CẢM ƠN BẠN ĐÃ ỦNG HỘ!</h3>
+                            <h3 class="text-2xl font-bold text-foreground tracking-tight mb-2">Cảm ơn bạn đã ủng hộ</h3>
                             <p class="text-xs sm:text-sm text-foreground max-w-md mx-auto leading-relaxed mb-6 font-medium">
                                 Khoản đóng góp của bạn đã được ghi nhận thành công. VNBUSARCHIVE xin chân thành cảm ơn bạn đã tiếp sức để duy trì dự án!
                             </p>
@@ -4700,7 +4706,7 @@ html.theme-dark .ct-icon {
                             </div>
 
                             <!-- NÚT HOÀN THÀNH -->
-                            <button type="button" onclick="app.donate.finish()" class="w-full max-w-sm mx-auto py-3.5 bg-black hover:bg-gray-800 text-white rounded-lg text-sm font-medium tracking-wide transition shadow-sm flex items-center justify-center gap-2">
+                            <button type="button" onclick="app.donate.finish()" class="w-full max-w-sm mx-auto py-3.5 bg-black text-white rounded-lg text-sm font-medium tracking-wide transition shadow-sm flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-check"></i> Hoàn thành
                             </button>
                         </div>
@@ -4750,7 +4756,7 @@ html.theme-dark .ct-icon {
                                 <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Chủ đề cần hỗ trợ <span class="text-red-500">*</span></label>
                                 <input type="hidden" id="contact-topic" value="">
                                 
-                                <button type="button" id="contact-topic-btn" onclick="document.getElementById('contact-topic-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card dark:bg-black border border-border hover:bg-accent dark:hover:bg-zinc-800 rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none">
+                                <button type="button" id="contact-topic-btn" onclick="document.getElementById('contact-topic-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:bg-accent rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none">
                                     <span id="contact-topic-label" class="truncate pr-4">-- Vui lòng chọn một chủ đề --</span>
                                     <i class="fa-solid fa-chevron-down text-muted-foreground shrink-0"></i>
                                 </button>
@@ -4804,7 +4810,7 @@ html.theme-dark .ct-icon {
                                 <div class="flex items-start gap-3">
                                     <i class="fa-solid fa-circle-info text-foreground text-lg shrink-0 mt-0.5"></i>
                                     <div>
-                                        <p>Bạn vui lòng gửi yêu cầu chỉnh sửa trực tiếp tại mục thông tin bị sai sót (VD: Sửa thông tin ảnh hoặc Cập nhật lịch sử v.v.). Sau khi bạn gửi yêu cầu, chúng tôi sẽ kiểm tra và cập nhật. Xin cảm ơn!</p>
+                                        <p>Bạn vui lòng gửi yêu cầu chỉnh sửa trực tiếp tại mục thông tin bị sai sót (VD: Sửa thông tin ảnh hoặc Cập nhật lịch sử v.v.). Sau khi bạn gửi yêu cầu, chúng tôi sẽ kiểm tra và cập nhật. Xin cảm ơn.</p>
                                     </div>
                                 </div>
                             </div>
@@ -4829,7 +4835,7 @@ html.theme-dark .ct-icon {
                                         <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Hình thức vi phạm bản quyền <span class="text-red-500">*</span></label>
                                         <input type="hidden" id="contact-copyright-type" value="internal">
                                         
-                                        <button type="button" id="contact-copyright-btn" onclick="document.getElementById('contact-copyright-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card dark:bg-black border border-border hover:bg-accent dark:hover:bg-zinc-800 rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none">
+                                        <button type="button" id="contact-copyright-btn" onclick="document.getElementById('contact-copyright-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:bg-accent rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none">
                                             <span id="contact-copyright-label" class="truncate pr-4 text-foreground">Ảnh của tôi bị đăng trái luật lên nền tảng</span>
                                             <i class="fa-solid fa-chevron-down text-muted-foreground shrink-0"></i>
                                         </button>
@@ -4849,7 +4855,7 @@ html.theme-dark .ct-icon {
                                         <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Phương pháp xử lý <span class="text-red-500">*</span></label>
                                         <input type="hidden" id="contact-privacy-action" value="blur">
                                         
-                                        <button type="button" id="contact-privacy-action-btn" onclick="document.getElementById('contact-privacy-action-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card dark:bg-black border border-border hover:bg-accent dark:hover:bg-zinc-800 rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none">
+                                        <button type="button" id="contact-privacy-action-btn" onclick="document.getElementById('contact-privacy-action-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:bg-accent rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none">
                                             <span id="contact-privacy-action-label" class="truncate pr-4 text-foreground">Che mờ các khuôn mặt xuất hiện trong ảnh</span>
                                             <i class="fa-solid fa-chevron-down text-muted-foreground shrink-0"></i>
                                         </button>
@@ -4870,7 +4876,7 @@ html.theme-dark .ct-icon {
                                             <span class="absolute inset-y-0 left-0 flex items-center justify-center w-10 text-muted-foreground pointer-events-none">
                                                 <i class="fa-solid fa-link"></i>
                                             </span>
-                                            <input type="text" id="contact-policy-content" placeholder="Nhập link nội dung vi phạm..." class="w-full bg-card border border-border rounded-lg py-2.5 pr-3 pl-10 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors text-foreground">
+                                            <input type="text" id="contact-policy-content" placeholder="Nhập link nội dung vi phạm" class="w-full bg-card border border-border rounded-lg py-2.5 pr-3 pl-10 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors text-foreground">
                                         </div>
                                     </div>
 
@@ -4919,7 +4925,7 @@ html.theme-dark .ct-icon {
                                                 <span class="absolute inset-y-0 left-0 flex items-center justify-center w-10 text-muted-foreground pointer-events-none">
                                                     <i class="fa-solid fa-user"></i>
                                                 </span>
-                                                <input type="text" id="contact-legal-name" placeholder="Nhập họ tên thật / pháp lý của bạn..." class="w-full bg-card border border-border rounded-lg py-2.5 pr-3 pl-10 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors text-foreground">
+                                                <input type="text" id="contact-legal-name" placeholder="Nhập họ tên thật / pháp lý của bạn" class="w-full bg-card border border-border rounded-lg py-2.5 pr-3 pl-10 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors text-foreground">
                                             </div>
                                         </div>
                                         <div>
@@ -4928,7 +4934,7 @@ html.theme-dark .ct-icon {
                                                 <span class="absolute inset-y-0 left-0 flex items-center justify-center w-10 text-muted-foreground pointer-events-none">
                                                     <i class="fa-solid fa-link"></i>
                                                 </span>
-                                                <input type="text" id="contact-original-work" oninput="app.contact.onOrigWorkInput()" placeholder="Link ảnh gốc, link bài đăng gốc của bạn..." class="w-full bg-card border border-border rounded-lg py-2.5 pr-3 pl-10 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors text-foreground">
+                                                <input type="text" id="contact-original-work" oninput="app.contact.onOrigWorkInput()" placeholder="Link ảnh gốc, link bài đăng gốc của bạn" class="w-full bg-card border border-border rounded-lg py-2.5 pr-3 pl-10 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors text-foreground">
                                             </div>
 
                                             <!-- Khung Preview Ảnh cho Tác phẩm gốc -->
@@ -4949,7 +4955,7 @@ html.theme-dark .ct-icon {
                                 <!-- Khung Nhập Mô tả -->
                                 <div id="contact-desc-section" class="mb-6">
                                     <label id="contact-desc-label" class="block text-[11px] font-bold text-muted-foreground mb-1.5">Mô tả chi tiết vấn đề <span class="text-red-500">*</span></label>
-                                    <textarea id="contact-description" rows="5" placeholder="Vui lòng mô tả cụ thể chi tiết vấn đề bạn đang gặp phải..." class="w-full bg-card border border-border rounded-lg p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors resize-none custom-scrollbar text-foreground"></textarea>
+                                    <textarea id="contact-description" rows="5" placeholder="Vui lòng mô tả cụ thể chi tiết vấn đề bạn đang gặp phải" class="w-full bg-card border border-border rounded-lg p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors resize-none custom-scrollbar text-foreground"></textarea>
                                 </div>
 
                                 <!-- TUYÊN BỐ / CAM KẾT (BẮT BUỘC) -->
@@ -4992,7 +4998,7 @@ html.theme-dark .ct-icon {
                                             <div class="bg-muted w-10 flex items-center justify-center border-r border-border text-muted-foreground font-bold text-sm select-none shrink-0">
                                                 <i class="fa-solid fa-envelope"></i>
                                             </div>
-                                            <input type="email" id="contact-method-value" placeholder="Email của tài khoản" class="w-full py-2.5 px-3 text-sm font-medium outline-none text-foreground bg-transparent disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed">
+                                            <input type="email" id="contact-method-value" placeholder="Email của tài khoản" class="w-full py-2.5 px-3 text-sm font-medium outline-none text-foreground bg-transparent disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed">
                                         </div>
                                     </div>
 
@@ -5004,7 +5010,7 @@ html.theme-dark .ct-icon {
                                         <i class="fa-solid fa-circle-info mr-1 text-muted-foreground"></i> Bạn sẽ nhận được email bản sao của thông tin đã gửi. <strong>Lưu ý:</strong> Các yêu cầu đơn giản có thể sẽ không nhận được phản hồi, tuy nhiên chúng tôi vẫn tiến hành xử lý như thông thường. Vui lòng <strong>KHÔNG</strong> tạo quá nhiều yêu cầu, nếu phát hiện thông tin sai sót, muốn bổ sung hoặc hủy yêu cầu vui lòng phản hồi lại chúng tôi bằng email <a href="mailto:lienhe@vnbusarchive.io.vn" class="underline font-bold text-foreground hover:text-foreground">lienhe@vnbusarchive.io.vn</a> cùng với thông tin ID được nêu trong email.
                                     </p>
 
-                                    <button type="submit" id="btn-submit-contact" class="w-full bg-black text-white px-6 py-3.5 rounded-xl font-bold text-sm shadow-sm hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 mt-2">
+                                    <button type="submit" id="btn-submit-contact" class="w-full bg-black text-white px-6 py-3.5 rounded-xl font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2 mt-2">
                                         <i class="fa-solid fa-paper-plane"></i> Gửi yêu cầu hỗ trợ
                                     </button>
                                 </div>
@@ -5039,7 +5045,7 @@ html.theme-dark .ct-icon {
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input type="text" id="contact-uuid-input" readonly class="w-full border border-border py-3 px-3.5 text-xs md:text-sm rounded-xl bg-card font-mono text-center text-foreground select-all outline-none font-bold shadow-inner">
-                            <button onclick="app.auth.copyUUID()" id="contact-copy-uuid" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl hover:bg-gray-800 transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
+                            <button onclick="app.auth.copyUUID()" id="contact-copy-uuid" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
                                 <i class="fa-solid fa-copy"></i> Sao chép
                             </button>
                         </div>
@@ -5212,7 +5218,7 @@ html.theme-dark .ct-icon {
 
                         <div class="mt-4 text-right">
                             <a href="/ar"
-                                class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold hover:bg-gray-800 transition shadow-sm text-[11px] tracking-wide">
+                                class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold transition shadow-sm text-[11px] tracking-wide">
                                 <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i> Xem chi tiết
                             </a>
                         </div>
@@ -5283,7 +5289,7 @@ html.theme-dark .ct-icon {
                                         <i class="fa-solid fa-mobile-screen-button text-lg animate-pulse"></i>
                                     </div>
                                     <div class="text-left flex flex-col justify-center">
-                                        <p id="webrtc-connected-title" class="text-sm font-bold text-foreground leading-tight mb-1">Thiết bị đã được kết nối!</p>
+                                        <p id="webrtc-connected-title" class="text-sm font-bold text-foreground leading-tight mb-1">Thiết bị đã được kết nối</p>
                                         <p id="webrtc-connected-sub" class="text-[11px] text-muted-foreground font-semibold leading-tight">Vui lòng chọn ảnh trên thiết bị còn lại</p>
                                     </div>
                                 </div>
@@ -5452,22 +5458,22 @@ html.theme-dark .ct-icon {
                             </div>
 
                                 <!-- BẢNG HISTOGRAM ĐO SÁNG (DÀNH CHO NGƯỜI DÙNG) -->
-                                <div id="histogram-panel" class="hidden mt-3 p-4 bg-card dark:bg-black border border-border rounded-xl shadow-sm relative z-30">
+                                <div id="histogram-panel" class="hidden mt-3 p-4 bg-card border border-border rounded-xl shadow-sm relative z-30">
                                     <div class="flex items-center justify-between mb-3">
                                         <h4 class="font-bold text-sm text-foreground flex items-center gap-1.5 m-0">
                                             <i class="fa-solid fa-chart-area mr-1"></i>Histogram
                                         </h4>
                                         <div class="flex items-center gap-1">
-                                            <button type="button" onclick="app.upload.switchHistogramMode('luma')" id="up-hist-btn-luma" class="text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition">Độ sáng</button>
-                                            <button type="button" onclick="app.upload.switchHistogramMode('rgb')" id="up-hist-btn-rgb" class="text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition">RGB</button>
+                                            <button type="button" onclick="app.upload.switchHistogramMode('luma')" id="up-hist-btn-luma" class="text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white transition">Độ sáng</button>
+                                            <button type="button" onclick="app.upload.switchHistogramMode('rgb')" id="up-hist-btn-rgb" class="text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground hover:bg-accent transition">RGB</button>
                                         </div>
                                     </div>
 
                                     <div class="hist-canvas-box relative w-full h-32 bg-card rounded border border-border overflow-hidden flex items-center justify-center">
                                         <canvas id="up-hist-canvas" width="512" height="180" class="w-full h-full block"></canvas>
                                         <div class="absolute inset-0 pointer-events-none flex justify-between px-[25%] opacity-20">
-                                            <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-border"></div>
-                                            <div class="hist-grid-line w-px h-full bg-black dark:bg-white border-r border-dashed border-border"></div>
+                                            <div class="hist-grid-line w-px h-full bg-black border-r border-dashed border-border"></div>
+                                            <div class="hist-grid-line w-px h-full bg-black border-r border-dashed border-border"></div>
                                         </div>
                                         <div id="up-hist-loading" class="hist-loading-overlay absolute inset-0 bg-background/80 flex items-center justify-center text-xs text-muted-foreground">
                                             <span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span> Đang phân tích sáng...
@@ -5502,13 +5508,13 @@ html.theme-dark .ct-icon {
                                         <!-- CHẾ ĐỘ DẤU CHÌM (Tiêu chuẩn / Cơ bản / Nâng cao) -->
                                         <div>
                                             <label class="text-xs font-bold text-muted-foreground block mb-2">Chế độ dấu chìm</label>
-                                            <div id="wm-mode-track" class="grid grid-cols-3 gap-1.5 bg-muted p-1 rounded-xl border border-gray-200/80 relative">
+                                            <div id="wm-mode-track" class="grid grid-cols-3 gap-1.5 bg-muted p-1 rounded-xl border border-border/80 relative">
                                                 <div id="wm-mode-slider" class="absolute top-1 bottom-1 bg-black rounded-lg shadow-md transition-colors duration-300 cubic-bezier(0.4, 0, 0.2, 1) pointer-events-none z-10" style="left: 4px; width: calc((100% - 8px - 12px) / 3);"></div>
                                                 <button type="button" id="btn-wm-mode-standard" onclick="app.upload.setWmMode('standard', true)" class="relative z-20 px-2 py-2 rounded-lg text-xs font-bold transition-colors duration-200 text-foreground hover:text-foreground">Tiêu chuẩn</button>
                                                 <button type="button" id="btn-wm-mode-basic" onclick="app.upload.setWmMode('basic', true)" class="relative z-20 px-2 py-2 rounded-lg text-xs font-bold transition-colors duration-200 text-white">Cơ bản</button>
                                                 <button type="button" id="btn-wm-mode-advanced" onclick="app.upload.setWmMode('advanced', true)" class="relative z-20 px-2 py-2 rounded-lg text-xs font-bold transition-colors duration-200 text-foreground hover:text-foreground">Nâng cao</button>
                                             </div>
-                                            <div id="wm-mode-desc" class="mt-2.5 text-[11px] text-foreground font-medium leading-relaxed bg-card border border-gray-200/80 rounded-lg p-3">
+                                            <div id="wm-mode-desc" class="mt-2.5 text-[11px] text-foreground font-medium leading-relaxed bg-card border border-border/80 rounded-lg p-3">
                                                 Có dấu chìm tên tài khoản và thanh dấu chìm tiêu chuẩn phía dưới.
                                             </div>
                                         </div>
@@ -5815,7 +5821,7 @@ html.theme-dark .ct-icon {
 
                         <div class="pt-6">
                             <button type="submit" id="btn-submit"
-                                class="bg-black text-white px-8 py-3 font-bold text-sm rounded-md hover:bg-gray-800 transition w-full md:w-auto shadow-sm">Gửi
+                                class="bg-black text-white px-8 py-3 font-bold text-sm rounded-md transition w-full md:w-auto shadow-sm">Gửi
                                 ảnh</button>
                             <div id="up-submit-checklist" class="hidden mt-3 bg-card border border-border rounded-xl p-3.5 shadow-sm text-xs">
                                 <p class="font-bold text-foreground mb-1.5">Bạn cần làm những thứ sau trước khi gửi ảnh:</p>
@@ -5835,7 +5841,7 @@ html.theme-dark .ct-icon {
 
                 <div id="admin-realtime-warning" class="hidden mb-6 p-3 bg-red-50 border border-red-100 rounded-xl flex items-start gap-2 shadow-sm">
                     <i class="fa-solid fa-triangle-exclamation text-red-500 mt-0.5 text-xs"></i>
-                    <p class="text-[11px] text-red-700 font-bold leading-tight">Mất kết nối máy chủ thời gian thực! Đã tạm khóa các chức năng duyệt, chỉnh sửa hay can thiệp ảnh để tránh lệch dữ liệu. Đang kết nối lại...</p>
+                    <p class="text-[11px] text-red-700 font-bold leading-tight">Mất kết nối máy chủ thời gian thực. Đã tạm khóa các chức năng duyệt, chỉnh sửa hay can thiệp ảnh để tránh lệch dữ liệu. Đang kết nối lại...</p>
                 </div>
 
                 <div class="flex flex-wrap gap-1 mb-5">
@@ -5855,15 +5861,15 @@ html.theme-dark .ct-icon {
                 <!-- Toolbar tiện ích duyệt ảnh: khay nền đặc chống đè chữ khi cuộn -->
                 <div id="adm-photo-grid-toggle-bar" class="hidden sticky top-3 z-40 mb-5 pointer-events-none">
                     <div class="inline-flex items-center justify-start gap-1 overflow-x-auto max-w-full p-1.5 bg-card border border-border rounded-xl shadow-md pointer-events-auto">
-                        <button type="button" id="btn-toggle-3x3" onclick="app.admin.toggle3x3Grid()" class="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap">
+                        <button type="button" id="btn-toggle-3x3" onclick="app.admin.toggle3x3Grid()" class="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent transition shadow-none whitespace-nowrap">
                             <i class="fa-solid fa-table-cells text-foreground"></i>
                             <span>Đường tham chiếu: <b id="status-3x3">TẮT</b></span>
                         </button>
-                        <button type="button" id="btn-toggle-ruler" onclick="app.admin.toggleRuler()" class="w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap">
+                        <button type="button" id="btn-toggle-ruler" onclick="app.admin.toggleRuler()" class="w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent transition shadow-none whitespace-nowrap">
                             <i class="fa-solid fa-ruler-horizontal text-foreground"></i>
                             <span>Thước ngang: <b id="status-ruler">TẮT</b></span>
                         </button>
-                        <button type="button" id="btn-toggle-hide-mine" onclick="app.admin.toggleHideMine()" class="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap">
+                        <button type="button" id="btn-toggle-hide-mine" onclick="app.admin.toggleHideMine()" class="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent transition shadow-none whitespace-nowrap">
                             <i class="fa-solid fa-eye-slash text-foreground"></i>
                             <span>Ẩn ảnh của tôi: <b id="status-hide-mine">TẮT</b></span>
                         </button>
@@ -5875,9 +5881,9 @@ html.theme-dark .ct-icon {
                         <i class="fa-solid fa-clipboard-list text-foreground"></i>
                         <span class="font-bold text-sm">Ghi chú chung</span>
                     </div>
-                    <textarea id="adm-board-note" oninput="this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight + (this.offsetHeight - this.clientHeight), 220) + 'px'" class="w-full bg-card border border-border rounded-md p-3 text-sm focus:outline-none focus:ring-2 focus:ring-black min-h-[80px] max-h-[220px] transition-colors overflow-y-auto custom-scrollbar resize-y" placeholder="Đang tải ghi chú..."></textarea>
+                    <textarea id="adm-board-note" oninput="this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight + (this.offsetHeight - this.clientHeight), 220) + 'px'" class="w-full bg-card border border-border rounded-md p-3 text-sm focus:outline-none focus:ring-2 focus:ring-black min-h-[80px] max-h-[220px] transition-colors overflow-y-auto custom-scrollbar resize-y" placeholder="Đang tải ghi chú"></textarea>
                     <div class="flex justify-end mt-1">
-                        <button id="btn-save-adm-note" onclick="app.admin.saveBoardNote(this)" class="bg-black hover:bg-gray-800 text-white font-bold py-1.5 px-4 rounded-md text-xs transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu thông tin</button>
+                        <button id="btn-save-adm-note" onclick="app.admin.saveBoardNote(this)" class="bg-black text-white font-bold py-1.5 px-4 rounded-md text-xs transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu thông tin</button>
                     </div>
                 </div>
 
@@ -5898,7 +5904,7 @@ html.theme-dark .ct-icon {
                             </div>
                             <h2 id="acc-name" class="font-bold text-lg text-foreground mb-3.5"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                             <div id="btn-guest-login-wrapper" class="hidden mb-4">
-                                <button id="btn-guest-login" onclick="app.utils.navigate('/auth')" class="w-full bg-black text-white dark:bg-white dark:text-black font-bold py-2.5 px-4 rounded-lg text-xs hover:bg-gray-800 dark:hover:bg-accent transition shadow-sm flex items-center justify-center gap-2">
+                                <button id="btn-guest-login" onclick="app.utils.navigate('/auth')" class="w-full bg-black text-white font-bold py-2.5 px-4 rounded-lg text-xs dark:hover:bg-accent transition shadow-sm flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-arrow-right-to-bracket"></i> Đăng nhập
                                 </button>
                             </div>
@@ -6025,7 +6031,7 @@ html.theme-dark .ct-icon {
 
                                 <!-- Dropdown sắp xếp đã được chuyển lên cùng hàng với Tiêu đề -->
                                 <div class="relative shrink-0 z-40">
-                                    <button onclick="document.getElementById('profile-sort-menu').classList.toggle('active')" id="btn-profile-sort" class="flex items-center gap-1.5 px-3 py-1.5 bg-card dark:bg-black border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent dark:hover:bg-zinc-800 transition whitespace-nowrap">
+                                    <button onclick="document.getElementById('profile-sort-menu').classList.toggle('active')" id="btn-profile-sort" class="flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition whitespace-nowrap">
                                         <span id="profile-sort-label">Mới nhất</span> <i class="fa-solid fa-arrow-down-wide-short ml-0.5"></i>
                                     </button>
                                     <div id="profile-sort-menu" class="filter-menu w-48 right-0 origin-top-right">
@@ -6518,7 +6524,7 @@ html.theme-dark .ct-icon {
                     <div class="flex items-center gap-2 mb-8">
                         <img src="/media/vnba.png" alt="VNBUSARCHIVE Logo"
                             class="h-8 md:h-10 w-auto object-contain" loading="lazy" decoding="async">
-                        <span class="font-extrabold italic text-lg md:text-xl text-foreground"
+                        <span class="font-semibold text-lg md:text-xl text-foreground"
                             style="font-family: 'Montserrat', sans-serif;">VNBUSARCHIVE</span>
                     </div>
 
@@ -6559,7 +6565,7 @@ html.theme-dark .ct-icon {
                     <div class="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 w-[92vw] sm:w-96 z-[400] flex flex-col pointer-events-none relative">
                         <div class="flex items-center gap-2 pointer-events-auto relative z-[500]">
                             <form id="map-search-form" class="flex-1 flex items-center bg-card border border-border rounded-md overflow-hidden relative">
-                                <input type="text" id="map-search-input" class="w-full bg-transparent px-3 py-2.5 text-sm outline-none" placeholder="Tìm kiếm địa điểm trên bản đồ..." autocomplete="off">
+                                <input type="text" id="map-search-input" class="w-full bg-transparent px-3 py-2.5 text-sm outline-none" placeholder="Tìm kiếm địa điểm trên bản đồ" autocomplete="off">
                                 <button type="submit" class="px-3 text-foreground hover:opacity-70 h-full flex items-center justify-center absolute right-0 bg-card border-l border-border">
                                     <i class="fa-solid fa-magnifying-glass"></i>
                                 </button>
@@ -6616,7 +6622,7 @@ html.theme-dark .ct-icon {
                     <!-- Vùng chức năng (Góc dưới trái) -->
                     <div class="absolute bottom-6 left-6 z-[400] flex flex-col items-start justify-end" id="map-panel-wrapper">
                         <!-- Menu Dropdown -->
-                        <div id="map-menu-dropdown" class="dropdown-menu absolute bottom-[110%] left-0 w-48 border border-border rounded-lg bg-card dark:bg-black z-[9000] overflow-hidden transform opacity-0 scale-95 pointer-events-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-left" style="margin-bottom: 0.5rem; z-index: 1000 !important; display: block;">
+                        <div id="map-menu-dropdown" class="dropdown-menu absolute bottom-[110%] left-0 w-48 border border-border rounded-lg bg-card z-[9000] overflow-hidden transform opacity-0 scale-95 pointer-events-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] origin-bottom-left" style="margin-bottom: 0.5rem; z-index: 1000 !important; display: block;">
                             <button id="map-toggle-type-btn" class="w-full text-left block px-4 py-3 text-sm text-foreground hover:bg-accent border-b border-border font-bold">
                                 <i class="fa-solid fa-layer-group w-5 text-center mr-1"></i> <span id="map-toggle-type-text">Bản đồ vệ tinh</span>
                             </button>
@@ -6637,13 +6643,13 @@ html.theme-dark .ct-icon {
                                 <button id="map-close-panel-btn" class="text-muted-foreground hover:text-foreground dark:hover:text-white transition-colors"><i class="fa-solid fa-xmark text-lg"></i></button>
                             </div>
 
-                            <input type="text" id="map-panel-name" class="w-full bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-black dark:focus:ring-white" placeholder="Tên khu vực...">
+                            <input type="text" id="map-panel-name" class="w-full bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-black dark:focus:ring-white" placeholder="Tên khu vực">
                             
                             <!-- Loại khu vực: Hard lock (cấm) vs Soft lock (lưu ý) -->
                             <div class="flex flex-col gap-1.5">
                                 <label class="text-xs font-bold text-foreground">Loại khu vực:</label>
                                 <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" id="map-zone-type-hard" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-bold transition-colors border-black bg-black text-white dark:border-white dark:bg-white dark:text-black">
+                                    <button type="button" id="map-zone-type-hard" class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-bold transition-colors border-black bg-black text-white">
                                         <i class="fa-solid fa-ban text-red-500"></i>
                                         <span>Vùng cấm</span>
                                     </button>
@@ -6655,18 +6661,18 @@ html.theme-dark .ct-icon {
                                 <p id="map-zone-type-desc" class="text-[11px] text-muted-foreground mt-0.5">Vùng cấm: Chặn tải lên hình ảnh chụp trong khu vực này.</p>
                             </div>
                             
-                            <textarea id="map-panel-desc" class="w-full bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-black dark:focus:ring-white h-16 resize-none" placeholder="Mô tả chi tiết..."></textarea>
+                            <textarea id="map-panel-desc" class="w-full bg-card border border-border rounded-md px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-black dark:focus:ring-white h-16 resize-none" placeholder="Mô tả chi tiết"></textarea>
                             
                             <div class="flex items-center justify-between mt-1">
-                                <span class="text-xs font-bold dark:text-gray-300">Danh sách vùng chọn:</span>
-                                <button id="map-panel-add-shape" class="text-[10px] bg-black dark:bg-white text-white dark:text-black font-bold px-2 py-1.5 rounded border border-border hover:opacity-80 transition-opacity"><i class="fa-solid fa-plus mr-1"></i> Thêm vùng</button>
+                                <span class="text-xs font-bold">Danh sách vùng chọn:</span>
+                                <button id="map-panel-add-shape" class="text-[10px] bg-black text-white font-bold px-2 py-1.5 rounded border border-border hover:opacity-80 transition-opacity"><i class="fa-solid fa-plus mr-1"></i> Thêm vùng</button>
                             </div>
                             
                             <div id="map-panel-shapes-list" class="flex flex-col gap-2 max-h-32 overflow-y-auto pr-1">
                                 <!-- Chứa các shape item -->
                             </div>
 
-                            <button id="map-panel-save-btn" class="w-full bg-black dark:bg-white text-white dark:text-black text-sm font-bold py-2.5 rounded-md hover:opacity-80 transition-opacity border border-border mt-2">
+                            <button id="map-panel-save-btn" class="w-full bg-black text-white text-sm font-bold py-2.5 rounded-md hover:opacity-80 transition-opacity border border-border mt-2">
                                 Gửi yêu cầu
                             </button>
                             <button id="map-panel-delete-btn" class="hidden w-full text-red-600 dark:text-red-400 text-sm font-bold py-2 rounded-md hover:opacity-80 transition-opacity mt-1">
@@ -7855,13 +7861,13 @@ html.theme-dark .ct-icon {
 
             <div class="p-5 md:p-6 bg-transparent">
                 <p class="text-xs text-foreground mb-4 font-medium leading-relaxed">Giới thiệu ngắn gọn về bản thân (Tối đa 800 ký tự). Nghiêm cấm chèn link liên kết.</p>
-                <textarea id="bio-input-textarea" rows="6" class="w-full bg-white/60 border border-gray-300/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-colors shadow-inner text-foreground resize-none custom-scrollbar" placeholder="Viết gì đó về bạn..."></textarea>
+                <textarea id="bio-input-textarea" rows="6" class="w-full bg-white/60 border border-border/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black focus:border-transparent outline-none transition-colors shadow-inner text-foreground resize-none custom-scrollbar" placeholder="Viết gì đó về bạn"></textarea>
                 <div class="text-right text-[10px] font-bold text-muted-foreground mt-1.5" id="bio-char-count">0/800</div>
             </div>
 
-            <div class="bg-gray-50/30 px-5 py-4 flex gap-3">
+            <div class="bg-muted/30 px-5 py-4 flex gap-3">
                 <button type="button" onclick="app.profileIntro.closeBioEditor()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent transition-colors">Hủy bỏ</button>
-                <button type="button" id="btn-save-bio" onclick="app.profileIntro.saveBio()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 transition-colors">Lưu thông tin</button>
+                <button type="button" id="btn-save-bio" onclick="app.profileIntro.saveBio()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white transition-colors">Lưu thông tin</button>
             </div>
         </div>
     </div>
@@ -7881,15 +7887,15 @@ html.theme-dark .ct-icon {
                         <i class="fa-solid fa-triangle-exclamation"></i>
                         <span>Khuyến cáo dùng ảnh hình vuông, đã được xóa nền hoặc nền có màu trắng. Ảnh có thể được đồng bộ tự động.</span>
                     </div>
-                    <input type="text" id="op-edit-logo" class="w-full bg-white/60 border border-gray-300/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner text-foreground" placeholder="VD: https://imgur.com/xyz.png">
+                    <input type="text" id="op-edit-logo" class="w-full bg-white/60 border border-border/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner text-foreground" placeholder="VD: https://imgur.com/xyz.png">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-muted-foreground mb-1">ĐVVH mẹ</label>
-                    <input type="text" id="op-edit-parent" class="w-full bg-white/60 border border-gray-300/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner text-foreground" placeholder="Nhập tên chính xác của ĐVVH mẹ...">
+                    <input type="text" id="op-edit-parent" class="w-full bg-white/60 border border-border/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner text-foreground" placeholder="Nhập tên chính xác của ĐVVH mẹ">
                     <p class="text-[11px] text-muted-foreground mt-1">Chỉ có thể nhập nhà xe đã có sẵn dữ liệu trên hệ thống. Ngăn cách nhiều ĐVVH bằng dấu chấm phẩy và khoảng trắng.</p>
                 </div>
                 <div>
-                    <div class="flex items-center justify-between bg-white/60 border border-gray-300/80 rounded-xl p-3 shadow-inner hover:bg-accent transition-colors">
+                    <div class="flex items-center justify-between bg-white/60 border border-border/80 rounded-xl p-3 shadow-inner hover:bg-accent transition-colors">
                         <span class="text-sm font-bold text-foreground">Đánh dấu đơn vị này đã dừng hoạt động</span>
                         <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4 self-center">
                             <input type="checkbox" id="op-edit-inactive" class="sr-only peer">
@@ -7899,12 +7905,12 @@ html.theme-dark .ct-icon {
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-muted-foreground mb-1">Mô tả giới thiệu</label>
-                    <textarea id="op-edit-desc" rows="4" class="w-full bg-white/60 border border-gray-300/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner resize-none custom-scrollbar text-foreground" placeholder="Cung cấp thông tin lịch sử hoạt động, trụ sở..."></textarea>
+                    <textarea id="op-edit-desc" rows="4" class="w-full bg-white/60 border border-border/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner resize-none custom-scrollbar text-foreground" placeholder="Cung cấp thông tin lịch sử hoạt động, trụ sở"></textarea>
                 </div>
             </div>
-            <div class="bg-gray-50/30 px-5 py-4 flex gap-3">
+            <div class="bg-muted/30 px-5 py-4 flex gap-3">
                 <button type="button" onclick="app.operator.closeEditPrompt()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent transition-colors">Hủy bỏ</button>
-                <button type="button" id="btn-save-operator" onclick="app.operator.submitEdit()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 transition-colors">Lưu thông tin</button>
+                <button type="button" id="btn-save-operator" onclick="app.operator.submitEdit()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white transition-colors">Lưu thông tin</button>
             </div>
         </div>
     </div>
@@ -7924,16 +7930,16 @@ html.theme-dark .ct-icon {
                         <i class="fa-solid fa-bolt mt-0.5"></i>
                         <span class="leading-relaxed">Khuyến cáo dùng ảnh hình vuông, đã được xóa nền hoặc nền có màu trắng. Ảnh có thể được đồng bộ tự động.</span>
                     </div>
-                    <input type="text" id="mdl-edit-logo" class="w-full bg-white/60 border border-gray-300/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner text-foreground" placeholder="VD: https://imgur.com/xyz.png">
+                    <input type="text" id="mdl-edit-logo" class="w-full bg-white/60 border border-border/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner text-foreground" placeholder="VD: https://imgur.com/xyz.png">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-muted-foreground mb-1">Mô tả chi tiết Dòng xe này</label>
-                    <textarea id="mdl-edit-desc" rows="4" class="w-full bg-white/60 border border-gray-300/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner resize-none custom-scrollbar text-foreground" placeholder="Cung cấp thông tin về sức chứa, động cơ, năm sản xuất..."></textarea>
+                    <textarea id="mdl-edit-desc" rows="4" class="w-full bg-white/60 border border-border/80 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-black outline-none transition-colors shadow-inner resize-none custom-scrollbar text-foreground" placeholder="Cung cấp thông tin về sức chứa, động cơ, năm sản xuất"></textarea>
                 </div>
             </div>
-            <div class="bg-gray-50/30 px-5 py-4 flex gap-3">
+            <div class="bg-muted/30 px-5 py-4 flex gap-3">
                 <button type="button" onclick="app.model.closeEditPrompt()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent transition-colors">Hủy bỏ</button>
-                <button type="button" id="btn-save-model" onclick="app.model.submitEdit()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 transition-colors">Lưu thông tin</button>
+                <button type="button" id="btn-save-model" onclick="app.model.submitEdit()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white transition-colors">Lưu thông tin</button>
             </div>
         </div>
     </div>
@@ -7948,25 +7954,25 @@ html.theme-dark .ct-icon {
             <div class="px-4 md:px-5 pb-3 shrink-0 flex flex-col gap-3" style="flex-shrink: 0 !important;">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs text-muted-foreground font-medium">Chọn một tuyến có sẵn hoặc tạo hồ sơ tuyến mới.</p>
-                    <button type="button" onclick="app.route.openCreatePrompt()" class="bg-black text-white hover:bg-gray-800 text-xs font-bold px-3 py-2 rounded-md transition flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="app.route.openCreatePrompt()" class="bg-black text-white text-xs font-bold px-3 py-2 rounded-md transition flex items-center gap-1.5 shrink-0">
                         <i class="fa-solid fa-plus text-[10px]"></i> Tạo tuyến mới
                     </button>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <div class="relative flex-1">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs"></i>
-                        <input type="text" id="route-selector-search" autocomplete="off" placeholder="Tìm số tuyến, lộ trình..." class="w-full bg-card border border-border rounded-md pl-8 pr-3 py-2 text-xs font-medium text-foreground focus:ring-1 focus:ring-black outline-none transition" oninput="app.route.selectorDisplayLimit = 40; app.route.filterSelector()">
+                        <input type="text" id="route-selector-search" autocomplete="off" placeholder="Tìm số tuyến, lộ trình" class="w-full bg-card border border-border rounded-md pl-8 pr-3 py-2 text-xs font-medium text-foreground focus:ring-1 focus:ring-black outline-none transition" oninput="app.route.selectorDisplayLimit = 40; app.route.filterSelector()">
                     </div>
                     <!-- Custom Dropdown Lọc Tỉnh Thành -->
                     <div id="route-selector-prov-container" class="relative shrink-0 z-30">
                         <input type="hidden" id="route-selector-prov-filter" value="">
-                        <button type="button" id="btn-route-selector-prov" onclick="app.route.toggleSelectorProvMenu(event)" class="w-full sm:w-auto bg-card dark:bg-black border border-border rounded-md px-3 py-2 text-xs font-medium text-foreground flex items-center justify-between gap-2 hover:bg-accent dark:hover:bg-zinc-800 transition whitespace-nowrap">
+                        <button type="button" id="btn-route-selector-prov" onclick="app.route.toggleSelectorProvMenu(event)" class="w-full sm:w-auto bg-card border border-border rounded-md px-3 py-2 text-xs font-medium text-foreground flex items-center justify-between gap-2 hover:bg-accent transition whitespace-nowrap">
                             <span id="route-selector-prov-label" class="truncate max-w-[140px]">Tất cả tỉnh thành</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-muted-foreground shrink-0"></i>
                         </button>
                         <div id="route-selector-prov-menu" class="filter-menu right-0 left-0 sm:left-auto sm:w-60 mt-1 origin-top max-h-60 overflow-y-auto">
-                            <div class="p-1 border-b border-border mb-1 sticky top-0 bg-card dark:bg-black z-10">
-                                <input type="text" id="route-selector-prov-search" placeholder="Tìm tỉnh thành..." class="w-full bg-card border border-border rounded p-1.5 text-xs text-foreground outline-none" oninput="app.route.filterSelectorProvSearch(this.value)">
+                            <div class="p-1 border-b border-border mb-1 sticky top-0 bg-card z-10">
+                                <input type="text" id="route-selector-prov-search" placeholder="Tìm tỉnh thành" class="w-full bg-card border border-border rounded p-1.5 text-xs text-foreground outline-none" oninput="app.route.filterSelectorProvSearch(this.value)">
                             </div>
                             <div id="route-selector-prov-list" class="space-y-0.5"></div>
                         </div>
@@ -7986,7 +7992,7 @@ html.theme-dark .ct-icon {
             <!-- Action buttons: Hủy và Lưu (chọn tuyến) -->
             <div id="route-selector-actions" class="px-4 md:px-5 py-3 flex gap-2 shrink-0 bg-card" style="flex-shrink: 0 !important;">
                 <button type="button" onclick="app.route.closeSelector()" class="flex-1 py-2.5 rounded-md border border-border text-xs font-bold bg-card text-foreground hover:bg-accent hover:bg-accent transition">Hủy bỏ</button>
-                <button type="button" id="btn-route-selector-confirm" onclick="app.route.confirmSelector()" class="flex-1 py-2.5 rounded-md border border-border text-xs font-bold bg-black dark:bg-white text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition">Lưu / Chọn tuyến</button>
+                <button type="button" id="btn-route-selector-confirm" onclick="app.route.confirmSelector()" class="flex-1 py-2.5 rounded-md border border-border text-xs font-bold bg-black text-white dark:hover:bg-accent transition">Lưu / Chọn tuyến</button>
             </div>
         </div>
     </div>
@@ -8047,20 +8053,20 @@ html.theme-dark .ct-icon {
 
                 <div>
                     <label id="route-edit-name-label" class="block text-xs font-bold text-muted-foreground mb-1">Số hiệu tuyến <span class="text-red-500">*</span></label>
-                    <input type="text" id="route-edit-name" required class="w-full bg-card border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black outline-none transition-colors text-foreground" placeholder="VD: 01, 20B, BRT01...">
+                    <input type="text" id="route-edit-name" required class="w-full bg-card border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black outline-none transition-colors text-foreground" placeholder="VD: 01, 20B, BRT01">
                 </div>
 
                 <!-- Custom Dropdown Chọn Tỉnh Thành -->
                 <div id="route-edit-province-container" class="relative z-30">
                     <label class="block text-xs font-bold text-muted-foreground mb-1">Tỉnh / Thành phố <span class="text-red-500">*</span></label>
                     <input type="hidden" id="route-edit-province" value="">
-                    <button type="button" id="btn-route-edit-province" onclick="app.route.toggleEditProvMenu(event)" class="w-full bg-card dark:bg-black border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black dark:focus:ring-white outline-none transition-colors text-foreground flex justify-between items-center text-left">
+                    <button type="button" id="btn-route-edit-province" onclick="app.route.toggleEditProvMenu(event)" class="w-full bg-card border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black dark:focus:ring-white outline-none transition-colors text-foreground flex justify-between items-center text-left">
                         <span id="route-edit-prov-label">-- Chọn Tỉnh / Thành phố --</span>
                         <i class="fa-solid fa-chevron-down text-muted-foreground text-xs shrink-0"></i>
                     </button>
                     <div id="route-edit-prov-menu" class="filter-menu w-full mt-1 left-0 origin-top max-h-60 overflow-y-auto">
-                        <div class="p-1.5 border-b border-border mb-1 sticky top-0 bg-card dark:bg-black z-10">
-                            <input type="text" id="route-edit-prov-search" placeholder="Tìm kiếm tỉnh thành..." class="w-full bg-card border border-border rounded p-1.5 text-xs text-foreground outline-none" oninput="app.route.filterEditProvinceSearch(this.value)">
+                        <div class="p-1.5 border-b border-border mb-1 sticky top-0 bg-card z-10">
+                            <input type="text" id="route-edit-prov-search" placeholder="Tìm kiếm tỉnh thành" class="w-full bg-card border border-border rounded p-1.5 text-xs text-foreground outline-none" oninput="app.route.filterEditProvinceSearch(this.value)">
                         </div>
                         <div id="route-edit-prov-list" class="space-y-0.5"></div>
                     </div>
@@ -8086,7 +8092,7 @@ html.theme-dark .ct-icon {
                     
                     <div>
                         <label class="block text-xs font-bold text-muted-foreground mb-1">Mô tả chi tiết</label>
-                        <textarea id="route-edit-desc" rows="3" style="field-sizing: content; min-height: 72px;" class="w-full bg-card border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black outline-none transition-colors resize-none overflow-hidden text-foreground" placeholder="Cung cấp thông tin về Lộ trình..."></textarea>
+                        <textarea id="route-edit-desc" rows="3" style="field-sizing: content; min-height: 72px;" class="w-full bg-card border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black outline-none transition-colors resize-none overflow-hidden text-foreground" placeholder="Cung cấp thông tin về Lộ trình"></textarea>
                     </div>
                     
                     <div>
@@ -8115,7 +8121,7 @@ html.theme-dark .ct-icon {
                         <label class="block text-xs font-bold text-muted-foreground mb-1">Kiểu Icon hiển thị</label>
                         <input type="hidden" id="route-edit-icon" value="default">
                         <div class="relative w-full z-40">
-                            <button type="button" onclick="document.getElementById('route-icon-menu').classList.toggle('active')" id="btn-route-icon" class="w-full bg-card dark:bg-black border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black dark:focus:ring-white outline-none transition-colors text-foreground flex justify-between items-center text-left">
+                            <button type="button" onclick="document.getElementById('route-icon-menu').classList.toggle('active')" id="btn-route-icon" class="w-full bg-card border border-border rounded-md p-3 text-sm font-medium focus:ring-1 focus:ring-black dark:focus:ring-white outline-none transition-colors text-foreground flex justify-between items-center text-left">
                                 <span id="route-icon-label">Mặc định</span>
                                 <i class="fa-solid fa-chevron-down text-muted-foreground text-xs"></i>
                             </button>
@@ -8138,7 +8144,7 @@ html.theme-dark .ct-icon {
             <div class="px-5 py-4 flex gap-3 shrink-0" style="flex-shrink: 0 !important;">
                 <button type="button" id="btn-delete-route" onclick="app.route.openDeletePrompt()" class="hidden px-4 py-2.5 rounded-md border border-red-500 text-red-600 hover:bg-red-50 text-sm font-bold transition-colors"><i class="fa-solid fa-trash mr-1"></i> Xóa tuyến</button>
                 <button type="button" onclick="app.route.closeEditPrompt()" class="flex-1 rounded-md px-4 py-2.5 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent transition-colors">Hủy bỏ</button>
-                <button type="button" id="btn-save-route" onclick="app.route.submitEdit()" class="flex-1 rounded-md px-4 py-2.5 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 transition-colors">Lưu thông tin</button>
+                <button type="button" id="btn-save-route" onclick="app.route.submitEdit()" class="flex-1 rounded-md px-4 py-2.5 bg-black border border-black text-sm font-bold text-white transition-colors">Lưu thông tin</button>
             </div>
         </div>
     </div>
@@ -8294,7 +8300,7 @@ html.theme-dark .ct-icon {
 
                 <div>
                     <label class="block text-xs font-bold text-muted-foreground mb-1.5">Tên điểm dừng / Mốc dẫn đường <span class="text-red-500">*</span></label>
-                    <input type="text" id="rse-stop-name" class="w-full bg-background border border-border rounded-md p-2.5 text-xs font-medium text-foreground outline-none transition" placeholder="VD: Đối diện Bưu Điện Hà Đông...">
+                    <input type="text" id="rse-stop-name" class="w-full bg-background border border-border rounded-md p-2.5 text-xs font-medium text-foreground outline-none transition" placeholder="VD: Đối diện Bưu Điện Hà Đông">
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -8386,9 +8392,9 @@ html.theme-dark .ct-icon {
             </div>
 
             <!-- NÚT XÁC NHẬN -->
-            <div class="bg-gray-50/50 px-5 py-4 flex gap-3 rounded-b-2xl shrink-0">
+            <div class="bg-muted/50 px-5 py-4 flex gap-3 rounded-b-2xl shrink-0">
                 <button type="button" onclick="app.profileIntro.closePhotoSelector()" class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-card border border-border text-sm font-bold text-foreground hover:bg-accent transition-colors">Hủy bỏ</button>
-                <button type="button" id="btn-save-fav-photo" onclick="app.profileIntro.confirmSaveFavPhoto()" disabled class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white hover:bg-gray-800 transition-colors opacity-50 cursor-not-allowed">Xác nhận đặt ảnh</button>
+                <button type="button" id="btn-save-fav-photo" onclick="app.profileIntro.confirmSaveFavPhoto()" disabled class="flex-1 rounded-xl shadow-sm px-4 py-2.5 bg-black border border-black text-sm font-bold text-white transition-colors opacity-50 cursor-not-allowed">Xác nhận đặt ảnh</button>
             </div>
         </div>
     </div>
@@ -8566,7 +8572,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.ccffcc186607.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.e6360c8c14bc.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

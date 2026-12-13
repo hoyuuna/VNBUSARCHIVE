@@ -188,7 +188,7 @@ Object.assign(window.app, {
                             notice.innerHTML = '<p class="text-sm text-muted-foreground font-medium">Bình luận sẽ không được mở cho các trường hợp ảnh đang chờ duyệt hoặc ảnh bị từ chối.</p>';
                         }
                         const listEl = document.getElementById('comment-list');
-                        if (listEl) listEl.innerHTML = '<p class="text-center text-muted-foreground py-10 text-xs italic">Bình luận bị vô hiệu hóa.</p>';
+                        if (listEl) listEl.innerHTML = '<p class="text-center text-muted-foreground py-10 text-xs">Bình luận bị vô hiệu hóa.</p>';
                         const countEl = document.getElementById('comment-count');
                         if (countEl) countEl.innerText = '0';
                         const btnMore = document.getElementById('btn-load-more-comments');
@@ -287,7 +287,7 @@ Object.assign(window.app, {
                     const avatar = authorDisplay.avatar;
                     let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles);
                     if (app.currentPhoto && c.user_id === app.currentPhoto.uploader_id) {
-                        badges += `<span class="badge-shiny" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
+                        badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
                     const safeCid = app.utils.escapeJsAttr(c.id);
                     const safeAuthorName = app.utils.escapeHtml(authorDisplay.username);
@@ -351,7 +351,7 @@ Object.assign(window.app, {
                     const avatar = authorDisplay.avatar;
                     let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(r.user_id, r.profiles?.role, r.profiles?.subroles);
                     if (app.currentPhoto && r.user_id === app.currentPhoto.uploader_id) {
-                        badges += `<span class="badge-shiny" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
+                        badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
                     const toolbar = app.user ? `
                         <div class="flex flex-wrap gap-1 mt-2">
@@ -487,7 +487,7 @@ Object.assign(window.app, {
                             created_at: new Date().toISOString(),
                             profiles: { username: app.username || 'Bạn', avatar_url: app.user.user_metadata?.avatar_url || '' }
                         }, []);
-                        const modifiedFakeHtml = fakeHtml.replace('<div class="flex justify-between items-start gap-3 bg-card border border-border', '<div id="'+fakeId+'" class="flex justify-between items-start gap-3 bg-card border border-border opacity-70').replace('</div>\n <button', '<span class="text-[10px] text-blue-500 font-bold ml-2 italic">Đang gửi...</span></div>\n                                            <button');
+                        const modifiedFakeHtml = fakeHtml.replace('<div class="flex justify-between items-start gap-3 bg-card border border-border', '<div id="'+fakeId+'" class="flex justify-between items-start gap-3 bg-card border border-border opacity-70').replace('</div>\n <button', '<span class="text-[10px] text-blue-500 font-bold ml-2">Đang gửi...</span></div>\n <button');
                         if (listEl.innerHTML.includes('Chưa có bình luận')) listEl.innerHTML = '';
                         listEl.insertAdjacentHTML('afterbegin', modifiedFakeHtml);
                         input.value = '';

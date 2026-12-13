@@ -340,7 +340,7 @@ Object.assign(window.app, {
                         loading.innerHTML = `
                             <div class="text-red-500 font-bold"><i class="fa-solid fa-triangle-exclamation text-3xl mb-3"></i><p>Không thể tải nội dung tự động.</p></div>
                             <div class="text-center mt-3">
-                                <a href="${policy.url.replace('raw.githubusercontent.com/hoyuuna', 'github.com/hoyuuna').replace('/refs/heads/', '/blob/')}" target="_blank" class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold hover:bg-gray-800 transition text-[11px]">
+                                <a href="${policy.url.replace('raw.githubusercontent.com/hoyuuna', 'github.com/hoyuuna').replace('/refs/heads/', '/blob/')}" target="_blank" class="inline-flex items-center gap-1.5 bg-black text-white px-4 py-2 rounded-md font-bold transition text-[11px]">
                                     <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i> Xem chi tiết
                                 </a>
                             </div>
@@ -1560,7 +1560,7 @@ Object.assign(window.app, {
                     <!-- Ô 3: Lời nhắn -->
                     <div class="text-left">
                         <span class="text-[11px] font-bold text-muted-foreground block mb-1.5">Lời nhắn gửi</span>
-                        <div class="p-3 bg-card rounded-xl border border-border text-foreground italic text-xs leading-relaxed">
+                        <div class="p-3 bg-card rounded-xl border border-border text-foreground text-xs leading-relaxed">
                             "${safeMsg || 'Đồng hành và tiếp sức duy trì dự án lưu trữ hình ảnh xe buýt Việt Nam hoàn toàn miễn phí.'}"
                         </div>
                     </div>
@@ -1933,7 +1933,7 @@ Object.assign(window.app, {
 
                         <!-- Nút Đóng / Lưu (Phải) -->
                         <div id="donation-modal-main-wrapper" class="flex-1 min-w-0 transition-all duration-300 ease-out">
-                            <button type="button" id="donation-modal-main-btn" onclick="app.donate.onMainBtnClick()" class="w-full py-2.5 px-4 bg-black hover:bg-gray-800 text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 overflow-hidden">
+                            <button type="button" id="donation-modal-main-btn" onclick="app.donate.onMainBtnClick()" class="w-full py-2.5 px-4 bg-black text-white rounded-lg text-xs font-bold transition shadow-sm flex items-center justify-center gap-1.5 overflow-hidden">
                                 <span id="donation-modal-main-label" class="inline-block transition-opacity duration-150">Đóng</span>
                             </button>
                         </div>
