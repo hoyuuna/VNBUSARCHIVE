@@ -50,7 +50,7 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
     <title>Thông tin hỗ trợ của bạn đã được gửi - VNBUSARCHIVE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
         table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
@@ -60,7 +60,7 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
         a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
     </style>
 </head>
-<body style="background-color: #ffffff; margin: 0 !important; padding: 0 !important; font-family: 'Be Vietnam Pro', Arial, sans-serif; color: #000000; text-align: center;">
+<body style="background-color: #ffffff; margin: 0 !important; padding: 0 !important; font-family: 'Google Sans', Arial, sans-serif; color: #000000; text-align: center;">
 
     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #ffffff;">
         <tr>
@@ -75,14 +75,14 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
 
                     <tr>
                         <td align="center" style="padding-bottom: 16px;">
-                            <h1 style="margin: 0; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #000000; line-height: 1.4; letter-spacing: -0.3px;">
+                            <h1 style="margin: 0; font-family: 'Google Sans', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #000000; line-height: 1.4; letter-spacing: -0.3px;">
                                 Thông tin hỗ trợ đã được gửi
                             </h1>
                         </td>
                     </tr>
 
                     <tr>
-                        <td align="center" style="padding-bottom: 24px; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #4a4a4a; font-weight: 400;">
+                        <td align="center" style="padding-bottom: 24px; font-family: 'Google Sans', Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #4a4a4a; font-weight: 400;">
                             <p style="margin: 0 0 12px 0;">
                                 Xin chào <strong style="color: #000000; font-weight: 600;">${escapeHtml(name)}</strong>,
                             </p>
@@ -108,7 +108,7 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
                     </tr>
 
                     <tr>
-                        <td align="center" style="font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #666666;">
+                        <td align="center" style="font-family: 'Google Sans', Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #666666;">
                             Bạn không thể trả lời email này, vui lòng liên hệ qua email <a href="mailto:lienhe@vnbusarchive.io.vn" style="color: #000000; text-decoration: underline; font-weight: 500;">lienhe@vnbusarchive.io.vn</a> để tiếp tục.
                         </td>
                     </tr>
