@@ -768,8 +768,13 @@ Object.assign(window.app, {
                                         const canDeny = (!isOwnPhoto || app.role === 'manager') && !p._isReviewedByMe;
                                         let docAlert = '';
                                         if (p.is_documentary) {
+                                            const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
+                                            const takenTimeMs = p.taken_at ? new Date(p.taken_at).getTime() : NaN;
+                                            const uploadTimeMs = p.created_at ? new Date(p.created_at).getTime() : Date.now();
+                                            const isHighDocLevel = !Number.isNaN(takenTimeMs) && !Number.isNaN(uploadTimeMs) && (uploadTimeMs - takenTimeMs) > TWO_YEARS_MS;
+                                            const docLevelLabel = isHighDocLevel ? 'MỨC CAO' : 'MỨC THƯỜNG';
                                             docAlert = `<div class="mt-2 p-2 bg-red-50 border border-red-200 rounded text-center">
-                                                <span class="text-xs font-bold text-red-700">ẢNH TƯ LIỆU, NẾU KHÔNG PHẢI TỪ CHỐI NGAY</span>
+                                                <span class="text-xs font-bold text-red-700">ẢNH TƯ LIỆU ${docLevelLabel}, NẾU KHÔNG PHẢI TỪ CHỐI NGAY</span>
                                             </div>`;
                                         }
                                         let actionButtons = docAlert + '<div class="flex gap-2 mt-2">';
