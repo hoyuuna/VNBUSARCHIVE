@@ -533,7 +533,7 @@ export async function onRequestPost(context) {
                     change = -penalty;
                 }
 
-                const newScore = Math.max(0, Math.min(220, currentScore + change));
+                const newScore = Math.min(220, currentScore + change);
                 await sbAdmin.from('profiles').update({ reputation_score: newScore }).eq('id', uploaderId);
                 await sbAdmin.from('reputation_logs').insert({
                     user_id: uploaderId,
