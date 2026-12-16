@@ -415,7 +415,7 @@ Object.assign(window.app, {
                 },
                 updateUnreadBadge: (count) => {
                     const enabled = !!(app.beta && app.beta.has && app.beta.has('comments_studio'));
-                    const text = count > 9 ? '9+ mới!' : `${count} mới!`;
+                    const text = count > 9 ? '9+ mới' : `${count} mới`;
                     ['vnb-comments-badge', 'vnb-sidebar-comments-badge'].forEach(elId => {
                         const badge = document.getElementById(elId);
                         if (!badge) return;
@@ -1000,7 +1000,7 @@ Object.assign(window.app, {
                         }
 
                         const statusPills = [
-                            t.isUnread ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Mới</span>` : '',
+                            t.isUnread ? `<span class="vnb-news-badge !ml-0">Mới</span>` : '',
                             t.isReplyToMe ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);"><i class="fa-solid fa-reply text-[9px]"></i> Trả lời bạn</span>` : ''
                         ].filter(Boolean).join('');
 

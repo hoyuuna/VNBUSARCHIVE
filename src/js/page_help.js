@@ -63,7 +63,7 @@ Object.assign(window.app, {
                 if (!badge) return;
                 const count = app.newsboard.getUnreadCount();
                 if (count > 0) {
-                    badge.textContent = count > 9 ? '9+ mới!' : `${count} mới!`;
+                    badge.textContent = count > 9 ? '9+ mới' : `${count} mới`;
                     badge.classList.remove('hidden');
                 } else {
                     badge.textContent = '';
