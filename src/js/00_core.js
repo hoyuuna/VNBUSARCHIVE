@@ -4304,6 +4304,14 @@ cleanupState: () => {
                 }
                 if (app.lastSearchQuery === query && app.lastSearchFilter === filterType && app.lastSearchPrefix === prefixToUrl && app.lastAdvancedFiltersStr === advancedFiltersStr && !forceRefresh) {
                     app.views.switch('search', false);
+                    const cachedCardsEl = document.getElementById('search-profile-cards');
+                    if (cachedCardsEl && Array.isArray(app.currentSearchCards) && app.currentSearchCards.length > 0) {
+                        cachedCardsEl.classList.remove('hidden');
+                        const loadMoreCardsEl = document.getElementById('load-more-cards-container');
+                        if (loadMoreCardsEl) {
+                            loadMoreCardsEl.classList.toggle('hidden', (app.loadedSearchCardsCount || 0) >= app.currentSearchCards.length);
+                        }
+                    }
                     app.loadingBar.finish();
                     return;
                 }

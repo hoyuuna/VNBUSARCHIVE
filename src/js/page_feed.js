@@ -200,8 +200,6 @@ Object.assign(window.app, {
                         const hSearchInp1 = document.getElementById('search-input');
                         if (hSearchInp1) hSearchInp1.value = "";
                         document.getElementById('btn-clear-search')?.classList.add('hidden');
-                        document.getElementById('search-profile-cards').classList.add('hidden');
-                        document.getElementById('load-more-cards-container')?.classList.add('hidden');
                         if (app.loadedCount >= 20) document.getElementById('load-more-container').classList.remove('hidden');
                         app.ui.unlockScroll();
                         app.loadingBar.finish();
@@ -214,8 +212,6 @@ Object.assign(window.app, {
                     if (hSearchInp2) hSearchInp2.value = "";
                     document.getElementById('btn-clear-search')?.classList.add('hidden');
                     document.getElementById('load-more-container').classList.add('hidden');
-                    document.getElementById('search-profile-cards').classList.add('hidden');
-                    document.getElementById('load-more-cards-container')?.classList.add('hidden');
                     app.search.setFilter('all', false);
                     app.loadedCount = 0;
                     if (app.donate && typeof app.donate.loadHomeSupporters === 'function') {
