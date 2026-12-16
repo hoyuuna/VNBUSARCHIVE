@@ -5195,6 +5195,9 @@ window.app.beta = {
         }
 
         try {
+            if (this.has('photo_detail_redesign')) {
+                this.applyPhotoDetailRedesign();
+            }
             window.dispatchEvent(new CustomEvent('vnb:beta-changed', {
                 detail: {
                     isMember: this.isMember(),
@@ -5204,6 +5207,35 @@ window.app.beta = {
                 }
             }));
         } catch (e) {}
+    },
+
+    applyPhotoDetailRedesign: function () {
+        const detail = document.getElementById('detail');
+        if (!detail || detail.dataset.vnbDetailArranged === '1') return;
+        const grid = detail.querySelector('.detail-layout-grid');
+        const leftCol = detail.querySelector('.detail-left-col');
+        const rightCol = detail.querySelector('.detail-right-col');
+        const titleWrap = document.getElementById('detail-title-wrap');
+        const heroCard = detail.querySelector('.detail-hero-card');
+        const infoCard = detail.querySelector('.detail-info-card');
+        const metaCard = detail.querySelector('.detail-meta-card');
+        const exifCard = detail.querySelector('.detail-exif-card');
+        const commentSec = document.getElementById('comment-section');
+        if (!grid || !leftCol || !rightCol || !heroCard || !infoCard || !metaCard) return;
+
+        // 1. Promote title above the 2-column layout
+        if (titleWrap && titleWrap.parentElement !== detail) {
+            detail.insertBefore(titleWrap, grid);
+        }
+        // 2. Place compact Creator + Stats + Actions strip directly under the photo (left column)
+        heroCard.insertAdjacentElement('afterend', metaCard);
+        // 3. Place Vehicle Info at the very top of the sticky right inspector column (above EXIF)
+        if (exifCard) rightCol.insertBefore(infoCard, exifCard);
+        else rightCol.appendChild(infoCard);
+        // 4. Place Comments inside the left column flow below History
+        if (commentSec) leftCol.appendChild(commentSec);
+
+        detail.dataset.vnbDetailArranged = '1';
     },
 
     renderProfileAlert: function (isOwnProfile, profile) {

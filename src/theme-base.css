@@ -1056,28 +1056,16 @@ html.vnb-feat-detailed_stats_banner #achievement-content { max-width: 440px !imp
 .achievement-hero-card:hover img { transform: scale(1.03); }
 
 /* 22. Beta: Photo Detail Page Redesign (photo_detail_redesign) */
-html.vnb-feat-photo_detail_redesign #detail .detail-layout-grid {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1rem !important;
-    align-items: start;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-left-col,
-html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
-    display: contents !important;
-}
 html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap {
-    grid-column: 1 / -1;
-    order: 1;
-    margin-bottom: -0.25rem !important;
+    margin-bottom: 1rem !important;
 }
 html.vnb-feat-photo_detail_redesign #detail #detail-title {
     text-transform: none !important;
-    font-size: clamp(1.25rem, 2vw, 1.6rem) !important;
-    letter-spacing: -0.02em !important;
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem) !important;
+    letter-spacing: -0.025em !important;
     line-height: 1.25 !important;
 }
-/* Consistent 12px (--radius-md) across ALL detail cards */
+/* Strict uniform 12px (--radius-md) across EVERY detail card */
 html.vnb-feat-photo_detail_redesign #detail .detail-hero-card,
 html.vnb-feat-photo_detail_redesign #detail .detail-info-card,
 html.vnb-feat-photo_detail_redesign #detail .detail-meta-card,
@@ -1085,15 +1073,74 @@ html.vnb-feat-photo_detail_redesign #detail .detail-exif-card,
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card,
 html.vnb-feat-photo_detail_redesign #detail #comment-section {
     border-radius: var(--radius-md) !important;
+    margin-top: 0 !important;
     margin-bottom: 0 !important;
 }
-/* Photo Stage: edge-to-edge inside 12px card, subtle neutral backdrop (no harsh black box in Light Mode) */
-html.vnb-feat-photo_detail_redesign #detail .detail-hero-card {
-    grid-column: 1 / -1;
-    order: 2;
-    padding: 0 !important;
-    overflow: hidden !important;
+/* Mobile (<1024px): single vertical flow with priority order (Photo -> Quick Actions -> Vehicle Info -> EXIF -> History -> Comments) */
+html.vnb-feat-photo_detail_redesign #detail .detail-layout-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
 }
+html.vnb-feat-photo_detail_redesign #detail .detail-left-col,
+html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
+    display: contents !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-hero-card { order: 1; padding: 0 !important; overflow: hidden !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-meta-card { order: 2; padding: 0.85rem 1rem !important; }
+html.vnb-feat-photo_detail_redesign #detail #photo-progress-tracker { order: 3; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail #denial-delete-warning-box { order: 4; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail #denial-improvement-box { order: 5; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail #denial-discord-box { order: 6; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card { order: 7; padding: 1rem 1.15rem !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card { order: 8; padding: 1rem 1.15rem !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card { order: 9; padding: 1rem 1.15rem !important; }
+html.vnb-feat-photo_detail_redesign #detail #comment-section { order: 10; }
+
+/* Desktop (>=1024px): True independent 2-column layout (Zero vertical voids!) */
+@media (min-width: 1024px) {
+    html.vnb-feat-photo_detail_redesign #detail .detail-layout-grid {
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 1.5rem !important;
+    }
+    html.vnb-feat-photo_detail_redesign #detail .detail-left-col {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.25rem !important;
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        width: auto !important;
+    }
+    html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.25rem !important;
+        width: 370px !important;
+        flex-shrink: 0 !important;
+        position: sticky !important;
+        top: 1.5rem !important;
+        margin-top: 0 !important;
+    }
+    html.vnb-feat-photo_detail_redesign #detail .detail-right-col > * {
+        margin-top: 0 !important;
+    }
+    html.vnb-feat-photo_detail_redesign #detail .detail-hero-card,
+    html.vnb-feat-photo_detail_redesign #detail .detail-meta-card,
+    html.vnb-feat-photo_detail_redesign #detail .detail-info-card,
+    html.vnb-feat-photo_detail_redesign #detail .detail-exif-card,
+    html.vnb-feat-photo_detail_redesign #detail .detail-history-card,
+    html.vnb-feat-photo_detail_redesign #detail #comment-section {
+        order: initial !important;
+    }
+}
+@media (min-width: 1280px) {
+    html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
+        width: 400px !important;
+    }
+}
+
+/* 1. Photo Stage: edge-to-edge inside 12px card, subtle neutral backdrop */
 html.vnb-feat-photo_detail_redesign #detail #detail-img-wrapper {
     background-color: var(--muted) !important;
     border-radius: 0 !important;
@@ -1103,7 +1150,7 @@ html.vnb-feat-photo_detail_redesign #detail #detail-img-wrapper {
     justify-content: center;
 }
 html.vnb-feat-photo_detail_redesign #detail #detail-img {
-    max-height: 74vh;
+    max-height: 76vh;
     width: 100%;
     height: auto;
     object-fit: contain;
@@ -1114,40 +1161,17 @@ html.vnb-feat-photo_detail_redesign #detail .detail-copyright-bar {
     border-right: 0 !important;
     border-bottom: 0 !important;
     border-radius: 0 !important;
-    padding: 0.65rem 1rem !important;
+    padding: 0.6rem 1rem !important;
+    color: var(--muted-foreground) !important;
 }
-/* Priority #1 after photo: Vehicle Info */
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card {
-    grid-column: 1 / -1;
-    order: 3;
-    padding: 0.875rem 1rem !important;
-}
-html.vnb-feat-photo_detail_redesign #detail #photo-progress-tracker {
-    grid-column: 1 / -1;
-    order: 4;
-    margin: 0 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail #denial-delete-warning-box {
-    grid-column: 1 / -1;
-    order: 5;
-    margin: 0 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail #denial-improvement-box {
-    grid-column: 1 / -1;
-    order: 6;
-    margin: 0 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail #denial-discord-box {
-    grid-column: 1 / -1;
-    order: 7;
-    margin: 0 !important;
-}
-/* Creator, Stats & Compact Pressed-Corner Actions */
+
+/* 2. Unified Horizontal Creator + Stats + Pressed-Corner Action Bar (directly under photo) */
 html.vnb-feat-photo_detail_redesign #detail .detail-meta-card {
-    grid-column: 1 / -1;
-    order: 8;
-    margin: 0 !important;
-    padding: 0.875rem 1rem !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-meta-heading {
     display: none !important;
@@ -1160,10 +1184,11 @@ html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap {
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap table,
 html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tbody {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem 1rem;
-    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    width: auto !important;
     border: none !important;
     background: transparent !important;
     margin: 0 !important;
@@ -1193,60 +1218,112 @@ html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap td.value {
     font-weight: 700 !important;
     color: var(--foreground) !important;
     line-height: 1.3 !important;
-    word-break: break-word;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-actions-group {
-    margin-top: 0.875rem !important;
-    padding-top: 0.875rem !important;
-    border-top: 1px solid var(--border);
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0 !important;
     gap: 4px !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button {
-    padding: 0.6rem 0.9rem !important;
-    font-size: 0.78rem !important;
+    width: auto !important;
+    padding: 0.5rem 0.9rem !important;
+    font-size: 0.75rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+    border-radius: var(--glass-radius) !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card {
-    grid-column: 1 / -1;
-    order: 9;
-    margin: 0 !important;
-    padding: 0.875rem 1rem !important;
+html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button.hidden {
+    display: none !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card {
-    grid-column: 1 / -1;
-    order: 10;
-    padding: 0.875rem 1rem !important;
+html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.hidden):has(~ button:not(.hidden)) {
+    border-top-right-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
 }
-/* Desktop: Photo (Left) + Vehicle Info (Right) side-by-side above the fold; History (Left) + Meta & EXIF (Right) below */
-@media (min-width: 1024px) {
-    html.vnb-feat-photo_detail_redesign #detail .detail-layout-grid {
-        grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
-        gap: 1.25rem !important;
-    }
-    html.vnb-feat-photo_detail_redesign #detail .detail-hero-card {
-        grid-column: 1 / 2;
-        order: 2;
-    }
-    html.vnb-feat-photo_detail_redesign #detail .detail-info-card {
-        grid-column: 2 / 3;
-        order: 3;
-    }
-    html.vnb-feat-photo_detail_redesign #detail .detail-history-card {
-        grid-column: 1 / 2;
-        grid-row: span 2;
-        order: 8;
-    }
-    html.vnb-feat-photo_detail_redesign #detail .detail-meta-card {
-        grid-column: 2 / 3;
-        order: 9;
-    }
-    html.vnb-feat-photo_detail_redesign #detail .detail-exif-card {
-        grid-column: 2 / 3;
-        order: 10;
-    }
+html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.hidden) ~ button:not(.hidden) {
+    border-top-left-radius: 4px !important;
+    border-bottom-left-radius: 4px !important;
 }
-html.vnb-feat-photo_detail_redesign #detail #comment-section {
-    margin-top: 1.25rem !important;
+
+/* 3. Clean Editorial Key-Value Spec Lists (ZERO box-in-a-box, ZERO Excel gridlines!) */
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card > h3,
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card > h3,
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card > h3 {
+    font-size: 0.8125rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+    margin-bottom: 0.625rem !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card #inline-edit-form > div,
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card #history-table-container {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table,
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td,
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td {
+    border-right: none !important;
+    background: transparent !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.label,
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.label {
+    padding-left: 0 !important;
+    padding-right: 0.75rem !important;
+    width: 38% !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    color: var(--muted-foreground) !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.value-cell,
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.value-cell {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table .info-input,
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table .info-input {
+    padding: 0.15rem 0.25rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card #edit-trigger-container {
+    margin-top: 0.875rem !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card #btn-toggle-edit,
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card #btn-edit-history {
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    font-size: 0.75rem !important;
+}
+
+/* 4. Clean History Table (flush horizontal dividers, no double box) */
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table {
+    border: none !important;
+    background: transparent !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th,
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table td {
+    border-right: none !important;
+    background: transparent !important;
+}
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th:first-child {
+    border-left: none !important;
+}
+
+/* 5. Comments: natural height (no awkward 550px empty gap) */
 html.vnb-feat-photo_detail_redesign #detail #comment-scroll-area {
     height: auto !important;
     max-height: 620px !important;
