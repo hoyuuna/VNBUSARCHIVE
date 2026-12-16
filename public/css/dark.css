@@ -191,12 +191,9 @@ circle[fill="white"] { fill: #09090b !important; }
 
 .bg-red-50 *, .bg-red-100 *, #denial-reason-box * { color: #fecaca !important; }
 .bg-yellow-50 *, .bg-yellow-100 *, .bg-amber-50 *, .bg-amber-100 * { color: #fef08a !important; }
-#profile-beta-alert-container button.bg-card,
+#profile-beta-alert-container button.bg-card { background-color: rgba(255, 255, 255, 0.06) !important; border-color: rgba(255, 255, 255, 0.16) !important; color: var(--foreground) !important; }
 #profile-beta-alert-container button.bg-card * { color: var(--foreground) !important; }
-#profile-beta-alert-container button.bg-amber-500,
-#profile-beta-alert-container button.bg-amber-500 *,
-#profile-beta-alert-container button.bg-red-600,
-#profile-beta-alert-container button.bg-red-600 * { color: #ffffff !important; }
+#profile-beta-alert-container button.bg-card:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.13) !important; border-color: rgba(255, 255, 255, 0.28) !important; }
 .bg-green-50 *, .bg-green-100 *, .bg-emerald-50 *, .bg-emerald-100 * { color: #bbf7d0 !important; }
 .bg-blue-50 *, .bg-blue-100 *, .bg-indigo-50 *, .bg-indigo-100 * { color: #bfdbfe !important; }
 

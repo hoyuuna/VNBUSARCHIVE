@@ -5219,7 +5219,7 @@ window.app.beta = {
             : `Bạn đang tham gia chương trình thử nghiệm của VNBUSARCHIVE. Bạn sẽ được trải nghiệm sớm các tính năng mới nhất nhưng cũng có thể gặp lỗi trong quá trình sử dụng. Nếu phát hiện sự cố, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">github.com/hoyuuna/VNBUSARCHIVE/issues</a>. Nếu lỗi ảnh hưởng đến việc sử dụng, bạn có thể bấm nút bên dưới để tạm thời quay về phiên bản ổn định mới nhất (bản cập nhật tiếp theo vẫn sẽ được áp dụng tự động).`;
 
         const toggleBtnHtml = paused
-            ? `<button type="button" id="btn-beta-toggle-channel" onclick="app.beta.toggleChannel(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-amber-500 text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-flask"></i> Quay lại bản thử nghiệm</button>`
+            ? `<button type="button" id="btn-beta-toggle-channel" onclick="app.beta.toggleChannel(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md transition"><i class="fa-solid fa-flask"></i> Quay lại bản thử nghiệm</button>`
             : `<button type="button" id="btn-beta-toggle-channel" onclick="app.beta.toggleChannel(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md transition"><i class="fa-solid fa-rotate-left"></i> Quay lại bản ổn định</button>`;
 
         container.innerHTML = `
@@ -5230,7 +5230,7 @@ window.app.beta = {
                     <p class="text-xs text-amber-900 mt-1 leading-relaxed">${bodyHtml}</p>
                     <div class="flex flex-wrap items-center gap-1 mt-3">
                         ${toggleBtnHtml}
-                        <button type="button" id="btn-beta-leave" onclick="app.beta.leaveProgram(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-red-600 text-white text-xs font-bold rounded-md transition">
+                        <button type="button" id="btn-beta-leave" onclick="app.beta.leaveProgram(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md transition">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i> Rời chương trình
                         </button>
                     </div>

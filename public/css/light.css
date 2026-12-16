@@ -116,3 +116,6 @@
 .border-green-200, .border-green-300, .border-emerald-200, .border-emerald-300 { border-color: #bbf7d0 !important; }
 .border-blue-200, .border-blue-300, .border-indigo-200, .border-indigo-300 { border-color: #bfdbfe !important; }
 .border-orange-200, .border-orange-300 { border-color: #fed7aa !important; }
+
+#profile-beta-alert-container button.bg-card { background-color: rgba(255, 255, 255, 0.52) !important; border-color: var(--border-control) !important; color: var(--foreground) !important; }
+#profile-beta-alert-container button.bg-card:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.82) !important; border-color: var(--border-control-hover) !important; }
