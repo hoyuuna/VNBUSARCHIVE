@@ -117,3 +117,27 @@
 ## No More Supabase
 - The project no longer uses Supabase. It uses a custom middleware in /temp/api-middleware which proxies to a self-hosted PostgREST and Postgres database.
 - DO NOT ask the user to open the Supabase Dashboard.
+
+## Beta-First Feature Rollout Rule (MANDATORY)
+- **Rule (Beta-First Invariant):** **ALL new features, UI changes, or behavioral additions MUST be gated behind Beta (`app.beta`) first.** NEVER ship a brand-new feature directly to `stable` / regular users unless the user explicitly instructs you to promote/graduate it to `stable` (or explicitly waives Beta gating for that task).
+- **Manual Enrollment Only:** Users CANNOT self-enroll in the Beta program via any UI button. Beta testers are added manually by adding `'beta'` to `profiles.subroles` (via Manager Subroles modal in `src/js/page_admin.js` or directly in PostgreSQL).
+- **Profile Alert & Channel Control:** Beta members see a yellow inline alert (`#profile-beta-alert-container`) on their own `/profile` page with two controls powered by `functions/api/beta.js`:
+  * **Temporary Stable Fallback (`set_channel`):** Saves `preferences.beta_paused_build = window.__VNBA_BUILD_HASH__`. When the next build/deploy changes `window.__VNBA_BUILD_HASH__` (auto-computed in `build-core.js` from JS + HTML + CSS), Beta automatically re-enables.
+  * **Leave Program (`leave`):** Permanently removes `'beta'` from the user's `profiles.subroles` and clears `beta_paused_build`.
+- **How to Gate ANY Feature (HTML, CSS, JS) Behind Beta:**
+  1. **Register the feature flag** in `window.app.beta.features` (`src/js/00_core.js`):
+     ```js
+     features: {
+         my_new_feature: 'beta', // 'beta' = beta testers only | 'stable' = live for everyone | 'off' = kill-switch
+     }
+     ```
+  2. **HTML / DOM gating** (zero-FOUC via `_core.html` `<head>` script + `src/theme-base.css`):
+     - Beta-only element: `<div data-beta="my_new_feature">...</div>` (or `data-beta` for general beta).
+     - Old/stable element replaced by beta: `<div data-beta-fallback="my_new_feature">...</div>`.
+     - If rendering HTML dynamically after load, call `app.beta.syncDOM(container)` if needed.
+  3. **CSS / Styling gating:**
+     - Scope CSS rules to `html.vnb-feat-my_new_feature ...` (or `html.vnb-beta ...` for general beta).
+  4. **JavaScript / Route / Logic gating:**
+     - Guard logic with `if (app.beta.has('my_new_feature')) { ... } else { ... }`.
+- **How to Graduate a Feature to Stable (ONLY when the user asks):**
+  * Change `my_new_feature: 'beta'` → `'stable'` in `window.app.beta.features` (`src/js/00_core.js`) and run `node build-core.js`. All HTML (`data-beta` / `data-beta-fallback`), CSS (`html.vnb-feat-*`), and JS (`app.beta.has(...)`) automatically switch to live for all users. (Old fallback code/attributes can be cleaned up afterward when requested.)
