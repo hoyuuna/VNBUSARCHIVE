@@ -209,6 +209,12 @@ Object.assign(window.app, {
                         }
                     }
                     app.comments.page = 1;
+                    if (app.comments._pendingScrollCommentId) {
+                        const scrollArea = document.getElementById('comment-scroll-area') || document.getElementById('comment-list');
+                        if (scrollArea) {
+                            requestAnimationFrame(() => scrollArea.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+                        }
+                    }
                     app.comments.load(photoId);
                 },
                 load: async (photoId, append = false) => {
@@ -816,6 +822,12 @@ Object.assign(window.app, {
                 jumpToComment: (photoId, commentId) => {
                     app.comments._pendingScrollCommentId = commentId ? String(commentId) : null;
                     app.utils.navigate(`/photo/${photoId}`);
+                    setTimeout(() => {
+                        const scrollArea = document.getElementById('comment-scroll-area') || document.getElementById('comment-list');
+                        if (scrollArea && app.comments._pendingScrollCommentId) {
+                            scrollArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 80);
                 },
                 studioLoadMore: () => {
                     app.comments._studio.visibleLimit += 20;
