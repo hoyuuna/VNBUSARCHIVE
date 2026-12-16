@@ -4924,7 +4924,7 @@ cleanupState: () => {
                         if (hIcon) hIcon.classList.remove('hidden');
                     }
 dropdown.innerHTML = `
-                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span><span id="vnb-sidebar-comments-badge" data-beta="comments_studio" class="vnb-news-badge hidden"></span></a>
+                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span><span id="vnb-sidebar-comments-badge" class="vnb-news-badge hidden"></span></a>
                          <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
                          <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
                          <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
@@ -5048,12 +5048,7 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        detailed_stats_banner: 'beta',
-        comments_studio: 'beta',
-        trending_24h_banner: 'beta',
-        photo_detail_redesign: 'beta',
-        clean_tables: 'beta',
-        support_tickets_web: 'beta'
+        // Thêm cờ tính năng beta mới tại đây khi phát triển
     },
 
     _isMember: false,
@@ -5205,9 +5200,7 @@ window.app.beta = {
         }
 
         try {
-            if (this.has('photo_detail_redesign')) {
-                this.applyPhotoDetailRedesign();
-            }
+            this.applyPhotoDetailRedesign();
             window.dispatchEvent(new CustomEvent('vnb:beta-changed', {
                 detail: {
                     isMember: this.isMember(),
@@ -5258,7 +5251,6 @@ window.app.beta = {
     },
 
     syncPhotoDetailNote: function (rawNote, forceReset = false) {
-        if (!this.has('photo_detail_redesign')) return;
         const noteHero = document.getElementById('detail-note-hero');
         const noteRow = document.getElementById('tr-info-note');
         const isEditing = !!(app.edit && app.edit.isEditing);

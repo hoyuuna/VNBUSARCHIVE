@@ -439,12 +439,11 @@ Object.assign(window.app, {
                     try { localStorage.setItem(key, String(id)); } catch (e) {}
                 },
                 updateUnreadBadge: (count) => {
-                    const enabled = !!(app.beta && app.beta.has && app.beta.has('comments_studio'));
                     const text = count > 9 ? '9+ mới' : `${count} mới`;
                     ['vnb-comments-badge', 'vnb-sidebar-comments-badge'].forEach(elId => {
                         const badge = document.getElementById(elId);
                         if (!badge) return;
-                        if (enabled && count > 0) {
+                        if (count > 0) {
                             badge.textContent = text;
                             badge.classList.remove('hidden');
                         } else {
@@ -454,7 +453,7 @@ Object.assign(window.app, {
                     });
                 },
                 checkUnread: async () => {
-                    if (!app.user || !(app.beta && app.beta.has && app.beta.has('comments_studio'))) {
+                    if (!app.user) {
                         app.comments.updateUnreadBadge(0);
                         return 0;
                     }
@@ -518,76 +517,7 @@ Object.assign(window.app, {
                     if (!app.user) return app.utils.navigate('/auth');
                     app.views.switch('comment-dashboard', false);
                     document.title = 'Quản lý bình luận | VNBUSARCHIVE';
-
-                    const useStudio = !!(app.beta && app.beta.has && app.beta.has('comments_studio'));
-                    if (useStudio) {
-                        return app.comments.openStudioDashboard(forceRefresh);
-                    }
-
-                    const container = document.getElementById('dashboard-content');
-                    container.innerHTML = '<p class="text-center py-20 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tổng hợp bình luận...</p>';
-                    try {
-                        const { data: myComments } = await window.sb.from('photo_comments').select('id').eq('user_id', app.user.id);
-                        const myCommentIds = myComments ? myComments.map(c => c.id).slice(0, 500) : []; 
-                        const p1 = window.sb
-                            .from('photo_comments')
-                            .select('*, photos!inner(license_plate, url, uploader_id, id), profiles(username, avatar_url, role, subroles)')
-                            .eq('photos.uploader_id', app.user.id);
-                        let p2 = null;
-                        if (myCommentIds.length > 0) {
-                            p2 = window.sb
-                                .from('photo_comments')
-                                .select('*, photos!inner(license_plate, url, uploader_id, id), profiles(username, avatar_url, role, subroles)')
-                                .in('parent_id', myCommentIds);
-                        }
-                        const [res1, res2] = await Promise.all([p1, p2 || Promise.resolve({ data: [] })]);
-                        if (res1.error) throw res1.error;
-                        if (res2.error) throw res2.error;
-                        const combinedData = [...(res1.data || []), ...(res2.data || [])];
-                        const uniqueDataMap = new Map();
-                        combinedData.forEach(item => {
-                            uniqueDataMap.set(item.id, item);
-                        });
-                        const data = Array.from(uniqueDataMap.values())
-                                          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-                        const groups = {};
-                        data.forEach(c => {
-                            const plate = c.photos.license_plate;
-                            if (!groups[plate]) groups[plate] = { info: c.photos, comments: [] };
-                            groups[plate].comments.push(c);
-                        });
-                        const html = Object.values(groups).map(g => `
-                            <div class="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-                                <div class="bg-card px-4 py-3 flex items-center gap-3 border-b border-border cursor-pointer hover:bg-accent transition" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(g.info.id)}')">
-                                    <img src="${app.utils.escapeAttr(app.utils.getProxiedUrl(g.info.url, 'thumb.jpg', 'thumb'))}" class="w-12 h-8 object-cover rounded shadow-sm border border-white">
-                                    <span class="font-bold text-sm text-foreground">${app.utils.escapeHtml(g.info.license_plate)}</span>
-                                    <span class="text-[10px] text-muted-foreground font-bold ml-auto">${g.comments.length} TƯƠNG TÁC</span>
-                                </div>
-                                <div class="p-3 space-y-2 bg-white/50">
-                                    ${g.comments.map(c => {
-                                        const isReplyToMe = myCommentIds.includes(c.parent_id);
-                                        const canDelete = c.user_id === app.user.id || c.photos.uploader_id === app.user.id;
-                                        const replyBadge = isReplyToMe ? `<span class="bg-blue-100 text-blue-700 text-[9px] px-1.5 py-0.5 rounded ml-2 font-bold border border-blue-200 whitespace-nowrap"><i class="fa-solid fa-reply"></i> Trả lời bạn</span>` : '';
-                                        const safeCid = app.utils.escapeJsAttr(c.id);
-                                        const safePid = app.utils.escapeJsAttr(g.info.id);
-                                        return `
-                                        <div class="flex justify-between items-start gap-3 bg-card border border-border p-3 rounded-xl shadow-sm hover:shadow-md transition cursor-pointer" onclick="app.utils.navigate('/photo/${safePid}'); setTimeout(()=> { const el = document.getElementById('comment-${safeCid}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 1000);">
-                                            <div class="overflow-hidden flex-1">
-                                                <div class="flex items-center">
-                                                    <span class="text-[11px] font-bold text-foreground">${app.utils.escapeHtml(c.profiles?.username || 'Ẩn danh')}</span>
-                                                    ${replyBadge}
-                                                </div>
-                                                <p class="text-xs text-foreground mt-1 mb-1.5 line-clamp-2 leading-relaxed">${app.utils.escapeHtml(c.content)}</p>
-                                                <span class="text-[9px] text-muted-foreground font-bold"><i class="fa-regular fa-clock mr-1"></i>${new Date(c.created_at).toLocaleString('vi-VN')}</span>
-                                            </div>
-                                            ${canDelete ? `<button onclick="event.stopPropagation(); app.comments.delete('${safeCid}')" class="text-red-400 hover:text-red-600 bg-red-50 p-2 rounded-lg transition shrink-0"><i class="fa-solid fa-trash-can text-sm"></i></button>` : ''}
-                                        </div>
-                                    `}).join('')}
-                                </div>
-                            </div>
-                        `).join('');
-                        container.innerHTML = html || '<p class="text-center py-20 text-muted-foreground">Chưa có ai bình luận trên bài đăng của bạn hoặc phản hồi lại bạn.</p>';
-                    } catch (e) { container.innerHTML = '<p class="text-red-500 text-center mt-10">Lỗi: ' + app.utils.escapeHtml(e?.message || 'Không rõ lỗi') + '</p>'; }
+                    return app.comments.openStudioDashboard(forceRefresh);
                 },
                 openStudioDashboard: async (forceRefresh = false) => {
                     const listEl = document.getElementById('cs-list');

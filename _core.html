@@ -4165,7 +4165,7 @@ html.theme-dark .ct-icon {
                     <div class="detail-left-col w-full lg:w-2/3">
                         <div id="detail-title-wrap" class="mb-4">
                             <h2 id="detail-title" class="text-2xl font-bold uppercase text-foreground tracking-tight"><span class="tracker-dots text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></h2>
-                            <div id="detail-note-hero" data-beta="photo_detail_redesign" class="hidden mt-1.5 text-sm text-muted-foreground whitespace-pre-wrap break-words leading-relaxed"></div>
+                            <div id="detail-note-hero" class="hidden mt-1.5 text-sm text-muted-foreground whitespace-pre-wrap break-words leading-relaxed"></div>
                         </div>
 
                         <div class="detail-hero-card bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
@@ -4553,16 +4553,8 @@ html.theme-dark .ct-icon {
                     <span class="font-bold text-foreground truncate shrink min-w-0">Quản lý bình luận</span>
                 </div>
 
-                <!-- Stable UI (fallback) -->
-                <div data-beta-fallback="comments_studio">
-                    <h2 class="text-2xl font-bold text-foreground mb-6 tracking-tight">Bình luận trên ảnh của bạn</h2>
-                    <div id="dashboard-content" class="space-y-6">
-                        <!-- Nội dung đổ từ JS -->
-                    </div>
-                </div>
-
-                <!-- Beta UI: YouTube Studio-style Comment Manager -->
-                <div data-beta="comments_studio" id="comments-studio-root" class="space-y-4">
+                <!-- YouTube Studio-style Comment Manager -->
+                <div id="comments-studio-root" class="space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
                             <h2 class="text-2xl font-bold text-foreground tracking-tight">Quản lý bình luận</h2>
@@ -6057,7 +6049,7 @@ html.theme-dark .ct-icon {
 
                             <button id="btn-manage-comments" onclick="app.utils.navigate('/profile/comments')" class="w-full mb-6 py-3 bg-card border border-border rounded-lg text-sm font-bold text-foreground hover:bg-black hover:text-white hover:border-ring transition shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 group">
                                 <i class="fa-solid fa-comments"></i> <span>Quản lý bình luận</span>
-                                <span id="vnb-comments-badge" data-beta="comments_studio" class="vnb-news-badge !ml-1 hidden"></span>
+                                <span id="vnb-comments-badge" class="vnb-news-badge !ml-1 hidden"></span>
                             </button>
 
                             <!-- ĐOẠN CODE THÊM MỚI: PHẦN GIỚI THIỆU -->
@@ -8502,51 +8494,15 @@ html.theme-dark .ct-icon {
 
     <!-- MODAL THÔNG SỐ CHI TIẾT -->
     <div id="achievement-modal" class="hidden fixed inset-0 z-[3000] flex items-center justify-center p-4 backdrop-blur-md" >
-        <div id="achievement-content" class="rounded-2xl shadow-2xl w-full transform transition-[transform,opacity] opacity-0 scale-95 overflow-hidden" style="max-width: 380px !important;">
+        <div id="achievement-content" class="rounded-2xl shadow-2xl w-full transform transition-[transform,opacity] opacity-0 scale-95 overflow-hidden" style="max-width: 440px !important;">
             <div class="p-6">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="font-semibold text-base text-foreground"><i class="fa-solid fa-chart-pie mr-2 text-muted-foreground"></i>Chỉ số chi tiết</h3>
                     <button onclick="app.achievement.close()" class="text-muted-foreground hover:text-red-500 transition-colors text-xl"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
-                <!-- Stable UI (fallback) -->
-                <div data-beta-fallback="detailed_stats_banner" class="space-y-4">
-                    <!-- Tuyến -->
-                    <div onclick="var v=document.getElementById('my-top-route').innerText; if(v!=='---'){app.searchRedirect(v, 'route'); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-ring hover:bg-accent" title="Nhấn để tìm kiếm ảnh theo tuyến này">
-                        <div class="w-12 h-12 bg-card shadow-sm rounded-full flex items-center justify-center text-foreground border border-border shrink-0 group-hover:bg-black group-hover:text-white group-hover:border-ring transition-colors">
-                            <i class="fa-solid fa-route text-lg"></i>
-                        </div>
-                        <div class="overflow-hidden min-w-0 flex-1">
-                            <p class="text-xs font-medium text-muted-foreground mb-1 group-hover:text-foreground transition-colors">Tuyến chụp nhiều nhất</p>
-                            <p class="text-lg font-semibold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-route"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
-                        </div>
-                    </div>
-
-                    <!-- Xe -->
-                    <div onclick="var el=document.getElementById('my-top-plate'); var v=el.innerText.trim(); if(v && v!=='---' && !el.querySelector('.tracker-dots')){app.utils.navigate('/vehicle/'+encodeURIComponent(v)); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-ring hover:bg-accent" title="Nhấn để xem hồ sơ xe này">
-                        <div class="w-12 h-12 bg-card shadow-sm rounded-full flex items-center justify-center text-foreground border border-border shrink-0 group-hover:bg-black group-hover:text-white group-hover:border-ring transition-colors">
-                            <i class="fa-solid fa-bus text-lg"></i>
-                        </div>
-                        <div class="overflow-hidden min-w-0 flex-1">
-                            <p class="text-xs font-medium text-muted-foreground mb-1 group-hover:text-foreground transition-colors">Xe chụp nhiều nhất</p>
-                            <p class="text-lg font-semibold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-plate"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
-                        </div>
-                    </div>
-
-                    <!-- Dòng xe -->
-                    <div onclick="var el=document.getElementById('my-top-model'); var v=el.innerText.trim(); if(v && v!=='---' && !el.querySelector('.tracker-dots')){app.utils.navigate('/model/'+encodeURIComponent(v)); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-ring hover:bg-accent" title="Nhấn để xem hồ sơ dòng xe này">
-                        <div class="w-12 h-12 bg-card shadow-sm rounded-full flex items-center justify-center text-foreground border border-border shrink-0 group-hover:bg-black group-hover:text-white group-hover:border-ring transition-colors">
-                            <i class="fa-solid fa-layer-group text-lg"></i>
-                        </div>
-                        <div class="overflow-hidden min-w-0 flex-1">
-                            <p class="text-xs font-medium text-muted-foreground mb-1 group-hover:text-foreground transition-colors">Dòng xe chụp nhiều nhất</p>
-                            <p class="text-lg font-semibold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-model"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Beta UI: Hero Image Banners -->
-                <div data-beta="detailed_stats_banner" class="space-y-3">
+                <!-- Hero Image Banners -->
+                <div class="space-y-3">
                     <!-- Tuyến -->
                     <div onclick="var el=document.getElementById('my-top-route-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.searchRedirect(v, 'route'); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để tìm kiếm ảnh theo tuyến này">
                         <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-muted overflow-hidden flex items-end">

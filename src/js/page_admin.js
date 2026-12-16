@@ -2484,7 +2484,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         <button onclick="app.admin.switchManagerTab('settings')" id="mgr-tab-settings" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-sliders mr-1"></i> Cài đặt</button>
                                         <button onclick="app.admin.switchManagerTab('blindwm')" id="mgr-tab-blindwm" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-fingerprint mr-1"></i> Giải mã Dấu chìm</button>
                                         <button onclick="app.admin.switchManagerTab('toasts')" id="mgr-tab-toasts" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-bullhorn mr-1"></i> Toast tùy biến</button>
-                                        ${(app.beta && app.beta.has && app.beta.has('support_tickets_web')) ? `<button onclick="app.admin.switchManagerTab('tickets')" id="mgr-tab-tickets" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap inline-flex items-center gap-1.5"><i class="fa-solid fa-headset"></i><span>Hỗ trợ / Báo cáo</span><span id="mgr-tickets-badge" class="vnb-news-badge !ml-0 hidden"></span></button>` : ''}
+                                        <button onclick="app.admin.switchManagerTab('tickets')" id="mgr-tab-tickets" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap inline-flex items-center gap-1.5"><i class="fa-solid fa-headset"></i><span>Hỗ trợ / Báo cáo</span><span id="mgr-tickets-badge" class="vnb-news-badge !ml-0 hidden"></span></button>
                                     </div>
                                     <!-- TAB: ẢNH BỊ TỪ CHỐI -->
                                     <div id="mgr-sec-denied" class="block">
@@ -2757,9 +2757,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
 app.admin.fetchManagerData('denied');
                              app.admin.fetchManagerData('logs');
                              app.admin.fetchManagerData('bans');
-                             if (app.beta && app.beta.has && app.beta.has('support_tickets_web')) {
-                                 app.admin.fetchSupportTickets();
-                             }
+                             app.admin.fetchSupportTickets();
                              app.admin.fetchUsersForEmail();
                              let activeSub = app.admin.manager?.activeTab || 'denied';
                              try { activeSub = sessionStorage.getItem('vbs_mgr_active_tab') || activeSub; } catch(e){}
@@ -5432,8 +5430,6 @@ app.admin.fetchManagerData('denied');
                 open: async () => {
                     const modal = document.getElementById('achievement-modal');
                     const content = document.getElementById('achievement-content');
-                    const isBetaBanner = !!(app.beta && app.beta.has && app.beta.has('detailed_stats_banner'));
-                    const dotsMuted = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
                     const dotsWhite = '<span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span>';
 
                     const resetBanner = (key) => {
@@ -5485,14 +5481,9 @@ app.admin.fetchManagerData('denied');
                         }
                     };
 
-                    document.getElementById('my-top-route').innerHTML = dotsMuted;
-                    document.getElementById('my-top-plate').innerHTML = dotsMuted;
-                    document.getElementById('my-top-model').innerHTML = dotsMuted;
-                    if (isBetaBanner) {
-                        resetBanner('route');
-                        resetBanner('plate');
-                        resetBanner('model');
-                    }
+                    resetBanner('route');
+                    resetBanner('plate');
+                    resetBanner('model');
 
                     modal.classList.remove('hidden');
                     app.ui.lockScroll();
@@ -5537,25 +5528,14 @@ app.admin.fetchManagerData('denied');
                         const topPlateDisplay = topPlateRaw !== '---' ? app.utils.displayPlate(topPlateRaw) : '---';
                         const topModel = getTop(modelFreq);
 
-                        document.getElementById('my-top-route').innerText = topRoute;
-                        document.getElementById('my-top-plate').innerText = topPlateDisplay;
-                        document.getElementById('my-top-model').innerText = topModel;
-
-                        if (isBetaBanner) {
-                            setBanner('route', topRoute, topRoute !== '---' ? routePhoto[topRoute] : null);
-                            setBanner('plate', topPlateDisplay, topPlateRaw !== '---' ? platePhoto[topPlateRaw] : null);
-                            setBanner('model', topModel, topModel !== '---' ? modelPhoto[topModel] : null);
-                        }
+                        setBanner('route', topRoute, topRoute !== '---' ? routePhoto[topRoute] : null);
+                        setBanner('plate', topPlateDisplay, topPlateRaw !== '---' ? platePhoto[topPlateRaw] : null);
+                        setBanner('model', topModel, topModel !== '---' ? modelPhoto[topModel] : null);
                     } catch (e) {
                         console.error("Lỗi tải Thống kê chi tiết:", e);
-                        document.getElementById('my-top-route').innerText = 'Lỗi dữ liệu';
-                        document.getElementById('my-top-plate').innerText = 'Lỗi dữ liệu';
-                        document.getElementById('my-top-model').innerText = 'Lỗi dữ liệu';
-                        if (isBetaBanner) {
-                            setBanner('route', 'Lỗi dữ liệu', null);
-                            setBanner('plate', 'Lỗi dữ liệu', null);
-                            setBanner('model', 'Lỗi dữ liệu', null);
-                        }
+                        setBanner('route', 'Lỗi dữ liệu', null);
+                        setBanner('plate', 'Lỗi dữ liệu', null);
+                        setBanner('model', 'Lỗi dữ liệu', null);
                     }
                 },
                 close: () => {

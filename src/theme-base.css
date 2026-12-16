@@ -1059,67 +1059,67 @@ html:not(.vnb-beta) [data-beta]:not([data-beta-visible="true"]),
 html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     display: none !important;
 }
-html.vnb-feat-detailed_stats_banner #achievement-content { max-width: 440px !important; }
+#achievement-content { max-width: 440px !important; }
 .achievement-hero-card:hover img { transform: scale(1.03); }
 
-/* 22. Beta: Photo Detail Page Redesign (photo_detail_redesign) */
-html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap {
+/* 22. Photo Detail Page Layout */
+#detail #detail-title-wrap {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     padding: 0 0.125rem;
 }
-html.vnb-feat-photo_detail_redesign #detail #detail-title {
+#detail #detail-title {
     text-transform: none !important;
     font-size: clamp(1.2rem, 2.1vw, 1.55rem) !important;
     letter-spacing: -0.025em !important;
     line-height: 1.3 !important;
 }
 /* Strict uniform 12px (--radius-md) across EVERY detail card */
-html.vnb-feat-photo_detail_redesign #detail .detail-hero-card,
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card,
-html.vnb-feat-photo_detail_redesign #detail .detail-meta-card,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card,
-html.vnb-feat-photo_detail_redesign #detail #comment-section {
+#detail .detail-hero-card,
+#detail .detail-info-card,
+#detail .detail-meta-card,
+#detail .detail-exif-card,
+#detail .detail-history-card,
+#detail #comment-section {
     border-radius: var(--radius-md) !important;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
 }
 /* Mobile (<1024px): single vertical flow with priority order (Photo -> Quick Actions -> Vehicle Info -> EXIF -> History -> Comments) */
-html.vnb-feat-photo_detail_redesign #detail .detail-layout-grid {
+#detail .detail-layout-grid {
     display: flex !important;
     flex-direction: column !important;
     gap: 1rem !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-left-col,
-html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
+#detail .detail-left-col,
+#detail .detail-right-col {
     display: contents !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-hero-card { order: 1; padding: 0 !important; overflow: hidden !important; }
-html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap { order: 2; }
-html.vnb-feat-photo_detail_redesign #detail .detail-meta-card { order: 3; padding: 0.85rem 1rem !important; }
-html.vnb-feat-photo_detail_redesign #detail #photo-progress-tracker { order: 4; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail #denial-delete-warning-box { order: 5; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail #denial-improvement-box { order: 6; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail #denial-discord-box { order: 7; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card { order: 8; padding: 1rem 1.15rem !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card { order: 9; padding: 1rem 1.15rem !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card { order: 10; padding: 1rem 1.15rem !important; }
-html.vnb-feat-photo_detail_redesign #detail #comment-section { order: 11; }
+#detail .detail-hero-card { order: 1; padding: 0 !important; overflow: hidden !important; }
+#detail #detail-title-wrap { order: 2; }
+#detail .detail-meta-card { order: 3; padding: 0.85rem 1rem !important; }
+#detail #photo-progress-tracker { order: 4; margin: 0 !important; }
+#detail #denial-delete-warning-box { order: 5; margin: 0 !important; }
+#detail #denial-improvement-box { order: 6; margin: 0 !important; }
+#detail #denial-discord-box { order: 7; margin: 0 !important; }
+#detail .detail-info-card { order: 8; padding: 1rem 1.15rem !important; }
+#detail .detail-exif-card { order: 9; padding: 1rem 1.15rem !important; }
+#detail .detail-history-card { order: 10; padding: 1rem 1.15rem !important; }
+#detail #comment-section { order: 11; }
 
 /* Remove stray bottom border on Vị trí chụp row when Ghi chú ảnh row is hidden in View mode */
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table tr:has(+ #tr-info-note.hidden) td {
+#detail .detail-info-card .info-table tr:has(+ #tr-info-note.hidden) td {
     border-bottom: none !important;
 }
 
 /* Desktop (>=1024px): True independent 2-column layout (Zero vertical voids!) */
 @media (min-width: 1024px) {
-    html.vnb-feat-photo_detail_redesign #detail .detail-layout-grid {
+    #detail .detail-layout-grid {
         flex-direction: row !important;
         align-items: flex-start !important;
         gap: 1.5rem !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-left-col {
+    #detail .detail-left-col {
         display: flex !important;
         flex-direction: column !important;
         gap: 1.25rem !important;
@@ -1127,7 +1127,7 @@ html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table tr:has
         min-width: 0 !important;
         width: auto !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
+    #detail .detail-right-col {
         display: flex !important;
         flex-direction: column !important;
         gap: 1.25rem !important;
@@ -1137,27 +1137,27 @@ html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table tr:has
         top: 1.5rem !important;
         margin-top: 0 !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-right-col > * {
+    #detail .detail-right-col > * {
         margin-top: 0 !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-hero-card,
-    html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap,
-    html.vnb-feat-photo_detail_redesign #detail .detail-meta-card,
-    html.vnb-feat-photo_detail_redesign #detail .detail-info-card,
-    html.vnb-feat-photo_detail_redesign #detail .detail-exif-card,
-    html.vnb-feat-photo_detail_redesign #detail .detail-history-card,
-    html.vnb-feat-photo_detail_redesign #detail #comment-section {
+    #detail .detail-hero-card,
+    #detail #detail-title-wrap,
+    #detail .detail-meta-card,
+    #detail .detail-info-card,
+    #detail .detail-exif-card,
+    #detail .detail-history-card,
+    #detail #comment-section {
         order: initial !important;
     }
 }
 @media (min-width: 1280px) {
-    html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
+    #detail .detail-right-col {
         width: 400px !important;
     }
 }
 
 /* 1. Photo Stage: edge-to-edge inside 12px card, subtle neutral backdrop */
-html.vnb-feat-photo_detail_redesign #detail #detail-img-wrapper {
+#detail #detail-img-wrapper {
     background-color: var(--muted) !important;
     border-radius: 0 !important;
     min-height: 260px;
@@ -1165,13 +1165,13 @@ html.vnb-feat-photo_detail_redesign #detail #detail-img-wrapper {
     align-items: center;
     justify-content: center;
 }
-html.vnb-feat-photo_detail_redesign #detail #detail-img {
+#detail #detail-img {
     max-height: 76vh;
     width: 100%;
     height: auto;
     object-fit: contain;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-copyright-bar {
+#detail .detail-copyright-bar {
     margin-top: 0 !important;
     border-left: 0 !important;
     border-right: 0 !important;
@@ -1182,24 +1182,24 @@ html.vnb-feat-photo_detail_redesign #detail .detail-copyright-bar {
 }
 
 /* 2. Unified Horizontal Creator + Stats + Pressed-Corner Action Bar (directly under photo) */
-html.vnb-feat-photo_detail_redesign #detail .detail-meta-card {
+#detail .detail-meta-card {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.85rem 1.25rem;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-meta-heading {
+#detail .detail-meta-heading {
     display: none !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap {
+#detail .detail-stats-wrap {
     border: none !important;
     background: transparent !important;
     border-radius: 0 !important;
     overflow: visible !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap table,
-html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tbody {
+#detail .detail-stats-wrap table,
+#detail .detail-stats-wrap tbody {
     display: flex !important;
     flex-wrap: wrap;
     align-items: center;
@@ -1210,22 +1210,22 @@ html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tbody {
     box-shadow: none !important;
     margin: 0 !important;
 }
-html.vnb-feat-photo_detail_redesign #detail #stat-uploader,
-html.vnb-feat-photo_detail_redesign #detail #stat-uploader > div,
-html.vnb-feat-photo_detail_redesign #detail #stat-uploader > span {
+#detail #stat-uploader,
+#detail #stat-uploader > div,
+#detail #stat-uploader > span {
     row-gap: 6px !important;
 }
-html.vnb-feat-photo_detail_redesign #detail #stat-uploader .badge-shiny {
+#detail #stat-uploader .badge-shiny {
     margin-top: 2px;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tr {
+#detail .detail-stats-wrap tr {
     display: flex !important;
     flex-direction: column;
     gap: 2px;
     border: none !important;
     background: transparent !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap td.label {
+#detail .detail-stats-wrap td.label {
     width: auto !important;
     padding: 0 !important;
     border: none !important;
@@ -1235,7 +1235,7 @@ html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap td.label {
     color: var(--muted-foreground) !important;
     line-height: 1.2 !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap td.value {
+#detail .detail-stats-wrap td.value {
     padding: 0 !important;
     border: none !important;
     background: transparent !important;
@@ -1244,14 +1244,14 @@ html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap td.value {
     color: var(--foreground) !important;
     line-height: 1.3 !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-actions-group {
+#detail .detail-actions-group {
     flex-direction: row !important;
     flex-wrap: wrap;
     align-items: center;
     margin-top: 0 !important;
     gap: 4px !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button {
+#detail .detail-actions-group > button {
     width: auto !important;
     padding: 0.5rem 0.9rem !important;
     font-size: 0.75rem !important;
@@ -1262,98 +1262,98 @@ html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button {
     white-space: nowrap;
     border-radius: var(--glass-radius) !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button.hidden {
+#detail .detail-actions-group > button.hidden {
     display: none !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.hidden):has(~ button:not(.hidden)) {
+#detail .detail-actions-group > button:not(.hidden):has(~ button:not(.hidden)) {
     border-top-right-radius: 4px !important;
     border-bottom-right-radius: 4px !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.hidden) ~ button:not(.hidden) {
+#detail .detail-actions-group > button:not(.hidden) ~ button:not(.hidden) {
     border-top-left-radius: 4px !important;
     border-bottom-left-radius: 4px !important;
 }
 
 /* 3. Photo detail card heading & button spacing */
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card > h3,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card > h3,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card > h3 {
+#detail .detail-info-card > h3,
+#detail .detail-exif-card > h3,
+#detail .detail-history-card > h3 {
     font-size: 0.8125rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.01em !important;
     margin-bottom: 0.625rem !important;
     padding-left: 0.125rem !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card #edit-trigger-container {
+#detail .detail-info-card #edit-trigger-container {
     margin-top: 0.75rem !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card #btn-toggle-edit,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card #btn-edit-history {
+#detail .detail-info-card #btn-toggle-edit,
+#detail .detail-history-card #btn-edit-history {
     padding-top: 0.55rem !important;
     padding-bottom: 0.55rem !important;
     font-size: 0.75rem !important;
 }
 
-/* 23. Beta: Sitewide Clean Tables (clean_tables) — borderless center on key-value tables, vertical dividers kept on history-table */
-html.vnb-feat-clean_tables .info-table,
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table),
-html.vnb-feat-clean_tables .history-table {
+/* 23. Sitewide Clean Tables — borderless center on key-value tables, vertical dividers kept on history-table */
+.info-table,
+.data-table:not(.detail-stats-wrap .data-table),
+.history-table {
     border: 1px solid var(--border) !important;
     border-radius: var(--radius-sm) !important;
     background-color: var(--card) !important;
     box-shadow: none !important;
 }
-html.vnb-feat-clean_tables .info-table td,
-html.vnb-feat-clean_tables .info-table th,
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td,
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) th,
-html.vnb-feat-clean_tables .history-table td,
-html.vnb-feat-clean_tables .history-table th {
+.info-table td,
+.info-table th,
+.data-table:not(.detail-stats-wrap .data-table) td,
+.data-table:not(.detail-stats-wrap .data-table) th,
+.history-table td,
+.history-table th {
     background-color: transparent !important;
     vertical-align: middle !important;
 }
 /* Key-value tables (.info-table & .data-table): clean horizontal rows without center vertical divider */
-html.vnb-feat-clean_tables .info-table td:not(:last-child),
-html.vnb-feat-clean_tables .info-table th:not(:last-child),
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td:not(:last-child),
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) th:not(:last-child) {
+.info-table td:not(:last-child),
+.info-table th:not(:last-child),
+.data-table:not(.detail-stats-wrap .data-table) td:not(:last-child),
+.data-table:not(.detail-stats-wrap .data-table) th:not(:last-child) {
     border-right: none !important;
 }
-html.vnb-feat-clean_tables .info-table td.label,
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td.label {
+.info-table td.label,
+.data-table:not(.detail-stats-wrap .data-table) td.label {
     padding: 12px 14px !important;
     font-size: 0.75rem !important;
     font-weight: 500 !important;
     color: var(--muted-foreground) !important;
 }
-html.vnb-feat-clean_tables .info-table td.value-cell {
+.info-table td.value-cell {
     padding: 0 !important;
 }
-html.vnb-feat-clean_tables .info-table .info-input {
+.info-table .info-input {
     padding: 12px 14px !important;
 }
-html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td.value {
+.data-table:not(.detail-stats-wrap .data-table) td.value {
     padding: 12px 14px !important;
 }
 /* History tables (.history-table): keep crisp vertical column dividers for multi-column readability */
-html.vnb-feat-clean_tables .history-table th,
-html.vnb-feat-clean_tables .history-table td {
+.history-table th,
+.history-table td {
     padding: 12px 14px !important;
 }
-html.vnb-feat-clean_tables .history-table th:not(:last-child),
-html.vnb-feat-clean_tables .history-table td:not(:last-child) {
+.history-table th:not(:last-child),
+.history-table td:not(:last-child) {
     border-right: 1px solid var(--border) !important;
 }
-html.vnb-feat-clean_tables .history-table th:first-child {
+.history-table th:first-child {
     border-left: none !important;
 }
 
 /* 4. Mobile-first polish (<640px & <1024px): crisp photo height, 2x2 stats, full-width thumb-friendly buttons, un-trapped comment scroll */
 @media (max-width: 1023px) {
-    html.vnb-feat-photo_detail_redesign #detail #detail-img {
+    #detail #detail-img {
         max-height: 62vh;
     }
-    html.vnb-feat-photo_detail_redesign #detail #comment-scroll-area {
+    #detail #comment-scroll-area {
         height: auto !important;
         max-height: none !important;
         overflow-y: visible !important;
@@ -1361,30 +1361,30 @@ html.vnb-feat-clean_tables .history-table th:first-child {
     }
 }
 @media (max-width: 639px) {
-    html.vnb-feat-photo_detail_redesign #detail .detail-meta-card {
+    #detail .detail-meta-card {
         flex-direction: column;
         align-items: stretch;
         gap: 0.85rem;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap {
+    #detail .detail-stats-wrap {
         width: 100% !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap table {
+    #detail .detail-stats-wrap table {
         display: block !important;
         width: 100% !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tbody {
+    #detail .detail-stats-wrap tbody {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.75rem 1rem;
         width: 100% !important;
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-actions-group {
+    #detail .detail-actions-group {
         width: 100%;
         padding-top: 0.75rem;
         border-top: 1px solid var(--border);
     }
-    html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.hidden) {
+    #detail .detail-actions-group > button:not(.hidden) {
         flex: 1 1 auto !important;
         min-height: 38px;
     }
@@ -1392,7 +1392,7 @@ html.vnb-feat-clean_tables .history-table th:first-child {
 
 /* 5. Comments on Desktop: natural height up to 620px */
 @media (min-width: 1024px) {
-    html.vnb-feat-photo_detail_redesign #detail #comment-scroll-area {
+    #detail #comment-scroll-area {
         height: auto !important;
         max-height: 620px !important;
     }
