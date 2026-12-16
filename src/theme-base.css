@@ -1284,7 +1284,6 @@ html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td,
 html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td {
     border-right: none !important;
     vertical-align: middle !important;
-    padding: 0.6rem 0.85rem !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.label,
 html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.label {
@@ -1292,30 +1291,10 @@ html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.lab
     font-size: 0.75rem !important;
     font-weight: 500 !important;
     color: var(--muted-foreground) !important;
-    line-height: 1.4 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.value-cell,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.value-cell {
-    padding-left: 0.25rem !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table .info-input,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table .info-input {
-    padding: 0 !important;
-    margin: 0 !important;
-    min-height: 0 !important;
-    font-size: 0.8125rem !important;
-    font-weight: 600 !important;
-    line-height: 1.4 !important;
-    display: block !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table #info-note-display {
-    min-height: 0 !important;
-    padding: 0 !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th,
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table td {
     border-right: none !important;
-    padding: 0.6rem 0.85rem !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th:first-child {
     border-left: none !important;
