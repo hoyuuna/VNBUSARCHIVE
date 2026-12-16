@@ -117,7 +117,7 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
 
                                             <div style="margin-bottom:16px; background-color:#23180a; border:1px solid #713f12; border-radius:12px; padding:14px 16px;">
                                                 <p style="margin:0 0 6px 0; font-size:12px; line-height:1.6; color:#fef08a;">
-                                                    <strong>Lưu ý bảo mật:</strong> Đây là email tự động xác nhận yêu cầu hỗ trợ từ VNBUSARCHIVE. Nếu bạn không phải người gửi yêu cầu này, vui lòng phản hồi qua địa chỉ email bên dưới kèm theo <strong>Mã yêu cầu (ID)</strong> để xác nhận hủy.
+                                                    <strong>Lưu ý:</strong> Đây là email tự động xác nhận yêu cầu hỗ trợ từ VNBUSARCHIVE. Nếu bạn không phải người gửi yêu cầu này, vui lòng phản hồi qua địa chỉ email bên dưới kèm theo <strong>Mã yêu cầu (ID)</strong> để xác nhận hủy.
                                                 </p>
                                                 <p style="margin:0; font-size:12px; line-height:1.6; color:#fef08a;">
                                                     Vui lòng <strong>KHÔNG</strong> tạo trùng lặp nhiều yêu cầu. Nếu cần bổ sung thông tin hoặc chỉnh sửa, hãy gửi email tới địa chỉ bên dưới kèm theo <strong>Mã yêu cầu (ID)</strong>.
