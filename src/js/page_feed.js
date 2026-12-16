@@ -302,8 +302,8 @@ Object.assign(window.app, {
                         heroMain.className = "img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:border-ring transition-colors";
                         const mainOverlayHtml = useBannerStyle ? `
                             <div class="absolute bottom-0 left-0 w-full px-4 pb-5 pt-16 pointer-events-none z-20 flex flex-col items-start justify-end">
-                                <p class="text-[11px] sm:text-xs text-white/85 font-bold mb-0.5 truncate max-w-full pointer-events-auto hero-main-views" style="text-shadow: 0 1px 4px rgba(0,0,0,0.75);">${safeMainOperator}</p>
-                                <p class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight truncate max-w-full pointer-events-auto hero-main-text" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);">${safeMainPlate}</p>
+                                <p class="text-[11px] sm:text-xs text-white/85 font-bold mb-0.5 truncate max-w-full pointer-events-auto hero-main-views" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
+                                <p class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight truncate max-w-full pointer-events-auto hero-main-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
                             </div>
                         ` : `
                             <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-6 pt-16 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
@@ -331,8 +331,8 @@ Object.assign(window.app, {
                             if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') safeSubOperator = 'Dừng hoạt động';
                             const subOverlayHtml = useBannerStyle ? `
                                 <div class="absolute bottom-0 left-0 w-full p-3 pt-10 pointer-events-none z-20 flex flex-col items-start justify-end">
-                                    <p class="text-[10px] text-white/85 font-bold mb-0.5 truncate max-w-full hero-sub-operator" style="text-shadow: 0 1px 4px rgba(0,0,0,0.75);">${safeSubOperator}</p>
-                                    <p class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate max-w-full hero-sub-text" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);">${safeSubPlate}</p>
+                                    <p class="text-[10px] text-white/85 font-bold mb-0.5 truncate max-w-full hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
+                                    <p class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight truncate max-w-full hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
                                 </div>
                             ` : `
                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
