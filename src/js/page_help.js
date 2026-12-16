@@ -978,14 +978,18 @@ Object.assign(window.app, {
                 }
                 const res = await fetch('/api/discord', reqOpts);
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.error || "Gửi thất bại.");
+                if (!res.ok) {
+                    const errObj = new Error(data.error || "Gửi thất bại.");
+                    if (data.emailFailed) errObj.isEmailFailed = true;
+                    throw errObj;
+                }
                 const msgDetail = data.ticketId
                     ? `Yêu cầu (ID: ${data.ticketId}) đã được ghi nhận và email xác nhận đã được gửi. Chúng tôi sẽ phản hồi sau 6-24 giờ.`
                     : 'Ban Quản Trị đã ghi nhận thông tin và sẽ sớm phản hồi cho bạn.';
                 app.toast.show('success', 'Đã gửi yêu cầu', msgDetail);
                 app.contact.init(); 
             } catch (err) {
-                app.ui.showAlert("Lỗi hệ thống: " + err.message);
+                app.ui.showAlert(err.isEmailFailed ? err.message : ("Lỗi hệ thống: " + err.message));
             } finally {
                 btn.innerHTML = origHTML;
                 btn.disabled = (!app.user && app.contact.networkEligible === false);

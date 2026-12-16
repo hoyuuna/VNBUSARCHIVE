@@ -689,6 +689,14 @@ async function handleContactSubmit(request, env, body) {
         timestamp: new Date().toISOString()
     };
 
+    const emailTarget = (authUser && contactMethod === 'account_email' && authUser.email) ? authUser.email : contactInfo;
+    if (!emailTarget || !EMAIL_RE.test(emailTarget)) {
+        return jsonRes({
+            error: 'Địa chỉ email nhận phản hồi không hợp lệ. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại email và thử lại.',
+            emailFailed: true
+        }, 400);
+    }
+
     // 4. Send to Discord FIRST so rejected/failed tickets never silently relay external emails
     const discordRes = await fetch(`https://discord.com/api/v10/channels/${reportChannelId}/messages`, {
         method: 'POST',
@@ -704,9 +712,87 @@ async function handleContactSubmit(request, env, body) {
         return jsonRes({ error: 'Không thể kết nối máy chủ hỗ trợ.' }, 502);
     }
 
-    // 4b. Persist support/report ticket into edit_requests so logged-in users see it in "Yêu cầu của bạn"
-    // and Managers can review/resolve all tickets directly on the web.
-    const emailTarget = (authUser && contactMethod === 'account_email' && authUser.email) ? authUser.email : contactInfo;
+    let discordMsgId = null;
+    try {
+        const discordPayload = await discordRes.json();
+        discordMsgId = discordPayload?.id || null;
+    } catch { /* ignore */ }
+
+    const rollbackDiscordMessage = async () => {
+        if (!discordMsgId) return;
+        try {
+            await fetch(`https://discord.com/api/v10/channels/${reportChannelId}/messages/${encodeURIComponent(discordMsgId)}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}` }
+            });
+        } catch (delErr) {
+            console.error('Không thể thu hồi tin nhắn Discord sau khi Resend lỗi:', delErr?.message || delErr);
+        }
+    };
+
+    // 5. Send confirmation email via Resend. If Resend fails/rejects, automatically cancel the ticket
+    // (rollback Discord message and skip DB insert).
+    if (!env.RESEND_API_KEY) {
+        await rollbackDiscordMessage();
+        return jsonRes({
+            error: 'Hệ thống gửi email xác nhận đang tạm gián đoạn. Yêu cầu đã tự động bị hủy — vui lòng thử lại sau.',
+            emailFailed: true
+        }, 503);
+    }
+
+    try {
+        const resend = new Resend(env.RESEND_API_KEY);
+        let userMsg = description || '';
+        if (topic === 'copyright') {
+            const typeStr = (copyrightType === 'external') ? 'Ảnh trên nền tảng của tôi bị đăng trái luật lên nền tảng bên ngoài' : 'Ảnh của tôi bị đăng trái luật lên nền tảng';
+            userMsg = `Hình thức vi phạm: ${typeStr}\n\n${userMsg}`;
+        }
+        if (photoId) {
+            if (photoId.startsWith('user:')) {
+                userMsg = `Hồ sơ User liên quan: https://www.vnbusarchive.io.vn/user/${encodeURIComponent(photoId.slice(5))}\n\n${userMsg}`;
+            } else {
+                const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Ảnh liên quan';
+                userMsg = `${titleStr}: https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(photoId)}\n\n${userMsg}`;
+            }
+        } else if (externalLink) {
+            const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Link liên quan';
+            userMsg = `${titleStr}: ${externalLink}\n\n${userMsg}`;
+        }
+        if (legalName) userMsg += `\n\nHọ và tên hợp pháp: ${legalName}`;
+        if (originalWork) userMsg += `\n\nMinh chứng / Tác phẩm gốc: ${originalWork}`;
+
+        const emailHtml = buildContactEmailHtml({
+            name: authUser ? authUser.verifiedUsername : 'bạn',
+            ticketId: `#${ticketId}`,
+            supportType: config.title,
+            message: userMsg.slice(0, 3000)
+        });
+
+        const emailRes = await resend.emails.send({
+            from: 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
+            to: [emailTarget],
+            subject: `[Ticket #${ticketId}] Thông tin hỗ trợ của bạn đã được gửi - VNBUSARCHIVE`,
+            html: emailHtml
+        });
+
+        if (!emailRes || emailRes.error || !emailRes.data?.id) {
+            console.error('Lỗi gửi email Resend (tự động hủy yêu cầu):', emailRes?.error || 'No email ID returned');
+            await rollbackDiscordMessage();
+            return jsonRes({
+                error: 'Không thể gửi email xác nhận đến địa chỉ bạn cung cấp. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại địa chỉ email và thử lại.',
+                emailFailed: true
+            }, 422);
+        }
+    } catch (emailErr) {
+        console.error('Lỗi khởi tạo/gửi Resend email (tự động hủy yêu cầu):', emailErr?.message || emailErr);
+        await rollbackDiscordMessage();
+        return jsonRes({
+            error: 'Không thể gửi email xác nhận đến địa chỉ bạn cung cấp. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại địa chỉ email và thử lại.',
+            emailFailed: true
+        }, 422);
+    }
+
+    // 6. Persist support/report ticket into edit_requests only after both Discord & Resend succeed
     if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
         try {
             const sbTicketAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
@@ -730,52 +816,11 @@ async function handleContactSubmit(request, env, body) {
                     contact_method: contactMethod ? String(contactMethod).slice(0, 40) : null,
                     contact_info: contactInfo ? String(contactInfo).slice(0, 200) : null,
                     sender_name: authUser ? authUser.verifiedUsername : 'Khách (Guest)',
-                    sender_email: (emailTarget && EMAIL_RE.test(emailTarget)) ? emailTarget : null
+                    sender_email: emailTarget
                 }
             });
         } catch (dbTicketErr) {
             console.error('Lỗi lưu support ticket vào DB:', dbTicketErr?.message || dbTicketErr);
-        }
-    }
-
-    // 5. Only send confirmation email to the logged-in user's verified email OR valid contact email (already rate-limited & Turnstile-verified)
-    if (env.RESEND_API_KEY && emailTarget && EMAIL_RE.test(emailTarget)) {
-        try {
-            const resend = new Resend(env.RESEND_API_KEY);
-            let userMsg = description || '';
-            if (topic === 'copyright') {
-                const typeStr = (copyrightType === 'external') ? 'Ảnh trên nền tảng của tôi bị đăng trái luật lên nền tảng bên ngoài' : 'Ảnh của tôi bị đăng trái luật lên nền tảng';
-                userMsg = `Hình thức vi phạm: ${typeStr}\n\n${userMsg}`;
-            }
-            if (photoId) {
-                if (photoId.startsWith('user:')) {
-                    userMsg = `Hồ sơ User liên quan: https://www.vnbusarchive.io.vn/user/${encodeURIComponent(photoId.slice(5))}\n\n${userMsg}`;
-                } else {
-                    const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Ảnh liên quan';
-                    userMsg = `${titleStr}: https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(photoId)}\n\n${userMsg}`;
-                }
-            } else if (externalLink) {
-                const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Link liên quan';
-                userMsg = `${titleStr}: ${externalLink}\n\n${userMsg}`;
-            }
-            if (legalName) userMsg += `\n\nHọ và tên hợp pháp: ${legalName}`;
-            if (originalWork) userMsg += `\n\nMinh chứng / Tác phẩm gốc: ${originalWork}`;
-
-            const emailHtml = buildContactEmailHtml({
-                name: authUser ? authUser.verifiedUsername : 'bạn',
-                ticketId: `#${ticketId}`,
-                supportType: config.title,
-                message: userMsg.slice(0, 3000)
-            });
-
-            await resend.emails.send({
-                from: 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
-                to: [emailTarget],
-                subject: `[Ticket #${ticketId}] Thông tin hỗ trợ của bạn đã được gửi - VNBUSARCHIVE`,
-                html: emailHtml
-            }).catch(e => console.error('Lỗi gửi email Resend:', e));
-        } catch (emailErr) {
-            console.error('Lỗi khởi tạo Resend email:', emailErr);
         }
     }
 
