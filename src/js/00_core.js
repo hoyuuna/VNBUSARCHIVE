@@ -5343,7 +5343,7 @@ window.app.beta = {
             () => {},
             {
                 title: 'Rời chương trình thử nghiệm',
-                iconHtml: '<i class="fa-solid fa-flask text-xl text-amber-500"></i>',
+                iconHtml: '<i class="fa-solid fa-flask text-xl text-foreground"></i>',
                 btnOkText: 'Rời chương trình',
                 btnCancelText: 'Hủy bỏ'
             }
