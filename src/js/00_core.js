@@ -5236,6 +5236,13 @@ window.app.beta = {
         else rightCol.appendChild(infoCard);
         // 3. Place Comments inside the left column flow below History
         if (commentSec) leftCol.appendChild(commentSec);
+        // 4. Move Report button into the main horizontal action bar (Frosted-Glass Pressed-Corner)
+        const reportBtn = document.getElementById('btn-report-photo');
+        const actionsGroup = metaCard.querySelector('.detail-actions-group');
+        if (reportBtn && actionsGroup) {
+            reportBtn.className = 'w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm';
+            actionsGroup.appendChild(reportBtn);
+        }
 
         detail.dataset.vnbDetailArranged = '1';
         this.syncPhotoDetailNote();
