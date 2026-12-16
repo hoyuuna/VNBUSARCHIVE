@@ -277,6 +277,25 @@ Object.assign(window.app, {
                         const html = (parents || []).map(c => app.comments.renderItem(c, repliesMap[c.id] || [])).join('');
                         if (append) listEl.innerHTML += html;
                         else listEl.innerHTML = html || '<p class="text-center text-muted-foreground py-10 text-xs">Chưa có bình luận nào.</p>';
+                        if (app.comments._pendingScrollCommentId) {
+                            const targetId = app.comments._pendingScrollCommentId;
+                            app.comments._pendingScrollCommentId = null;
+                            requestAnimationFrame(() => {
+                                const targetEl = document.getElementById(`comment-${targetId}`);
+                                if (targetEl) {
+                                    const hiddenParent = targetEl.closest('[id^="reply-hidden-"]');
+                                    if (hiddenParent && hiddenParent.classList.contains('hidden')) {
+                                        hiddenParent.classList.remove('hidden');
+                                    }
+                                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    targetEl.style.transition = 'box-shadow 0.3s ease';
+                                    targetEl.style.boxShadow = '0 0 0 2px var(--ring)';
+                                    setTimeout(() => { targetEl.style.boxShadow = ''; }, 2000);
+                                } else {
+                                    listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }
+                            });
+                        }
                     } catch (e) { console.error(e); }
                 },
                 renderItem: (c, replies = []) => {
@@ -793,6 +812,11 @@ Object.assign(window.app, {
                         app.toast.show('success', 'Đã cập nhật', 'Tất cả bình luận đã được đánh dấu là đã đọc.');
                     }
                 },
+                _pendingScrollCommentId: null,
+                jumpToComment: (photoId, commentId) => {
+                    app.comments._pendingScrollCommentId = commentId ? String(commentId) : null;
+                    app.utils.navigate(`/photo/${photoId}`);
+                },
                 studioLoadMore: () => {
                     app.comments._studio.visibleLimit += 20;
                     app.comments.studioRender();
@@ -1064,8 +1088,8 @@ Object.assign(window.app, {
                                             <button type="button" onclick="app.comments.studioToggleReplyBox('${safeKeyJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
                                                 <i class="fa-solid fa-reply"></i> Phản hồi
                                             </button>
-                                            <button type="button" onclick="app.utils.navigate('/photo/${safePidJs}'); setTimeout(()=> { const el = document.getElementById('comment-${safeCidJs}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 900);" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
-                                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem ảnh
+                                            <button type="button" onclick="app.comments.jumpToComment('${safePidJs}', '${safeCidJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem
                                             </button>
                                             ${canDelete ? `<button type="button" onclick="app.comments.delete('${safeCidJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                                         </div>
