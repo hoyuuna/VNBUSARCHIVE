@@ -63,7 +63,8 @@
             'position:fixed',
             'top:0',
             'left:0',
-            'width:100vw',
+            'right:0',
+            'width:100%',
             `height:${HEADER_H}px`,
             'pointer-events:none',
             'z-index:2055',
@@ -78,13 +79,16 @@
 
     function resizeCanvas(force) {
         if (!state.canvas || !state.ctx) return;
-        const w = window.innerWidth || document.documentElement.clientWidth || 1024;
+        const rect = state.canvas.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width || window.innerWidth || document.documentElement.clientWidth || 1024));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (!force && w === state.width && dpr === state.dpr) return;
+        const expectedW = Math.round(w * dpr);
+        const expectedH = Math.round(HEADER_H * dpr);
+        if (!force && w === state.width && dpr === state.dpr && state.canvas.width === expectedW && state.canvas.height === expectedH) return;
         state.width = w;
         state.dpr = dpr;
-        state.canvas.width = Math.round(w * dpr);
-        state.canvas.height = Math.round(HEADER_H * dpr);
+        state.canvas.width = expectedW;
+        state.canvas.height = expectedH;
         state.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         state.ctx.imageSmoothingEnabled = false;
     }
@@ -136,8 +140,10 @@
         return true;
     }
 
-    function getActiveBoxes() {
+    function getActiveBoxes(canvasRect) {
         if (document.body.classList.contains('auth-view-active')) return [];
+        const offX = canvasRect ? canvasRect.left : 0;
+        const offY = canvasRect ? canvasRect.top : 0;
         const boxes = [];
         for (let i = 0; i < TARGET_IDS.length; i++) {
             const id = TARGET_IDS[i];
@@ -146,7 +152,11 @@
             const el = document.getElementById(id);
             if (!el || !isElementVisible(el)) continue;
             const rect = el.getBoundingClientRect();
-            if (rect.width < 10 || rect.height < 10 || rect.right < 10 || rect.top < -5 || rect.top > HEADER_H - 12) continue;
+            const relTop = rect.top - offY;
+            const relLeft = rect.left - offX;
+            const relRight = rect.right - offX;
+            const relBottom = rect.bottom - offY;
+            if (rect.width < 10 || rect.height < 10 || relRight < 10 || relTop < -5 || relTop > HEADER_H - 12) continue;
             const cs = window.getComputedStyle(el);
             const maxR = Math.min(rect.width * 0.5, rect.height * 0.5);
             const rTL = Math.min(maxR, parseFloat(cs.borderTopLeftRadius) || 0);
@@ -154,13 +164,13 @@
             boxes.push({
                 id: TARGET_IDS[i],
                 idx: i,
-                rawLeft: rect.left,
-                rawRight: rect.right,
+                rawLeft: relLeft,
+                rawRight: relRight,
                 width: rect.width,
-                left: rect.left + 1.5,
-                right: rect.right - 1.5,
-                top: rect.top,
-                bottom: rect.bottom,
+                left: relLeft + 1.5,
+                right: relRight - 1.5,
+                top: relTop,
+                bottom: relBottom,
                 rTL,
                 rTR
             });
@@ -308,12 +318,18 @@
         state.lastTime = now;
 
         const ctx = state.ctx;
-        if (!ctx) return;
+        if (!ctx || !state.canvas) return;
 
+        // Re-sync DPR/size and re-apply transform every frame so GPU context reset/tab-sleep can NEVER shrink snow to 1/dpr!
+        resizeCanvas(false);
         const w = state.width;
+        const dpr = state.dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = false;
         ctx.clearRect(0, 0, w, HEADER_H);
 
-        const boxes = state.enabled ? getActiveBoxes() : [];
+        const canvasRect = state.canvas.getBoundingClientRect();
+        const boxes = state.enabled ? getActiveBoxes(canvasRect) : [];
         const boxById = new Map();
         for (let i = 0; i < boxes.length; i++) boxById.set(boxes[i].id, boxes[i]);
 
@@ -594,6 +610,9 @@
         window.addEventListener('resize', () => {
             resizeCanvas(false);
         }, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) resizeCanvas(false);
+        });
 
         if (state.enabled) {
             startLoop();
