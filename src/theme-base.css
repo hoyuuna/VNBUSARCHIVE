@@ -1198,7 +1198,16 @@ html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tbody {
     width: auto !important;
     border: none !important;
     background: transparent !important;
+    box-shadow: none !important;
     margin: 0 !important;
+}
+html.vnb-feat-photo_detail_redesign #detail #stat-uploader,
+html.vnb-feat-photo_detail_redesign #detail #stat-uploader > div,
+html.vnb-feat-photo_detail_redesign #detail #stat-uploader > span {
+    row-gap: 6px !important;
+}
+html.vnb-feat-photo_detail_redesign #detail #stat-uploader .badge-shiny {
+    margin-top: 2px;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-stats-wrap tr {
     display: flex !important;
