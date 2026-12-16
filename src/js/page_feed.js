@@ -379,7 +379,7 @@ Object.assign(window.app, {
                         const stats = await app.utils.getCachedStats('home_stats_' + prefFilter, 10 * 60 * 1000, async () => {
                             const rpc = await app.utils.getHomeStats(prefFilter);
                             if (rpc) return rpc;
-                            let countQuery = window.sb.from('photos').select('id, profiles!inner(ban_status)', { count: 'exact', head: true }).eq('status', 'approved').filter('profiles.ban_status->>banned', 'neq', 'true');
+                            let countQuery = window.sb.from('photos').select('id', { count: 'exact', head: true }).eq('status', 'approved');
                             countQuery = app.preference.applyFilter(countQuery);
                             const { count: photoCount } = await countQuery;
                             return { total_photos: photoCount || 0, total_vehicles: null, total_routes: null };
@@ -430,10 +430,16 @@ Object.assign(window.app, {
                     let totalPhotos = photoCount;
                     if (totalPhotos === null || typeof totalPhotos !== 'number') {
                         try {
-                            let countQuery = window.sb.from('photos').select('id, profiles!inner(ban_status)', { count: 'exact', head: true }).eq('status', 'approved').filter('profiles.ban_status->>banned', 'neq', 'true');
-                            countQuery = app.preference.applyFilter(countQuery);
-                            const { count } = await countQuery;
-                            totalPhotos = count || 0;
+                            const prefFilter = app.preference.current || 'both';
+                            const rpc = app.utils.getHomeStats ? await app.utils.getHomeStats(prefFilter) : null;
+                            if (rpc && typeof rpc.total_photos === 'number') {
+                                totalPhotos = rpc.total_photos;
+                            } else {
+                                let countQuery = window.sb.from('photos').select('id', { count: 'exact', head: true }).eq('status', 'approved');
+                                countQuery = app.preference.applyFilter(countQuery);
+                                const { count } = await countQuery;
+                                totalPhotos = count || 0;
+                            }
                         } catch (e) {
                             console.warn("Lỗi tính tổng ảnh cột mốc:", e);
                             return;
