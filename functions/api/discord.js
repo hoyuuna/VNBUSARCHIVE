@@ -42,82 +42,113 @@ function allowContact(ip, maxReq = 3, windowMs = 600000) {
 }
 
 const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
+    const safeName = escapeHtml(name);
+    const safeTicketId = escapeHtml(ticketId);
+    const safeSupportType = escapeHtml(supportType);
+    const safeMessage = escapeHtml(message);
     return `<!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
     <title>Thông tin hỗ trợ của bạn đã được gửi - VNBUSARCHIVE</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root { color-scheme: dark; supported-color-schemes: dark; }
         body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
         table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
         img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
-        table { border-collapse: collapse !important; }
-        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #ffffff !important; }
-        a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
+        table { border-collapse: separate; border-spacing: 0; }
+        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #09090b !important; color: #fafafa !important; font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; }
+        a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+        @media only screen and (max-width: 520px) {
+            .outer-pad { padding: 20px 12px !important; }
+            .card-pad { padding: 22px 20px !important; }
+        }
     </style>
 </head>
-<body style="background-color: #ffffff; margin: 0 !important; padding: 0 !important; font-family: 'Be Vietnam Pro', Arial, sans-serif; color: #000000; text-align: center;">
+<body style="margin:0; padding:0; background-color:#09090b; color:#fafafa; font-family:'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+    <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#09090b;">
+        VNBUSARCHIVE đã tiếp nhận yêu cầu hỗ trợ #${safeTicketId} của bạn.
+    </div>
 
-    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #ffffff;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#09090b;">
         <tr>
-            <td align="center" style="padding: 40px 20px;">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 480px; margin: 0 auto; background-color: #ffffff; text-align: center;">
-                    
+            <td align="center" class="outer-pad" style="padding: 36px 16px 40px 16px;">
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 540px; margin: 0 auto;">
                     <tr>
-                        <td align="center" style="padding-bottom: 32px;">
-                            <img src="https://files.catbox.moe/j2iq29.png" alt="VNBUSARCHIVE" style="display: block; max-width: 180px; width: 100%; height: auto; margin: 0 auto;">
+                        <td>
+                            <div style="background-color:#09090b; border:1px solid #27272a; border-radius:12px; overflow:hidden;">
+                                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#09090b;">
+                                    <tr>
+                                        <td class="card-pad" style="padding: 28px 28px 26px 28px; text-align:left; background-color:#09090b;">
+                                            <div style="margin: 0 0 24px 0;">
+                                                <a href="https://www.vnbusarchive.io.vn" target="_blank" style="text-decoration:none; display:inline-block;">
+                                                    <img src="https://www.vnbusarchive.io.vn/media/combination-b.png" alt="VNBUSARCHIVE" width="168" style="display:block; width:168px; max-width:100%; height:auto; border:0;">
+                                                </a>
+                                            </div>
+                                            <h1 style="margin:0 0 14px 0; font-size:20px; font-weight:700; line-height:1.35; letter-spacing:-0.02em; color:#fafafa;">
+                                                Yêu cầu hỗ trợ đã được tiếp nhận
+                                            </h1>
+                                            <p style="margin:0 0 16px 0; font-size:14px; line-height:1.7; color:#d4d4d8;">
+                                                Xin chào <strong style="color:#fafafa; font-weight:600;">${safeName}</strong>, cảm ơn bạn đã liên hệ với VNBUSARCHIVE. Dưới đây là bản tóm tắt thông tin bạn đã gửi:
+                                            </p>
+
+                                            <div style="margin-bottom:16px; background-color:#09090b; border:1px solid #27272a; border-radius:10px; overflow:hidden;">
+                                                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#09090b;">
+                                                    <tr>
+                                                        <td style="padding:12px 14px; width:34%; font-size:12px; color:#a1a1aa; border-bottom:1px solid #27272a;">Mã yêu cầu (ID)</td>
+                                                        <td style="padding:12px 14px; font-size:13px; font-weight:700; color:#fafafa; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border-bottom:1px solid #27272a;">${safeTicketId}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="padding:12px 14px; width:34%; font-size:12px; color:#a1a1aa; border-bottom:1px solid #27272a;">Loại hình</td>
+                                                        <td style="padding:12px 14px; font-size:13px; font-weight:600; color:#fafafa; border-bottom:1px solid #27272a;">${safeSupportType}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="padding:12px 14px; width:34%; font-size:12px; color:#a1a1aa; vertical-align:top;">Nội dung</td>
+                                                        <td style="padding:12px 14px; font-size:13px; line-height:1.65; color:#e4e4e7; white-space:pre-wrap; word-break:break-word;">${safeMessage}</td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+
+                                            <div style="margin-bottom:16px; background-color:#23180a; border:1px solid #713f12; border-radius:12px; padding:14px 16px;">
+                                                <p style="margin:0 0 6px 0; font-size:12px; line-height:1.6; color:#fef08a;">
+                                                    <strong>Lưu ý bảo mật:</strong> Đây là email tự động xác nhận yêu cầu hỗ trợ từ VNBUSARCHIVE. Nếu bạn không phải người gửi yêu cầu này, vui lòng phản hồi qua địa chỉ email bên dưới kèm theo <strong>Mã yêu cầu (ID)</strong> để xác nhận hủy.
+                                                </p>
+                                                <p style="margin:0; font-size:12px; line-height:1.6; color:#fef08a;">
+                                                    Vui lòng <strong>KHÔNG</strong> tạo trùng lặp nhiều yêu cầu. Nếu cần bổ sung thông tin hoặc chỉnh sửa, hãy gửi email tới địa chỉ bên dưới kèm theo <strong>Mã yêu cầu (ID)</strong>.
+                                                </p>
+                                            </div>
+
+                                            <p style="margin:0; font-size:12px; line-height:1.65; color:#a1a1aa;">
+                                                Các yêu cầu đơn giản có thể sẽ không nhận được email phản hồi riêng, nhưng đội ngũ vẫn tiến hành tiếp nhận và xử lý đầy đủ như thông thường.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 18px 28px; border-top: 1px solid #27272a; background-color: #09090b; text-align:left;">
+                                            <p style="margin:0 0 8px 0; font-size:12px; line-height:1.6; color:#a1a1aa;">
+                                                Bạn không thể trả lời trực tiếp email này. Vui lòng liên hệ qua <a href="mailto:lienhe@vnbusarchive.io.vn" style="color:#fafafa; text-decoration:underline; text-underline-offset:3px; font-weight:500;">lienhe@vnbusarchive.io.vn</a> để tiếp tục.
+                                            </p>
+                                            <p style="margin:0; font-size:11px; line-height:1.5; color:#71717a;">
+                                                &copy; VNBUSARCHIVE Foundation &middot;
+                                                <a href="https://www.vnbusarchive.io.vn" target="_blank" style="color:#a1a1aa; text-decoration:none;">VNBUSARCHIVE.io.vn</a> &middot;
+                                                <a href="https://www.vnbusarchive.io.vn/contact" target="_blank" style="color:#a1a1aa; text-decoration:none;">Hỗ trợ</a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
                         </td>
                     </tr>
-
-                    <tr>
-                        <td align="center" style="padding-bottom: 16px;">
-                            <h1 style="margin: 0; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 20px; font-weight: 700; color: #000000; line-height: 1.4; letter-spacing: -0.3px;">
-                                Thông tin hỗ trợ đã được gửi
-                            </h1>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td align="center" style="padding-bottom: 24px; font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #4a4a4a; font-weight: 400;">
-                            <p style="margin: 0 0 12px 0;">
-                                Xin chào <strong style="color: #000000; font-weight: 600;">${escapeHtml(name)}</strong>,
-                            </p>
-                            <p style="margin: 0 0 12px 0;">
-                                ⚠️ <strong style="color: #000000;">Lưu ý bảo mật:</strong> Đây là email tự động xác nhận yêu cầu hỗ trợ từ VNBUSARCHIVE. Nếu bạn không gửi yêu cầu này, vui lòng bỏ qua email.
-                            </p>
-                            <p style="margin: 0 0 24px 0;">
-                                Cảm ơn bạn đã liên hệ với VNBUSARCHIVE, dưới đây là thông tin bạn đã cung cấp:
-                            </p>
-                            
-                            <p style="margin: 0 0 12px 0;"><strong style="color: #000000;">ID:</strong> ${escapeHtml(ticketId)}</p>
-                            <p style="margin: 0 0 12px 0;"><strong style="color: #000000;">Loại hình:</strong> ${escapeHtml(supportType)}</p>
-                            <p style="margin: 0 0 8px 0;"><strong style="color: #000000;">Nội dung:</strong></p>
-                            <p style="margin: 0 0 24px 0; white-space: pre-wrap; text-align: left; display: inline-block; width: 100%;">${escapeHtml(message)}</p>
-
-                            <p style="margin: 0 0 12px 0;">
-                                <strong style="color: #000000;">Lưu ý:</strong> Các yêu cầu đơn giản có thể sẽ không nhận được phản hồi, tuy nhiên chúng tôi vẫn tiến hành xử lý như thông thường.
-                            </p>
-                            <p style="margin: 0;">
-                                Vui lòng <strong style="color: #000000;">KHÔNG</strong> tạo quá nhiều yêu cầu, nếu phát hiện thông tin sai sót, muốn bổ sung hoặc hủy yêu cầu vui lòng phản hồi lại chúng tôi bằng email bên dưới cùng với thông tin ID được nêu bên trên.
-                            </p>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td align="center" style="font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 13px; line-height: 1.6; color: #666666;">
-                            Bạn không thể trả lời email này, vui lòng liên hệ qua email <a href="mailto:lienhe@vnbusarchive.io.vn" style="color: #000000; text-decoration: underline; font-weight: 500;">lienhe@vnbusarchive.io.vn</a> để tiếp tục.
-                        </td>
-                    </tr>
-
                 </table>
             </td>
         </tr>
     </table>
-
 </body>
 </html>`;
 };
