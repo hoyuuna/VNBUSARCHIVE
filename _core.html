@@ -8432,7 +8432,8 @@ html.theme-dark .ct-icon {
                     <button onclick="app.achievement.close()" class="text-muted-foreground hover:text-red-500 transition-colors text-xl"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
-                <div class="space-y-4">
+                <!-- Stable UI (fallback) -->
+                <div data-beta-fallback="detailed_stats_banner" class="space-y-4">
                     <!-- Tuyến -->
                     <div onclick="var v=document.getElementById('my-top-route').innerText; if(v!=='---'){app.searchRedirect(v, 'route'); app.achievement.close();}" class="cursor-pointer group flex items-center gap-4 p-4 rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-ring hover:bg-accent" title="Nhấn để tìm kiếm ảnh theo tuyến này">
                         <div class="w-12 h-12 bg-card shadow-sm rounded-full flex items-center justify-center text-foreground border border-border shrink-0 group-hover:bg-black group-hover:text-white group-hover:border-ring transition-colors">
@@ -8463,6 +8464,54 @@ html.theme-dark .ct-icon {
                         <div class="overflow-hidden min-w-0 flex-1">
                             <p class="text-xs font-medium text-muted-foreground mb-1 group-hover:text-foreground transition-colors">Dòng xe chụp nhiều nhất</p>
                             <p class="text-lg font-semibold text-foreground leading-none group-hover:text-foreground transition-colors" id="my-top-model"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beta UI: Hero Image Banners -->
+                <div data-beta="detailed_stats_banner" class="space-y-3">
+                    <!-- Tuyến -->
+                    <div onclick="var el=document.getElementById('my-top-route-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.searchRedirect(v, 'route'); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để tìm kiếm ảnh theo tuyến này">
+                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-black overflow-hidden flex items-end">
+                            <img id="my-top-route-img" loading="lazy" decoding="async" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300">
+                            <div id="my-top-route-placeholder" class="absolute inset-0 flex items-center justify-center text-white/20 text-3xl">
+                                <i class="fa-solid fa-route"></i>
+                            </div>
+                            <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
+                            <div class="relative w-full pt-12 p-4 z-20 flex flex-col items-start justify-end pointer-events-none">
+                                <p class="text-[11px] text-white/75 font-bold mb-0.5">Tuyến chụp nhiều nhất</p>
+                                <p id="my-top-route-beta" class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-tight drop-shadow-md break-words"><span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Xe -->
+                    <div onclick="var el=document.getElementById('my-top-plate-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.utils.navigate('/vehicle/'+encodeURIComponent(v)); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để xem hồ sơ xe này">
+                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-black overflow-hidden flex items-end">
+                            <img id="my-top-plate-img" loading="lazy" decoding="async" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300">
+                            <div id="my-top-plate-placeholder" class="absolute inset-0 flex items-center justify-center text-white/20 text-3xl">
+                                <i class="fa-solid fa-bus"></i>
+                            </div>
+                            <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
+                            <div class="relative w-full pt-12 p-4 z-20 flex flex-col items-start justify-end pointer-events-none">
+                                <p class="text-[11px] text-white/75 font-bold mb-0.5">Xe chụp nhiều nhất</p>
+                                <p id="my-top-plate-beta" class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-tight drop-shadow-md break-words"><span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dòng xe -->
+                    <div onclick="var el=document.getElementById('my-top-model-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.utils.navigate('/model/'+encodeURIComponent(v)); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để xem hồ sơ dòng xe này">
+                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-black overflow-hidden flex items-end">
+                            <img id="my-top-model-img" loading="lazy" decoding="async" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300">
+                            <div id="my-top-model-placeholder" class="absolute inset-0 flex items-center justify-center text-white/20 text-3xl">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
+                            <div class="relative w-full pt-12 p-4 z-20 flex flex-col items-start justify-end pointer-events-none">
+                                <p class="text-[11px] text-white/75 font-bold mb-0.5">Dòng xe chụp nhiều nhất</p>
+                                <p id="my-top-model-beta" class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-tight drop-shadow-md break-words"><span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span></p>
+                            </div>
                         </div>
                     </div>
                 </div>

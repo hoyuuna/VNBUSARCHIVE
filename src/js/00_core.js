@@ -5033,7 +5033,9 @@ window.app.beta = {
     //   'beta'   : Chỉ người dùng beta (đang ở bản thử nghiệm) mới thấy & dùng được.
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
-    features: {},
+    features: {
+        detailed_stats_banner: 'beta'
+    },
 
     _isMember: false,
     _pausedBuild: null,
@@ -5215,8 +5217,8 @@ window.app.beta = {
 
         const paused = this.isPaused();
         const bodyHtml = paused
-            ? `Bạn đang tạm thời sử dụng phiên bản ổn định mới nhất của VNBUSARCHIVE. Bản cập nhật thử nghiệm tiếp theo vẫn sẽ được áp dụng tự động, hoặc bạn có thể quay lại bản thử nghiệm bất cứ lúc nào. Nếu gặp sự cố trước đó, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">đây</a>.`
-            : `Bạn đang tham gia chương trình thử nghiệm của VNBUSARCHIVE. Bạn sẽ được trải nghiệm sớm các tính năng mới nhất nhưng cũng có thể gặp lỗi trong quá trình sử dụng. Nếu phát hiện sự cố, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">đây</a>. Nếu lỗi ảnh hưởng đến việc sử dụng, bạn có thể bấm nút bên dưới để tạm thời quay về phiên bản ổn định mới nhất (bản cập nhật tiếp theo vẫn sẽ được áp dụng tự động).`;
+            ? `Bạn đang tạm thời sử dụng phiên bản ổn định mới nhất của VNBUSARCHIVE. Bản cập nhật thử nghiệm tiếp theo vẫn sẽ được áp dụng tự động, hoặc bạn có thể quay lại bản thử nghiệm bất cứ lúc nào.<br>Nếu gặp sự cố trước đó, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">đây</a>.`
+            : `Bạn đang tham gia chương trình thử nghiệm của VNBUSARCHIVE. Bạn sẽ được trải nghiệm sớm các tính năng mới nhất nhưng cũng có thể gặp lỗi trong quá trình sử dụng. Nếu phát hiện sự cố, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">đây</a>.<br>Nếu lỗi ảnh hưởng đến việc sử dụng, bạn có thể bấm nút bên dưới để tạm thời quay về phiên bản ổn định mới nhất (bản cập nhật tiếp theo vẫn sẽ được áp dụng tự động).`;
 
         const toggleBtnHtml = paused
             ? `<button type="button" id="btn-beta-toggle-channel" onclick="app.beta.toggleChannel(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md transition"><i class="fa-solid fa-flask"></i> Quay lại bản thử nghiệm</button>`

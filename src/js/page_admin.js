@@ -5145,9 +5145,54 @@ app.admin.fetchManagerData('denied');
                 open: async () => {
                     const modal = document.getElementById('achievement-modal');
                     const content = document.getElementById('achievement-content');
-                    document.getElementById('my-top-route').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
-                    document.getElementById('my-top-plate').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
-                    document.getElementById('my-top-model').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    const isBetaBanner = !!(app.beta && app.beta.has && app.beta.has('detailed_stats_banner'));
+                    const dotsMuted = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    const dotsWhite = '<span class="tracker-dots tracker-dots-sm text-white/75" aria-hidden="true"><span></span><span></span><span></span></span>';
+
+                    const resetBanner = (key) => {
+                        const betaEl = document.getElementById(`my-top-${key}-beta`);
+                        const imgEl = document.getElementById(`my-top-${key}-img`);
+                        const phEl = document.getElementById(`my-top-${key}-placeholder`);
+                        if (betaEl) betaEl.innerHTML = dotsWhite;
+                        if (imgEl) {
+                            imgEl.classList.add('hidden');
+                            imgEl.removeAttribute('src');
+                        }
+                        if (phEl) phEl.classList.remove('hidden');
+                    };
+
+                    const setBanner = (key, labelText, photoUrl) => {
+                        const betaEl = document.getElementById(`my-top-${key}-beta`);
+                        const imgEl = document.getElementById(`my-top-${key}-img`);
+                        const phEl = document.getElementById(`my-top-${key}-placeholder`);
+                        if (betaEl) betaEl.innerText = labelText;
+                        if (imgEl && phEl) {
+                            if (photoUrl && /^https?:\/\//i.test(photoUrl)) {
+                                imgEl.onload = () => {
+                                    imgEl.classList.remove('hidden');
+                                    phEl.classList.add('hidden');
+                                };
+                                imgEl.onerror = () => {
+                                    imgEl.classList.add('hidden');
+                                    phEl.classList.remove('hidden');
+                                };
+                                imgEl.src = app.utils.getProxiedUrl(photoUrl, `top-${key}.jpg`, 'thumb');
+                            } else {
+                                imgEl.classList.add('hidden');
+                                phEl.classList.remove('hidden');
+                            }
+                        }
+                    };
+
+                    document.getElementById('my-top-route').innerHTML = dotsMuted;
+                    document.getElementById('my-top-plate').innerHTML = dotsMuted;
+                    document.getElementById('my-top-model').innerHTML = dotsMuted;
+                    if (isBetaBanner) {
+                        resetBanner('route');
+                        resetBanner('plate');
+                        resetBanner('model');
+                    }
+
                     modal.classList.remove('hidden');
                     app.ui.lockScroll();
                     setTimeout(() => {
@@ -5156,18 +5201,30 @@ app.admin.fetchManagerData('denied');
                     }, 10);
                     try {
                         const { data: photos, error } = await window.sb.from('photos')
-                            .select('route_no, license_plate, vehicles(model)')
+                            .select('url, route_no, license_plate, created_at, vehicles(model)')
                             .eq('uploader_id', app.currentProfileId || app.user.id)
-                            .eq('status', 'approved');
+                            .eq('status', 'approved')
+                            .order('created_at', { ascending: false });
                         if (error) throw error;
                         const routeFreq = {}; const plateFreq = {}; const modelFreq = {};
+                        const routePhoto = {}; const platePhoto = {}; const modelPhoto = {};
                         (photos || []).forEach(p => {
                             const r = p.route_no;
                             const pl = p.license_plate;
                             const m = p.vehicles ? p.vehicles.model : null;
-                            if (r && r !== '---' && r !== 'N/A') routeFreq[r] = (routeFreq[r] || 0) + 1;
-                            if (pl) plateFreq[pl] = (plateFreq[pl] || 0) + 1;
-                            if (m && m !== '---' && m !== 'N/A') modelFreq[m] = (modelFreq[m] || 0) + 1;
+                            const validUrl = (p.url && /^https?:\/\//i.test(p.url)) ? p.url : null;
+                            if (r && r !== '---' && r !== 'N/A') {
+                                routeFreq[r] = (routeFreq[r] || 0) + 1;
+                                if (!routePhoto[r] && validUrl) routePhoto[r] = validUrl;
+                            }
+                            if (pl) {
+                                plateFreq[pl] = (plateFreq[pl] || 0) + 1;
+                                if (!platePhoto[pl] && validUrl) platePhoto[pl] = validUrl;
+                            }
+                            if (m && m !== '---' && m !== 'N/A') {
+                                modelFreq[m] = (modelFreq[m] || 0) + 1;
+                                if (!modelPhoto[m] && validUrl) modelPhoto[m] = validUrl;
+                            }
                         });
                         const getTop = (obj) => {
                             const entries = Object.entries(obj);
@@ -5176,15 +5233,28 @@ app.admin.fetchManagerData('denied');
                         };
                         const topRoute = getTop(routeFreq);
                         const topPlateRaw = getTop(plateFreq);
+                        const topPlateDisplay = topPlateRaw !== '---' ? app.utils.displayPlate(topPlateRaw) : '---';
                         const topModel = getTop(modelFreq);
+
                         document.getElementById('my-top-route').innerText = topRoute;
-                        document.getElementById('my-top-plate').innerText = topPlateRaw !== '---' ? app.utils.displayPlate(topPlateRaw) : '---';
+                        document.getElementById('my-top-plate').innerText = topPlateDisplay;
                         document.getElementById('my-top-model').innerText = topModel;
+
+                        if (isBetaBanner) {
+                            setBanner('route', topRoute, topRoute !== '---' ? routePhoto[topRoute] : null);
+                            setBanner('plate', topPlateDisplay, topPlateRaw !== '---' ? platePhoto[topPlateRaw] : null);
+                            setBanner('model', topModel, topModel !== '---' ? modelPhoto[topModel] : null);
+                        }
                     } catch (e) {
                         console.error("Lỗi tải Thống kê chi tiết:", e);
                         document.getElementById('my-top-route').innerText = 'Lỗi dữ liệu';
                         document.getElementById('my-top-plate').innerText = 'Lỗi dữ liệu';
                         document.getElementById('my-top-model').innerText = 'Lỗi dữ liệu';
+                        if (isBetaBanner) {
+                            setBanner('route', 'Lỗi dữ liệu', null);
+                            setBanner('plate', 'Lỗi dữ liệu', null);
+                            setBanner('model', 'Lỗi dữ liệu', null);
+                        }
                     }
                 },
                 close: () => {

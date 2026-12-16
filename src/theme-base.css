@@ -1052,3 +1052,5 @@ html:not(.vnb-beta) [data-beta]:not([data-beta-visible="true"]),
 html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     display: none !important;
 }
+html.vnb-feat-detailed_stats_banner #achievement-content { max-width: 440px !important; }
+.achievement-hero-card:hover img { transform: scale(1.03); }
