@@ -1249,81 +1249,16 @@ html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.
     border-bottom-left-radius: 4px !important;
 }
 
-/* 3. Clean Editorial Key-Value Spec Lists (ZERO box-in-a-box, ZERO Excel gridlines!) */
+/* 3. Preserve signature bordered tables (.info-table & .history-table) — only tighten card heading spacing */
 html.vnb-feat-photo_detail_redesign #detail .detail-info-card > h3,
 html.vnb-feat-photo_detail_redesign #detail .detail-exif-card > h3,
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card > h3 {
-    font-size: 0.8125rem !important;
+    font-size: 0.75rem !important;
     font-weight: 700 !important;
-    letter-spacing: -0.01em !important;
     margin-bottom: 0.625rem !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card #inline-edit-form > div,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card #history-table-container {
-    border: none !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table {
-    border: none !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td {
-    border-right: none !important;
-    background: transparent !important;
-    padding-top: 0.55rem !important;
-    padding-bottom: 0.55rem !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.label,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.label {
-    padding-left: 0 !important;
-    padding-right: 0.75rem !important;
-    width: 38% !important;
-    font-size: 0.75rem !important;
-    font-weight: 500 !important;
-    color: var(--muted-foreground) !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.value-cell,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.value-cell {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table .info-input,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table .info-input {
-    padding: 0.15rem 0.25rem !important;
-    font-size: 0.8125rem !important;
-    font-weight: 600 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card #edit-trigger-container {
-    margin-top: 0.875rem !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card #btn-toggle-edit,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card #btn-edit-history {
-    padding-top: 0.55rem !important;
-    padding-bottom: 0.55rem !important;
-    font-size: 0.75rem !important;
 }
 
-/* 4. Clean History Table (flush horizontal dividers, no double box) */
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table {
-    border: none !important;
-    background: transparent !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table td {
-    border-right: none !important;
-    background: transparent !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th:first-child {
-    border-left: none !important;
-}
-
-/* 5. Comments: natural height (no awkward 550px empty gap) */
+/* 4. Comments: natural height (no awkward 550px empty gap) */
 html.vnb-feat-photo_detail_redesign #detail #comment-scroll-area {
     height: auto !important;
     max-height: 620px !important;
