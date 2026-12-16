@@ -1307,6 +1307,7 @@ Object.assign(window.app, {
                                 if (app.admin.isHideMineEnabled && app.user && app.user.id && r.requester_id === app.user.id) {
                                     return;
                                 }
+                                if (r.new_data?.request_type === 'support_ticket') return;
                                 if (r.new_data?.request_type === 'delete_photo') delCount++;
                                 else editCount++;
                             });
@@ -1826,7 +1827,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                             const pageSize = 20;
                             const fromRow = (app.adminReqPage - 1) * pageSize;
                             const toRow = fromRow + pageSize - 1;
-                            let { data: reqs, count, error } = await window.sb.from('edit_requests').select('*', { count: 'exact' }).eq('status', 'pending').neq('new_data->>request_type', 'delete_photo').range(fromRow, toRow);
+                            let { data: reqs, count, error } = await window.sb.from('edit_requests').select('*', { count: 'exact' }).eq('status', 'pending').neq('license_plate', 'SUPPORT_TICKET').neq('new_data->>request_type', 'delete_photo').range(fromRow, toRow);
                             if (error) throw error;
                             if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) return;
                             if (!reqs || reqs.length === 0) { content.innerHTML = '<p class="col-span-full p-4 text-sm text-muted-foreground">Không có yêu cầu nào.</p>'; return; }
@@ -2483,6 +2484,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         <button onclick="app.admin.switchManagerTab('settings')" id="mgr-tab-settings" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-sliders mr-1"></i> Cài đặt</button>
                                         <button onclick="app.admin.switchManagerTab('blindwm')" id="mgr-tab-blindwm" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-fingerprint mr-1"></i> Giải mã Dấu chìm</button>
                                         <button onclick="app.admin.switchManagerTab('toasts')" id="mgr-tab-toasts" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-bullhorn mr-1"></i> Toast tùy biến</button>
+                                        ${(app.beta && app.beta.has && app.beta.has('support_tickets_web')) ? `<button onclick="app.admin.switchManagerTab('tickets')" id="mgr-tab-tickets" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap inline-flex items-center gap-1.5"><i class="fa-solid fa-headset"></i><span>Hỗ trợ / Báo cáo</span><span id="mgr-tickets-badge" class="vnb-news-badge !ml-0 hidden"></span></button>` : ''}
                                     </div>
                                     <!-- TAB: ẢNH BỊ TỪ CHỐI -->
                                     <div id="mgr-sec-denied" class="block">
@@ -2730,10 +2732,34 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                       </div>
                                       <div id="mgr-toasts-list" class="space-y-3"><p class="text-muted-foreground"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải danh sách toast...</p></div>
                                     </div>
+                                    <!-- TAB: HỖ TRỢ / BÁO CÁO (MANAGER - BETA) -->
+                                    <div id="mgr-sec-tickets" class="hidden">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                            <div class="flex flex-wrap gap-1" id="mgr-ticket-filters">
+                                                <button type="button" id="tkt-flt-pending" onclick="app.admin.setTicketFilter('pending')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition">Chờ xử lý</button>
+                                                <button type="button" id="tkt-flt-approved" onclick="app.admin.setTicketFilter('approved')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Đã xử lý</button>
+                                                <button type="button" id="tkt-flt-denied" onclick="app.admin.setTicketFilter('denied')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Từ chối</button>
+                                                <button type="button" id="tkt-flt-all" onclick="app.admin.setTicketFilter('all')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Tất cả</button>
+                                            </div>
+                                            <button type="button" onclick="app.admin.fetchSupportTickets(true)" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                                <i class="fa-solid fa-rotate"></i> Làm mới
+                                            </button>
+                                        </div>
+                                        <div class="flex items-center gap-2 mb-4 bg-card border border-border rounded-md px-3">
+                                            <i class="fa-solid fa-magnifying-glass text-muted-foreground"></i>
+                                            <input type="text" id="mgr-ticket-search" placeholder="Tìm theo mã Ticket, người gửi, loại hình hoặc nội dung..." class="w-full py-2.5 bg-transparent outline-none text-sm text-foreground" oninput="app.admin.filterSupportTickets(this.value)">
+                                        </div>
+                                        <div id="mgr-tickets-content" class="space-y-3">
+                                            <p class="text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải yêu cầu hỗ trợ...</p>
+                                        </div>
+                                    </div>
                              `;
 app.admin.fetchManagerData('denied');
                              app.admin.fetchManagerData('logs');
                              app.admin.fetchManagerData('bans');
+                             if (app.beta && app.beta.has && app.beta.has('support_tickets_web')) {
+                                 app.admin.fetchSupportTickets();
+                             }
                              app.admin.fetchUsersForEmail();
                              let activeSub = app.admin.manager?.activeTab || 'denied';
                              try { activeSub = sessionStorage.getItem('vbs_mgr_active_tab') || activeSub; } catch(e){}
@@ -2759,15 +2785,16 @@ app.admin.fetchManagerData('denied');
                 switchManagerTab: (subTab) => {
                     app.admin.manager.activeTab = subTab;
                     try { sessionStorage.setItem('vbs_mgr_active_tab', subTab); } catch(e){}
-                    ['denied', 'logs', 'email', 'settings', 'bans', 'blindwm', 'toasts'].forEach(t => {
+                    ['denied', 'logs', 'email', 'settings', 'bans', 'blindwm', 'toasts', 'tickets'].forEach(t => {
                         const btn = document.getElementById('mgr-tab-' + t);
                         const sec = document.getElementById('mgr-sec-' + t);
                         if (btn && sec) {
+                            const extraCls = t === 'tickets' ? ' inline-flex items-center gap-1.5' : '';
                             if (t === subTab) {
-                                btn.className = "font-bold text-sm px-4 py-2 bg-black text-white rounded transition whitespace-nowrap";
+                                btn.className = "font-bold text-sm px-4 py-2 bg-black text-white rounded transition whitespace-nowrap" + extraCls;
                                 sec.className = "block";
                             } else {
-                                btn.className = "font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap";
+                                btn.className = "font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap" + extraCls;
                                 sec.className = "hidden";
                             }
                         }
@@ -2778,7 +2805,195 @@ app.admin.fetchManagerData('denied');
                         app.admin.restoreEmailDraft();
                     } else if (subTab === 'toasts') {
                         app.admin.renderCustomToasts();
+                    } else if (subTab === 'tickets') {
+                        app.admin.fetchSupportTickets();
                     }
+                },
+                _supportTicketsState: { data: [], filter: 'pending', search: '' },
+                fetchSupportTickets: async (force = false) => {
+                    const container = document.getElementById('mgr-tickets-content');
+                    if (container && (force || app.admin._supportTicketsState.data.length === 0)) {
+                        container.innerHTML = '<p class="text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải yêu cầu hỗ trợ...</p>';
+                    }
+                    try {
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        if (!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn.');
+                        const res = await fetch('/api/manager', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+                            body: JSON.stringify({ action: 'get_support_tickets' })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) throw new Error(data.error || 'Không thể tải danh sách.');
+                        app.admin._supportTicketsState.data = Array.isArray(data.tickets) ? data.tickets : [];
+                        const pendingCount = app.admin._supportTicketsState.data.filter(t => t.status === 'pending').length;
+                        const badge = document.getElementById('mgr-tickets-badge');
+                        if (badge) {
+                            if (pendingCount > 0) {
+                                badge.textContent = pendingCount > 9 ? '9+' : String(pendingCount);
+                                badge.classList.remove('hidden');
+                            } else {
+                                badge.classList.add('hidden');
+                            }
+                        }
+                        app.admin.renderSupportTickets();
+                    } catch (err) {
+                        if (container) container.innerHTML = `<p class="text-sm text-red-500">Lỗi tải yêu cầu: ${app.utils.escapeHtml(err?.message || 'Không rõ lỗi')}</p>`;
+                    }
+                },
+                setTicketFilter: (statusKey) => {
+                    app.admin._supportTicketsState.filter = statusKey;
+                    ['pending', 'approved', 'denied', 'all'].forEach(k => {
+                        const btn = document.getElementById('tkt-flt-' + k);
+                        if (!btn) return;
+                        if (k === statusKey) {
+                            btn.className = 'tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition';
+                        } else {
+                            btn.className = 'tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition';
+                        }
+                    });
+                    app.admin.renderSupportTickets();
+                },
+                filterSupportTickets: (q) => {
+                    app.admin._supportTicketsState.search = (q || '').trim().toLowerCase();
+                    app.admin.renderSupportTickets();
+                },
+                renderSupportTickets: () => {
+                    const container = document.getElementById('mgr-tickets-content');
+                    if (!container) return;
+                    const st = app.admin._supportTicketsState;
+                    const list = st.data.filter(t => {
+                        if (st.filter !== 'all' && t.status !== st.filter) return false;
+                        if (st.search) {
+                            const nd = t.new_data || {};
+                            const hay = [
+                                nd.ticket_id,
+                                nd.support_type,
+                                nd.description,
+                                nd.sender_name,
+                                t.requester_profile?.username,
+                                nd.contact_info,
+                                nd.photo_id,
+                                nd.external_link
+                            ].filter(Boolean).join(' ').toLowerCase();
+                            if (!hay.includes(st.search)) return false;
+                        }
+                        return true;
+                    });
+                    if (list.length === 0) {
+                        container.innerHTML = '<div class="bg-card border border-border rounded-xl p-8 text-center text-sm text-muted-foreground">Không có yêu cầu hỗ trợ / báo cáo nào trong mục này.</div>';
+                        return;
+                    }
+                    container.innerHTML = list.map(t => {
+                        const nd = t.new_data || {};
+                        const ticketId = nd.ticket_id ? `#${nd.ticket_id}` : `#${t.id}`;
+                        const senderName = t.requester_profile?.username || nd.sender_name || 'Khách (Guest)';
+                        const senderHtml = t.requester_id
+                            ? `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(t.requester_id)}')" class="font-bold text-foreground hover:underline">${app.utils.escapeHtml(senderName)}</button>`
+                            : `<span class="font-bold text-foreground">${app.utils.escapeHtml(senderName)}</span>`;
+
+                        let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Chờ xử lý</span>';
+                        if (t.status === 'approved') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-green-soft); border: 1px solid var(--tone-green-border); color: var(--tone-green-text);">Đã xử lý</span>';
+                        else if (t.status === 'denied' || t.status === 'rejected') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Từ chối</span>';
+
+                        let targetLinkHtml = '';
+                        if (nd.photo_id) {
+                            if (String(nd.photo_id).startsWith('user:')) {
+                                const uRef = String(nd.photo_id).slice(5);
+                                targetLinkHtml = `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(uRef)}')" class="text-xs font-bold text-foreground underline">Xem hồ sơ liên quan (${app.utils.escapeHtml(uRef)})</button>`;
+                            } else {
+                                targetLinkHtml = `<button type="button" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(nd.photo_id)}')" class="text-xs font-bold text-foreground underline">Xem ảnh #${app.utils.escapeHtml(nd.photo_id)}</button>`;
+                            }
+                        } else if (nd.external_link && /^https?:\/\//i.test(nd.external_link)) {
+                            targetLinkHtml = `<a href="${app.utils.escapeAttr(nd.external_link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-foreground underline break-all">${app.utils.escapeHtml(nd.external_link)}</a>`;
+                        }
+
+                        const extraMeta = [
+                            nd.contact_info ? `Liên hệ (${nd.contact_method || 'khác'}): ${nd.contact_info}` : '',
+                            nd.legal_name ? `Họ tên pháp lý: ${nd.legal_name}` : '',
+                            nd.original_work ? `Minh chứng: ${nd.original_work}` : '',
+                            nd.privacy_action ? `Xử lý riêng tư: ${nd.privacy_action}` : ''
+                        ].filter(Boolean);
+
+                        const replyBoxHtml = (nd.manager_reply || nd.admin_note) ? `
+                            <div class="mt-2.5 p-2.5 rounded-lg bg-muted/50 border border-border text-xs">
+                                <span class="font-bold text-muted-foreground block mb-0.5">Phản hồi (${app.utils.escapeHtml(nd.resolved_by || 'Manager')}):</span>
+                                <p class="text-foreground whitespace-pre-wrap break-words m-0">${app.utils.escapeHtml(nd.manager_reply || nd.admin_note)}</p>
+                            </div>` : '';
+
+                        const safeIdJs = app.utils.escapeJsAttr(t.id);
+                        const emailBtnHtml = nd.sender_email
+                            ? `<button type="button" onclick="app.admin.replyTicketViaEmail('${app.utils.escapeJsAttr(nd.sender_email)}', '${app.utils.escapeJsAttr(ticketId)}', '${app.utils.escapeJsAttr(senderName)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-envelope"></i> Gửi Email</button>`
+                            : '';
+
+                        return `
+                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-mono text-xs font-bold text-foreground">${app.utils.escapeHtml(ticketId)}</span>
+                                    ${statusBadge}
+                                    <span class="text-xs font-bold text-foreground">${app.utils.escapeHtml(nd.support_type || 'Hỗ trợ')}</span>
+                                </div>
+                                <span class="text-[11px] text-muted-foreground">${new Date(t.created_at).toLocaleString('vi-VN')}</span>
+                            </div>
+                            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span>Người gửi: ${senderHtml}</span>
+                                ${targetLinkHtml ? `<span>· ${targetLinkHtml}</span>` : ''}
+                            </div>
+                            ${nd.description ? `<div class="p-3 rounded-lg bg-background border border-border text-xs text-foreground whitespace-pre-wrap break-words leading-relaxed">${app.utils.escapeHtml(nd.description)}</div>` : ''}
+                            ${extraMeta.length > 0 ? `<div class="text-[11px] text-muted-foreground space-y-0.5">${extraMeta.map(m => `<div>${app.utils.escapeHtml(m)}</div>`).join('')}</div>` : ''}
+                            ${replyBoxHtml}
+                            <div class="flex flex-wrap items-center gap-1 pt-1">
+                                ${t.status !== 'approved' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>` : ''}
+                                ${t.status !== 'denied' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>` : ''}
+                                ${t.status !== 'pending' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'pending')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-rotate-left"></i> Mở lại</button>` : ''}
+                                ${emailBtnHtml}
+                            </div>
+                        </div>`;
+                    }).join('');
+                },
+                resolveSupportTicket: (ticketDbId, nextStatus) => {
+                    const isApprove = nextStatus === 'approved';
+                    const isReopen = nextStatus === 'pending';
+                    const promptMsg = isReopen
+                        ? 'Nhập ghi chú khi mở lại yêu cầu này (không bắt buộc):'
+                        : (isApprove
+                            ? 'Nhập phản hồi cho người gửi (sẽ hiển thị trong mục "Yêu cầu của bạn", có thể để trống):'
+                            : 'Nhập lý do từ chối / đóng yêu cầu (sẽ hiển thị cho người gửi):');
+                    app.ui.showPrompt(promptMsg, '', async (replyText) => {
+                        try {
+                            const { data: { session } } = await window.sb.auth.getSession();
+                            if (!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn.');
+                            const res = await fetch('/api/manager', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+                                body: JSON.stringify({
+                                    action: 'resolve_support_ticket',
+                                    ticketDbId,
+                                    nextStatus,
+                                    managerReply: replyText || ''
+                                })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.success) throw new Error(data.error || 'Không thể cập nhật.');
+                            if (app.toast && app.toast.show) app.toast.show('success', 'Thành công', data.message || 'Đã cập nhật yêu cầu.');
+                            app.admin.fetchSupportTickets(true);
+                        } catch (err) {
+                            app.ui.showAlert('Lỗi: ' + (err?.message || 'Không thể xử lý yêu cầu.'));
+                        }
+                    }, { allowEmpty: isApprove || isReopen, title: isReopen ? 'Mở lại yêu cầu' : (isApprove ? 'Đánh dấu đã xử lý' : 'Từ chối yêu cầu') });
+                },
+                replyTicketViaEmail: (email, ticketId, senderName) => {
+                    app.admin.switchManagerTab('email');
+                    setTimeout(() => {
+                        const toInput = document.getElementById('email-to-input') || document.getElementById('mgr-email-to');
+                        const subInput = document.getElementById('email-subject-input') || document.getElementById('mgr-email-subject');
+                        if (toInput) toInput.value = email;
+                        if (subInput) subInput.value = `[Ticket ${ticketId}] Phản hồi yêu cầu hỗ trợ - VNBUSARCHIVE`;
+                        if (app.toast && app.toast.show) {
+                            app.toast.show('info', 'Đã chuyển sang Gửi Email', `Người nhận: ${senderName} (${email})`);
+                        }
+                    }, 120);
                 },
                 processBlindWmFile: (file) => {
                     if (!file) return;

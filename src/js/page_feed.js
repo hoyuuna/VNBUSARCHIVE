@@ -1237,9 +1237,13 @@ Object.assign(window.app, {
                     const fromRow = (page - 1) * pageSize;
                     const toRow = fromRow + pageSize - 1;
                     try {
-                        const { data: reqs, error, count } = await window.sb.from('edit_requests')
+                        let reqQuery = window.sb.from('edit_requests')
                             .select('*', { count: 'exact' })
-                            .eq('requester_id', app.user.id)
+                            .eq('requester_id', app.user.id);
+                        if (!(app.beta && app.beta.has && app.beta.has('support_tickets_web'))) {
+                            reqQuery = reqQuery.neq('license_plate', 'SUPPORT_TICKET');
+                        }
+                        const { data: reqs, error, count } = await reqQuery
                             .order('created_at', { ascending: false })
                             .range(fromRow, toRow);
                         if (error) throw error;
@@ -1274,13 +1278,18 @@ Object.assign(window.app, {
                         'update_route_info': 'sửa thông tin tuyến',
                         'update_route_path': 'sửa lộ trình tuyến',
                         'delete_route': 'xóa tuyến',
-                        'unmerge_vehicle': 'tách xe'
+                        'unmerge_vehicle': 'tách xe',
+                        'support_ticket': 'hỗ trợ / báo cáo'
                     };
                     grid.innerHTML = requests.map(req => {
                         let cardStyleClasses = "cursor-pointer transition-colors relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring hover:bg-accent/50";
                         let typeText = reqTypeMap[req.new_data?.request_type] || 'khác';
                         let contextText = '';
-                        if (req.new_data?.request_type === 'delete_photo' && req.new_data?.photo_id) {
+                        if (req.new_data?.request_type === 'support_ticket') {
+                            const tid = req.new_data?.ticket_id ? `#${req.new_data.ticket_id}` : '';
+                            const sType = req.new_data?.support_type || 'Hỗ trợ';
+                            contextText = tid ? `${tid} · ${sType}` : sType;
+                        } else if (req.new_data?.request_type === 'delete_photo' && req.new_data?.photo_id) {
                             contextText = `Ảnh ${req.new_data.photo_id} ${req.license_plate ? '- ' + req.license_plate : ''}`;
                         } else if (req.new_data?.request_type === 'unmerge_vehicle' && req.new_data?.target_plate) {
                             contextText = `Tách [${req.new_data.target_plate}] khỏi [${req.license_plate}]`;
@@ -1343,14 +1352,20 @@ Object.assign(window.app, {
                         'update_route_info': 'Sửa thông tin tuyến',
                         'update_route_path': 'Sửa lộ trình tuyến',
                         'delete_route': 'Xóa tuyến',
-                        'unmerge_vehicle': 'Tách xe'
+                        'unmerge_vehicle': 'Tách xe',
+                        'support_ticket': 'Hỗ trợ / Báo cáo'
                     };
                     let statusHtml = '';
-                    if (req.status === 'approved') statusHtml = '<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">Đã duyệt</span>';
+                    const isSupportTicket = req.new_data?.request_type === 'support_ticket';
+                    if (req.status === 'approved') statusHtml = `<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">${isSupportTicket ? 'Đã xử lý' : 'Đã duyệt'}</span>`;
                     else if (req.status === 'pending') statusHtml = '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang chờ</span>';
                     else statusHtml = '<span class="text-red-500 font-bold bg-red-50 border border-red-200 px-2 py-0.5 rounded text-xs">Từ chối</span>';
                     let contextText = '';
-                    if (req.new_data?.request_type === 'delete_photo' && req.new_data?.photo_id) {
+                    if (isSupportTicket) {
+                        const tid = req.new_data?.ticket_id ? `#${req.new_data.ticket_id}` : '';
+                        const sType = req.new_data?.support_type || 'Hỗ trợ';
+                        contextText = tid ? `${tid} · ${sType}` : sType;
+                    } else if (req.new_data?.request_type === 'delete_photo' && req.new_data?.photo_id) {
                         contextText = `Ảnh ${req.new_data.photo_id} ${req.license_plate ? '- ' + req.license_plate : ''}`;
                     } else if (req.new_data?.request_type === 'unmerge_vehicle' && req.new_data?.target_plate) {
                         contextText = `Tách [${req.new_data.target_plate}] khỏi [${req.license_plate}]`;
@@ -1383,6 +1398,14 @@ Object.assign(window.app, {
                             <span class="text-foreground text-right">${new Date(req.created_at).toLocaleString('vi-VN')}</span>
                         </div>
                     `;
+                    if (isSupportTicket && req.new_data?.description) {
+                        detailsHtml += `
+                            <div class="mt-4 text-left">
+                                <span class="text-muted-foreground font-medium block mb-1">Nội dung đã gửi:</span>
+                                <div class="bg-card p-2.5 rounded border border-border text-foreground text-sm whitespace-pre-wrap break-words">${app.utils.cleanText(req.new_data.description)}</div>
+                            </div>
+                        `;
+                    }
                     if (req.new_data?.reason) {
                         detailsHtml += `
                             <div class="mt-4 text-left">
@@ -1406,7 +1429,7 @@ Object.assign(window.app, {
                     } else if (adminNoteText) {
                         detailsHtml += `
                             <div class="mt-4 p-3 bg-card border border-border rounded-md text-left">
-                                <span class="text-muted-foreground font-medium block mb-1">Ghi chú của Admin:</span>
+                                <span class="text-muted-foreground font-medium block mb-1">${isSupportTicket ? 'Phản hồi từ Ban Quản trị:' : 'Ghi chú của Admin:'}</span>
                                 <span class="text-foreground text-sm break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
                             </div>
                         `;

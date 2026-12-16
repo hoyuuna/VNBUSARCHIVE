@@ -131,6 +131,78 @@ export async function onRequest(context) {
             return jsonRes({ success: true, users: merged, total }, 200);
         }
 
+        // 1b. Manager-only Support / Report Tickets (stored in edit_requests with license_plate = 'SUPPORT_TICKET')
+        if (action === 'get_support_tickets') {
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền xem yêu cầu hỗ trợ.' }, 403);
+            const { data: rows, error } = await supabaseAdmin
+                .from('edit_requests')
+                .select('id, requester_id, license_plate, new_data, status, created_at')
+                .eq('license_plate', 'SUPPORT_TICKET')
+                .order('created_at', { ascending: false })
+                .limit(250);
+            if (error) {
+                console.error('[Manager get_support_tickets error]:', error.message);
+                return jsonRes({ success: false, error: 'Không thể tải danh sách yêu cầu hỗ trợ.' }, 500);
+            }
+            const tickets = Array.isArray(rows) ? rows : [];
+            const requesterIds = [...new Set(tickets.map(t => t.requester_id).filter(Boolean))];
+            const userMap = {};
+            if (requesterIds.length > 0) {
+                const { data: profs } = await supabaseAdmin
+                    .from('profiles')
+                    .select('id, username, avatar_url')
+                    .in('id', requesterIds);
+                (profs || []).forEach(p => { userMap[p.id] = p; });
+            }
+            const enriched = tickets.map(t => ({
+                ...t,
+                requester_profile: t.requester_id ? (userMap[t.requester_id] || null) : null
+            }));
+            return jsonRes({ success: true, tickets: enriched }, 200);
+        }
+
+        if (action === 'resolve_support_ticket') {
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền xử lý yêu cầu hỗ trợ.' }, 403);
+            const ticketDbId = body.ticketDbId;
+            const nextStatus = body.nextStatus;
+            const managerReply = typeof body.managerReply === 'string' ? body.managerReply.trim().slice(0, 2000) : '';
+            if (!ticketDbId || !['approved', 'denied', 'pending'].includes(nextStatus)) {
+                return jsonRes({ success: false, error: 'Dữ liệu xử lý yêu cầu không hợp lệ.' }, 400);
+            }
+            const { data: existing, error: fetchErr } = await supabaseAdmin
+                .from('edit_requests')
+                .select('id, license_plate, new_data')
+                .eq('id', ticketDbId)
+                .maybeSingle();
+            if (fetchErr || !existing || existing.license_plate !== 'SUPPORT_TICKET') {
+                return jsonRes({ success: false, error: 'Không tìm thấy yêu cầu hỗ trợ này.' }, 404);
+            }
+
+            const { data: mgrProf } = await supabaseAdmin.from('profiles').select('username').eq('id', user.id).maybeSingle();
+            const mergedData = {
+                ...(existing.new_data && typeof existing.new_data === 'object' ? existing.new_data : {}),
+                admin_note: managerReply || (existing.new_data?.admin_note || ''),
+                manager_reply: managerReply || (existing.new_data?.manager_reply || ''),
+                resolved_by: mgrProf?.username || 'Manager',
+                resolved_at: nextStatus === 'pending' ? null : new Date().toISOString()
+            };
+
+            const { error: updErr } = await supabaseAdmin
+                .from('edit_requests')
+                .update({ status: nextStatus, new_data: mergedData })
+                .eq('id', ticketDbId);
+            if (updErr) throw updErr;
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'resolve_support_ticket',
+                target_id: String(ticketDbId),
+                details: JSON.stringify({ ticket_id: mergedData.ticket_id || '', status: nextStatus, reply: managerReply.slice(0, 300) })
+            });
+
+            return jsonRes({ success: true, message: 'Đã cập nhật trạng thái yêu cầu hỗ trợ!' }, 200);
+        }
+
         // All remaining actions require a valid targetUserId UUID & separation-of-duties check
         if (!targetUserId || !UUID_RE.test(String(targetUserId))) {
             return jsonRes({ success: false, error: 'targetUserId không hợp lệ.' }, 400);

@@ -694,8 +694,41 @@ async function handleContactSubmit(request, env, body) {
         return jsonRes({ error: 'Không thể kết nối máy chủ hỗ trợ.' }, 502);
     }
 
-    // 5. Only send confirmation email to the logged-in user's verified email OR valid contact email (already rate-limited & Turnstile-verified)
+    // 4b. Persist support/report ticket into edit_requests so logged-in users see it in "Yêu cầu của bạn"
+    // and Managers can review/resolve all tickets directly on the web.
     const emailTarget = (authUser && contactMethod === 'account_email' && authUser.email) ? authUser.email : contactInfo;
+    if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+        try {
+            const sbTicketAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+            await sbTicketAdmin.from('edit_requests').insert({
+                license_plate: 'SUPPORT_TICKET',
+                requester_id: authUser ? authUser.id : null,
+                status: 'pending',
+                new_data: {
+                    request_type: 'support_ticket',
+                    ticket_id: String(ticketId),
+                    topic: String(topic || 'other'),
+                    support_type: config.title,
+                    description: String(description || '').slice(0, 3000),
+                    photo_id: photoId ? String(photoId).slice(0, 120) : null,
+                    external_link: externalLink ? String(externalLink).slice(0, 500) : null,
+                    copyright_type: copyrightType ? String(copyrightType).slice(0, 40) : null,
+                    legal_name: legalName ? String(legalName).slice(0, 120) : null,
+                    original_work: originalWork ? String(originalWork).slice(0, 500) : null,
+                    privacy_action: body.privacyAction ? String(body.privacyAction).slice(0, 60) : null,
+                    policy_content: body.policyContent ? String(body.policyContent).slice(0, 500) : null,
+                    contact_method: contactMethod ? String(contactMethod).slice(0, 40) : null,
+                    contact_info: contactInfo ? String(contactInfo).slice(0, 200) : null,
+                    sender_name: authUser ? authUser.verifiedUsername : 'Khách (Guest)',
+                    sender_email: (emailTarget && EMAIL_RE.test(emailTarget)) ? emailTarget : null
+                }
+            });
+        } catch (dbTicketErr) {
+            console.error('Lỗi lưu support ticket vào DB:', dbTicketErr?.message || dbTicketErr);
+        }
+    }
+
+    // 5. Only send confirmation email to the logged-in user's verified email OR valid contact email (already rate-limited & Turnstile-verified)
     if (env.RESEND_API_KEY && emailTarget && EMAIL_RE.test(emailTarget)) {
         try {
             const resend = new Resend(env.RESEND_API_KEY);

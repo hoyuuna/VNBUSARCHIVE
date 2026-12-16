@@ -5052,7 +5052,8 @@ window.app.beta = {
         comments_studio: 'beta',
         trending_24h_banner: 'beta',
         photo_detail_redesign: 'beta',
-        clean_tables: 'beta'
+        clean_tables: 'beta',
+        support_tickets_web: 'beta'
     },
 
     _isMember: false,
