@@ -1381,21 +1381,23 @@ Object.assign(window.app, {
                         contextText = req.license_plate;
                     }
                     let detailsHtml = `
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="text-muted-foreground font-medium">Trạng thái:</span>
-                            ${statusHtml}
-                        </div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="text-muted-foreground font-medium">Loại yêu cầu:</span>
-                            <span class="font-bold text-foreground text-right">${reqTypeMap[req.new_data?.request_type] || 'Khác'}</span>
-                        </div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="text-muted-foreground font-medium">Đối tượng:</span>
-                            <span class="font-bold text-foreground text-right">${contextText ? app.utils.cleanText(contextText) : 'Hệ thống'}</span>
-                        </div>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="text-muted-foreground font-medium">Ngày tạo:</span>
-                            <span class="text-foreground text-right">${new Date(req.created_at).toLocaleString('vi-VN')}</span>
+                        <div class="text-left space-y-3">
+                            <div class="flex justify-between items-center gap-4">
+                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Trạng thái:</span>
+                                <div class="text-right">${statusHtml}</div>
+                            </div>
+                            <div class="flex justify-between items-start gap-4">
+                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Loại yêu cầu:</span>
+                                <span class="font-bold text-foreground text-right break-words min-w-0">${reqTypeMap[req.new_data?.request_type] || 'Khác'}</span>
+                            </div>
+                            <div class="flex justify-between items-start gap-4">
+                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Đối tượng:</span>
+                                <span class="font-bold text-foreground text-right break-words min-w-0">${contextText ? app.utils.cleanText(contextText) : 'Hệ thống'}</span>
+                            </div>
+                            <div class="flex justify-between items-start gap-4">
+                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Ngày tạo:</span>
+                                <span class="text-foreground text-right break-words min-w-0">${new Date(req.created_at).toLocaleString('vi-VN')}</span>
+                            </div>
                         </div>
                     `;
                     if (isSupportTicket && req.new_data?.description) {

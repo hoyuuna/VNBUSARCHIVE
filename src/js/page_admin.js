@@ -2884,42 +2884,118 @@ app.admin.fetchManagerData('denied');
                         container.innerHTML = '<div class="bg-card border border-border rounded-xl p-8 text-center text-sm text-muted-foreground">Không có yêu cầu hỗ trợ / báo cáo nào trong mục này.</div>';
                         return;
                     }
+                    const METHOD_LABELS = {
+                        account_email: 'Email tài khoản',
+                        custom_email: 'Email tùy chỉnh',
+                        email: 'Email',
+                        discord: 'Discord',
+                        facebook: 'Facebook'
+                    };
+                    const renderLinkOrText = (val) => {
+                        const raw = String(val || '').trim();
+                        if (!raw) return '';
+                        if (/^https?:\/\//i.test(raw)) {
+                            return `<a href="${app.utils.escapeAttr(raw)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-foreground underline break-all">${app.utils.escapeHtml(raw)}</a>`;
+                        }
+                        return `<span class="text-foreground break-words">${app.utils.escapeHtml(raw)}</span>`;
+                    };
+
                     container.innerHTML = list.map(t => {
                         const nd = t.new_data || {};
                         const ticketId = nd.ticket_id ? `#${nd.ticket_id}` : `#${t.id}`;
+                        const topic = nd.topic || 'other';
                         const senderName = t.requester_profile?.username || nd.sender_name || 'Khách (Guest)';
                         const senderHtml = t.requester_id
-                            ? `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(t.requester_id)}')" class="font-bold text-foreground hover:underline">${app.utils.escapeHtml(senderName)}</button>`
+                            ? `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(t.requester_id)}')" class="font-bold text-foreground underline">${app.utils.escapeHtml(senderName)}</button>`
                             : `<span class="font-bold text-foreground">${app.utils.escapeHtml(senderName)}</span>`;
 
                         let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Chờ xử lý</span>';
                         if (t.status === 'approved') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-green-soft); border: 1px solid var(--tone-green-border); color: var(--tone-green-text);">Đã xử lý</span>';
                         else if (t.status === 'denied' || t.status === 'rejected') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Từ chối</span>';
 
-                        let targetLinkHtml = '';
+                        const rows = [];
+                        rows.push({ label: 'Người gửi', valueHtml: senderHtml });
+                        rows.push({ label: 'Chủ đề cần hỗ trợ', valueHtml: `<span class="font-semibold text-foreground">${app.utils.escapeHtml(nd.support_type || 'Hỗ trợ')}</span>` });
+
+                        if (topic === 'copyright') {
+                            const cTypeText = nd.copyright_type === 'external'
+                                ? 'Ảnh trên nền tảng của tôi bị đăng trái luật lên nền tảng bên ngoài'
+                                : 'Ảnh của tôi bị đăng trái luật lên nền tảng';
+                            rows.push({ label: 'Hình thức vi phạm', valueHtml: `<span class="text-foreground">${app.utils.escapeHtml(cTypeText)}</span>` });
+                        }
+
+                        if (topic === 'privacy' && nd.privacy_action) {
+                            const pActionText = nd.privacy_action === 'takedown'
+                                ? 'Đặt ảnh về riêng tư và xóa hoàn toàn khỏi hệ thống'
+                                : 'Che mờ các khuôn mặt xuất hiện trong ảnh';
+                            rows.push({ label: 'Phương pháp xử lý', valueHtml: `<span class="text-foreground">${app.utils.escapeHtml(pActionText)}</span>` });
+                        }
+
+                        if (nd.policy_content) {
+                            rows.push({ label: 'Link nội dung vi phạm', valueHtml: renderLinkOrText(nd.policy_content) });
+                        }
+
                         if (nd.photo_id) {
                             if (String(nd.photo_id).startsWith('user:')) {
                                 const uRef = String(nd.photo_id).slice(5);
-                                targetLinkHtml = `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(uRef)}')" class="text-xs font-bold text-foreground underline">Xem hồ sơ liên quan (${app.utils.escapeHtml(uRef)})</button>`;
+                                rows.push({
+                                    label: 'Hồ sơ User vi phạm',
+                                    valueHtml: `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(uRef)}')" class="font-semibold text-foreground underline">Xem hồ sơ (${app.utils.escapeHtml(uRef)})</button>`
+                                });
                             } else {
-                                targetLinkHtml = `<button type="button" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(nd.photo_id)}')" class="text-xs font-bold text-foreground underline">Xem ảnh #${app.utils.escapeHtml(nd.photo_id)}</button>`;
+                                const targetLabel = (topic === 'copyright' || topic === 'report_violation')
+                                    ? 'Nội dung vi phạm'
+                                    : (topic === 'policy_violation' ? 'Tác phẩm trên VNBUSARCHIVE' : 'Nội dung liên quan');
+                                rows.push({
+                                    label: targetLabel,
+                                    valueHtml: `<button type="button" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(nd.photo_id)}')" class="font-semibold text-foreground underline">Xem ảnh #${app.utils.escapeHtml(nd.photo_id)}</button>`
+                                });
                             }
-                        } else if (nd.external_link && /^https?:\/\//i.test(nd.external_link)) {
-                            targetLinkHtml = `<a href="${app.utils.escapeAttr(nd.external_link)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-foreground underline break-all">${app.utils.escapeHtml(nd.external_link)}</a>`;
+                        } else if (nd.external_link) {
+                            const linkLabel = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Nội dung liên quan';
+                            rows.push({ label: linkLabel, valueHtml: renderLinkOrText(nd.external_link) });
                         }
 
-                        const extraMeta = [
-                            nd.contact_info ? `Liên hệ (${nd.contact_method || 'khác'}): ${nd.contact_info}` : '',
-                            nd.legal_name ? `Họ tên pháp lý: ${nd.legal_name}` : '',
-                            nd.original_work ? `Minh chứng: ${nd.original_work}` : '',
-                            nd.privacy_action ? `Xử lý riêng tư: ${nd.privacy_action}` : ''
-                        ].filter(Boolean);
+                        if (nd.legal_name) {
+                            rows.push({ label: 'Họ và tên hợp pháp', valueHtml: `<span class="text-foreground font-medium">${app.utils.escapeHtml(nd.legal_name)}</span>` });
+                        }
 
-                        const replyBoxHtml = (nd.manager_reply || nd.admin_note) ? `
-                            <div class="mt-2.5 p-2.5 rounded-lg bg-muted/50 border border-border text-xs">
-                                <span class="font-bold text-muted-foreground block mb-0.5">Phản hồi (${app.utils.escapeHtml(nd.resolved_by || 'Manager')}):</span>
-                                <p class="text-foreground whitespace-pre-wrap break-words m-0">${app.utils.escapeHtml(nd.manager_reply || nd.admin_note)}</p>
-                            </div>` : '';
+                        if (nd.original_work) {
+                            rows.push({ label: 'Minh chứng / Tác phẩm gốc', valueHtml: renderLinkOrText(nd.original_work) });
+                        }
+
+                        if (nd.description) {
+                            let descLabel = 'Mô tả chi tiết';
+                            if (topic === 'copyright' || topic === 'report_violation' || topic === 'policy_violation') descLabel = 'Mô tả chi tiết vi phạm';
+                            else if (topic === 'appeal') descLabel = 'Lý do ảnh hợp lệ';
+                            rows.push({
+                                label: descLabel,
+                                valueHtml: `<div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${app.utils.escapeHtml(nd.description)}</div>`
+                            });
+                        }
+
+                        const contactVal = nd.sender_email || nd.contact_info || '';
+                        if (contactVal) {
+                            const methodLabel = METHOD_LABELS[nd.contact_method] || nd.contact_method || 'Email';
+                            rows.push({
+                                label: 'Phương thức phản hồi',
+                                valueHtml: `<span class="text-foreground font-medium break-all">${app.utils.escapeHtml(contactVal)}</span> <span class="text-muted-foreground text-[11px]">(${app.utils.escapeHtml(methodLabel)})</span>`
+                            });
+                        }
+
+                        const replyText = nd.manager_reply || nd.admin_note || '';
+                        if (replyText) {
+                            rows.push({
+                                label: `Phản hồi (${nd.resolved_by || 'Manager'})`,
+                                valueHtml: `<div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${app.utils.escapeHtml(replyText)}</div>`
+                            });
+                        }
+
+                        const tableRowsHtml = rows.map(r => `
+                            <tr>
+                                <td class="label" style="width: 32%; min-width: 150px; vertical-align: top;">${app.utils.escapeHtml(r.label)}</td>
+                                <td class="value" style="vertical-align: top; font-size: 13px;">${r.valueHtml}</td>
+                            </tr>`).join('');
 
                         const safeIdJs = app.utils.escapeJsAttr(t.id);
                         const emailBtnHtml = nd.sender_email
@@ -2927,7 +3003,7 @@ app.admin.fetchManagerData('denied');
                             : '';
 
                         return `
-                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm space-y-2.5">
+                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-mono text-xs font-bold text-foreground">${app.utils.escapeHtml(ticketId)}</span>
@@ -2936,14 +3012,10 @@ app.admin.fetchManagerData('denied');
                                 </div>
                                 <span class="text-[11px] text-muted-foreground">${new Date(t.created_at).toLocaleString('vi-VN')}</span>
                             </div>
-                            <div class="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span>Người gửi: ${senderHtml}</span>
-                                ${targetLinkHtml ? `<span>· ${targetLinkHtml}</span>` : ''}
+                            <div class="overflow-x-auto">
+                                <table class="data-table w-full text-left">${tableRowsHtml}</table>
                             </div>
-                            ${nd.description ? `<div class="p-3 rounded-lg bg-background border border-border text-xs text-foreground whitespace-pre-wrap break-words leading-relaxed">${app.utils.escapeHtml(nd.description)}</div>` : ''}
-                            ${extraMeta.length > 0 ? `<div class="text-[11px] text-muted-foreground space-y-0.5">${extraMeta.map(m => `<div>${app.utils.escapeHtml(m)}</div>`).join('')}</div>` : ''}
-                            ${replyBoxHtml}
-                            <div class="flex flex-wrap items-center gap-1 pt-1">
+                            <div class="flex flex-wrap items-center gap-1 pt-0.5">
                                 ${t.status !== 'approved' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>` : ''}
                                 ${t.status !== 'denied' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>` : ''}
                                 ${t.status !== 'pending' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'pending')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-rotate-left"></i> Mở lại</button>` : ''}
