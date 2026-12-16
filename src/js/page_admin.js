@@ -5155,10 +5155,16 @@ app.admin.fetchManagerData('denied');
                         const phEl = document.getElementById(`my-top-${key}-placeholder`);
                         if (betaEl) betaEl.innerHTML = dotsWhite;
                         if (imgEl) {
-                            imgEl.classList.add('hidden');
+                            imgEl.onload = null;
+                            imgEl.onerror = null;
+                            imgEl.classList.add('opacity-0');
+                            imgEl.classList.remove('opacity-100');
                             imgEl.removeAttribute('src');
                         }
-                        if (phEl) phEl.classList.remove('hidden');
+                        if (phEl) {
+                            phEl.classList.remove('hidden');
+                            phEl.classList.add('animate-pulse');
+                        }
                     };
 
                     const setBanner = (key, labelText, photoUrl) => {
@@ -5168,17 +5174,25 @@ app.admin.fetchManagerData('denied');
                         if (betaEl) betaEl.innerText = labelText;
                         if (imgEl && phEl) {
                             if (photoUrl && /^https?:\/\//i.test(photoUrl)) {
-                                imgEl.onload = () => {
-                                    imgEl.classList.remove('hidden');
+                                const reveal = () => {
+                                    imgEl.classList.remove('opacity-0');
+                                    imgEl.classList.add('opacity-100');
+                                    phEl.classList.remove('animate-pulse');
                                     phEl.classList.add('hidden');
                                 };
+                                imgEl.onload = reveal;
                                 imgEl.onerror = () => {
-                                    imgEl.classList.add('hidden');
+                                    imgEl.classList.add('opacity-0');
+                                    imgEl.classList.remove('opacity-100');
+                                    phEl.classList.remove('animate-pulse');
                                     phEl.classList.remove('hidden');
                                 };
                                 imgEl.src = app.utils.getProxiedUrl(photoUrl, `top-${key}.jpg`, 'thumb');
+                                if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
                             } else {
-                                imgEl.classList.add('hidden');
+                                imgEl.classList.add('opacity-0');
+                                imgEl.classList.remove('opacity-100');
+                                phEl.classList.remove('animate-pulse');
                                 phEl.classList.remove('hidden');
                             }
                         }

@@ -8472,11 +8472,9 @@ html.theme-dark .ct-icon {
                 <div data-beta="detailed_stats_banner" class="space-y-3">
                     <!-- Tuyến -->
                     <div onclick="var el=document.getElementById('my-top-route-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.searchRedirect(v, 'route'); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để tìm kiếm ảnh theo tuyến này">
-                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-black overflow-hidden flex items-end">
-                            <img id="my-top-route-img" loading="lazy" decoding="async" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300">
-                            <div id="my-top-route-placeholder" class="absolute inset-0 flex items-center justify-center text-white/20 text-3xl">
-                                <i class="fa-solid fa-route"></i>
-                            </div>
+                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-muted overflow-hidden flex items-end">
+                            <div id="my-top-route-placeholder" class="absolute inset-0 bg-muted animate-pulse"></div>
+                            <img id="my-top-route-img" decoding="async" alt="" class="opacity-0 absolute inset-0 w-full h-full object-cover object-center transition-[transform,opacity] duration-300">
                             <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
                             <div class="relative w-full pt-12 p-4 z-20 flex flex-col items-start justify-end pointer-events-none">
                                 <p class="text-[11px] text-white/75 font-bold mb-0.5">Tuyến chụp nhiều nhất</p>
@@ -8487,11 +8485,9 @@ html.theme-dark .ct-icon {
 
                     <!-- Xe -->
                     <div onclick="var el=document.getElementById('my-top-plate-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.utils.navigate('/vehicle/'+encodeURIComponent(v)); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để xem hồ sơ xe này">
-                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-black overflow-hidden flex items-end">
-                            <img id="my-top-plate-img" loading="lazy" decoding="async" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300">
-                            <div id="my-top-plate-placeholder" class="absolute inset-0 flex items-center justify-center text-white/20 text-3xl">
-                                <i class="fa-solid fa-bus"></i>
-                            </div>
+                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-muted overflow-hidden flex items-end">
+                            <div id="my-top-plate-placeholder" class="absolute inset-0 bg-muted animate-pulse"></div>
+                            <img id="my-top-plate-img" decoding="async" alt="" class="opacity-0 absolute inset-0 w-full h-full object-cover object-center transition-[transform,opacity] duration-300">
                             <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
                             <div class="relative w-full pt-12 p-4 z-20 flex flex-col items-start justify-end pointer-events-none">
                                 <p class="text-[11px] text-white/75 font-bold mb-0.5">Xe chụp nhiều nhất</p>
@@ -8502,11 +8498,9 @@ html.theme-dark .ct-icon {
 
                     <!-- Dòng xe -->
                     <div onclick="var el=document.getElementById('my-top-model-beta'); var v=el ? el.innerText.trim() : ''; if(v && v!=='---' && v!=='Lỗi dữ liệu' && !el.querySelector('.tracker-dots')){app.utils.navigate('/model/'+encodeURIComponent(v)); app.achievement.close();}" class="achievement-hero-card vehicle-hero-banner rounded-lg border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group" title="Nhấn để xem hồ sơ dòng xe này">
-                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-black overflow-hidden flex items-end">
-                            <img id="my-top-model-img" loading="lazy" decoding="async" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300">
-                            <div id="my-top-model-placeholder" class="absolute inset-0 flex items-center justify-center text-white/20 text-3xl">
-                                <i class="fa-solid fa-layer-group"></i>
-                            </div>
+                        <div class="relative w-full min-h-[120px] sm:min-h-[132px] bg-muted overflow-hidden flex items-end">
+                            <div id="my-top-model-placeholder" class="absolute inset-0 bg-muted animate-pulse"></div>
+                            <img id="my-top-model-img" decoding="async" alt="" class="opacity-0 absolute inset-0 w-full h-full object-cover object-center transition-[transform,opacity] duration-300">
                             <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-10"></div>
                             <div class="relative w-full pt-12 p-4 z-20 flex flex-col items-start justify-end pointer-events-none">
                                 <p class="text-[11px] text-white/75 font-bold mb-0.5">Dòng xe chụp nhiều nhất</p>
