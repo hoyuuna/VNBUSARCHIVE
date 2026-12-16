@@ -124,9 +124,19 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
                                                 </p>
                                             </div>
 
-                                            <p style="margin:0; font-size:12px; line-height:1.65; color:#a1a1aa;">
+                                            <p style="margin:0 0 20px 0; font-size:12px; line-height:1.65; color:#a1a1aa;">
                                                 Các yêu cầu đơn giản có thể sẽ không nhận được email phản hồi riêng, nhưng đội ngũ vẫn tiến hành tiếp nhận và xử lý đầy đủ như thông thường.
                                             </p>
+
+                                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tr>
+                                                    <td align="left">
+                                                        <a href="https://www.vnbusarchive.io.vn/profile" target="_blank" class="cta-btn" style="display:inline-block; padding:11px 22px; background-color:#e4e4e7; background-image:linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(212,212,216,0.84) 100%); color:#18181b; font-size:13px; font-weight:600; text-decoration:none; border-radius:10px; border:1px solid rgba(255,255,255,0.88); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(0,0,0,0.4); letter-spacing:-0.01em;">
+                                                            Xem yêu cầu của bạn
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </table>
                                         </td>
                                     </tr>
                                     <tr>

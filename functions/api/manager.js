@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { Resend } from 'resend';
 import {
     validateOriginAndReferer,
     getBearerToken,
@@ -7,9 +8,139 @@ import {
     UUID_RE,
     SNOWFLAKE_RE,
     EMAIL_RE,
+    escapeHtmlAttr as escapeHtml,
     jsonRes,
     INTERNAL_SB_OPTS
 } from '../../src/api-security.js';
+
+const buildTicketStatusEmailHtml = ({ name, ticketId, supportType, status, reply }) => {
+    const isApproved = status === 'approved';
+    const safeName = escapeHtml(name || 'bạn');
+    const safeTicketId = escapeHtml(ticketId || '');
+    const safeSupportType = escapeHtml(supportType || 'Hỗ trợ');
+    const safeReply = escapeHtml(reply || '');
+    const heading = isApproved ? 'Yêu cầu của bạn đã được xử lý' : 'Yêu cầu của bạn đã bị từ chối';
+    const intro = isApproved
+        ? 'Ban Quản trị VNBUSARCHIVE vừa cập nhật trạng thái cho yêu cầu hỗ trợ của bạn:'
+        : 'Ban Quản trị VNBUSARCHIVE đã xem xét yêu cầu hỗ trợ của bạn và cập nhật trạng thái như sau:';
+    const statusBadgeHtml = isApproved
+        ? '<span style="display:inline-block; padding:3px 9px; font-size:11px; font-weight:700; color:#bbf7d0; background-color:#0e2418; border:1px solid #14532d; border-radius:6px;">Đã xử lý</span>'
+        : '<span style="display:inline-block; padding:3px 9px; font-size:11px; font-weight:700; color:#fecaca; background-color:#281113; border:1px solid #7f1d1d; border-radius:6px;">Từ chối</span>';
+
+    const replyBoxHtml = safeReply
+        ? (isApproved
+            ? `<div style="margin-bottom:22px; background-color:#09090b; border:1px solid #27272a; border-radius:10px; padding:14px 16px;">
+                <p style="margin:0 0 6px 0; font-size:11px; font-weight:600; color:#a1a1aa;">Phản hồi từ Ban Quản trị</p>
+                <p style="margin:0; font-size:13px; line-height:1.65; color:#fafafa; white-space:pre-wrap; word-break:break-word;">${safeReply}</p>
+            </div>`
+            : `<div style="margin-bottom:22px; background-color:#281113; border:1px solid #7f1d1d; border-radius:12px; padding:14px 16px;">
+                <p style="margin:0 0 6px 0; font-size:11px; font-weight:700; color:#fecaca;">Phản hồi từ Ban Quản trị</p>
+                <p style="margin:0; font-size:13px; line-height:1.65; color:#fecaca; white-space:pre-wrap; word-break:break-word;">${safeReply}</p>
+            </div>`)
+        : '';
+
+    return `<!DOCTYPE html>
+<html lang="vi" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <title>Cập nhật trạng thái yêu cầu ${safeTicketId} - VNBUSARCHIVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: dark; supported-color-schemes: dark; }
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+        table { border-collapse: separate; border-spacing: 0; }
+        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #09090b !important; color: #fafafa !important; font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important; }
+        a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+        @media only screen and (max-width: 520px) {
+            .outer-pad { padding: 20px 12px !important; }
+            .card-pad { padding: 22px 20px !important; }
+            .cta-btn { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; }
+        }
+    </style>
+</head>
+<body style="margin:0; padding:0; background-color:#09090b; color:#fafafa; font-family:'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+    <div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#09090b;">
+        Cập nhật trạng thái yêu cầu hỗ trợ ${safeTicketId} từ VNBUSARCHIVE.
+    </div>
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#09090b;">
+        <tr>
+            <td align="center" class="outer-pad" style="padding: 36px 16px 40px 16px;">
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 540px; margin: 0 auto;">
+                    <tr>
+                        <td>
+                            <div style="background-color:#09090b; border:1px solid #27272a; border-radius:12px; overflow:hidden;">
+                                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#09090b;">
+                                    <tr>
+                                        <td class="card-pad" style="padding: 28px 28px 26px 28px; text-align:left; background-color:#09090b;">
+                                            <div style="margin: 0 0 24px 0;">
+                                                <a href="https://www.vnbusarchive.io.vn" target="_blank" style="text-decoration:none; display:inline-block;">
+                                                    <img src="https://www.vnbusarchive.io.vn/media/combination-b.png" alt="VNBUSARCHIVE" width="168" style="display:block; width:168px; max-width:100%; height:auto; border:0;">
+                                                </a>
+                                            </div>
+                                            <h1 style="margin:0 0 14px 0; font-size:20px; font-weight:700; line-height:1.35; letter-spacing:-0.02em; color:#fafafa;">
+                                                ${heading}
+                                            </h1>
+                                            <p style="margin:0 0 16px 0; font-size:14px; line-height:1.7; color:#d4d4d8;">
+                                                Xin chào <strong style="color:#fafafa; font-weight:600;">${safeName}</strong>, ${intro}
+                                            </p>
+                                            <div style="margin-bottom:16px; background-color:#09090b; border:1px solid #27272a; border-radius:10px; overflow:hidden;">
+                                                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#09090b;">
+                                                    <tr>
+                                                        <td style="padding:12px 14px; width:34%; font-size:12px; color:#a1a1aa; border-bottom:1px solid #27272a;">Mã yêu cầu (ID)</td>
+                                                        <td style="padding:12px 14px; font-size:13px; font-weight:700; color:#fafafa; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border-bottom:1px solid #27272a;">${safeTicketId}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="padding:12px 14px; width:34%; font-size:12px; color:#a1a1aa; border-bottom:1px solid #27272a;">Loại hình</td>
+                                                        <td style="padding:12px 14px; font-size:13px; font-weight:600; color:#fafafa; border-bottom:1px solid #27272a;">${safeSupportType}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style="padding:12px 14px; width:34%; font-size:12px; color:#a1a1aa;">Trạng thái</td>
+                                                        <td style="padding:12px 14px;">${statusBadgeHtml}</td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                            ${replyBoxHtml}
+                                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tr>
+                                                    <td align="left">
+                                                        <a href="https://www.vnbusarchive.io.vn/profile" target="_blank" class="cta-btn" style="display:inline-block; padding:11px 22px; background-color:#e4e4e7; background-image:linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(212,212,216,0.84) 100%); color:#18181b; font-size:13px; font-weight:600; text-decoration:none; border-radius:10px; border:1px solid rgba(255,255,255,0.88); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(0,0,0,0.4); letter-spacing:-0.01em;">
+                                                            Xem yêu cầu của bạn
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 18px 28px; border-top: 1px solid #27272a; background-color: #09090b; text-align:left;">
+                                            <p style="margin:0 0 8px 0; font-size:12px; line-height:1.6; color:#a1a1aa;">
+                                                Bạn không thể trả lời trực tiếp email này. Vui lòng liên hệ qua <a href="mailto:lienhe@vnbusarchive.io.vn" style="color:#fafafa; text-decoration:underline; text-underline-offset:3px; font-weight:500;">lienhe@vnbusarchive.io.vn</a> để tiếp tục.
+                                            </p>
+                                            <p style="margin:0; font-size:11px; line-height:1.5; color:#71717a;">
+                                                &copy; VNBUSARCHIVE Foundation &middot;
+                                                <a href="https://www.vnbusarchive.io.vn" target="_blank" style="color:#a1a1aa; text-decoration:none;">VNBUSARCHIVE.io.vn</a> &middot;
+                                                <a href="https://www.vnbusarchive.io.vn/contact" target="_blank" style="color:#a1a1aa; text-decoration:none;">Hỗ trợ</a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>`;
+};
 
 const ALLOWED_ROLES = new Set(['user', 'admin', 'manager']);
 const MANAGED_DISCORD_ROLES = [
@@ -200,7 +331,42 @@ export async function onRequest(context) {
                 details: JSON.stringify({ ticket_id: mergedData.ticket_id || '', status: nextStatus, reply: managerReply.slice(0, 300) })
             });
 
-            return jsonRes({ success: true, message: 'Đã cập nhật trạng thái yêu cầu hỗ trợ!' }, 200);
+            // Automatically send Dark Zinc status-update email if ticket has a valid email and status is approved/denied
+            let emailSent = false;
+            const targetEmail = mergedData.sender_email;
+            if ((nextStatus === 'approved' || nextStatus === 'denied') && env.RESEND_API_KEY && targetEmail && EMAIL_RE.test(targetEmail)) {
+                try {
+                    const resend = new Resend(env.RESEND_API_KEY);
+                    const tidLabel = mergedData.ticket_id ? `#${mergedData.ticket_id}` : `#${ticketDbId}`;
+                    const emailHtml = buildTicketStatusEmailHtml({
+                        name: mergedData.sender_name || 'bạn',
+                        ticketId: tidLabel,
+                        supportType: mergedData.support_type || 'Hỗ trợ',
+                        status: nextStatus,
+                        reply: managerReply
+                    });
+                    const subjectStr = nextStatus === 'approved'
+                        ? `[Ticket ${tidLabel}] Yêu cầu của bạn đã được xử lý - VNBUSARCHIVE`
+                        : `[Ticket ${tidLabel}] Cập nhật trạng thái yêu cầu hỗ trợ - VNBUSARCHIVE`;
+                    await resend.emails.send({
+                        from: env.RESEND_FROM_EMAIL || 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
+                        to: [targetEmail],
+                        subject: subjectStr,
+                        html: emailHtml
+                    });
+                    emailSent = true;
+                } catch (emailErr) {
+                    console.error('[Manager Ticket Status Email Error]:', emailErr?.message || emailErr);
+                }
+            }
+
+            return jsonRes({
+                success: true,
+                emailSent,
+                message: emailSent
+                    ? 'Đã cập nhật trạng thái và gửi email thông báo cho người gửi!'
+                    : 'Đã cập nhật trạng thái yêu cầu hỗ trợ!'
+            }, 200);
         }
 
         // All remaining actions require a valid targetUserId UUID & separation-of-duties check
