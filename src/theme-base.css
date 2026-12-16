@@ -186,6 +186,13 @@ footer {
 #nav-admin.is-active #vnb-admin-badge {
     display: none !important;
 }
+.vnb-nav-btn.is-active .vnb-news-badge,
+.bg-black .vnb-news-badge,
+#btn-manage-comments:hover .vnb-news-badge {
+    background-color: var(--tone-red) !important;
+    border-color: var(--tone-red-border) !important;
+    color: #ffffff !important;
+}
 #nav-user-icon-wrapper {
     background-color: var(--muted) !important;
     color: var(--muted-foreground) !important;
