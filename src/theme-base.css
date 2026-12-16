@@ -1284,6 +1284,8 @@ html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td,
 html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td {
     border-right: none !important;
     vertical-align: middle !important;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.label,
 html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.label {
@@ -1295,6 +1297,8 @@ html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.lab
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th,
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table td {
     border-right: none !important;
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th:first-child {
     border-left: none !important;
