@@ -4552,10 +4552,85 @@ html.theme-dark .ct-icon {
                     <span class="font-bold text-foreground truncate shrink min-w-0">Quản lý bình luận</span>
                 </div>
 
-                <h2 class="text-2xl font-bold text-foreground mb-6 tracking-tight">Bình luận trên ảnh của bạn</h2>
+                <!-- Stable UI (fallback) -->
+                <div data-beta-fallback="comments_studio">
+                    <h2 class="text-2xl font-bold text-foreground mb-6 tracking-tight">Bình luận trên ảnh của bạn</h2>
+                    <div id="dashboard-content" class="space-y-6">
+                        <!-- Nội dung đổ từ JS -->
+                    </div>
+                </div>
 
-                <div id="dashboard-content" class="space-y-6">
-                    <!-- Nội dung đổ từ JS -->
+                <!-- Beta UI: YouTube Studio-style Comment Manager -->
+                <div data-beta="comments_studio" id="comments-studio-root" class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold text-foreground tracking-tight">Quản lý bình luận</h2>
+                            <p class="text-xs text-muted-foreground mt-0.5">Theo dõi, lọc và phản hồi trực tiếp các bình luận trên ảnh của bạn.</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" id="cs-btn-mark-read" onclick="app.comments.studioMarkAllRead()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                <i class="fa-solid fa-check-double"></i> Đánh dấu đã đọc
+                            </button>
+                            <button type="button" id="cs-btn-refresh" onclick="app.comments.openDashboard(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition" title="Tải lại danh sách">
+                                <i class="fa-solid fa-rotate"></i> Làm mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Tabs & Search/Sort Toolbar -->
+                    <div class="bg-card border border-border rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
+                        <div class="flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar" id="cs-filter-tabs">
+                            <button type="button" data-cs-tab="all" onclick="app.comments.studioSetFilter('all')" class="cs-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-black text-white text-xs font-bold rounded-md transition">
+                                Tất cả <span id="cs-count-all" class="text-[10px] opacity-75">0</span>
+                            </button>
+                            <button type="button" data-cs-tab="unreplied" onclick="app.comments.studioSetFilter('unreplied')" class="cs-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                Chưa phản hồi <span id="cs-count-unreplied" class="text-[10px] text-muted-foreground">0</span>
+                            </button>
+                            <button type="button" data-cs-tab="unread" onclick="app.comments.studioSetFilter('unread')" class="cs-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                Mới <span id="cs-count-unread" class="text-[10px] text-muted-foreground">0</span>
+                            </button>
+                            <button type="button" data-cs-tab="replies_to_me" onclick="app.comments.studioSetFilter('replies_to_me')" class="cs-tab-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                Trả lời tôi <span id="cs-count-replies_to_me" class="text-[10px] text-muted-foreground">0</span>
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative flex-1 min-w-0">
+                                <i class="fa-solid fa-magnifying-glass text-muted-foreground text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="cs-search-input" oninput="app.comments.studioSetSearch(this.value)" placeholder="Tìm theo nội dung bình luận, tên người dùng hoặc biển số xe..." class="w-full bg-background border border-border rounded-md pl-9 pr-9 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-ring transition">
+                                <button type="button" id="cs-search-clear" onclick="app.comments.studioClearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs p-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+
+                            <div class="relative shrink-0">
+                                <button type="button" id="cs-sort-btn" onclick="event.stopPropagation(); document.getElementById('cs-sort-menu').classList.toggle('active')" class="w-full sm:w-auto inline-flex items-center justify-between gap-2 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                    <span><i class="fa-solid fa-arrow-down-wide-short mr-1.5 text-muted-foreground"></i><span id="cs-sort-label">Mới nhất</span></span>
+                                    <i class="fa-solid fa-chevron-down text-[10px] text-muted-foreground"></i>
+                                </button>
+                                <div id="cs-sort-menu" class="filter-menu w-44 right-0 origin-top-right">
+                                    <div class="filter-item active" data-cs-sort="newest" onclick="app.comments.studioSetSort('newest', 'Mới nhất', this)">
+                                        <span class="font-bold">Mới nhất</span>
+                                        <i class="fa-solid fa-check check-icon ml-auto"></i>
+                                    </div>
+                                    <div class="filter-item" data-cs-sort="oldest" onclick="app.comments.studioSetSort('oldest', 'Cũ nhất', this)">
+                                        <span class="font-bold">Cũ nhất</span>
+                                        <i class="fa-solid fa-check opacity-0 check-icon ml-auto"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Threads List -->
+                    <div id="cs-list" class="space-y-3"></div>
+
+                    <!-- Pagination -->
+                    <div id="cs-load-more-wrap" class="hidden flex justify-center pt-2">
+                        <button type="button" onclick="app.comments.studioLoadMore()" class="inline-flex items-center gap-2 px-5 py-2.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                            <i class="fa-solid fa-angles-down"></i> Xem thêm bình luận
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -5980,7 +6055,8 @@ html.theme-dark .ct-icon {
                             </button>
 
                             <button id="btn-manage-comments" onclick="app.utils.navigate('/profile/comments')" class="w-full mb-6 py-3 bg-card border border-border rounded-lg text-sm font-bold text-foreground hover:bg-black hover:text-white hover:border-ring transition shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 group">
-                                <i class="fa-solid fa-comments"></i> Quản lý bình luận
+                                <i class="fa-solid fa-comments"></i> <span>Quản lý bình luận</span>
+                                <span id="vnb-comments-badge" data-beta="comments_studio" class="vnb-news-badge !ml-1 hidden"></span>
                             </button>
 
                             <!-- ĐOẠN CODE THÊM MỚI: PHẦN GIỚI THIỆU -->

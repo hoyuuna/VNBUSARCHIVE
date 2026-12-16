@@ -902,7 +902,10 @@ Object.assign(window.app, {
                         if (document.getElementById('btn-detailed-stats')) document.getElementById('btn-detailed-stats').classList.remove('hidden');
                         if (manageCommentBtn) {
                             if (isBannedUser) manageCommentBtn.classList.add('hidden');
-                            else manageCommentBtn.classList.remove('hidden');
+                            else {
+                                manageCommentBtn.classList.remove('hidden');
+                                if (app.comments && typeof app.comments.checkUnread === 'function') app.comments.checkUnread();
+                            }
                         }
 
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ HOẠT ĐỘNG";

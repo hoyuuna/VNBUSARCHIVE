@@ -4916,7 +4916,7 @@ cleanupState: () => {
                         if (hIcon) hIcon.classList.remove('hidden');
                     }
 dropdown.innerHTML = `
-                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span></a>
+                         <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span><span id="vnb-sidebar-comments-badge" data-beta="comments_studio" class="vnb-news-badge hidden"></span></a>
                          <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
                          <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
                          <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
@@ -4944,6 +4944,9 @@ dropdown.innerHTML = `
                         document.getElementById('btn-profile-admin')?.classList.add('hidden');
                         if (typeof app.initRealtimeChannel === 'function') app.initRealtimeChannel();
                     }
+                    if (app.comments && typeof app.comments.checkUnread === 'function') {
+                        app.comments.checkUnread();
+                    }
                 } else {
                     document.getElementById('nav-username').innerText = 'Tài khoản';
                     const hImg = document.getElementById('nav-user-avatar');
@@ -4956,6 +4959,9 @@ dropdown.innerHTML = `
                     app.role = 'user';
                     app.subroles = [];
                     if (app.beta && app.beta.reset) app.beta.reset();
+                    if (app.comments && typeof app.comments.updateUnreadBadge === 'function') {
+                        app.comments.updateUnreadBadge(0);
+                    }
 dropdown.innerHTML = `
                          <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>Đăng nhập</span></a>
                          <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-user-plus"></i><span>Tạo tài khoản</span></a>
@@ -5034,7 +5040,8 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        detailed_stats_banner: 'beta'
+        detailed_stats_banner: 'beta',
+        comments_studio: 'beta'
     },
 
     _isMember: false,

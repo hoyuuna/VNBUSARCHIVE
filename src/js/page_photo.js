@@ -380,8 +380,125 @@ Object.assign(window.app, {
                         </div>
                     </div>`;
                 },
-                openDashboard: async () => {
+                _compareId: (a, b) => {
+                    const sa = String(a || '').trim();
+                    const sb = String(b || '').trim();
+                    if (/^\d+$/.test(sa) && /^\d+$/.test(sb)) {
+                        try {
+                            const ba = BigInt(sa);
+                            const bb = BigInt(sb);
+                            return ba > bb ? 1 : (ba < bb ? -1 : 0);
+                        } catch (e) {}
+                    }
+                    return sa.localeCompare(sb);
+                },
+                _formatRelativeTime: (isoStr) => {
+                    if (!isoStr) return '';
+                    const d = new Date(isoStr);
+                    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+                    if (diffSec < 60) return 'Vừa xong';
+                    if (diffSec < 3600) return `${Math.floor(diffSec / 60)} phút trước`;
+                    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} giờ trước`;
+                    if (diffSec < 604800) return `${Math.floor(diffSec / 86400)} ngày trước`;
+                    return d.toLocaleDateString('vi-VN');
+                },
+                _unreadKey: () => app.user ? `vnbus_comments_last_read_id_${app.user.id}` : null,
+                _getLastReadId: () => {
+                    const key = app.comments._unreadKey();
+                    if (!key) return null;
+                    try { return localStorage.getItem(key) || null; } catch (e) { return null; }
+                },
+                _setLastReadId: (id) => {
+                    const key = app.comments._unreadKey();
+                    if (!key || !id) return;
+                    try { localStorage.setItem(key, String(id)); } catch (e) {}
+                },
+                updateUnreadBadge: (count) => {
+                    const enabled = !!(app.beta && app.beta.has && app.beta.has('comments_studio'));
+                    const text = count > 9 ? '9+ mới!' : `${count} mới!`;
+                    ['vnb-comments-badge', 'vnb-sidebar-comments-badge'].forEach(elId => {
+                        const badge = document.getElementById(elId);
+                        if (!badge) return;
+                        if (enabled && count > 0) {
+                            badge.textContent = text;
+                            badge.classList.remove('hidden');
+                        } else {
+                            badge.textContent = '';
+                            badge.classList.add('hidden');
+                        }
+                    });
+                },
+                checkUnread: async () => {
+                    if (!app.user || !(app.beta && app.beta.has && app.beta.has('comments_studio'))) {
+                        app.comments.updateUnreadBadge(0);
+                        return 0;
+                    }
+                    try {
+                        const { data: myComments } = await window.sb
+                            .from('photo_comments')
+                            .select('id')
+                            .eq('user_id', app.user.id)
+                            .order('id', { ascending: false })
+                            .limit(300);
+                        const myIds = (myComments || []).map(c => c.id);
+
+                        const p1 = window.sb
+                            .from('photo_comments')
+                            .select('id, user_id, photos!inner(uploader_id)')
+                            .eq('photos.uploader_id', app.user.id)
+                            .neq('user_id', app.user.id)
+                            .order('id', { ascending: false })
+                            .limit(30);
+
+                        const p2 = myIds.length > 0
+                            ? window.sb
+                                .from('photo_comments')
+                                .select('id, user_id')
+                                .in('parent_id', myIds)
+                                .neq('user_id', app.user.id)
+                                .order('id', { ascending: false })
+                                .limit(30)
+                            : Promise.resolve({ data: [] });
+
+                        const [r1, r2] = await Promise.all([p1, p2]);
+                        const idsSet = new Set();
+                        [...(r1.data || []), ...(r2.data || [])].forEach(c => {
+                            if (c && c.id) idsSet.add(String(c.id));
+                        });
+
+                        const lastReadId = app.comments._getLastReadId();
+                        let unread = 0;
+                        idsSet.forEach(idStr => {
+                            if (!lastReadId || app.comments._compareId(idStr, lastReadId) > 0) {
+                                unread++;
+                            }
+                        });
+                        app.comments.updateUnreadBadge(unread);
+                        return unread;
+                    } catch (e) {
+                        return 0;
+                    }
+                },
+                _studio: {
+                    threads: [],
+                    filter: 'all',
+                    sort: 'newest',
+                    search: '',
+                    visibleLimit: 20,
+                    sessionLastReadId: null,
+                    latestIncomingId: null,
+                    expandedReplies: {}
+                },
+                openDashboard: async (forceRefresh = false) => {
+                    if (!app.user) return app.utils.navigate('/auth');
                     app.views.switch('comment-dashboard', false);
+                    document.title = 'Quản lý bình luận | VNBUSARCHIVE';
+
+                    const useStudio = !!(app.beta && app.beta.has && app.beta.has('comments_studio'));
+                    if (useStudio) {
+                        return app.comments.openStudioDashboard(forceRefresh);
+                    }
+
                     const container = document.getElementById('dashboard-content');
                     container.innerHTML = '<p class="text-center py-20 text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tổng hợp bình luận...</p>';
                     try {
@@ -446,6 +563,543 @@ Object.assign(window.app, {
                         `).join('');
                         container.innerHTML = html || '<p class="text-center py-20 text-muted-foreground">Chưa có ai bình luận trên bài đăng của bạn hoặc phản hồi lại bạn.</p>';
                     } catch (e) { container.innerHTML = '<p class="text-red-500 text-center mt-10">Lỗi: ' + app.utils.escapeHtml(e?.message || 'Không rõ lỗi') + '</p>'; }
+                },
+                openStudioDashboard: async (forceRefresh = false) => {
+                    const listEl = document.getElementById('cs-list');
+                    const loadMoreWrap = document.getElementById('cs-load-more-wrap');
+                    if (!listEl) return;
+
+                    if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
+                    const skeletonCard = `
+                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm flex flex-col md:flex-row gap-4 animate-pulse">
+                            <div class="flex-1 flex gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-full bg-muted shrink-0"></div>
+                                <div class="flex-1 space-y-2">
+                                    <div class="h-3.5 w-36 bg-muted rounded"></div>
+                                    <div class="h-3 w-full bg-muted rounded"></div>
+                                    <div class="h-3 w-2/3 bg-muted rounded"></div>
+                                    <div class="flex gap-2 pt-2">
+                                        <div class="h-7 w-20 bg-muted rounded-md"></div>
+                                        <div class="h-7 w-24 bg-muted rounded-md"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="md:w-48 shrink-0 space-y-2">
+                                <div class="h-24 w-full bg-muted rounded-lg"></div>
+                                <div class="h-3 w-24 bg-muted rounded"></div>
+                            </div>
+                        </div>`;
+                    listEl.innerHTML = skeletonCard + skeletonCard + skeletonCard;
+
+                    try {
+                        const prevLastReadId = app.comments._getLastReadId();
+                        app.comments._studio.sessionLastReadId = prevLastReadId;
+                        app.comments._studio.visibleLimit = 20;
+
+                        const { data: myComments } = await window.sb
+                            .from('photo_comments')
+                            .select('id, content')
+                            .eq('user_id', app.user.id)
+                            .order('id', { ascending: false })
+                            .limit(500);
+                        const myCommentMap = new Map();
+                        (myComments || []).forEach(c => myCommentMap.set(String(c.id), c.content || ''));
+                        const myCommentIds = Array.from(myCommentMap.keys());
+
+                        const p1 = window.sb
+                            .from('photo_comments')
+                            .select('*, photos!inner(id, license_plate, url, uploader_id, route_no, operator), profiles(id, username, avatar_url, role, subroles, ban_status)')
+                            .eq('photos.uploader_id', app.user.id)
+                            .order('created_at', { ascending: false })
+                            .limit(500);
+
+                        const p2 = myCommentIds.length > 0
+                            ? window.sb
+                                .from('photo_comments')
+                                .select('*, photos!inner(id, license_plate, url, uploader_id, route_no, operator), profiles(id, username, avatar_url, role, subroles, ban_status)')
+                                .in('parent_id', myCommentIds)
+                                .order('created_at', { ascending: false })
+                                .limit(300)
+                            : Promise.resolve({ data: [] });
+
+                        const [res1, res2] = await Promise.all([p1, p2]);
+                        if (res1.error) throw res1.error;
+                        if (res2.error) throw res2.error;
+
+                        const uniqueMap = new Map();
+                        [...(res1.data || []), ...(res2.data || [])].forEach(c => {
+                            if (c && c.id) uniqueMap.set(String(c.id), c);
+                        });
+                        const allComments = Array.from(uniqueMap.values());
+
+                        // Track latest incoming comment ID (from other users) for browser unread tracking
+                        let latestIncomingId = null;
+                        allComments.forEach(c => {
+                            if (c.user_id !== app.user.id) {
+                                if (!latestIncomingId || app.comments._compareId(c.id, latestIncomingId) > 0) {
+                                    latestIncomingId = String(c.id);
+                                }
+                            }
+                        });
+                        app.comments._studio.latestIncomingId = latestIncomingId;
+
+                        // Automatically mark read in localStorage when opening dashboard (clears 9+ badge),
+                        // while keeping sessionLastReadId in memory so "Mới" items remain highlighted during this visit.
+                        if (latestIncomingId) {
+                            app.comments._setLastReadId(latestIncomingId);
+                        }
+                        app.comments.updateUnreadBadge(0);
+
+                        // Build threads:
+                        // 1) Top-level comments on own photos + their replies
+                        // 2) Replies to my comments on OTHER people's photos (with quoted snippet of my comment)
+                        const topById = new Map();
+                        const repliesByParent = new Map();
+
+                        allComments.forEach(c => {
+                            if (!c.parent_id) {
+                                topById.set(String(c.id), c);
+                            } else {
+                                const pid = String(c.parent_id);
+                                if (!repliesByParent.has(pid)) repliesByParent.set(pid, []);
+                                repliesByParent.get(pid).push(c);
+                            }
+                        });
+
+                        const isUnreadComment = (c) => {
+                            if (!c || c.user_id === app.user.id) return false;
+                            if (!prevLastReadId) return true;
+                            return app.comments._compareId(c.id, prevLastReadId) > 0;
+                        };
+
+                        const threads = [];
+
+                        // Top-level threads on own photos
+                        topById.forEach((root, rootId) => {
+                            const replies = (repliesByParent.get(rootId) || [])
+                                .slice()
+                                .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                            const chain = [root, ...replies];
+                            const lastMsg = chain[chain.length - 1];
+                            const hasIncoming = chain.some(m => m.user_id !== app.user.id);
+                            const isReplyToMe = replies.some(r => r.user_id !== app.user.id && myCommentMap.has(rootId));
+                            const hasUnread = chain.some(isUnreadComment);
+                            const isUnreplied = hasIncoming && lastMsg.user_id !== app.user.id;
+                            const latestAt = Math.max(...chain.map(m => new Date(m.created_at).getTime() || 0));
+
+                            threads.push({
+                                key: rootId,
+                                root,
+                                replies,
+                                replyTargetParentId: root.id,
+                                photo: root.photos,
+                                quotedParent: null,
+                                isReplyToMe,
+                                isUnread: hasUnread,
+                                isUnreplied,
+                                latestAt
+                            });
+                        });
+
+                        // Orphan replies (replies to my comments on someone else's photo where parent isn't in topById)
+                        repliesByParent.forEach((repList, pid) => {
+                            if (topById.has(pid)) return;
+                            repList.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+                            repList.forEach(r => {
+                                if (r.user_id === app.user.id) return;
+                                const unread = isUnreadComment(r);
+                                // Check if user already replied after this reply in the same parent thread
+                                const userRepliedAfter = repList.some(
+                                    x => x.user_id === app.user.id && new Date(x.created_at) > new Date(r.created_at)
+                                );
+                                threads.push({
+                                    key: String(r.id),
+                                    root: r,
+                                    replies: [],
+                                    replyTargetParentId: r.parent_id,
+                                    photo: r.photos,
+                                    quotedParent: myCommentMap.get(pid) || null,
+                                    isReplyToMe: true,
+                                    isUnread: unread,
+                                    isUnreplied: !userRepliedAfter,
+                                    latestAt: new Date(r.created_at).getTime() || 0
+                                });
+                            });
+                        });
+
+                        app.comments._studio.threads = threads;
+                        app.comments.studioRender();
+                    } catch (e) {
+                        listEl.innerHTML = `<div class="bg-card border border-border rounded-xl p-8 text-center text-sm text-red-500">Lỗi tải bình luận: ${app.utils.escapeHtml(e?.message || 'Không rõ lỗi')}</div>`;
+                    }
+                },
+                studioSetFilter: (tab) => {
+                    app.comments._studio.filter = tab || 'all';
+                    app.comments._studio.visibleLimit = 20;
+                    document.querySelectorAll('#cs-filter-tabs .cs-tab-btn').forEach(btn => {
+                        const active = btn.dataset.csTab === app.comments._studio.filter;
+                        if (active) {
+                            btn.classList.remove('bg-card', 'border', 'border-border', 'text-foreground', 'hover:bg-accent');
+                            btn.classList.add('bg-black', 'text-white');
+                            const sp = btn.querySelector('span');
+                            if (sp) { sp.classList.remove('text-muted-foreground'); sp.classList.add('opacity-75'); }
+                        } else {
+                            btn.classList.remove('bg-black', 'text-white');
+                            btn.classList.add('bg-card', 'border', 'border-border', 'text-foreground', 'hover:bg-accent');
+                            const sp = btn.querySelector('span');
+                            if (sp) { sp.classList.add('text-muted-foreground'); sp.classList.remove('opacity-75'); }
+                        }
+                    });
+                    app.comments.studioRender();
+                },
+                studioSetSearch: (val) => {
+                    app.comments._studio.search = (val || '').trim().toLowerCase();
+                    app.comments._studio.visibleLimit = 20;
+                    const clearBtn = document.getElementById('cs-search-clear');
+                    if (clearBtn) clearBtn.classList.toggle('hidden', !app.comments._studio.search);
+                    app.comments.studioRender();
+                },
+                studioClearSearch: () => {
+                    const input = document.getElementById('cs-search-input');
+                    if (input) input.value = '';
+                    app.comments.studioSetSearch('');
+                },
+                studioSetSort: (sortKey, label, itemEl) => {
+                    app.comments._studio.sort = sortKey;
+                    const labelEl = document.getElementById('cs-sort-label');
+                    if (labelEl) labelEl.textContent = label;
+                    const menu = document.getElementById('cs-sort-menu');
+                    if (menu) {
+                        menu.querySelectorAll('.filter-item').forEach(it => {
+                            const isSel = it === itemEl;
+                            it.classList.toggle('active', isSel);
+                            const ic = it.querySelector('.check-icon');
+                            if (ic) ic.classList.toggle('opacity-0', !isSel);
+                        });
+                        menu.classList.remove('active');
+                    }
+                    app.comments.studioRender();
+                },
+                studioMarkAllRead: () => {
+                    const st = app.comments._studio;
+                    if (st.latestIncomingId) {
+                        app.comments._setLastReadId(st.latestIncomingId);
+                        st.sessionLastReadId = st.latestIncomingId;
+                    }
+                    st.threads.forEach(t => { t.isUnread = false; });
+                    app.comments.updateUnreadBadge(0);
+                    app.comments.studioRender();
+                    if (app.toast && app.toast.show) {
+                        app.toast.show('success', 'Đã cập nhật', 'Tất cả bình luận đã được đánh dấu là đã đọc.');
+                    }
+                },
+                studioLoadMore: () => {
+                    app.comments._studio.visibleLimit += 20;
+                    app.comments.studioRender();
+                },
+                studioToggleReplies: (key) => {
+                    const st = app.comments._studio;
+                    st.expandedReplies[key] = !st.expandedReplies[key];
+                    const wrap = document.getElementById(`cs-replies-${key}`);
+                    const icon = document.getElementById(`cs-replies-icon-${key}`);
+                    if (wrap) wrap.classList.toggle('hidden', !st.expandedReplies[key]);
+                    if (icon) icon.style.transform = st.expandedReplies[key] ? 'rotate(180deg)' : '';
+                },
+                studioToggleReplyBox: (key) => {
+                    const box = document.getElementById(`cs-reply-box-${key}`);
+                    if (!box) return;
+                    const willOpen = box.classList.contains('hidden');
+                    box.classList.toggle('hidden', !willOpen);
+                    if (willOpen) {
+                        const ta = document.getElementById(`cs-reply-input-${key}`);
+                        if (ta) ta.focus();
+                    }
+                },
+                studioSendReply: async (key) => {
+                    if (!app.user) return app.auth.check();
+                    const thread = app.comments._studio.threads.find(t => t.key === String(key));
+                    if (!thread) return;
+                    const ta = document.getElementById(`cs-reply-input-${key}`);
+                    const btn = document.getElementById(`cs-reply-send-${key}`);
+                    const content = (ta?.value || '').trim();
+                    if (!content) return;
+
+                    if (/https?:\/\/|www\.|\.com|\.vn|\.io|\.net|\.org/i.test(content)) {
+                        return app.ui.showAlert('Bình luận chứa liên kết không được phép. Vui lòng xóa link và thử lại.');
+                    }
+                    const now = Date.now();
+                    if (now - app.comments.lastPostTime < 30000) {
+                        return app.ui.showAlert('<b>Rate Limit:</b> Vui lòng đợi 30 giây giữa mỗi lần bình luận.');
+                    }
+                    try {
+                        await app.captcha.request();
+                    } catch (err) {
+                        if (err.message === 'CAPTCHA_CANCELLED') return;
+                        return app.ui.showAlert('Lỗi xác thực Captcha.');
+                    }
+
+                    const origBtnHtml = btn ? btn.innerHTML : '';
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang gửi...';
+                    }
+
+                    try {
+                        const insertData = {
+                            photo_id: thread.photo.id,
+                            user_id: app.user.id,
+                            content: content,
+                            parent_id: thread.replyTargetParentId
+                        };
+                        let { data: inserted, error } = await window.sb
+                            .from('photo_comments')
+                            .insert(insertData)
+                            .select('*')
+                            .single();
+
+                        if (error && error.message && error.message.includes('JWT')) {
+                            const { data: { session: newSession } } = await window.sb.auth.refreshSession();
+                            if (newSession) {
+                                const retry = await window.sb.from('photo_comments').insert(insertData).select('*').single();
+                                inserted = retry.data;
+                                error = retry.error;
+                            }
+                        }
+                        if (error) throw error;
+
+                        app.comments.lastPostTime = Date.now();
+                        const newReplyObj = {
+                            ...(inserted || { id: 'local-' + Date.now(), ...insertData, created_at: new Date().toISOString() }),
+                            photos: thread.photo,
+                            profiles: {
+                                id: app.user.id,
+                                username: app.username || 'Bạn',
+                                avatar_url: app.avatarUrl || '',
+                                role: app.role || 'user',
+                                subroles: app.subroles || []
+                            }
+                        };
+
+                        thread.replies.push(newReplyObj);
+                        thread.isUnreplied = false;
+                        thread.isUnread = false;
+                        thread.latestAt = new Date(newReplyObj.created_at).getTime() || Date.now();
+                        app.comments._studio.expandedReplies[thread.key] = true;
+
+                        if (app.toast && app.toast.show) {
+                            app.toast.show('success', 'Đã phản hồi', 'Phản hồi của bạn đã được đăng.');
+                        }
+                        app.comments.studioRender();
+                    } catch (err) {
+                        app.ui.showAlert('Lỗi khi gửi phản hồi: ' + (err?.message || 'Không rõ lỗi'));
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = origBtnHtml;
+                        }
+                    }
+                },
+                studioRender: () => {
+                    const listEl = document.getElementById('cs-list');
+                    const loadMoreWrap = document.getElementById('cs-load-more-wrap');
+                    if (!listEl) return;
+
+                    const st = app.comments._studio;
+                    const all = st.threads;
+
+                    // Update tab counts
+                    const countAll = all.length;
+                    const countUnreplied = all.filter(t => t.isUnreplied).length;
+                    const countUnread = all.filter(t => t.isUnread).length;
+                    const countRepliesToMe = all.filter(t => t.isReplyToMe).length;
+
+                    const setCount = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = n; };
+                    setCount('cs-count-all', countAll);
+                    setCount('cs-count-unreplied', countUnreplied);
+                    setCount('cs-count-unread', countUnread);
+                    setCount('cs-count-replies_to_me', countRepliesToMe);
+
+                    const markReadBtn = document.getElementById('cs-btn-mark-read');
+                    if (markReadBtn) markReadBtn.disabled = countUnread === 0;
+
+                    // Filter
+                    let filtered = all.filter(t => {
+                        if (st.filter === 'unreplied' && !t.isUnreplied) return false;
+                        if (st.filter === 'unread' && !t.isUnread) return false;
+                        if (st.filter === 'replies_to_me' && !t.isReplyToMe) return false;
+                        if (st.search) {
+                            const q = st.search;
+                            const plate = (t.photo?.license_plate || '').toLowerCase();
+                            const plateDisp = app.utils.displayPlate(t.photo?.license_plate || '').toLowerCase();
+                            const route = (t.photo?.route_no || '').toLowerCase();
+                            const rootAuthor = (t.root?.profiles?.username || '').toLowerCase();
+                            const rootText = (t.root?.content || '').toLowerCase();
+                            const replyMatch = (t.replies || []).some(r =>
+                                (r.content || '').toLowerCase().includes(q) ||
+                                (r.profiles?.username || '').toLowerCase().includes(q)
+                            );
+                            if (!plate.includes(q) && !plateDisp.includes(q) && !route.includes(q) && !rootAuthor.includes(q) && !rootText.includes(q) && !replyMatch) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    });
+
+                    // Sort
+                    filtered.sort((a, b) => st.sort === 'oldest' ? (a.latestAt - b.latestAt) : (b.latestAt - a.latestAt));
+
+                    if (filtered.length === 0) {
+                        if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
+                        let emptyIcon = 'fa-regular fa-comments';
+                        let emptyTitle = 'Chưa có bình luận nào';
+                        let emptySub = 'Khi có người bình luận trên ảnh của bạn hoặc trả lời bạn, chúng sẽ xuất hiện tại đây.';
+                        if (st.search) {
+                            emptyIcon = 'fa-solid fa-magnifying-glass';
+                            emptyTitle = 'Không tìm thấy kết quả phù hợp';
+                            emptySub = 'Thử tìm với từ khóa khác hoặc xóa bộ lọc tìm kiếm.';
+                        } else if (st.filter === 'unreplied') {
+                            emptyIcon = 'fa-regular fa-circle-check';
+                            emptyTitle = 'Bạn đã phản hồi hết các bình luận!';
+                            emptySub = 'Không còn bình luận nào đang chờ bạn trả lời.';
+                        } else if (st.filter === 'unread') {
+                            emptyIcon = 'fa-regular fa-bell-slash';
+                            emptyTitle = 'Không có bình luận mới';
+                            emptySub = 'Bạn đã xem hết tất cả tương tác mới nhất.';
+                        } else if (st.filter === 'replies_to_me') {
+                            emptyIcon = 'fa-solid fa-reply';
+                            emptyTitle = 'Chưa có phản hồi nào cho bạn';
+                            emptySub = 'Các phản hồi tới bình luận của bạn sẽ hiển thị tại đây.';
+                        }
+                        listEl.innerHTML = `
+                            <div class="bg-card border border-border rounded-xl p-10 text-center shadow-sm">
+                                <i class="${emptyIcon} text-3xl text-muted-foreground mb-3 block"></i>
+                                <p class="text-sm font-bold text-foreground">${emptyTitle}</p>
+                                <p class="text-xs text-muted-foreground mt-1">${emptySub}</p>
+                            </div>`;
+                        return;
+                    }
+
+                    const visible = filtered.slice(0, st.visibleLimit);
+                    if (loadMoreWrap) loadMoreWrap.classList.toggle('hidden', filtered.length <= st.visibleLimit);
+
+                    listEl.innerHTML = visible.map(t => {
+                        const c = t.root;
+                        const photo = t.photo || {};
+                        const author = app.utils.formatProfileDisplay(c.profiles);
+                        const safeKey = app.utils.escapeAttr(t.key);
+                        const safeKeyJs = app.utils.escapeJsAttr(t.key);
+                        const safeCidJs = app.utils.escapeJsAttr(c.id);
+                        const safePidJs = app.utils.escapeJsAttr(photo.id);
+                        const safeLinkJs = app.utils.escapeJsAttr(author.linkId);
+                        const safeAvatar = app.utils.escapeAttr(author.avatar);
+                        const safeAuthorName = app.utils.escapeHtml(author.username);
+                        const canDelete = c.user_id === app.user.id || photo.uploader_id === app.user.id || app.role === 'admin' || app.role === 'manager';
+
+                        let badges = author.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles);
+                        if (c.user_id === photo.uploader_id) {
+                            badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
+                        }
+
+                        const statusPills = [
+                            t.isUnread ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Mới</span>` : '',
+                            t.isReplyToMe ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);"><i class="fa-solid fa-reply text-[9px]"></i> Trả lời bạn</span>` : ''
+                        ].filter(Boolean).join('');
+
+                        const quotedHtml = t.quotedParent ? `
+                            <div class="mt-2 mb-2 pl-2.5 border-l-2 border-border text-xs text-muted-foreground line-clamp-2">
+                                <span class="font-semibold">Bình luận của bạn:</span> ${app.utils.escapeHtml(t.quotedParent)}
+                            </div>` : '';
+
+                        const isExpanded = !!st.expandedReplies[t.key];
+                        const repliesHtml = t.replies.length > 0 ? `
+                            <div class="mt-3 pt-2.5 border-t border-border">
+                                <button type="button" onclick="app.comments.studioToggleReplies('${safeKeyJs}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition">
+                                    <i id="cs-replies-icon-${safeKey}" class="fa-solid fa-chevron-down text-[10px] transition-transform" style="${isExpanded ? 'transform: rotate(180deg);' : ''}"></i>
+                                    <span>${t.replies.length} phản hồi</span>
+                                </button>
+                                <div id="cs-replies-${safeKey}" class="${isExpanded ? '' : 'hidden'} mt-2.5 space-y-2 pl-3 border-l-2 border-border">
+                                    ${t.replies.map(r => {
+                                        const rAuth = app.utils.formatProfileDisplay(r.profiles);
+                                        const rCanDel = r.user_id === app.user.id || photo.uploader_id === app.user.id || app.role === 'admin' || app.role === 'manager';
+                                        const rSafeIdJs = app.utils.escapeJsAttr(r.id);
+                                        const rSafeLinkJs = app.utils.escapeJsAttr(rAuth.linkId);
+                                        return `
+                                        <div class="flex items-start gap-2.5 bg-muted/40 rounded-lg p-2.5 border border-border">
+                                            <img src="${app.utils.escapeAttr(rAuth.avatar)}" onclick="app.views.loadUserProfile('${rSafeLinkJs}')" class="w-6 h-6 rounded-full object-cover border border-border shrink-0 mt-0.5 cursor-pointer">
+                                            <div class="flex-1 min-w-0">
+                                                <div class="flex items-center gap-1.5 flex-wrap">
+                                                    <span onclick="app.views.loadUserProfile('${rSafeLinkJs}')" class="text-xs font-bold text-foreground cursor-pointer hover:underline">${app.utils.escapeHtml(rAuth.username)}</span>
+                                                    ${r.user_id === app.user.id ? `<span class="text-[10px] text-muted-foreground font-semibold">(Bạn)</span>` : ''}
+                                                    <span class="text-[10px] text-muted-foreground" title="${new Date(r.created_at).toLocaleString('vi-VN')}">• ${app.comments._formatRelativeTime(r.created_at)}</span>
+                                                </div>
+                                                <p class="text-xs text-foreground mt-1 leading-relaxed whitespace-pre-wrap break-words">${app.utils.cleanText(r.content)}</p>
+                                            </div>
+                                            ${rCanDel ? `<button type="button" onclick="app.comments.delete('${rSafeIdJs}')" class="text-muted-foreground hover:text-red-500 p-1 text-xs shrink-0 transition" title="Xóa phản hồi"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
+                            </div>` : '';
+
+                        const plateDisplay = app.utils.displayPlate(photo.license_plate || '');
+                        const subMeta = [photo.route_no && photo.route_no !== '---' ? `Tuyến ${photo.route_no}` : '', photo.operator || ''].filter(Boolean).join(' • ');
+                        const thumbUrl = photo.url ? app.utils.getProxiedUrl(photo.url, 'thumb.jpg', 'thumb') : '';
+
+                        return `
+                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm hover:border-ring transition-colors">
+                            <div class="flex flex-col md:flex-row gap-4 items-start">
+                                <!-- Left: Comment + Actions + Inline Reply + Thread -->
+                                <div class="flex-1 min-w-0 w-full flex gap-3 items-start">
+                                    <img src="${safeAvatar}" onclick="app.views.loadUserProfile('${safeLinkJs}')" class="w-9 h-9 rounded-full object-cover border border-border shrink-0 mt-0.5 cursor-pointer hover:opacity-85 transition">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span onclick="app.views.loadUserProfile('${safeLinkJs}')" class="text-sm font-bold text-foreground cursor-pointer hover:underline">${safeAuthorName}</span>
+                                            ${badges}
+                                            ${statusPills}
+                                            <span class="text-[11px] text-muted-foreground font-medium" title="${new Date(c.created_at).toLocaleString('vi-VN')}">• ${app.comments._formatRelativeTime(c.created_at)}</span>
+                                        </div>
+                                        ${quotedHtml}
+                                        <p class="text-sm text-foreground mt-1.5 leading-relaxed whitespace-pre-wrap break-words">${app.utils.cleanText(c.content)}</p>
+
+                                        <!-- Action Bar (Pressed-Corner Group) -->
+                                        <div class="flex flex-wrap items-center gap-1 mt-3">
+                                            <button type="button" onclick="app.comments.studioToggleReplyBox('${safeKeyJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                                <i class="fa-solid fa-reply"></i> Phản hồi
+                                            </button>
+                                            <button type="button" onclick="app.utils.navigate('/photo/${safePidJs}'); setTimeout(()=> { const el = document.getElementById('comment-${safeCidJs}'); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 900);" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem ảnh
+                                            </button>
+                                            ${canDelete ? `<button type="button" onclick="app.comments.delete('${safeCidJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
+                                        </div>
+
+                                        <!-- Inline Reply Box -->
+                                        <div id="cs-reply-box-${safeKey}" class="hidden mt-3 space-y-2">
+                                            <textarea id="cs-reply-input-${safeKey}" rows="2" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();app.comments.studioSendReply('${safeKeyJs}');}" placeholder="Phản hồi ${app.utils.escapeAttr(author.username)}... (Ctrl+Enter để gửi)" class="w-full bg-background border border-border rounded-md p-2.5 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-ring resize-y"></textarea>
+                                            <div class="flex items-center gap-1">
+                                                <button type="button" id="cs-reply-send-${safeKey}" onclick="app.comments.studioSendReply('${safeKeyJs}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-black text-white text-xs font-bold rounded-md transition">
+                                                    <i class="fa-solid fa-paper-plane"></i> Gửi phản hồi
+                                                </button>
+                                                <button type="button" onclick="app.comments.studioToggleReplyBox('${safeKeyJs}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                                    Hủy
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        ${repliesHtml}
+                                    </div>
+                                </div>
+
+                                <!-- Right: Photo Context Card (YouTube Studio style) -->
+                                <div onclick="app.views.loadDetail('${safePidJs}')" class="w-full md:w-48 shrink-0 flex md:flex-col items-center md:items-stretch gap-3 md:gap-2 p-2 md:p-0 rounded-lg md:rounded-none bg-muted/40 md:bg-transparent border border-border md:border-0 cursor-pointer group">
+                                    <div class="w-24 h-14 md:w-full md:h-24 rounded-lg overflow-hidden bg-muted border border-border shrink-0">
+                                        ${thumbUrl ? `<img loading="lazy" decoding="async" src="${app.utils.escapeAttr(thumbUrl)}" alt="${app.utils.escapeAttr(plateDisplay)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">` : ''}
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-bold text-foreground truncate group-hover:underline">${app.utils.escapeHtml(plateDisplay || 'Không rõ biển số')}</p>
+                                        ${subMeta ? `<p class="text-[11px] text-muted-foreground truncate mt-0.5">${app.utils.escapeHtml(subMeta)}</p>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                    }).join('');
                 },
                 post: async () => {
                     const input = document.getElementById('comment-input');
@@ -865,4 +1519,11 @@ Object.assign(window.app, {
                     }
                 }
             }
+});
+document.addEventListener('click', (e) => {
+    const sortMenu = document.getElementById('cs-sort-menu');
+    const sortBtn = document.getElementById('cs-sort-btn');
+    if (sortMenu && sortMenu.classList.contains('active') && !sortMenu.contains(e.target) && (!sortBtn || !sortBtn.contains(e.target))) {
+        sortMenu.classList.remove('active');
+    }
 });
