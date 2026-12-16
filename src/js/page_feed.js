@@ -1380,62 +1380,112 @@ Object.assign(window.app, {
                     } else if (req.license_plate) {
                         contextText = req.license_plate;
                     }
+                    const nd = req.new_data || {};
+                    const tableRows = [];
+                    tableRows.push({ label: 'Trạng thái', valueHtml: statusHtml });
+                    tableRows.push({ label: 'Loại yêu cầu', valueHtml: `<span class="font-bold text-foreground">${app.utils.cleanText(reqTypeMap[nd.request_type] || 'Khác')}</span>` });
+
+                    if (isSupportTicket) {
+                        const topic = nd.topic || 'other';
+                        if (nd.ticket_id) {
+                            tableRows.push({ label: 'Mã yêu cầu', valueHtml: `<span class="font-mono font-bold text-foreground">#${app.utils.cleanText(nd.ticket_id)}</span>` });
+                        }
+                        tableRows.push({ label: 'Chủ đề', valueHtml: `<span class="font-bold text-foreground">${app.utils.cleanText(nd.support_type || 'Hỗ trợ')}</span>` });
+                        tableRows.push({ label: 'Ngày tạo', valueHtml: `<span class="text-foreground">${new Date(req.created_at).toLocaleString('vi-VN')}</span>` });
+
+                        if (topic === 'copyright') {
+                            const cTypeText = nd.copyright_type === 'external'
+                                ? 'Ảnh trên nền tảng bị đăng trái luật lên nền tảng bên ngoài'
+                                : 'Ảnh của tôi bị đăng trái luật lên nền tảng';
+                            tableRows.push({ label: 'Hình thức vi phạm', valueHtml: `<span class="text-foreground">${app.utils.cleanText(cTypeText)}</span>` });
+                        }
+                        if (topic === 'privacy' && nd.privacy_action) {
+                            const pActionText = nd.privacy_action === 'takedown'
+                                ? 'Đặt ảnh về riêng tư và xóa hoàn toàn khỏi hệ thống'
+                                : 'Che mờ các khuôn mặt xuất hiện trong ảnh';
+                            tableRows.push({ label: 'Phương pháp xử lý', valueHtml: `<span class="text-foreground">${app.utils.cleanText(pActionText)}</span>` });
+                        }
+                        const renderLinkVal = (val) => {
+                            const raw = String(val || '').trim();
+                            if (!raw) return '';
+                            if (/^https?:\/\//i.test(raw)) {
+                                return `<a href="${app.utils.escapeAttr(raw)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-foreground underline break-all">${app.utils.cleanText(raw)}</a>`;
+                            }
+                            return `<span class="text-foreground break-words">${app.utils.cleanText(raw)}</span>`;
+                        };
+                        if (nd.policy_content) {
+                            tableRows.push({ label: 'Link vi phạm', valueHtml: renderLinkVal(nd.policy_content) });
+                        }
+                        if (nd.photo_id) {
+                            if (String(nd.photo_id).startsWith('user:')) {
+                                const uRef = String(nd.photo_id).slice(5);
+                                tableRows.push({ label: 'Hồ sơ liên quan', valueHtml: `<span class="font-semibold text-foreground break-words">${app.utils.cleanText(uRef)}</span>` });
+                            } else {
+                                const targetLabel = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Ảnh liên quan';
+                                tableRows.push({ label: targetLabel, valueHtml: `<span class="font-semibold text-foreground">Ảnh #${app.utils.cleanText(nd.photo_id)}</span>` });
+                            }
+                        } else if (nd.external_link) {
+                            const linkLabel = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Liên kết';
+                            tableRows.push({ label: linkLabel, valueHtml: renderLinkVal(nd.external_link) });
+                        }
+                        if (nd.legal_name) {
+                            tableRows.push({ label: 'Họ tên pháp lý', valueHtml: `<span class="text-foreground">${app.utils.cleanText(nd.legal_name)}</span>` });
+                        }
+                        if (nd.original_work) {
+                            tableRows.push({ label: 'Minh chứng gốc', valueHtml: renderLinkVal(nd.original_work) });
+                        }
+                        if (nd.description) {
+                            tableRows.push({ label: 'Nội dung đã gửi', valueHtml: `<div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${app.utils.cleanText(nd.description)}</div>` });
+                        }
+                        const contactVal = nd.sender_email || nd.contact_info || '';
+                        if (contactVal) {
+                            tableRows.push({ label: 'Email phản hồi', valueHtml: `<span class="text-foreground break-all">${app.utils.cleanText(contactVal)}</span>` });
+                        }
+                    } else {
+                        tableRows.push({ label: 'Đối tượng', valueHtml: `<span class="font-bold text-foreground break-words">${contextText ? app.utils.cleanText(contextText) : 'Hệ thống'}</span>` });
+                        tableRows.push({ label: 'Ngày tạo', valueHtml: `<span class="text-foreground">${new Date(req.created_at).toLocaleString('vi-VN')}</span>` });
+                        if (nd.reason) {
+                            tableRows.push({ label: 'Lý do / Ghi chú', valueHtml: `<div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${app.utils.cleanText(nd.reason)}</div>` });
+                        }
+                    }
+
+                    const rowsHtml = tableRows.map(r => `
+                        <tr>
+                            <td class="label" style="width: 38%; vertical-align: top;">${app.utils.cleanText(r.label)}</td>
+                            <td class="value" style="vertical-align: top; font-size: 12.5px;">${r.valueHtml}</td>
+                        </tr>
+                    `).join('');
+
                     let detailsHtml = `
-                        <div class="text-left space-y-3">
-                            <div class="flex justify-between items-center gap-4">
-                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Trạng thái:</span>
-                                <div class="text-right">${statusHtml}</div>
-                            </div>
-                            <div class="flex justify-between items-start gap-4">
-                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Loại yêu cầu:</span>
-                                <span class="font-bold text-foreground text-right break-words min-w-0">${reqTypeMap[req.new_data?.request_type] || 'Khác'}</span>
-                            </div>
-                            <div class="flex justify-between items-start gap-4">
-                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Đối tượng:</span>
-                                <span class="font-bold text-foreground text-right break-words min-w-0">${contextText ? app.utils.cleanText(contextText) : 'Hệ thống'}</span>
-                            </div>
-                            <div class="flex justify-between items-start gap-4">
-                                <span class="text-muted-foreground font-medium shrink-0 whitespace-nowrap">Ngày tạo:</span>
-                                <span class="text-foreground text-right break-words min-w-0">${new Date(req.created_at).toLocaleString('vi-VN')}</span>
-                            </div>
-                        </div>
+                        <div class="text-left max-h-[55vh] overflow-y-auto custom-scrollbar space-y-3">
+                            <table class="data-table w-full text-left">${rowsHtml}</table>
                     `;
-                    if (isSupportTicket && req.new_data?.description) {
-                        detailsHtml += `
-                            <div class="mt-4 text-left">
-                                <span class="text-muted-foreground font-medium block mb-1">Nội dung đã gửi:</span>
-                                <div class="bg-card p-2.5 rounded border border-border text-foreground text-sm whitespace-pre-wrap break-words">${app.utils.cleanText(req.new_data.description)}</div>
-                            </div>
-                        `;
-                    }
-                    if (req.new_data?.reason) {
-                        detailsHtml += `
-                            <div class="mt-4 text-left">
-                                <span class="text-muted-foreground font-medium block mb-1">Lý do/Ghi chú:</span>
-                                <div class="bg-card p-2.5 rounded border border-border text-foreground text-sm">
-                                    ${app.utils.cleanText(req.new_data.reason)}
-                                </div>
-                            </div>
-                        `;
-                    }
-                    const adminNoteText = req.new_data?.admin_note || req.admin_note;
+                    const adminNoteText = nd.admin_note || nd.manager_reply || req.admin_note;
                     const isDenied = req.status === 'denied' || req.status === 'rejected';
                     if (isDenied) {
                         const reasonDisplay = adminNoteText ? app.utils.cleanText(adminNoteText) : 'Yêu cầu đã bị từ chối bởi người kiểm duyệt.';
                         detailsHtml += `
-                            <div class="mt-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md text-left">
-                                <span class="font-bold text-red-700 dark:text-red-400 block mb-1">Lý do từ chối:</span>
-                                <span class="text-red-600 dark:text-red-300 text-sm break-words whitespace-pre-wrap">${reasonDisplay}</span>
+                            <div class="p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md text-left">
+                                <span class="font-bold text-red-700 dark:text-red-400 block mb-1 text-xs">${isSupportTicket ? 'Phản hồi từ Ban Quản trị:' : 'Lý do từ chối:'}</span>
+                                <span class="text-red-600 dark:text-red-300 text-xs break-words whitespace-pre-wrap">${reasonDisplay}</span>
                             </div>
                         `;
                     } else if (adminNoteText) {
                         detailsHtml += `
-                            <div class="mt-4 p-3 bg-card border border-border rounded-md text-left">
-                                <span class="text-muted-foreground font-medium block mb-1">${isSupportTicket ? 'Phản hồi từ Ban Quản trị:' : 'Ghi chú của Admin:'}</span>
-                                <span class="text-foreground text-sm break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
+                            <div class="p-3 bg-card border border-border rounded-md text-left">
+                                <span class="text-muted-foreground font-medium block mb-1 text-xs">${isSupportTicket ? 'Phản hồi từ Ban Quản trị:' : 'Ghi chú của Admin:'}</span>
+                                <span class="text-foreground text-xs break-words whitespace-pre-wrap font-medium">${app.utils.cleanText(adminNoteText)}</span>
                             </div>
                         `;
                     }
+                    if (isSupportTicket) {
+                        detailsHtml += `
+                            <p class="text-[11px] text-muted-foreground leading-relaxed m-0 px-0.5">
+                                <i class="fa-solid fa-circle-info mr-1"></i><strong>Lưu ý:</strong> Nếu cần bổ sung hoặc thay đổi thông tin yêu cầu, vui lòng gửi email tới <a href="mailto:lienhe@vnbusarchive.io.vn" class="underline font-semibold text-foreground">lienhe@vnbusarchive.io.vn</a> kèm theo <strong>Mã yêu cầu</strong>.
+                            </p>
+                        `;
+                    }
+                    detailsHtml += `</div>`;
                     if (req.status === 'pending') {
                         app.ui.showAlert(detailsHtml, () => {
                             app.views.cancelRequest(id);
