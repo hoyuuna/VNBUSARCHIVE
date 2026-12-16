@@ -5041,7 +5041,8 @@ window.app.beta = {
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
         detailed_stats_banner: 'beta',
-        comments_studio: 'beta'
+        comments_studio: 'beta',
+        trending_24h_banner: 'beta'
     },
 
     _isMember: false,

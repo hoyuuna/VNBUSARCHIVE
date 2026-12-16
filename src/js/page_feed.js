@@ -293,12 +293,25 @@ Object.assign(window.app, {
                         app.topPhotosCache = topPhotos;
                         app.topPhotosCachePref = prefFilter;
                         try { sessionStorage.setItem(`vnbus_trending_24h_${prefFilter}`, JSON.stringify({ ts: Date.now(), data: topPhotos })); } catch (e) {}
+                        const useBannerStyle = !!(app.beta && app.beta.has && app.beta.has('trending_24h_banner'));
                         const main = topPhotos[0];
                         const safeMainPlate = app.utils.displayPlate(app.utils.cleanText(main.license_plate));
                         // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
                         let safeMainOperator = app.utils.cleanText(main.operator || 'Đang cập nhật');
                         if (main.route_no && main.route_no.trim() === 'Dừng hoạt động') safeMainOperator = 'Dừng hoạt động';
                         heroMain.className = "img-wrapper w-full md:w-3/5 relative group cursor-pointer bg-muted rounded-md overflow-hidden border border-border hover:border-ring transition-colors";
+                        const mainOverlayHtml = useBannerStyle ? `
+                            <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-2/3 sm:h-1/2 z-20"></div>
+                            <div class="absolute bottom-0 left-0 w-full px-4 pb-5 pt-16 pointer-events-none z-20 flex flex-col items-start justify-end">
+                                <p class="text-[11px] sm:text-xs text-white/75 font-bold mb-0.5 truncate max-w-full pointer-events-auto hero-main-views">${safeMainOperator}</p>
+                                <p class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight drop-shadow-md truncate max-w-full pointer-events-auto hero-main-text">${safeMainPlate}</p>
+                            </div>
+                        ` : `
+                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-6 pt-16 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
+                                <p class="text-white font-semibold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
+                                <p class="text-white/85 text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
+                            </div>
+                        `;
                         heroMain.innerHTML = `
                             <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
                                 <i class="fa-solid fa-circle-notch fa-spin text-3xl"></i>
@@ -307,10 +320,7 @@ Object.assign(window.app, {
                                  onload="app.utils.handleImgLoad(this)"
                                  onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', 0)"
                                  class="absolute inset-0 w-full h-full object-cover object-center block transition-opacity duration-200 opacity-0 z-10">
-                            <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pb-6 pt-16 pointer-events-none z-20 flex flex-col gap-1" style="z-index: 20;">
-                                <p class="text-white font-semibold text-xl tracking-tight hero-main-text pointer-events-auto leading-tight truncate" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainPlate}</p>
-                                <p class="text-white/85 text-xs hero-main-views pointer-events-auto truncate leading-tight font-medium" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeMainOperator}</p>
-                            </div>
+                            ${mainOverlayHtml}
                         `;
                         heroMain.onclick = () => app.views.loadDetail(main.id);
                         heroSub.innerHTML = '';
@@ -320,6 +330,18 @@ Object.assign(window.app, {
                             // If route is "Dừng hoạt động", always show "Dừng hoạt động" for operator name
                             let safeSubOperator = app.utils.cleanText(p.operator || 'Đang cập nhật');
                             if (p.route_no && p.route_no.trim() === 'Dừng hoạt động') safeSubOperator = 'Dừng hoạt động';
+                            const subOverlayHtml = useBannerStyle ? `
+                                <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-3/4 z-20"></div>
+                                <div class="absolute bottom-0 left-0 w-full p-3 pt-10 pointer-events-none z-20 flex flex-col items-start justify-end">
+                                    <p class="text-[10px] text-white/75 font-bold mb-0.5 truncate max-w-full hero-sub-operator">${safeSubOperator}</p>
+                                    <p class="text-base sm:text-lg font-bold text-white tracking-tight leading-tight drop-shadow-md truncate max-w-full hero-sub-text">${safeSubPlate}</p>
+                                </div>
+                            ` : `
+                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
+                                    <p class="text-white font-semibold text-xs truncate leading-tight hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
+                                    <p class="text-white/85 text-[11px] truncate leading-tight font-medium hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
+                                </div>
+                            `;
                             heroSub.innerHTML += `
                                 <div class="img-wrapper relative group cursor-pointer h-[196px] bg-muted rounded-md overflow-hidden border border-border hover:border-ring transition-colors" onclick="app.views.loadDetail(${p.id})">
                                     <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground z-0">
@@ -329,10 +351,7 @@ Object.assign(window.app, {
                                          onload="app.utils.handleImgLoad(this)"
                                          onerror="app.utils.fallbackHeroImage(this, 'topPhotosCache', ${i})"
                                          class="absolute inset-0 w-full h-full object-cover transition-opacity duration-200 opacity-0 z-10">
-                                    <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-8 pointer-events-none z-20 flex flex-col gap-0.5" style="z-index: 20;">
-                                        <p class="text-white font-semibold text-xs truncate leading-tight hero-sub-text" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubPlate}</p>
-                                        <p class="text-white/85 text-[11px] truncate leading-tight font-medium hero-sub-operator" style="text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${safeSubOperator}</p>
-                                    </div>
+                                    ${subOverlayHtml}
                                 </div>`;
                         }
                     } else {
