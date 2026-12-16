@@ -41,11 +41,22 @@ function allowContact(ip, maxReq = 3, windowMs = 600000) {
     return e.count <= maxReq;
 }
 
-const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
+const buildContactEmailHtml = ({ name, ticketId, supportType, message, showViewRequestBtn = true }) => {
     const safeName = escapeHtml(name);
     const safeTicketId = escapeHtml(ticketId);
     const safeSupportType = escapeHtml(supportType);
     const safeMessage = escapeHtml(message);
+    const ctaHtml = showViewRequestBtn
+        ? `<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tr>
+                                                    <td align="left">
+                                                        <a href="https://www.vnbusarchive.io.vn/profile" target="_blank" class="cta-btn" style="display:inline-block; padding:11px 22px; background-color:#e4e4e7; background-image:linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(212,212,216,0.84) 100%); color:#18181b; font-size:13px; font-weight:600; text-decoration:none; border-radius:10px; border:1px solid rgba(255,255,255,0.88); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(0,0,0,0.4); letter-spacing:-0.01em;">
+                                                            Xem yêu cầu của bạn
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </table>`
+        : '';
     return `<!DOCTYPE html>
 <html lang="vi" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -124,19 +135,11 @@ const buildContactEmailHtml = ({ name, ticketId, supportType, message }) => {
                                                 </p>
                                             </div>
 
-                                            <p style="margin:0 0 20px 0; font-size:12px; line-height:1.65; color:#a1a1aa;">
+                                            <p style="margin:0${showViewRequestBtn ? ' 0 20px 0' : ''}; font-size:12px; line-height:1.65; color:#a1a1aa;">
                                                 Các yêu cầu đơn giản có thể sẽ không nhận được email phản hồi riêng, nhưng đội ngũ vẫn tiến hành tiếp nhận và xử lý đầy đủ như thông thường.
                                             </p>
 
-                                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                <tr>
-                                                    <td align="left">
-                                                        <a href="https://www.vnbusarchive.io.vn/profile" target="_blank" class="cta-btn" style="display:inline-block; padding:11px 22px; background-color:#e4e4e7; background-image:linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(212,212,216,0.84) 100%); color:#18181b; font-size:13px; font-weight:600; text-decoration:none; border-radius:10px; border:1px solid rgba(255,255,255,0.88); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(0,0,0,0.4); letter-spacing:-0.01em;">
-                                                            Xem yêu cầu của bạn
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                            ${ctaHtml}
                                         </td>
                                     </tr>
                                     <tr>
@@ -605,8 +608,11 @@ async function handleContactSubmit(request, env, body) {
     const config = Object.prototype.hasOwnProperty.call(TOPIC_CONFIG, topic) ? TOPIC_CONFIG[topic] : TOPIC_CONFIG['other'];
 
     // 3. Xây dựng nội dung RAW chuẩn thứ tự người dùng nhập trên form (Có in đậm tiêu đề và xuống dòng dễ nhìn)
+    const isAccountEmail = Boolean(authUser && contactMethod === 'account_email' && authUser.email);
     const ticketId = generateTicketId();
-    const requesterStr = userId ? `${userName}/${userId}` : `${userName}`;
+    const requesterStr = isAccountEmail
+        ? `${userName}/${userId}`
+        : (authUser ? 'Ẩn danh (Email tùy chỉnh)' : `${userName}`);
     let rawText = `**ID Yêu Cầu:** #${ticketId}\n**Người yêu cầu:**\n${requesterStr}\n\n`;
     rawText += `**1. Chủ đề cần hỗ trợ \\***\n${config.title}\n\n`;
 
@@ -689,7 +695,7 @@ async function handleContactSubmit(request, env, body) {
         timestamp: new Date().toISOString()
     };
 
-    const emailTarget = (authUser && contactMethod === 'account_email' && authUser.email) ? authUser.email : contactInfo;
+    const emailTarget = isAccountEmail ? authUser.email : contactInfo;
     if (!emailTarget || !EMAIL_RE.test(emailTarget)) {
         return jsonRes({
             error: 'Địa chỉ email nhận phản hồi không hợp lệ. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại email và thử lại.',
@@ -740,6 +746,7 @@ async function handleContactSubmit(request, env, body) {
         }, 503);
     }
 
+    let sentEmailId = null;
     try {
         const resend = new Resend(env.RESEND_API_KEY);
         let userMsg = description || '';
@@ -762,10 +769,11 @@ async function handleContactSubmit(request, env, body) {
         if (originalWork) userMsg += `\n\nMinh chứng / Tác phẩm gốc: ${originalWork}`;
 
         const emailHtml = buildContactEmailHtml({
-            name: authUser ? authUser.verifiedUsername : 'bạn',
+            name: isAccountEmail ? authUser.verifiedUsername : 'bạn',
             ticketId: `#${ticketId}`,
             supportType: config.title,
-            message: userMsg.slice(0, 3000)
+            message: userMsg.slice(0, 3000),
+            showViewRequestBtn: isAccountEmail
         });
 
         const emailRes = await resend.emails.send({
@@ -783,6 +791,7 @@ async function handleContactSubmit(request, env, body) {
                 emailFailed: true
             }, 422);
         }
+        sentEmailId = emailRes.data.id;
     } catch (emailErr) {
         console.error('Lỗi khởi tạo/gửi Resend email (tự động hủy yêu cầu):', emailErr?.message || emailErr);
         await rollbackDiscordMessage();
@@ -792,13 +801,15 @@ async function handleContactSubmit(request, env, body) {
         }, 422);
     }
 
-    // 6. Persist support/report ticket into edit_requests only after both Discord & Resend succeed
+    // 6. Persist support/report ticket into edit_requests only after both Discord & Resend succeed.
+    // Privacy rule: if user did NOT choose account_email, requester_id is stored as null so it is NEVER
+    // linked to or visible in their /profile ("Yêu cầu của bạn"), while still available to Managers & webhook rollback.
     if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
         try {
             const sbTicketAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
             await sbTicketAdmin.from('edit_requests').insert({
                 license_plate: 'SUPPORT_TICKET',
-                requester_id: authUser ? authUser.id : null,
+                requester_id: isAccountEmail ? authUser.id : null,
                 status: 'pending',
                 new_data: {
                     request_type: 'support_ticket',
@@ -815,8 +826,11 @@ async function handleContactSubmit(request, env, body) {
                     policy_content: body.policyContent ? String(body.policyContent).slice(0, 500) : null,
                     contact_method: contactMethod ? String(contactMethod).slice(0, 40) : null,
                     contact_info: contactInfo ? String(contactInfo).slice(0, 200) : null,
-                    sender_name: authUser ? authUser.verifiedUsername : 'Khách (Guest)',
-                    sender_email: emailTarget
+                    sender_name: isAccountEmail ? authUser.verifiedUsername : (authUser ? 'Ẩn danh (Email tùy chỉnh)' : 'Khách (Guest)'),
+                    sender_email: emailTarget,
+                    resend_email_id: sentEmailId,
+                    discord_message_id: discordMsgId,
+                    discord_channel_id: reportChannelId
                 }
             });
         } catch (dbTicketErr) {

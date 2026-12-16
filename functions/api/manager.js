@@ -13,7 +13,7 @@ import {
     INTERNAL_SB_OPTS
 } from '../../src/api-security.js';
 
-const buildTicketStatusEmailHtml = ({ name, ticketId, supportType, status, reply }) => {
+const buildTicketStatusEmailHtml = ({ name, ticketId, supportType, status, reply, showViewRequestBtn = true }) => {
     const isApproved = status === 'approved';
     const safeName = escapeHtml(name || 'bạn');
     const safeTicketId = escapeHtml(ticketId || '');
@@ -37,6 +37,18 @@ const buildTicketStatusEmailHtml = ({ name, ticketId, supportType, status, reply
                 <p style="margin:0 0 6px 0; font-size:11px; font-weight:700; color:#fecaca;">Phản hồi từ Ban Quản trị</p>
                 <p style="margin:0; font-size:13px; line-height:1.65; color:#fecaca; white-space:pre-wrap; word-break:break-word;">${safeReply}</p>
             </div>`)
+        : '';
+
+    const ctaHtml = showViewRequestBtn
+        ? `<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tr>
+                                                    <td align="left">
+                                                        <a href="https://www.vnbusarchive.io.vn/profile" target="_blank" class="cta-btn" style="display:inline-block; padding:11px 22px; background-color:#e4e4e7; background-image:linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(212,212,216,0.84) 100%); color:#18181b; font-size:13px; font-weight:600; text-decoration:none; border-radius:10px; border:1px solid rgba(255,255,255,0.88); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(0,0,0,0.4); letter-spacing:-0.01em;">
+                                                            Xem yêu cầu của bạn
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </table>`
         : '';
 
     return `<!DOCTYPE html>
@@ -107,15 +119,7 @@ const buildTicketStatusEmailHtml = ({ name, ticketId, supportType, status, reply
                                                 </table>
                                             </div>
                                             ${replyBoxHtml}
-                                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
-                                                <tr>
-                                                    <td align="left">
-                                                        <a href="https://www.vnbusarchive.io.vn/profile" target="_blank" class="cta-btn" style="display:inline-block; padding:11px 22px; background-color:#e4e4e7; background-image:linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(212,212,216,0.84) 100%); color:#18181b; font-size:13px; font-weight:600; text-decoration:none; border-radius:10px; border:1px solid rgba(255,255,255,0.88); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 1px 2px rgba(0,0,0,0.4); letter-spacing:-0.01em;">
-                                                            Xem yêu cầu của bạn
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                            ${ctaHtml}
                                         </td>
                                     </tr>
                                     <tr>
@@ -302,7 +306,7 @@ export async function onRequest(context) {
             }
             const { data: existing, error: fetchErr } = await supabaseAdmin
                 .from('edit_requests')
-                .select('id, license_plate, new_data')
+                .select('id, requester_id, license_plate, new_data')
                 .eq('id', ticketDbId)
                 .maybeSingle();
             if (fetchErr || !existing || existing.license_plate !== 'SUPPORT_TICKET') {
@@ -338,12 +342,14 @@ export async function onRequest(context) {
                 try {
                     const resend = new Resend(env.RESEND_API_KEY);
                     const tidLabel = mergedData.ticket_id ? `#${mergedData.ticket_id}` : `#${ticketDbId}`;
+                    const showViewRequestBtn = Boolean(existing.requester_id && mergedData.contact_method === 'account_email');
                     const emailHtml = buildTicketStatusEmailHtml({
-                        name: mergedData.sender_name || 'bạn',
+                        name: showViewRequestBtn ? (mergedData.sender_name || 'bạn') : 'bạn',
                         ticketId: tidLabel,
                         supportType: mergedData.support_type || 'Hỗ trợ',
                         status: nextStatus,
-                        reply: managerReply
+                        reply: managerReply,
+                        showViewRequestBtn
                     });
                     const subjectStr = nextStatus === 'approved'
                         ? `[Ticket ${tidLabel}] Yêu cầu của bạn đã được xử lý - VNBUSARCHIVE`
