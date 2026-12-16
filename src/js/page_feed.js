@@ -1569,6 +1569,7 @@ Object.assign(window.app, {
                     if (infoTypeDisplay) infoTypeDisplay.innerHTML = _dotsSm;
                     const infoNoteDisplay = document.getElementById('info-note-display');
                     if (infoNoteDisplay) infoNoteDisplay.innerHTML = _dotsSm;
+                    if (app.beta && app.beta.syncPhotoDetailNote) app.beta.syncPhotoDetailNote('', true);
                     const infoDateEl = document.getElementById('info-date');
                     if (infoDateEl) {
                         infoDateEl.value = '';
@@ -2018,6 +2019,7 @@ Object.assign(window.app, {
                                 elInfoNoteDisplay.innerText = '---';
                             }
                         }
+                        if (app.beta && app.beta.syncPhotoDetailNote) app.beta.syncPhotoDetailNote(photo.note || '');
                     }
                     const trInfoDate = document.getElementById('tr-info-date');
                     if (elInfoDate) {

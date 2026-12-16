@@ -5224,19 +5224,59 @@ window.app.beta = {
         const commentSec = document.getElementById('comment-section');
         if (!grid || !leftCol || !rightCol || !heroCard || !infoCard || !metaCard) return;
 
-        // 1. Promote title above the 2-column layout
-        if (titleWrap && titleWrap.parentElement !== detail) {
-            detail.insertBefore(titleWrap, grid);
+        // 1. YouTube-style: place Title + Photo Note directly under the Photo (left column), followed by Creator & Actions strip
+        if (titleWrap) {
+            heroCard.insertAdjacentElement('afterend', titleWrap);
+            titleWrap.insertAdjacentElement('afterend', metaCard);
+        } else {
+            heroCard.insertAdjacentElement('afterend', metaCard);
         }
-        // 2. Place compact Creator + Stats + Actions strip directly under the photo (left column)
-        heroCard.insertAdjacentElement('afterend', metaCard);
-        // 3. Place Vehicle Info at the very top of the sticky right inspector column (above EXIF)
+        // 2. Place Vehicle Info at the very top of the sticky right inspector column (above EXIF)
         if (exifCard) rightCol.insertBefore(infoCard, exifCard);
         else rightCol.appendChild(infoCard);
-        // 4. Place Comments inside the left column flow below History
+        // 3. Place Comments inside the left column flow below History
         if (commentSec) leftCol.appendChild(commentSec);
 
         detail.dataset.vnbDetailArranged = '1';
+        this.syncPhotoDetailNote();
+    },
+
+    syncPhotoDetailNote: function (rawNote, forceReset = false) {
+        if (!this.has('photo_detail_redesign')) return;
+        const noteHero = document.getElementById('detail-note-hero');
+        const noteRow = document.getElementById('tr-info-note');
+        const isEditing = !!(app.edit && app.edit.isEditing);
+
+        if (isEditing) {
+            if (noteRow) noteRow.classList.remove('hidden');
+            if (noteHero) noteHero.classList.add('hidden');
+            return;
+        }
+
+        if (noteRow) noteRow.classList.add('hidden');
+        if (!noteHero) return;
+
+        if (forceReset) {
+            noteHero.innerHTML = '';
+            noteHero.classList.add('hidden');
+            return;
+        }
+
+        let val = rawNote;
+        if (val === undefined) {
+            const noteInput = document.getElementById('info-note');
+            val = noteInput ? noteInput.value : '';
+        }
+        const trimmed = String(val || '').trim();
+        if (!trimmed || trimmed === '---' || trimmed.toLowerCase() === 'n/a') {
+            noteHero.innerHTML = '';
+            noteHero.classList.add('hidden');
+        } else {
+            noteHero.innerHTML = app.utils && app.utils.linkify
+                ? app.utils.linkify(app.utils.escapeAttr(trimmed))
+                : app.utils.escapeHtml(trimmed);
+            noteHero.classList.remove('hidden');
+        }
     },
 
     renderProfileAlert: function (isOwnProfile, profile) {

@@ -1313,6 +1313,7 @@ Object.assign(window.app, {
                             btnSave.innerText = "Lưu thông tin";
                         }
                         app.utils.checkRouteStatus(document.getElementById('info-route').value, 'info-operator', 'info-operator-row');
+                        if (app.beta && app.beta.syncPhotoDetailNote) app.beta.syncPhotoDetailNote();
                     } else {
                         app.edit.cancel();
                     }
@@ -1361,6 +1362,7 @@ Object.assign(window.app, {
                     document.getElementById('edit-actions').classList.remove('flex');
                     document.getElementById('edit-mode-notice').classList.add('hidden');
                     app.edit.isEditing = false;
+                    if (app.beta && app.beta.syncPhotoDetailNote) app.beta.syncPhotoDetailNote();
                 },
                 submitInline: async (e) => {
                     e.preventDefault();

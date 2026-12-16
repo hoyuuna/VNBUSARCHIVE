@@ -1064,13 +1064,15 @@ html.vnb-feat-detailed_stats_banner #achievement-content { max-width: 440px !imp
 
 /* 22. Beta: Photo Detail Page Redesign (photo_detail_redesign) */
 html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap {
-    margin-bottom: 1rem !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding: 0 0.125rem;
 }
 html.vnb-feat-photo_detail_redesign #detail #detail-title {
     text-transform: none !important;
-    font-size: clamp(1.25rem, 2.2vw, 1.65rem) !important;
+    font-size: clamp(1.2rem, 2.1vw, 1.55rem) !important;
     letter-spacing: -0.025em !important;
-    line-height: 1.25 !important;
+    line-height: 1.3 !important;
 }
 /* Strict uniform 12px (--radius-md) across EVERY detail card */
 html.vnb-feat-photo_detail_redesign #detail .detail-hero-card,
@@ -1094,15 +1096,21 @@ html.vnb-feat-photo_detail_redesign #detail .detail-right-col {
     display: contents !important;
 }
 html.vnb-feat-photo_detail_redesign #detail .detail-hero-card { order: 1; padding: 0 !important; overflow: hidden !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-meta-card { order: 2; padding: 0.85rem 1rem !important; }
-html.vnb-feat-photo_detail_redesign #detail #photo-progress-tracker { order: 3; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail #denial-delete-warning-box { order: 4; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail #denial-improvement-box { order: 5; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail #denial-discord-box { order: 6; margin: 0 !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card { order: 7; padding: 1rem 1.15rem !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card { order: 8; padding: 1rem 1.15rem !important; }
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card { order: 9; padding: 1rem 1.15rem !important; }
-html.vnb-feat-photo_detail_redesign #detail #comment-section { order: 10; }
+html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap { order: 2; }
+html.vnb-feat-photo_detail_redesign #detail .detail-meta-card { order: 3; padding: 0.85rem 1rem !important; }
+html.vnb-feat-photo_detail_redesign #detail #photo-progress-tracker { order: 4; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail #denial-delete-warning-box { order: 5; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail #denial-improvement-box { order: 6; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail #denial-discord-box { order: 7; margin: 0 !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card { order: 8; padding: 1rem 1.15rem !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-exif-card { order: 9; padding: 1rem 1.15rem !important; }
+html.vnb-feat-photo_detail_redesign #detail .detail-history-card { order: 10; padding: 1rem 1.15rem !important; }
+html.vnb-feat-photo_detail_redesign #detail #comment-section { order: 11; }
+
+/* Remove stray bottom border on Vị trí chụp row when Ghi chú ảnh row is hidden in View mode */
+html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table tr:has(+ #tr-info-note.hidden) td {
+    border-bottom: none !important;
+}
 
 /* Desktop (>=1024px): True independent 2-column layout (Zero vertical voids!) */
 @media (min-width: 1024px) {
@@ -1133,6 +1141,7 @@ html.vnb-feat-photo_detail_redesign #detail #comment-section { order: 10; }
         margin-top: 0 !important;
     }
     html.vnb-feat-photo_detail_redesign #detail .detail-hero-card,
+    html.vnb-feat-photo_detail_redesign #detail #detail-title-wrap,
     html.vnb-feat-photo_detail_redesign #detail .detail-meta-card,
     html.vnb-feat-photo_detail_redesign #detail .detail-info-card,
     html.vnb-feat-photo_detail_redesign #detail .detail-exif-card,
