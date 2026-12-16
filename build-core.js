@@ -61,9 +61,21 @@ try {
 
         // Hash nội dung bundle -> tên file bất biến. CDN bỏ qua query string (?v=) khi cache
         // nên phải đổi hẳn path để không bao giờ phục vụ JS cũ.
-        const bundleHash = require('crypto').createHash('sha256').update(combinedJs).digest('hex').slice(0, 12);
+        const crypto = require('crypto');
+        const bundleHash = crypto.createHash('sha256').update(combinedJs).digest('hex').slice(0, 12);
         const bundleName = `app.${bundleHash}.js`;
         const publicDir = path.join(__dirname, 'public');
+
+        // Hash tổng hợp (JS + HTML + CSS) để định danh phiên bản phát hành (dùng cho hệ thống Beta auto-resume)
+        const releaseHasher = crypto.createHash('sha256').update(combinedJs).update(content);
+        [
+            path.join(__dirname, 'src', 'theme-base.css'),
+            path.join(publicDir, 'css', 'light.css'),
+            path.join(publicDir, 'css', 'dark.css')
+        ].forEach(p => {
+            if (fs.existsSync(p)) releaseHasher.update(fs.readFileSync(p, 'utf8'));
+        });
+        const releaseHash = releaseHasher.digest('hex').slice(0, 12);
 
         // Lưu bundle với tên có hash nội dung
         fs.writeFileSync(path.join(publicDir, bundleName), combinedJs);
@@ -94,8 +106,9 @@ try {
         const scriptTag = `<script defer src="/${bundleName}" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>`;
         let finalHtml = content.replace('</body>', `${scriptTag}\n</body>`);
 
-        // Thay thế BUILD_VERSION_PLACEHOLDER trong link CSS theme
+        // Thay thế BUILD_VERSION_PLACEHOLDER trong link CSS theme và BUILD_HASH_PLACEHOLDER cho Beta release
         finalHtml = finalHtml.replace(/BUILD_VERSION_PLACEHOLDER/g, String(cacheBust));
+        finalHtml = finalHtml.replace(/BUILD_HASH_PLACEHOLDER/g, releaseHash);
 
         // Lưu trực tiếp nội dung sang public/index.html
         const indexHtmlPath = path.join(__dirname, 'public', 'index.html');

@@ -10,7 +10,22 @@
 <html lang="vi">
 
 <head>
-    <script>window.app = window.app || {};</script>
+    <script>
+        window.app = window.app || {};
+        window.__VNBA_BUILD_HASH__ = 'BUILD_HASH_PLACEHOLDER';
+        (function () {
+            try {
+                if (localStorage.getItem('vnb_beta_member') === '1') {
+                    var paused = localStorage.getItem('vnb_beta_paused_build') || '';
+                    if (paused !== window.__VNBA_BUILD_HASH__) {
+                        if (paused) localStorage.removeItem('vnb_beta_paused_build');
+                        document.documentElement.classList.add('vnb-beta');
+                        document.documentElement.dataset.betaActive = 'true';
+                    }
+                }
+            } catch (e) {}
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>VNBUSARCHIVE</title>
@@ -2977,6 +2992,14 @@ html.theme-dark .ct-icon {
 
 
                     <label class="flex items-start gap-2 cursor-pointer group">
+                        <input type="checkbox" id="subrole-cb-beta" class="mt-0.5 cursor-pointer accent-black w-4 h-4">
+                        <div>
+                            <span class="text-sm font-bold text-foreground group-hover:text-foreground transition">Beta Tester (beta)</span>
+                            <p class="text-[10px] text-muted-foreground">Tham gia chương trình thử nghiệm tính năng mới (chỉ cấp thủ công).</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-2 cursor-pointer group">
                         <input type="checkbox" id="subrole-cb-vvcc" class="mt-0.5 cursor-pointer accent-black w-4 h-4" onchange="document.getElementById('subrole-vvcc-link-wrapper').classList.toggle('hidden', !this.checked)">
                         <div>
                             <span class="text-sm font-bold text-foreground group-hover:text-foreground transition">VVCC</span>
@@ -5931,6 +5954,7 @@ html.theme-dark .ct-icon {
                         </div>
                     </div>
                     <div class="w-full lg:w-3/4 space-y-6">
+                        <div id="profile-beta-alert-container" class="hidden"></div>
 
 
                         <!-- CARD RIÊNG BIỆT CHO THỐNG KÊ & HOẠT ĐỘNG (ẨN VỚI KHÁCH) -->

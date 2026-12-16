@@ -4836,7 +4836,9 @@ cleanupState: () => {
                             }, { onConflict: 'id', ignoreDuplicates: true });
                             app.username = finalName;
                             app.role = 'user';
+                            app.subroles = [];
                             app.preference.current = localPref;
+                            if (app.beta && app.beta.syncFromProfile) app.beta.syncFromProfile(null);
                         } else if (!profile.username) {
                             // Row exists but username is missing: ONLY update username, never touch avatar_url or preferences
                             await window.sb.from('profiles').update({ username: finalName }).eq('id', user.id);
@@ -4844,10 +4846,12 @@ cleanupState: () => {
                             app.role = profile.role || 'user';
                             app.subroles = profile.subroles || [];
                             app.preference.current = (profile.preferences && profile.preferences.type) || localPref;
+                            if (app.beta && app.beta.syncFromProfile) app.beta.syncFromProfile(profile);
                         } else {
                             app.username = profile.username;
                             app.role = profile.role || 'user';
                             app.subroles = profile.subroles || [];
+                            if (app.beta && app.beta.syncFromProfile) app.beta.syncFromProfile(profile);
                             if (app.role === 'manager') {
                                 sessionStorage.setItem('VNBA_SESS_AUTH', 'active');
                             } else {
@@ -4950,6 +4954,8 @@ dropdown.innerHTML = `
                     app.username = 'Guest';
                     app.avatarUrl = null;
                     app.role = 'user';
+                    app.subroles = [];
+                    if (app.beta && app.beta.reset) app.beta.reset();
 dropdown.innerHTML = `
                          <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>Đăng nhập</span></a>
                          <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-user-plus"></i><span>Tạo tài khoản</span></a>
@@ -5014,3 +5020,334 @@ setTimeout(app.utils.updateUptime, 500);
 if (window.app && window.app.ui && window.app.ui.initSliderEditableBadges) {
     window.app.ui.initSliderEditableBadges();
 }
+
+// ==========================================
+// BETA PROGRAM & UNIVERSAL FEATURE GATING
+// ==========================================
+window.app.beta = {
+    buildVersion: (typeof window !== 'undefined' && window.__VNBA_BUILD_HASH__ && window.__VNBA_BUILD_HASH__ !== 'BUILD_HASH_PLACEHOLDER')
+        ? window.__VNBA_BUILD_HASH__
+        : 'dev',
+
+    // Đăng ký trạng thái các tính năng / giao diện thử nghiệm tại đây:
+    //   'beta'   : Chỉ người dùng beta (đang ở bản thử nghiệm) mới thấy & dùng được.
+    //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
+    //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
+    features: {},
+
+    _isMember: false,
+    _pausedBuild: null,
+
+    init: function () {
+        try {
+            this._isMember = localStorage.getItem('vnb_beta_member') === '1';
+            const savedPaused = localStorage.getItem('vnb_beta_paused_build') || null;
+            if (savedPaused && savedPaused !== this.buildVersion) {
+                localStorage.removeItem('vnb_beta_paused_build');
+                this._pausedBuild = null;
+            } else {
+                this._pausedBuild = savedPaused;
+            }
+        } catch (e) {
+            this._isMember = false;
+            this._pausedBuild = null;
+        }
+        this.syncDOM();
+    },
+
+    isMember: function () {
+        return !!this._isMember;
+    },
+
+    isPaused: function () {
+        return !!(this._isMember && this._pausedBuild && this._pausedBuild === this.buildVersion);
+    },
+
+    isActive: function () {
+        return !!(this._isMember && !this.isPaused());
+    },
+
+    has: function (featureKey) {
+        if (!featureKey) return this.isActive();
+        const mode = this.features[featureKey];
+        if (mode === 'stable') return true;
+        if (mode === 'off') return false;
+        return this.isActive();
+    },
+
+    syncFromProfile: function (profile) {
+        const subroles = Array.isArray(profile?.subroles) ? profile.subroles : [];
+        const isMember = subroles.includes('beta');
+        const dbPaused = (profile && profile.preferences && typeof profile.preferences.beta_paused_build === 'string')
+            ? profile.preferences.beta_paused_build
+            : null;
+
+        this._isMember = isMember;
+
+        if (!isMember) {
+            this._pausedBuild = null;
+            try {
+                localStorage.removeItem('vnb_beta_member');
+                localStorage.removeItem('vnb_beta_paused_build');
+            } catch (e) {}
+            this.syncDOM();
+            return;
+        }
+
+        // Nếu có bản cập nhật mới -> tự động hủy trạng thái tạm quay về bản ổn định
+        if (dbPaused && dbPaused !== this.buildVersion) {
+            this._pausedBuild = null;
+            try {
+                localStorage.setItem('vnb_beta_member', '1');
+                localStorage.removeItem('vnb_beta_paused_build');
+            } catch (e) {}
+            // Dọn cờ cũ trên server chạy ngầm
+            this._clearStalePauseOnServer();
+        } else {
+            this._pausedBuild = dbPaused;
+            try {
+                localStorage.setItem('vnb_beta_member', '1');
+                if (dbPaused) localStorage.setItem('vnb_beta_paused_build', dbPaused);
+                else localStorage.removeItem('vnb_beta_paused_build');
+            } catch (e) {}
+        }
+
+        this.syncDOM();
+    },
+
+    _clearStalePauseOnServer: async function () {
+        try {
+            const { data: { session } } = await window.sb.auth.getSession();
+            if (!session?.access_token) return;
+            await fetch('/api/beta', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({ action: 'set_channel', pausedBuild: null })
+            });
+        } catch (e) {}
+    },
+
+    reset: function () {
+        this._isMember = false;
+        this._pausedBuild = null;
+        try {
+            localStorage.removeItem('vnb_beta_member');
+            localStorage.removeItem('vnb_beta_paused_build');
+        } catch (e) {}
+        this.syncDOM();
+    },
+
+    syncDOM: function (root) {
+        const docEl = document.documentElement;
+        const active = this.isActive();
+
+        if (docEl) {
+            docEl.classList.toggle('vnb-beta', active);
+            if (active) docEl.dataset.betaActive = 'true';
+            else delete docEl.dataset.betaActive;
+
+            const featureKeys = Object.keys(this.features);
+            for (let i = 0; i < featureKeys.length; i++) {
+                const k = featureKeys[i];
+                docEl.classList.toggle('vnb-feat-' + k, this.has(k));
+            }
+        }
+
+        const scope = root || document;
+        if (scope && scope.querySelectorAll) {
+            const betaEls = scope.querySelectorAll('[data-beta]');
+            for (let i = 0; i < betaEls.length; i++) {
+                const el = betaEls[i];
+                const key = (el.getAttribute('data-beta') || '').trim();
+                if (this.has(key)) {
+                    el.setAttribute('data-beta-visible', 'true');
+                    el.removeAttribute('data-beta-hidden');
+                } else {
+                    el.removeAttribute('data-beta-visible');
+                    el.setAttribute('data-beta-hidden', 'true');
+                }
+            }
+
+            const fallbackEls = scope.querySelectorAll('[data-beta-fallback]');
+            for (let i = 0; i < fallbackEls.length; i++) {
+                const el = fallbackEls[i];
+                const key = (el.getAttribute('data-beta-fallback') || '').trim();
+                if (this.has(key)) {
+                    el.setAttribute('data-beta-hidden', 'true');
+                } else {
+                    el.setAttribute('data-beta-hidden', 'false');
+                }
+            }
+        }
+
+        try {
+            window.dispatchEvent(new CustomEvent('vnb:beta-changed', {
+                detail: {
+                    isMember: this.isMember(),
+                    isActive: active,
+                    isPaused: this.isPaused(),
+                    buildVersion: this.buildVersion
+                }
+            }));
+        } catch (e) {}
+    },
+
+    renderProfileAlert: function (isOwnProfile, profile) {
+        const container = document.getElementById('profile-beta-alert-container');
+        if (!container) return;
+
+        if (!isOwnProfile || !profile) {
+            container.innerHTML = '';
+            container.classList.add('hidden');
+            return;
+        }
+
+        this.syncFromProfile(profile);
+
+        if (!this.isMember()) {
+            container.innerHTML = '';
+            container.classList.add('hidden');
+            return;
+        }
+
+        const paused = this.isPaused();
+        const bodyHtml = paused
+            ? `Bạn đang tạm thời sử dụng phiên bản ổn định mới nhất của VNBUSARCHIVE. Bản cập nhật thử nghiệm tiếp theo vẫn sẽ được áp dụng tự động, hoặc bạn có thể quay lại bản thử nghiệm bất cứ lúc nào. Nếu gặp sự cố trước đó, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">github.com/hoyuuna/VNBUSARCHIVE/issues</a>.`
+            : `Bạn đang tham gia chương trình thử nghiệm của VNBUSARCHIVE. Bạn sẽ được trải nghiệm sớm các tính năng mới nhất nhưng cũng có thể gặp lỗi trong quá trình sử dụng. Nếu phát hiện sự cố, vui lòng báo cáo tại <a href="https://github.com/hoyuuna/VNBUSARCHIVE/issues" target="_blank" rel="noopener noreferrer" class="font-bold underline">github.com/hoyuuna/VNBUSARCHIVE/issues</a>. Nếu lỗi ảnh hưởng đến việc sử dụng, bạn có thể bấm nút bên dưới để tạm thời quay về phiên bản ổn định mới nhất (bản cập nhật tiếp theo vẫn sẽ được áp dụng tự động).`;
+
+        const toggleBtnHtml = paused
+            ? `<button type="button" id="btn-beta-toggle-channel" onclick="app.beta.toggleChannel(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-amber-500 text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-flask"></i> Quay lại bản thử nghiệm</button>`
+            : `<button type="button" id="btn-beta-toggle-channel" onclick="app.beta.toggleChannel(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-border text-foreground text-xs font-bold rounded-md transition"><i class="fa-solid fa-rotate-left"></i> Quay lại bản ổn định</button>`;
+
+        container.innerHTML = `
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 flex items-start gap-3 shadow-sm">
+                <i class="fa-solid fa-flask text-amber-600 mt-0.5 text-base shrink-0"></i>
+                <div class="flex-1 min-w-0">
+                    <h4 class="font-bold text-sm text-amber-900 tracking-wide">Bạn là người dùng thử nghiệm</h4>
+                    <p class="text-xs text-amber-900 mt-1 leading-relaxed">${bodyHtml}</p>
+                    <div class="flex flex-wrap items-center gap-1 mt-3">
+                        ${toggleBtnHtml}
+                        <button type="button" id="btn-beta-leave" onclick="app.beta.leaveProgram(this)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-red-600 text-white text-xs font-bold rounded-md transition">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Rời chương trình
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.classList.remove('hidden');
+    },
+
+    toggleChannel: async function (btnEl) {
+        if (!this.isMember()) return;
+        const willResumeBeta = this.isPaused();
+        const nextPausedBuild = willResumeBeta ? null : this.buildVersion;
+        const origHtml = btnEl ? btnEl.innerHTML : '';
+
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang chuyển...';
+        }
+
+        try {
+            const { data: { session } } = await window.sb.auth.getSession();
+            if (!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+
+            const res = await fetch('/api/beta', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${session.access_token}`
+                },
+                body: JSON.stringify({ action: 'set_channel', pausedBuild: nextPausedBuild })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Không thể thay đổi phiên bản.');
+            }
+
+            this._pausedBuild = nextPausedBuild;
+            try {
+                if (nextPausedBuild) localStorage.setItem('vnb_beta_paused_build', nextPausedBuild);
+                else localStorage.removeItem('vnb_beta_paused_build');
+            } catch (e) {}
+
+            this.syncDOM();
+            if (app.toast && app.toast.show) {
+                app.toast.show(
+                    'success',
+                    'Đã chuyển phiên bản',
+                    willResumeBeta ? 'Đang tải lại bản thử nghiệm...' : 'Đang tải lại bản ổn định mới nhất...'
+                );
+            }
+            setTimeout(() => window.location.reload(), 350);
+        } catch (err) {
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+            app.ui.showAlert('Lỗi: ' + (err.message || 'Không thể thực hiện yêu cầu.'));
+        }
+    },
+
+    leaveProgram: function (btnEl) {
+        if (!this.isMember()) return;
+        app.ui.showAlert(
+            `<div class="text-left space-y-2">
+                <p class="text-sm text-foreground">Bạn có chắc chắn muốn <b>rời chương trình thử nghiệm</b> không?</p>
+                <p class="text-xs text-muted-foreground leading-relaxed">Tài khoản của bạn sẽ trở về phiên bản ổn định chính thức và không thể tự tham gia lại trên giao diện (nếu muốn quay lại sau này, bạn sẽ cần liên hệ đăng ký thủ công).</p>
+            </div>`,
+            async () => {
+                const origHtml = btnEl ? btnEl.innerHTML : '';
+                if (btnEl) {
+                    btnEl.disabled = true;
+                    btnEl.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...';
+                }
+                try {
+                    const { data: { session } } = await window.sb.auth.getSession();
+                    if (!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+
+                    const res = await fetch('/api/beta', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${session.access_token}`
+                        },
+                        body: JSON.stringify({ action: 'leave' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        throw new Error(data.error || 'Không thể rời chương trình thử nghiệm.');
+                    }
+
+                    if (Array.isArray(app.subroles)) {
+                        app.subroles = app.subroles.filter(r => r !== 'beta');
+                    }
+                    this.reset();
+                    app.ui.showAlert(
+                        'Bạn đã rời chương trình thử nghiệm thành công. Trang sẽ được tải lại ở phiên bản ổn định.',
+                        () => { window.location.reload(); },
+                        null,
+                        { title: 'Đã rời chương trình', btnOkText: 'Tải lại trang' }
+                    );
+                } catch (err) {
+                    if (btnEl) {
+                        btnEl.disabled = false;
+                        btnEl.innerHTML = origHtml;
+                    }
+                    app.ui.showAlert('Lỗi: ' + (err.message || 'Không thể thực hiện yêu cầu.'));
+                }
+            },
+            () => {},
+            {
+                title: 'Rời chương trình thử nghiệm',
+                iconHtml: '<i class="fa-solid fa-flask text-xl text-amber-500"></i>',
+                btnOkText: 'Rời chương trình',
+                btnCancelText: 'Hủy bỏ'
+            }
+        );
+    }
+};
+window.app.beta.init();

@@ -662,6 +662,7 @@ Object.assign(window.app, {
                     document.getElementById('btn-guest-login-wrapper')?.classList.remove('hidden');
 
                     document.getElementById('profile-auth-only-content')?.classList.add('hidden');
+                    document.getElementById('profile-beta-alert-container')?.classList.add('hidden');
                     document.getElementById('btn-profile-logout')?.classList.add('hidden');
                     document.getElementById('btn-profile-admin')?.classList.add('hidden');
                                         if (app.loadingBar && app.loadingBar.finish) app.loadingBar.finish();
@@ -692,6 +693,7 @@ Object.assign(window.app, {
                         return;
                     }
                     document.getElementById('acc-name').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    document.getElementById('profile-beta-alert-container')?.classList.add('hidden');
                     document.getElementById('acc-avatar-img').classList.add('hidden');
                     document.getElementById('acc-avatar-icon').classList.remove('hidden');
                     document.getElementById('profile-bio-content').innerHTML = '<span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span>';
@@ -758,6 +760,9 @@ Object.assign(window.app, {
                     avatarImg.classList.remove('hidden');
                     avatarIcon.classList.add('hidden');
                     const banAlertContainer = document.getElementById('profile-ban-alert-container');
+                    if (app.beta && app.beta.renderProfileAlert) {
+                        app.beta.renderProfileAlert(isOwnProfile && !isBannedUser, profile);
+                    }
                     if (banAlertContainer) {
                         if (isBannedUser) {
                             banAlertContainer.innerHTML = `

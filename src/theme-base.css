@@ -1045,3 +1045,10 @@ html.no-scroll, body.no-scroll { overflow: hidden !important; }
 .leaflet-popup-content-wrapper { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
 .leaflet-popup-tip-container, .leaflet-popup-tip { display: none !important; }
 .leaflet-popup-content { margin: 0 !important; line-height: normal !important; }
+
+/* 21. Beta Feature Gating System */
+html:not(.vnb-beta) [data-beta]:not([data-beta-visible="true"]),
+[data-beta-hidden="true"],
+html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
+    display: none !important;
+}
