@@ -1249,7 +1249,7 @@ html.vnb-feat-photo_detail_redesign #detail .detail-actions-group > button:not(.
     border-bottom-left-radius: 4px !important;
 }
 
-/* 3. Clean Editorial Spec Sheet (keeps crisp outer table border, removes noisy inner vertical lines, fixes vertical alignment) */
+/* 3. Photo detail card heading & button spacing */
 html.vnb-feat-photo_detail_redesign #detail .detail-info-card > h3,
 html.vnb-feat-photo_detail_redesign #detail .detail-exif-card > h3,
 html.vnb-feat-photo_detail_redesign #detail .detail-history-card > h3 {
@@ -1259,60 +1259,6 @@ html.vnb-feat-photo_detail_redesign #detail .detail-history-card > h3 {
     margin-bottom: 0.625rem !important;
     padding-left: 0.125rem !important;
 }
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card #inline-edit-form > div {
-    border: 1px solid var(--border) !important;
-    border-radius: var(--radius-sm) !important;
-    overflow: visible;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card #history-table-container {
-    border: 1px solid var(--border) !important;
-    border-radius: var(--radius-sm) !important;
-    overflow: hidden;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table {
-    border: 1px solid var(--border) !important;
-    border-radius: var(--radius-sm) !important;
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-    overflow: hidden;
-    background-color: var(--card) !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td {
-    background-color: transparent !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table {
-    border: none !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td {
-    border-right: none !important;
-    vertical-align: middle !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.label,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.label {
-    width: 38% !important;
-    padding: 12px 14px !important;
-    font-size: 0.75rem !important;
-    font-weight: 500 !important;
-    color: var(--muted-foreground) !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table td.value-cell,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table td.value-cell {
-    padding: 0 !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-info-card .info-table .info-input,
-html.vnb-feat-photo_detail_redesign #detail .detail-exif-card .info-table .info-input {
-    padding: 12px 14px !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th,
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table td {
-    border-right: none !important;
-    padding: 12px 14px !important;
-}
-html.vnb-feat-photo_detail_redesign #detail .detail-history-card .history-table th:first-child {
-    border-left: none !important;
-}
 html.vnb-feat-photo_detail_redesign #detail .detail-info-card #edit-trigger-container {
     margin-top: 0.75rem !important;
 }
@@ -1321,6 +1267,60 @@ html.vnb-feat-photo_detail_redesign #detail .detail-history-card #btn-edit-histo
     padding-top: 0.55rem !important;
     padding-bottom: 0.55rem !important;
     font-size: 0.75rem !important;
+}
+
+/* 23. Beta: Sitewide Clean Tables (clean_tables) — borderless center on key-value tables, vertical dividers kept on history-table */
+html.vnb-feat-clean_tables .info-table,
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table),
+html.vnb-feat-clean_tables .history-table {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    background-color: var(--card) !important;
+    box-shadow: none !important;
+}
+html.vnb-feat-clean_tables .info-table td,
+html.vnb-feat-clean_tables .info-table th,
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td,
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) th,
+html.vnb-feat-clean_tables .history-table td,
+html.vnb-feat-clean_tables .history-table th {
+    background-color: transparent !important;
+    vertical-align: middle !important;
+}
+/* Key-value tables (.info-table & .data-table): clean horizontal rows without center vertical divider */
+html.vnb-feat-clean_tables .info-table td:not(:last-child),
+html.vnb-feat-clean_tables .info-table th:not(:last-child),
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td:not(:last-child),
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) th:not(:last-child) {
+    border-right: none !important;
+}
+html.vnb-feat-clean_tables .info-table td.label,
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td.label {
+    padding: 12px 14px !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    color: var(--muted-foreground) !important;
+}
+html.vnb-feat-clean_tables .info-table td.value-cell {
+    padding: 0 !important;
+}
+html.vnb-feat-clean_tables .info-table .info-input {
+    padding: 12px 14px !important;
+}
+html.vnb-feat-clean_tables .data-table:not(.detail-stats-wrap .data-table) td.value {
+    padding: 12px 14px !important;
+}
+/* History tables (.history-table): keep crisp vertical column dividers for multi-column readability */
+html.vnb-feat-clean_tables .history-table th,
+html.vnb-feat-clean_tables .history-table td {
+    padding: 12px 14px !important;
+}
+html.vnb-feat-clean_tables .history-table th:not(:last-child),
+html.vnb-feat-clean_tables .history-table td:not(:last-child) {
+    border-right: 1px solid var(--border) !important;
+}
+html.vnb-feat-clean_tables .history-table th:first-child {
+    border-left: none !important;
 }
 
 /* 4. Mobile-first polish (<640px & <1024px): crisp photo height, 2x2 stats, full-width thumb-friendly buttons, un-trapped comment scroll */
