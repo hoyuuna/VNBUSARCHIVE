@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'd8fcfcdbac73';
+        window.__VNBA_BUILD_HASH__ = 'be89ddc5b18c';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -109,7 +109,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1797414248658" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1797414545130" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2017,7 +2017,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1797414248658" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1797414545130" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -4161,13 +4161,13 @@ html.theme-dark .ct-icon {
                     <span id="crumb-model" class="font-bold text-foreground truncate shrink min-w-0"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
                 </div>
 
-                <div class="flex flex-col lg:flex-row gap-6">
-                    <div class="w-full lg:w-2/3">
-                        <div class="mb-4">
+                <div class="detail-layout-grid flex flex-col lg:flex-row gap-6">
+                    <div class="detail-left-col w-full lg:w-2/3">
+                        <div id="detail-title-wrap" class="mb-4">
                             <h2 id="detail-title" class="text-2xl font-bold uppercase text-foreground tracking-tight"><span class="tracker-dots text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></h2>
                         </div>
 
-                        <div class="bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
+                        <div class="detail-hero-card bg-card p-1.5 border border-border shadow-sm mb-6 rounded-lg">
                             <!-- KHUNG ẢNH CHI TIẾT TỰ CO GIÃN THEO TỈ LỆ ẢNH -->
                             <div id="detail-img-wrapper" class="img-wrapper relative w-full min-h-[260px] bg-muted rounded-md overflow-hidden">
                                 <div class="img-spinner absolute inset-0 flex items-center justify-center text-muted-foreground">
@@ -4189,7 +4189,7 @@ html.theme-dark .ct-icon {
                             </div>
 
                             <div
-                                class="bg-card px-3 py-2 mt-1.5 flex justify-between items-center text-xs text-foreground border border-border rounded-md">
+                                class="detail-copyright-bar bg-card px-3 py-2 mt-1.5 flex justify-between items-center text-xs text-foreground border border-border rounded-md">
                                 <div id="detail-copyright"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
                                 <button onclick="app.views.loadContact()"
                                     class="text-muted-foreground hover:text-red-600 font-bold flex items-center gap-1 transition">
@@ -4245,7 +4245,7 @@ html.theme-dark .ct-icon {
                             </a>
                         </div>
 
-                        <div class="bg-card mb-6 relative border border-border shadow-sm rounded-xl p-2.5 pt-3.5 pb-2.5 md:p-3 md:pt-4 md:pb-3 overflow-visible">
+                        <div class="detail-info-card bg-card mb-6 relative border border-border shadow-sm rounded-xl p-2.5 pt-3.5 pb-2.5 md:p-3 md:pt-4 md:pb-3 overflow-visible">
                             <h3 class="font-bold text-xs text-foreground mb-2.5 px-1">Thông tin chi tiết</h3>
 
                             <div id="edit-mode-notice" class="hidden bg-amber-50 text-amber-800 text-xs p-3 border border-amber-200 rounded-lg mb-3">
@@ -4333,7 +4333,7 @@ html.theme-dark .ct-icon {
                             </form>
                         </div>
 
-                    <div class="bg-card mb-6 relative border border-border shadow-sm rounded-xl p-2.5 pt-3.5 pb-2.5 md:p-3 md:pt-4 md:pb-3 overflow-hidden">
+                    <div class="detail-history-card bg-card mb-6 relative border border-border shadow-sm rounded-xl p-2.5 pt-3.5 pb-2.5 md:p-3 md:pt-4 md:pb-3 overflow-hidden">
                         
                         <h3 class="font-bold text-xs text-foreground mb-2.5 px-1">Lịch sử hoạt động</h3>
 
@@ -4413,13 +4413,13 @@ html.theme-dark .ct-icon {
                     </div>
                     </div>
 
-                    <div class="w-full lg:w-1/3 space-y-4">
+                    <div class="detail-right-col w-full lg:w-1/3 space-y-4">
                         
                         <!-- BẢNG THÔNG TIN CƠ BẢN -->
-                        <div class="bg-card border border-border shadow-sm rounded-xl p-2.5 pt-3.5 md:p-3 md:pt-4">
-                            <h3 class="font-bold text-xs text-foreground mb-2.5 px-1">Thông tin</h3>
+                        <div class="detail-meta-card bg-card border border-border shadow-sm rounded-xl p-2.5 pt-3.5 md:p-3 md:pt-4">
+                            <h3 class="detail-meta-heading font-bold text-xs text-foreground mb-2.5 px-1">Thông tin</h3>
                             
-                            <div class="border border-border rounded-lg overflow-hidden bg-card">
+                            <div class="detail-stats-wrap border border-border rounded-lg overflow-hidden bg-card">
                                 <table class="data-table w-full">
                                     <tr>
                                         <td class="label">Người đăng</td>
@@ -4440,7 +4440,7 @@ html.theme-dark .ct-icon {
                                 </table>
                             </div>
                             
-                            <div class="mt-3 flex flex-col gap-1">
+                            <div class="detail-actions-group mt-3 flex flex-col gap-1">
                                 <button id="btn-download" onclick="app.photo.downloadImage(event)"
                                     class="w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm">
                                     <i class="fa-solid fa-download mr-1"></i> Tải hình ảnh
@@ -4465,7 +4465,7 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <!-- BẢNG THÔNG SỐ KỸ THUẬT -->
-                        <div class="bg-card border border-border shadow-sm rounded-xl p-2.5 pt-3.5 pb-2.5 md:p-3 md:pt-4 md:pb-3">
+                        <div class="detail-exif-card bg-card border border-border shadow-sm rounded-xl p-2.5 pt-3.5 pb-2.5 md:p-3 md:pt-4 md:pb-3">
                             <h3 class="font-bold text-xs text-foreground mb-2.5 px-1">Thông số kỹ thuật</h3>
                             
                             <!-- ÉP margin-bottom: 0 trực tiếp vào thẻ -->
@@ -8715,7 +8715,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.8c6330c3f8c4.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.b874bc121b50.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

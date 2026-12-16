@@ -5042,7 +5042,8 @@ window.app.beta = {
     features: {
         detailed_stats_banner: 'beta',
         comments_studio: 'beta',
-        trending_24h_banner: 'beta'
+        trending_24h_banner: 'beta',
+        photo_detail_redesign: 'beta'
     },
 
     _isMember: false,
