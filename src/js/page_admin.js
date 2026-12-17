@@ -3074,27 +3074,31 @@ app.admin.fetchManagerData('denied');
 
                         let actionBtnsHtml = '';
                         if (claimFeatureOn && t.status === 'pending') {
+                            const disabledEmailBtnHtml = (titleAttr) => nd.sender_email
+                                ? `<button type="button" disabled title="${titleAttr}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-envelope"></i> Gửi Email</button>`
+                                : '';
                             if (!isClaimed) {
+                                const needClaimTitle = app.utils.escapeAttr('Vui lòng tiếp nhận yêu cầu trước khi xử lý');
                                 actionBtnsHtml = `
                                     <button type="button" onclick="app.admin.claimSupportTicket('${safeIdJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-hand"></i> Tiếp nhận</button>
-                                    <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
-                                    <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
-                                    ${emailBtnHtml}
+                                    <button type="button" disabled title="${needClaimTitle}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
+                                    <button type="button" disabled title="${needClaimTitle}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
+                                    ${disabledEmailBtnHtml(needClaimTitle)}
                                 `;
                             } else if (isClaimedByMe) {
                                 actionBtnsHtml = `
                                     <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
                                     <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
-                                    <button type="button" onclick="app.admin.unclaimSupportTicket('${safeIdJs}', '')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-hand-point-down"></i> Hủy tiếp nhận</button>
                                     ${emailBtnHtml}
+                                    <button type="button" onclick="app.admin.unclaimSupportTicket('${safeIdJs}', '')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-hand-point-down"></i> Hủy tiếp nhận</button>
                                 `;
                             } else if (isClaimedByOther) {
                                 const lockTitle = app.utils.escapeAttr(`Đang được tiếp nhận bởi ${claimerName}`);
                                 actionBtnsHtml = `
                                     <button type="button" disabled title="${lockTitle}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
                                     <button type="button" disabled title="${lockTitle}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
+                                    ${disabledEmailBtnHtml(lockTitle)}
                                     <button type="button" onclick="app.admin.unclaimSupportTicket('${safeIdJs}', '${app.utils.escapeJsAttr(claimerName)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-unlock"></i> Hủy tiếp nhận (${app.utils.escapeHtml(claimerName)})</button>
-                                    ${emailBtnHtml}
                                 `;
                             }
                         } else {

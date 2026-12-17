@@ -463,11 +463,19 @@ export async function onRequest(context) {
             }
 
             const existingNd = (existing.new_data && typeof existing.new_data === 'object') ? existing.new_data : {};
-            if (nextStatus !== 'pending' && existingNd.claimed_by_id && existingNd.claimed_by_id !== user.id) {
-                return jsonRes({
-                    success: false,
-                    error: `Yêu cầu này đang được tiếp nhận bởi ${existingNd.claimed_by || 'Quản lý khác'}. Vui lòng hủy tiếp nhận trước khi xử lý.`
-                }, 403);
+            if (nextStatus !== 'pending') {
+                if (!existingNd.claimed_by_id) {
+                    return jsonRes({
+                        success: false,
+                        error: 'Vui lòng tiếp nhận yêu cầu trước khi xử lý.'
+                    }, 403);
+                }
+                if (existingNd.claimed_by_id !== user.id) {
+                    return jsonRes({
+                        success: false,
+                        error: `Yêu cầu này đang được tiếp nhận bởi ${existingNd.claimed_by || 'Quản lý khác'}. Vui lòng hủy tiếp nhận trước khi xử lý.`
+                    }, 403);
+                }
             }
 
             const { data: mgrProf } = await supabaseAdmin.from('profiles').select('username').eq('id', user.id).maybeSingle();
