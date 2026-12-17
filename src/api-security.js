@@ -1,6 +1,6 @@
 // Shared security & validation helpers bundled into Cloudflare Pages Functions (outside functions/ so never exposed as an HTTP route)
 
-const ALLOWED_PROD_HOSTS = new Set(['vnbusarchive.io.vn', 'www.vnbusarchive.io.vn']);
+const ALLOWED_PROD_HOSTS = new Set(['vnbusarchive.io.vn', 'www.vnbusarchive.io.vn', 'vnba.io.vn', 'www.vnba.io.vn']);
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

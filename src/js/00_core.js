@@ -2534,23 +2534,42 @@ cleanupState: () => {
                     container.innerHTML = '';
                     container.appendChild(wrap);
                 },
-                shareProfile: (userId, userName) => {
-                    const id = userId || app.user?.id;
-                    const name = userName || app.user?.username || 'Người dùng';
-                    if (!id) return;
-                    const profileUrl = window.location.origin + '/user/' + id;
+                SHORT_DOMAIN: 'https://vnba.io.vn',
+                getShortUrl: (pathOrUrl) => {
+                    const shortOrigin = app.utils.SHORT_DOMAIN || 'https://vnba.io.vn';
+                    const raw = String(pathOrUrl || '').trim();
+                    if (!raw) return shortOrigin;
+                    if (/^https?:\/\//i.test(raw)) {
+                        try {
+                            const u = new URL(raw);
+                            return `${shortOrigin}${u.pathname}${u.search}${u.hash}`;
+                        } catch {
+                            return raw;
+                        }
+                    }
+                    const normalizedPath = raw.startsWith('/') ? raw : '/' + raw;
+                    return `${shortOrigin}${normalizedPath}`;
+                },
+                shareLink: (pathOrUrl, title = 'VNBUSARCHIVE', toastMsg = 'Đã sao chép liên kết!') => {
+                    const useShort = !!(app.beta && app.beta.has && app.beta.has('short_share_domain'));
+                    const finalUrl = useShort
+                        ? app.utils.getShortUrl(pathOrUrl)
+                        : (/^https?:\/\//i.test(String(pathOrUrl || '')) ? String(pathOrUrl) : (window.location.origin + (String(pathOrUrl || '').startsWith('/') ? pathOrUrl : '/' + pathOrUrl)));
                     if (navigator.share) {
-                        navigator.share({
-                            title: 'Hồ sơ của ' + name,
-                            url: profileUrl
-                        }).catch(console.error);
+                        navigator.share({ title, url: finalUrl }).catch(console.error);
                     } else {
-                        navigator.clipboard.writeText(profileUrl).then(() => {
-                            app.toast.show('success', 'Thành công', 'Đã sao chép liên kết hồ sơ!', 3000);
+                        navigator.clipboard.writeText(finalUrl).then(() => {
+                            app.toast.show('success', 'Thành công', toastMsg, 3000);
                         }).catch(() => {
                             app.toast.show('error', 'Lỗi', 'Không thể sao chép liên kết.', 3000);
                         });
                     }
+                },
+                shareProfile: (userId, userName) => {
+                    const id = userId || app.user?.id;
+                    const name = userName || app.user?.username || 'Người dùng';
+                    if (!id) return;
+                    app.utils.shareLink('/user/' + id, 'Hồ sơ của ' + name, 'Đã sao chép liên kết hồ sơ!');
                 },
                 updateBreadcrumbs: () => {
                     const state = window.history.state;
@@ -5048,7 +5067,7 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        // Thêm cờ tính năng beta mới tại đây khi phát triển
+        short_share_domain: 'beta'
     },
 
     _isMember: false,
