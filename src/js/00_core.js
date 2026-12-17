@@ -5067,7 +5067,8 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        short_share_domain: 'beta'
+        short_share_domain: 'beta',
+        contact_auto_prefill: 'beta'
     },
 
     _isMember: false,

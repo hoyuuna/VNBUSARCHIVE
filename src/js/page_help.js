@@ -643,6 +643,43 @@ Object.assign(window.app, {
                 if (titleEl) titleEl.innerHTML = 'Nội dung liên quan <span class="text-red-500">*</span>';
                 descLabel.innerHTML = 'Mô tả chi tiết vấn đề <span class="text-red-500">*</span>';
             }
+            if (topic !== 'copyright') {
+                app.contact.applySourcePrefill(topic);
+            }
+        },
+        _sourceContext: null,
+        applySourcePrefill: (topic) => {
+            if (!(app.beta && app.beta.has && app.beta.has('contact_auto_prefill'))) return;
+            const ctx = app.contact._sourceContext;
+            if (!ctx || !ctx.url) return;
+            const activeTopic = topic || document.getElementById('contact-topic')?.value || '';
+            const photoUrlInput = document.getElementById('contact-photo-url');
+            const origWorkInput = document.getElementById('contact-original-work');
+
+            if (ctx.type === 'photo') {
+                if (activeTopic === 'copyright') {
+                    const cType = document.getElementById('contact-copyright-type')?.value || 'internal';
+                    if (cType === 'external') {
+                        if (origWorkInput) {
+                            origWorkInput.value = ctx.url;
+                            if (typeof app.contact.onOrigWorkInput === 'function') app.contact.onOrigWorkInput();
+                        }
+                    } else if (photoUrlInput) {
+                        photoUrlInput.value = ctx.url;
+                        if (typeof app.contact.onLinkInput === 'function') app.contact.onLinkInput();
+                    }
+                } else if (['report_violation', 'policy_violation', 'appeal', 'bad_photo', 'privacy'].includes(activeTopic)) {
+                    if (photoUrlInput) {
+                        photoUrlInput.value = ctx.url;
+                        if (typeof app.contact.onLinkInput === 'function') app.contact.onLinkInput();
+                    }
+                }
+            } else if (ctx.type === 'user') {
+                if (activeTopic === 'report_violation' && photoUrlInput) {
+                    photoUrlInput.value = ctx.url;
+                    if (typeof app.contact.onLinkInput === 'function') app.contact.onLinkInput();
+                }
+            }
         },
         selectPrivacyAction: (val, label, el) => {
             const typeInput = document.getElementById('contact-privacy-action');
@@ -705,6 +742,7 @@ Object.assign(window.app, {
                 if (photoUrlInput) photoUrlInput.placeholder = "Nhập link bài đăng/video vi phạm trên nền tảng bên ngoài (Facebook, TikTok...)";
                 if (origWorkInput) origWorkInput.placeholder = "Paste link ảnh trên VNBUSARCHIVE vào đây (VD: vnbusarchive.io.vn/photo/123)";
             }
+            app.contact.applySourcePrefill('copyright');
         },
         onLinkInput: async () => {
             const topic = document.getElementById('contact-topic').value;
@@ -987,6 +1025,7 @@ Object.assign(window.app, {
                     ? `Yêu cầu (ID: ${data.ticketId}) đã được ghi nhận và email xác nhận đã được gửi. Chúng tôi sẽ phản hồi sau 6-24 giờ.`
                     : 'Ban Quản Trị đã ghi nhận thông tin và sẽ sớm phản hồi cho bạn.';
                 app.toast.show('success', 'Đã gửi yêu cầu', msgDetail);
+                app.contact._sourceContext = null;
                 app.contact.init(); 
             } catch (err) {
                 app.ui.showAlert(err.isEmailFailed ? err.message : ("Lỗi hệ thống: " + err.message));

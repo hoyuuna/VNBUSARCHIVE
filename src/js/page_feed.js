@@ -2482,9 +2482,38 @@ Object.assign(window.app, {
                     if (btnEditHist) btnEditHist.disabled = false;
                 },
                 loadContact: () => {
-                    if (window.location.pathname !== '/contact') {
+                    const currentPath = window.location.pathname || '';
+                    if (currentPath !== '/contact') {
+                        if (app.contact) {
+                            const photoMatch = currentPath.match(/^\/photo\/(\d+)/i);
+                            const userMatch = currentPath.match(/^\/user\/([^\/?#]+)/i);
+                            const useShort = !!(app.beta && app.beta.has && app.beta.has('short_share_domain'));
+                            const buildUrl = (p) => useShort && app.utils?.getShortUrl
+                                ? app.utils.getShortUrl(p)
+                                : `https://www.vnbusarchive.io.vn${p}`;
+                            if (photoMatch) {
+                                app.contact._sourceContext = {
+                                    type: 'photo',
+                                    id: photoMatch[1],
+                                    url: buildUrl('/photo/' + photoMatch[1]),
+                                    ts: Date.now()
+                                };
+                            } else if (userMatch) {
+                                app.contact._sourceContext = {
+                                    type: 'user',
+                                    id: decodeURIComponent(userMatch[1]),
+                                    url: buildUrl('/user/' + userMatch[1]),
+                                    ts: Date.now()
+                                };
+                            } else {
+                                app.contact._sourceContext = null;
+                            }
+                        }
                         app.utils.navigate('/contact');
                         return;
+                    }
+                    if (app.contact && app.contact._sourceContext && (Date.now() - (app.contact._sourceContext.ts || 0) > 5000)) {
+                        app.contact._sourceContext = null;
                     }
                     document.title = 'Liên hệ hỗ trợ | VNBUSARCHIVE';
                     app.views.switch('contact', false);
