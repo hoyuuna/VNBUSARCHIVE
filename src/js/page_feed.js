@@ -1239,9 +1239,7 @@ Object.assign(window.app, {
                     const pageSize = 12;
                     const fromRow = (page - 1) * pageSize;
                     const toRow = fromRow + pageSize - 1;
-                    const activeFilter = (app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'))
-                        ? (app.views.currentRequestFilter || 'all')
-                        : 'all';
+                    const activeFilter = app.views.currentRequestFilter || 'all';
                     try {
                         let reqQuery = window.sb.from('edit_requests')
                             .select('*', { count: 'exact' })
@@ -1369,11 +1367,10 @@ Object.assign(window.app, {
                     let statusHtml = '';
                     const isSupportTicket = req.new_data?.request_type === 'support_ticket';
                     const isClaimedTicket = Boolean(isSupportTicket && req.status === 'pending' && req.new_data?.claimed_by_id);
-                    const claimFeatureOn = !!(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'));
                     if (req.status === 'approved') {
                         statusHtml = `<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">${isSupportTicket ? 'Đã xử lý' : 'Đã duyệt'}</span>`;
                     } else if (req.status === 'pending') {
-                        if (claimFeatureOn && isSupportTicket) {
+                        if (isSupportTicket) {
                             statusHtml = isClaimedTicket
                                 ? '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang xử lý</span>'
                                 : '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Chờ tiếp nhận</span>';
@@ -1502,7 +1499,7 @@ Object.assign(window.app, {
                         `;
                     }
                     if (isSupportTicket) {
-                        const extraClaimNote = (claimFeatureOn && isClaimedTicket)
+                        const extraClaimNote = isClaimedTicket
                             ? ' Yêu cầu đã được Ban Quản trị tiếp nhận và đang xử lý nên không thể tự hủy.'
                             : '';
                         detailsHtml += `

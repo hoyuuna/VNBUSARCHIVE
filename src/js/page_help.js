@@ -1815,9 +1815,7 @@ Object.assign(window.app, {
             }
             if (section) section.classList.remove('hidden');
 
-            const activeFilter = (app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'))
-                ? (app.donate.currentProfileFilter || 'all')
-                : 'all';
+            const activeFilter = app.donate.currentProfileFilter || 'all';
 
             const filtered = allList.filter(item => {
                 const isPending = item.status === 'PENDING';
@@ -1928,57 +1926,30 @@ Object.assign(window.app, {
                     ? '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Chờ thanh toán</span>'
                     : '<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">Đã ghi nhận</span>');
 
-            const useTableLayout = !!(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'));
-            const infoBlockHtml = useTableLayout
-                ? `<table class="data-table w-full text-left">
-                    <tr>
-                        <td class="label" style="width: 38%; vertical-align: top;">Trạng thái</td>
-                        <td class="value" style="vertical-align: top; font-size: 12.5px;">${statusBadgeHtml}</td>
-                    </tr>
-                    <tr>
-                        <td class="label" style="width: 38%; vertical-align: top;">Mã ủng hộ</td>
-                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="font-bold text-foreground font-mono">#${app.utils.escapeHtml(String(item.order_code))}</span></td>
-                    </tr>
-                    <tr>
-                        <td class="label" style="width: 38%; vertical-align: top;">Số tiền</td>
-                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="font-bold text-foreground">+${amtStr}</span></td>
-                    </tr>
-                    <tr>
-                        <td class="label" style="width: 38%; vertical-align: top;">Thời gian</td>
-                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="text-foreground">${dateStr}</span></td>
-                    </tr>
-                    ${safeMsg ? `<tr>
-                        <td class="label" style="width: 38%; vertical-align: top;">Lời nhắn</td>
-                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${safeMsg}</div></td>
-                    </tr>` : ''}
-                </table>`
-                : `<div class="flex justify-between items-center">
-                        <span class="text-muted-foreground font-medium">Mã ủng hộ:</span>
-                        <span class="font-bold text-foreground font-mono">#${item.order_code}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-muted-foreground font-medium">Số tiền:</span>
-                        <span class="font-semibold text-sm text-foreground">+${amtStr}</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-muted-foreground font-medium">Trạng thái:</span>
-                        <span class="font-bold text-foreground">Đã ghi nhận</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-muted-foreground font-medium">Thời gian:</span>
-                        <span class="text-foreground">${dateStr}</span>
-                    </div>
-                    ${safeMsg ? `
-                    <div class="mt-2 text-left">
-                        <span class="text-muted-foreground font-medium block mb-1">Lời nhắn:</span>
-                        <div class="bg-card p-2.5 rounded border border-border text-foreground text-xs">
-                            "${safeMsg}"
-                        </div>
-                    </div>` : ''}`;
-
             const contentHtml = `
                 <div class="text-left text-xs space-y-3 py-1">
-                    ${infoBlockHtml}
+                    <table class="data-table w-full text-left">
+                        <tr>
+                            <td class="label" style="width: 38%; vertical-align: top;">Trạng thái</td>
+                            <td class="value" style="vertical-align: top; font-size: 12.5px;">${statusBadgeHtml}</td>
+                        </tr>
+                        <tr>
+                            <td class="label" style="width: 38%; vertical-align: top;">Mã ủng hộ</td>
+                            <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="font-bold text-foreground font-mono">#${app.utils.escapeHtml(String(item.order_code))}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="label" style="width: 38%; vertical-align: top;">Số tiền</td>
+                            <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="font-bold text-foreground">+${amtStr}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="label" style="width: 38%; vertical-align: top;">Thời gian</td>
+                            <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="text-foreground">${dateStr}</span></td>
+                        </tr>
+                        ${safeMsg ? `<tr>
+                            <td class="label" style="width: 38%; vertical-align: top;">Lời nhắn</td>
+                            <td class="value" style="vertical-align: top; font-size: 12.5px;"><div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${safeMsg}</div></td>
+                        </tr>` : ''}
+                    </table>
 
                     <div class="mt-4 pt-2">
                         <label class="flex items-center justify-between gap-3 p-3 bg-card rounded-lg border border-border cursor-pointer select-none">

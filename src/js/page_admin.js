@@ -2737,7 +2737,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                                             <div class="flex flex-wrap gap-1" id="mgr-ticket-filters">
                                                 <button type="button" id="tkt-flt-pending" onclick="app.admin.setTicketFilter('pending')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition">Chờ xử lý</button>
-                                                ${(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters')) ? `<button type="button" id="tkt-flt-claimed" onclick="app.admin.setTicketFilter('claimed')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition inline-flex items-center gap-1.5"><span>Đã tiếp nhận</span><span id="mgr-tickets-claimed-count" class="text-[10px] opacity-75"></span></button>` : ''}
+                                                <button type="button" id="tkt-flt-claimed" onclick="app.admin.setTicketFilter('claimed')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition inline-flex items-center gap-1.5"><span>Đã tiếp nhận</span><span id="mgr-tickets-claimed-count" class="text-[10px] opacity-75"></span></button>
                                                 <button type="button" id="tkt-flt-approved" onclick="app.admin.setTicketFilter('approved')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Đã xử lý</button>
                                                 <button type="button" id="tkt-flt-denied" onclick="app.admin.setTicketFilter('denied')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Từ chối</button>
                                                 <button type="button" id="tkt-flt-all" onclick="app.admin.setTicketFilter('all')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Tất cả</button>
@@ -2927,7 +2927,6 @@ app.admin.fetchManagerData('denied');
                     if (!container) return;
                     const st = app.admin._supportTicketsState;
                     const list = st.data || [];
-                    const claimFeatureOn = !!(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'));
                     const myUserId = app.user?.id || null;
 
                     if (list.length === 0) {
@@ -2970,15 +2969,15 @@ app.admin.fetchManagerData('denied');
                             statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-green-soft); border: 1px solid var(--tone-green-border); color: var(--tone-green-text);">Đã xử lý</span>';
                         } else if (t.status === 'denied' || t.status === 'rejected') {
                             statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Từ chối</span>';
-                        } else if (claimFeatureOn && isClaimed) {
+                        } else if (isClaimed) {
                             statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Đang xử lý</span>';
                         } else {
-                            statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">${claimFeatureOn ? 'Chờ tiếp nhận' : 'Chờ xử lý'}</span>`;
+                            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Chờ tiếp nhận</span>';
                         }
 
                         const rows = [];
                         rows.push({ label: 'Người gửi', valueHtml: senderHtml });
-                        if (claimFeatureOn && isClaimed) {
+                        if (isClaimed) {
                             const claimedAtStr = nd.claimed_at ? ` · ${new Date(nd.claimed_at).toLocaleString('vi-VN')}` : '';
                             rows.push({
                                 label: 'Người tiếp nhận',
@@ -3073,7 +3072,7 @@ app.admin.fetchManagerData('denied');
                             : '';
 
                         let actionBtnsHtml = '';
-                        if (claimFeatureOn && t.status === 'pending') {
+                        if (t.status === 'pending') {
                             const disabledEmailBtnHtml = (titleAttr) => nd.sender_email
                                 ? `<button type="button" disabled title="${titleAttr}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-envelope"></i> Gửi Email</button>`
                                 : '';

@@ -5048,7 +5048,7 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        ticket_claim_and_filters: 'beta'
+        // Thêm cờ tính năng beta mới tại đây khi phát triển
     },
 
     _isMember: false,
