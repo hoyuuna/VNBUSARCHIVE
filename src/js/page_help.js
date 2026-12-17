@@ -1920,10 +1920,39 @@ Object.assign(window.app, {
             const amtStr = new Intl.NumberFormat('vi-VN').format(item.amount) + ' VNĐ';
             const dateStr = item.created_at ? new Date(item.created_at).toLocaleString('vi-VN') : '---';
             const safeMsg = item.message ? app.utils.escapeHtml(item.message) : '';
+            const isFailed = item.status === 'CANCELLED' || item.status === 'FAILED' || item.status === 'EXPIRED';
+            const isPending = item.status === 'PENDING';
+            const statusBadgeHtml = isFailed
+                ? '<span class="text-red-500 font-bold bg-red-50 border border-red-200 px-2 py-0.5 rounded text-xs">Đã hủy / Thất bại</span>'
+                : (isPending
+                    ? '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Chờ thanh toán</span>'
+                    : '<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">Đã ghi nhận</span>');
 
-            const contentHtml = `
-                <div class="text-left text-xs space-y-2.5 py-1">
-                    <div class="flex justify-between items-center">
+            const useTableLayout = !!(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'));
+            const infoBlockHtml = useTableLayout
+                ? `<table class="data-table w-full text-left">
+                    <tr>
+                        <td class="label" style="width: 38%; vertical-align: top;">Trạng thái</td>
+                        <td class="value" style="vertical-align: top; font-size: 12.5px;">${statusBadgeHtml}</td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="width: 38%; vertical-align: top;">Mã ủng hộ</td>
+                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="font-bold text-foreground font-mono">#${app.utils.escapeHtml(String(item.order_code))}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="width: 38%; vertical-align: top;">Số tiền</td>
+                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="font-bold text-foreground">+${amtStr}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="label" style="width: 38%; vertical-align: top;">Thời gian</td>
+                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><span class="text-foreground">${dateStr}</span></td>
+                    </tr>
+                    ${safeMsg ? `<tr>
+                        <td class="label" style="width: 38%; vertical-align: top;">Lời nhắn</td>
+                        <td class="value" style="vertical-align: top; font-size: 12.5px;"><div class="text-foreground whitespace-pre-wrap break-words leading-relaxed">${safeMsg}</div></td>
+                    </tr>` : ''}
+                </table>`
+                : `<div class="flex justify-between items-center">
                         <span class="text-muted-foreground font-medium">Mã ủng hộ:</span>
                         <span class="font-bold text-foreground font-mono">#${item.order_code}</span>
                     </div>
@@ -1945,7 +1974,11 @@ Object.assign(window.app, {
                         <div class="bg-card p-2.5 rounded border border-border text-foreground text-xs">
                             "${safeMsg}"
                         </div>
-                    </div>` : ''}
+                    </div>` : ''}`;
+
+            const contentHtml = `
+                <div class="text-left text-xs space-y-3 py-1">
+                    ${infoBlockHtml}
 
                     <div class="mt-4 pt-2">
                         <label class="flex items-center justify-between gap-3 p-3 bg-card rounded-lg border border-border cursor-pointer select-none">
