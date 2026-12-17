@@ -6176,6 +6176,12 @@ html.theme-dark .ct-icon {
 
                             <div id="my-requests-section" class="hidden mt-10">
                                 <h4 class="font-bold text-sm mb-3 text-foreground">Yêu cầu của bạn</h4>
+                                <div id="profile-request-filters" data-beta="ticket_claim_and_filters" class="flex gap-2 overflow-x-auto pb-1 mb-3 w-full">
+                                    <button type="button" onclick="app.views.filterProfileRequests('all')" id="btn-req-filter-all" class="px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black">Tất cả</button>
+                                    <button type="button" onclick="app.views.filterProfileRequests('approved')" id="btn-req-filter-approved" class="px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border">Đã duyệt</button>
+                                    <button type="button" onclick="app.views.filterProfileRequests('pending')" id="btn-req-filter-pending" class="px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border">Chờ duyệt</button>
+                                    <button type="button" onclick="app.views.filterProfileRequests('denied')" id="btn-req-filter-denied" class="px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border">Từ chối</button>
+                                </div>
                                 <div id="my-requests-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                                     <p class="text-xs text-muted-foreground col-span-full"><span class="tracker-dots tracker-dots-sm mr-1.5" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải...</p>
                                 </div>
@@ -6184,6 +6190,12 @@ html.theme-dark .ct-icon {
 
                             <div id="my-donations-section" class="hidden mt-10">
                                 <h4 class="font-bold text-sm mb-3 text-foreground">Ủng hộ của bạn</h4>
+                                <div id="profile-donation-filters" data-beta="ticket_claim_and_filters" class="flex gap-2 overflow-x-auto pb-1 mb-3 w-full">
+                                    <button type="button" onclick="app.donate.filterProfileDonations('all')" id="btn-don-filter-all" class="px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black">Tất cả</button>
+                                    <button type="button" onclick="app.donate.filterProfileDonations('approved')" id="btn-don-filter-approved" class="px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border">Đã duyệt</button>
+                                    <button type="button" onclick="app.donate.filterProfileDonations('pending')" id="btn-don-filter-pending" class="px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border">Chờ duyệt</button>
+                                    <button type="button" onclick="app.donate.filterProfileDonations('denied')" id="btn-don-filter-denied" class="px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border">Từ chối</button>
+                                </div>
                                 <div id="my-donations-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                                 </div>
                             </div>

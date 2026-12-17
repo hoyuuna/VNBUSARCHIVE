@@ -1785,6 +1785,86 @@ Object.assign(window.app, {
         },
 
         _profileCache: {},
+        _profileAllList: [],
+        currentProfileFilter: 'all',
+
+        filterProfileDonations: (status) => {
+            app.donate.currentProfileFilter = status || 'all';
+            ['all', 'approved', 'pending', 'denied'].forEach(st => {
+                const btn = document.getElementById(`btn-don-filter-${st}`);
+                if (!btn) return;
+                if (st === app.donate.currentProfileFilter) {
+                    btn.className = "px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black";
+                } else {
+                    btn.className = "px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border";
+                }
+            });
+            app.donate.renderProfileDonations();
+        },
+
+        renderProfileDonations: () => {
+            const section = document.getElementById('my-donations-section');
+            const grid = document.getElementById('my-donations-grid');
+            if (!grid) return;
+
+            const allList = app.donate._profileAllList || [];
+            if (!allList.length) {
+                if (section) section.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+            if (section) section.classList.remove('hidden');
+
+            const activeFilter = (app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'))
+                ? (app.donate.currentProfileFilter || 'all')
+                : 'all';
+
+            const filtered = allList.filter(item => {
+                const isPending = item.status === 'PENDING';
+                const isFailed = item.status === 'CANCELLED' || item.status === 'FAILED' || item.status === 'EXPIRED';
+                if (activeFilter === 'pending') return isPending;
+                if (activeFilter === 'denied') return isFailed;
+                if (activeFilter === 'approved') return !isPending && !isFailed;
+                return true;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-4">Không có lượt ủng hộ nào trong mục này.</p>';
+                return;
+            }
+
+            const cardStyleClasses = "cursor-pointer transition-colors relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring hover:bg-accent/50";
+
+            grid.innerHTML = filtered.map(item => {
+                app.donate._profileCache[item.order_code] = item;
+                const amtStr = new Intl.NumberFormat('vi-VN').format(item.amount) + ' đ';
+                const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString('vi-VN') : '';
+                const isPending = item.status === 'PENDING';
+                const isFailed = item.status === 'CANCELLED' || item.status === 'FAILED' || item.status === 'EXPIRED';
+                let statusBadgeHtml = '';
+                if (isPending) {
+                    statusBadgeHtml = '<span class="tracker-step-icon tracker-step-yellow status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></span>';
+                } else if (isFailed) {
+                    statusBadgeHtml = '<span class="tracker-step-icon tracker-step-red status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-xmark text-[11px] leading-none"></i></span>';
+                } else {
+                    statusBadgeHtml = '<span class="tracker-step-icon tracker-step-green status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-check text-[11px] leading-none"></i></span>';
+                }
+                const statusText = isPending ? 'Chờ thanh toán' : (dateStr || 'Đã ghi nhận');
+                const clickHandler = isPending 
+                    ? `app.donate.resumePayment(${item.order_code})` 
+                    : `app.donate.showDetailAlert('${item.order_code}')`;
+
+                return `
+                    <div class="${cardStyleClasses}" onclick="${clickHandler}">
+                        ${statusBadgeHtml}
+                        <div class="flex-1 min-w-0 flex flex-col justify-center">
+                            <span class="truncate font-bold text-foreground text-sm leading-tight mb-0.5">+${amtStr}</span>
+                            <span class="block text-muted-foreground text-xs tracking-wide w-full truncate">#${item.order_code} · ${statusText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        },
 
         fetchProfileDonations: async () => {
             const section = document.getElementById('my-donations-section');
@@ -1802,46 +1882,10 @@ Object.assign(window.app, {
                 const resData = await res.json();
                 const list = (resData && resData.success && Array.isArray(resData.data)) ? resData.data : [];
 
-                if (!list.length) {
-                    if (section) section.classList.add('hidden');
-                    grid.innerHTML = '';
-                    return;
-                }
-
-                if (section) section.classList.remove('hidden');
+                app.donate._profileAllList = list;
                 app.donate._profileCache = {};
-
-                const cardStyleClasses = "cursor-pointer transition-colors relative flex flex-row items-center p-3 text-left bg-card rounded-xl border border-border shadow-sm hover:border-ring hover:bg-accent/50";
-
-                grid.innerHTML = list.map(item => {
-                    app.donate._profileCache[item.order_code] = item;
-                    const amtStr = new Intl.NumberFormat('vi-VN').format(item.amount) + ' đ';
-                    const dateStr = item.created_at ? new Date(item.created_at).toLocaleDateString('vi-VN') : '';
-                    const isPending = item.status === 'PENDING';
-                    const isFailed = item.status === 'CANCELLED' || item.status === 'FAILED' || item.status === 'EXPIRED';
-                    let statusBadgeHtml = '';
-                    if (isPending) {
-                        statusBadgeHtml = '<span class="tracker-step-icon tracker-step-yellow status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span></span>';
-                    } else if (isFailed) {
-                        statusBadgeHtml = '<span class="tracker-step-icon tracker-step-red status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-xmark text-[11px] leading-none"></i></span>';
-                    } else {
-                        statusBadgeHtml = '<span class="tracker-step-icon tracker-step-green status-badge-sm w-7 h-7 flex items-center justify-center shrink-0 mr-3"><i class="fa-solid fa-check text-[11px] leading-none"></i></span>';
-                    }
-                    const statusText = isPending ? 'Chờ thanh toán' : (dateStr || 'Đã ghi nhận');
-                    const clickHandler = isPending 
-                        ? `app.donate.resumePayment(${item.order_code})` 
-                        : `app.donate.showDetailAlert('${item.order_code}')`;
-
-                    return `
-                        <div class="${cardStyleClasses}" onclick="${clickHandler}">
-                            ${statusBadgeHtml}
-                            <div class="flex-1 min-w-0 flex flex-col justify-center">
-                                <span class="truncate font-bold text-foreground text-sm leading-tight mb-0.5">+${amtStr}</span>
-                                <span class="block text-muted-foreground text-xs tracking-wide w-full truncate">#${item.order_code} · ${statusText}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                list.forEach(item => { app.donate._profileCache[item.order_code] = item; });
+                app.donate.renderProfileDonations();
 
             } catch (err) {
                 console.error('Error fetching profile donations:', err);

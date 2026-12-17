@@ -269,18 +269,66 @@ export async function onRequest(context) {
         // 1b. Manager-only Support / Report Tickets (stored in edit_requests with license_plate = 'SUPPORT_TICKET')
         if (action === 'get_support_tickets') {
             if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền xem yêu cầu hỗ trợ.' }, 403);
-            const { data: rows, error } = await supabaseAdmin
+            const pageNum = Math.max(1, parseInt(body.page, 10) || 1);
+            const pageSize = Math.min(50, Math.max(1, parseInt(body.limit, 10) || 20));
+            const statusFilter = ['all', 'pending', 'claimed', 'approved', 'denied'].includes(body.filter) ? body.filter : 'all';
+            const searchQ = typeof body.search === 'string' ? body.search.trim().toLowerCase().slice(0, 100) : '';
+
+            let query = supabaseAdmin
                 .from('edit_requests')
                 .select('id, requester_id, license_plate, new_data, status, created_at')
                 .eq('license_plate', 'SUPPORT_TICKET')
                 .order('created_at', { ascending: false })
-                .limit(250);
+                .limit(500);
+
+            const { data: rows, error } = await query;
             if (error) {
                 console.error('[Manager get_support_tickets error]:', error.message);
                 return jsonRes({ success: false, error: 'Không thể tải danh sách yêu cầu hỗ trợ.' }, 500);
             }
-            const tickets = Array.isArray(rows) ? rows : [];
-            const requesterIds = [...new Set(tickets.map(t => t.requester_id).filter(Boolean))];
+            const allTickets = Array.isArray(rows) ? rows : [];
+
+            const pendingActionableCount = allTickets.filter(t => {
+                if (t.status !== 'pending') return false;
+                const claimedId = t.new_data?.claimed_by_id;
+                return !claimedId || claimedId === user.id;
+            }).length;
+            const claimedCount = allTickets.filter(t => t.status === 'pending' && Boolean(t.new_data?.claimed_by_id)).length;
+
+            const filtered = allTickets.filter(t => {
+                const nd = t.new_data || {};
+                if (statusFilter === 'pending') {
+                    if (t.status !== 'pending') return false;
+                    if (nd.claimed_by_id && nd.claimed_by_id !== user.id) return false;
+                } else if (statusFilter === 'claimed') {
+                    if (t.status !== 'pending' || !nd.claimed_by_id) return false;
+                } else if (statusFilter === 'approved') {
+                    if (t.status !== 'approved') return false;
+                } else if (statusFilter === 'denied') {
+                    if (t.status !== 'denied' && t.status !== 'rejected') return false;
+                }
+                if (searchQ) {
+                    const hay = [
+                        nd.ticket_id,
+                        nd.support_type,
+                        nd.description,
+                        nd.sender_name,
+                        nd.claimed_by,
+                        nd.contact_info,
+                        nd.sender_email,
+                        nd.photo_id,
+                        nd.external_link
+                    ].filter(Boolean).join(' ').toLowerCase();
+                    if (!hay.includes(searchQ)) return false;
+                }
+                return true;
+            });
+
+            const total = filtered.length;
+            const startIdx = (pageNum - 1) * pageSize;
+            const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
+            const requesterIds = [...new Set(pageRows.map(t => t.requester_id).filter(Boolean))];
             const userMap = {};
             if (requesterIds.length > 0) {
                 const { data: profs } = await supabaseAdmin
@@ -289,11 +337,112 @@ export async function onRequest(context) {
                     .in('id', requesterIds);
                 (profs || []).forEach(p => { userMap[p.id] = p; });
             }
-            const enriched = tickets.map(t => ({
+            const enriched = pageRows.map(t => ({
                 ...t,
                 requester_profile: t.requester_id ? (userMap[t.requester_id] || null) : null
             }));
-            return jsonRes({ success: true, tickets: enriched }, 200);
+            return jsonRes({
+                success: true,
+                tickets: enriched,
+                total,
+                page: pageNum,
+                limit: pageSize,
+                hasMore: (startIdx + pageSize) < total,
+                pendingCount: pendingActionableCount,
+                claimedCount
+            }, 200);
+        }
+
+        if (action === 'claim_support_ticket') {
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền tiếp nhận yêu cầu hỗ trợ.' }, 403);
+            const ticketDbId = body.ticketDbId;
+            if (!ticketDbId) return jsonRes({ success: false, error: 'Thiếu mã yêu cầu.' }, 400);
+
+            const { data: existing, error: fetchErr } = await supabaseAdmin
+                .from('edit_requests')
+                .select('id, license_plate, status, new_data')
+                .eq('id', ticketDbId)
+                .maybeSingle();
+            if (fetchErr || !existing || existing.license_plate !== 'SUPPORT_TICKET') {
+                return jsonRes({ success: false, error: 'Không tìm thấy yêu cầu hỗ trợ này.' }, 404);
+            }
+            if (existing.status !== 'pending') {
+                return jsonRes({ success: false, error: 'Chỉ có thể tiếp nhận yêu cầu đang chờ xử lý.' }, 400);
+            }
+            const existingData = (existing.new_data && typeof existing.new_data === 'object') ? existing.new_data : {};
+            if (existingData.claimed_by_id && existingData.claimed_by_id !== user.id) {
+                return jsonRes({
+                    success: false,
+                    error: `Yêu cầu này đã được ${existingData.claimed_by || 'Quản lý khác'} tiếp nhận.`
+                }, 409);
+            }
+
+            const { data: mgrProf } = await supabaseAdmin.from('profiles').select('username').eq('id', user.id).maybeSingle();
+            const claimerName = mgrProf?.username || 'Manager';
+            const mergedData = {
+                ...existingData,
+                claimed_by_id: user.id,
+                claimed_by: claimerName,
+                claimed_at: new Date().toISOString()
+            };
+
+            const { error: updErr } = await supabaseAdmin
+                .from('edit_requests')
+                .update({ new_data: mergedData })
+                .eq('id', ticketDbId)
+                .eq('status', 'pending');
+            if (updErr) throw updErr;
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'claim_support_ticket',
+                target_id: String(ticketDbId),
+                details: JSON.stringify({ ticket_id: existingData.ticket_id || '', claimed_by: claimerName })
+            });
+
+            return jsonRes({ success: true, message: 'Đã tiếp nhận yêu cầu hỗ trợ!', claimed_by: claimerName }, 200);
+        }
+
+        if (action === 'unclaim_support_ticket') {
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền hủy tiếp nhận.' }, 403);
+            const ticketDbId = body.ticketDbId;
+            if (!ticketDbId) return jsonRes({ success: false, error: 'Thiếu mã yêu cầu.' }, 400);
+
+            const { data: existing, error: fetchErr } = await supabaseAdmin
+                .from('edit_requests')
+                .select('id, license_plate, status, new_data')
+                .eq('id', ticketDbId)
+                .maybeSingle();
+            if (fetchErr || !existing || existing.license_plate !== 'SUPPORT_TICKET') {
+                return jsonRes({ success: false, error: 'Không tìm thấy yêu cầu hỗ trợ này.' }, 404);
+            }
+            if (existing.status !== 'pending') {
+                return jsonRes({ success: false, error: 'Không thể hủy tiếp nhận yêu cầu đã xử lý.' }, 400);
+            }
+            const existingData = (existing.new_data && typeof existing.new_data === 'object') ? existing.new_data : {};
+            const prevClaimer = existingData.claimed_by || '';
+            const mergedData = {
+                ...existingData,
+                claimed_by_id: null,
+                claimed_by: null,
+                claimed_at: null
+            };
+
+            const { error: updErr } = await supabaseAdmin
+                .from('edit_requests')
+                .update({ new_data: mergedData })
+                .eq('id', ticketDbId)
+                .eq('status', 'pending');
+            if (updErr) throw updErr;
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'unclaim_support_ticket',
+                target_id: String(ticketDbId),
+                details: JSON.stringify({ ticket_id: existingData.ticket_id || '', previous_claimer: prevClaimer })
+            });
+
+            return jsonRes({ success: true, message: 'Đã hủy tiếp nhận yêu cầu!' }, 200);
         }
 
         if (action === 'resolve_support_ticket') {
@@ -313,13 +462,22 @@ export async function onRequest(context) {
                 return jsonRes({ success: false, error: 'Không tìm thấy yêu cầu hỗ trợ này.' }, 404);
             }
 
+            const existingNd = (existing.new_data && typeof existing.new_data === 'object') ? existing.new_data : {};
+            if (nextStatus !== 'pending' && existingNd.claimed_by_id && existingNd.claimed_by_id !== user.id) {
+                return jsonRes({
+                    success: false,
+                    error: `Yêu cầu này đang được tiếp nhận bởi ${existingNd.claimed_by || 'Quản lý khác'}. Vui lòng hủy tiếp nhận trước khi xử lý.`
+                }, 403);
+            }
+
             const { data: mgrProf } = await supabaseAdmin.from('profiles').select('username').eq('id', user.id).maybeSingle();
             const mergedData = {
-                ...(existing.new_data && typeof existing.new_data === 'object' ? existing.new_data : {}),
-                admin_note: managerReply || (existing.new_data?.admin_note || ''),
-                manager_reply: managerReply || (existing.new_data?.manager_reply || ''),
+                ...existingNd,
+                admin_note: managerReply || (existingNd.admin_note || ''),
+                manager_reply: managerReply || (existingNd.manager_reply || ''),
                 resolved_by: mgrProf?.username || 'Manager',
-                resolved_at: nextStatus === 'pending' ? null : new Date().toISOString()
+                resolved_at: nextStatus === 'pending' ? null : new Date().toISOString(),
+                ...(nextStatus === 'pending' ? { claimed_by_id: null, claimed_by: null, claimed_at: null } : {})
             };
 
             const { error: updErr } = await supabaseAdmin

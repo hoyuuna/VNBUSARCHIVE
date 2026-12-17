@@ -1218,6 +1218,20 @@ Object.assign(window.app, {
                     pagerEl.innerHTML = `<div id="profile-pagination-container" class="mt-4 w-full"></div><p class="text-center text-[10px] text-muted-foreground mt-3">Trang ${page}/${totalPages} · Tổng ${count} ảnh</p>`;
                     app.utils.renderPagination('profile-pagination-container', page, totalPages, (newPage) => app.views.fetchProfilePhotosPage(newPage));
                 },
+                currentRequestFilter: 'all',
+                filterProfileRequests: (status) => {
+                    app.views.currentRequestFilter = status || 'all';
+                    ['all', 'approved', 'pending', 'denied'].forEach(st => {
+                        const btn = document.getElementById(`btn-req-filter-${st}`);
+                        if (!btn) return;
+                        if (st === app.views.currentRequestFilter) {
+                            btn.className = "px-3 py-1.5 bg-black text-white text-xs font-bold rounded shadow-sm transition whitespace-nowrap border border-black";
+                        } else {
+                            btn.className = "px-3 py-1.5 bg-card text-foreground text-xs font-bold rounded hover:bg-accent transition whitespace-nowrap border border-border";
+                        }
+                    });
+                    app.views.fetchProfileRequests(1);
+                },
                 fetchProfileRequests: async (page = 1) => {
                     const grid = document.getElementById('my-requests-grid');
                     if (!app.user) return;
@@ -1225,27 +1239,39 @@ Object.assign(window.app, {
                     const pageSize = 12;
                     const fromRow = (page - 1) * pageSize;
                     const toRow = fromRow + pageSize - 1;
+                    const activeFilter = (app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'))
+                        ? (app.views.currentRequestFilter || 'all')
+                        : 'all';
                     try {
-                        const { data: reqs, error, count } = await window.sb.from('edit_requests')
+                        let reqQuery = window.sb.from('edit_requests')
                             .select('*', { count: 'exact' })
-                            .eq('requester_id', app.user.id)
+                            .eq('requester_id', app.user.id);
+                        if (activeFilter === 'approved') {
+                            reqQuery = reqQuery.eq('status', 'approved');
+                        } else if (activeFilter === 'pending') {
+                            reqQuery = reqQuery.eq('status', 'pending');
+                        } else if (activeFilter === 'denied') {
+                            reqQuery = reqQuery.in('status', ['denied', 'rejected']);
+                        }
+                        const { data: reqs, error, count } = await reqQuery
                             .order('created_at', { ascending: false })
                             .range(fromRow, toRow);
                         if (error) throw error;
-                        app.views.renderProfileRequestsGridHTML(reqs, count, page);
+                        app.views.renderProfileRequestsGridHTML(reqs, count, page, activeFilter);
                     } catch (err) {
                         console.error(err);
                         grid.innerHTML = '<p class="text-xs text-red-500 col-span-full text-center py-4">Lỗi tải dữ liệu.</p>';
                     }
                 },
-                renderProfileRequestsGridHTML: (requests, count, page) => {
+                renderProfileRequestsGridHTML: (requests, count, page, activeFilter = 'all') => {
                     const grid = document.getElementById('my-requests-grid');
                     const section = document.getElementById('my-requests-section');
                     if (!requests || requests.length === 0) {
-                        if (page === 1) {
+                        if (page === 1 && activeFilter === 'all') {
                             section.classList.add('hidden');
                         } else {
-                            grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-4">Không có dữ liệu.</p>';
+                            section.classList.remove('hidden');
+                            grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-4">Không có yêu cầu nào trong mục này.</p>';
                         }
                         let pagerEl = document.getElementById('requests-pager');
                         if (pagerEl) pagerEl.innerHTML = '';
@@ -1342,9 +1368,21 @@ Object.assign(window.app, {
                     };
                     let statusHtml = '';
                     const isSupportTicket = req.new_data?.request_type === 'support_ticket';
-                    if (req.status === 'approved') statusHtml = `<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">${isSupportTicket ? 'Đã xử lý' : 'Đã duyệt'}</span>`;
-                    else if (req.status === 'pending') statusHtml = '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang chờ</span>';
-                    else statusHtml = '<span class="text-red-500 font-bold bg-red-50 border border-red-200 px-2 py-0.5 rounded text-xs">Từ chối</span>';
+                    const isClaimedTicket = Boolean(isSupportTicket && req.status === 'pending' && req.new_data?.claimed_by_id);
+                    const claimFeatureOn = !!(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'));
+                    if (req.status === 'approved') {
+                        statusHtml = `<span class="text-green-600 font-bold bg-green-50 border border-green-200 px-2 py-0.5 rounded text-xs">${isSupportTicket ? 'Đã xử lý' : 'Đã duyệt'}</span>`;
+                    } else if (req.status === 'pending') {
+                        if (claimFeatureOn && isSupportTicket) {
+                            statusHtml = isClaimedTicket
+                                ? '<span class="font-bold px-2 py-0.5 rounded text-xs" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);">Đang xử lý...</span>'
+                                : '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Chờ tiếp nhận</span>';
+                        } else {
+                            statusHtml = '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang chờ</span>';
+                        }
+                    } else {
+                        statusHtml = '<span class="text-red-500 font-bold bg-red-50 border border-red-200 px-2 py-0.5 rounded text-xs">Từ chối</span>';
+                    }
                     let contextText = '';
                     if (isSupportTicket) {
                         const tid = req.new_data?.ticket_id ? `#${req.new_data.ticket_id}` : '';
@@ -1464,14 +1502,18 @@ Object.assign(window.app, {
                         `;
                     }
                     if (isSupportTicket) {
+                        const extraClaimNote = (claimFeatureOn && isClaimedTicket)
+                            ? ' Yêu cầu đã được Ban Quản trị tiếp nhận và đang xử lý nên không thể tự hủy.'
+                            : '';
                         detailsHtml += `
                             <p class="text-[11px] text-muted-foreground leading-relaxed m-0 px-0.5">
-                                <i class="fa-solid fa-circle-info mr-1"></i><strong>Lưu ý:</strong> Nếu cần bổ sung hoặc thay đổi thông tin yêu cầu, vui lòng gửi email tới <a href="mailto:lienhe@vnbusarchive.io.vn" class="underline font-semibold text-foreground">lienhe@vnbusarchive.io.vn</a> kèm theo <strong>Mã yêu cầu</strong>.
+                                <i class="fa-solid fa-circle-info mr-1"></i><strong>Lưu ý:</strong> Nếu cần bổ sung hoặc thay đổi thông tin yêu cầu, vui lòng gửi email tới <a href="mailto:lienhe@vnbusarchive.io.vn" class="underline font-semibold text-foreground">lienhe@vnbusarchive.io.vn</a> kèm theo <strong>Mã yêu cầu</strong>.${extraClaimNote}
                             </p>
                         `;
                     }
                     detailsHtml += `</div>`;
-                    if (req.status === 'pending') {
+                    const canUserCancel = req.status === 'pending' && !(isClaimedTicket);
+                    if (canUserCancel) {
                         app.ui.showAlert(detailsHtml, () => {
                             app.views.cancelRequest(id);
                         }, () => {}, { 

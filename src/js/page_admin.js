@@ -2732,16 +2732,17 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                       </div>
                                       <div id="mgr-toasts-list" class="space-y-3"><p class="text-muted-foreground"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải danh sách toast...</p></div>
                                     </div>
-                                    <!-- TAB: HỖ TRỢ / BÁO CÁO (MANAGER - BETA) -->
+                                    <!-- TAB: HỖ TRỢ / BÁO CÁO (MANAGER) -->
                                     <div id="mgr-sec-tickets" class="hidden">
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                                             <div class="flex flex-wrap gap-1" id="mgr-ticket-filters">
                                                 <button type="button" id="tkt-flt-pending" onclick="app.admin.setTicketFilter('pending')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition">Chờ xử lý</button>
+                                                ${(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters')) ? `<button type="button" id="tkt-flt-claimed" onclick="app.admin.setTicketFilter('claimed')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition inline-flex items-center gap-1.5"><span>Đã tiếp nhận</span><span id="mgr-tickets-claimed-count" class="text-[10px] opacity-75"></span></button>` : ''}
                                                 <button type="button" id="tkt-flt-approved" onclick="app.admin.setTicketFilter('approved')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Đã xử lý</button>
                                                 <button type="button" id="tkt-flt-denied" onclick="app.admin.setTicketFilter('denied')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Từ chối</button>
                                                 <button type="button" id="tkt-flt-all" onclick="app.admin.setTicketFilter('all')" class="tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Tất cả</button>
                                             </div>
-                                            <button type="button" onclick="app.admin.fetchSupportTickets(true)" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                            <button type="button" onclick="app.admin.fetchSupportTickets(true, app.admin._supportTicketsState.page || 1)" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
                                                 <i class="fa-solid fa-rotate"></i> Làm mới
                                             </button>
                                         </div>
@@ -2752,6 +2753,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         <div id="mgr-tickets-content" class="space-y-3">
                                             <p class="text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải yêu cầu hỗ trợ...</p>
                                         </div>
+                                        <div id="mgr-tickets-pager" class="mt-4 w-full"></div>
                                     </div>
                              `;
 app.admin.fetchManagerData('denied');
@@ -2807,10 +2809,12 @@ app.admin.fetchManagerData('denied');
                         app.admin.fetchSupportTickets();
                     }
                 },
-                _supportTicketsState: { data: [], filter: 'pending', search: '' },
-                fetchSupportTickets: async (force = false) => {
+                _supportTicketsState: { data: [], filter: 'pending', search: '', page: 1, limit: 20, total: 0, hasMore: false, _searchTimer: null },
+                fetchSupportTickets: async (force = false, page = 1) => {
+                    const st = app.admin._supportTicketsState;
+                    st.page = Math.max(1, parseInt(page, 10) || 1);
                     const container = document.getElementById('mgr-tickets-content');
-                    if (container && (force || app.admin._supportTicketsState.data.length === 0)) {
+                    if (container && (force || st.data.length === 0)) {
                         container.innerHTML = '<p class="text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải yêu cầu hỗ trợ...</p>';
                     }
                     try {
@@ -2819,12 +2823,23 @@ app.admin.fetchManagerData('denied');
                         const res = await fetch('/api/manager', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
-                            body: JSON.stringify({ action: 'get_support_tickets' })
+                            body: JSON.stringify({
+                                action: 'get_support_tickets',
+                                page: st.page,
+                                limit: st.limit,
+                                filter: st.filter,
+                                search: st.search
+                            })
                         });
                         const data = await res.json();
                         if (!res.ok || !data.success) throw new Error(data.error || 'Không thể tải danh sách.');
-                        app.admin._supportTicketsState.data = Array.isArray(data.tickets) ? data.tickets : [];
-                        const pendingCount = app.admin._supportTicketsState.data.filter(t => t.status === 'pending').length;
+                        st.data = Array.isArray(data.tickets) ? data.tickets : [];
+                        st.total = typeof data.total === 'number' ? data.total : st.data.length;
+                        st.hasMore = Boolean(data.hasMore);
+
+                        const pendingCount = typeof data.pendingCount === 'number'
+                            ? data.pendingCount
+                            : st.data.filter(t => t.status === 'pending').length;
                         const badge = document.getElementById('mgr-tickets-badge');
                         if (badge) {
                             if (pendingCount > 0) {
@@ -2834,6 +2849,10 @@ app.admin.fetchManagerData('denied');
                                 badge.classList.add('hidden');
                             }
                         }
+                        const claimedCountEl = document.getElementById('mgr-tickets-claimed-count');
+                        if (claimedCountEl) {
+                            claimedCountEl.textContent = (typeof data.claimedCount === 'number' && data.claimedCount > 0) ? `(${data.claimedCount})` : '';
+                        }
                         app.admin.renderSupportTickets();
                     } catch (err) {
                         if (container) container.innerHTML = `<p class="text-sm text-red-500">Lỗi tải yêu cầu: ${app.utils.escapeHtml(err?.message || 'Không rõ lỗi')}</p>`;
@@ -2841,45 +2860,79 @@ app.admin.fetchManagerData('denied');
                 },
                 setTicketFilter: (statusKey) => {
                     app.admin._supportTicketsState.filter = statusKey;
-                    ['pending', 'approved', 'denied', 'all'].forEach(k => {
+                    app.admin._supportTicketsState.page = 1;
+                    ['pending', 'claimed', 'approved', 'denied', 'all'].forEach(k => {
                         const btn = document.getElementById('tkt-flt-' + k);
                         if (!btn) return;
+                        const extra = k === 'claimed' ? ' inline-flex items-center gap-1.5' : '';
                         if (k === statusKey) {
-                            btn.className = 'tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition';
+                            btn.className = 'tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition' + extra;
                         } else {
-                            btn.className = 'tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition';
+                            btn.className = 'tkt-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition' + extra;
                         }
                     });
-                    app.admin.renderSupportTickets();
+                    app.admin.fetchSupportTickets(true, 1);
                 },
                 filterSupportTickets: (q) => {
-                    app.admin._supportTicketsState.search = (q || '').trim().toLowerCase();
-                    app.admin.renderSupportTickets();
+                    const st = app.admin._supportTicketsState;
+                    st.search = (q || '').trim().toLowerCase();
+                    st.page = 1;
+                    if (st._searchTimer) clearTimeout(st._searchTimer);
+                    st._searchTimer = setTimeout(() => {
+                        app.admin.fetchSupportTickets(true, 1);
+                    }, 280);
+                },
+                claimSupportTicket: async (ticketDbId) => {
+                    try {
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        if (!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn.');
+                        const res = await fetch('/api/manager', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+                            body: JSON.stringify({ action: 'claim_support_ticket', ticketDbId })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) throw new Error(data.error || 'Không thể tiếp nhận yêu cầu.');
+                        if (app.toast && app.toast.show) app.toast.show('success', 'Đã tiếp nhận', data.message || 'Đã tiếp nhận yêu cầu hỗ trợ!');
+                        app.admin.fetchSupportTickets(true, app.admin._supportTicketsState.page || 1);
+                    } catch (err) {
+                        app.ui.showAlert('Lỗi: ' + (err?.message || 'Không thể tiếp nhận yêu cầu.'));
+                    }
+                },
+                unclaimSupportTicket: (ticketDbId, claimerName) => {
+                    const msg = claimerName
+                        ? `Bạn có chắc chắn muốn hủy tiếp nhận yêu cầu này của ${claimerName}? Yêu cầu sẽ quay lại trạng thái Chờ tiếp nhận.`
+                        : 'Bạn có chắc chắn muốn hủy tiếp nhận yêu cầu này? Yêu cầu sẽ quay lại trạng thái Chờ tiếp nhận.';
+                    app.ui.showAlert(msg, async () => {
+                        try {
+                            const { data: { session } } = await window.sb.auth.getSession();
+                            if (!session?.access_token) throw new Error('Phiên đăng nhập đã hết hạn.');
+                            const res = await fetch('/api/manager', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+                                body: JSON.stringify({ action: 'unclaim_support_ticket', ticketDbId })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.success) throw new Error(data.error || 'Không thể hủy tiếp nhận.');
+                            if (app.toast && app.toast.show) app.toast.show('success', 'Đã hủy tiếp nhận', data.message || 'Đã hủy tiếp nhận yêu cầu!');
+                            app.admin.fetchSupportTickets(true, app.admin._supportTicketsState.page || 1);
+                        } catch (err) {
+                            app.ui.showAlert('Lỗi: ' + (err?.message || 'Không thể hủy tiếp nhận.'));
+                        }
+                    }, () => {}, { title: 'Hủy tiếp nhận', btnOkText: 'Xác nhận hủy', btnCancelText: 'Đóng', isDestructive: true });
                 },
                 renderSupportTickets: () => {
                     const container = document.getElementById('mgr-tickets-content');
+                    const pagerEl = document.getElementById('mgr-tickets-pager');
                     if (!container) return;
                     const st = app.admin._supportTicketsState;
-                    const list = st.data.filter(t => {
-                        if (st.filter !== 'all' && t.status !== st.filter) return false;
-                        if (st.search) {
-                            const nd = t.new_data || {};
-                            const hay = [
-                                nd.ticket_id,
-                                nd.support_type,
-                                nd.description,
-                                nd.sender_name,
-                                t.requester_profile?.username,
-                                nd.contact_info,
-                                nd.photo_id,
-                                nd.external_link
-                            ].filter(Boolean).join(' ').toLowerCase();
-                            if (!hay.includes(st.search)) return false;
-                        }
-                        return true;
-                    });
+                    const list = st.data || [];
+                    const claimFeatureOn = !!(app.beta && app.beta.has && app.beta.has('ticket_claim_and_filters'));
+                    const myUserId = app.user?.id || null;
+
                     if (list.length === 0) {
                         container.innerHTML = '<div class="bg-card border border-border rounded-xl p-8 text-center text-sm text-muted-foreground">Không có yêu cầu hỗ trợ / báo cáo nào trong mục này.</div>';
+                        if (pagerEl) pagerEl.innerHTML = '';
                         return;
                     }
                     const METHOD_LABELS = {
@@ -2907,12 +2960,31 @@ app.admin.fetchManagerData('denied');
                             ? `<button type="button" onclick="app.views.loadUserProfile('${app.utils.escapeJsAttr(t.requester_id)}')" class="font-bold text-foreground underline">${app.utils.escapeHtml(senderName)}</button>`
                             : `<span class="font-bold text-foreground">${app.utils.escapeHtml(senderName)}</span>`;
 
-                        let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Chờ xử lý</span>';
-                        if (t.status === 'approved') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-green-soft); border: 1px solid var(--tone-green-border); color: var(--tone-green-text);">Đã xử lý</span>';
-                        else if (t.status === 'denied' || t.status === 'rejected') statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Từ chối</span>';
+                        const isClaimed = Boolean(t.status === 'pending' && nd.claimed_by_id);
+                        const isClaimedByMe = Boolean(isClaimed && myUserId && nd.claimed_by_id === myUserId);
+                        const isClaimedByOther = Boolean(isClaimed && (!myUserId || nd.claimed_by_id !== myUserId));
+                        const claimerName = nd.claimed_by || 'Quản lý';
+
+                        let statusBadge = '';
+                        if (t.status === 'approved') {
+                            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-green-soft); border: 1px solid var(--tone-green-border); color: var(--tone-green-text);">Đã xử lý</span>';
+                        } else if (t.status === 'denied' || t.status === 'rejected') {
+                            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Từ chối</span>';
+                        } else if (claimFeatureOn && isClaimed) {
+                            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);">Đang xử lý...</span>';
+                        } else {
+                            statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">${claimFeatureOn ? 'Chờ tiếp nhận' : 'Chờ xử lý'}</span>`;
+                        }
 
                         const rows = [];
                         rows.push({ label: 'Người gửi', valueHtml: senderHtml });
+                        if (claimFeatureOn && isClaimed) {
+                            const claimedAtStr = nd.claimed_at ? ` · ${new Date(nd.claimed_at).toLocaleString('vi-VN')}` : '';
+                            rows.push({
+                                label: 'Người tiếp nhận',
+                                valueHtml: `<span class="font-bold text-foreground">${app.utils.escapeHtml(claimerName)}</span><span class="text-muted-foreground text-[11px]">${app.utils.escapeHtml(claimedAtStr)}</span>`
+                            });
+                        }
                         rows.push({ label: 'Chủ đề cần hỗ trợ', valueHtml: `<span class="font-semibold text-foreground">${app.utils.escapeHtml(nd.support_type || 'Hỗ trợ')}</span>` });
 
                         if (topic === 'copyright') {
@@ -3000,6 +3072,40 @@ app.admin.fetchManagerData('denied');
                             ? `<button type="button" onclick="app.admin.replyTicketViaEmail('${app.utils.escapeJsAttr(nd.sender_email)}', '${app.utils.escapeJsAttr(ticketId)}', '${app.utils.escapeJsAttr(senderName)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-envelope"></i> Gửi Email</button>`
                             : '';
 
+                        let actionBtnsHtml = '';
+                        if (claimFeatureOn && t.status === 'pending') {
+                            if (!isClaimed) {
+                                actionBtnsHtml = `
+                                    <button type="button" onclick="app.admin.claimSupportTicket('${safeIdJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-hand"></i> Tiếp nhận</button>
+                                    <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
+                                    <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
+                                    ${emailBtnHtml}
+                                `;
+                            } else if (isClaimedByMe) {
+                                actionBtnsHtml = `
+                                    <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
+                                    <button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
+                                    <button type="button" onclick="app.admin.unclaimSupportTicket('${safeIdJs}', '')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-hand-point-down"></i> Hủy tiếp nhận</button>
+                                    ${emailBtnHtml}
+                                `;
+                            } else if (isClaimedByOther) {
+                                const lockTitle = app.utils.escapeAttr(`Đang được tiếp nhận bởi ${claimerName}`);
+                                actionBtnsHtml = `
+                                    <button type="button" disabled title="${lockTitle}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>
+                                    <button type="button" disabled title="${lockTitle}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-muted-foreground text-xs font-bold rounded-md opacity-50 cursor-not-allowed"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>
+                                    <button type="button" onclick="app.admin.unclaimSupportTicket('${safeIdJs}', '${app.utils.escapeJsAttr(claimerName)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-unlock"></i> Hủy tiếp nhận (${app.utils.escapeHtml(claimerName)})</button>
+                                    ${emailBtnHtml}
+                                `;
+                            }
+                        } else {
+                            actionBtnsHtml = `
+                                ${t.status !== 'approved' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>` : ''}
+                                ${t.status !== 'denied' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>` : ''}
+                                ${t.status !== 'pending' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'pending')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-rotate-left"></i> Mở lại</button>` : ''}
+                                ${emailBtnHtml}
+                            `;
+                        }
+
                         return `
                         <div class="bg-card border border-border rounded-xl p-4 shadow-sm space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3014,13 +3120,20 @@ app.admin.fetchManagerData('denied');
                                 <table class="data-table w-full text-left">${tableRowsHtml}</table>
                             </div>
                             <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                                ${t.status !== 'approved' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'approved')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black text-white text-xs font-bold rounded-md transition"><i class="fa-solid fa-check"></i> Đánh dấu đã xử lý</button>` : ''}
-                                ${t.status !== 'denied' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'denied')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-xmark"></i> Từ chối / Đóng</button>` : ''}
-                                ${t.status !== 'pending' ? `<button type="button" onclick="app.admin.resolveSupportTicket('${safeIdJs}', 'pending')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-rotate-left"></i> Mở lại</button>` : ''}
-                                ${emailBtnHtml}
+                                ${actionBtnsHtml}
                             </div>
                         </div>`;
                     }).join('');
+
+                    if (pagerEl) {
+                        const totalPages = Math.ceil((st.total || 0) / (st.limit || 20));
+                        if (totalPages <= 1) {
+                            pagerEl.innerHTML = st.total > 0 ? `<p class="text-center text-[10px] text-muted-foreground mt-2">Tổng ${st.total} yêu cầu</p>` : '';
+                        } else {
+                            pagerEl.innerHTML = `<div id="mgr-tickets-pagination-container" class="w-full"></div><p class="text-center text-[10px] text-muted-foreground mt-2">Trang ${st.page}/${totalPages} · Tổng ${st.total} yêu cầu</p>`;
+                            app.utils.renderPagination('mgr-tickets-pagination-container', st.page, totalPages, (newPage) => app.admin.fetchSupportTickets(true, newPage));
+                        }
+                    }
                 },
                 resolveSupportTicket: (ticketDbId, nextStatus) => {
                     const isApprove = nextStatus === 'approved';

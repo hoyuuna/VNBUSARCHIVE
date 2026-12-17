@@ -42,7 +42,7 @@ export async function onRequestPost(context) {
 
         const { data: reqData, error: reqErr } = await supabaseAdmin
             .from('edit_requests')
-            .select('id, requester_id, status')
+            .select('id, requester_id, status, license_plate, new_data')
             .eq('id', requestId)
             .maybeSingle();
 
@@ -53,6 +53,9 @@ export async function onRequestPost(context) {
         }
         if (reqData.status !== 'pending') {
             return jsonRes({ success: false, error: 'Chỉ có thể hủy yêu cầu đang chờ duyệt.' }, 400);
+        }
+        if (!isStaff && reqData.license_plate === 'SUPPORT_TICKET' && reqData.new_data?.claimed_by_id) {
+            return jsonRes({ success: false, error: 'Yêu cầu này đã được Ban Quản trị tiếp nhận và đang xử lý, không thể hủy.' }, 400);
         }
 
         // Atomic status (+ requester_id for non-staff) predicate prevents TOCTOU deletion of already-processed requests
