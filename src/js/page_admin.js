@@ -3015,9 +3015,11 @@ app.admin.fetchManagerData('denied');
                                 const targetLabel = (topic === 'copyright' || topic === 'report_violation')
                                     ? 'Nội dung vi phạm'
                                     : (topic === 'policy_violation' ? 'Tác phẩm trên VNBUSARCHIVE' : 'Nội dung liên quan');
+                                const pids = String(nd.photo_id).split(',').map(s => s.trim()).filter(Boolean);
+                                const linksHtml = pids.map(pid => `<button type="button" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(pid)}')" class="font-semibold text-foreground underline">Xem ảnh #${app.utils.escapeHtml(pid)}</button>`).join('<span class="text-muted-foreground mx-1.5">·</span>');
                                 rows.push({
                                     label: targetLabel,
-                                    valueHtml: `<button type="button" onclick="app.views.loadDetail('${app.utils.escapeJsAttr(nd.photo_id)}')" class="font-semibold text-foreground underline">Xem ảnh #${app.utils.escapeHtml(nd.photo_id)}</button>`
+                                    valueHtml: `<div class="flex flex-wrap items-center gap-y-1">${linksHtml}</div>`
                                 });
                             }
                         } else if (nd.external_link) {

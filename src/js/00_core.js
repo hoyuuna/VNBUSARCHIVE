@@ -5068,7 +5068,8 @@ window.app.beta = {
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
         short_share_domain: 'beta',
-        contact_auto_prefill: 'beta'
+        contact_auto_prefill: 'beta',
+        contact_multi_photo_preview: 'beta'
     },
 
     _isMember: false,

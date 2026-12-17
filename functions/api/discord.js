@@ -560,7 +560,7 @@ async function handleContactSubmit(request, env, body) {
     const contactMethod = typeof body.contactMethod === 'string' ? body.contactMethod.slice(0, 40) : '';
     const contactInfo = typeof body.contactInfo === 'string' ? body.contactInfo.trim().slice(0, 200) : '';
     const captcha = body.captcha;
-    const photoId = body.photoId ? String(body.photoId).trim().slice(0, 100) : '';
+    const photoId = body.photoId ? String(body.photoId).trim().slice(0, 300) : '';
     const externalLink = typeof body.externalLink === 'string' ? body.externalLink.trim().slice(0, 500) : '';
     const originalWork = typeof body.originalWork === 'string' ? body.originalWork.trim().slice(0, 500) : '';
     const legalName = typeof body.legalName === 'string' ? body.legalName.trim().slice(0, 120) : '';
@@ -636,7 +636,8 @@ async function handleContactSubmit(request, env, body) {
             rawText += `**Hồ sơ User vi phạm \\***\nhttps://www.vnbusarchive.io.vn/user/${encodeURIComponent(uName)}\n\n`;
         } else {
             const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm \\*' : (topic === 'policy_violation' ? 'Tác phẩm trên VNBUSARCHIVE \\*' : 'Nội dung liên quan \\*');
-            rawText += `**${titleStr}**\nhttps://www.vnbusarchive.io.vn/photo/${photoId}\n\n`;
+            const photoLinks = String(photoId).split(',').map(id => id.trim()).filter(Boolean).map(id => `https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(id)}`).join('\n');
+            rawText += `**${titleStr}**\n${photoLinks}\n\n`;
         }
     } else if (externalLink) {
         try {
@@ -759,7 +760,8 @@ async function handleContactSubmit(request, env, body) {
                 userMsg = `Hồ sơ User liên quan: https://www.vnbusarchive.io.vn/user/${encodeURIComponent(photoId.slice(5))}\n\n${userMsg}`;
             } else {
                 const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Ảnh liên quan';
-                userMsg = `${titleStr}: https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(photoId)}\n\n${userMsg}`;
+                const photoLinks = String(photoId).split(',').map(id => id.trim()).filter(Boolean).map(id => `https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(id)}`).join('\n');
+                userMsg = `${titleStr}:\n${photoLinks}\n\n${userMsg}`;
             }
         } else if (externalLink) {
             const titleStr = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Link liên quan';
@@ -817,7 +819,7 @@ async function handleContactSubmit(request, env, body) {
                     topic: String(topic || 'other'),
                     support_type: config.title,
                     description: String(description || '').slice(0, 3000),
-                    photo_id: photoId ? String(photoId).slice(0, 120) : null,
+                    photo_id: photoId ? String(photoId).slice(0, 300) : null,
                     external_link: externalLink ? String(externalLink).slice(0, 500) : null,
                     copyright_type: copyrightType ? String(copyrightType).slice(0, 40) : null,
                     legal_name: legalName ? String(legalName).slice(0, 120) : null,

@@ -1442,7 +1442,9 @@ Object.assign(window.app, {
                                 tableRows.push({ label: 'Hồ sơ liên quan', valueHtml: `<span class="font-semibold text-foreground break-words">${app.utils.cleanText(uRef)}</span>` });
                             } else {
                                 const targetLabel = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Ảnh liên quan';
-                                tableRows.push({ label: targetLabel, valueHtml: `<span class="font-semibold text-foreground">Ảnh #${app.utils.cleanText(nd.photo_id)}</span>` });
+                                const pids = String(nd.photo_id).split(',').map(s => s.trim()).filter(Boolean);
+                                const labelStr = pids.map(pid => `#${app.utils.cleanText(pid)}`).join(', ');
+                                tableRows.push({ label: targetLabel, valueHtml: `<span class="font-semibold text-foreground break-words">Ảnh ${labelStr}</span>` });
                             }
                         } else if (nd.external_link) {
                             const linkLabel = (topic === 'copyright' || topic === 'report_violation') ? 'Nội dung vi phạm' : 'Liên kết';
