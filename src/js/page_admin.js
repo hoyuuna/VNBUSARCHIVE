@@ -2971,7 +2971,7 @@ app.admin.fetchManagerData('denied');
                         } else if (t.status === 'denied' || t.status === 'rejected') {
                             statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Từ chối</span>';
                         } else if (claimFeatureOn && isClaimed) {
-                            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Đang xử lý...</span>';
+                            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">Đang xử lý</span>';
                         } else {
                             statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-amber-soft); border: 1px solid var(--tone-amber-border); color: var(--tone-amber-text);">${claimFeatureOn ? 'Chờ tiếp nhận' : 'Chờ xử lý'}</span>`;
                         }

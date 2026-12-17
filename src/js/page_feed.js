@@ -1375,7 +1375,7 @@ Object.assign(window.app, {
                     } else if (req.status === 'pending') {
                         if (claimFeatureOn && isSupportTicket) {
                             statusHtml = isClaimedTicket
-                                ? '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang xử lý...</span>'
+                                ? '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang xử lý</span>'
                                 : '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Chờ tiếp nhận</span>';
                         } else {
                             statusHtml = '<span class="text-orange-500 font-bold bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-xs">Đang chờ</span>';
