@@ -129,115 +129,8 @@
             #${ROOT_ID} .recap-bar-fill.is-running {
                 animation: vnbaRecapProgress ${AUTO_ADVANCE_MS}ms linear forwards;
             }
-            @keyframes vnbaRecapStageEnter {
-                0%   { opacity: 0.25; transform: scale(0.972); }
-                100% { opacity: 1; transform: scale(1); }
-            }
-            @keyframes vnbaRecapNumPop {
-                0%   { opacity: 0; transform: scale(0.72) translateY(20px); filter: blur(8px); }
-                65%  { opacity: 1; transform: scale(1.04) translateY(-2px); filter: blur(0); }
-                100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
-            }
-            @keyframes vnbaRecapBadgeDrop {
-                0%   { opacity: 0; transform: perspective(900px) rotateX(18deg) translateY(24px) scale(0.88); filter: blur(6px); }
-                70%  { opacity: 1; transform: perspective(900px) rotateX(-2deg) translateY(-2px) scale(1.02); filter: blur(0); }
-                100% { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); filter: blur(0); }
-            }
-            @keyframes vnbaRecapShimmer {
-                0%   { transform: translateX(-140%) skewX(-22deg); }
-                100% { transform: translateX(260%) skewX(-22deg); }
-            }
-            @keyframes vnbaRecapOrbDriftA {
-                0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.11; }
-                50%      { transform: translate3d(28px, -22px, 0) scale(1.14); opacity: 0.17; }
-            }
-            @keyframes vnbaRecapOrbDriftB {
-                0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.09; }
-                50%      { transform: translate3d(-24px, 26px, 0) scale(1.12); opacity: 0.15; }
-            }
-            @keyframes vnbaRecapStarFloat {
-                0%   { transform: translateY(0) scale(0.85); opacity: 0; }
-                25%  { opacity: 0.85; }
-                75%  { opacity: 0.65; }
-                100% { transform: translateY(-48px) scale(1.15); opacity: 0; }
-            }
-            @keyframes vnbaRecapActionsIn {
-                0%   { opacity: 0; transform: translateY(10px) scale(0.98); }
-                100% { opacity: 1; transform: translateY(0) scale(1); }
-            }
-            @keyframes vnbaRecapPauseTap {
-                0%   { transform: scale(1); }
-                45%  { transform: scale(0.982); }
-                100% { transform: scale(1); }
-            }
-            #${ROOT_ID} .recap-stage-enter {
-                animation: vnbaRecapStageEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-            }
-            #${ROOT_ID} .recap-pause-pulse {
-                animation: vnbaRecapPauseTap 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-            }
-            #${ROOT_ID} .recap-actions-in {
-                animation: vnbaRecapActionsIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-            }
-            #${ROOT_ID} .recap-num-pop {
-                display: inline-block;
-                animation: vnbaRecapNumPop 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
-            }
-            #${ROOT_ID} .recap-badge-drop {
-                position: relative;
-                overflow: hidden;
-                animation: vnbaRecapBadgeDrop 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
-            }
-            #${ROOT_ID} .recap-badge-drop::after {
-                content: '';
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: 0;
-                width: 42%;
-                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.42), transparent);
-                pointer-events: none;
-                animation: vnbaRecapShimmer 2.1s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
-            }
-            #${ROOT_ID} .recap-orb-a {
-                position: absolute;
-                top: -60px;
-                right: -60px;
-                width: 240px;
-                height: 240px;
-                border-radius: 9999px;
-                background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, transparent 70%);
-                filter: blur(28px);
-                pointer-events: none;
-                animation: vnbaRecapOrbDriftA 9s ease-in-out infinite;
-            }
-            #${ROOT_ID} .recap-orb-b {
-                position: absolute;
-                bottom: -70px;
-                left: -60px;
-                width: 260px;
-                height: 260px;
-                border-radius: 9999px;
-                background: radial-gradient(circle, rgba(255,255,255,0.45) 0%, transparent 70%);
-                filter: blur(32px);
-                pointer-events: none;
-                animation: vnbaRecapOrbDriftB 11s ease-in-out infinite;
-            }
-            #${ROOT_ID} .recap-star {
-                position: absolute;
-                width: 4px;
-                height: 4px;
-                border-radius: 9999px;
-                background: #fafafa;
-                box-shadow: 0 0 8px rgba(255,255,255,0.8);
-                pointer-events: none;
-                animation: vnbaRecapStarFloat var(--dur, 4.6s) ease-in-out var(--del, 0s) infinite;
-            }
             #${ROOT_ID} .recap-paused .recap-bar-fill,
-            #${ROOT_ID} .recap-paused .recap-kenburns,
-            #${ROOT_ID} .recap-paused .recap-orb-a,
-            #${ROOT_ID} .recap-paused .recap-orb-b,
-            #${ROOT_ID} .recap-paused .recap-star {
+            #${ROOT_ID} .recap-paused .recap-kenburns {
                 animation-play-state: paused !important;
             }
             #${ROOT_ID} .recap-glass {
@@ -761,7 +654,7 @@
                         <div>
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">${nextStation('Dấu ấn đóng góp')}</p>
                             <div class="recap-s2">
-                                <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none recap-num-pop" data-countup="${d.totalPhotos}">0</div>
+                                <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.totalPhotos}">0</div>
                                 <p class="text-lg font-semibold text-white/85 mt-2">bức ảnh đã được lưu trữ</p>
                                 <p class="text-xs text-white/55 mt-1">Ghi lại ${fmtNum(d.uniquePlatesCount)} chiếc xe khác nhau trong ${fmtNum(d.uniqueDaysCount)} ngày bấm máy.</p>
                             </div>
@@ -908,7 +801,7 @@
                         <div class="recap-stack-4">
                             <div class="recap-s2">
                                 <p class="text-xs font-medium text-white/75 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
-                                <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words recap-badge-drop">
+                                <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
                                     ${esc(d.topRoute.name)}
                                 </div>
                                 <p class="text-sm text-white/85 font-semibold mt-2.5">
@@ -999,7 +892,7 @@
                         <div class="recap-stack-3">
                             <div class="recap-s2">
                                 <p class="text-xs font-medium text-white/75 mb-2.5">Chiếc xe lọt vào ống kính của bạn nhiều nhất</p>
-                                <div class="recap-plate-badge recap-badge-drop">
+                                <div class="recap-plate-badge">
                                     <span class="font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
                                 </div>
                             </div>
@@ -1078,7 +971,7 @@
                         <div>
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">${nextStation('Khai phá & Hàng hiếm')}</p>
                             <div class="recap-s2">
-                                <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none recap-num-pop" data-countup="${d.firstSpotCount}">0</div>
+                                <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.firstSpotCount}">0</div>
                                 <p class="text-lg font-semibold text-white/85 mt-2">chiếc xe do bạn khai phá đầu tiên</p>
                                 <p class="text-xs text-white/55 mt-1">Là người đầu tiên trên toàn VNBUSARCHIVE ghi lại những biển số này.</p>
                             </div>
@@ -1149,7 +1042,7 @@
                             ${d.uniqueCitiesCount > 0 ? `
                                 <div class="recap-s2">
                                     <div class="flex items-baseline gap-2.5 flex-wrap">
-                                        <span class="text-6xl font-black text-white tracking-tighter tabular-nums leading-none recap-num-pop" data-countup="${d.uniqueCitiesCount}">0</span>
+                                        <span class="text-6xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.uniqueCitiesCount}">0</span>
                                         <span class="text-lg font-bold text-white/85">địa điểm khác nhau</span>
                                     </div>
                                     <div class="flex flex-wrap gap-1.5 mt-3">
@@ -1340,7 +1233,6 @@
             id: 'persona',
             bgUrl: heroBg,
             bgMode: 'dark-blur',
-            hasStars: true,
             html: `
                 <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
                     <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 mb-3">${nextStation(`Danh hiệu ${d.year}`)}</p>
@@ -1459,9 +1351,8 @@
         // 13B. THANK YOU & FOUNDER'S NOTE SLIDE (BEFORE FINAL SUMMARY)
         slides.push({
             id: 'thank-you',
-            bgUrl: proxied('https://cdn.vnbusarchive.io.vn/file/1797604106932_IMG_20261218_212751.jpg', 'full'),
+            bgUrl: 'https://cdn.vnbusarchive.io.vn/file/1797604106932_IMG_20261218_212751.jpg',
             bgMode: 'hero',
-            hasStars: true,
             html: `
                 <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                     <div class="recap-s1">
@@ -1667,19 +1558,10 @@
             pauseActions.classList.toggle('hidden', !paused || !slide || slide.isSummary);
         }
         if (paused) {
-            stage.classList.remove('recap-pause-pulse');
-            void stage.offsetWidth;
-            stage.classList.add('recap-pause-pulse');
-            if (pauseActions) {
-                pauseActions.classList.remove('recap-actions-in');
-                void pauseActions.offsetWidth;
-                pauseActions.classList.add('recap-actions-in');
-            }
             const elapsed = Date.now() - state.slideStartedAt;
             state.remainingMs = Math.max(400, state.remainingMs - elapsed);
             clearAutoTimer();
         } else {
-            stage.classList.remove('recap-pause-pulse');
             scheduleAutoAdvance(state.remainingMs);
         }
     }
@@ -1723,15 +1605,6 @@
         }
 
         if (bgEl) {
-            const starsHtml = slide.hasStars ? `
-                <span class="recap-star" style="left:16%;top:28%;--dur:4.2s;--del:0.2s;"></span>
-                <span class="recap-star" style="left:78%;top:22%;--dur:5.1s;--del:1.1s;"></span>
-                <span class="recap-star" style="left:42%;top:36%;--dur:4.8s;--del:2.0s;"></span>
-                <span class="recap-star" style="left:66%;top:44%;--dur:5.5s;--del:0.7s;"></span>
-                <span class="recap-star" style="left:25%;top:52%;--dur:4.4s;--del:1.6s;"></span>
-                <span class="recap-star" style="left:84%;top:58%;--dur:5.0s;--del:2.5s;"></span>
-            ` : '';
-            const orbsHtml = slide.isSummary ? '' : '<div class="recap-orb-a"></div><div class="recap-orb-b"></div>';
             if (slide.bgUrl) {
                 let imgCls = 'w-full h-full object-cover recap-kenburns';
                 let scrimCls = 'bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]';
@@ -1745,33 +1618,23 @@
                     imgCls += ' blur-[2px] opacity-45';
                 }
                 bgEl.innerHTML = `
-                    <img src="${escAttr(slide.bgUrl)}" crossorigin="anonymous" alt="" class="${imgCls}">
+                    <img src="${escAttr(slide.bgUrl)}" alt="" class="${imgCls}">
                     <div class="absolute inset-0 ${scrimCls}"></div>
                     <div class="absolute inset-0 recap-grain opacity-60"></div>
-                    ${orbsHtml}${starsHtml}
                 `;
             } else {
-                bgEl.innerHTML = `<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>${orbsHtml}${starsHtml}`;
+                bgEl.innerHTML = '<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';
             }
         }
 
         if (bodyEl) {
-            bodyEl.classList.remove('recap-stage-enter');
-            void bodyEl.offsetWidth;
             bodyEl.innerHTML = slide.html;
-            bodyEl.querySelectorAll('img').forEach(img => {
-                if (!img.getAttribute('crossorigin')) img.setAttribute('crossorigin', 'anonymous');
-            });
-            bodyEl.classList.add('recap-stage-enter');
             runCountUps(bodyEl);
         }
 
         if (footerActions) {
             if (slide.isSummary) {
                 footerActions.classList.remove('hidden');
-                footerActions.classList.remove('recap-actions-in');
-                void footerActions.offsetWidth;
-                footerActions.classList.add('recap-actions-in');
             } else {
                 footerActions.classList.add('hidden');
             }
@@ -2362,127 +2225,6 @@
         ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     }
 
-    let _msPromise = null;
-    function loadModernScreenshot() {
-        if (window.modernScreenshot && typeof window.modernScreenshot.domToPng === 'function') {
-            return Promise.resolve(window.modernScreenshot);
-        }
-        if (_msPromise) return _msPromise;
-        _msPromise = new Promise((resolve) => {
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.0/dist/index.js';
-            s.async = true;
-            s.onload = () => resolve(window.modernScreenshot || null);
-            s.onerror = () => resolve(null);
-            document.head.appendChild(s);
-        });
-        return _msPromise;
-    }
-
-    async function captureLiveSlideExact(stage, filename, d) {
-        const ms = await loadModernScreenshot();
-        if (!ms || typeof ms.domToPng !== 'function' || !stage) return false;
-        const barsEl = stage.querySelector('#vnba-recap-bars');
-        const prevBarsVis = barsEl ? barsEl.style.visibility : '';
-        try {
-            if (barsEl) barsEl.style.visibility = 'hidden';
-            const [slideDataUrl, logoImg] = await Promise.all([
-                ms.domToPng(stage, {
-                    scale: 3,
-                    backgroundColor: '#09090b',
-                    fetch: { requestInit: { mode: 'cors' } },
-                    style: {
-                        borderRadius: '0px',
-                        border: 'none',
-                        boxShadow: 'none'
-                    }
-                }),
-                loadImgSafe('/media/combination-b.png')
-            ]);
-            if (!slideDataUrl || slideDataUrl.length < 2000) return false;
-
-            const slideImg = await loadImgSafe(slideDataUrl);
-            if (!slideImg) return false;
-
-            // Composite exact live slide onto branded 1080x1920 Dark Zinc frame (Header + Exact Slide + Footer)
-            const W = 1080, H = 1920;
-            const canvas = document.createElement('canvas');
-            canvas.width = W;
-            canvas.height = H;
-            const ctx = canvas.getContext('2d');
-            const fontSans = '"Be Vietnam Pro", system-ui, sans-serif';
-            const fontMono = 'ui-monospace, Menlo, monospace';
-            const pad = 56;
-            const innerW = W - pad * 2;
-
-            // Background Dark Zinc
-            ctx.fillStyle = '#09090b';
-            ctx.fillRect(0, 0, W, H);
-
-            // Top Brand Header (Logo + @username)
-            if (logoImg) {
-                const lw = 310;
-                const lh = (logoImg.height / logoImg.width) * lw;
-                ctx.drawImage(logoImg, pad - 10, 82 - lh / 2, lw, lh);
-            }
-            ctx.fillStyle = '#a1a1aa';
-            ctx.font = `600 28px ${fontSans}`;
-            ctx.textAlign = 'right';
-            ctx.fillText(`@${d.username}`, W - pad, 92);
-            ctx.textAlign = 'left';
-
-            ctx.fillStyle = 'rgba(255,255,255,0.12)';
-            ctx.fillRect(pad, 138, innerW, 2);
-
-            // Middle: Exact Captured Live Slide (aspect-preserved, crisp rounded frame)
-            const availTop = 166;
-            const availBot = H - 156;
-            const availH = availBot - availTop;
-            const scale = Math.min(innerW / slideImg.width, availH / slideImg.height);
-            const drawW = Math.round(slideImg.width * scale);
-            const drawH = Math.round(slideImg.height * scale);
-            const drawX = Math.round((W - drawW) / 2);
-            const drawY = Math.round(availTop + (availH - drawH) / 2);
-
-            ctx.save();
-            drawRoundRect(ctx, drawX, drawY, drawW, drawH, 32);
-            ctx.clip();
-            ctx.drawImage(slideImg, drawX, drawY, drawW, drawH);
-            ctx.restore();
-
-            drawRoundRect(ctx, drawX, drawY, drawW, drawH, 32);
-            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-            ctx.lineWidth = 3;
-            ctx.stroke();
-
-            // Bottom Brand Footer
-            ctx.fillStyle = 'rgba(255,255,255,0.12)';
-            ctx.fillRect(pad, H - 126, innerW, 2);
-            ctx.fillStyle = '#a1a1aa';
-            ctx.font = `600 26px ${fontSans}`;
-            ctx.fillText('VNBUSARCHIVE Foundation', pad, H - 64);
-            ctx.textAlign = 'right';
-            ctx.fillStyle = '#fafafa';
-            ctx.font = `700 26px ${fontMono}`;
-            ctx.fillText('vnba.io.vn', W - pad, H - 64);
-            ctx.textAlign = 'left';
-
-            const finalDataUrl = canvas.toDataURL('image/png');
-            const a = document.createElement('a');
-            a.href = finalDataUrl;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            return true;
-        } catch (err) {
-            console.warn('Exact DOM capture failed, falling back to Canvas 2D:', err);
-            return false;
-        } finally {
-            if (barsEl) barsEl.style.visibility = prevBarsVis;
-        }
-    }
-
     async function downloadCurrentSlide() {
         const d = state.data;
         const slide = state.slides[state.idx];
@@ -2497,14 +2239,6 @@
         }
 
         try {
-            const filename = `VNBA-Route-${d.yy}-${slide.id}-${(d.username || 'user').replace(/[^a-z0-9_-]/gi, '')}.png`;
-            const stage = document.getElementById('vnba-recap-stage');
-            const exactOk = await captureLiveSlideExact(stage, filename, d);
-            if (exactOk) {
-                if (app.toast && app.toast.show) app.toast.show('success', 'Đã tải xuống', 'Ảnh đã được lưu về máy');
-                return;
-            }
-
             const W = 1080, H = 1920;
             const canvas = document.createElement('canvas');
             canvas.width = W;
