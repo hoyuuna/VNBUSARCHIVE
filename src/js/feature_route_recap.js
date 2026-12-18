@@ -766,8 +766,8 @@
             });
         }
 
-        // 4. TOP 5 ROUTES & OPERATOR
-        if (d.topRoute || d.topOperator) {
+        // 4A. TOP 5 ROUTES (STANDALONE)
+        if (d.topRoute) {
             const routeBg = d.topRoute?.photoUrl ? proxied(d.topRoute.photoUrl, 'full') : heroBg;
             const maxRouteCnt = d.topRoutes.length > 0 ? Math.max(1, d.topRoutes[0].count) : 1;
             const routeBarsHtml = d.topRoutes.map((rt, idx) => {
@@ -791,35 +791,28 @@
                 bgUrl: routeBg,
                 bgMode: 'hero',
                 html: `
-                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-7 text-left">
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
                                 <i class="fa-solid fa-route text-[10px]"></i> ${nextStation('Tuyến ruột')}
                             </span>
                         </div>
 
-                        <div class="recap-stack-3">
-                            ${d.topRoute ? `
-                                <div class="recap-s2">
-                                    <p class="text-xs font-medium text-white/75 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
-                                    <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
-                                        ${esc(d.topRoute.name)}
-                                    </div>
+                        <div class="recap-stack-4">
+                            <div class="recap-s2">
+                                <p class="text-xs font-medium text-white/75 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
+                                <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
+                                    ${esc(d.topRoute.name)}
                                 </div>
-                            ` : ''}
+                                <p class="text-sm text-white/85 font-semibold mt-2.5">
+                                    Xuất hiện <span class="font-black text-white" data-countup="${d.topRoute.count}">0</span> lần trong năm ${d.year}
+                                </p>
+                            </div>
 
                             ${d.topRoutes.length > 1 ? `
-                                <div class="recap-s3 recap-glass rounded-xl p-3.5 recap-stack-2">
+                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất</p>
                                     ${routeBarsHtml}
-                                </div>
-                            ` : ''}
-
-                            ${d.topOperator ? `
-                                <div class="recap-s4 recap-glass rounded-xl px-4 py-3">
-                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Đơn vị vận hành gắn bó nhất</p>
-                                    <p class="text-sm font-bold text-white leading-snug">${esc(d.topOperator.name)}</p>
-                                    <p class="text-[11px] text-white/65 mt-0.5">${fmtNum(d.topOperator.count)} bức ảnh được ghi nhận</p>
                                 </div>
                             ` : ''}
                         </div>
@@ -828,18 +821,18 @@
             });
         }
 
-        // 5. TOP VEHICLE & TOP 3 MODELS
-        if (d.topPlate || d.topModel) {
-            const plateBg = d.topPlate?.photoUrl ? proxied(d.topPlate.photoUrl, 'full') : heroBg;
-            const maxModCnt = d.topModels.length > 0 ? Math.max(1, d.topModels[0].count) : 1;
-            const modelsHtml = d.topModels.map((md, idx) => {
-                const pct = Math.max(16, Math.round((md.count / maxModCnt) * 100));
-                const delay = (0.45 + idx * 0.12).toFixed(2);
+        // 4B. TOP OPERATORS (STANDALONE)
+        if (d.topOperator) {
+            const opBg = d.topOperator?.photoUrl ? proxied(d.topOperator.photoUrl, 'full') : heroBg;
+            const maxOpCnt = d.topOperators.length > 0 ? Math.max(1, d.topOperators[0].count) : 1;
+            const opBarsHtml = d.topOperators.map((op, idx) => {
+                const pct = Math.max(16, Math.round((op.count / maxOpCnt) * 100));
+                const delay = (0.4 + idx * 0.12).toFixed(2);
                 return `
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(md.name)}</span>
-                            <span class="font-mono text-[11px] font-bold text-white/85 shrink-0">${fmtNum(md.count)}</span>
+                            <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(op.name)}</span>
+                            <span class="font-mono text-[11px] font-bold text-white/85 shrink-0">${fmtNum(op.count)} ảnh</span>
                         </div>
                         <div class="recap-track">
                             <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
@@ -849,33 +842,115 @@
             }).join('');
 
             slides.push({
+                id: 'operator',
+                bgUrl: opBg,
+                bgMode: 'hero',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div class="recap-s1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
+                                <i class="fa-solid fa-building text-[10px]"></i> ${nextStation('Đơn vị vận hành')}
+                            </span>
+                        </div>
+
+                        <div class="recap-stack-4">
+                            <div class="recap-s2">
+                                <p class="text-xs font-medium text-white/75 mb-2">Đơn vị vận hành gắn bó nhất</p>
+                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topOperator.name)}</h3>
+                                <p class="text-sm text-white/85 font-semibold mt-2">
+                                    <span class="font-black text-white" data-countup="${d.topOperator.count}">0</span> bức ảnh được ghi nhận trong năm ${d.year}
+                                </p>
+                            </div>
+
+                            ${d.topOperators.length > 1 ? `
+                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topOperators.length} đơn vị vận hành</p>
+                                    ${opBarsHtml}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `
+            });
+        }
+
+        // 5A. TOP VEHICLE / LICENSE PLATE (STANDALONE)
+        if (d.topPlate) {
+            const plateBg = d.topPlate?.photoUrl ? proxied(d.topPlate.photoUrl, 'full') : heroBg;
+            slides.push({
                 id: 'vehicle',
                 bgUrl: plateBg,
                 bgMode: 'hero',
                 html: `
-                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-7 text-left">
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
                                 <i class="fa-solid fa-bus text-[10px]"></i> ${nextStation('Chuyến xe có duyên')}
                             </span>
                         </div>
 
-                        <div class="recap-stack-4">
-                            ${d.topPlate ? `
-                                <div class="recap-s2">
-                                    <p class="text-xs font-medium text-white/75 mb-2">Chiếc xe lọt vào ống kính nhiều nhất</p>
-                                    <div class="recap-plate-badge">
-                                        <span class="font-mono font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
-                                    </div>
-                                    <p class="text-sm text-white/85 font-semibold mt-2.5">
-                                        Gặp nhau <span class="font-black text-white" data-countup="${d.topPlate.count}">0</span> lần suốt năm ${d.year}
-                                    </p>
+                        <div class="recap-stack-3">
+                            <div class="recap-s2">
+                                <p class="text-xs font-medium text-white/75 mb-2.5">Chiếc xe lọt vào ống kính của bạn nhiều nhất</p>
+                                <div class="recap-plate-badge">
+                                    <span class="font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
                                 </div>
-                            ` : ''}
+                            </div>
+                            <div class="recap-s3 recap-glass rounded-xl p-4">
+                                <p class="text-sm text-white/90 font-semibold leading-relaxed">
+                                    Cả hai đã tình cờ chạm mặt nhau <span class="text-xl font-black text-white tabular-nums" data-countup="${d.topPlate.count}">0</span> lần trên đường phố suốt năm ${d.year}.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            });
+        }
 
-                            ${d.topModels.length > 0 ? `
-                                <div class="recap-s4 recap-glass rounded-xl p-4 recap-stack-2">
-                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top dòng xe chân ái</p>
+        // 5B. TOP 3 VEHICLE MODELS (STANDALONE)
+        if (d.topModels.length > 0) {
+            const modelBg = d.topModel?.photoUrl ? proxied(d.topModel.photoUrl, 'full') : heroBg;
+            const maxModCnt = Math.max(1, d.topModels[0].count);
+            const modelsHtml = d.topModels.map((md, idx) => {
+                const pct = Math.max(16, Math.round((md.count / maxModCnt) * 100));
+                const delay = (0.4 + idx * 0.12).toFixed(2);
+                return `
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(md.name)}</span>
+                            <span class="font-mono text-[11px] font-bold text-white/85 shrink-0">${fmtNum(md.count)} ảnh</span>
+                        </div>
+                        <div class="recap-track">
+                            <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            slides.push({
+                id: 'model',
+                bgUrl: modelBg,
+                bgMode: 'hero',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div class="recap-s1">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
+                                <i class="fa-solid fa-van-shuttle text-[10px]"></i> ${nextStation('Dòng xe chân ái')}
+                            </span>
+                        </div>
+
+                        <div class="recap-stack-4">
+                            <div class="recap-s2">
+                                <p class="text-xs font-medium text-white/75 mb-2">Dòng xe chiếm sóng ống kính nhiều nhất</p>
+                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topModel.name)}</h3>
+                                <p class="text-sm text-white/85 font-semibold mt-2">
+                                    <span class="font-black text-white" data-countup="${d.topModel.count}">0</span> bức ảnh trong năm ${d.year}
+                                </p>
+                            </div>
+
+                            ${d.topModels.length > 1 ? `
+                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topModels.length} dòng xe yêu thích</p>
                                     ${modelsHtml}
                                 </div>
                             ` : ''}
@@ -1123,43 +1198,48 @@
             });
         }
 
-        // 11. YEAR RHYTHM (12-Month Chart) + PERSONA
+        // 11A. 12-MONTH RHYTHM (STANDALONE)
+        if (d.totalPhotos > 0) {
+            slides.push({
+                id: 'rhythm',
+                bgUrl: heroBg,
+                bgMode: 'dark-blur',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div>
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Nhịp độ 12 tháng')}</p>
+                            ${d.busiestMonth ? `
+                                <h3 class="recap-s2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">Tháng ${d.busiestMonth.month} là đỉnh cao của bạn</h3>
+                                <p class="recap-s3 text-sm text-white/75 mt-2">Bạn đã lưu trữ tới <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
+                            ` : `
+                                <h3 class="recap-s2 text-3xl font-black text-white tracking-tight">Nhịp độ săn xe năm ${d.year}</h3>
+                            `}
+                        </div>
+
+                        <div class="recap-s3 recap-glass rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Biểu đồ hoạt động năm ${d.year}</span>
+                                ${d.busiestMonth ? `<span class="text-[11px] font-bold text-white">Tháng ${d.busiestMonth.month} - ${fmtNum(d.busiestMonth.count)} ảnh</span>` : ''}
+                            </div>
+                            <div class="h-36 flex items-end gap-1.5">${buildMonthBarsHtml(d, false)}</div>
+                        </div>
+                    </div>
+                `
+            });
+        }
+
+        // 11B. PERSONA / RANK REVEAL (STANDALONE)
         slides.push({
             id: 'persona',
             bgUrl: heroBg,
             bgMode: 'dark-blur',
             html: `
-                <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
-                    <div>
-                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation(`Danh hiệu ${d.year}`)}</p>
-                        <h3 class="recap-s2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-[1.12]">${esc(d.persona.title)}</h3>
-                        <p class="recap-s3 text-xs sm:text-sm text-white/70 leading-relaxed mt-2.5">${esc(d.persona.desc)}</p>
-                    </div>
-
-                    ${d.totalPhotos > 0 ? `
-                        <div class="recap-s3 recap-glass rounded-xl p-4 my-3">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Nhịp độ săn xe 12 tháng</span>
-                                ${d.busiestMonth ? `<span class="text-[11px] font-bold text-white">Đỉnh điểm: Tháng ${d.busiestMonth.month} - ${fmtNum(d.busiestMonth.count)} ảnh</span>` : ''}
-                            </div>
-                            <div class="h-24 flex items-end gap-1.5">${buildMonthBarsHtml(d, false)}</div>
-                        </div>
-                    ` : ''}
-
-                    <div class="recap-s4 recap-stack-2">
-                        ${d.topCamera ? `
-                            <div class="recap-glass rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
-                                <span class="text-xs text-white/60 shrink-0"><i class="fa-solid fa-camera mr-1.5"></i>Thiết bị</span>
-                                <span class="text-xs font-bold text-white truncate">${esc(d.topCamera.name)}</span>
-                            </div>
-                        ` : ''}
-                        ${d.topCity ? `
-                            <div class="recap-glass rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
-                                <span class="text-xs text-white/60 shrink-0"><i class="fa-solid fa-map-pin mr-1.5"></i>Địa điểm</span>
-                                <span class="text-xs font-bold text-white truncate">${esc(d.topCity.name)}</span>
-                            </div>
-                        ` : ''}
-                    </div>
+                <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
+                    <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 mb-3">${nextStation(`Danh hiệu ${d.year}`)}</p>
+                    <p class="recap-s2 text-sm text-white/70 mb-2">Sau một năm cầm máy cùng VNBUSARCHIVE, bạn chính là</p>
+                    <h3 class="recap-s3 text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]">${esc(d.persona.title)}</h3>
+                    <div class="recap-s4 mt-5 h-[2px] w-16 bg-white/40 rounded-full"></div>
+                    <p class="recap-s4 text-sm text-white/75 leading-relaxed mt-5">${esc(d.persona.desc)}</p>
                 </div>
             `
         });
