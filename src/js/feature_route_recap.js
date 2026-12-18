@@ -1,20 +1,21 @@
 /**
  * ============================================================================
- * [FEATURE: VNBA ROUTE 'YY — CINEMATIC YEAR-IN-REVIEW STORY RECAP]
+ * [FEATURE: VNBA ROUTE 'YY — DEDICATED PAGE YEAR-IN-REVIEW STORY RECAP]
  * ============================================================================
- * Hiển thị độc quyền trong /profile của chính người dùng (dịp cuối năm 15/12 -> 10/01).
+ * Trang riêng tại /profile/route (và /profile/route/YYYY), nút mở chỉ hiện trong /profile.
  * Phong cách Editorial Dark Zinc + Transit Boarding Pass + Slow Choreographed Motion.
+ * Thẻ tổng kết cuối cùng WYSIWYG 100% giống hệt ảnh 1080x1920 PNG tải về (đủ biểu đồ 12 tháng).
  * ============================================================================
  */
 (function () {
     'use strict';
 
-    const MODAL_ID = 'vnba-route-recap-modal';
+    const ROOT_ID = 'vnba-route-recap-page-root';
     const STYLE_ID = 'vnba-route-recap-style';
     const AUTO_ADVANCE_MS = 9200;
 
     const state = {
-        isOpen: false,
+        isActive: false,
         year: 2026,
         slides: [],
         idx: 0,
@@ -68,6 +69,11 @@
         return esc(s);
     }
 
+    function isViewStillOpen() {
+        const sec = document.getElementById('route-recap-view');
+        return Boolean(state.isActive && sec && sec.classList.contains('active'));
+    }
+
     function ensureStyles() {
         const existing = document.getElementById(STYLE_ID);
         if (existing) existing.remove();
@@ -79,7 +85,7 @@
                 100% { opacity: 1; transform: translateY(0); filter: blur(0); }
             }
             @keyframes vnbaRecapScaleIn {
-                0%   { opacity: 0; transform: scale(0.92) translateY(14px); filter: blur(4px); }
+                0%   { opacity: 0; transform: scale(0.93) translateY(14px); filter: blur(4px); }
                 100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
             }
             @keyframes vnbaRecapKenBurns {
@@ -98,45 +104,38 @@
                 from { width: 0%; }
                 to   { width: 100%; }
             }
-            @keyframes vnbaRecapModalIn {
-                0%   { opacity: 0; transform: scale(0.96); }
-                100% { opacity: 1; transform: scale(1); }
-            }
-            #${MODAL_ID} .recap-stage-in {
-                animation: vnbaRecapModalIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-            }
-            #${MODAL_ID} .recap-kenburns {
+            #${ROOT_ID} .recap-kenburns {
                 animation: vnbaRecapKenBurns 11s ease-out forwards;
                 will-change: transform;
             }
-            #${MODAL_ID} .recap-s1 { animation: vnbaRecapReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
-            #${MODAL_ID} .recap-s2 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
-            #${MODAL_ID} .recap-s3 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both; }
-            #${MODAL_ID} .recap-s4 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 1.12s both; }
-            #${MODAL_ID} .recap-s5 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 1.45s both; }
-            #${MODAL_ID} .recap-scale-in { animation: vnbaRecapScaleIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
-            #${MODAL_ID} .recap-line-draw {
+            #${ROOT_ID} .recap-s1 { animation: vnbaRecapReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
+            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both; }
+            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 1.12s both; }
+            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 1.45s both; }
+            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+            #${ROOT_ID} .recap-line-draw {
                 transform-origin: left center;
                 animation: vnbaRecapLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
             }
-            #${MODAL_ID} .recap-chart-bar {
+            #${ROOT_ID} .recap-chart-bar {
                 transform-origin: bottom center;
                 animation: vnbaRecapBarRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--bar-delay, 0.4s) both;
             }
-            #${MODAL_ID} .recap-bar-fill.is-running {
+            #${ROOT_ID} .recap-bar-fill.is-running {
                 animation: vnbaRecapProgress ${AUTO_ADVANCE_MS}ms linear forwards;
             }
-            #${MODAL_ID} .recap-paused .recap-bar-fill,
-            #${MODAL_ID} .recap-paused .recap-kenburns {
+            #${ROOT_ID} .recap-paused .recap-bar-fill,
+            #${ROOT_ID} .recap-paused .recap-kenburns {
                 animation-play-state: paused !important;
             }
-            #${MODAL_ID} .recap-glass {
-                background: rgba(24, 24, 27, 0.66);
+            #${ROOT_ID} .recap-glass {
+                background: rgba(24, 24, 27, 0.68);
                 -webkit-backdrop-filter: blur(16px);
                 backdrop-filter: blur(16px);
                 border: 1px solid rgba(255, 255, 255, 0.13);
             }
-            #${MODAL_ID} .recap-plate-badge {
+            #${ROOT_ID} .recap-plate-badge {
                 display: inline-flex;
                 align-items: center;
                 padding: 8px 18px;
@@ -147,16 +146,16 @@
                 backdrop-filter: blur(12px);
                 box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
             }
-            #${MODAL_ID} .recap-grain {
+            #${ROOT_ID} .recap-grain {
                 background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0);
                 background-size: 18px 18px;
             }
-            #${MODAL_ID} .recap-ticket-cut {
+            #${ROOT_ID} .recap-ticket-cut {
                 position: relative;
-                border-top: 1px dashed rgba(255, 255, 255, 0.18);
+                border-top: 1px dashed rgba(255, 255, 255, 0.2);
             }
-            #${MODAL_ID} .recap-ticket-cut::before,
-            #${MODAL_ID} .recap-ticket-cut::after {
+            #${ROOT_ID} .recap-ticket-cut::before,
+            #${ROOT_ID} .recap-ticket-cut::after {
                 content: '';
                 position: absolute;
                 top: -9px;
@@ -166,8 +165,8 @@
                 background: #09090b;
                 border: 1px solid rgba(255, 255, 255, 0.14);
             }
-            #${MODAL_ID} .recap-ticket-cut::before { left: -10px; }
-            #${MODAL_ID} .recap-ticket-cut::after  { right: -10px; }
+            #${ROOT_ID} .recap-ticket-cut::before { left: -10px; }
+            #${ROOT_ID} .recap-ticket-cut::after  { right: -10px; }
         `;
         document.head.appendChild(style);
     }
@@ -372,12 +371,30 @@
         return app.utils?.getProxiedUrl ? app.utils.getProxiedUrl(url, 'recap.jpg', type) : url;
     }
 
+    function buildMonthBarsHtml(d, compact = false) {
+        const maxM = Math.max(1, ...d.monthCounts);
+        return d.monthCounts.map((cnt, i) => {
+            const pct = cnt > 0 ? Math.max(15, Math.round((cnt / maxM) * 100)) : 6;
+            const isPeak = d.busiestMonth && d.busiestMonth.month === (i + 1);
+            const barColor = isPeak ? 'bg-white' : (cnt > 0 ? 'bg-white/40' : 'bg-white/12');
+            const delay = (0.3 + i * 0.045).toFixed(2);
+            return `
+                <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                    <div class="w-full flex-1 flex items-end">
+                        <div class="w-full rounded-t-sm ${barColor} recap-chart-bar" style="height: ${pct}%; --bar-delay: ${delay}s;"></div>
+                    </div>
+                    <span class="${compact ? 'text-[8px]' : 'text-[9px]'} font-mono ${isPeak ? 'text-white font-bold' : 'text-white/45'}">${i + 1}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
     function buildSlides(d) {
         const slides = [];
         const heroBg = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'full') : '';
         const avatarSrc = d.avatarUrl ? proxied(d.avatarUrl.replace(/"/g, ''), 'avatar') : 'https://files.catbox.moe/zzh1q1.png';
 
-        // 1. COVER — Cinematic Transit Boarding Pass
+        // 1. COVER
         slides.push({
             id: 'cover',
             bgUrl: heroBg,
@@ -396,7 +413,6 @@
                             <span class="text-6xl sm:text-7xl font-black tracking-tighter text-white">'${esc(d.yy)}</span>
                         </div>
 
-                        <!-- Animated Transit Line -->
                         <div class="recap-s3 mt-6 mb-5 flex items-center gap-2.5">
                             <span class="font-mono text-[10px] font-bold text-white/75 shrink-0">01/${d.year}</span>
                             <div class="w-2 h-2 rounded-full bg-white shrink-0"></div>
@@ -427,7 +443,7 @@
             `
         });
 
-        // 2. COMMUNITY IMPACT — Big Animated Count-Up
+        // 2. COMMUNITY IMPACT
         if (d.totalPhotos > 0) {
             slides.push({
                 id: 'impact',
@@ -495,7 +511,7 @@
             });
         }
 
-        // 3. TOP ROUTE & OPERATOR — Full-Bleed Ken Burns + Bus Destination Sign
+        // 3. TOP ROUTE & OPERATOR
         if (d.topRoute || d.topOperator) {
             const routeBg = d.topRoute?.photoUrl ? proxied(d.topRoute.photoUrl, 'full') : heroBg;
             slides.push({
@@ -536,7 +552,7 @@
             });
         }
 
-        // 4. TOP VEHICLE & MODEL — Realistic License Plate Plaque
+        // 4. TOP VEHICLE & MODEL
         if (d.topPlate || d.topModel) {
             const plateBg = d.topPlate?.photoUrl ? proxied(d.topPlate.photoUrl, 'full') : heroBg;
             slides.push({
@@ -577,7 +593,7 @@
             });
         }
 
-        // 5. PHOTO OF THE YEAR — Museum Gallery Showcase
+        // 5. PHOTO OF THE YEAR
         if (d.topPhoto && d.topPhoto.validUrl) {
             const tp = d.topPhoto;
             const tpPlate = app.utils?.displayPlate ? app.utils.displayPlate(tp.license_plate) : (tp.license_plate || '');
@@ -616,23 +632,7 @@
             });
         }
 
-        // 6. YEAR RHYTHM (12-Month Animated Bar Chart) + PERSONA
-        const maxM = Math.max(1, ...d.monthCounts);
-        const barsHtml = d.monthCounts.map((cnt, i) => {
-            const pct = cnt > 0 ? Math.max(14, Math.round((cnt / maxM) * 100)) : 5;
-            const isPeak = d.busiestMonth && d.busiestMonth.month === (i + 1);
-            const barColor = isPeak ? 'bg-white' : (cnt > 0 ? 'bg-white/40' : 'bg-white/12');
-            const delay = (0.35 + i * 0.055).toFixed(2);
-            return `
-                <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                    <div class="w-full flex-1 flex items-end">
-                        <div class="w-full rounded-t-sm ${barColor} recap-chart-bar" style="height: ${pct}%; --bar-delay: ${delay}s;"></div>
-                    </div>
-                    <span class="text-[9px] font-mono ${isPeak ? 'text-white font-bold' : 'text-white/45'}">${i + 1}</span>
-                </div>
-            `;
-        }).join('');
-
+        // 6. YEAR RHYTHM (12-Month Chart) + PERSONA
         slides.push({
             id: 'persona',
             bgUrl: heroBg,
@@ -651,7 +651,7 @@
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Nhịp độ săn xe 12 tháng</span>
                                 ${d.busiestMonth ? `<span class="text-[11px] font-bold text-white">Đỉnh điểm: T${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)</span>` : ''}
                             </div>
-                            <div class="h-24 flex items-end gap-1.5">${barsHtml}</div>
+                            <div class="h-24 flex items-end gap-1.5">${buildMonthBarsHtml(d, false)}</div>
                         </div>
                     ` : ''}
 
@@ -673,75 +673,88 @@
             `
         });
 
-        // 7. SUMMARY — Collector's Transit Ticket Card + High-Res 9:16 PNG Download
-        const cardPhoto = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'thumb') : '';
+        // 7. SUMMARY — 100% WYSIWYG Collector's Transit Ticket (Matches 1080x1920 PNG!)
+        const cardPhoto = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'full') : '';
         slides.push({
             id: 'summary',
             isSummary: true,
             bgUrl: '',
             bgMode: 'none',
             html: `
-                <div class="flex flex-col justify-between h-full p-5 pt-11 pb-6 text-left">
-                    <div class="recap-scale-in bg-[#101013] border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex-1 flex flex-col">
-                        ${cardPhoto ? `
-                            <div class="relative w-full h-40 bg-zinc-900 overflow-hidden shrink-0">
-                                <img src="${escAttr(cardPhoto)}" alt="" class="w-full h-full object-cover block recap-kenburns">
-                                <div class="absolute inset-0 bg-gradient-to-t from-[#101013] via-[#101013]/25 to-black/35"></div>
-                                <div class="absolute top-3 left-3.5 right-3.5 flex items-center justify-between">
-                                    <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="h-3.5 w-auto drop-shadow">
-                                    <span class="font-mono text-[10px] font-bold text-white/80 bg-black/50 px-2 py-0.5 rounded">${d.year}</span>
-                                </div>
-                                <div class="absolute bottom-2.5 left-3.5 right-3.5 flex items-end justify-between gap-2">
+                <div class="flex flex-col h-full p-4 pt-10 pb-4 text-left">
+                    <div class="recap-scale-in bg-[#101013] border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex-1 flex flex-col justify-between">
+                        <!-- Top Header + Hero Photo -->
+                        <div>
+                            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+                                <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="h-3.5 w-auto opacity-95">
+                                <span class="text-[11px] font-semibold text-zinc-400 truncate">@${esc(d.username)}</span>
+                            </div>
+                            <div class="px-4 pb-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
                                     <span class="text-2xl font-black text-white tracking-tight leading-none">${esc(d.title)}</span>
-                                    <span class="text-[11px] font-semibold text-white/80 truncate">@${esc(d.username)}</span>
+                                    <span class="text-[10px] font-bold text-zinc-300 bg-white/10 px-2 py-0.5 rounded truncate">${esc(d.persona.title)}</span>
                                 </div>
                             </div>
-                        ` : `
-                            <div class="p-4 border-b border-white/10 flex items-center justify-between">
-                                <span class="text-xl font-black text-white tracking-tight">${esc(d.title)}</span>
-                                <span class="text-xs font-semibold text-white/70">@${esc(d.username)}</span>
+                            <div class="px-4 pb-3">
+                                <div class="relative w-full h-36 rounded-xl overflow-hidden border border-white/10 bg-zinc-900">
+                                    ${cardPhoto
+                                        ? `<img src="${escAttr(cardPhoto)}" alt="" class="w-full h-full object-cover block">`
+                                        : `<div class="w-full h-full flex items-center justify-center text-zinc-600 text-xs font-medium">VNBUSARCHIVE ${d.year}</div>`
+                                    }
+                                </div>
                             </div>
-                        `}
+                        </div>
 
-                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                            <div>
-                                <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Danh hiệu của năm</p>
-                                <p class="text-lg font-black text-white tracking-tight mt-0.5">${esc(d.persona.title)}</p>
+                        <!-- 6-Stat Full Grid (2x3) -->
+                        <div class="px-4 pb-2.5 grid grid-cols-2 gap-1.5">
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Ảnh đã duyệt</p>
+                                <p class="text-sm font-extrabold text-white tabular-nums leading-tight mt-0.5">${fmtNum(d.totalPhotos)}${d.uniquePlatesCount ? ` <span class="text-[10px] font-medium text-zinc-400">(${fmtNum(d.uniquePlatesCount)} xe)</span>` : ''}</p>
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="bg-zinc-900/90 border border-white/10 rounded-lg p-2.5">
-                                    <p class="text-[10px] text-zinc-400">Ảnh đã duyệt</p>
-                                    <p class="text-base font-extrabold text-white tabular-nums">${fmtNum(d.totalPhotos)}</p>
-                                </div>
-                                <div class="bg-zinc-900/90 border border-white/10 rounded-lg p-2.5">
-                                    <p class="text-[10px] text-zinc-400">Tổng lượt xem</p>
-                                    <p class="text-base font-extrabold text-white tabular-nums">${fmtNum(d.totalViews)}</p>
-                                </div>
-                                <div class="bg-zinc-900/90 border border-white/10 rounded-lg p-2.5">
-                                    <p class="text-[10px] text-zinc-400">Tuyến ruột</p>
-                                    <p class="text-sm font-bold text-white truncate">${esc(d.topRoute?.name || '---')}</p>
-                                </div>
-                                <div class="bg-zinc-900/90 border border-white/10 rounded-lg p-2.5">
-                                    <p class="text-[10px] text-zinc-400">Xe có duyên</p>
-                                    <p class="text-sm font-bold text-white font-mono truncate">${esc(d.topPlate?.display || '---')}</p>
-                                </div>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Tổng lượt xem</p>
+                                <p class="text-sm font-extrabold text-white tabular-nums leading-tight mt-0.5">${fmtNum(d.totalViews)}</p>
                             </div>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Lượt thích</p>
+                                <p class="text-sm font-extrabold text-white tabular-nums leading-tight mt-0.5">${fmtNum(d.totalLikesReceived)}</p>
+                            </div>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Tuyến ruột</p>
+                                <p class="text-xs font-extrabold text-white truncate leading-tight mt-0.5">${esc(d.topRoute?.name || '---')}</p>
+                            </div>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Xe có duyên</p>
+                                <p class="text-xs font-extrabold text-white font-mono truncate leading-tight mt-0.5">${esc(d.topPlate?.display || '---')}</p>
+                            </div>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Dòng xe chân ái</p>
+                                <p class="text-xs font-extrabold text-white truncate leading-tight mt-0.5">${esc(d.topModel?.name || '---')}</p>
+                            </div>
+                        </div>
+
+                        <!-- 12-Month Activity Chart + Meta Strip -->
+                        <div class="px-4 pb-3 space-y-2">
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-3 py-2">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Nhịp độ 12 tháng</span>
+                                    <span class="text-[10px] font-bold text-white">${d.busiestMonth ? `Đỉnh điểm: T${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)` : `${d.year}`}</span>
+                                </div>
+                                <div class="h-11 flex items-end gap-1">${buildMonthBarsHtml(d, true)}</div>
+                            </div>
+                            ${(d.topCamera || d.topCity) ? `
+                                <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400 px-0.5">
+                                    <span class="truncate">${d.topCamera ? `<i class="fa-solid fa-camera mr-1 text-zinc-500"></i>${esc(d.topCamera.name)}` : ''}</span>
+                                    <span class="truncate text-right">${d.topCity ? `<i class="fa-solid fa-location-dot mr-1 text-zinc-500"></i>${esc(d.topCity.name)}` : ''}</span>
+                                </div>
+                            ` : ''}
                         </div>
 
                         <!-- Perforated Transit Ticket Tear Strip -->
-                        <div class="recap-ticket-cut px-4 py-3 flex items-center justify-between text-[10px] text-zinc-400">
+                        <div class="recap-ticket-cut px-4 py-2.5 flex items-center justify-between text-[10px] text-zinc-400">
                             <span class="font-semibold">VNBUSARCHIVE Foundation</span>
-                            <span class="font-mono text-zinc-300">vnba.io.vn</span>
+                            <span class="font-mono text-zinc-200">vnba.io.vn</span>
                         </div>
-                    </div>
-
-                    <div class="recap-s2 grid grid-cols-2 gap-1.5 mt-3 shrink-0" onclick="event.stopPropagation()">
-                        <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="py-2.5 px-3 rounded-md bg-white text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 transition hover:bg-zinc-200">
-                            <i class="fa-solid fa-download"></i> Tải ảnh Story
-                        </button>
-                        <button type="button" onclick="app.utils.shareProfile()" class="py-2.5 px-3 rounded-md recap-glass text-white font-bold text-xs flex items-center justify-center gap-1.5 transition hover:bg-white/15">
-                            <i class="fa-solid fa-share-nodes"></i> Chia sẻ hồ sơ
-                        </button>
                     </div>
                 </div>
             `
@@ -768,7 +781,7 @@
             const startAt = performance.now() + delay;
             el.textContent = '0';
             const tick = (now) => {
-                if (!state.isOpen) return;
+                if (!isViewStillOpen()) return;
                 if (now < startAt) {
                     state.countRafs.push(window.requestAnimationFrame(tick));
                     return;
@@ -797,7 +810,7 @@
         state.remainingMs = ms;
         state.slideStartedAt = Date.now();
         state.timerId = setTimeout(() => {
-            if (state.isOpen && !state.paused && state.idx < state.slides.length - 1) {
+            if (isViewStillOpen() && !state.paused && state.idx < state.slides.length - 1) {
                 state.idx++;
                 renderCurrentSlide();
             }
@@ -820,19 +833,20 @@
     }
 
     function renderCurrentSlide() {
-        const modal = document.getElementById(MODAL_ID);
-        if (!modal || !state.slides.length) return;
+        const root = document.getElementById(ROOT_ID);
+        if (!root || !state.slides.length) return;
         clearAutoTimer();
         cancelCountUps();
         state.paused = false;
 
-        const stage = modal.querySelector('#vnba-recap-stage');
+        const stage = root.querySelector('#vnba-recap-stage');
         if (stage) stage.classList.remove('recap-paused');
 
         const slide = state.slides[state.idx];
-        const barsEl = modal.querySelector('#vnba-recap-bars');
-        const bgEl = modal.querySelector('#vnba-recap-bg');
-        const bodyEl = modal.querySelector('#vnba-recap-body');
+        const barsEl = root.querySelector('#vnba-recap-bars');
+        const bgEl = root.querySelector('#vnba-recap-bg');
+        const bodyEl = root.querySelector('#vnba-recap-body');
+        const footerActions = root.querySelector('#vnba-recap-page-actions');
 
         if (barsEl) {
             barsEl.innerHTML = state.slides.map((_, i) => {
@@ -843,7 +857,7 @@
                     const cls = slide.isSummary ? 'w-full' : 'recap-bar-fill is-running';
                     fillHtml = `<div class="h-full bg-white ${cls} rounded-full"></div>`;
                 }
-                return `<div class="flex-1 h-[3px] bg-white/25 rounded-full overflow-hidden">${fillHtml}</div>`;
+                return `<div class="flex-1 h-[3px] bg-white/25 rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${i})">${fillHtml}</div>`;
             }).join('');
         }
 
@@ -875,7 +889,22 @@
             runCountUps(bodyEl);
         }
 
+        if (footerActions) {
+            if (slide.isSummary) {
+                footerActions.classList.remove('hidden');
+            } else {
+                footerActions.classList.add('hidden');
+            }
+        }
+
         scheduleAutoAdvance(AUTO_ADVANCE_MS);
+    }
+
+    function goToSlide(index) {
+        if (!state.slides.length) return;
+        const clamped = Math.max(0, Math.min(state.slides.length - 1, index));
+        state.idx = clamped;
+        renderCurrentSlide();
     }
 
     function nextSlide() {
@@ -894,40 +923,43 @@
         }
     }
 
-    function ensureModal() {
+    function mountPageShell() {
         ensureStyles();
-        let modal = document.getElementById(MODAL_ID);
-        if (modal) return modal;
+        const root = document.getElementById(ROOT_ID);
+        if (!root) return null;
 
-        modal = document.createElement('div');
-        modal.id = MODAL_ID;
-        modal.className = 'fixed inset-0 z-[9999] hidden items-center justify-center bg-black/90 backdrop-blur-md p-0 sm:p-4';
-        modal.innerHTML = `
-            <button type="button" id="vnba-recap-prev-desktop" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full recap-glass text-white hover:bg-white/20 transition mr-4 shrink-0" aria-label="Slide trước">
-                <i class="fa-solid fa-chevron-left text-sm"></i>
-            </button>
-            <div id="vnba-recap-stage" class="recap-stage-in relative w-full h-full sm:w-[400px] sm:h-[720px] sm:max-h-[90vh] sm:rounded-2xl overflow-hidden bg-[#09090b] border-0 sm:border sm:border-white/15 shadow-2xl select-none">
-                <div id="vnba-recap-bg" class="absolute inset-0 z-0 pointer-events-none"></div>
-                <div id="vnba-recap-bars" class="absolute top-3 left-3 right-11 z-30 flex items-center gap-1.5 pointer-events-none"></div>
-                <button type="button" id="vnba-recap-close" class="absolute top-2.5 right-3 z-30 w-7 h-7 rounded-full bg-black/55 text-white/85 hover:text-white flex items-center justify-center transition" aria-label="Đóng">
-                    <i class="fa-solid fa-xmark text-sm"></i>
+        root.innerHTML = `
+            <div class="w-full flex items-center justify-center gap-3 sm:gap-5">
+                <button type="button" id="vnba-recap-prev-btn" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-card border border-border text-foreground hover:bg-accent transition shrink-0" aria-label="Slide trước">
+                    <i class="fa-solid fa-chevron-left text-sm"></i>
                 </button>
-                <div id="vnba-recap-body" class="relative z-20 w-full h-full"></div>
+                <div id="vnba-recap-stage" class="relative w-full max-w-[420px] h-[76vh] min-h-[620px] max-h-[760px] rounded-2xl overflow-hidden bg-[#09090b] border border-border shadow-xl select-none">
+                    <div id="vnba-recap-bg" class="absolute inset-0 z-0 pointer-events-none"></div>
+                    <div id="vnba-recap-bars" class="absolute top-3 left-3 right-3 z-30 flex items-center gap-1.5"></div>
+                    <div id="vnba-recap-body" class="relative z-20 w-full h-full"></div>
+                </div>
+                <button type="button" id="vnba-recap-next-btn" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-card border border-border text-foreground hover:bg-accent transition shrink-0" aria-label="Slide tiếp">
+                    <i class="fa-solid fa-chevron-right text-sm"></i>
+                </button>
             </div>
-            <button type="button" id="vnba-recap-next-desktop" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full recap-glass text-white hover:bg-white/20 transition ml-4 shrink-0" aria-label="Slide tiếp">
-                <i class="fa-solid fa-chevron-right text-sm"></i>
-            </button>
+
+            <div id="vnba-recap-page-actions" class="hidden w-full max-w-[420px] mt-4 flex flex-wrap items-center gap-1.5">
+                <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="flex-1 py-2.5 px-4 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-download"></i> Tải ảnh Story (9:16)
+                </button>
+                <button type="button" onclick="app.utils.shareProfile()" class="flex-1 py-2.5 px-4 rounded-md bg-card border border-border text-foreground font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-accent transition">
+                    <i class="fa-solid fa-share-nodes"></i> Chia sẻ hồ sơ
+                </button>
+                <button type="button" onclick="app.routeRecap.goTo(0)" class="py-2.5 px-3.5 rounded-md bg-card border border-border text-foreground font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-accent transition" title="Xem lại từ đầu">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
         `;
-        document.body.appendChild(modal);
 
-        modal.querySelector('#vnba-recap-close').addEventListener('click', (e) => { e.stopPropagation(); close(); });
-        modal.querySelector('#vnba-recap-prev-desktop').addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
-        modal.querySelector('#vnba-recap-next-desktop').addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
-        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+        root.querySelector('#vnba-recap-prev-btn').addEventListener('click', prevSlide);
+        root.querySelector('#vnba-recap-next-btn').addEventListener('click', nextSlide);
 
-        const stage = modal.querySelector('#vnba-recap-stage');
-
-        // Press-and-hold to pause (like Instagram/Spotify Stories!)
+        const stage = root.querySelector('#vnba-recap-stage');
         const startHold = (e) => {
             if (e.target.closest('button, a')) return;
             state.isHolding = false;
@@ -975,31 +1007,41 @@
             else nextSlide();
         });
 
-        return modal;
+        return root;
     }
 
-    async function open(year) {
+    function cleanup() {
+        state.isActive = false;
+        clearAutoTimer();
+        cancelCountUps();
+        clearTimeout(state.holdTimer);
+    }
+
+    async function openPage(year) {
         if (!app.user) return app.utils.navigate('/auth');
         const targetYear = year || getTargetYear();
         state.year = targetYear;
-        state.isOpen = true;
+        state.isActive = true;
         state.idx = 0;
 
-        const modal = ensureModal();
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        if (app.ui && app.ui.lockScroll) app.ui.lockScroll();
+        app.views.switch('route-recap-view', false);
+        const titleStr = getTitle(targetYear);
+        document.title = `${titleStr} | VNBUSARCHIVE`;
+        const crumbEl = document.getElementById('route-recap-crumb');
+        if (crumbEl) crumbEl.textContent = titleStr;
+        if (app.loadingBar && app.loadingBar.finish) app.loadingBar.finish();
 
-        const bodyEl = modal.querySelector('#vnba-recap-body');
-        const barsEl = modal.querySelector('#vnba-recap-bars');
-        const bgEl = modal.querySelector('#vnba-recap-bg');
-        if (barsEl) barsEl.innerHTML = '';
+        const root = mountPageShell();
+        if (!root) return;
+
+        const bodyEl = root.querySelector('#vnba-recap-body');
+        const bgEl = root.querySelector('#vnba-recap-bg');
         if (bgEl) bgEl.innerHTML = '<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';
         if (bodyEl) {
             bodyEl.innerHTML = `
                 <div class="flex flex-col items-center justify-center h-full text-center px-6">
                     <span class="tracker-dots text-white/85 mb-4" aria-hidden="true"><span></span><span></span><span></span></span>
-                    <p class="text-lg font-black tracking-tight text-white">${esc(getTitle(targetYear))}</p>
+                    <p class="text-lg font-black tracking-tight text-white">${esc(titleStr)}</p>
                     <p class="text-xs text-zinc-400 mt-1.5">Đang ghép lại hành trình năm ${targetYear} của bạn...</p>
                 </div>
             `;
@@ -1007,9 +1049,8 @@
 
         if (!state.keyHandler) {
             state.keyHandler = (e) => {
-                if (!state.isOpen) return;
-                if (e.key === 'Escape') close();
-                else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+                if (!isViewStillOpen()) return;
+                if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
                 else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
             };
             document.addEventListener('keydown', state.keyHandler);
@@ -1017,13 +1058,13 @@
 
         try {
             const data = await fetchRecapData(targetYear);
-            if (!state.isOpen) return;
+            if (!isViewStillOpen()) return;
             state.data = data;
             state.slides = buildSlides(data);
             state.idx = 0;
             renderCurrentSlide();
         } catch (err) {
-            if (!state.isOpen) return;
+            if (!isViewStillOpen()) return;
             if (bodyEl) {
                 bodyEl.innerHTML = `
                     <div class="flex flex-col items-center justify-center h-full text-center px-6">
@@ -1036,17 +1077,13 @@
         }
     }
 
-    function close() {
-        state.isOpen = false;
-        clearAutoTimer();
-        cancelCountUps();
-        clearTimeout(state.holdTimer);
-        const modal = document.getElementById(MODAL_ID);
-        if (modal) {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+    function open(year) {
+        const path = year ? `/profile/route/${year}` : '/profile/route';
+        if (window.location.pathname !== path) {
+            app.utils.navigate(path);
+        } else {
+            openPage(year);
         }
-        if (app.ui && app.ui.unlockScroll) app.ui.unlockScroll();
     }
 
     function loadImgSafe(url) {
@@ -1087,6 +1124,7 @@
             canvas.height = H;
             const ctx = canvas.getContext('2d');
 
+            // 1. Background Dark Zinc
             ctx.fillStyle = '#09090b';
             ctx.fillRect(0, 0, W, H);
 
@@ -1097,7 +1135,7 @@
 
             if (heroImg) {
                 ctx.save();
-                ctx.globalAlpha = 0.24;
+                ctx.globalAlpha = 0.2;
                 const scale = Math.max(W / heroImg.width, 960 / heroImg.height);
                 const dw = heroImg.width * scale;
                 const dh = heroImg.height * scale;
@@ -1110,9 +1148,9 @@
                 ctx.fillRect(0, 0, W, 980);
             }
 
-            // Collector's Transit Ticket Card
-            const pad = 72;
-            const cardX = pad, cardY = 120, cardW = W - pad * 2, cardH = H - 240;
+            // 2. Collector's Transit Ticket Card (100% WYSIWYG with final slide!)
+            const pad = 64;
+            const cardX = pad, cardY = 88, cardW = W - pad * 2, cardH = H - 176;
             ctx.fillStyle = '#101013';
             drawRoundRect(ctx, cardX, cardY, cardW, cardH, 36);
             ctx.fill();
@@ -1120,82 +1158,150 @@
             ctx.lineWidth = 3;
             ctx.stroke();
 
-            let curY = cardY + 64;
+            const innerX = cardX + 52;
+            const innerW = cardW - 104;
+
+            // Header: Logo + @username
+            let curY = cardY + 56;
             if (logoImg) {
-                const lh = 46;
+                const lh = 40;
                 const lw = (logoImg.width / logoImg.height) * lh;
-                ctx.drawImage(logoImg, cardX + 56, curY, lw, lh);
+                ctx.drawImage(logoImg, innerX, curY, lw, lh);
             }
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '600 28px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(`@${d.username}`, cardX + cardW - 56, curY + 34);
+            ctx.fillText(`@${d.username}`, innerX + innerW, curY + 30);
             ctx.textAlign = 'left';
 
-            curY += 110;
+            // Title + Persona pill
+            curY += 104;
             ctx.fillStyle = '#fafafa';
-            ctx.font = '900 76px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(d.title, cardX + 56, curY);
+            ctx.font = '900 68px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(d.title, innerX, curY);
 
-            curY += 44;
-            ctx.fillStyle = '#a1a1aa';
-            ctx.font = '600 30px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(`Danh hiệu ${d.year}: ${d.persona.title}`, cardX + 56, curY);
+            ctx.font = '700 24px "Be Vietnam Pro", system-ui, sans-serif';
+            const personaLabel = d.persona.title;
+            const pWidth = Math.min(390, ctx.measureText(personaLabel).width + 36);
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            drawRoundRect(ctx, innerX + innerW - pWidth, curY - 42, pWidth, 48, 12);
+            ctx.fill();
+            ctx.fillStyle = '#e4e4e7';
+            ctx.textAlign = 'right';
+            ctx.fillText(personaLabel, innerX + innerW - 18, curY - 10);
+            ctx.textAlign = 'left';
 
-            curY += 48;
-            const imgX = cardX + 56, imgW = cardW - 112, imgH = 520;
+            // Hero Photo Frame
+            curY += 34;
+            const imgH = 440;
             ctx.save();
-            drawRoundRect(ctx, imgX, curY, imgW, imgH, 24);
+            drawRoundRect(ctx, innerX, curY, innerW, imgH, 24);
             ctx.clip();
             ctx.fillStyle = '#18181b';
-            ctx.fillRect(imgX, curY, imgW, imgH);
+            ctx.fillRect(innerX, curY, innerW, imgH);
             if (heroImg) {
-                const s = Math.max(imgW / heroImg.width, imgH / heroImg.height);
+                const s = Math.max(innerW / heroImg.width, imgH / heroImg.height);
                 const dw = heroImg.width * s;
                 const dh = heroImg.height * s;
-                ctx.drawImage(heroImg, imgX + (imgW - dw) / 2, curY + (imgH - dh) / 2, dw, dh);
+                ctx.drawImage(heroImg, innerX + (innerW - dw) / 2, curY + (imgH - dh) / 2, dw, dh);
             }
             ctx.restore();
-            drawRoundRect(ctx, imgX, curY, imgW, imgH, 24);
+            drawRoundRect(ctx, innerX, curY, innerW, imgH, 24);
             ctx.strokeStyle = '#27272a';
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            curY += imgH + 40;
-            const gridGap = 24;
-            const boxW = (imgW - gridGap) / 2;
-            const boxH = 186;
+            // 6-Cell Stat Grid (2x3)
+            curY += imgH + 30;
+            const gridGap = 20;
+            const boxW = (innerW - gridGap) / 2;
+            const boxH = 148;
             const statItems = [
-                { label: 'ẢNH ĐÃ DUYỆT', val: fmtNum(d.totalPhotos) },
+                { label: 'ẢNH ĐÃ DUYỆT', val: d.uniquePlatesCount ? `${fmtNum(d.totalPhotos)} (${fmtNum(d.uniquePlatesCount)} xe)` : fmtNum(d.totalPhotos) },
                 { label: 'TỔNG LƯỢT XEM', val: fmtNum(d.totalViews) },
+                { label: 'LƯỢT THÍCH', val: fmtNum(d.totalLikesReceived) },
                 { label: 'TUYẾN RUỘT', val: d.topRoute?.name || '---' },
-                { label: 'XE CÓ DUYÊN', val: d.topPlate?.display || '---' }
+                { label: 'XE CÓ DUYÊN', val: d.topPlate?.display || '---' },
+                { label: 'DÒNG XE CHÂN ÁI', val: d.topModel?.name || '---' }
             ];
             statItems.forEach((st, i) => {
                 const col = i % 2;
                 const row = Math.floor(i / 2);
-                const bx = imgX + col * (boxW + gridGap);
+                const bx = innerX + col * (boxW + gridGap);
                 const by = curY + row * (boxH + gridGap);
                 ctx.fillStyle = '#18181b';
-                drawRoundRect(ctx, bx, by, boxW, boxH, 22);
+                drawRoundRect(ctx, bx, by, boxW, boxH, 20);
                 ctx.fill();
                 ctx.strokeStyle = '#27272a';
                 ctx.lineWidth = 2;
                 ctx.stroke();
 
                 ctx.fillStyle = '#a1a1aa';
-                ctx.font = '700 22px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(st.label, bx + 32, by + 56);
+                ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(st.label, bx + 28, by + 46);
 
                 ctx.fillStyle = '#fafafa';
-                ctx.font = '800 44px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.font = '800 36px "Be Vietnam Pro", system-ui, sans-serif';
                 let valStr = String(st.val);
-                if (valStr.length > 14) valStr = valStr.slice(0, 13) + '…';
-                ctx.fillText(valStr, bx + 32, by + 132);
+                if (valStr.length > 16) valStr = valStr.slice(0, 15) + '…';
+                ctx.fillText(valStr, bx + 28, by + 108);
             });
 
-            // Perforated dashed ticket tear line + side notches
-            const tearY = cardY + cardH - 132;
+            // 12-Month Activity Bar Chart inside PNG!
+            curY += (boxH + gridGap) * 3 + 12;
+            const chartH = 224;
+            ctx.fillStyle = '#18181b';
+            drawRoundRect(ctx, innerX, curY, innerW, chartH, 20);
+            ctx.fill();
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('NHỊP ĐỘ 12 THÁNG', innerX + 28, curY + 42);
+            ctx.fillStyle = '#fafafa';
+            ctx.textAlign = 'right';
+            ctx.fillText(d.busiestMonth ? `Đỉnh điểm: Tháng ${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)` : `${d.year}`, innerX + innerW - 28, curY + 42);
+            ctx.textAlign = 'left';
+
+            const maxM = Math.max(1, ...d.monthCounts);
+            const barAreaX = innerX + 28;
+            const barAreaW = innerW - 56;
+            const barGap = 14;
+            const barW = (barAreaW - barGap * 11) / 12;
+            const barMaxH = 112;
+            const barBaseY = curY + 174;
+            d.monthCounts.forEach((cnt, mIdx) => {
+                const isPeak = d.busiestMonth && d.busiestMonth.month === (mIdx + 1);
+                const bh = cnt > 0 ? Math.max(16, Math.round((cnt / maxM) * barMaxH)) : 8;
+                const bx = barAreaX + mIdx * (barW + barGap);
+                ctx.fillStyle = isPeak ? '#fafafa' : (cnt > 0 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.12)');
+                drawRoundRect(ctx, bx, barBaseY - bh, barW, bh, 6);
+                ctx.fill();
+
+                ctx.fillStyle = isPeak ? '#fafafa' : '#71717a';
+                ctx.font = (isPeak ? '700 ' : '500 ') + '18px ui-monospace, Menlo, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(mIdx + 1), bx + barW / 2, barBaseY + 26);
+            });
+            ctx.textAlign = 'left';
+
+            // Camera + City Meta Strip
+            if (d.topCamera || d.topCity) {
+                const metaY = curY + chartH + 44;
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
+                if (d.topCamera) ctx.fillText(`Thiết bị: ${d.topCamera.name}`, innerX, metaY);
+                if (d.topCity) {
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`Địa bàn: ${d.topCity.name}`, innerX + innerW, metaY);
+                    ctx.textAlign = 'left';
+                }
+            }
+
+            // Perforated Ticket Tear Line + Notches
+            const tearY = cardY + cardH - 114;
             ctx.save();
             ctx.setLineDash([12, 10]);
             ctx.strokeStyle = '#3f3f46';
@@ -1208,17 +1314,18 @@
 
             ctx.fillStyle = '#09090b';
             ctx.beginPath();
-            ctx.arc(cardX, tearY, 26, 0, Math.PI * 2);
-            ctx.arc(cardX + cardW, tearY, 26, 0, Math.PI * 2);
+            ctx.arc(cardX, tearY, 24, 0, Math.PI * 2);
+            ctx.arc(cardX + cardW, tearY, 24, 0, Math.PI * 2);
             ctx.fill();
 
-            const footY = cardY + cardH - 56;
+            // Footer
+            const footY = cardY + cardH - 46;
             ctx.fillStyle = '#a1a1aa';
-            ctx.font = '600 26px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText('VNBUSARCHIVE Foundation', cardX + 56, footY);
+            ctx.font = '600 24px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('VNBUSARCHIVE Foundation', innerX, footY);
             ctx.textAlign = 'right';
             ctx.fillStyle = '#fafafa';
-            ctx.fillText('vnba.io.vn', cardX + cardW - 56, footY);
+            ctx.fillText('vnba.io.vn', innerX + innerW, footY);
 
             const dataUrl = canvas.toDataURL('image/png');
             const a = document.createElement('a');
@@ -1239,10 +1346,16 @@
         }
     }
 
+    window.addEventListener('popstate', () => {
+        if (!window.location.pathname.startsWith('/profile/route')) cleanup();
+    });
+
     window.app = window.app || {};
     window.app.routeRecap = {
         open,
-        close,
+        openPage,
+        cleanup,
+        goTo: goToSlide,
         next: nextSlide,
         prev: prevSlide,
         downloadCard,

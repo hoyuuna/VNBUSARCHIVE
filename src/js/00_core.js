@@ -3897,6 +3897,14 @@ cleanupState: () => {
                             app.settings.jumpTo(tab, 'account');
                         }
                     }, 400);
+                } else if (path === '/profile/route' || /^\/profile\/route\/\d{4}$/.test(path)) {
+                    const yMatch = path.match(/^\/profile\/route\/(\d{4})$/);
+                    const targetY = yMatch ? parseInt(yMatch[1], 10) : null;
+                    if (app.routeRecap && typeof app.routeRecap.openPage === 'function') {
+                        app.routeRecap.openPage(targetY);
+                    } else {
+                        app.views.loadAccount();
+                    }
                 } else if (path === '/profile/comments') {
                     app.comments.openDashboard();
                 } else if (path === '/profile') {
