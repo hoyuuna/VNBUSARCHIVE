@@ -2379,26 +2379,97 @@
         return _msPromise;
     }
 
-    async function captureLiveSlideExact(stage, filename) {
+    async function captureLiveSlideExact(stage, filename, d) {
         const ms = await loadModernScreenshot();
         if (!ms || typeof ms.domToPng !== 'function' || !stage) return false;
         const barsEl = stage.querySelector('#vnba-recap-bars');
         const prevBarsVis = barsEl ? barsEl.style.visibility : '';
         try {
             if (barsEl) barsEl.style.visibility = 'hidden';
-            const dataUrl = await ms.domToPng(stage, {
-                scale: 3,
-                backgroundColor: '#09090b',
-                fetch: { requestInit: { mode: 'cors' } },
-                style: {
-                    borderRadius: '0px',
-                    border: 'none',
-                    boxShadow: 'none'
-                }
-            });
-            if (!dataUrl || dataUrl.length < 2000) return false;
+            const [slideDataUrl, logoImg] = await Promise.all([
+                ms.domToPng(stage, {
+                    scale: 3,
+                    backgroundColor: '#09090b',
+                    fetch: { requestInit: { mode: 'cors' } },
+                    style: {
+                        borderRadius: '0px',
+                        border: 'none',
+                        boxShadow: 'none'
+                    }
+                }),
+                loadImgSafe('/media/combination-b.png')
+            ]);
+            if (!slideDataUrl || slideDataUrl.length < 2000) return false;
+
+            const slideImg = await loadImgSafe(slideDataUrl);
+            if (!slideImg) return false;
+
+            // Composite exact live slide onto branded 1080x1920 Dark Zinc frame (Header + Exact Slide + Footer)
+            const W = 1080, H = 1920;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+            const fontSans = '"Be Vietnam Pro", system-ui, sans-serif';
+            const fontMono = 'ui-monospace, Menlo, monospace';
+            const pad = 56;
+            const innerW = W - pad * 2;
+
+            // Background Dark Zinc
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, W, H);
+
+            // Top Brand Header (Logo + @username)
+            if (logoImg) {
+                const lw = 310;
+                const lh = (logoImg.height / logoImg.width) * lw;
+                ctx.drawImage(logoImg, pad - 10, 82 - lh / 2, lw, lh);
+            }
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = `600 28px ${fontSans}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`@${d.username}`, W - pad, 92);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(pad, 138, innerW, 2);
+
+            // Middle: Exact Captured Live Slide (aspect-preserved, crisp rounded frame)
+            const availTop = 166;
+            const availBot = H - 156;
+            const availH = availBot - availTop;
+            const scale = Math.min(innerW / slideImg.width, availH / slideImg.height);
+            const drawW = Math.round(slideImg.width * scale);
+            const drawH = Math.round(slideImg.height * scale);
+            const drawX = Math.round((W - drawW) / 2);
+            const drawY = Math.round(availTop + (availH - drawH) / 2);
+
+            ctx.save();
+            drawRoundRect(ctx, drawX, drawY, drawW, drawH, 32);
+            ctx.clip();
+            ctx.drawImage(slideImg, drawX, drawY, drawW, drawH);
+            ctx.restore();
+
+            drawRoundRect(ctx, drawX, drawY, drawW, drawH, 32);
+            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Bottom Brand Footer
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(pad, H - 126, innerW, 2);
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = `600 26px ${fontSans}`;
+            ctx.fillText('VNBUSARCHIVE Foundation', pad, H - 64);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fafafa';
+            ctx.font = `700 26px ${fontMono}`;
+            ctx.fillText('vnba.io.vn', W - pad, H - 64);
+            ctx.textAlign = 'left';
+
+            const finalDataUrl = canvas.toDataURL('image/png');
             const a = document.createElement('a');
-            a.href = dataUrl;
+            a.href = finalDataUrl;
             a.download = filename;
             document.body.appendChild(a);
             a.click();
@@ -2428,7 +2499,7 @@
         try {
             const filename = `VNBA-Route-${d.yy}-${slide.id}-${(d.username || 'user').replace(/[^a-z0-9_-]/gi, '')}.png`;
             const stage = document.getElementById('vnba-recap-stage');
-            const exactOk = await captureLiveSlideExact(stage, filename);
+            const exactOk = await captureLiveSlideExact(stage, filename, d);
             if (exactOk) {
                 if (app.toast && app.toast.show) app.toast.show('success', 'Đã tải xuống', 'Ảnh đã được lưu về máy');
                 return;
