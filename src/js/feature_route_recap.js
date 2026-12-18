@@ -1140,7 +1140,7 @@
                         <div class="recap-s3 recap-glass rounded-xl p-4 my-3">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Nhịp độ săn xe 12 tháng</span>
-                                ${d.busiestMonth ? `<span class="text-[11px] font-bold text-white">Đỉnh điểm: T${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)</span>` : ''}
+                                ${d.busiestMonth ? `<span class="text-[11px] font-bold text-white">Đỉnh điểm: Tháng ${d.busiestMonth.month} - ${fmtNum(d.busiestMonth.count)} ảnh</span>` : ''}
                             </div>
                             <div class="h-24 flex items-end gap-1.5">${buildMonthBarsHtml(d, false)}</div>
                         </div>
@@ -1324,7 +1324,7 @@
                                 </div>
                                 <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2">
                                     <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Xe có duyên</p>
-                                    <p class="text-sm font-extrabold text-white font-mono mt-0.5 break-words">${esc(d.topPlate?.display || '---')}</p>
+                                    <p class="text-sm font-extrabold text-white mt-0.5 break-words">${esc(d.topPlate?.display || '---')}</p>
                                 </div>
                             </div>
                             <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2">
@@ -1333,20 +1333,29 @@
                             </div>
                         </div>
 
-                        <!-- 12-Month Activity Spark Chart -->
+                        <!-- 12-Month Activity Spark Chart + 3-Box Footer Meta -->
                         <div class="px-4 pb-3 recap-stack-2">
                             <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2.5">
                                 <div class="flex items-center justify-between gap-2 mb-2">
                                     <span class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Nhịp độ 12 tháng</span>
-                                    <span class="text-[10px] font-bold text-white">${d.busiestMonth ? `Đỉnh điểm: T${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)` : `${d.year}`}</span>
+                                    <span class="text-[10px] font-bold text-white">${d.busiestMonth ? `Đỉnh điểm: Tháng ${d.busiestMonth.month} - ${fmtNum(d.busiestMonth.count)} ảnh` : `${d.year}`}</span>
                                 </div>
                                 <div class="h-12 flex items-end gap-1">${buildMonthBarsHtml(d, true)}</div>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400 px-0.5 flex-wrap">
-                                <span><i class="fa-regular fa-thumbs-up mr-1 text-zinc-500"></i>${fmtNum(d.totalLikesReceived)} thích</span>
-                                ${d.topCamera ? `<span class="truncate"><i class="fa-solid fa-camera mr-1 text-zinc-500"></i>${esc(d.topCamera.name)}</span>` : ''}
-                                ${d.topCity ? `<span class="truncate"><i class="fa-solid fa-location-dot mr-1 text-zinc-500"></i>${esc(d.topCity.name)}</span>` : ''}
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-2.5 py-2">
+                                    <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Lượt thích</p>
+                                    <p class="text-xs font-extrabold text-white tabular-nums mt-0.5 truncate">${fmtNum(d.totalLikesReceived)}</p>
+                                </div>
+                                <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-2.5 py-2">
+                                    <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Thiết bị</p>
+                                    <p class="text-xs font-extrabold text-white mt-0.5 truncate">${esc(d.topCamera?.name || '---')}</p>
+                                </div>
+                                <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-2.5 py-2">
+                                    <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Địa điểm</p>
+                                    <p class="text-xs font-extrabold text-white mt-0.5 truncate">${esc(d.topCity?.name || '---')}</p>
+                                </div>
                             </div>
                         </div>
 
@@ -1778,7 +1787,7 @@
             ctx.fillRect(cardX, curY, cardW, 2);
 
             // Full-bleed Hero Photo Banner with Gradient Overlay + Title + Full Persona Badge
-            const imgH = 490;
+            const imgH = 540;
             ctx.save();
             ctx.beginPath();
             ctx.rect(cardX, curY, cardW, imgH);
@@ -1802,25 +1811,25 @@
             // Title (single line) + Full Rank Pill at bottom of Hero Photo
             ctx.fillStyle = '#fafafa';
             ctx.font = '900 72px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(d.title, innerX, curY + imgH - 84);
+            ctx.fillText(d.title, innerX, curY + imgH - 86);
 
             ctx.font = '700 26px "Be Vietnam Pro", system-ui, sans-serif';
             const personaLabel = d.persona.title;
             const pWidth = Math.min(innerW, ctx.measureText(personaLabel).width + 44);
             ctx.fillStyle = 'rgba(24,24,27,0.82)';
-            drawRoundRect(ctx, innerX, curY + imgH - 60, pWidth, 48, 12);
+            drawRoundRect(ctx, innerX, curY + imgH - 62, pWidth, 48, 12);
             ctx.fill();
             ctx.strokeStyle = 'rgba(255,255,255,0.22)';
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.fillStyle = '#f4f4f5';
-            ctx.fillText(personaLabel, innerX + 22, curY + imgH - 27);
+            ctx.fillText(personaLabel, innerX + 22, curY + imgH - 29);
 
             // 3-Column Headline KPI Strip (Ảnh duyệt | Số xe | Lượt xem)
-            curY += imgH + 28;
+            curY += imgH + 26;
             const kpiGap = 20;
             const kpiW = (innerW - kpiGap * 2) / 3;
-            const kpiH = 144;
+            const kpiH = 148;
             const kpis = [
                 { label: 'ẢNH DUYỆT', val: fmtNum(d.totalPhotos) },
                 { label: 'SỐ XE', val: fmtNum(d.uniquePlatesCount) },
@@ -1838,21 +1847,21 @@
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#a1a1aa';
                 ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(k.label, bx + kpiW / 2, curY + 46);
+                ctx.fillText(k.label, bx + kpiW / 2, curY + 48);
                 ctx.fillStyle = '#fafafa';
                 ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(k.val, bx + kpiW / 2, curY + 108);
+                ctx.fillText(k.val, bx + kpiW / 2, curY + 110);
             });
             ctx.textAlign = 'left';
 
-            // Signature Favorites Row 1: Tuyến ruột + Xe có duyên (2-col)
+            // Signature Favorites Row 1: Tuyến ruột + Xe có duyên (2-col, SAME font)
             curY += kpiH + 22;
             const favGap = 20;
             const favW = (innerW - favGap) / 2;
-            const favH = 140;
+            const favH = 144;
             [
-                { label: 'TUYẾN RUỘT', val: d.topRoute?.name || '---', mono: false },
-                { label: 'XE CÓ DUYÊN', val: d.topPlate?.display || '---', mono: true }
+                { label: 'TUYẾN RUỘT', val: d.topRoute?.name || '---' },
+                { label: 'XE CÓ DUYÊN', val: d.topPlate?.display || '---' }
             ].forEach((f, i) => {
                 const bx = innerX + i * (favW + favGap);
                 ctx.fillStyle = '#18181b';
@@ -1864,15 +1873,15 @@
 
                 ctx.fillStyle = '#a1a1aa';
                 ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(f.label, bx + 28, curY + 44);
+                ctx.fillText(f.label, bx + 28, curY + 46);
                 ctx.fillStyle = '#fafafa';
-                ctx.font = f.mono ? '800 38px ui-monospace, Menlo, monospace' : '800 38px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(String(f.val), bx + 28, curY + 102);
+                ctx.font = '800 38px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(String(f.val), bx + 28, curY + 106);
             });
 
             // Signature Favorites Row 2: Dòng xe chân ái (FULL WIDTH — zero truncation!)
-            curY += favH + 20;
-            const modH = 136;
+            curY += favH + 22;
+            const modH = 142;
             ctx.fillStyle = '#18181b';
             drawRoundRect(ctx, innerX, curY, innerW, modH, 22);
             ctx.fill();
@@ -1881,14 +1890,14 @@
             ctx.stroke();
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText('DÒNG XE CHÂN ÁI', innerX + 28, curY + 44);
+            ctx.fillText('DÒNG XE CHÂN ÁI', innerX + 28, curY + 46);
             ctx.fillStyle = '#fafafa';
             ctx.font = '800 36px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(String(d.topModel?.name || '---'), innerX + 28, curY + 98);
+            ctx.fillText(String(d.topModel?.name || '---'), innerX + 28, curY + 102);
 
             // 12-Month Activity Bar Chart inside PNG!
             curY += modH + 22;
-            const chartH = 228;
+            const chartH = 264;
             ctx.fillStyle = '#18181b';
             drawRoundRect(ctx, innerX, curY, innerW, chartH, 22);
             ctx.fill();
@@ -1898,10 +1907,10 @@
 
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText('NHỊP ĐỘ 12 THÁNG', innerX + 28, curY + 42);
+            ctx.fillText('NHỊP ĐỘ 12 THÁNG', innerX + 28, curY + 46);
             ctx.fillStyle = '#fafafa';
             ctx.textAlign = 'right';
-            ctx.fillText(d.busiestMonth ? `Đỉnh điểm: Tháng ${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)` : `${d.year}`, innerX + innerW - 28, curY + 42);
+            ctx.fillText(d.busiestMonth ? `Đỉnh điểm: Tháng ${d.busiestMonth.month} - ${fmtNum(d.busiestMonth.count)} ảnh` : `${d.year}`, innerX + innerW - 28, curY + 46);
             ctx.textAlign = 'left';
 
             const maxM = Math.max(1, ...d.monthCounts);
@@ -1909,11 +1918,11 @@
             const barAreaW = innerW - 56;
             const barGap = 14;
             const barW = (barAreaW - barGap * 11) / 12;
-            const barMaxH = 114;
-            const barBaseY = curY + 178;
+            const barMaxH = 136;
+            const barBaseY = curY + 210;
             d.monthCounts.forEach((cnt, mIdx) => {
                 const isPeak = d.busiestMonth && d.busiestMonth.month === (mIdx + 1);
-                const bh = cnt > 0 ? Math.max(16, Math.round((cnt / maxM) * barMaxH)) : 8;
+                const bh = cnt > 0 ? Math.max(18, Math.round((cnt / maxM) * barMaxH)) : 10;
                 const bx = barAreaX + mIdx * (barW + barGap);
                 ctx.fillStyle = isPeak ? '#fafafa' : (cnt > 0 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.12)');
                 drawRoundRect(ctx, bx, barBaseY - bh, barW, bh, 6);
@@ -1922,21 +1931,42 @@
                 ctx.fillStyle = isPeak ? '#fafafa' : '#71717a';
                 ctx.font = (isPeak ? '700 ' : '500 ') + '18px ui-monospace, Menlo, monospace';
                 ctx.textAlign = 'center';
-                ctx.fillText(String(mIdx + 1), bx + barW / 2, barBaseY + 26);
+                ctx.fillText(String(mIdx + 1), bx + barW / 2, barBaseY + 28);
             });
             ctx.textAlign = 'left';
 
-            // Meta Strip: Likes + Camera + Location
-            const metaY = curY + chartH + 44;
-            ctx.fillStyle = '#a1a1aa';
-            ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
-            const leftMeta = `${fmtNum(d.totalLikesReceived)} lượt thích${d.topCamera ? `  ·  ${d.topCamera.name}` : ''}`;
-            ctx.fillText(leftMeta, innerX, metaY);
-            if (d.topCity) {
-                ctx.textAlign = 'right';
-                ctx.fillText(d.topCity.name, innerX + innerW, metaY);
-                ctx.textAlign = 'left';
-            }
+            // 3-Box Footer Meta Row: Lượt thích | Thiết bị | Địa điểm
+            curY += chartH + 22;
+            const metaGap = 20;
+            const metaW = (innerW - metaGap * 2) / 3;
+            const metaH = 138;
+            const metaBoxes = [
+                { label: 'LƯỢT THÍCH', val: fmtNum(d.totalLikesReceived) },
+                { label: 'THIẾT BỊ', val: d.topCamera?.name || '---' },
+                { label: 'ĐỊA ĐIỂM', val: d.topCity?.name || '---' }
+            ];
+            metaBoxes.forEach((mb, i) => {
+                const bx = innerX + i * (metaW + metaGap);
+                ctx.fillStyle = '#18181b';
+                drawRoundRect(ctx, bx, curY, metaW, metaH, 22);
+                ctx.fill();
+                ctx.strokeStyle = '#27272a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = '700 19px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(mb.label, bx + 24, curY + 44);
+
+                ctx.fillStyle = '#fafafa';
+                ctx.font = '800 30px "Be Vietnam Pro", system-ui, sans-serif';
+                let mVal = String(mb.val);
+                while (mVal.length > 3 && ctx.measureText(mVal).width > metaW - 48) {
+                    mVal = mVal.slice(0, -1);
+                }
+                if (mVal !== String(mb.val)) mVal = mVal.slice(0, -1) + '…';
+                ctx.fillText(mVal, bx + 24, curY + 98);
+            });
 
             // Restore clip before drawing outer card border + notches
             ctx.restore();
