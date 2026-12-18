@@ -25,7 +25,7 @@
         slideStartedAt: 0,
         paused: false,
         holdTimer: null,
-        isHolding: false,
+        justLockedPause: false,
         touchStartX: 0,
         touchStartY: 0,
         keyHandler: null,
@@ -1547,10 +1547,16 @@
 
     function setPaused(paused) {
         const stage = document.getElementById('vnba-recap-stage');
+        const pauseActions = document.getElementById('vnba-recap-pause-actions');
+        const slide = state.slides[state.idx];
         if (!stage) return;
+        if (paused && (!slide || slide.isSummary)) return;
         if (paused === state.paused) return;
         state.paused = paused;
         stage.classList.toggle('recap-paused', paused);
+        if (pauseActions) {
+            pauseActions.classList.toggle('hidden', !paused || !slide || slide.isSummary);
+        }
         if (paused) {
             const elapsed = Date.now() - state.slideStartedAt;
             state.remainingMs = Math.max(400, state.remainingMs - elapsed);
@@ -1558,6 +1564,10 @@
         } else {
             scheduleAutoAdvance(state.remainingMs);
         }
+    }
+
+    function resume() {
+        setPaused(false);
     }
 
     function renderCurrentSlide() {
@@ -1578,6 +1588,8 @@
         const bgEl = root.querySelector('#vnba-recap-bg');
         const bodyEl = root.querySelector('#vnba-recap-body');
         const footerActions = root.querySelector('#vnba-recap-page-actions');
+        const pauseActions = root.querySelector('#vnba-recap-pause-actions');
+        if (pauseActions) pauseActions.classList.add('hidden');
 
         if (barsEl) {
             barsEl.innerHTML = state.slides.map((_, i) => {
@@ -1674,6 +1686,15 @@
                 </button>
             </div>
 
+            <div id="vnba-recap-pause-actions" class="hidden w-full max-w-[420px] mt-4 grid grid-cols-2 gap-1">
+                <button type="button" id="vnba-recap-resume-btn" onclick="app.routeRecap.resume()" class="py-3 px-3 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-play"></i> Tiếp tục
+                </button>
+                <button type="button" id="vnba-recap-pause-download-btn" onclick="app.routeRecap.downloadCurrentSlide()" class="py-3 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-download"></i> Chia sẻ trạm này
+                </button>
+            </div>
+
             <div id="vnba-recap-page-actions" class="hidden w-full max-w-[420px] mt-4 grid grid-cols-2 gap-1">
                 <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="py-3 px-3 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
                     <i class="fa-solid fa-download"></i> Chia sẻ ảnh
@@ -1690,24 +1711,25 @@
         const stage = root.querySelector('#vnba-recap-stage');
         const startHold = (e) => {
             if (e.target.closest('button, a')) return;
-            state.isHolding = false;
+            const slide = state.slides[state.idx];
+            if (!slide || slide.isSummary || state.paused) return;
+            state.justLockedPause = false;
             clearTimeout(state.holdTimer);
             state.holdTimer = setTimeout(() => {
-                state.isHolding = true;
+                state.justLockedPause = true;
                 setPaused(true);
-            }, 180);
+            }, 240);
         };
         const endHold = () => {
             clearTimeout(state.holdTimer);
-            if (state.isHolding) {
-                setPaused(false);
-                setTimeout(() => { state.isHolding = false; }, 60);
+            if (state.justLockedPause) {
+                setTimeout(() => { state.justLockedPause = false; }, 160);
             }
         };
 
         stage.addEventListener('mousedown', startHold);
         stage.addEventListener('mouseup', endHold);
-        stage.addEventListener('mouseleave', endHold);
+        stage.addEventListener('mouseleave', () => clearTimeout(state.holdTimer));
         stage.addEventListener('touchstart', (e) => {
             if (e.touches && e.touches[0]) {
                 state.touchStartX = e.touches[0].clientX;
@@ -1715,10 +1737,16 @@
             }
             startHold(e);
         }, { passive: true });
+        stage.addEventListener('touchmove', (e) => {
+            if (!e.touches || !e.touches[0]) return;
+            const dx = Math.abs(e.touches[0].clientX - state.touchStartX);
+            const dy = Math.abs(e.touches[0].clientY - state.touchStartY);
+            if (dx > 14 || dy > 14) clearTimeout(state.holdTimer);
+        }, { passive: true });
         stage.addEventListener('touchend', (e) => {
-            const wasHolding = state.isHolding;
+            const lockedNow = state.justLockedPause;
             endHold();
-            if (wasHolding || !e.changedTouches || !e.changedTouches[0]) return;
+            if (lockedNow || !e.changedTouches || !e.changedTouches[0]) return;
             const dx = e.changedTouches[0].clientX - state.touchStartX;
             const dy = e.changedTouches[0].clientY - state.touchStartY;
             if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
@@ -1726,9 +1754,14 @@
                 else prevSlide();
             }
         }, { passive: true });
+        stage.addEventListener('touchcancel', () => clearTimeout(state.holdTimer), { passive: true });
 
         stage.addEventListener('click', (e) => {
-            if (state.isHolding || e.target.closest('button, a')) return;
+            if (state.justLockedPause || e.target.closest('button, a')) return;
+            if (state.paused) {
+                setPaused(false);
+                return;
+            }
             const rect = stage.getBoundingClientRect();
             const relX = (e.clientX - rect.left) / rect.width;
             if (relX < 0.32) prevSlide();
@@ -2150,6 +2183,560 @@
         }
     }
 
+    function drawWrapped(ctx, text, x, y, maxW, lineH, maxLines = 6) {
+        const words = String(text || '').split(/\s+/);
+        let line = '';
+        let lines = [];
+        for (let i = 0; i < words.length; i++) {
+            const test = line ? `${line} ${words[i]}` : words[i];
+            if (ctx.measureText(test).width > maxW && line) {
+                lines.push(line);
+                line = words[i];
+                if (lines.length >= maxLines - 1) {
+                    const rest = words.slice(i).join(' ');
+                    line = rest;
+                    break;
+                }
+            } else {
+                line = test;
+            }
+        }
+        if (line) lines.push(line);
+        lines.forEach((ln, idx) => {
+            ctx.fillText(ln, x, y + idx * lineH);
+        });
+        return y + lines.length * lineH;
+    }
+
+    function drawGlassBox(ctx, x, y, w, h, r = 24) {
+        ctx.fillStyle = 'rgba(24, 24, 27, 0.82)';
+        drawRoundRect(ctx, x, y, w, h, r);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+
+    function drawCoverImg(ctx, img, x, y, w, h) {
+        if (!img) return;
+        const s = Math.max(w / img.width, h / img.height);
+        const dw = img.width * s;
+        const dh = img.height * s;
+        ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    }
+
+    async function downloadCurrentSlide() {
+        const d = state.data;
+        const slide = state.slides[state.idx];
+        if (!d || !slide) return;
+        if (slide.isSummary) return downloadCard();
+
+        const btn = document.getElementById('vnba-recap-pause-download-btn');
+        const origHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tạo...';
+        }
+
+        try {
+            const W = 1080, H = 1920;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, W, H);
+
+            // Load needed images in parallel
+            const extraImgs = {};
+            const loads = [
+                loadImgSafe(slide.bgUrl || '').then(im => { extraImgs.bg = im; }),
+                loadImgSafe('/media/combination-b.png').then(im => { extraImgs.logo = im; })
+            ];
+            if (slide.id === 'first-last' && d.firstPhoto?.validUrl && d.lastPhoto?.validUrl) {
+                loads.push(loadImgSafe(proxied(d.firstPhoto.validUrl, 'full')).then(im => { extraImgs.first = im; }));
+                loads.push(loadImgSafe(proxied(d.lastPhoto.validUrl, 'full')).then(im => { extraImgs.last = im; }));
+            }
+            if (slide.id === 'top-photo' && d.topPhoto?.validUrl) {
+                loads.push(loadImgSafe(proxied(d.topPhoto.validUrl, 'full')).then(im => { extraImgs.top = im; }));
+            }
+            await Promise.all(loads);
+
+            // Background photo + mode scrim
+            if (extraImgs.bg) {
+                ctx.save();
+                ctx.globalAlpha = slide.bgMode === 'hero' ? 0.78 : (slide.bgMode === 'soft' ? 0.45 : 0.22);
+                drawCoverImg(ctx, extraImgs.bg, 0, 0, W, H);
+                ctx.restore();
+                const scrim = ctx.createLinearGradient(0, 0, 0, H);
+                if (slide.bgMode === 'hero') {
+                    scrim.addColorStop(0, 'rgba(9,9,11,0.62)');
+                    scrim.addColorStop(0.45, 'rgba(9,9,11,0.35)');
+                    scrim.addColorStop(1, '#09090b');
+                } else {
+                    scrim.addColorStop(0, 'rgba(9,9,11,0.82)');
+                    scrim.addColorStop(0.5, 'rgba(9,9,11,0.72)');
+                    scrim.addColorStop(1, '#09090b');
+                }
+                ctx.fillStyle = scrim;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            const pad = 76;
+            const innerW = W - pad * 2;
+            const fontSans = '"Be Vietnam Pro", system-ui, sans-serif';
+            const fontMono = 'ui-monospace, Menlo, monospace';
+            const fmtPlate = (pl) => app.utils?.displayPlate ? app.utils.displayPlate(pl) : (pl || '');
+            const fmtDate = (iso) => {
+                if (!iso) return '';
+                const dt = new Date(new Date(iso).getTime() + 7 * 3600000);
+                if (isNaN(dt.getTime())) return '';
+                return `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+            };
+
+            // Top Brand Header
+            if (extraImgs.logo) {
+                const lw = 310;
+                const lh = (extraImgs.logo.height / extraImgs.logo.width) * lw;
+                ctx.drawImage(extraImgs.logo, pad - 10, 108 - lh / 2, lw, lh);
+            }
+            ctx.fillStyle = 'rgba(255,255,255,0.68)';
+            ctx.font = `600 28px ${fontSans}`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`@${d.username}`, W - pad, 118);
+            ctx.textAlign = 'left';
+
+            const drawTag = (text, y) => {
+                ctx.font = `700 24px ${fontSans}`;
+                const tw = ctx.measureText(text.toUpperCase()).width + 44;
+                drawGlassBox(ctx, pad, y, tw, 52, 12);
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.fillText(text.toUpperCase(), pad + 22, y + 34);
+            };
+
+            const drawHList = (title, items, startY) => {
+                const rowH = 92;
+                const boxH = 82 + items.length * rowH;
+                drawGlassBox(ctx, pad, startY, innerW, boxH, 26);
+                ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                ctx.font = `700 22px ${fontSans}`;
+                ctx.fillText(title.toUpperCase(), pad + 36, startY + 50);
+                const maxVal = Math.max(1, items[0]?.count || 1);
+                items.forEach((it, idx) => {
+                    const ry = startY + 96 + idx * rowH;
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = `700 28px ${fontSans}`;
+                    let label = `#${idx + 1}  ${it.name}`;
+                    while (label.length > 6 && ctx.measureText(label).width > innerW - 220) label = label.slice(0, -1);
+                    if (label !== `#${idx + 1}  ${it.name}`) label = label.slice(0, -1) + '…';
+                    ctx.fillText(label, pad + 36, ry);
+
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    ctx.font = `700 26px ${fontMono}`;
+                    ctx.fillText(it.rightText || `${fmtNum(it.count)} ảnh`, pad + innerW - 36, ry);
+                    ctx.textAlign = 'left';
+
+                    const barY = ry + 18;
+                    const barFullW = innerW - 72;
+                    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+                    drawRoundRect(ctx, pad + 36, barY, barFullW, 14, 7);
+                    ctx.fill();
+                    const pct = Math.max(0.12, it.count / maxVal);
+                    ctx.fillStyle = idx === 0 ? '#fafafa' : 'rgba(255,255,255,0.44)';
+                    drawRoundRect(ctx, pad + 36, barY, barFullW * pct, 14, 7);
+                    ctx.fill();
+                });
+                return startY + boxH;
+            };
+
+            const drawStatRows = (rows, startY) => {
+                rows.forEach((r, idx) => {
+                    const ry = startY + idx * 144;
+                    drawGlassBox(ctx, pad, ry, innerW, 122, 24);
+                    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                    ctx.font = `600 28px ${fontSans}`;
+                    ctx.fillText(r.label, pad + 38, ry + 72);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = `900 44px ${fontSans}`;
+                    ctx.fillText(String(r.val), pad + innerW - 38, ry + 76);
+                    ctx.textAlign = 'left';
+                });
+            };
+
+            // Slide-specific content
+            if (slide.id === 'cover') {
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.font = `700 28px ${fontSans}`;
+                ctx.fillText('HÀNH TRÌNH LƯU TRỮ', pad, 680);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 132px ${fontSans}`;
+                ctx.fillText(`ROUTE '${d.yy}`, pad, 825);
+                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                ctx.fillRect(pad, 890, innerW, 4);
+                ctx.fillStyle = '#fafafa';
+                ctx.fillRect(pad, 890, innerW * 0.7, 4);
+                ctx.fillStyle = 'rgba(255,255,255,0.78)';
+                ctx.font = `500 34px ${fontSans}`;
+                drawWrapped(ctx, `Mỗi điểm dừng là một bức ảnh. Cùng tua lại toàn bộ cung đường bạn đã đi qua trong năm ${d.year}.`, pad, 975, innerW, 50, 4);
+            } else if (slide.id === 'impact') {
+                drawTag('Dấu ấn đóng góp', 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 164px ${fontSans}`;
+                ctx.fillText(fmtNum(d.totalPhotos), pad, 490);
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.font = `700 42px ${fontSans}`;
+                ctx.fillText('bức ảnh đã được lưu trữ', pad, 560);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.font = `500 28px ${fontSans}`;
+                ctx.fillText(`Ghi lại ${fmtNum(d.uniquePlatesCount)} chiếc xe trong ${fmtNum(d.uniqueDaysCount)} ngày bấm máy.`, pad, 620);
+                drawStatRows([
+                    { label: 'Tổng lượt xem', val: fmtNum(d.totalViews) },
+                    { label: 'Lượt thích nhận được', val: fmtNum(d.totalLikesReceived) },
+                    { label: 'Bình luận & tương tác', val: fmtNum(d.totalCommentsReceived + d.likesGiven + d.commentsWritten) }
+                ], 1120);
+            } else if (slide.id === 'supporter') {
+                drawTag(`Hành khách năm ${d.year}`, 260);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 66px ${fontSans}`;
+                drawWrapped(ctx, 'Cảm ơn bạn đã đồng hành cùng VNBUSARCHIVE', pad, 440, innerW, 84, 3);
+                drawStatRows([
+                    { label: 'Ảnh đã thích', val: fmtNum(d.likesGiven) },
+                    { label: 'Bình luận đã góp', val: fmtNum(d.commentsWritten) }
+                ], 960);
+            } else if (slide.id === 'first-last' && d.firstPhoto && d.lastPhoto) {
+                drawTag('Khởi đầu & Hiện tại', 210);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 54px ${fontSans}`;
+                ctx.fillText('Từ chuyến đầu tiên đến mới nhất', pad, 340);
+                const cards = [
+                    { tag: `MỞ BÁT · ${fmtDate(d.firstPhoto.created_at)}`, p: d.firstPhoto, img: extraImgs.first, y: 400 },
+                    { tag: `GẦN NHẤT · ${fmtDate(d.lastPhoto.created_at)}`, p: d.lastPhoto, img: extraImgs.last, y: 1090 }
+                ];
+                cards.forEach((c) => {
+                    drawGlassBox(ctx, pad, c.y, innerW, 610, 28);
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = `700 26px ${fontSans}`;
+                    ctx.fillText(c.tag, pad + 32, c.y + 52);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(fmtPlate(c.p.license_plate), pad + innerW - 32, c.y + 52);
+                    ctx.textAlign = 'left';
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(pad + 2, c.y + 76, innerW - 4, 456);
+                    ctx.clip();
+                    drawCoverImg(ctx, c.img, pad + 2, c.y + 76, innerW - 4, 456);
+                    ctx.restore();
+                    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+                    ctx.font = `600 24px ${fontSans}`;
+                    ctx.fillText(String(c.p.operator || 'VNBUSARCHIVE').slice(0, 42), pad + 32, c.y + 576);
+                });
+            } else if (slide.id === 'route' && d.topRoute) {
+                drawTag('Tuyến ruột', 220);
+                ctx.fillStyle = 'rgba(255,255,255,0.78)';
+                ctx.font = `600 32px ${fontSans}`;
+                ctx.fillText('Tuyến bạn bấm máy nhiều nhất', pad, 860);
+                ctx.font = `900 84px ${fontSans}`;
+                const rw = Math.min(innerW, ctx.measureText(d.topRoute.name).width + 76);
+                ctx.fillStyle = '#fafafa';
+                drawRoundRect(ctx, pad, 895, rw, 120, 24);
+                ctx.fill();
+                ctx.fillStyle = '#09090b';
+                ctx.fillText(d.topRoute.name, pad + 38, 982);
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.font = `700 34px ${fontSans}`;
+                ctx.fillText(`Xuất hiện ${fmtNum(d.topRoute.count)} lần trong năm ${d.year}`, pad, 1080);
+                if (d.topRoutes.length > 1) {
+                    drawHList(`Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất`, d.topRoutes, 1140);
+                }
+            } else if (slide.id === 'operator' && d.topOperator) {
+                drawTag('Đơn vị vận hành', 220);
+                ctx.fillStyle = 'rgba(255,255,255,0.78)';
+                ctx.font = `600 32px ${fontSans}`;
+                ctx.fillText('Đơn vị vận hành gắn bó nhất', pad, 880);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 62px ${fontSans}`;
+                const afterY = drawWrapped(ctx, d.topOperator.name, pad, 965, innerW, 76, 3);
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.font = `700 32px ${fontSans}`;
+                ctx.fillText(`${fmtNum(d.topOperator.count)} bức ảnh được ghi nhận trong năm ${d.year}`, pad, afterY + 18);
+                if (d.topOperators.length > 1) {
+                    drawHList(`Top ${d.topOperators.length} đơn vị vận hành`, d.topOperators, afterY + 84);
+                }
+            } else if (slide.id === 'vehicle' && d.topPlate) {
+                drawTag('Chuyến xe có duyên', 220);
+                ctx.fillStyle = 'rgba(255,255,255,0.78)';
+                ctx.font = `600 32px ${fontSans}`;
+                ctx.fillText('Chiếc xe lọt vào ống kính nhiều nhất', pad, 1220);
+                ctx.font = `900 84px ${fontSans}`;
+                const pw = Math.min(innerW, ctx.measureText(d.topPlate.display).width + 88);
+                ctx.fillStyle = 'rgba(9,9,11,0.85)';
+                drawRoundRect(ctx, pad, 1255, pw, 126, 22);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(250,250,250,0.88)';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                ctx.fillStyle = '#fafafa';
+                ctx.fillText(d.topPlate.display, pad + 44, 1344);
+                drawGlassBox(ctx, pad, 1425, innerW, 146, 24);
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.font = `700 34px ${fontSans}`;
+                drawWrapped(ctx, `Cả hai đã tình cờ chạm mặt nhau ${fmtNum(d.topPlate.count)} lần trên đường phố suốt năm ${d.year}.`, pad + 36, 1488, innerW - 72, 48, 2);
+            } else if (slide.id === 'model' && d.topModel) {
+                drawTag('Dòng xe chân ái', 220);
+                ctx.fillStyle = 'rgba(255,255,255,0.78)';
+                ctx.font = `600 32px ${fontSans}`;
+                ctx.fillText('Dòng xe chiếm sóng ống kính nhiều nhất', pad, 900);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 64px ${fontSans}`;
+                const afterY = drawWrapped(ctx, d.topModel.name, pad, 985, innerW, 78, 3);
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.font = `700 32px ${fontSans}`;
+                ctx.fillText(`${fmtNum(d.topModel.count)} bức ảnh trong năm ${d.year}`, pad, afterY + 18);
+                if (d.topModels.length > 1) {
+                    drawHList(`Top ${d.topModels.length} dòng xe yêu thích`, d.topModels, afterY + 84);
+                }
+            } else if (slide.id === 'rare-finds') {
+                drawTag('Khai phá & Hàng hiếm', 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 164px ${fontSans}`;
+                ctx.fillText(fmtNum(d.firstSpotCount), pad, 490);
+                ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                ctx.font = `700 40px ${fontSans}`;
+                ctx.fillText('chiếc xe do bạn khai phá đầu tiên', pad, 560);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.font = `500 28px ${fontSans}`;
+                ctx.fillText('Là người đầu tiên trên VNBUSARCHIVE ghi lại các biển số này.', pad, 620);
+                const bw = (innerW - 28) / 2;
+                [
+                    { label: 'Xe tăng cường', sub: 'Chạy mượn tuyến', val: fmtNum(d.borrowedCount) },
+                    { label: 'Tuyến đã đi qua', sub: 'Trong bộ sưu tập', val: fmtNum(d.uniqueRoutesCount) }
+                ].forEach((b, i) => {
+                    const bx = pad + i * (bw + 28);
+                    drawGlassBox(ctx, bx, 1280, bw, 250, 26);
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = `900 64px ${fontSans}`;
+                    ctx.fillText(b.val, bx + 36, 1380);
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    ctx.font = `700 28px ${fontSans}`;
+                    ctx.fillText(b.label, bx + 36, 1440);
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                    ctx.font = `500 24px ${fontSans}`;
+                    ctx.fillText(b.sub, bx + 36, 1482);
+                });
+            } else if (slide.id === 'habits') {
+                drawTag('Địa bàn & Thói quen', 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 144px ${fontSans}`;
+                ctx.fillText(fmtNum(d.uniqueCitiesCount), pad, 465);
+                ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                ctx.font = `700 42px ${fontSans}`;
+                ctx.fillText('địa điểm khác nhau', pad, 535);
+                if (d.busiestDay) {
+                    drawGlassBox(ctx, pad, 980, innerW, 150, 26);
+                    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                    ctx.font = `700 22px ${fontSans}`;
+                    ctx.fillText('NGÀY NĂNG SUẤT NHẤT', pad + 36, 1034);
+                    ctx.fillStyle = '#fafafa';
+                    ctx.font = `800 42px ${fontMono}`;
+                    ctx.fillText(d.busiestDay.dateStr, pad + 36, 1094);
+                    ctx.textAlign = 'right';
+                    ctx.font = `900 54px ${fontSans}`;
+                    ctx.fillText(`${fmtNum(d.busiestDay.count)} ảnh`, pad + innerW - 36, 1084);
+                    ctx.textAlign = 'left';
+                }
+                // 7-day bar chart
+                drawGlassBox(ctx, pad, 1168, innerW, 380, 26);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.font = `700 22px ${fontSans}`;
+                ctx.fillText('PHÂN BỐ THEO THỨ TRONG TUẦN', pad + 36, 1222);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fafafa';
+                ctx.fillText(`Cuối tuần ${d.weekendPct}%`, pad + innerW - 36, 1222);
+                ctx.textAlign = 'left';
+                const wdOrder = [1, 2, 3, 4, 5, 6, 0];
+                const wdShort = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+                const maxWd = Math.max(1, ...d.weekdayCounts);
+                const areaW = innerW - 72;
+                const gap = 24;
+                const bw = (areaW - gap * 6) / 7;
+                wdOrder.forEach((wIdx, pos) => {
+                    const cnt = d.weekdayCounts[wIdx] || 0;
+                    const isPeak = cnt > 0 && cnt === maxWd;
+                    const bh = cnt > 0 ? Math.max(24, Math.round((cnt / maxWd) * 190)) : 14;
+                    const bx = pad + 36 + pos * (bw + gap);
+                    ctx.fillStyle = isPeak ? '#fafafa' : (cnt > 0 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.12)');
+                    drawRoundRect(ctx, bx, 1465 - bh, bw, bh, 10);
+                    ctx.fill();
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = isPeak ? '#fafafa' : '#71717a';
+                    ctx.font = `700 24px ${fontMono}`;
+                    ctx.fillText(wdShort[wIdx], bx + bw / 2, 1506);
+                });
+                ctx.textAlign = 'left';
+            } else if (slide.id === 'top-photo' && d.topPhoto) {
+                drawTag('Khung hình tỏa sáng nhất', 220);
+                drawGlassBox(ctx, pad, 340, innerW, 820, 28);
+                ctx.save();
+                drawRoundRect(ctx, pad + 2, 342, innerW - 4, 680, 26);
+                ctx.clip();
+                drawCoverImg(ctx, extraImgs.top, pad + 2, 342, innerW - 4, 680);
+                ctx.restore();
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `800 34px ${fontSans}`;
+                ctx.fillText(fmtPlate(d.topPhoto.license_plate), pad + 34, 1094);
+                ctx.fillStyle = 'rgba(255,255,255,0.65)';
+                ctx.font = `600 26px ${fontSans}`;
+                ctx.fillText(String(d.topPhoto.operator || 'VNBUSARCHIVE').slice(0, 44), pad + 34, 1136);
+                drawStatRows([
+                    { label: 'Lượt xem', val: fmtNum(d.topPhoto.views) },
+                    { label: 'Lượt thích', val: fmtNum(d.topPhoto.likes) }
+                ], 1220);
+            } else if (slide.id === 'cameras' && d.topCameras.length) {
+                drawTag('Kho đồ nghề', 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 58px ${fontSans}`;
+                drawWrapped(ctx, 'Những người bạn đồng hành qua từng khung hình', pad, 360, innerW, 74, 3);
+                const totalCam = d.topCameras.reduce((s, c) => s + c.count, 0) || 1;
+                drawHList('Tỷ lệ ảnh theo thiết bị', d.topCameras.map(c => ({
+                    name: c.name,
+                    count: c.count,
+                    rightText: `${Math.round((c.count / totalCam) * 100)}%`
+                })), 660);
+            } else if (slide.id === 'community' && d.topLikedAuthors.length) {
+                drawTag('Kết nối cộng đồng', 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 58px ${fontSans}`;
+                drawWrapped(ctx, 'Những tác giả bạn yêu thích nhất', pad, 360, innerW, 74, 2);
+                drawStatRows(d.topLikedAuthors.map((a, i) => ({
+                    label: `#${i + 1}  ${a.username}`,
+                    val: `${fmtNum(a.count)} thích`
+                })), 700);
+            } else if (slide.id === 'rhythm') {
+                drawTag('Nhịp độ 12 tháng', 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 66px ${fontSans}`;
+                const hText = d.busiestMonth ? `Tháng ${d.busiestMonth.month} là đỉnh cao của bạn` : `Nhịp độ săn xe năm ${d.year}`;
+                drawWrapped(ctx, hText, pad, 380, innerW, 82, 2);
+                if (d.busiestMonth) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                    ctx.font = `600 32px ${fontSans}`;
+                    ctx.fillText(`Bạn đã lưu trữ ${fmtNum(d.busiestMonth.count)} bức ảnh trong tháng này.`, pad, 560);
+                }
+                drawGlassBox(ctx, pad, 940, innerW, 520, 28);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.font = `700 24px ${fontSans}`;
+                ctx.fillText(`BIỂU ĐỒ HOẠT ĐỘNG NĂM ${d.year}`, pad + 36, 1000);
+                const maxM = Math.max(1, ...d.monthCounts);
+                const areaW = innerW - 72;
+                const gap = 16;
+                const bw = (areaW - gap * 11) / 12;
+                d.monthCounts.forEach((cnt, idx) => {
+                    const isPeak = d.busiestMonth && d.busiestMonth.month === (idx + 1);
+                    const bh = cnt > 0 ? Math.max(22, Math.round((cnt / maxM) * 290)) : 12;
+                    const bx = pad + 36 + idx * (bw + gap);
+                    ctx.fillStyle = isPeak ? '#fafafa' : (cnt > 0 ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.12)');
+                    drawRoundRect(ctx, bx, 1365 - bh, bw, bh, 8);
+                    ctx.fill();
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = isPeak ? '#fafafa' : '#71717a';
+                    ctx.font = `700 22px ${fontMono}`;
+                    ctx.fillText(String(idx + 1), bx + bw / 2, 1410);
+                });
+                ctx.textAlign = 'left';
+            } else if (slide.id === 'persona') {
+                drawTag(`Danh hiệu ${d.year}`, 580);
+                ctx.fillStyle = 'rgba(255,255,255,0.72)';
+                ctx.font = `600 32px ${fontSans}`;
+                ctx.fillText('Sau một năm cầm máy cùng VNBUSARCHIVE, bạn chính là', pad, 710);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 84px ${fontSans}`;
+                const afterY = drawWrapped(ctx, d.persona.title, pad, 825, innerW, 100, 3);
+                ctx.fillStyle = 'rgba(255,255,255,0.4)';
+                ctx.fillRect(pad, afterY + 20, 140, 6);
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.font = `500 34px ${fontSans}`;
+                drawWrapped(ctx, d.persona.desc, pad, afterY + 86, innerW, 50, 4);
+            } else if (slide.id === 'vnba-community') {
+                const comm = d.community || { totalSubmitted: 0, totalApproved: 0, newAccounts: 0 };
+                drawTag(`Cả cộng đồng VNBA ${d.year}`, 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 62px ${fontSans}`;
+                drawWrapped(ctx, 'Một năm rực rỡ cùng VNBUSARCHIVE', pad, 370, innerW, 78, 2);
+                drawStatRows([
+                    { label: 'Tổng ảnh gửi lên', val: fmtNum(comm.totalSubmitted) },
+                    { label: 'Ảnh đã được duyệt', val: fmtNum(comm.totalApproved) },
+                    { label: 'Tài khoản tạo mới', val: fmtNum(comm.newAccounts) }
+                ], 760);
+            } else if (slide.id === 'vnba-iykyk') {
+                drawTag(`Hồ sơ mật · VNBA '${d.yy}`, 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 62px ${fontSans}`;
+                drawWrapped(ctx, 'Những con số không nằm trong báo cáo...', pad, 370, innerW, 78, 2);
+                drawStatRows([
+                    { label: 'Số anh Tày đã ban', val: '1' },
+                    { label: 'Số em Tày đã ban', val: '1' },
+                    { label: 'Số page đã var', val: '2' }
+                ], 760);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(255,255,255,0.62)';
+                ctx.font = `600 30px ${fontMono}`;
+                ctx.fillText('(if you know, you know 👀)', W / 2, 1340);
+                ctx.textAlign = 'left';
+            } else if (slide.id === 'thank-you') {
+                drawTag(`Lời cảm ơn · ${d.year}`, 220);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `900 60px ${fontSans}`;
+                drawWrapped(ctx, 'Cảm ơn bạn đã đồng hành cùng VNBUSARCHIVE', pad, 1020, innerW, 76, 2);
+                drawGlassBox(ctx, pad, 1200, innerW, 430, 28);
+                ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                ctx.font = `italic 500 32px ${fontSans}`;
+                drawWrapped(ctx, '“Chỉ một lần thất bại cũng có thể khiến bạn hoài nghi về mọi giấc mơ mà bạn từng ấp ủ trong tim. Một ngôi sao sa dẫu vậy cũng từng tỏa sáng rực rỡ, hãy đứng dậy một lần nữa và thắp sáng lại cho những giấc mơ của bạn.”', pad + 40, 1272, innerW - 80, 48, 6);
+                ctx.fillStyle = 'rgba(255,255,255,0.14)';
+                ctx.fillRect(pad + 40, 1545, innerW - 80, 2);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = `700 26px ${fontSans}`;
+                ctx.fillText('— Hoyuuna', pad + 40, 1595);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.font = `600 24px ${fontMono}`;
+                ctx.fillText('Founder VNBUSARCHIVE', pad + innerW - 40, 1595);
+                ctx.textAlign = 'left';
+            }
+
+            // Bottom Brand Footer
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            ctx.fillRect(pad, H - 150, innerW, 2);
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = `600 26px ${fontSans}`;
+            ctx.fillText('VNBUSARCHIVE Foundation', pad, H - 90);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#fafafa';
+            ctx.font = `700 26px ${fontMono}`;
+            ctx.fillText('vnba.io.vn', W - pad, H - 90);
+            ctx.textAlign = 'left';
+
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `VNBA-Route-${d.yy}-${slide.id}-${(d.username || 'user').replace(/[^a-z0-9_-]/gi, '')}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            if (app.toast && app.toast.show) app.toast.show('success', 'Đã tải xuống', 'Ảnh đã được lưu về máy');
+        } catch (err) {
+            console.error('VNBA Route slide export error:', err);
+            if (app.toast && app.toast.show) app.toast.show('error', 'Lỗi', 'Không thể xuất ảnh trạm này, vui lòng thử lại.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+    }
+
     async function loadBannerBg(userId, year) {
         const imgEl = document.getElementById('vnba-route-banner-img');
         const phEl = document.getElementById('vnba-route-banner-placeholder');
@@ -2204,7 +2791,9 @@
         goTo: goToSlide,
         next: nextSlide,
         prev: prevSlide,
+        resume,
         downloadCard,
+        downloadCurrentSlide,
         shareProfile,
         isSeasonActive,
         getTargetYear,
