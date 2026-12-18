@@ -15,6 +15,12 @@
         return vnMonth === 11; // 0-indexed: 11 = December
     }
 
+    function isChristmasLoveDays() {
+        // Easter egg: Dec 24 (Christmas Eve) -> Dec 31 (Vietnam time UTC+7)
+        const vn = new Date(Date.now() + 7 * 3600000);
+        return vn.getUTCMonth() === 11 && vn.getUTCDate() >= 24;
+    }
+
     if (!isDecemberSeason()) {
         if (window.app) {
             window.app.xmasSnow = {
@@ -61,6 +67,7 @@
             busCooldown: 3.5,
             snowballs: [],
             flashes: [],
+            hearts: [],
             snowmen: new Map(), // boxId -> { localX }
             boxKeys: ''
         }
@@ -538,6 +545,7 @@
             state.world.bus = null;
             state.world.snowballs = [];
             state.world.flashes = [];
+            state.world.hearts = [];
             state.world.snowmen.clear();
             state.world.boxKeys = '';
         }
@@ -827,6 +835,7 @@
         }
 
         const countOnMain = w.npcs.filter(n => n.boxId === mainBox.id).length;
+        const isLoveSeason = isChristmasLoveDays();
         const desiredOnMain = mainBox.width >= 150 ? 2 : 1;
         for (let i = countOnMain; i < desiredOnMain; i++) {
             const isSpotter = (i === 0);
@@ -838,7 +847,7 @@
                 dir: i === 0 ? 1 : -1,
                 speed: 14 + Math.random() * 8,
                 role: isSpotter ? 'spotter' : 'friend',
-                hasScarf: isSpotter || Math.random() < 0.5,
+                hasScarf: isSpotter || isLoveSeason || Math.random() < 0.5,
                 state: 'walk',
                 timer: 2 + Math.random() * 3,
                 interactCd: 3 + Math.random() * 3,
@@ -935,11 +944,13 @@
             }
         }
 
-        // 3. Update & draw NPCs + interactions
+        // 3. Update & draw NPCs + interactions (with Christmas Love Easter Egg on Dec 24-31!)
+        const loveSeason = isChristmasLoveDays();
         for (let i = 0; i < w.npcs.length; i++) {
             const npc = w.npcs[i];
             const box = boxById.get(npc.boxId);
             if (!box) continue;
+            if (loveSeason) npc.hasScarf = true; // Matching couple scarves!
             const minX = (w.snowmen.has(box.id) && box.width >= 180) ? 34 : 14;
             const maxX = Math.max(minX + 4, box.width - (w.snowmen.has(box.id) ? 34 : 14));
             npc.localX = Math.max(minX, Math.min(maxX, npc.localX));
@@ -973,8 +984,43 @@
                 }
             }
 
-            // NPC-to-NPC interactions on the same surface (wave or snowball fight!)
-            if (npc.interactCd <= 0 && (npc.state === 'walk' || npc.state === 'idle')) {
+            // Christmas Love Easter Egg (Dec 24-31): the two NPCs gently stay close & share hearts!
+            if (loveSeason && i === 1 && w.npcs[0] && w.npcs[0].boxId === npc.boxId) {
+                const partner = w.npcs[0];
+                const dxToPartner = partner.localX - npc.localX;
+                const absDist = Math.abs(dxToPartner);
+                if (absDist > 16 && npc.state !== 'cuddle') {
+                    // Gently catch up to partner
+                    npc.dir = dxToPartner >= 0 ? 1 : -1;
+                    npc.state = 'walk';
+                    npc.speed = Math.max(18, partner.speed + 2);
+                } else if (absDist <= 15 && npc.interactCd <= 0 && partner.state !== 'snap') {
+                    // Cozy couple moment: face each other, tiny hop & floating hearts!
+                    npc.dir = dxToPartner >= 0 ? 1 : -1;
+                    partner.dir = -npc.dir;
+                    npc.state = 'cuddle';
+                    partner.state = 'cuddle';
+                    npc.timer = 2.4;
+                    partner.timer = 2.4;
+                    npc.interactCd = 6 + Math.random() * 4;
+                    partner.interactCd = 6 + Math.random() * 4;
+                    npc.hop = 1;
+                    partner.hop = 1;
+                    const midX = box.rawLeft + (npc.localX + partner.localX) * 0.5;
+                    const midY = Math.max(3, getSurfaceY(box, (npc.localX + partner.localX) * 0.5) - 10);
+                    w.hearts.push({
+                        x: midX,
+                        y: midY,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: -9 - Math.random() * 5,
+                        life: 0,
+                        maxLife: 1.5
+                    });
+                }
+            }
+
+            // Normal NPC-to-NPC interactions before Dec 24 (wave or snowball fight!)
+            if (!loveSeason && npc.interactCd <= 0 && (npc.state === 'walk' || npc.state === 'idle')) {
                 for (let j = i + 1; j < w.npcs.length; j++) {
                     const other = w.npcs[j];
                     if (other.boxId !== npc.boxId || other.interactCd > 0) continue;
@@ -1041,12 +1087,48 @@
                 }
             } else if (npc.timer <= 0) {
                 npc.state = 'walk';
-                if (Math.random() < 0.35) npc.dir = -npc.dir;
+                if (!loveSeason && Math.random() < 0.35) npc.dir = -npc.dir;
                 npc.timer = 2.0 + Math.random() * 3.5;
             }
 
             const feetY = getSurfaceY(box, npc.localX);
             drawPixelNpc(ctx, box.rawLeft + npc.localX, feetY, npc, pal, t);
+        }
+
+        // Christmas Love Easter Egg: draw tiny holding-hands pixel bridge when close together!
+        if (loveSeason && w.npcs.length >= 2 && w.npcs[0].boxId === w.npcs[1].boxId) {
+            const a = w.npcs[0];
+            const b = w.npcs[1];
+            const box = boxById.get(a.boxId);
+            if (box && Math.abs(a.localX - b.localX) <= 15) {
+                const midLx = (a.localX + b.localX) * 0.5;
+                const handY = Math.max(4, Math.round(getSurfaceY(box, midLx) - 5));
+                ctx.fillStyle = pal.ink;
+                ctx.fillRect(Math.round(box.rawLeft + midLx - 1), handY, 2, 1);
+            }
+        }
+
+        // 3b. Draw floating pixel hearts (Christmas Love Easter Egg)
+        for (let i = w.hearts.length - 1; i >= 0; i--) {
+            const h = w.hearts[i];
+            h.life += dt;
+            h.x += h.vx * dt;
+            h.y += h.vy * dt;
+            const prog = h.life / h.maxLife;
+            if (prog >= 1 || h.y < -4) {
+                w.hearts.splice(i, 1);
+                continue;
+            }
+            ctx.globalAlpha = Math.max(0, 1 - prog);
+            const hx = Math.round(h.x - 2);
+            const hy = Math.max(0, Math.round(h.y));
+            ctx.fillStyle = pal.heart;
+            ctx.fillRect(hx, hy, 2, 1);
+            ctx.fillRect(hx + 3, hy, 2, 1);
+            ctx.fillRect(hx, hy + 1, 5, 1);
+            ctx.fillRect(hx + 1, hy + 2, 3, 1);
+            ctx.fillRect(hx + 2, hy + 3, 1, 1);
+            ctx.globalAlpha = 1;
         }
 
         // 4. Update & draw flying snowballs
