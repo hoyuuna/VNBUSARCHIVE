@@ -108,12 +108,12 @@
                 animation: vnbaRecapKenBurns 11s ease-out forwards;
                 will-change: transform;
             }
-            #${ROOT_ID} .recap-s1 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both; }
-            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both; }
-            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both; }
-            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both; }
-            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.70s both; }
-            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+            #${ROOT_ID} .recap-s1 { animation: vnbaRecapReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s both; }
+            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
+            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
+            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
+            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
             #${ROOT_ID} .recap-line-draw {
                 transform-origin: left center;
                 animation: vnbaRecapLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
@@ -133,26 +133,6 @@
                 0%   { opacity: 0; }
                 100% { opacity: 1; }
             }
-            @keyframes vnbaRecapSlideInNext {
-                0%   { opacity: 0; transform: translate3d(26px, 0, 0); }
-                100% { opacity: 1; transform: none; }
-            }
-            @keyframes vnbaRecapSlideInPrev {
-                0%   { opacity: 0; transform: translate3d(-26px, 0, 0); }
-                100% { opacity: 1; transform: none; }
-            }
-            @keyframes vnbaRecapSlideInFade {
-                0%   { opacity: 0; }
-                100% { opacity: 1; }
-            }
-            @keyframes vnbaRecapSlideOutNext {
-                0%   { opacity: 1; transform: translate3d(0, 0, 0); }
-                100% { opacity: 0; transform: translate3d(-22px, 0, 0); }
-            }
-            @keyframes vnbaRecapSlideOutPrev {
-                0%   { opacity: 1; transform: translate3d(0, 0, 0); }
-                100% { opacity: 0; transform: translate3d(22px, 0, 0); }
-            }
             @keyframes vnbaRecapActionsIn {
                 0%   { opacity: 0; transform: translateY(8px); }
                 100% { opacity: 1; transform: none; }
@@ -160,38 +140,15 @@
             #${ROOT_ID} .recap-bg-layer {
                 position: absolute;
                 inset: 0;
+                background: #09090b;
                 transform: translateZ(0);
-                animation: vnbaRecapBgFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+                animation: vnbaRecapBgFadeIn 0.32s ease-out both;
             }
             #${ROOT_ID} .recap-bg-old .recap-kenburns {
                 animation-play-state: paused !important;
             }
-            #${ROOT_ID} .recap-slide-in-next {
-                animation: vnbaRecapSlideInNext 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            }
-            #${ROOT_ID} .recap-slide-in-prev {
-                animation: vnbaRecapSlideInPrev 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            }
             #${ROOT_ID} .recap-slide-in-fade {
-                animation: vnbaRecapSlideInFade 0.36s ease-out forwards;
-            }
-            #${ROOT_ID} .recap-slide-ghost-next,
-            #${ROOT_ID} .recap-slide-ghost-prev {
-                position: absolute;
-                inset: 0;
-                z-index: 15;
-                pointer-events: none;
-            }
-            #${ROOT_ID} .recap-slide-ghost-next *,
-            #${ROOT_ID} .recap-slide-ghost-prev * {
-                -webkit-backdrop-filter: none !important;
-                backdrop-filter: none !important;
-            }
-            #${ROOT_ID} .recap-slide-ghost-next {
-                animation: vnbaRecapSlideOutNext 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-            }
-            #${ROOT_ID} .recap-slide-ghost-prev {
-                animation: vnbaRecapSlideOutPrev 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+                animation: vnbaRecapBgFadeIn 0.28s ease-out forwards;
             }
             #${ROOT_ID} .recap-actions-in {
                 animation: vnbaRecapActionsIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1666,16 +1623,6 @@
         const pauseActions = root.querySelector('#vnba-recap-pause-actions');
         if (pauseActions) pauseActions.classList.add('hidden');
 
-        // Spawn smooth outgoing ghost of previous slide when navigating
-        if (stage && bodyEl && dir !== 0 && bodyEl.innerHTML.trim()) {
-            stage.querySelectorAll('.recap-slide-ghost-next, .recap-slide-ghost-prev').forEach(el => el.remove());
-            const ghost = document.createElement('div');
-            ghost.className = dir > 0 ? 'recap-slide-ghost-next' : 'recap-slide-ghost-prev';
-            ghost.innerHTML = bodyEl.innerHTML;
-            stage.appendChild(ghost);
-            setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 360);
-        }
-
         if (stage) {
             stage.classList.remove('recap-paused');
             stage.classList.toggle('recap-stage-auto', Boolean(slide && slide.isSummary));
@@ -1723,7 +1670,7 @@
             if (oldLayers.length > 0) {
                 setTimeout(() => {
                     oldLayers.forEach(el => { if (el.parentNode === bgEl) el.remove(); });
-                }, 480);
+                }, 360);
             }
         }
 
@@ -1732,16 +1679,14 @@
                 clearTimeout(state.bodyAnimTimer);
                 state.bodyAnimTimer = null;
             }
-            bodyEl.classList.remove('recap-slide-in-next', 'recap-slide-in-prev', 'recap-slide-in-fade');
+            bodyEl.classList.remove('recap-slide-in-fade');
             void bodyEl.offsetWidth;
             bodyEl.innerHTML = slide.html;
-            const enterCls = dir > 0 ? 'recap-slide-in-next' : (dir < 0 ? 'recap-slide-in-prev' : 'recap-slide-in-fade');
-            bodyEl.classList.add(enterCls);
-            // Remove enter class after transition ends so #vnba-recap-body does NOT stay a Backdrop Root (keeps backdrop-filter blur working!)
+            bodyEl.classList.add('recap-slide-in-fade');
             state.bodyAnimTimer = setTimeout(() => {
-                bodyEl.classList.remove('recap-slide-in-next', 'recap-slide-in-prev', 'recap-slide-in-fade');
+                bodyEl.classList.remove('recap-slide-in-fade');
                 state.bodyAnimTimer = null;
-            }, 390);
+            }, 310);
             runCountUps(bodyEl);
         }
 
@@ -1940,6 +1885,16 @@
             if (!isViewStillOpen()) return;
             state.data = data;
             state.slides = buildSlides(data);
+            // Preload slide background images silently so crossfade has zero image pop-in
+            const seenBg = new Set();
+            state.slides.forEach(s => {
+                if (s.bgUrl && !seenBg.has(s.bgUrl)) {
+                    seenBg.add(s.bgUrl);
+                    const pre = new Image();
+                    pre.decoding = 'async';
+                    pre.src = s.bgUrl;
+                }
+            });
             state.idx = 0;
             renderCurrentSlide();
         } catch (err) {
