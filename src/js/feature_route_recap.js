@@ -160,32 +160,42 @@
             #${ROOT_ID} .recap-bg-layer {
                 position: absolute;
                 inset: 0;
-                animation: vnbaRecapBgFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+                transform: translateZ(0);
+                will-change: opacity;
+                animation: vnbaRecapBgFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            #${ROOT_ID} .recap-bg-old .recap-kenburns {
+                animation-play-state: paused !important;
             }
             #${ROOT_ID} .recap-slide-in-next {
-                animation: vnbaRecapSlideInNext 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInNext 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
                 will-change: transform, opacity;
             }
             #${ROOT_ID} .recap-slide-in-prev {
-                animation: vnbaRecapSlideInPrev 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInPrev 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
                 will-change: transform, opacity;
             }
             #${ROOT_ID} .recap-slide-in-fade {
-                animation: vnbaRecapSlideInFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInFade 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
             }
-            #${ROOT_ID} .recap-slide-ghost-next {
-                position: absolute;
-                inset: 0;
-                z-index: 15;
-                pointer-events: none;
-                animation: vnbaRecapSlideOutNext 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-            }
+            #${ROOT_ID} .recap-slide-ghost-next,
             #${ROOT_ID} .recap-slide-ghost-prev {
                 position: absolute;
                 inset: 0;
                 z-index: 15;
                 pointer-events: none;
-                animation: vnbaRecapSlideOutPrev 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+                will-change: transform, opacity;
+            }
+            #${ROOT_ID} .recap-slide-ghost-next *,
+            #${ROOT_ID} .recap-slide-ghost-prev * {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+            #${ROOT_ID} .recap-slide-ghost-next {
+                animation: vnbaRecapSlideOutNext 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+            #${ROOT_ID} .recap-slide-ghost-prev {
+                animation: vnbaRecapSlideOutPrev 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
             }
             #${ROOT_ID} .recap-actions-in {
                 animation: vnbaRecapActionsIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1692,19 +1702,19 @@
             const newLayer = document.createElement('div');
             newLayer.className = 'recap-bg-layer';
             if (slide.bgUrl) {
-                let imgCls = 'w-full h-full object-cover recap-kenburns';
+                let imgCls = 'w-full h-full object-cover';
                 let scrimCls = 'bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]';
                 if (slide.bgMode === 'hero') {
-                    imgCls += ' opacity-80';
+                    imgCls += ' opacity-80 recap-kenburns';
                     scrimCls = 'bg-gradient-to-b from-black/55 via-black/25 to-[#09090b]';
                 } else if (slide.bgMode === 'dark-blur') {
-                    imgCls += ' blur-lg opacity-30 scale-110';
-                    scrimCls = 'bg-gradient-to-b from-[#09090b]/80 via-[#09090b]/70 to-[#09090b]';
+                    imgCls += ' blur-md opacity-25 scale-110';
+                    scrimCls = 'bg-gradient-to-b from-[#09090b]/82 via-[#09090b]/74 to-[#09090b]';
                 } else {
-                    imgCls += ' blur-[2px] opacity-45';
+                    imgCls += ' blur-[2px] opacity-45 recap-kenburns';
                 }
                 newLayer.innerHTML = `
-                    <img src="${escAttr(slide.bgUrl)}" alt="" class="${imgCls}">
+                    <img src="${escAttr(slide.bgUrl)}" decoding="async" alt="" class="${imgCls}">
                     <div class="absolute inset-0 ${scrimCls}"></div>
                     <div class="absolute inset-0 recap-grain opacity-60"></div>
                 `;
@@ -1712,11 +1722,12 @@
                 newLayer.innerHTML = '<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';
             }
             const oldLayers = Array.from(bgEl.children);
+            oldLayers.forEach(el => el.classList.add('recap-bg-old'));
             bgEl.appendChild(newLayer);
             if (oldLayers.length > 0) {
                 setTimeout(() => {
                     oldLayers.forEach(el => { if (el.parentNode === bgEl) el.remove(); });
-                }, 580);
+                }, 480);
             }
         }
 

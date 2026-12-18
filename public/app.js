@@ -2875,32 +2875,42 @@ ${"<br>".repeat(a-2)}
             #${e} .recap-bg-layer {
                 position: absolute;
                 inset: 0;
-                animation: vnbaRecapBgFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+                transform: translateZ(0);
+                will-change: opacity;
+                animation: vnbaRecapBgFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            #${e} .recap-bg-old .recap-kenburns {
+                animation-play-state: paused !important;
             }
             #${e} .recap-slide-in-next {
-                animation: vnbaRecapSlideInNext 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInNext 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
                 will-change: transform, opacity;
             }
             #${e} .recap-slide-in-prev {
-                animation: vnbaRecapSlideInPrev 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInPrev 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
                 will-change: transform, opacity;
             }
             #${e} .recap-slide-in-fade {
-                animation: vnbaRecapSlideInFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInFade 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
             }
-            #${e} .recap-slide-ghost-next {
-                position: absolute;
-                inset: 0;
-                z-index: 15;
-                pointer-events: none;
-                animation: vnbaRecapSlideOutNext 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-            }
+            #${e} .recap-slide-ghost-next,
             #${e} .recap-slide-ghost-prev {
                 position: absolute;
                 inset: 0;
                 z-index: 15;
                 pointer-events: none;
-                animation: vnbaRecapSlideOutPrev 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+                will-change: transform, opacity;
+            }
+            #${e} .recap-slide-ghost-next *,
+            #${e} .recap-slide-ghost-prev * {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+            #${e} .recap-slide-ghost-next {
+                animation: vnbaRecapSlideOutNext 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+            #${e} .recap-slide-ghost-prev {
+                animation: vnbaRecapSlideOutPrev 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
             }
             #${e} .recap-actions-in {
                 animation: vnbaRecapActionsIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -3633,11 +3643,11 @@ ${"<br>".repeat(a-2)}
                         </div>
                     </div>
                 </div>
-            `}),H}function b(){for(let y=0;y<a.countRafs.length;y++)window.cancelAnimationFrame(a.countRafs[y]);a.countRafs=[]}function k(y){if(b(),!y)return;y.querySelectorAll("[data-countup]").forEach((D,V)=>{const ce=Number(D.getAttribute("data-countup"))||0,oe=220+V*140,B=1350,_=performance.now()+oe;D.textContent="0";const me=ye=>{if(!u())return;if(ye<_){a.countRafs.push(window.requestAnimationFrame(me));return}const J=Math.min(1,(ye-_)/B),ie=1-Math.pow(1-J,3);D.textContent=l(Math.round(ce*ie)),J<1?a.countRafs.push(window.requestAnimationFrame(me)):D.textContent=l(ce)};a.countRafs.push(window.requestAnimationFrame(me))})}function E(){a.timerId&&(clearTimeout(a.timerId),a.timerId=null)}function T(y){E();const H=a.slides[a.idx];!H||H.isSummary||(a.remainingMs=y,a.slideStartedAt=Date.now(),a.timerId=setTimeout(()=>{u()&&!a.paused&&a.idx<a.slides.length-1&&(a.idx++,C(1))},y))}function S(y){const H=document.getElementById("vnba-recap-stage"),D=document.getElementById("vnba-recap-pause-actions"),V=a.slides[a.idx];if(H&&!(y&&(!V||V.isSummary))&&y!==a.paused)if(a.paused=y,H.classList.toggle("recap-paused",y),D&&D.classList.toggle("hidden",!y||!V||V.isSummary),y){D&&(D.classList.remove("recap-actions-in"),D.offsetWidth,D.classList.add("recap-actions-in"));const ce=Date.now()-a.slideStartedAt;a.remainingMs=Math.max(400,a.remainingMs-ce),E()}else T(a.remainingMs)}function P(){S(!1)}function C(y=0){const H=document.getElementById(e);if(!H||!a.slides.length)return;E(),b(),a.paused=!1;const D=H.querySelector("#vnba-recap-stage"),V=a.slides[a.idx],ce=H.querySelector("#vnba-recap-bars"),oe=H.querySelector("#vnba-recap-bg"),B=H.querySelector("#vnba-recap-body"),_=H.querySelector("#vnba-recap-page-actions"),me=H.querySelector("#vnba-recap-pause-actions");if(me&&me.classList.add("hidden"),D&&B&&y!==0&&B.innerHTML.trim()){D.querySelectorAll(".recap-slide-ghost-next, .recap-slide-ghost-prev").forEach(J=>J.remove());const ye=document.createElement("div");ye.className=y>0?"recap-slide-ghost-next":"recap-slide-ghost-prev",ye.innerHTML=B.innerHTML,D.appendChild(ye),setTimeout(()=>{ye.parentNode&&ye.remove()},360)}if(D&&(D.classList.remove("recap-paused"),D.classList.toggle("recap-stage-auto",!!(V&&V.isSummary))),ce&&(ce.innerHTML=a.slides.map((ye,J)=>{let ie="";return J<a.idx?ie='<div class="h-full recap-progress-fill w-full rounded-full"></div>':J===a.idx&&(ie=`<div class="h-full recap-progress-fill ${V.isSummary?"w-full":"recap-bar-fill is-running"} rounded-full"></div>`),`<div class="flex-1 h-[3px] recap-progress-track rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${J})">${ie}</div>`}).join("")),oe){const ye=document.createElement("div");if(ye.className="recap-bg-layer",V.bgUrl){let ie="w-full h-full object-cover recap-kenburns",se="bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]";V.bgMode==="hero"?(ie+=" opacity-80",se="bg-gradient-to-b from-black/55 via-black/25 to-[#09090b]"):V.bgMode==="dark-blur"?(ie+=" blur-lg opacity-30 scale-110",se="bg-gradient-to-b from-[#09090b]/80 via-[#09090b]/70 to-[#09090b]"):ie+=" blur-[2px] opacity-45",ye.innerHTML=`
-                    <img src="${d(V.bgUrl)}" alt="" class="${ie}">
+            `}),H}function b(){for(let y=0;y<a.countRafs.length;y++)window.cancelAnimationFrame(a.countRafs[y]);a.countRafs=[]}function k(y){if(b(),!y)return;y.querySelectorAll("[data-countup]").forEach((D,V)=>{const ce=Number(D.getAttribute("data-countup"))||0,oe=220+V*140,B=1350,_=performance.now()+oe;D.textContent="0";const me=ye=>{if(!u())return;if(ye<_){a.countRafs.push(window.requestAnimationFrame(me));return}const J=Math.min(1,(ye-_)/B),ie=1-Math.pow(1-J,3);D.textContent=l(Math.round(ce*ie)),J<1?a.countRafs.push(window.requestAnimationFrame(me)):D.textContent=l(ce)};a.countRafs.push(window.requestAnimationFrame(me))})}function E(){a.timerId&&(clearTimeout(a.timerId),a.timerId=null)}function T(y){E();const H=a.slides[a.idx];!H||H.isSummary||(a.remainingMs=y,a.slideStartedAt=Date.now(),a.timerId=setTimeout(()=>{u()&&!a.paused&&a.idx<a.slides.length-1&&(a.idx++,C(1))},y))}function S(y){const H=document.getElementById("vnba-recap-stage"),D=document.getElementById("vnba-recap-pause-actions"),V=a.slides[a.idx];if(H&&!(y&&(!V||V.isSummary))&&y!==a.paused)if(a.paused=y,H.classList.toggle("recap-paused",y),D&&D.classList.toggle("hidden",!y||!V||V.isSummary),y){D&&(D.classList.remove("recap-actions-in"),D.offsetWidth,D.classList.add("recap-actions-in"));const ce=Date.now()-a.slideStartedAt;a.remainingMs=Math.max(400,a.remainingMs-ce),E()}else T(a.remainingMs)}function P(){S(!1)}function C(y=0){const H=document.getElementById(e);if(!H||!a.slides.length)return;E(),b(),a.paused=!1;const D=H.querySelector("#vnba-recap-stage"),V=a.slides[a.idx],ce=H.querySelector("#vnba-recap-bars"),oe=H.querySelector("#vnba-recap-bg"),B=H.querySelector("#vnba-recap-body"),_=H.querySelector("#vnba-recap-page-actions"),me=H.querySelector("#vnba-recap-pause-actions");if(me&&me.classList.add("hidden"),D&&B&&y!==0&&B.innerHTML.trim()){D.querySelectorAll(".recap-slide-ghost-next, .recap-slide-ghost-prev").forEach(J=>J.remove());const ye=document.createElement("div");ye.className=y>0?"recap-slide-ghost-next":"recap-slide-ghost-prev",ye.innerHTML=B.innerHTML,D.appendChild(ye),setTimeout(()=>{ye.parentNode&&ye.remove()},360)}if(D&&(D.classList.remove("recap-paused"),D.classList.toggle("recap-stage-auto",!!(V&&V.isSummary))),ce&&(ce.innerHTML=a.slides.map((ye,J)=>{let ie="";return J<a.idx?ie='<div class="h-full recap-progress-fill w-full rounded-full"></div>':J===a.idx&&(ie=`<div class="h-full recap-progress-fill ${V.isSummary?"w-full":"recap-bar-fill is-running"} rounded-full"></div>`),`<div class="flex-1 h-[3px] recap-progress-track rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${J})">${ie}</div>`}).join("")),oe){const ye=document.createElement("div");if(ye.className="recap-bg-layer",V.bgUrl){let ie="w-full h-full object-cover",se="bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]";V.bgMode==="hero"?(ie+=" opacity-80 recap-kenburns",se="bg-gradient-to-b from-black/55 via-black/25 to-[#09090b]"):V.bgMode==="dark-blur"?(ie+=" blur-md opacity-25 scale-110",se="bg-gradient-to-b from-[#09090b]/82 via-[#09090b]/74 to-[#09090b]"):ie+=" blur-[2px] opacity-45 recap-kenburns",ye.innerHTML=`
+                    <img src="${d(V.bgUrl)}" decoding="async" alt="" class="${ie}">
                     <div class="absolute inset-0 ${se}"></div>
                     <div class="absolute inset-0 recap-grain opacity-60"></div>
-                `}else ye.innerHTML='<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';const J=Array.from(oe.children);oe.appendChild(ye),J.length>0&&setTimeout(()=>{J.forEach(ie=>{ie.parentNode===oe&&ie.remove()})},580)}B&&(B.classList.remove("recap-slide-in-next","recap-slide-in-prev","recap-slide-in-fade"),B.offsetWidth,B.innerHTML=V.html,B.classList.add(y>0?"recap-slide-in-next":y<0?"recap-slide-in-prev":"recap-slide-in-fade"),k(B)),_&&(V.isSummary?(_.classList.remove("hidden"),_.classList.remove("recap-actions-in"),_.offsetWidth,_.classList.add("recap-actions-in")):_.classList.add("hidden")),T(9200)}function R(y){if(!a.slides.length)return;const H=Math.max(0,Math.min(a.slides.length-1,y));if(H===a.idx)return;const D=H>a.idx?1:-1;a.idx=H,C(D)}function $(){a.slides.length&&a.idx<a.slides.length-1&&(a.idx++,C(1))}function j(){a.slides.length&&a.idx>0&&(a.idx--,C(-1))}function Q(){h();const y=document.getElementById(e);if(!y)return null;y.innerHTML=`
+                `}else ye.innerHTML='<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';const J=Array.from(oe.children);J.forEach(ie=>ie.classList.add("recap-bg-old")),oe.appendChild(ye),J.length>0&&setTimeout(()=>{J.forEach(ie=>{ie.parentNode===oe&&ie.remove()})},480)}B&&(B.classList.remove("recap-slide-in-next","recap-slide-in-prev","recap-slide-in-fade"),B.offsetWidth,B.innerHTML=V.html,B.classList.add(y>0?"recap-slide-in-next":y<0?"recap-slide-in-prev":"recap-slide-in-fade"),k(B)),_&&(V.isSummary?(_.classList.remove("hidden"),_.classList.remove("recap-actions-in"),_.offsetWidth,_.classList.add("recap-actions-in")):_.classList.add("hidden")),T(9200)}function R(y){if(!a.slides.length)return;const H=Math.max(0,Math.min(a.slides.length-1,y));if(H===a.idx)return;const D=H>a.idx?1:-1;a.idx=H,C(D)}function $(){a.slides.length&&a.idx<a.slides.length-1&&(a.idx++,C(1))}function j(){a.slides.length&&a.idx>0&&(a.idx--,C(-1))}function Q(){h();const y=document.getElementById(e);if(!y)return null;y.innerHTML=`
             <div class="w-full flex items-center justify-center gap-3 sm:gap-5">
                 <button type="button" id="vnba-recap-prev-btn" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-card border border-border text-foreground hover:bg-accent transition shrink-0" aria-label="Slide tr\u01B0\u1EDBc">
                     <i class="fa-solid fa-chevron-left text-sm"></i>
