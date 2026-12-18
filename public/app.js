@@ -3467,7 +3467,7 @@ ${"<br>".repeat(a-2)}
                             </p>
                             <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
                                 <span class="font-bold text-white">\u2014 Hoyuuna</span>
-                                <span class="text-white/55 font-mono">VNBUSARCHIVE ${w.year}</span>
+                                <span class="text-white/55 font-mono">Founder VNBUSARCHIVE</span>
                             </div>
                         </div>
 
