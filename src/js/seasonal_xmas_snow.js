@@ -1,18 +1,30 @@
 /**
  * ============================================================================
- * [SEASONAL FEATURE: CHRISTMAS HEADER PIXEL SNOW]
+ * [SEASONAL FEATURE: DECEMBER / CHRISTMAS HEADER PIXEL WORLD]
  * ============================================================================
- * Cách gỡ bỏ sau khi hết mùa Giáng sinh (chỉ 3 bước):
- *   1. Xóa file này: `src/js/seasonal_xmas_snow.js`
- *   2. Xóa dòng `'seasonal_xmas_snow.js'` trong mảng `jsFiles` ở `build-core.js`
- *   3. Chạy `node build-core.js`
- *
- * File hoàn toàn độc lập, tự gắn canvas & nút bật/tắt dưới "Liên hệ hỗ trợ"
- * trong sidebar (#vnb-account-links), không sửa _core.html hay 00_core.js.
+ * Tự động kích hoạt theo lịch Việt Nam (UTC+7): CHỈ hiển thị trong tháng 12.
+ * Ngoài tháng 12: không tạo canvas, không chạy vòng lặp, không hiện nút tắt/bật
+ * và giữ nguyên logo VNBUSARCHIVE bình thường.
  * ============================================================================
  */
 (function () {
     'use strict';
+
+    function isDecemberSeason() {
+        const vnMonth = new Date(Date.now() + 7 * 3600000).getUTCMonth();
+        return vnMonth === 11; // 0-indexed: 11 = December
+    }
+
+    if (!isDecemberSeason()) {
+        if (window.app) {
+            window.app.xmasSnow = {
+                toggle: () => {},
+                isEnabled: () => false,
+                isSeasonActive: () => false
+            };
+        }
+        return;
+    }
 
     const STORAGE_KEY = 'vnb_xmas_snow_off';
     const CANVAS_ID = 'vnb-xmas-snow-canvas';
@@ -1196,7 +1208,11 @@
     }
 
     if (window.app) {
-        window.app.xmasSnow = { toggle: toggleSnow, isEnabled: () => state.enabled };
+        window.app.xmasSnow = {
+            toggle: toggleSnow,
+            isEnabled: () => state.enabled,
+            isSeasonActive: () => true
+        };
     }
 
     if (document.readyState === 'loading') {
