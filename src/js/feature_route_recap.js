@@ -190,6 +190,14 @@
             #${ROOT_ID} .recap-actions-in {
                 animation: vnbaRecapActionsIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
             }
+            #${ROOT_ID} #vnba-recap-stage {
+                transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease;
+                transform: scale(1);
+                will-change: transform;
+            }
+            #${ROOT_ID} #vnba-recap-stage.recap-paused {
+                transform: scale(0.962);
+            }
             #${ROOT_ID} .recap-paused .recap-bar-fill,
             #${ROOT_ID} .recap-paused .recap-kenburns {
                 animation-play-state: paused !important;
