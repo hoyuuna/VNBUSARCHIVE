@@ -81,12 +81,12 @@
         style.id = STYLE_ID;
         style.textContent = `
             @keyframes vnbaRecapReveal {
-                0%   { opacity: 0; transform: translateY(22px); filter: blur(6px); }
-                100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+                0%   { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+                100% { opacity: 1; transform: none; filter: none; }
             }
             @keyframes vnbaRecapScaleIn {
-                0%   { opacity: 0; transform: scale(0.93) translateY(14px); filter: blur(4px); }
-                100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+                0%   { opacity: 0; transform: scale(0.94) translateY(12px); filter: blur(3px); }
+                100% { opacity: 1; transform: none; filter: none; }
             }
             @keyframes vnbaRecapKenBurns {
                 0%   { transform: scale(1.02) translate3d(0, 0, 0); }
@@ -108,12 +108,12 @@
                 animation: vnbaRecapKenBurns 11s ease-out forwards;
                 will-change: transform;
             }
-            #${ROOT_ID} .recap-s1 { animation: vnbaRecapReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
-            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both; }
-            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 0.78s both; }
-            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 1.12s both; }
-            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.90s cubic-bezier(0.16, 1, 0.3, 1) 1.45s both; }
-            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+            #${ROOT_ID} .recap-s1 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both; }
+            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both; }
+            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both; }
+            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both; }
+            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.70s both; }
+            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
             #${ROOT_ID} .recap-line-draw {
                 transform-origin: left center;
                 animation: vnbaRecapLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
@@ -134,49 +134,46 @@
                 100% { opacity: 1; }
             }
             @keyframes vnbaRecapSlideInNext {
-                0%   { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.982); }
-                100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+                0%   { opacity: 0; transform: translate3d(26px, 0, 0); }
+                100% { opacity: 1; transform: none; }
             }
             @keyframes vnbaRecapSlideInPrev {
-                0%   { opacity: 0; transform: translate3d(-34px, 0, 0) scale(0.982); }
-                100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+                0%   { opacity: 0; transform: translate3d(-26px, 0, 0); }
+                100% { opacity: 1; transform: none; }
             }
             @keyframes vnbaRecapSlideInFade {
-                0%   { opacity: 0; transform: scale(0.978); }
-                100% { opacity: 1; transform: scale(1); }
+                0%   { opacity: 0; }
+                100% { opacity: 1; }
             }
             @keyframes vnbaRecapSlideOutNext {
-                0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-                100% { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.975); }
+                0%   { opacity: 1; transform: translate3d(0, 0, 0); }
+                100% { opacity: 0; transform: translate3d(-22px, 0, 0); }
             }
             @keyframes vnbaRecapSlideOutPrev {
-                0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-                100% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.975); }
+                0%   { opacity: 1; transform: translate3d(0, 0, 0); }
+                100% { opacity: 0; transform: translate3d(22px, 0, 0); }
             }
             @keyframes vnbaRecapActionsIn {
                 0%   { opacity: 0; transform: translateY(8px); }
-                100% { opacity: 1; transform: translateY(0); }
+                100% { opacity: 1; transform: none; }
             }
             #${ROOT_ID} .recap-bg-layer {
                 position: absolute;
                 inset: 0;
                 transform: translateZ(0);
-                will-change: opacity;
-                animation: vnbaRecapBgFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+                animation: vnbaRecapBgFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
             }
             #${ROOT_ID} .recap-bg-old .recap-kenburns {
                 animation-play-state: paused !important;
             }
             #${ROOT_ID} .recap-slide-in-next {
-                animation: vnbaRecapSlideInNext 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
-                will-change: transform, opacity;
+                animation: vnbaRecapSlideInNext 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             }
             #${ROOT_ID} .recap-slide-in-prev {
-                animation: vnbaRecapSlideInPrev 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
-                will-change: transform, opacity;
+                animation: vnbaRecapSlideInPrev 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             }
             #${ROOT_ID} .recap-slide-in-fade {
-                animation: vnbaRecapSlideInFade 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: vnbaRecapSlideInFade 0.36s ease-out forwards;
             }
             #${ROOT_ID} .recap-slide-ghost-next,
             #${ROOT_ID} .recap-slide-ghost-prev {
@@ -184,7 +181,6 @@
                 inset: 0;
                 z-index: 15;
                 pointer-events: none;
-                will-change: transform, opacity;
             }
             #${ROOT_ID} .recap-slide-ghost-next *,
             #${ROOT_ID} .recap-slide-ghost-prev * {
@@ -192,10 +188,10 @@
                 backdrop-filter: none !important;
             }
             #${ROOT_ID} .recap-slide-ghost-next {
-                animation: vnbaRecapSlideOutNext 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+                animation: vnbaRecapSlideOutNext 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
             }
             #${ROOT_ID} .recap-slide-ghost-prev {
-                animation: vnbaRecapSlideOutPrev 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+                animation: vnbaRecapSlideOutPrev 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
             }
             #${ROOT_ID} .recap-actions-in {
                 animation: vnbaRecapActionsIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1732,10 +1728,20 @@
         }
 
         if (bodyEl) {
+            if (state.bodyAnimTimer) {
+                clearTimeout(state.bodyAnimTimer);
+                state.bodyAnimTimer = null;
+            }
             bodyEl.classList.remove('recap-slide-in-next', 'recap-slide-in-prev', 'recap-slide-in-fade');
             void bodyEl.offsetWidth;
             bodyEl.innerHTML = slide.html;
-            bodyEl.classList.add(dir > 0 ? 'recap-slide-in-next' : (dir < 0 ? 'recap-slide-in-prev' : 'recap-slide-in-fade'));
+            const enterCls = dir > 0 ? 'recap-slide-in-next' : (dir < 0 ? 'recap-slide-in-prev' : 'recap-slide-in-fade');
+            bodyEl.classList.add(enterCls);
+            // Remove enter class after transition ends so #vnba-recap-body does NOT stay a Backdrop Root (keeps backdrop-filter blur working!)
+            state.bodyAnimTimer = setTimeout(() => {
+                bodyEl.classList.remove('recap-slide-in-next', 'recap-slide-in-prev', 'recap-slide-in-fade');
+                state.bodyAnimTimer = null;
+            }, 390);
             runCountUps(bodyEl);
         }
 
