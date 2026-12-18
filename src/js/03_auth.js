@@ -789,8 +789,7 @@ changePassword: async () => {
                 app.qrLogin.peer.on('open', (id) => {
                     loading.classList.add('hidden');
                     const isLocalDev = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-                    const useShortQr = !isLocalDev && !!(app.beta && app.beta.has && app.beta.has('short_share_domain'));
-                    const loginUrl = useShortQr
+                    const loginUrl = !isLocalDev
                         ? app.utils.getShortUrl('/login?qr=' + id)
                         : (window.location.origin + '/login?qr=' + id);
                     new QRCode(qrContainer, {

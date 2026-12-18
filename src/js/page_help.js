@@ -649,7 +649,6 @@ Object.assign(window.app, {
         },
         _sourceContext: null,
         applySourcePrefill: (topic) => {
-            if (!(app.beta && app.beta.has && app.beta.has('contact_auto_prefill'))) return;
             const ctx = app.contact._sourceContext;
             if (!ctx || !ctx.url) return;
             const activeTopic = topic || document.getElementById('contact-topic')?.value || '';
@@ -822,10 +821,7 @@ Object.assign(window.app, {
                 return;
             }
 
-            const useMultiPreview = !!(app.beta && app.beta.has && app.beta.has('contact_multi_photo_preview'));
-            const tokens = useMultiPreview
-                ? url.split(',').map(s => s.trim()).filter(Boolean)
-                : [url];
+            const tokens = url.split(',').map(s => s.trim()).filter(Boolean);
 
             // Single user profile link (for report_violation)
             const userMatch = (topic === 'report_violation' && tokens.length === 1)
@@ -865,121 +861,75 @@ Object.assign(window.app, {
 
             if (userPreviewBox) userPreviewBox.classList.add('hidden');
 
-            if (useMultiPreview) {
-                const parsedIds = [];
-                let hasInvalid = false;
-                for (const tk of tokens) {
-                    const m = tk.match(/\/photo\/(\d+)/i);
-                    if (!m) {
-                        hasInvalid = true;
-                        break;
-                    }
-                    if (!parsedIds.includes(m[1])) parsedIds.push(m[1]);
+            const parsedIds = [];
+            let hasInvalid = false;
+            for (const tk of tokens) {
+                const m = tk.match(/\/photo\/(\d+)/i);
+                if (!m) {
+                    hasInvalid = true;
+                    break;
                 }
-                if (hasInvalid || parsedIds.length === 0) {
-                    previewBox.classList.add('hidden');
-                    if (topic === 'report_violation' && tokens.length === 1) {
-                        errBox.classList.add('hidden');
-                        app.contact.currentPreviewId = null;
-                        return;
-                    }
-                    errTxt.innerText = "Đường dẫn không hợp lệ. Vui lòng copy đúng link ảnh VNBUSARCHIVE (ngăn cách nhiều link bằng dấu phẩy).";
-                    errBox.classList.remove('hidden');
-                    app.contact.currentPreviewId = null;
-                    return;
-                }
-                if (parsedIds.length > 15) {
-                    previewBox.classList.add('hidden');
-                    errTxt.innerText = "Tối đa 15 ảnh trong một yêu cầu.";
-                    errBox.classList.remove('hidden');
-                    app.contact.currentPreviewId = null;
-                    return;
-                }
-
-                const reqToken = ++app.contact._linkReqToken;
-                errBox.classList.add('hidden');
-                app.contact._renderPhotoBannerPreview(previewBox, [], true);
-                try {
-                    const { data: rows, error } = await window.sb
-                        .from('photos')
-                        .select('id, url, status, uploader_id, license_plate, operator, profiles(username)')
-                        .in('id', parsedIds);
-                    if (reqToken !== app.contact._linkReqToken) return;
-                    if (error) throw error;
-                    const byId = new Map((rows || []).map(r => [String(r.id), r]));
-                    const ordered = [];
-                    for (const pid of parsedIds) {
-                        const row = byId.get(String(pid));
-                        if (!row) throw new Error(`Ảnh #${pid} không tồn tại trên hệ thống.`);
-                        if (topic === 'appeal') {
-                            if (row.status !== 'denied') throw new Error(`Kháng cáo thất bại: Ảnh #${pid} KHÔNG ở trạng thái Bị từ chối.`);
-                            if (row.uploader_id !== app.user.id) throw new Error(`Kháng cáo thất bại: Ảnh #${pid} không phải là ảnh do bạn đăng tải.`);
-                        } else if (topic === 'policy_violation') {
-                            if (row.status !== 'approved') throw new Error(`Ảnh #${pid} chưa được duyệt trên hệ thống.`);
-                        }
-                        const proxyUrl = app.utils.getProxiedUrl(row.url, 'preview.jpg', 'thumb');
-                        if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
-                            throw new Error(`Ảnh #${pid} đã bị xóa khỏi hệ thống.`);
-                        }
-                        ordered.push({
-                            id: String(row.id),
-                            proxyUrl,
-                            license_plate: row.license_plate,
-                            uploaderName: row.profiles?.username || 'Ẩn danh'
-                        });
-                    }
-                    app.contact.currentPreviewId = ordered.map(p => p.id).join(',');
-                    app.contact._renderPhotoBannerPreview(previewBox, ordered, false);
-                } catch (err) {
-                    if (reqToken !== app.contact._linkReqToken) return;
-                    previewBox.classList.add('hidden');
-                    app.contact.currentPreviewId = null;
-                    errTxt.innerText = err.message || 'Không thể tải thông tin ảnh.';
-                    errBox.classList.remove('hidden');
-                }
-                return;
+                if (!parsedIds.includes(m[1])) parsedIds.push(m[1]);
             }
-
-            const match = url.match(/\/photo\/(\d+)/i);
-            if (!match) {
+            if (hasInvalid || parsedIds.length === 0) {
                 previewBox.classList.add('hidden');
-                if (topic === 'report_violation') {
+                if (topic === 'report_violation' && tokens.length === 1) {
                     errBox.classList.add('hidden');
                     app.contact.currentPreviewId = null;
                     return;
                 }
-                errTxt.innerText = "Đường dẫn không hợp lệ. Vui lòng copy đúng link truy cập ảnh của VNBUSARCHIVE.";
+                errTxt.innerText = "Đường dẫn không hợp lệ. Vui lòng copy đúng link ảnh VNBUSARCHIVE (ngăn cách nhiều link bằng dấu phẩy).";
                 errBox.classList.remove('hidden');
                 app.contact.currentPreviewId = null;
                 return;
             }
-            const photoId = match[1];
+            if (parsedIds.length > 15) {
+                previewBox.classList.add('hidden');
+                errTxt.innerText = "Tối đa 15 ảnh trong một yêu cầu.";
+                errBox.classList.remove('hidden');
+                app.contact.currentPreviewId = null;
+                return;
+            }
+
+            const reqToken = ++app.contact._linkReqToken;
             errBox.classList.add('hidden');
-            previewBox.classList.remove('hidden');
-            if (imgEl) imgEl.src = 'https://placehold.co/400x300/f3f4f6/a1a1aa?text=Dang+tai...';
+            app.contact._renderPhotoBannerPreview(previewBox, [], true);
             try {
-                const { data, error } = await window.sb.from('photos').select('id, url, status, uploader_id, license_plate, operator').eq('id', photoId).single();
-                if (error || !data) throw new Error("Ảnh không tồn tại trên hệ thống.");
-                if (topic === 'appeal') {
-                    if (data.status !== 'denied') throw new Error("Kháng cáo thất bại: Ảnh này KHÔNG ở trạng thái Bị từ chối.");
-                    if (data.uploader_id !== app.user.id) throw new Error("Kháng cáo thất bại: Đây không phải là ảnh do bạn đăng tải.");
-                } else if (topic === 'policy_violation') {
-                    if (data.status !== 'approved') throw new Error("Chỉ có thể báo cáo các tác phẩm đã được duyệt trên hệ thống.");
+                const { data: rows, error } = await window.sb
+                    .from('photos')
+                    .select('id, url, status, uploader_id, license_plate, operator, profiles(username)')
+                    .in('id', parsedIds);
+                if (reqToken !== app.contact._linkReqToken) return;
+                if (error) throw error;
+                const byId = new Map((rows || []).map(r => [String(r.id), r]));
+                const ordered = [];
+                for (const pid of parsedIds) {
+                    const row = byId.get(String(pid));
+                    if (!row) throw new Error(`Ảnh #${pid} không tồn tại trên hệ thống.`);
+                    if (topic === 'appeal') {
+                        if (row.status !== 'denied') throw new Error(`Kháng cáo thất bại: Ảnh #${pid} KHÔNG ở trạng thái Bị từ chối.`);
+                        if (row.uploader_id !== app.user.id) throw new Error(`Kháng cáo thất bại: Ảnh #${pid} không phải là ảnh do bạn đăng tải.`);
+                    } else if (topic === 'policy_violation') {
+                        if (row.status !== 'approved') throw new Error(`Ảnh #${pid} chưa được duyệt trên hệ thống.`);
+                    }
+                    const proxyUrl = app.utils.getProxiedUrl(row.url, 'preview.jpg', 'thumb');
+                    if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
+                        throw new Error(`Ảnh #${pid} đã bị xóa khỏi hệ thống.`);
+                    }
+                    ordered.push({
+                        id: String(row.id),
+                        proxyUrl,
+                        license_plate: row.license_plate,
+                        uploaderName: row.profiles?.username || 'Ẩn danh'
+                    });
                 }
-                const proxyUrl = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
-                if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
-                    throw new Error("Ảnh đã bị xóa khỏi hệ thống.");
-                }
-                app.contact.currentPreviewId = photoId;
-                if (imgEl) imgEl.src = proxyUrl;
-                const plEl = document.getElementById('contact-preview-plate');
-                const opEl = document.getElementById('contact-preview-op');
-                if (plEl) plEl.innerText = app.utils.displayPlate(data.license_plate);
-                if (opEl) opEl.innerText = data.operator || 'N/A';
+                app.contact.currentPreviewId = ordered.map(p => p.id).join(',');
+                app.contact._renderPhotoBannerPreview(previewBox, ordered, false);
             } catch (err) {
+                if (reqToken !== app.contact._linkReqToken) return;
                 previewBox.classList.add('hidden');
                 app.contact.currentPreviewId = null;
-                errTxt.innerText = err.message;
+                errTxt.innerText = err.message || 'Không thể tải thông tin ảnh.';
                 errBox.classList.remove('hidden');
             }
         },
@@ -988,7 +938,6 @@ Object.assign(window.app, {
             const previewBox = document.getElementById('contact-orig-preview');
             const errBox = document.getElementById('contact-orig-error');
             const errTxt = document.getElementById('contact-orig-err-txt');
-            const imgEl = document.getElementById('contact-orig-preview-img');
             if (!app.contact.isExternalLink || !url) {
                 if (previewBox) previewBox.classList.add('hidden');
                 if (errBox) errBox.classList.add('hidden');
@@ -996,103 +945,64 @@ Object.assign(window.app, {
                 return;
             }
 
-            const useMultiPreview = !!(app.beta && app.beta.has && app.beta.has('contact_multi_photo_preview'));
-            if (useMultiPreview) {
-                const tokens = url.split(',').map(s => s.trim()).filter(Boolean);
-                const parsedIds = [];
-                let hasInvalid = false;
-                for (const tk of tokens) {
-                    const m = tk.match(/\/photo\/(\d+)/i);
-                    if (!m) { hasInvalid = true; break; }
-                    if (!parsedIds.includes(m[1])) parsedIds.push(m[1]);
-                }
-                if (hasInvalid || parsedIds.length === 0) {
-                    if (previewBox) previewBox.classList.add('hidden');
-                    errTxt.innerText = "Đường dẫn không hợp lệ. Vui lòng copy đúng link ảnh VNBUSARCHIVE (ngăn cách nhiều link bằng dấu phẩy).";
-                    if (errBox) errBox.classList.remove('hidden');
-                    app.contact.currentOrigPreviewId = null;
-                    return;
-                }
-                if (parsedIds.length > 15) {
-                    if (previewBox) previewBox.classList.add('hidden');
-                    errTxt.innerText = "Tối đa 15 ảnh trong một yêu cầu.";
-                    if (errBox) errBox.classList.remove('hidden');
-                    app.contact.currentOrigPreviewId = null;
-                    return;
-                }
-                const reqToken = ++app.contact._origReqToken;
-                if (errBox) errBox.classList.add('hidden');
-                app.contact._renderPhotoBannerPreview(previewBox, [], true);
-                try {
-                    const { data: rows, error } = await window.sb
-                        .from('photos')
-                        .select('id, url, status, uploader_id, license_plate, operator, profiles(username)')
-                        .in('id', parsedIds);
-                    if (reqToken !== app.contact._origReqToken) return;
-                    if (error) throw error;
-                    const byId = new Map((rows || []).map(r => [String(r.id), r]));
-                    const ordered = [];
-                    for (const pid of parsedIds) {
-                        const row = byId.get(String(pid));
-                        if (!row) throw new Error(`Ảnh #${pid} không tồn tại trên hệ thống.`);
-                        if (!app.user || row.uploader_id !== app.user.id) {
-                            throw new Error(`Ảnh #${pid} không phải là ảnh do bạn đăng tải! Vui lòng chỉ chọn link ảnh của chính bạn trên hệ thống.`);
-                        }
-                        const proxyUrl = app.utils.getProxiedUrl(row.url, 'preview.jpg', 'thumb');
-                        if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
-                            throw new Error(`Ảnh #${pid} đã bị xóa khỏi hệ thống.`);
-                        }
-                        ordered.push({
-                            id: String(row.id),
-                            proxyUrl,
-                            license_plate: row.license_plate,
-                            uploaderName: row.profiles?.username || 'Ẩn danh'
-                        });
-                    }
-                    app.contact.currentOrigPreviewId = ordered.map(p => p.id).join(',');
-                    app.contact._renderPhotoBannerPreview(previewBox, ordered, false);
-                } catch (err) {
-                    if (reqToken !== app.contact._origReqToken) return;
-                    if (previewBox) previewBox.classList.add('hidden');
-                    app.contact.currentOrigPreviewId = null;
-                    errTxt.innerText = err.message || 'Không thể tải thông tin ảnh.';
-                    if (errBox) errBox.classList.remove('hidden');
-                }
-                return;
+            const tokens = url.split(',').map(s => s.trim()).filter(Boolean);
+            const parsedIds = [];
+            let hasInvalid = false;
+            for (const tk of tokens) {
+                const m = tk.match(/\/photo\/(\d+)/i);
+                if (!m) { hasInvalid = true; break; }
+                if (!parsedIds.includes(m[1])) parsedIds.push(m[1]);
             }
-
-            const match = url.match(/\/photo\/(\d+)/i);
-            if (!match) {
+            if (hasInvalid || parsedIds.length === 0) {
                 if (previewBox) previewBox.classList.add('hidden');
-                errTxt.innerText = "Đường dẫn không hợp lệ. Vui lòng copy đúng link truy cập ảnh của VNBUSARCHIVE.";
+                errTxt.innerText = "Đường dẫn không hợp lệ. Vui lòng copy đúng link ảnh VNBUSARCHIVE (ngăn cách nhiều link bằng dấu phẩy).";
                 if (errBox) errBox.classList.remove('hidden');
                 app.contact.currentOrigPreviewId = null;
                 return;
             }
-            const photoId = match[1];
+            if (parsedIds.length > 15) {
+                if (previewBox) previewBox.classList.add('hidden');
+                errTxt.innerText = "Tối đa 15 ảnh trong một yêu cầu.";
+                if (errBox) errBox.classList.remove('hidden');
+                app.contact.currentOrigPreviewId = null;
+                return;
+            }
+            const reqToken = ++app.contact._origReqToken;
             if (errBox) errBox.classList.add('hidden');
-            if (previewBox) previewBox.classList.remove('hidden');
-            if (imgEl) imgEl.src = 'https://placehold.co/400x300/f3f4f6/a1a1aa?text=Dang+tai...';
+            app.contact._renderPhotoBannerPreview(previewBox, [], true);
             try {
-                const { data, error } = await window.sb.from('photos').select('id, url, status, uploader_id, license_plate, operator').eq('id', photoId).single();
-                if (error || !data) throw new Error("Ảnh không tồn tại trên hệ thống.");
-                if (!app.user || data.uploader_id !== app.user.id) {
-                    throw new Error("Đây không phải là ảnh do bạn đăng tải! Vui lòng chỉ chọn link ảnh của chính bạn trên hệ thống.");
+                const { data: rows, error } = await window.sb
+                    .from('photos')
+                    .select('id, url, status, uploader_id, license_plate, operator, profiles(username)')
+                    .in('id', parsedIds);
+                if (reqToken !== app.contact._origReqToken) return;
+                if (error) throw error;
+                const byId = new Map((rows || []).map(r => [String(r.id), r]));
+                const ordered = [];
+                for (const pid of parsedIds) {
+                    const row = byId.get(String(pid));
+                    if (!row) throw new Error(`Ảnh #${pid} không tồn tại trên hệ thống.`);
+                    if (!app.user || row.uploader_id !== app.user.id) {
+                        throw new Error(`Ảnh #${pid} không phải là ảnh do bạn đăng tải! Vui lòng chỉ chọn link ảnh của chính bạn trên hệ thống.`);
+                    }
+                    const proxyUrl = app.utils.getProxiedUrl(row.url, 'preview.jpg', 'thumb');
+                    if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
+                        throw new Error(`Ảnh #${pid} đã bị xóa khỏi hệ thống.`);
+                    }
+                    ordered.push({
+                        id: String(row.id),
+                        proxyUrl,
+                        license_plate: row.license_plate,
+                        uploaderName: row.profiles?.username || 'Ẩn danh'
+                    });
                 }
-                const proxyUrl = app.utils.getProxiedUrl(data.url, 'preview.jpg', 'thumb');
-                if (!proxyUrl || proxyUrl === 'SANDBOX_DELETED') {
-                    throw new Error("Ảnh đã bị xóa khỏi hệ thống.");
-                }
-                app.contact.currentOrigPreviewId = photoId;
-                if (imgEl) imgEl.src = proxyUrl;
-                const plEl = document.getElementById('contact-orig-preview-plate');
-                const opEl = document.getElementById('contact-orig-preview-op');
-                if (plEl) plEl.innerText = app.utils.displayPlate(data.license_plate);
-                if (opEl) opEl.innerText = data.operator || 'N/A';
+                app.contact.currentOrigPreviewId = ordered.map(p => p.id).join(',');
+                app.contact._renderPhotoBannerPreview(previewBox, ordered, false);
             } catch (err) {
+                if (reqToken !== app.contact._origReqToken) return;
                 if (previewBox) previewBox.classList.add('hidden');
                 app.contact.currentOrigPreviewId = null;
-                errTxt.innerText = err.message;
+                errTxt.innerText = err.message || 'Không thể tải thông tin ảnh.';
                 if (errBox) errBox.classList.remove('hidden');
             }
         },

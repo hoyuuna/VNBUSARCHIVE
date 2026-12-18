@@ -626,13 +626,8 @@
             });
         }
 
-        // 6. Beta: Living Seasonal Pixel World (NPCs, mini bus, decorations & interactions)
-        const npcsActive = Boolean(
-            state.enabled &&
-            activeSeason &&
-            boxes.length > 0 &&
-            (_previewSeason || (window.app && window.app.beta && window.app.beta.has && window.app.beta.has('xmas_pixel_npcs')))
-        );
+        // 6. Living Seasonal Pixel World (NPCs, mini bus, decorations & interactions)
+        const npcsActive = Boolean(state.enabled && activeSeason && boxes.length > 0);
         if (npcsActive) {
             updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB, activeSeason);
         } else if (state.world.npcs.length > 0 || state.world.bus || state.world.snowballs.length > 0) {
@@ -1186,8 +1181,8 @@
             if (w.busCooldown <= 0) {
                 const dir = Math.random() < 0.5 ? 1 : -1;
                 const liveries = ['hanoibus', 'central', 'ev'];
-                const prevIdx = liveries.indexOf(w.lastLivery);
-                const nextLivery = prevIdx >= 0 ? liveries[(prevIdx + 1) % liveries.length] : liveries[Math.floor(Math.random() * liveries.length)];
+                const pool = w.lastLivery ? liveries.filter(l => l !== w.lastLivery) : liveries;
+                const nextLivery = pool[Math.floor(Math.random() * pool.length)];
                 w.lastLivery = nextLivery;
                 w.bus = {
                     boxId: busBox.id,

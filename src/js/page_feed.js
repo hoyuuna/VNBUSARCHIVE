@@ -2489,8 +2489,7 @@ Object.assign(window.app, {
                         if (app.contact) {
                             const photoMatch = currentPath.match(/^\/photo\/(\d+)/i);
                             const userMatch = currentPath.match(/^\/user\/([^\/?#]+)/i);
-                            const useShort = !!(app.beta && app.beta.has && app.beta.has('short_share_domain'));
-                            const buildUrl = (p) => useShort && app.utils?.getShortUrl
+                            const buildUrl = (p) => app.utils?.getShortUrl
                                 ? app.utils.getShortUrl(p)
                                 : `https://www.vnbusarchive.io.vn${p}`;
                             if (photoMatch) {

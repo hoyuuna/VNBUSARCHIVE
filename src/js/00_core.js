@@ -2551,10 +2551,7 @@ cleanupState: () => {
                     return `${shortOrigin}${normalizedPath}`;
                 },
                 shareLink: (pathOrUrl, title = 'VNBUSARCHIVE', toastMsg = 'Đã sao chép liên kết!') => {
-                    const useShort = !!(app.beta && app.beta.has && app.beta.has('short_share_domain'));
-                    const finalUrl = useShort
-                        ? app.utils.getShortUrl(pathOrUrl)
-                        : (/^https?:\/\//i.test(String(pathOrUrl || '')) ? String(pathOrUrl) : (window.location.origin + (String(pathOrUrl || '').startsWith('/') ? pathOrUrl : '/' + pathOrUrl)));
+                    const finalUrl = app.utils.getShortUrl(pathOrUrl);
                     if (navigator.share) {
                         navigator.share({ title, url: finalUrl }).catch(console.error);
                     } else {
@@ -5067,10 +5064,7 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        short_share_domain: 'beta',
-        contact_auto_prefill: 'beta',
-        contact_multi_photo_preview: 'beta',
-        xmas_pixel_npcs: 'beta'
+        // Thêm cờ tính năng beta mới tại đây khi phát triển
     },
 
     _isMember: false,
