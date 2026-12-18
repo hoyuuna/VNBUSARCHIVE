@@ -134,11 +134,31 @@
                 animation-play-state: paused !important;
             }
             #${ROOT_ID} .recap-glass {
-                background: rgba(24, 24, 27, 0.68);
+                background: rgba(24, 24, 27, 0.72) !important;
                 -webkit-backdrop-filter: blur(16px);
                 backdrop-filter: blur(16px);
-                border: 1px solid rgba(255, 255, 255, 0.13);
+                border: 1px solid rgba(255, 255, 255, 0.14);
             }
+            #${ROOT_ID} .recap-track {
+                height: 6px;
+                width: 100%;
+                border-radius: 9999px;
+                background: rgba(255, 255, 255, 0.14) !important;
+                overflow: hidden;
+            }
+            #${ROOT_ID} .recap-bar-peak { background: #fafafa !important; }
+            #${ROOT_ID} .recap-bar-active { background: rgba(255, 255, 255, 0.42) !important; }
+            #${ROOT_ID} .recap-bar-empty { background: rgba(255, 255, 255, 0.12) !important; }
+            #${ROOT_ID} .recap-progress-track { background: rgba(255, 255, 255, 0.24) !important; }
+            #${ROOT_ID} .recap-progress-fill { background: #ffffff !important; }
+            #${ROOT_ID} .recap-stage-auto {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+            }
+            #${ROOT_ID} .recap-stack-2 { display: flex; flex-direction: column; gap: 8px; }
+            #${ROOT_ID} .recap-stack-3 { display: flex; flex-direction: column; gap: 12px; }
+            #${ROOT_ID} .recap-stack-4 { display: flex; flex-direction: column; gap: 16px; }
             #${ROOT_ID} .recap-plate-badge {
                 display: inline-flex;
                 align-items: center;
@@ -201,14 +221,11 @@
         if (stats.firstSpotCount >= 10 && stats.uniquePlatesCount > 0 && (stats.firstSpotCount / stats.uniquePlatesCount) >= 0.4) {
             return { title: 'Người Tiên Phong', desc: 'Chuyên gia săn xe mới — luôn là người đầu tiên đưa những biển số mới lên bản đồ VNBA.' };
         }
-        if (stats.uniqueCitiesCount >= 4) {
-            return { title: 'Lữ Khách Xuyên Việt', desc: `Dấu chân và ống kính của bạn đã in khắp ${stats.uniqueCitiesCount} tỉnh thành trong năm qua.` };
+        if (stats.uniqueCitiesCount >= 15) {
+            return { title: 'Lữ Khách Xuyên Việt', desc: `Dấu chân và ống kính của bạn đã đi qua ${stats.uniqueCitiesCount} địa điểm khác nhau trong năm qua.` };
         }
         if (stats.borrowedCount >= 5) {
             return { title: 'Thợ Săn Tăng Cường', desc: 'Có duyên đặc biệt với những chuyến xe mượn tuyến hiếm gặp trên phố.' };
-        }
-        if (stats.docCount >= 5 && (stats.docCount / stats.totalPhotos) >= 0.25) {
-            return { title: 'Nhà Sử Học Tư Liệu', desc: 'Lưu giữ những khung hình tư liệu quý giá của giao thông công cộng Việt Nam.' };
         }
         if (topOpLower.includes('vinbus') || topOpLower.includes('điện') || topModelLower.includes('ev') || topModelLower.includes('vinfast') || topModelLower.includes('kimlong')) {
             return { title: 'Thợ Săn Xe Điện', desc: 'Đón đầu làn sóng giao thông xanh trên mọi cung đường.' };
@@ -284,7 +301,16 @@
             );
         }
 
-        const [likeResArr, commentResArr, firstSpotResArr, givenLikesDetailRes, writtenCommentsRes] = await Promise.all([
+        const [
+            likeResArr,
+            commentResArr,
+            firstSpotResArr,
+            givenLikesDetailRes,
+            writtenCommentsRes,
+            commTotalRes,
+            commApprovedRes,
+            commNewAccRes
+        ] = await Promise.all([
             Promise.all(likeChunks),
             Promise.all(commentChunks),
             Promise.all(firstSpotChunks),
@@ -295,7 +321,10 @@
                 .gte('created_at', startIso)
                 .lte('created_at', endIso)
                 .limit(1000),
-            window.sb.from('photo_comments').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', startIso).lte('created_at', endIso)
+            window.sb.from('photo_comments').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', startIso).lte('created_at', endIso),
+            window.sb.from('photos').select('id', { count: 'exact', head: true }).gte('created_at', startIso).lte('created_at', endIso),
+            window.sb.from('photos').select('id', { count: 'exact', head: true }).eq('status', 'approved').gte('created_at', startIso).lte('created_at', endIso),
+            window.sb.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', startIso).lte('created_at', endIso)
         ]);
 
         likeResArr.forEach(r => {
@@ -459,6 +488,7 @@
         const topCity = topCities[0] || null;
         const uniqueCitiesCount = Object.keys(cityFreq).length;
         const uniquePlatesCount = Object.keys(plateFreq).length;
+        const uniqueRoutesCount = Object.keys(routeFreq).length;
 
         const dayEntries = Object.entries(dayFreq).sort((a, b) => b[1] - a[1]);
         const busiestDay = dayEntries.length > 0 ? { dateStr: dayEntries[0][0], count: dayEntries[0][1] } : null;
@@ -481,8 +511,14 @@
             userId,
             totalPhotos: list.length,
             uniquePlatesCount,
+            uniqueRoutesCount,
             uniqueCitiesCount,
             uniqueDaysCount,
+            community: {
+                totalSubmitted: Number(commTotalRes?.count) || 0,
+                totalApproved: Number(commApprovedRes?.count) || 0,
+                newAccounts: Number(commNewAccRes?.count) || 0
+            },
             totalViews,
             totalLikesReceived,
             totalCommentsReceived,
@@ -526,9 +562,9 @@
     function buildMonthBarsHtml(d, compact = false) {
         const maxM = Math.max(1, ...d.monthCounts);
         return d.monthCounts.map((cnt, i) => {
-            const pct = cnt > 0 ? Math.max(15, Math.round((cnt / maxM) * 100)) : 6;
+            const pct = cnt > 0 ? Math.max(16, Math.round((cnt / maxM) * 100)) : 8;
             const isPeak = d.busiestMonth && d.busiestMonth.month === (i + 1);
-            const barColor = isPeak ? 'bg-white' : (cnt > 0 ? 'bg-white/40' : 'bg-white/12');
+            const barColor = isPeak ? 'recap-bar-peak' : (cnt > 0 ? 'recap-bar-active' : 'recap-bar-empty');
             const delay = (0.3 + i * 0.045).toFixed(2);
             return `
                 <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
@@ -684,38 +720,44 @@
                 bgUrl: proxied(lp.validUrl, 'thumb'),
                 bgMode: 'dark-blur',
                 html: `
-                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-7 text-left">
+                    <div class="flex flex-col justify-between h-full p-5 pt-12 pb-6 text-left">
                         <div class="recap-s1">
                             <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-1">${nextStation('Khởi đầu & Hiện tại')}</p>
-                            <h3 class="text-2xl font-black text-white tracking-tight">Từ chuyến đầu tiên đến mới nhất</h3>
+                            <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight">Từ chuyến đầu tiên đến mới nhất</h3>
                         </div>
 
-                        <div class="space-y-3 my-auto py-2">
+                        <div class="recap-stack-3 my-auto py-2">
                             <div class="recap-s2 rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl">
-                                <div class="relative h-36 bg-zinc-900">
-                                    <img src="${escAttr(proxied(fp.validUrl, 'full'))}" alt="" class="w-full h-full object-cover block">
-                                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-white">Mở bát · ${esc(fmtShortDate(fp.created_at))}</span>
+                                <div class="px-3 py-2 flex items-center justify-between gap-2 border-b border-white/10">
+                                    <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold uppercase tracking-wider text-white">Mở bát · ${esc(fmtShortDate(fp.created_at))}</span>
+                                    <span class="font-mono text-xs font-bold text-white">${esc(fmtPlate(fp.license_plate))}</span>
                                 </div>
-                                <div class="px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
-                                    <span class="font-mono font-bold text-white">${esc(fmtPlate(fp.license_plate))}</span>
-                                    <span class="text-white/60 truncate">${esc(fp.route_no && fp.route_no !== '---' ? `Tuyến ${fp.route_no}` : (fp.operator || ''))}</span>
+                                <div style="height: 124px; overflow: hidden; background: #18181b;">
+                                    <img src="${escAttr(proxied(fp.validUrl, 'full'))}" alt="" class="w-full h-full object-cover block">
+                                </div>
+                                <div class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] text-white/65 border-t border-white/10">
+                                    <span class="truncate">${esc(fp.operator || 'VNBUSARCHIVE')}</span>
+                                    <span class="font-semibold text-white/85 shrink-0">${esc(fp.route_no && fp.route_no !== '---' ? `Tuyến ${fp.route_no}` : '')}</span>
                                 </div>
                             </div>
 
-                            <div class="recap-s3 flex items-center justify-center gap-2 text-white/40 text-[10px] font-mono">
-                                <span class="h-[1px] flex-1 bg-white/15"></span>
+                            <div class="recap-s3 flex items-center justify-center gap-2 text-white/45 text-[10px] font-mono">
+                                <span style="height: 1px; flex: 1; background: rgba(255,255,255,0.16);"></span>
                                 <span><i class="fa-solid fa-angles-down mr-1"></i>${fmtNum(d.totalPhotos)} khung hình</span>
-                                <span class="h-[1px] flex-1 bg-white/15"></span>
+                                <span style="height: 1px; flex: 1; background: rgba(255,255,255,0.16);"></span>
                             </div>
 
                             <div class="recap-s4 rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl">
-                                <div class="relative h-36 bg-zinc-900">
-                                    <img src="${escAttr(proxied(lp.validUrl, 'full'))}" alt="" class="w-full h-full object-cover block">
-                                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Gần nhất · ${esc(fmtShortDate(lp.created_at))}</span>
+                                <div class="px-3 py-2 flex items-center justify-between gap-2 border-b border-white/10">
+                                    <span class="px-2 py-0.5 rounded bg-white text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Gần nhất · ${esc(fmtShortDate(lp.created_at))}</span>
+                                    <span class="font-mono text-xs font-bold text-white">${esc(fmtPlate(lp.license_plate))}</span>
                                 </div>
-                                <div class="px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
-                                    <span class="font-mono font-bold text-white">${esc(fmtPlate(lp.license_plate))}</span>
-                                    <span class="text-white/60 truncate">${esc(lp.route_no && lp.route_no !== '---' ? `Tuyến ${lp.route_no}` : (lp.operator || ''))}</span>
+                                <div style="height: 124px; overflow: hidden; background: #18181b;">
+                                    <img src="${escAttr(proxied(lp.validUrl, 'full'))}" alt="" class="w-full h-full object-cover block">
+                                </div>
+                                <div class="px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] text-white/65 border-t border-white/10">
+                                    <span class="truncate">${esc(lp.operator || 'VNBUSARCHIVE')}</span>
+                                    <span class="font-semibold text-white/85 shrink-0">${esc(lp.route_no && lp.route_no !== '---' ? `Tuyến ${lp.route_no}` : '')}</span>
                                 </div>
                             </div>
                         </div>
@@ -729,16 +771,16 @@
             const routeBg = d.topRoute?.photoUrl ? proxied(d.topRoute.photoUrl, 'full') : heroBg;
             const maxRouteCnt = d.topRoutes.length > 0 ? Math.max(1, d.topRoutes[0].count) : 1;
             const routeBarsHtml = d.topRoutes.map((rt, idx) => {
-                const pct = Math.max(12, Math.round((rt.count / maxRouteCnt) * 100));
+                const pct = Math.max(14, Math.round((rt.count / maxRouteCnt) * 100));
                 const delay = (0.35 + idx * 0.1).toFixed(2);
                 return `
-                    <div class="space-y-1">
+                    <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(rt.name)}</span>
-                            <span class="font-mono text-[11px] font-bold text-white/80 shrink-0">${fmtNum(rt.count)} ảnh</span>
+                            <span class="font-mono text-[11px] font-bold text-white/85 shrink-0">${fmtNum(rt.count)} ảnh</span>
                         </div>
-                        <div class="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
-                            <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/45'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        <div class="recap-track">
+                            <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
                         </div>
                     </div>
                 `;
@@ -749,17 +791,17 @@
                 bgUrl: routeBg,
                 bgMode: 'hero',
                 html: `
-                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-7 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
                                 <i class="fa-solid fa-route text-[10px]"></i> ${nextStation('Tuyến ruột')}
                             </span>
                         </div>
 
-                        <div class="space-y-3.5">
+                        <div class="recap-stack-3">
                             ${d.topRoute ? `
                                 <div class="recap-s2">
-                                    <p class="text-xs font-medium text-white/70 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
+                                    <p class="text-xs font-medium text-white/75 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
                                     <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
                                         ${esc(d.topRoute.name)}
                                     </div>
@@ -767,8 +809,8 @@
                             ` : ''}
 
                             ${d.topRoutes.length > 1 ? `
-                                <div class="recap-s3 recap-glass rounded-xl p-3.5 space-y-2.5">
-                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất</p>
+                                <div class="recap-s3 recap-glass rounded-xl p-3.5 recap-stack-2">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất</p>
                                     ${routeBarsHtml}
                                 </div>
                             ` : ''}
@@ -776,7 +818,7 @@
                             ${d.topOperator ? `
                                 <div class="recap-s4 recap-glass rounded-xl px-4 py-3">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Đơn vị vận hành gắn bó nhất</p>
-                                    <p class="text-sm font-bold text-white leading-snug truncate">${esc(d.topOperator.name)}</p>
+                                    <p class="text-sm font-bold text-white leading-snug">${esc(d.topOperator.name)}</p>
                                     <p class="text-[11px] text-white/65 mt-0.5">${fmtNum(d.topOperator.count)} bức ảnh được ghi nhận</p>
                                 </div>
                             ` : ''}
@@ -791,16 +833,16 @@
             const plateBg = d.topPlate?.photoUrl ? proxied(d.topPlate.photoUrl, 'full') : heroBg;
             const maxModCnt = d.topModels.length > 0 ? Math.max(1, d.topModels[0].count) : 1;
             const modelsHtml = d.topModels.map((md, idx) => {
-                const pct = Math.max(14, Math.round((md.count / maxModCnt) * 100));
+                const pct = Math.max(16, Math.round((md.count / maxModCnt) * 100));
                 const delay = (0.45 + idx * 0.12).toFixed(2);
                 return `
-                    <div class="space-y-1">
+                    <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(md.name)}</span>
-                            <span class="font-mono text-[11px] font-bold text-white/80 shrink-0">${fmtNum(md.count)}</span>
+                            <span class="font-mono text-[11px] font-bold text-white/85 shrink-0">${fmtNum(md.count)}</span>
                         </div>
-                        <div class="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
-                            <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/45'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        <div class="recap-track">
+                            <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
                         </div>
                     </div>
                 `;
@@ -811,17 +853,17 @@
                 bgUrl: plateBg,
                 bgMode: 'hero',
                 html: `
-                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-7 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
                                 <i class="fa-solid fa-bus text-[10px]"></i> ${nextStation('Chuyến xe có duyên')}
                             </span>
                         </div>
 
-                        <div class="space-y-4">
+                        <div class="recap-stack-4">
                             ${d.topPlate ? `
                                 <div class="recap-s2">
-                                    <p class="text-xs font-medium text-white/70 mb-2">Chiếc xe lọt vào ống kính nhiều nhất</p>
+                                    <p class="text-xs font-medium text-white/75 mb-2">Chiếc xe lọt vào ống kính nhiều nhất</p>
                                     <div class="recap-plate-badge">
                                         <span class="font-mono font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
                                     </div>
@@ -832,8 +874,8 @@
                             ` : ''}
 
                             ${d.topModels.length > 0 ? `
-                                <div class="recap-s4 recap-glass rounded-xl p-4 space-y-2.5">
-                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Top dòng xe chân ái</p>
+                                <div class="recap-s4 recap-glass rounded-xl p-4 recap-stack-2">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top dòng xe chân ái</p>
                                     ${modelsHtml}
                                 </div>
                             ` : ''}
@@ -844,7 +886,7 @@
         }
 
         // 6. FIRST SPOTTING & RARE FINDS
-        if (d.totalPhotos > 0 && (d.firstSpotCount > 0 || d.borrowedCount > 0 || d.docCount > 0)) {
+        if (d.totalPhotos > 0 && (d.firstSpotCount > 0 || d.borrowedCount > 0 || d.uniqueRoutesCount > 0)) {
             slides.push({
                 id: 'rare-finds',
                 bgUrl: heroBg,
@@ -866,22 +908,22 @@
                             ` : ''}
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2.5">
+                        <div class="grid grid-cols-2 gap-3">
                             <div class="recap-s4 recap-glass rounded-xl p-4">
                                 <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80 mb-2.5">
                                     <i class="fa-solid fa-shuffle text-xs"></i>
                                 </div>
                                 <p class="text-2xl font-black text-white tabular-nums" data-countup="${d.borrowedCount}">0</p>
-                                <p class="text-[11px] font-semibold text-white/70 mt-0.5">Xe tăng cường</p>
+                                <p class="text-[11px] font-semibold text-white/75 mt-0.5">Xe tăng cường</p>
                                 <p class="text-[10px] text-white/45 mt-0.5">Chạy mượn tuyến</p>
                             </div>
                             <div class="recap-s5 recap-glass rounded-xl p-4">
                                 <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80 mb-2.5">
-                                    <i class="fa-solid fa-box-archive text-xs"></i>
+                                    <i class="fa-solid fa-map-location-dot text-xs"></i>
                                 </div>
-                                <p class="text-2xl font-black text-white tabular-nums" data-countup="${d.docCount}">0</p>
-                                <p class="text-[11px] font-semibold text-white/70 mt-0.5">Ảnh tư liệu</p>
-                                <p class="text-[10px] text-white/45 mt-0.5">Khoảnh khắc lịch sử</p>
+                                <p class="text-2xl font-black text-white tabular-nums" data-countup="${d.uniqueRoutesCount}">0</p>
+                                <p class="text-[11px] font-semibold text-white/75 mt-0.5">Tuyến đã đi qua</p>
+                                <p class="text-[10px] text-white/45 mt-0.5">Trong bộ sưu tập</p>
                             </div>
                         </div>
                     </div>
@@ -889,20 +931,21 @@
             });
         }
 
-        // 7. TERRITORY & SPOTTING HABITS (Cities + Busiest Day + Weekday Chart)
+        // 7. TERRITORY & SPOTTING HABITS (Locations + Busiest Day + Weekday Chart)
         if (d.totalPhotos > 0) {
             const wdOrder = [1, 2, 3, 4, 5, 6, 0]; // T2..T7, CN
             const wdShort = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
             const maxWd = Math.max(1, ...d.weekdayCounts);
             const wdBarsHtml = wdOrder.map((wIdx, pos) => {
                 const cnt = d.weekdayCounts[wIdx] || 0;
-                const pct = cnt > 0 ? Math.max(16, Math.round((cnt / maxWd) * 100)) : 6;
+                const pct = cnt > 0 ? Math.max(18, Math.round((cnt / maxWd) * 100)) : 8;
                 const isPeak = cnt > 0 && cnt === maxWd;
+                const barCls = isPeak ? 'recap-bar-peak' : (cnt > 0 ? 'recap-bar-active' : 'recap-bar-empty');
                 const delay = (0.35 + pos * 0.06).toFixed(2);
                 return `
                     <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                         <div class="w-full flex-1 flex items-end">
-                            <div class="w-full rounded-t-sm ${isPeak ? 'bg-white' : (cnt > 0 ? 'bg-white/40' : 'bg-white/12')} recap-chart-bar" style="height: ${pct}%; --bar-delay: ${delay}s;"></div>
+                            <div class="w-full rounded-t-sm ${barCls} recap-chart-bar" style="height: ${pct}%; --bar-delay: ${delay}s;"></div>
                         </div>
                         <span class="text-[9px] font-mono ${isPeak ? 'text-white font-bold' : 'text-white/45'}">${wdShort[wIdx]}</span>
                     </div>
@@ -923,9 +966,9 @@
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Địa bàn & Thói quen')}</p>
                             ${d.uniqueCitiesCount > 0 ? `
                                 <div class="recap-s2">
-                                    <div class="flex items-baseline gap-2.5">
+                                    <div class="flex items-baseline gap-2.5 flex-wrap">
                                         <span class="text-6xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.uniqueCitiesCount}">0</span>
-                                        <span class="text-lg font-bold text-white/85">tỉnh / thành phố</span>
+                                        <span class="text-lg font-bold text-white/85">địa điểm khác nhau</span>
                                     </div>
                                     <div class="flex flex-wrap gap-1.5 mt-3">
                                         ${d.topCities.map((c, idx) => `<span class="px-2.5 py-1 rounded-md recap-glass text-[11px] font-semibold ${idx === 0 ? 'text-white' : 'text-white/75'}"><i class="fa-solid fa-location-dot mr-1 text-white/50"></i>${esc(c.name)} <span class="text-white/45 font-mono">(${fmtNum(c.count)})</span></span>`).join('')}
@@ -936,7 +979,7 @@
                             `}
                         </div>
 
-                        <div class="space-y-3">
+                        <div class="recap-stack-3">
                             ${d.busiestDay ? `
                                 <div class="recap-s3 recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
                                     <div>
@@ -1010,13 +1053,13 @@
                 const pct = Math.max(8, Math.round((c.count / totalCamPhotos) * 100));
                 const delay = (0.35 + idx * 0.12).toFixed(2);
                 return `
-                    <div class="recap-glass rounded-xl p-3.5 space-y-2">
+                    <div class="recap-glass rounded-xl p-3.5 recap-stack-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-white truncate"><i class="fa-solid fa-camera text-white/50 mr-2"></i>${esc(c.name)}</span>
                             <span class="font-mono text-xs font-extrabold text-white shrink-0">${pct}%</span>
                         </div>
-                        <div class="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
-                            <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/45'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        <div class="recap-track">
+                            <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
                         </div>
                         <p class="text-[10px] text-white/50">${fmtNum(c.count)} bức ảnh trong năm ${d.year}</p>
                     </div>
@@ -1033,7 +1076,7 @@
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Kho đồ nghề')}</p>
                             <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Những người bạn đồng hành qua từng khung hình</h3>
                         </div>
-                        <div class="recap-s3 space-y-2.5 my-auto py-3">
+                        <div class="recap-s3 recap-stack-2 my-auto py-3">
                             ${camBarsHtml}
                         </div>
                     </div>
@@ -1070,7 +1113,7 @@
                             <p class="recap-s3 text-xs text-white/65 mt-2">Bạn đã thả ${fmtNum(d.likesGiven)} lượt thích và viết ${fmtNum(d.commentsWritten)} bình luận trong năm ${d.year}.</p>
                         </div>
 
-                        <div class="recap-s4 space-y-2.5 my-auto py-3">
+                        <div class="recap-s4 recap-stack-2 my-auto py-3">
                             ${authorsHtml}
                         </div>
 
@@ -1103,7 +1146,7 @@
                         </div>
                     ` : ''}
 
-                    <div class="recap-s4 space-y-2">
+                    <div class="recap-s4 recap-stack-2">
                         ${d.topCamera ? `
                             <div class="recap-glass rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
                                 <span class="text-xs text-white/60 shrink-0"><i class="fa-solid fa-camera mr-1.5"></i>Thiết bị</span>
@@ -1112,7 +1155,7 @@
                         ` : ''}
                         ${d.topCity ? `
                             <div class="recap-glass rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
-                                <span class="text-xs text-white/60 shrink-0"><i class="fa-solid fa-map-pin mr-1.5"></i>Địa bàn</span>
+                                <span class="text-xs text-white/60 shrink-0"><i class="fa-solid fa-map-pin mr-1.5"></i>Địa điểm</span>
                                 <span class="text-xs font-bold text-white truncate">${esc(d.topCity.name)}</span>
                             </div>
                         ` : ''}
@@ -1121,7 +1164,111 @@
             `
         });
 
-        // 7. SUMMARY — 100% WYSIWYG Collector's Transit Ticket (Matches 1080x1920 PNG!)
+        // 12. VNBA COMMUNITY ACHIEVEMENTS (SITE-WIDE YEAR STATS)
+        const comm = d.community || { totalSubmitted: 0, totalApproved: 0, newAccounts: 0 };
+        const userSharePct = (comm.totalApproved > 0 && d.totalPhotos > 0)
+            ? ((d.totalPhotos / comm.totalApproved) * 100).toFixed(d.totalPhotos / comm.totalApproved >= 0.01 ? 1 : 2)
+            : null;
+        slides.push({
+            id: 'vnba-community',
+            bgUrl: heroBg,
+            bgMode: 'dark-blur',
+            html: `
+                <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                    <div>
+                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation(`Cả cộng đồng VNBA ${d.year}`)}</p>
+                        <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Một năm rực rỡ cùng VNBUSARCHIVE</h3>
+                        <p class="recap-s3 text-xs text-white/65 mt-2 leading-relaxed">Hàng nghìn chuyến xe trên khắp Việt Nam đã được cả cộng đồng cùng nhau lưu giữ.</p>
+                    </div>
+
+                    <div class="recap-stack-3 my-auto py-3">
+                        <div class="recap-s2 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/85"><i class="fa-solid fa-cloud-arrow-up text-sm"></i></span>
+                                <div>
+                                    <p class="text-xs font-bold text-white">Tổng ảnh gửi lên</p>
+                                    <p class="text-[10px] text-white/50">Toàn hệ thống năm ${d.year}</p>
+                                </div>
+                            </div>
+                            <span class="text-2xl font-black text-white tabular-nums" data-countup="${comm.totalSubmitted}">0</span>
+                        </div>
+
+                        <div class="recap-s3 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/85"><i class="fa-solid fa-circle-check text-sm"></i></span>
+                                <div>
+                                    <p class="text-xs font-bold text-white">Ảnh đã được duyệt</p>
+                                    <p class="text-[10px] text-white/50">Lưu trữ vĩnh viễn trên VNBA</p>
+                                </div>
+                            </div>
+                            <span class="text-2xl font-black text-white tabular-nums" data-countup="${comm.totalApproved}">0</span>
+                        </div>
+
+                        <div class="recap-s4 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/85"><i class="fa-solid fa-user-plus text-sm"></i></span>
+                                <div>
+                                    <p class="text-xs font-bold text-white">Tài khoản tạo mới</p>
+                                    <p class="text-[10px] text-white/50">Thành viên mới gia nhập</p>
+                                </div>
+                            </div>
+                            <span class="text-2xl font-black text-white tabular-nums" data-countup="${comm.newAccounts}">0</span>
+                        </div>
+                    </div>
+
+                    <p class="recap-s5 text-xs text-white/70 text-center">
+                        ${userSharePct ? `Riêng bạn đã đóng góp <strong class="text-white">${userSharePct}%</strong> kho ảnh được duyệt năm ${d.year}!` : `Cảm ơn bạn đã là một phần của VNBUSARCHIVE năm ${d.year}.`}
+                    </p>
+                </div>
+            `
+        });
+
+        // 13. VNBA INSIDE-JOKE EASTER EGG SLIDE
+        slides.push({
+            id: 'vnba-iykyk',
+            bgUrl: '',
+            bgMode: 'none',
+            html: `
+                <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                    <div>
+                        <span class="recap-s1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/75 mb-3">
+                            <i class="fa-solid fa-user-secret text-[10px]"></i> Hồ sơ mật · VNBA '${esc(d.yy)}
+                        </span>
+                        <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Những con số không nằm trong báo cáo...</h3>
+                    </div>
+
+                    <div class="recap-stack-3 my-auto py-3">
+                        <div class="recap-s2 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-gavel text-sm"></i></span>
+                                <span class="text-sm font-bold text-white">Số anh Tày đã ban</span>
+                            </div>
+                            <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="1">0</span>
+                        </div>
+
+                        <div class="recap-s3 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-ban text-sm"></i></span>
+                                <span class="text-sm font-bold text-white">Số em Tày đã ban</span>
+                            </div>
+                            <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="1">0</span>
+                        </div>
+
+                        <div class="recap-s4 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-fire text-sm"></i></span>
+                                <span class="text-sm font-bold text-white">Số page đã var</span>
+                            </div>
+                            <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="2">0</span>
+                        </div>
+                    </div>
+
+                    <p class="recap-s5 text-center font-mono text-xs text-white/60 tracking-wide">(if you know, you know 👀)</p>
+                </div>
+            `
+        });
+
+        // 14. SUMMARY — REDESIGNED COLLECTOR'S TRANSIT BOARDING PASS (Zero Clipping, Zero Truncation, 100% WYSIWYG PNG!)
         const cardPhoto = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'full') : '';
         slides.push({
             id: 'summary',
@@ -1129,79 +1276,84 @@
             bgUrl: '',
             bgMode: 'none',
             html: `
-                <div class="flex flex-col h-full p-4 pt-10 pb-4 text-left">
-                    <div class="recap-scale-in bg-[#101013] border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex-1 flex flex-col justify-between">
-                        <!-- Top Header + Hero Photo -->
-                        <div>
-                            <div class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
-                                <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="h-3.5 w-auto opacity-95">
-                                <span class="text-[11px] font-semibold text-zinc-400 truncate">@${esc(d.username)}</span>
-                            </div>
-                            <div class="px-4 pb-2.5">
-                                <div class="flex items-baseline justify-between gap-2">
-                                    <span class="text-2xl font-black text-white tracking-tight leading-none">${esc(d.title)}</span>
-                                    <span class="text-[10px] font-bold text-zinc-300 bg-white/10 px-2 py-0.5 rounded truncate">${esc(d.persona.title)}</span>
-                                </div>
-                            </div>
-                            <div class="px-4 pb-3">
-                                <div class="relative w-full h-36 rounded-xl overflow-hidden border border-white/10 bg-zinc-900">
-                                    ${cardPhoto
-                                        ? `<img src="${escAttr(cardPhoto)}" alt="" class="w-full h-full object-cover block">`
-                                        : `<div class="w-full h-full flex items-center justify-center text-zinc-600 text-xs font-medium">VNBUSARCHIVE ${d.year}</div>`
-                                    }
+                <div class="p-3.5 pt-9 pb-3.5 text-left">
+                    <div class="recap-scale-in bg-[#101013] border border-white/15 rounded-2xl overflow-hidden shadow-2xl">
+                        <!-- Top Brand Strip -->
+                        <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10">
+                            <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="h-3.5 w-auto opacity-95">
+                            <span class="text-[11px] font-semibold text-zinc-400 truncate">@${esc(d.username)}</span>
+                        </div>
+
+                        <!-- Hero Photo Banner with Editorial Title + Full Rank Overlay -->
+                        <div class="relative w-full overflow-hidden bg-zinc-900" style="height: 184px;">
+                            ${cardPhoto
+                                ? `<img src="${escAttr(cardPhoto)}" alt="" class="w-full h-full object-cover block">`
+                                : `<div class="w-full h-full flex items-center justify-center text-zinc-600 text-xs font-medium">VNBUSARCHIVE ${d.year}</div>`
+                            }
+                            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(9,9,11,0.08) 0%, rgba(9,9,11,0.45) 52%, rgba(16,16,19,0.98) 100%);"></div>
+                            <div class="absolute inset-x-0 bottom-0 px-4 pb-3 pt-6 flex flex-col gap-1.5">
+                                <span class="text-2xl font-black text-white tracking-tight leading-none whitespace-nowrap">${esc(d.title)}</span>
+                                <div>
+                                    <span class="inline-block text-[11px] font-bold text-zinc-100 px-2.5 py-0.5 rounded-md border border-white/20" style="background: rgba(24,24,27,0.78);">${esc(d.persona.title)}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 6-Stat Full Grid (2x3) -->
-                        <div class="px-4 pb-2.5 grid grid-cols-2 gap-1.5">
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Ảnh đã duyệt</p>
-                                <p class="text-sm font-extrabold text-white tabular-nums leading-tight mt-0.5">${fmtNum(d.totalPhotos)}${d.uniquePlatesCount ? ` <span class="text-[10px] font-medium text-zinc-400">(${fmtNum(d.uniquePlatesCount)} xe)</span>` : ''}</p>
+                        <!-- 3-Column Headline KPI Strip -->
+                        <div class="px-4 pt-3 pb-2.5 grid grid-cols-3 gap-2">
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-2.5 py-2.5 text-center">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Ảnh duyệt</p>
+                                <p class="text-base font-black text-white tabular-nums mt-0.5">${fmtNum(d.totalPhotos)}</p>
                             </div>
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Tổng lượt xem</p>
-                                <p class="text-sm font-extrabold text-white tabular-nums leading-tight mt-0.5">${fmtNum(d.totalViews)}</p>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-2.5 py-2.5 text-center">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Số xe</p>
+                                <p class="text-base font-black text-white tabular-nums mt-0.5">${fmtNum(d.uniquePlatesCount)}</p>
                             </div>
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Lượt thích</p>
-                                <p class="text-sm font-extrabold text-white tabular-nums leading-tight mt-0.5">${fmtNum(d.totalLikesReceived)}</p>
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-2.5 py-2.5 text-center">
+                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Lượt xem</p>
+                                <p class="text-base font-black text-white tabular-nums mt-0.5">${fmtNum(d.totalViews)}</p>
                             </div>
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Tuyến ruột</p>
-                                <p class="text-xs font-extrabold text-white truncate leading-tight mt-0.5">${esc(d.topRoute?.name || '---')}</p>
+                        </div>
+
+                        <!-- Signature Favorites (Zero Truncation) -->
+                        <div class="px-4 pb-2.5 recap-stack-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2">
+                                    <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Tuyến ruột</p>
+                                    <p class="text-sm font-extrabold text-white mt-0.5 break-words">${esc(d.topRoute?.name || '---')}</p>
+                                </div>
+                                <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2">
+                                    <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Xe có duyên</p>
+                                    <p class="text-sm font-extrabold text-white font-mono mt-0.5 break-words">${esc(d.topPlate?.display || '---')}</p>
+                                </div>
                             </div>
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
-                                <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Xe có duyên</p>
-                                <p class="text-xs font-extrabold text-white font-mono truncate leading-tight mt-0.5">${esc(d.topPlate?.display || '---')}</p>
-                            </div>
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-2.5 py-2">
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2">
                                 <p class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Dòng xe chân ái</p>
-                                <p class="text-xs font-extrabold text-white truncate leading-tight mt-0.5">${esc(d.topModel?.name || '---')}</p>
+                                <p class="text-sm font-extrabold text-white mt-0.5 leading-snug">${esc(d.topModel?.name || '---')}</p>
                             </div>
                         </div>
 
-                        <!-- 12-Month Activity Chart + Meta Strip -->
-                        <div class="px-4 pb-3 space-y-2">
-                            <div class="bg-zinc-900/90 border border-white/10 rounded-lg px-3 py-2">
-                                <div class="flex items-center justify-between mb-1.5">
+                        <!-- 12-Month Activity Spark Chart -->
+                        <div class="px-4 pb-3 recap-stack-2">
+                            <div class="bg-zinc-900/90 border border-white/10 rounded-xl px-3 py-2.5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
                                     <span class="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Nhịp độ 12 tháng</span>
                                     <span class="text-[10px] font-bold text-white">${d.busiestMonth ? `Đỉnh điểm: T${d.busiestMonth.month} (${fmtNum(d.busiestMonth.count)} ảnh)` : `${d.year}`}</span>
                                 </div>
-                                <div class="h-11 flex items-end gap-1">${buildMonthBarsHtml(d, true)}</div>
+                                <div class="h-12 flex items-end gap-1">${buildMonthBarsHtml(d, true)}</div>
                             </div>
-                            ${(d.topCamera || d.topCity) ? `
-                                <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400 px-0.5">
-                                    <span class="truncate">${d.topCamera ? `<i class="fa-solid fa-camera mr-1 text-zinc-500"></i>${esc(d.topCamera.name)}` : ''}</span>
-                                    <span class="truncate text-right">${d.topCity ? `<i class="fa-solid fa-location-dot mr-1 text-zinc-500"></i>${esc(d.topCity.name)}` : ''}</span>
-                                </div>
-                            ` : ''}
+
+                            <div class="flex items-center justify-between gap-2 text-[10px] text-zinc-400 px-0.5 flex-wrap">
+                                <span><i class="fa-regular fa-thumbs-up mr-1 text-zinc-500"></i>${fmtNum(d.totalLikesReceived)} thích</span>
+                                ${d.topCamera ? `<span class="truncate"><i class="fa-solid fa-camera mr-1 text-zinc-500"></i>${esc(d.topCamera.name)}</span>` : ''}
+                                ${d.topCity ? `<span class="truncate"><i class="fa-solid fa-location-dot mr-1 text-zinc-500"></i>${esc(d.topCity.name)}</span>` : ''}
+                            </div>
                         </div>
 
                         <!-- Perforated Transit Ticket Tear Strip -->
-                        <div class="recap-ticket-cut px-4 py-2.5 flex items-center justify-between text-[10px] text-zinc-400">
+                        <div class="recap-ticket-cut px-4 py-3 flex items-center justify-between text-[10px] text-zinc-400">
                             <span class="font-semibold">VNBUSARCHIVE Foundation</span>
-                            <span class="font-mono text-zinc-200">vnba.io.vn</span>
+                            <span class="font-mono font-bold text-zinc-200">vnba.io.vn</span>
                         </div>
                     </div>
                 </div>
@@ -1288,9 +1440,12 @@
         state.paused = false;
 
         const stage = root.querySelector('#vnba-recap-stage');
-        if (stage) stage.classList.remove('recap-paused');
-
         const slide = state.slides[state.idx];
+        if (stage) {
+            stage.classList.remove('recap-paused');
+            stage.classList.toggle('recap-stage-auto', Boolean(slide && slide.isSummary));
+        }
+
         const barsEl = root.querySelector('#vnba-recap-bars');
         const bgEl = root.querySelector('#vnba-recap-bg');
         const bodyEl = root.querySelector('#vnba-recap-body');
@@ -1300,12 +1455,12 @@
             barsEl.innerHTML = state.slides.map((_, i) => {
                 let fillHtml = '';
                 if (i < state.idx) {
-                    fillHtml = '<div class="h-full bg-white w-full rounded-full"></div>';
+                    fillHtml = '<div class="h-full recap-progress-fill w-full rounded-full"></div>';
                 } else if (i === state.idx) {
                     const cls = slide.isSummary ? 'w-full' : 'recap-bar-fill is-running';
-                    fillHtml = `<div class="h-full bg-white ${cls} rounded-full"></div>`;
+                    fillHtml = `<div class="h-full recap-progress-fill ${cls} rounded-full"></div>`;
                 }
-                return `<div class="flex-1 h-[3px] bg-white/25 rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${i})">${fillHtml}</div>`;
+                return `<div class="flex-1 h-[3px] recap-progress-track rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${i})">${fillHtml}</div>`;
             }).join('');
         }
 
@@ -1593,89 +1748,115 @@
                 ctx.fillRect(0, 0, W, 980);
             }
 
-            // 2. Collector's Transit Ticket Card (100% WYSIWYG with final slide!)
+            // 2. Collector's Transit Boarding Pass Card (100% WYSIWYG with final slide!)
             const pad = 64;
-            const cardX = pad, cardY = 88, cardW = W - pad * 2, cardH = H - 176;
-            ctx.fillStyle = '#101013';
+            const cardX = pad, cardY = 80, cardW = W - pad * 2, cardH = H - 160;
+            ctx.save();
             drawRoundRect(ctx, cardX, cardY, cardW, cardH, 36);
+            ctx.fillStyle = '#101013';
             ctx.fill();
-            ctx.strokeStyle = '#27272a';
-            ctx.lineWidth = 3;
-            ctx.stroke();
+            ctx.clip();
 
-            const innerX = cardX + 52;
-            const innerW = cardW - 104;
+            const innerX = cardX + 48;
+            const innerW = cardW - 96;
 
-            // Header: Logo + @username
-            let curY = cardY + 56;
+            // Header strip: Logo + @username
+            let curY = cardY + 38;
             if (logoImg) {
-                const lh = 40;
+                const lh = 38;
                 const lw = (logoImg.width / logoImg.height) * lh;
                 ctx.drawImage(logoImg, innerX, curY, lw, lh);
             }
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '600 28px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(`@${d.username}`, innerX + innerW, curY + 30);
+            ctx.fillText(`@${d.username}`, innerX + innerW, curY + 29);
             ctx.textAlign = 'left';
 
-            // Title + Persona pill
-            curY += 104;
-            ctx.fillStyle = '#fafafa';
-            ctx.font = '900 68px "Be Vietnam Pro", system-ui, sans-serif';
-            ctx.fillText(d.title, innerX, curY);
-
-            ctx.font = '700 24px "Be Vietnam Pro", system-ui, sans-serif';
-            const personaLabel = d.persona.title;
-            const pWidth = Math.min(390, ctx.measureText(personaLabel).width + 36);
+            curY += 66;
             ctx.fillStyle = 'rgba(255,255,255,0.1)';
-            drawRoundRect(ctx, innerX + innerW - pWidth, curY - 42, pWidth, 48, 12);
-            ctx.fill();
-            ctx.fillStyle = '#e4e4e7';
-            ctx.textAlign = 'right';
-            ctx.fillText(personaLabel, innerX + innerW - 18, curY - 10);
-            ctx.textAlign = 'left';
+            ctx.fillRect(cardX, curY, cardW, 2);
 
-            // Hero Photo Frame
-            curY += 34;
-            const imgH = 440;
+            // Full-bleed Hero Photo Banner with Gradient Overlay + Title + Full Persona Badge
+            const imgH = 490;
             ctx.save();
-            drawRoundRect(ctx, innerX, curY, innerW, imgH, 24);
+            ctx.beginPath();
+            ctx.rect(cardX, curY, cardW, imgH);
             ctx.clip();
             ctx.fillStyle = '#18181b';
-            ctx.fillRect(innerX, curY, innerW, imgH);
+            ctx.fillRect(cardX, curY, cardW, imgH);
             if (heroImg) {
-                const s = Math.max(innerW / heroImg.width, imgH / heroImg.height);
+                const s = Math.max(cardW / heroImg.width, imgH / heroImg.height);
                 const dw = heroImg.width * s;
                 const dh = heroImg.height * s;
-                ctx.drawImage(heroImg, innerX + (innerW - dw) / 2, curY + (imgH - dh) / 2, dw, dh);
+                ctx.drawImage(heroImg, cardX + (cardW - dw) / 2, curY + (imgH - dh) / 2, dw, dh);
             }
+            const heroGrad = ctx.createLinearGradient(0, curY, 0, curY + imgH);
+            heroGrad.addColorStop(0, 'rgba(9,9,11,0.08)');
+            heroGrad.addColorStop(0.52, 'rgba(9,9,11,0.48)');
+            heroGrad.addColorStop(1, '#101013');
+            ctx.fillStyle = heroGrad;
+            ctx.fillRect(cardX, curY, cardW, imgH);
             ctx.restore();
-            drawRoundRect(ctx, innerX, curY, innerW, imgH, 24);
-            ctx.strokeStyle = '#27272a';
+
+            // Title (single line) + Full Rank Pill at bottom of Hero Photo
+            ctx.fillStyle = '#fafafa';
+            ctx.font = '900 72px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(d.title, innerX, curY + imgH - 84);
+
+            ctx.font = '700 26px "Be Vietnam Pro", system-ui, sans-serif';
+            const personaLabel = d.persona.title;
+            const pWidth = Math.min(innerW, ctx.measureText(personaLabel).width + 44);
+            ctx.fillStyle = 'rgba(24,24,27,0.82)';
+            drawRoundRect(ctx, innerX, curY + imgH - 60, pWidth, 48, 12);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
             ctx.lineWidth = 2;
             ctx.stroke();
+            ctx.fillStyle = '#f4f4f5';
+            ctx.fillText(personaLabel, innerX + 22, curY + imgH - 27);
 
-            // 6-Cell Stat Grid (2x3)
-            curY += imgH + 30;
-            const gridGap = 20;
-            const boxW = (innerW - gridGap) / 2;
-            const boxH = 148;
-            const statItems = [
-                { label: 'ẢNH ĐÃ DUYỆT', val: d.uniquePlatesCount ? `${fmtNum(d.totalPhotos)} (${fmtNum(d.uniquePlatesCount)} xe)` : fmtNum(d.totalPhotos) },
-                { label: 'TỔNG LƯỢT XEM', val: fmtNum(d.totalViews) },
-                { label: 'LƯỢT THÍCH', val: fmtNum(d.totalLikesReceived) },
-                { label: 'TUYẾN RUỘT', val: d.topRoute?.name || '---' },
-                { label: 'XE CÓ DUYÊN', val: d.topPlate?.display || '---' },
-                { label: 'DÒNG XE CHÂN ÁI', val: d.topModel?.name || '---' }
+            // 3-Column Headline KPI Strip (Ảnh duyệt | Số xe | Lượt xem)
+            curY += imgH + 28;
+            const kpiGap = 20;
+            const kpiW = (innerW - kpiGap * 2) / 3;
+            const kpiH = 144;
+            const kpis = [
+                { label: 'ẢNH DUYỆT', val: fmtNum(d.totalPhotos) },
+                { label: 'SỐ XE', val: fmtNum(d.uniquePlatesCount) },
+                { label: 'LƯỢT XEM', val: fmtNum(d.totalViews) }
             ];
-            statItems.forEach((st, i) => {
-                const col = i % 2;
-                const row = Math.floor(i / 2);
-                const bx = innerX + col * (boxW + gridGap);
-                const by = curY + row * (boxH + gridGap);
+            kpis.forEach((k, i) => {
+                const bx = innerX + i * (kpiW + kpiGap);
                 ctx.fillStyle = '#18181b';
-                drawRoundRect(ctx, bx, by, boxW, boxH, 20);
+                drawRoundRect(ctx, bx, curY, kpiW, kpiH, 22);
+                ctx.fill();
+                ctx.strokeStyle = '#27272a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(k.label, bx + kpiW / 2, curY + 46);
+                ctx.fillStyle = '#fafafa';
+                ctx.font = '900 44px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(k.val, bx + kpiW / 2, curY + 108);
+            });
+            ctx.textAlign = 'left';
+
+            // Signature Favorites Row 1: Tuyến ruột + Xe có duyên (2-col)
+            curY += kpiH + 22;
+            const favGap = 20;
+            const favW = (innerW - favGap) / 2;
+            const favH = 140;
+            [
+                { label: 'TUYẾN RUỘT', val: d.topRoute?.name || '---', mono: false },
+                { label: 'XE CÓ DUYÊN', val: d.topPlate?.display || '---', mono: true }
+            ].forEach((f, i) => {
+                const bx = innerX + i * (favW + favGap);
+                ctx.fillStyle = '#18181b';
+                drawRoundRect(ctx, bx, curY, favW, favH, 22);
                 ctx.fill();
                 ctx.strokeStyle = '#27272a';
                 ctx.lineWidth = 2;
@@ -1683,20 +1864,33 @@
 
                 ctx.fillStyle = '#a1a1aa';
                 ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
-                ctx.fillText(st.label, bx + 28, by + 46);
-
+                ctx.fillText(f.label, bx + 28, curY + 44);
                 ctx.fillStyle = '#fafafa';
-                ctx.font = '800 36px "Be Vietnam Pro", system-ui, sans-serif';
-                let valStr = String(st.val);
-                if (valStr.length > 16) valStr = valStr.slice(0, 15) + '…';
-                ctx.fillText(valStr, bx + 28, by + 108);
+                ctx.font = f.mono ? '800 38px ui-monospace, Menlo, monospace' : '800 38px "Be Vietnam Pro", system-ui, sans-serif';
+                ctx.fillText(String(f.val), bx + 28, curY + 102);
             });
 
-            // 12-Month Activity Bar Chart inside PNG!
-            curY += (boxH + gridGap) * 3 + 12;
-            const chartH = 224;
+            // Signature Favorites Row 2: Dòng xe chân ái (FULL WIDTH — zero truncation!)
+            curY += favH + 20;
+            const modH = 136;
             ctx.fillStyle = '#18181b';
-            drawRoundRect(ctx, innerX, curY, innerW, chartH, 20);
+            drawRoundRect(ctx, innerX, curY, innerW, modH, 22);
+            ctx.fill();
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText('DÒNG XE CHÂN ÁI', innerX + 28, curY + 44);
+            ctx.fillStyle = '#fafafa';
+            ctx.font = '800 36px "Be Vietnam Pro", system-ui, sans-serif';
+            ctx.fillText(String(d.topModel?.name || '---'), innerX + 28, curY + 98);
+
+            // 12-Month Activity Bar Chart inside PNG!
+            curY += modH + 22;
+            const chartH = 228;
+            ctx.fillStyle = '#18181b';
+            drawRoundRect(ctx, innerX, curY, innerW, chartH, 22);
             ctx.fill();
             ctx.strokeStyle = '#27272a';
             ctx.lineWidth = 2;
@@ -1715,8 +1909,8 @@
             const barAreaW = innerW - 56;
             const barGap = 14;
             const barW = (barAreaW - barGap * 11) / 12;
-            const barMaxH = 112;
-            const barBaseY = curY + 174;
+            const barMaxH = 114;
+            const barBaseY = curY + 178;
             d.monthCounts.forEach((cnt, mIdx) => {
                 const isPeak = d.busiestMonth && d.busiestMonth.month === (mIdx + 1);
                 const bh = cnt > 0 ? Math.max(16, Math.round((cnt / maxM) * barMaxH)) : 8;
@@ -1732,21 +1926,27 @@
             });
             ctx.textAlign = 'left';
 
-            // Camera + City Meta Strip
-            if (d.topCamera || d.topCity) {
-                const metaY = curY + chartH + 44;
-                ctx.fillStyle = '#a1a1aa';
-                ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
-                if (d.topCamera) ctx.fillText(`Thiết bị: ${d.topCamera.name}`, innerX, metaY);
-                if (d.topCity) {
-                    ctx.textAlign = 'right';
-                    ctx.fillText(`Địa bàn: ${d.topCity.name}`, innerX + innerW, metaY);
-                    ctx.textAlign = 'left';
-                }
+            // Meta Strip: Likes + Camera + Location
+            const metaY = curY + chartH + 44;
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '600 22px "Be Vietnam Pro", system-ui, sans-serif';
+            const leftMeta = `${fmtNum(d.totalLikesReceived)} lượt thích${d.topCamera ? `  ·  ${d.topCamera.name}` : ''}`;
+            ctx.fillText(leftMeta, innerX, metaY);
+            if (d.topCity) {
+                ctx.textAlign = 'right';
+                ctx.fillText(d.topCity.name, innerX + innerW, metaY);
+                ctx.textAlign = 'left';
             }
 
+            // Restore clip before drawing outer card border + notches
+            ctx.restore();
+            drawRoundRect(ctx, cardX, cardY, cardW, cardH, 36);
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
             // Perforated Ticket Tear Line + Notches
-            const tearY = cardY + cardH - 114;
+            const tearY = cardY + cardH - 112;
             ctx.save();
             ctx.setLineDash([12, 10]);
             ctx.strokeStyle = '#3f3f46';
@@ -1764,7 +1964,7 @@
             ctx.fill();
 
             // Footer
-            const footY = cardY + cardH - 46;
+            const footY = cardY + cardH - 44;
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '600 24px "Be Vietnam Pro", system-ui, sans-serif';
             ctx.fillText('VNBUSARCHIVE Foundation', innerX, footY);
