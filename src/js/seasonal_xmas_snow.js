@@ -638,20 +638,59 @@
         }
     }
 
-    function drawPixelSnowman(ctx, x, feetY, pal) {
-        // 3x5 grid = 6x10 CSS px
-        const topY = Math.max(0, Math.round(feetY - 5 * CELL));
-        const ox = Math.round(x - 1.5 * CELL);
-        // Tiny top hat
-        drawPx(ctx, ox + CELL, topY, pal.ink, 1, 1);
-        // Head
-        drawPx(ctx, ox + CELL, topY + CELL, pal.snow, 1, 1);
-        // Red scarf
-        drawPx(ctx, ox, topY + 2 * CELL, pal.scarf, 3, 1);
-        // Round snow body
-        drawPx(ctx, ox, topY + 3 * CELL, pal.snow, 3, 2);
-        // Charcoal button
-        drawPx(ctx, ox + CELL, topY + 3 * CELL, pal.ink, 1, 1);
+    function drawPixelSnowman(ctx, x, feetY, pal, dark) {
+        // 10x12 CSS px crisp snowman with top hat, round head, coal eyes, orange carrot nose, red scarf & plump belly!
+        const topY = Math.max(0, Math.round(feetY - 12));
+        const ox = Math.round(x - 5);
+        const bodyFill = dark ? '#fafafa' : '#ffffff';
+        const bodyEdge = dark ? '#a1a1aa' : '#94a3b8';
+        const hatCol = dark ? '#27272a' : '#18181b';
+        const coalCol = '#18181b';
+        const carrotCol = '#f97316';
+        const stickCol = '#92400e';
+
+        // Top hat (crown + wider brim)
+        ctx.fillStyle = hatCol;
+        ctx.fillRect(ox + 3, topY, 4, 2);      // Hat crown
+        ctx.fillRect(ox + 2, topY + 2, 6, 1);  // Hat brim
+
+        // Round snow head (6x3 with subtle edge contrast)
+        ctx.fillStyle = bodyEdge;
+        ctx.fillRect(ox + 2, topY + 3, 6, 3);
+        ctx.fillStyle = bodyFill;
+        ctx.fillRect(ox + 3, topY + 3, 4, 3);
+        ctx.fillRect(ox + 2, topY + 4, 6, 1);
+
+        // Two coal eyes + orange carrot nose!
+        ctx.fillStyle = coalCol;
+        ctx.fillRect(ox + 3, topY + 4, 1, 1);
+        ctx.fillRect(ox + 6, topY + 4, 1, 1);
+        ctx.fillStyle = carrotCol;
+        ctx.fillRect(ox + 4, topY + 5, 2, 1);
+
+        // Red scarf + hanging end
+        ctx.fillStyle = pal.scarf;
+        ctx.fillRect(ox + 2, topY + 6, 6, 1);
+        ctx.fillRect(ox + 6, topY + 7, 1, 2);
+
+        // Tiny stick arms poking out on both sides
+        ctx.fillStyle = stickCol;
+        ctx.fillRect(ox, topY + 7, 2, 1);
+        ctx.fillRect(ox + 8, topY + 7, 2, 1);
+
+        // Plump round snow belly (8x5 rounded)
+        ctx.fillStyle = bodyEdge;
+        ctx.fillRect(ox + 1, topY + 7, 8, 5);
+        ctx.fillStyle = bodyFill;
+        ctx.fillRect(ox + 2, topY + 7, 6, 5);
+        ctx.fillRect(ox + 1, topY + 8, 8, 3);
+
+        // Re-draw scarf tail over belly + two coal buttons
+        ctx.fillStyle = pal.scarf;
+        ctx.fillRect(ox + 6, topY + 7, 1, 2);
+        ctx.fillStyle = coalCol;
+        ctx.fillRect(ox + 4, topY + 8, 1, 1);
+        ctx.fillRect(ox + 4, topY + 10, 1, 1);
     }
 
     function drawPixelTree(ctx, x, feetY, pal, t) {
@@ -810,7 +849,7 @@
             if (!box || box.width < 150) return;
             const lx = Math.max(18, Math.min(box.width - 18, sm.localX));
             const sy = getSurfaceY(box, lx);
-            drawPixelSnowman(ctx, box.rawLeft + lx, sy, pal);
+            drawPixelSnowman(ctx, box.rawLeft + lx, sy, pal, dark);
             if (box.width >= 180) {
                 const treeLx = 18;
                 const treeSy = getSurfaceY(box, treeLx);
