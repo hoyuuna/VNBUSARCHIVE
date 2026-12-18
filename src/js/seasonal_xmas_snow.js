@@ -654,39 +654,104 @@
         drawPx(ctx, ox + CELL, topY + 3 * CELL, pal.ink, 1, 1);
     }
 
-    function drawPixelBus(ctx, bus, pal, t) {
-        // 11x6 grid = 22x12 CSS px
+    function drawPixelTree(ctx, x, feetY, pal, t) {
+        // 5x6 grid = 10x12 CSS px (evergreen + twinkling star + tiny ornaments)
+        const topY = Math.max(0, Math.round(feetY - 6 * CELL));
+        const ox = Math.round(x - 2.5 * CELL);
+        const twinkle = Math.floor(t * 3.2) % 2 === 0;
+        const greenDark = '#15803d';
+        const greenLight = '#22c55e';
+        const trunk = '#92400e';
+
+        // Row 0: Twinkling star on top
+        drawPx(ctx, ox + 2 * CELL, topY, twinkle ? '#fef08a' : '#f59e0b', 1, 1);
+        // Row 1: Tip
+        drawPx(ctx, ox + 2 * CELL, topY + CELL, greenLight, 1, 1);
+        // Row 2: Upper branches (3px)
+        drawPx(ctx, ox + CELL, topY + 2 * CELL, greenDark, 3, 1);
+        drawPx(ctx, ox + (twinkle ? 1 : 3) * CELL, topY + 2 * CELL, pal.scarf, 1, 1);
+        // Row 3: Mid branches (3px)
+        drawPx(ctx, ox + CELL, topY + 3 * CELL, greenLight, 3, 1);
+        drawPx(ctx, ox + 2 * CELL, topY + 3 * CELL, twinkle ? pal.light : greenDark, 1, 1);
+        // Row 4: Base branches (5px)
+        drawPx(ctx, ox, topY + 4 * CELL, greenDark, 5, 1);
+        drawPx(ctx, ox + (twinkle ? 3 : 1) * CELL, topY + 4 * CELL, twinkle ? pal.light : pal.scarf, 1, 1);
+        drawPx(ctx, ox + (twinkle ? 0 : 4) * CELL, topY + 4 * CELL, pal.snow, 1, 1);
+        // Row 5: Trunk
+        drawPx(ctx, ox + 2 * CELL, topY + 5 * CELL, trunk, 1, 1);
+    }
+
+    function drawPixelBus(ctx, bus, pal, t, dark) {
+        // 12x6 grid = 24x12 CSS px — 2 iconic Vietnamese liveries:
+        //   'ev'       : HCMC Electric Bus (lime-green + white beltline + deep emerald-teal skirt)
+        //   'hanoibus' : Hanoibus Transerco (sky-blue + white dove stripe + deep cobalt-blue skirt)
         const dir = bus.dir >= 0 ? 1 : -1;
         const topY = Math.max(0, Math.round(bus.y - 6 * CELL));
-        const ox = Math.round(bus.x - 5.5 * CELL);
+        const ox = Math.round(bus.x - 6 * CELL);
         const bounce = bus.state === 'drive' ? (Math.floor(t * 14) % 2 === 0 ? 0 : 1) : 0;
         const by = Math.max(0, topY - bounce);
 
-        // Row 0: Roof (9px centered)
-        drawPx(ctx, ox + CELL, by, pal.ink, 9, 1);
-        // Row 1-2: Upper body + windows
-        drawPx(ctx, ox, by + CELL, pal.ink, 11, 2);
-        // 3 crisp passenger windows + windshield
-        for (let wIdx = 0; wIdx < 4; wIdx++) {
-            const wx = ox + (1 + wIdx * 2) * CELL + (wIdx === 3 && dir > 0 ? CELL : 0);
-            if (wx < ox + 10 * CELL) drawPx(ctx, wx, by + CELL, pal.win, 1, 2);
+        const isEv = bus.livery === 'ev';
+        const roofCol = isEv ? '#84cc16' : '#0ea5e9';
+        const upperCol = isEv ? '#a3e635' : '#0ea5e9';
+        const lowerCol = isEv ? '#0f766e' : '#1d4ed8';
+        const glassBg = dark ? '#09090b' : '#18181b';
+        const glassGlint = dark ? '#3f3f46' : '#52525b';
+        const wheelRim = '#a1a1aa';
+
+        // Row 0: Roof (10px centered) + AC unit bump for Hanoibus
+        drawPx(ctx, ox + CELL, by, roofCol, 10, 1);
+        if (!isEv) {
+            drawPx(ctx, ox + (dir > 0 ? 5 : 3) * CELL, by, '#38bdf8', 3, 1);
         }
-        // Row 3-4: Lower body with subtle VNBA bus-blue stripe!
-        drawPx(ctx, ox, by + 3 * CELL, pal.bus, 11, 1);
-        drawPx(ctx, ox, by + 4 * CELL, pal.mid, 11, 1);
-        // Glowing amber headlight + subtle beam in front
-        const headCol = dir > 0 ? 10 : 0;
+
+        // Row 1-2: Panoramic dark window band
+        drawPx(ctx, ox, by + CELL, glassBg, 12, 2);
+        // Rear pillar in body color
+        const rearCol = dir > 0 ? 0 : 11;
+        drawPx(ctx, ox + rearCol * CELL, by + CELL, roofCol, 1, 2);
+        // Subtle window mullions / reflection pixels so glass reads crisply in Dark Mode
+        for (let m = 2; m <= 9; m += 2) {
+            drawPx(ctx, ox + m * CELL, by + CELL, glassGlint, 1, 1);
+        }
+        // Tiny green LED destination sign on EV bus windshield
+        if (isEv) {
+            const signCol = dir > 0 ? 9 : 2;
+            drawPx(ctx, ox + signCol * CELL, by + CELL, '#4ade80', 1, 1);
+        }
+
+        // Row 3: Upper skirt (lime-green or sky-blue)
+        drawPx(ctx, ox, by + 3 * CELL, upperCol, 12, 1);
+
+        // Row 4: Lower skirt (teal or cobalt-blue) + crisp 1px white horizontal beltline
+        drawPx(ctx, ox, by + 4 * CELL, lowerCol, 12, 1);
+        ctx.fillStyle = '#fafafa';
+        ctx.fillRect(Math.round(ox), Math.round(by + 4 * CELL), 12 * CELL, 1);
+
+        // Iconic Hanoibus white dove wing swoop at rear!
+        if (!isEv) {
+            const doveRear = dir > 0 ? 1 : 9;
+            drawPx(ctx, ox + doveRear * CELL, by + 3 * CELL, '#fafafa', 2, 1);
+            drawPx(ctx, ox + (dir > 0 ? 0 : 11) * CELL, by + 3 * CELL, '#e0f2fe', 1, 1);
+        }
+
+        // Glowing warm amber headlight + subtle beam in front
+        const headCol = dir > 0 ? 11 : 0;
         drawPx(ctx, ox + headCol * CELL, by + 4 * CELL, pal.light, 1, 1);
         ctx.fillStyle = pal.light;
         ctx.globalAlpha = 0.28;
-        ctx.fillRect(Math.round(ox + (dir > 0 ? 11 : -2) * CELL), Math.round(by + 3.5 * CELL), 2 * CELL, 2 * CELL);
+        ctx.fillRect(Math.round(ox + (dir > 0 ? 12 : -2) * CELL), Math.round(by + 3.5 * CELL), 2 * CELL, 2 * CELL);
         ctx.globalAlpha = 1;
-        // Tail red light
-        const tailCol = dir > 0 ? 0 : 10;
-        drawPx(ctx, ox + tailCol * CELL, by + 4 * CELL, pal.scarf, 1, 1);
-        // Row 5: Two wheels
-        drawPx(ctx, ox + 2 * CELL, by + 5 * CELL, pal.ink, 2, 1);
-        drawPx(ctx, ox + 7 * CELL, by + 5 * CELL, pal.ink, 2, 1);
+
+        // Red tail light at rear
+        drawPx(ctx, ox + rearCol * CELL, by + 4 * CELL, pal.scarf, 1, 1);
+
+        // Row 5: Two wheels with subtle alloy hub pixel
+        drawPx(ctx, ox + 2 * CELL, by + 5 * CELL, '#18181b', 2, 1);
+        drawPx(ctx, ox + 8 * CELL, by + 5 * CELL, '#18181b', 2, 1);
+        ctx.fillStyle = wheelRim;
+        ctx.fillRect(Math.round(ox + 2 * CELL + 1), Math.round(by + 5 * CELL), 2, 1);
+        ctx.fillRect(Math.round(ox + 8 * CELL + 1), Math.round(by + 5 * CELL), 2, 1);
     }
 
     function syncPixelWorldEntities(boxes) {
@@ -739,13 +804,18 @@
         const w = state.world;
         const pal = getPixelPalette(dark);
 
-        // 1. Update & draw tiny snowmen
+        // 1. Update & draw Christmas tree (left) + snowman (right) on wide surfaces
         w.snowmen.forEach((sm, boxId) => {
             const box = boxById.get(boxId);
             if (!box || box.width < 150) return;
             const lx = Math.max(18, Math.min(box.width - 18, sm.localX));
             const sy = getSurfaceY(box, lx);
             drawPixelSnowman(ctx, box.rawLeft + lx, sy, pal);
+            if (box.width >= 180) {
+                const treeLx = 18;
+                const treeSy = getSurfaceY(box, treeLx);
+                drawPixelTree(ctx, box.rawLeft + treeLx, treeSy, pal, t);
+            }
         });
 
         // 2. Mini Pixel Bus spawning & movement on widest visible box (>= 140px)
@@ -754,10 +824,13 @@
             w.busCooldown -= dt;
             if (w.busCooldown <= 0) {
                 const dir = Math.random() < 0.5 ? 1 : -1;
+                const nextLivery = w.lastLivery === 'ev' ? 'hanoibus' : (w.lastLivery === 'hanoibus' ? 'ev' : (Math.random() < 0.5 ? 'ev' : 'hanoibus'));
+                w.lastLivery = nextLivery;
                 w.bus = {
                     boxId: busBox.id,
                     localX: dir > 0 ? 14 : (busBox.width - 14),
                     dir,
+                    livery: nextLivery,
                     speed: 34 + Math.random() * 10,
                     state: 'drive',
                     stopTimer: 0,
@@ -806,7 +879,7 @@
                     w.bus = null;
                     w.busCooldown = 9 + Math.random() * 9;
                 } else {
-                    drawPixelBus(ctx, b, pal, t);
+                    drawPixelBus(ctx, b, pal, t, dark);
                 }
             }
         }
@@ -816,7 +889,7 @@
             const npc = w.npcs[i];
             const box = boxById.get(npc.boxId);
             if (!box) continue;
-            const minX = 14;
+            const minX = (w.snowmen.has(box.id) && box.width >= 180) ? 34 : 14;
             const maxX = Math.max(minX + 4, box.width - (w.snowmen.has(box.id) ? 34 : 14));
             npc.localX = Math.max(minX, Math.min(maxX, npc.localX));
 
