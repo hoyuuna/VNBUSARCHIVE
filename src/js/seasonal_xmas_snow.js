@@ -15,7 +15,10 @@
         return vnMonth === 11; // 0-indexed: 11 = December
     }
 
+    let _forceLovePreview = false;
+
     function isChristmasLoveDays() {
+        if (_forceLovePreview) return true;
         // Easter egg: Dec 24 (Christmas Eve) -> Dec 31 (Vietnam time UTC+7)
         const vn = new Date(Date.now() + 7 * 3600000);
         return vn.getUTCMonth() === 11 && vn.getUTCDate() >= 24;
@@ -1293,7 +1296,12 @@
         window.app.xmasSnow = {
             toggle: toggleSnow,
             isEnabled: () => state.enabled,
-            isSeasonActive: () => true
+            isSeasonActive: () => true,
+            previewLove: (on = true) => {
+                _forceLovePreview = Boolean(on);
+                state.world.npcs.forEach(n => { n.interactCd = 0; });
+                return _forceLovePreview ? 'Đã bật xem trước chế độ Giáng sinh yêu nhau ❤️' : 'Đã tắt xem trước (về theo ngày thật)';
+            }
         };
     }
 
