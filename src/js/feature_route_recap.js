@@ -1348,6 +1348,45 @@
             `
         });
 
+        // 13B. THANK YOU & FOUNDER'S NOTE SLIDE (BEFORE FINAL SUMMARY)
+        slides.push({
+            id: 'thank-you',
+            bgUrl: 'https://cdn.vnbusarchive.io.vn/file/1797604106932_IMG_20261218_212751.jpg',
+            bgMode: 'hero',
+            html: `
+                <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                    <div class="recap-s1">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/90">
+                            <i class="fa-solid fa-heart text-[10px]"></i> Lời cảm ơn · ${d.year}
+                        </span>
+                    </div>
+
+                    <div class="recap-stack-3">
+                        <div class="recap-s2">
+                            <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-md">
+                                Cảm ơn bạn đã đồng hành cùng VNBUSARCHIVE
+                            </h3>
+                        </div>
+
+                        <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                            <i class="fa-solid fa-quote-left text-white/35 text-sm"></i>
+                            <p class="text-[13px] sm:text-sm text-white/90 leading-relaxed italic">
+                                “Chỉ một lần thất bại cũng có thể khiến bạn hoài nghi về mọi giấc mơ mà bạn từng ấp ủ trong tim. Một ngôi sao sa dẫu vậy cũng từng tỏa sáng rực rỡ, hãy đứng dậy một lần nữa và thắp sáng lại cho những giấc mơ của bạn.”
+                            </p>
+                            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-bold text-white">— Hoyuuna</span>
+                                <span class="text-white/55 font-mono">VNBUSARCHIVE ${d.year}</span>
+                            </div>
+                        </div>
+
+                        <p class="recap-s4 text-center text-[11px] text-white/65 tracking-wide">
+                            Hẹn gặp lại bạn trên những cung đường năm ${d.year + 1}
+                        </p>
+                    </div>
+                </div>
+            `
+        });
+
         // 14. SUMMARY — REDESIGNED COLLECTOR'S TRANSIT BOARDING PASS (Zero Clipping, Zero Truncation, 100% WYSIWYG PNG!)
         const cardPhoto = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'full') : '';
         slides.push({

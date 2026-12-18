@@ -3445,6 +3445,37 @@ ${"<br>".repeat(a-2)}
 
                     <p class="recap-s5 text-center font-mono text-xs text-white/60 tracking-wide">(if you know, you know \u{1F440})</p>
                 </div>
+            `}),M.push({id:"thank-you",bgUrl:"https://cdn.vnbusarchive.io.vn/file/1797604106932_IMG_20261218_212751.jpg",bgMode:"hero",html:`
+                <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                    <div class="recap-s1">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/90">
+                            <i class="fa-solid fa-heart text-[10px]"></i> L\u1EDDi c\u1EA3m \u01A1n \xB7 ${w.year}
+                        </span>
+                    </div>
+
+                    <div class="recap-stack-3">
+                        <div class="recap-s2">
+                            <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-md">
+                                C\u1EA3m \u01A1n b\u1EA1n \u0111\xE3 \u0111\u1ED3ng h\xE0nh c\xF9ng VNBUSARCHIVE
+                            </h3>
+                        </div>
+
+                        <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                            <i class="fa-solid fa-quote-left text-white/35 text-sm"></i>
+                            <p class="text-[13px] sm:text-sm text-white/90 leading-relaxed italic">
+                                \u201CCh\u1EC9 m\u1ED9t l\u1EA7n th\u1EA5t b\u1EA1i c\u0169ng c\xF3 th\u1EC3 khi\u1EBFn b\u1EA1n ho\xE0i nghi v\u1EC1 m\u1ECDi gi\u1EA5c m\u01A1 m\xE0 b\u1EA1n t\u1EEBng \u1EA5p \u1EE7 trong tim. M\u1ED9t ng\xF4i sao sa d\u1EABu v\u1EADy c\u0169ng t\u1EEBng t\u1ECFa s\xE1ng r\u1EF1c r\u1EE1, h\xE3y \u0111\u1EE9ng d\u1EADy m\u1ED9t l\u1EA7n n\u1EEFa v\xE0 th\u1EAFp s\xE1ng l\u1EA1i cho nh\u1EEFng gi\u1EA5c m\u01A1 c\u1EE7a b\u1EA1n.\u201D
+                            </p>
+                            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                                <span class="font-bold text-white">\u2014 Hoyuuna</span>
+                                <span class="text-white/55 font-mono">VNBUSARCHIVE ${w.year}</span>
+                            </div>
+                        </div>
+
+                        <p class="recap-s4 text-center text-[11px] text-white/65 tracking-wide">
+                            H\u1EB9n g\u1EB7p l\u1EA1i b\u1EA1n tr\xEAn nh\u1EEFng cung \u0111\u01B0\u1EDDng n\u0103m ${w.year+1}
+                        </p>
+                    </div>
+                </div>
             `});const re=w.topPhoto?.validUrl?g(w.topPhoto.validUrl,"full"):"";return M.push({id:"summary",isSummary:!0,bgUrl:"",bgMode:"none",html:`
                 <div class="p-3.5 pt-9 pb-3.5 text-left">
                     <div class="recap-scale-in bg-[#101013] border border-white/15 rounded-2xl overflow-hidden shadow-2xl">
