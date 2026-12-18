@@ -602,7 +602,7 @@
             html: `
                 <div class="flex flex-col justify-between h-full p-6 pt-12 pb-7 text-left">
                     <div class="recap-s1 flex items-center justify-between">
-                        <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="h-4 w-auto opacity-90">
+                        <img src="/media/combination-b.png" alt="VNBUSARCHIVE" style="height: 38px; width: auto; margin: -8px 0;" class="opacity-95">
                         <span class="font-mono text-[10px] tracking-widest uppercase text-white/60">CHUYẾN CUỐI NĂM</span>
                     </div>
 
@@ -1280,7 +1280,7 @@
                     <div class="recap-scale-in bg-[#101013] border border-white/15 rounded-2xl overflow-hidden shadow-2xl">
                         <!-- Top Brand Strip -->
                         <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-white/10">
-                            <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="h-3.5 w-auto opacity-95">
+                            <img src="/media/combination-b.png" alt="VNBUSARCHIVE" style="height: 34px; width: auto; margin: -8px 0;" class="opacity-95">
                             <span class="text-[11px] font-semibold text-zinc-400 truncate">@${esc(d.username)}</span>
                         </div>
 
@@ -1772,9 +1772,9 @@
             // Header strip: Logo + @username
             let curY = cardY + 38;
             if (logoImg) {
-                const lh = 38;
-                const lw = (logoImg.width / logoImg.height) * lh;
-                ctx.drawImage(logoImg, innerX, curY, lw, lh);
+                const lw = 310;
+                const lh = (logoImg.height / logoImg.width) * lw;
+                ctx.drawImage(logoImg, innerX - 10, curY + 18 - lh / 2, lw, lh);
             }
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '600 28px "Be Vietnam Pro", system-ui, sans-serif';
