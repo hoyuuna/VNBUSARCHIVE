@@ -33,7 +33,28 @@
         return new Date(Date.now() + 7 * 3600000);
     }
 
+    function getLunarMonthDay(dateObj) {
+        // Built-in browser Lunar calendar (UTC+7 Asia/Ho_Chi_Minh) — works for ANY year forever!
+        try {
+            const parts = new Intl.DateTimeFormat('en-u-ca-chinese', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                month: 'numeric',
+                day: 'numeric'
+            }).formatToParts(dateObj);
+            const mPart = parts.find(p => p.type === 'month')?.value || '';
+            const dPart = parts.find(p => p.type === 'day')?.value || '';
+            const isLeap = /bis|leap/i.test(mPart);
+            const mNum = parseInt(mPart.replace(/[^\d]/g, ''), 10);
+            const dNum = parseInt(dPart.replace(/[^\d]/g, ''), 10);
+            if (Number.isFinite(mNum) && Number.isFinite(dNum)) {
+                return { month: mNum, day: dNum, isLeap };
+            }
+        } catch (e) {}
+        return null;
+    }
+
     function detectAutoSeason() {
+        const nowDate = new Date();
         const vn = getVnDate();
         const y = vn.getUTCFullYear();
         const m = vn.getUTCMonth() + 1; // 1..12
@@ -43,20 +64,30 @@
         // 1. December (Christmas)
         if (m === 12) return 'xmas';
 
-        // 2. Tết Nguyên Đán (7 days before Mùng 1 -> 6 days after Mùng 1)
+        // 2. Tết Nguyên Đán (23 tháng Chạp -> Mùng 7 Tết Âm lịch)
         const tetRef = TET_DAY1[y];
         if (tetRef) {
             const tetUtc = Date.UTC(y, tetRef[0] - 1, tetRef[1]);
             const diffDays = Math.round((todayUtc - tetUtc) / 86400000);
             if (diffDays >= -7 && diffDays <= 6) return 'tet';
+        } else {
+            const lunar = getLunarMonthDay(nowDate);
+            if (lunar && !lunar.isLeap && ((lunar.month === 12 && lunar.day >= 23) || (lunar.month === 1 && lunar.day <= 7))) {
+                return 'tet';
+            }
         }
 
-        // 3. Tết Trung Thu (5 days before Rằm -> Rằm 15/8)
+        // 3. Tết Trung Thu (10/8 -> 15/8 Âm lịch)
         const maRef = MIDAUTUMN_DAY[y];
         if (maRef) {
             const maUtc = Date.UTC(y, maRef[0] - 1, maRef[1]);
             const diffDays = Math.round((todayUtc - maUtc) / 86400000);
             if (diffDays >= -5 && diffDays <= 0) return 'midautumn';
+        } else {
+            const lunar = getLunarMonthDay(nowDate);
+            if (lunar && !lunar.isLeap && lunar.month === 8 && lunar.day >= 10 && lunar.day <= 15) {
+                return 'midautumn';
+            }
         }
 
         // 4. Đại lễ 30/4 - 1/5 (28/4 -> 2/5) & Quốc khánh 2/9 (30/8 -> 3/9)
