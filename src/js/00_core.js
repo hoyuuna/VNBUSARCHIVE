@@ -5069,7 +5069,8 @@ window.app.beta = {
     features: {
         short_share_domain: 'beta',
         contact_auto_prefill: 'beta',
-        contact_multi_photo_preview: 'beta'
+        contact_multi_photo_preview: 'beta',
+        xmas_pixel_npcs: 'beta'
     },
 
     _isMember: false,

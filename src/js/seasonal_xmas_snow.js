@@ -41,7 +41,17 @@
         flakes: [],      // Gently falling sparse snowflakes
         shedFlakes: [],  // Physics particles shed when a container shrinks/hides
         piles: new Map(), // boxId -> Map(localCol -> { height, maxH, seep, surfaceY, lastX, seepSeed })
-        windPhase: Math.random() * Math.PI * 2
+        windPhase: Math.random() * Math.PI * 2,
+        // Beta Pixel World (NPCs, mini bus, snowballs, flashes)
+        world: {
+            npcs: [],
+            bus: null,
+            busCooldown: 3.5,
+            snowballs: [],
+            flashes: [],
+            snowmen: new Map(), // boxId -> { localX }
+            boxKeys: ''
+        }
     };
 
     try {
@@ -500,12 +510,466 @@
             });
         });
 
+        // 6. Beta: Living Monochrome Pixel World (NPCs, mini bus, snowball fights, camera flashes)
+        const npcsActive = Boolean(
+            state.enabled &&
+            boxes.length > 0 &&
+            window.app &&
+            window.app.beta &&
+            window.app.beta.has &&
+            window.app.beta.has('xmas_pixel_npcs')
+        );
+        if (npcsActive) {
+            updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB);
+        } else if (state.world.npcs.length > 0 || state.world.bus || state.world.snowballs.length > 0) {
+            state.world.npcs = [];
+            state.world.bus = null;
+            state.world.snowballs = [];
+            state.world.flashes = [];
+            state.world.snowmen.clear();
+            state.world.boxKeys = '';
+        }
+
         // Stop RAF cleanly once disabled and all shed/falling particles have faded out
         if (state.draining && state.flakes.length === 0 && state.shedFlakes.length === 0 && state.piles.size === 0) {
             state.draining = false;
             ctx.clearRect(0, 0, w, HEADER_H);
             window.cancelAnimationFrame(state.rafId);
             state.rafId = null;
+        }
+    }
+
+    // =========================================================================
+    // BETA: MONOCHROME ZINC PIXEL WORLD (NPCs + MINI BUS + INTERACTIONS)
+    // =========================================================================
+    function getPixelPalette(dark) {
+        if (dark) {
+            return {
+                ink: '#fafafa',      // Crisp white head / outline
+                mid: '#a1a1aa',      // Zinc-400 coat
+                dim: '#52525b',      // Zinc-600 legs / camera
+                win: '#18181b',      // Bus windows
+                scarf: '#ef4444',    // Red scarf accent
+                bus: '#3b82f6',      // Subtle bus-blue stripe
+                light: '#fbbf24',    // Warm amber headlight
+                flash: '#ffffff',    // Camera flash
+                snow: '#e4e4e7',     // Snowball / snowman body
+                heart: '#f43f5e'     // Tiny heart emote
+            };
+        }
+        return {
+            ink: '#18181b',          // Zinc-900 head / outline
+            mid: '#52525b',          // Zinc-600 coat
+            dim: '#27272a',          // Zinc-800 legs / camera
+            win: '#f4f4f5',          // Bus windows
+            scarf: '#dc2626',        // Red scarf accent
+            bus: '#2563eb',          // Subtle bus-blue stripe
+            light: '#f59e0b',        // Warm amber headlight
+            flash: '#f59e0b',        // Camera flash (visible on white!)
+            snow: '#94a3b8',         // Snowball / snowman body
+            heart: '#e11d48'         // Tiny heart emote
+        };
+    }
+
+    function drawPx(ctx, x, y, color, wCells = 1, hCells = 1) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), wCells * CELL, hCells * CELL);
+    }
+
+    function drawPixelNpc(ctx, x, feetY, npc, pal, t) {
+        // 5x6 grid = 10x12 CSS px (fits cleanly inside 12-16px top margin!)
+        const dir = npc.dir >= 0 ? 1 : -1;
+        const hop = npc.hop > 0 ? Math.round(Math.sin(npc.hop * Math.PI) * 3) : 0;
+        const topY = Math.max(0, Math.round(feetY - 6 * CELL - hop));
+        const ox = Math.round(x - 2.5 * CELL);
+        const stepFrame = npc.state === 'walk' ? (Math.floor(t * 7 + npc.seed) % 2) : 0;
+
+        // Row 0: Beanie / Hat (3px wide)
+        drawPx(ctx, ox + CELL, topY, npc.role === 'spotter' ? pal.scarf : pal.mid, 3, 1);
+        // Row 1: Head (3px wide)
+        drawPx(ctx, ox + CELL, topY + CELL, pal.ink, 3, 1);
+        // Eye dot facing direction
+        drawPx(ctx, ox + (dir > 0 ? 3 : 1) * CELL, topY + CELL, pal.win, 1, 1);
+        // Row 2: Scarf (3px wide + fluttering tail behind!)
+        drawPx(ctx, ox + CELL, topY + 2 * CELL, npc.hasScarf ? pal.scarf : pal.mid, 3, 1);
+        if (npc.hasScarf) {
+            const tailCol = dir > 0 ? 0 : 4;
+            drawPx(ctx, ox + tailCol * CELL, topY + 2 * CELL, pal.scarf, 1, 1);
+        }
+        // Row 3-4: Coat / Torso
+        drawPx(ctx, ox + CELL, topY + 3 * CELL, pal.mid, 3, 2);
+
+        // Arms / Camera / Wave
+        if (npc.state === 'snap') {
+            // Holding tiny camera forward
+            const camCol = dir > 0 ? 4 : 0;
+            drawPx(ctx, ox + camCol * CELL, topY + 2 * CELL, pal.dim, 1, 2);
+        } else if (npc.state === 'wave') {
+            const waveUp = Math.floor(t * 10) % 2 === 0;
+            const armCol = dir > 0 ? 4 : 0;
+            drawPx(ctx, ox + armCol * CELL, topY + (waveUp ? 1 : 2) * CELL, pal.ink, 1, 1);
+        } else if (npc.state === 'throw') {
+            const armCol = dir > 0 ? 4 : 0;
+            drawPx(ctx, ox + armCol * CELL, topY + 2 * CELL, pal.snow, 1, 1);
+        }
+
+        // Row 5: Animated legs
+        if (stepFrame === 0) {
+            drawPx(ctx, ox + CELL, topY + 5 * CELL, pal.dim, 1, 1);
+            drawPx(ctx, ox + 3 * CELL, topY + 5 * CELL, pal.dim, 1, 1);
+        } else {
+            drawPx(ctx, ox + 2 * CELL, topY + 5 * CELL, pal.dim, 1, 1);
+            drawPx(ctx, ox + (dir > 0 ? 4 : 0) * CELL, topY + 5 * CELL, pal.dim, 1, 1);
+        }
+
+        // Emote indicator beside head (drawn to the side so it never clips off top of viewport)
+        if (npc.emote && npc.emoteTimer > 0) {
+            const ex = ox + (dir > 0 ? 5 : -2) * CELL;
+            const ey = Math.max(1, topY);
+            if (npc.emote === 'heart') {
+                drawPx(ctx, ex, ey, pal.heart, 1, 1);
+                drawPx(ctx, ex + 2 * CELL, ey, pal.heart, 1, 1);
+                drawPx(ctx, ex, ey + CELL, pal.heart, 3, 1);
+                drawPx(ctx, ex + CELL, ey + 2 * CELL, pal.heart, 1, 1);
+            } else if (npc.emote === 'cam') {
+                drawPx(ctx, ex, ey + CELL, pal.light, 2, 1);
+                drawPx(ctx, ex + CELL, ey, pal.flash, 1, 1);
+            }
+        }
+    }
+
+    function drawPixelSnowman(ctx, x, feetY, pal) {
+        // 3x5 grid = 6x10 CSS px
+        const topY = Math.max(0, Math.round(feetY - 5 * CELL));
+        const ox = Math.round(x - 1.5 * CELL);
+        // Tiny top hat
+        drawPx(ctx, ox + CELL, topY, pal.ink, 1, 1);
+        // Head
+        drawPx(ctx, ox + CELL, topY + CELL, pal.snow, 1, 1);
+        // Red scarf
+        drawPx(ctx, ox, topY + 2 * CELL, pal.scarf, 3, 1);
+        // Round snow body
+        drawPx(ctx, ox, topY + 3 * CELL, pal.snow, 3, 2);
+        // Charcoal button
+        drawPx(ctx, ox + CELL, topY + 3 * CELL, pal.ink, 1, 1);
+    }
+
+    function drawPixelBus(ctx, bus, pal, t) {
+        // 11x6 grid = 22x12 CSS px
+        const dir = bus.dir >= 0 ? 1 : -1;
+        const topY = Math.max(0, Math.round(bus.y - 6 * CELL));
+        const ox = Math.round(bus.x - 5.5 * CELL);
+        const bounce = bus.state === 'drive' ? (Math.floor(t * 14) % 2 === 0 ? 0 : 1) : 0;
+        const by = Math.max(0, topY - bounce);
+
+        // Row 0: Roof (9px centered)
+        drawPx(ctx, ox + CELL, by, pal.ink, 9, 1);
+        // Row 1-2: Upper body + windows
+        drawPx(ctx, ox, by + CELL, pal.ink, 11, 2);
+        // 3 crisp passenger windows + windshield
+        for (let wIdx = 0; wIdx < 4; wIdx++) {
+            const wx = ox + (1 + wIdx * 2) * CELL + (wIdx === 3 && dir > 0 ? CELL : 0);
+            if (wx < ox + 10 * CELL) drawPx(ctx, wx, by + CELL, pal.win, 1, 2);
+        }
+        // Row 3-4: Lower body with subtle VNBA bus-blue stripe!
+        drawPx(ctx, ox, by + 3 * CELL, pal.bus, 11, 1);
+        drawPx(ctx, ox, by + 4 * CELL, pal.mid, 11, 1);
+        // Glowing amber headlight + subtle beam in front
+        const headCol = dir > 0 ? 10 : 0;
+        drawPx(ctx, ox + headCol * CELL, by + 4 * CELL, pal.light, 1, 1);
+        ctx.fillStyle = pal.light;
+        ctx.globalAlpha = 0.28;
+        ctx.fillRect(Math.round(ox + (dir > 0 ? 11 : -2) * CELL), Math.round(by + 3.5 * CELL), 2 * CELL, 2 * CELL);
+        ctx.globalAlpha = 1;
+        // Tail red light
+        const tailCol = dir > 0 ? 0 : 10;
+        drawPx(ctx, ox + tailCol * CELL, by + 4 * CELL, pal.scarf, 1, 1);
+        // Row 5: Two wheels
+        drawPx(ctx, ox + 2 * CELL, by + 5 * CELL, pal.ink, 2, 1);
+        drawPx(ctx, ox + 7 * CELL, by + 5 * CELL, pal.ink, 2, 1);
+    }
+
+    function syncPixelWorldEntities(boxes) {
+        const w = state.world;
+        const key = boxes.map(b => `${b.id}:${Math.round(b.width / 24)}`).join('|');
+        if (w.boxKeys === key && w.npcs.length > 0) return;
+        w.boxKeys = key;
+
+        // Keep NPCs whose boxes still exist & are wide enough, spawn new ones on widest available boxes
+        const validBoxes = boxes.filter(b => b.width >= 72);
+        const validIds = new Set(validBoxes.map(b => b.id));
+        w.npcs = w.npcs.filter(n => validIds.has(n.boxId));
+        w.snowmen.forEach((_, bid) => { if (!validIds.has(bid)) w.snowmen.delete(bid); });
+
+        if (validBoxes.length === 0) return;
+        const sorted = validBoxes.slice().sort((a, b) => b.width - a.width);
+        const mainBox = sorted[0];
+
+        // Place a tiny snowman near the right edge of the widest surface (>= 160px)
+        if (mainBox.width >= 160 && !w.snowmen.has(mainBox.id)) {
+            w.snowmen.set(mainBox.id, { localX: mainBox.width - 22 });
+        }
+
+        const countOnMain = w.npcs.filter(n => n.boxId === mainBox.id).length;
+        const desiredOnMain = mainBox.width >= 150 ? 2 : 1;
+        for (let i = countOnMain; i < desiredOnMain; i++) {
+            const isSpotter = (i === 0);
+            const startX = mainBox.width * (i === 0 ? 0.25 : 0.68);
+            w.npcs.push({
+                id: Math.random().toString(36).slice(2, 7),
+                boxId: mainBox.id,
+                localX: Math.max(16, Math.min(mainBox.width - 16, startX)),
+                dir: i === 0 ? 1 : -1,
+                speed: 14 + Math.random() * 8,
+                role: isSpotter ? 'spotter' : 'friend',
+                hasScarf: isSpotter || Math.random() < 0.5,
+                state: 'walk',
+                timer: 2 + Math.random() * 3,
+                interactCd: 3 + Math.random() * 3,
+                emote: null,
+                emoteTimer: 0,
+                hop: 0,
+                seed: Math.random() * 10
+            });
+        }
+    }
+
+    function updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB) {
+        syncPixelWorldEntities(boxes);
+        const w = state.world;
+        const pal = getPixelPalette(dark);
+
+        // 1. Update & draw tiny snowmen
+        w.snowmen.forEach((sm, boxId) => {
+            const box = boxById.get(boxId);
+            if (!box || box.width < 150) return;
+            const lx = Math.max(18, Math.min(box.width - 18, sm.localX));
+            const sy = getSurfaceY(box, lx);
+            drawPixelSnowman(ctx, box.rawLeft + lx, sy, pal);
+        });
+
+        // 2. Mini Pixel Bus spawning & movement on widest visible box (>= 140px)
+        const busBox = boxes.filter(b => b.width >= 140).sort((a, b) => b.width - a.width)[0] || null;
+        if (!w.bus && busBox) {
+            w.busCooldown -= dt;
+            if (w.busCooldown <= 0) {
+                const dir = Math.random() < 0.5 ? 1 : -1;
+                w.bus = {
+                    boxId: busBox.id,
+                    localX: dir > 0 ? 14 : (busBox.width - 14),
+                    dir,
+                    speed: 34 + Math.random() * 10,
+                    state: 'drive',
+                    stopTimer: 0,
+                    hasStopped: false,
+                    x: 0,
+                    y: 0
+                };
+            }
+        }
+        if (w.bus) {
+            const box = boxById.get(w.bus.boxId);
+            if (!box || box.width < 120) {
+                w.bus = null;
+                w.busCooldown = 6;
+            } else {
+                const b = w.bus;
+                if (b.state === 'stop') {
+                    b.stopTimer -= dt;
+                    if (b.stopTimer <= 0) b.state = 'drive';
+                } else {
+                    b.localX += b.dir * b.speed * dt;
+                    // Pause briefly near the middle once per trip (like a bus stop!)
+                    if (!b.hasStopped && Math.abs(b.localX - box.width * 0.5) < 6) {
+                        b.hasStopped = true;
+                        b.state = 'stop';
+                        b.stopTimer = 1.4;
+                    }
+                    // Tiny snow/exhaust puff behind the bus
+                    if (Math.random() < dt * 7) {
+                        state.shedFlakes.push({
+                            x: box.rawLeft + b.localX - b.dir * 12,
+                            y: getSurfaceY(box, b.localX) - 3,
+                            vx: -b.dir * (8 + Math.random() * 10),
+                            vy: -6 - Math.random() * 8,
+                            size: CELL,
+                            alpha: 0.45,
+                            life: 0,
+                            maxLife: 0.45
+                        });
+                    }
+                }
+                b.x = box.rawLeft + b.localX;
+                b.y = getSurfaceY(box, Math.max(8, Math.min(box.width - 8, b.localX)));
+
+                if (b.localX < 8 || b.localX > box.width - 8) {
+                    w.bus = null;
+                    w.busCooldown = 9 + Math.random() * 9;
+                } else {
+                    drawPixelBus(ctx, b, pal, t);
+                }
+            }
+        }
+
+        // 3. Update & draw NPCs + interactions
+        for (let i = 0; i < w.npcs.length; i++) {
+            const npc = w.npcs[i];
+            const box = boxById.get(npc.boxId);
+            if (!box) continue;
+            const minX = 14;
+            const maxX = Math.max(minX + 4, box.width - (w.snowmen.has(box.id) ? 34 : 14));
+            npc.localX = Math.max(minX, Math.min(maxX, npc.localX));
+
+            if (npc.interactCd > 0) npc.interactCd -= dt;
+            if (npc.emoteTimer > 0) {
+                npc.emoteTimer -= dt;
+                if (npc.emoteTimer <= 0) npc.emote = null;
+            }
+            if (npc.hop > 0) {
+                npc.hop = Math.max(0, npc.hop - dt * 2.8);
+            }
+
+            // Spotter spots the Mini Bus!
+            if (npc.role === 'spotter' && w.bus && w.bus.boxId === npc.boxId && npc.interactCd <= 0 && npc.state !== 'snap') {
+                const distBus = w.bus.localX - npc.localX;
+                if (Math.abs(distBus) < 62 && Math.abs(distBus) > 16) {
+                    npc.dir = distBus >= 0 ? 1 : -1;
+                    npc.state = 'snap';
+                    npc.timer = 1.1;
+                    npc.interactCd = 7;
+                    npc.emote = 'cam';
+                    npc.emoteTimer = 1.2;
+                    // Camera flash sparkle!
+                    w.flashes.push({
+                        x: box.rawLeft + npc.localX + npc.dir * 8,
+                        y: Math.max(3, getSurfaceY(box, npc.localX) - 7),
+                        life: 0,
+                        maxLife: 0.28
+                    });
+                }
+            }
+
+            // NPC-to-NPC interactions on the same surface (wave or snowball fight!)
+            if (npc.interactCd <= 0 && (npc.state === 'walk' || npc.state === 'idle')) {
+                for (let j = i + 1; j < w.npcs.length; j++) {
+                    const other = w.npcs[j];
+                    if (other.boxId !== npc.boxId || other.interactCd > 0) continue;
+                    const dx = other.localX - npc.localX;
+                    const absDx = Math.abs(dx);
+                    if (absDx >= 18 && absDx <= 46) {
+                        npc.dir = dx >= 0 ? 1 : -1;
+                        other.dir = -npc.dir;
+                        if (absDx >= 26 && Math.random() < 0.55) {
+                            // Snowball throw!
+                            npc.state = 'throw';
+                            npc.timer = 0.7;
+                            npc.interactCd = 7 + Math.random() * 4;
+                            other.state = 'idle';
+                            other.timer = 1.0;
+                            other.interactCd = 6 + Math.random() * 4;
+                            const startX = box.rawLeft + npc.localX + npc.dir * 5;
+                            const startY = Math.max(4, getSurfaceY(box, npc.localX) - 7);
+                            const targetX = box.rawLeft + other.localX;
+                            const flightT = 0.52;
+                            w.snowballs.push({
+                                x: startX,
+                                y: startY,
+                                vx: (targetX - startX) / flightT,
+                                vy: -52,
+                                targetNpcId: other.id,
+                                life: 0,
+                                maxLife: flightT + 0.15
+                            });
+                        } else {
+                            // Friendly wave + tiny heart!
+                            npc.state = 'wave';
+                            other.state = 'wave';
+                            npc.timer = 1.5;
+                            other.timer = 1.5;
+                            npc.interactCd = 8 + Math.random() * 5;
+                            other.interactCd = 8 + Math.random() * 5;
+                            npc.emote = 'heart';
+                            npc.emoteTimer = 1.4;
+                            npc.hop = 1;
+                            other.hop = 1;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            npc.timer -= dt;
+            if (npc.state === 'walk') {
+                npc.localX += npc.dir * npc.speed * dt;
+                if (npc.localX <= minX) {
+                    npc.localX = minX;
+                    npc.dir = 1;
+                    npc.state = 'idle';
+                    npc.timer = 0.8 + Math.random() * 1.6;
+                } else if (npc.localX >= maxX) {
+                    npc.localX = maxX;
+                    npc.dir = -1;
+                    npc.state = 'idle';
+                    npc.timer = 0.8 + Math.random() * 1.6;
+                } else if (npc.timer <= 0) {
+                    npc.state = 'idle';
+                    npc.timer = 1.0 + Math.random() * 2.2;
+                }
+            } else if (npc.timer <= 0) {
+                npc.state = 'walk';
+                if (Math.random() < 0.35) npc.dir = -npc.dir;
+                npc.timer = 2.0 + Math.random() * 3.5;
+            }
+
+            const feetY = getSurfaceY(box, npc.localX);
+            drawPixelNpc(ctx, box.rawLeft + npc.localX, feetY, npc, pal, t);
+        }
+
+        // 4. Update & draw flying snowballs
+        for (let i = w.snowballs.length - 1; i >= 0; i--) {
+            const sb = w.snowballs[i];
+            sb.life += dt;
+            sb.vy += 200 * dt;
+            sb.x += sb.vx * dt;
+            sb.y += sb.vy * dt;
+            drawPx(ctx, sb.x, sb.y, pal.snow, 1, 1);
+
+            if (sb.life >= sb.maxLife || sb.y > HEADER_H) {
+                // Burst into tiny snow particles + target NPC hops!
+                const targetNpc = w.npcs.find(n => n.id === sb.targetNpcId);
+                if (targetNpc) targetNpc.hop = 1;
+                for (let k = 0; k < 4; k++) {
+                    state.shedFlakes.push({
+                        x: sb.x,
+                        y: sb.y,
+                        vx: (Math.random() - 0.5) * 32,
+                        vy: -15 - Math.random() * 24,
+                        size: CELL,
+                        alpha: 0.85,
+                        life: 0,
+                        maxLife: 0.4
+                    });
+                }
+                w.snowballs.splice(i, 1);
+            }
+        }
+
+        // 5. Draw camera flashes (crisp pixel cross sparkle!)
+        for (let i = w.flashes.length - 1; i >= 0; i--) {
+            const fl = w.flashes[i];
+            fl.life += dt;
+            const prog = fl.life / fl.maxLife;
+            if (prog >= 1) {
+                w.flashes.splice(i, 1);
+                continue;
+            }
+            ctx.globalAlpha = Math.max(0, 1 - prog);
+            drawPx(ctx, fl.x, fl.y, pal.flash, 1, 1);
+            drawPx(ctx, fl.x - CELL, fl.y, pal.light, 1, 1);
+            drawPx(ctx, fl.x + CELL, fl.y, pal.light, 1, 1);
+            drawPx(ctx, fl.x, fl.y - CELL, pal.light, 1, 1);
+            drawPx(ctx, fl.x, fl.y + CELL, pal.light, 1, 1);
+            ctx.globalAlpha = 1;
         }
     }
 
