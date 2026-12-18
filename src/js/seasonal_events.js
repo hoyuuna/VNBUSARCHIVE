@@ -57,12 +57,6 @@
         return null;
     }
 
-    const EXTRA_BETA_SEASONS = new Set(['halloween', 'valentine', 'birthday', 'womensday']);
-
-    function isExtraSeasonAllowed() {
-        return Boolean(_previewSeason || (window.app && window.app.beta && window.app.beta.has && window.app.beta.has('seasonal_extra_events')));
-    }
-
     function detectAutoSeason() {
         const nowDate = new Date();
         const vn = getVnDate();
@@ -70,13 +64,12 @@
         const m = vn.getUTCMonth() + 1; // 1..12
         const d = vn.getUTCDate();
         const todayUtc = Date.UTC(y, m - 1, d);
-        const allowExtra = isExtraSeasonAllowed();
 
         // 1. December (Christmas)
         if (m === 12) return 'xmas';
 
         // 2. Sinh nhật VNBUSARCHIVE (06/01)
-        if (allowExtra && m === 1 && d === 6) return 'birthday';
+        if (m === 1 && d === 6) return 'birthday';
 
         // 3. Tết Nguyên Đán (23 tháng Chạp -> Mùng 7 Tết Âm lịch — prioritized over Valentine if overlapping!)
         const tetRef = TET_DAY1[y];
@@ -92,10 +85,10 @@
         }
 
         // 4. Valentine (14/02)
-        if (allowExtra && m === 2 && d === 14) return 'valentine';
+        if (m === 2 && d === 14) return 'valentine';
 
         // 5. Quốc tế Phụ nữ (08/03) & Phụ nữ Việt Nam (20/10)
-        if (allowExtra && ((m === 3 && d === 8) || (m === 10 && d === 20))) return 'womensday';
+        if ((m === 3 && d === 8) || (m === 10 && d === 20)) return 'womensday';
 
         // 6. Tết Trung Thu (10/8 -> 15/8 Âm lịch)
         const maRef = MIDAUTUMN_DAY[y];
@@ -115,7 +108,7 @@
         if ((m === 8 && d >= 30) || (m === 9 && d <= 3)) return 'national';
 
         // 8. Halloween (30/10 -> 31/10)
-        if (allowExtra && m === 10 && (d === 30 || d === 31)) return 'halloween';
+        if (m === 10 && (d === 30 || d === 31)) return 'halloween';
 
         return null;
     }
