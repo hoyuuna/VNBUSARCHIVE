@@ -122,6 +122,10 @@
                 transform-origin: bottom center;
                 animation: vnbaRecapBarRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--bar-delay, 0.4s) both;
             }
+            #${ROOT_ID} .recap-hbar {
+                transform-origin: left center;
+                animation: vnbaRecapLineDraw 1.05s cubic-bezier(0.16, 1, 0.3, 1) var(--bar-delay, 0.35s) both;
+            }
             #${ROOT_ID} .recap-bar-fill.is-running {
                 animation: vnbaRecapProgress ${AUTO_ADVANCE_MS}ms linear forwards;
             }
@@ -183,27 +187,49 @@
             if (stats.commentsWritten >= 10) {
                 return { title: 'Cây Bình Luận Sôi Nổi', desc: 'Luôn góp tiếng nói và tiếp lửa cho các tác giả trên VNBUSARCHIVE.' };
             }
+            if (stats.likesGiven >= 20) {
+                return { title: 'Người Ủng Hộ Nhiệt Thành', desc: 'Không bỏ lỡ khung hình đẹp nào và luôn cổ vũ hết mình cho cộng đồng.' };
+            }
             return { title: 'Hành Khách Đồng Hành', desc: 'Cùng dõi theo từng chuyến xe và ủng hộ cộng đồng suốt năm qua.' };
         }
         const topOpLower = (stats.topOperator?.name || '').toLowerCase();
         const topModelLower = (stats.topModel?.name || '').toLowerCase();
+
+        if (stats.totalPhotos >= 150) {
+            return { title: 'Nhà Lưu Trữ Huyền Thoại', desc: 'Đóng góp kho tư liệu khổng lồ cho cộng đồng yêu xe buýt Việt Nam.' };
+        }
+        if (stats.firstSpotCount >= 10 && stats.uniquePlatesCount > 0 && (stats.firstSpotCount / stats.uniquePlatesCount) >= 0.4) {
+            return { title: 'Người Tiên Phong', desc: 'Chuyên gia săn xe mới — luôn là người đầu tiên đưa những biển số mới lên bản đồ VNBA.' };
+        }
+        if (stats.uniqueCitiesCount >= 4) {
+            return { title: 'Lữ Khách Xuyên Việt', desc: `Dấu chân và ống kính của bạn đã in khắp ${stats.uniqueCitiesCount} tỉnh thành trong năm qua.` };
+        }
+        if (stats.borrowedCount >= 5) {
+            return { title: 'Thợ Săn Tăng Cường', desc: 'Có duyên đặc biệt với những chuyến xe mượn tuyến hiếm gặp trên phố.' };
+        }
+        if (stats.docCount >= 5 && (stats.docCount / stats.totalPhotos) >= 0.25) {
+            return { title: 'Nhà Sử Học Tư Liệu', desc: 'Lưu giữ những khung hình tư liệu quý giá của giao thông công cộng Việt Nam.' };
+        }
         if (topOpLower.includes('vinbus') || topOpLower.includes('điện') || topModelLower.includes('ev') || topModelLower.includes('vinfast') || topModelLower.includes('kimlong')) {
             return { title: 'Thợ Săn Xe Điện', desc: 'Đón đầu làn sóng giao thông xanh trên mọi cung đường.' };
         }
         if (topOpLower.includes('hà nội') || topOpLower.includes('transerco') || topOpLower.includes('hanoibus')) {
             return { title: 'Tín Đồ Hanoibus', desc: 'Gắn bó mật thiết cùng những chuyến xe mang cánh chim Hà Nội.' };
         }
+        if (topOpLower.includes('futa') || topOpLower.includes('phương trang') || topOpLower.includes('samco') || topOpLower.includes('bảo yến') || topOpLower.includes('sài gòn') || topOpLower.includes('tp.hcm') || topOpLower.includes('hcm')) {
+            return { title: 'Tín Đồ Xe Buýt Phương Nam', desc: 'Sôi nổi cùng nhịp sống và những tuyến xe buýt đặc trưng của miền Nam.' };
+        }
         if (topModelLower.includes('thaco')) {
             return { title: 'Chiến Thần Thaco', desc: 'Ống kính luôn ưu ái những chiếc Thaco lăn bánh khắp phố phường.' };
-        }
-        if (stats.totalPhotos >= 100) {
-            return { title: 'Nhà Lưu Trữ Huyền Thoại', desc: 'Đóng góp kho tư liệu khổng lồ cho cộng đồng yêu xe buýt Việt Nam.' };
         }
         if (stats.totalPhotos >= 30) {
             return { title: 'Tay Máy Bền Bỉ', desc: 'Không ngại nắng mưa, kiên trì ghi lại từng khoảnh khắc đẹp trên đường phố.' };
         }
         if (stats.totalViews >= 5000) {
             return { title: 'Tác Giả Triệu View', desc: 'Những góc máy của bạn luôn thu hút sự chú ý lớn từ cộng đồng.' };
+        }
+        if (stats.totalPhotos >= 5 && stats.weekendPct >= 55) {
+            return { title: 'Cú Săn Cuối Tuần', desc: 'Cuối tuần nào cũng xách máy ra đường ghi lại những chuyến xe đẹp nhất.' };
         }
         return { title: 'Người Ghi Sử Đường Phố', desc: 'Mỗi bức ảnh là một dấu mốc đáng nhớ trong kho lưu trữ VNBUSARCHIVE.' };
     }
@@ -217,7 +243,7 @@
 
         const { data: photos, error: pErr } = await window.sb
             .from('photos')
-            .select('id, url, views, license_plate, operator, route_no, location, camera_model, taken_at, created_at, vehicles(model)')
+            .select('id, url, views, license_plate, operator, type, route_no, borrowed_route, location, camera_model, taken_at, created_at, is_documentary, vehicles(model)')
             .eq('uploader_id', userId)
             .eq('status', 'approved')
             .gte('created_at', startIso)
@@ -228,6 +254,7 @@
 
         const list = Array.isArray(photos) ? photos : [];
         const photoIds = list.map(p => p.id);
+        const uniquePlatesAll = [...new Set(list.map(p => (p.license_plate || '').trim()).filter(Boolean))];
 
         const likesByPhoto = {};
         let totalLikesReceived = 0;
@@ -241,10 +268,33 @@
             commentChunks.push(window.sb.from('photo_comments').select('id', { count: 'exact', head: true }).in('photo_id', chunk));
         }
 
-        const [likeResArr, commentResArr, givenLikesRes, writtenCommentsRes] = await Promise.all([
+        // First-spot lookup (capped to 400 plates in 5 parallel chunks so it's always snappy)
+        const firstSpotChunks = [];
+        const platesToCheck = uniquePlatesAll.slice(0, 400);
+        for (let i = 0; i < platesToCheck.length; i += 80) {
+            const chunk = platesToCheck.slice(i, i + 80);
+            firstSpotChunks.push(
+                window.sb
+                    .from('photos')
+                    .select('license_plate, uploader_id, created_at')
+                    .eq('status', 'approved')
+                    .in('license_plate', chunk)
+                    .order('created_at', { ascending: true })
+                    .limit(2000)
+            );
+        }
+
+        const [likeResArr, commentResArr, firstSpotResArr, givenLikesDetailRes, writtenCommentsRes] = await Promise.all([
             Promise.all(likeChunks),
             Promise.all(commentChunks),
-            window.sb.from('photo_likes').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', startIso).lte('created_at', endIso),
+            Promise.all(firstSpotChunks),
+            window.sb
+                .from('photo_likes')
+                .select('photo_id, photos!inner(uploader_id, profiles!inner(id, username, avatar_url))', { count: 'exact' })
+                .eq('user_id', userId)
+                .gte('created_at', startIso)
+                .lte('created_at', endIso)
+                .limit(1000),
             window.sb.from('photo_comments').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', startIso).lte('created_at', endIso)
         ]);
 
@@ -258,25 +308,75 @@
             totalCommentsReceived += Number(r.count) || 0;
         });
 
+        // Compute First Spotting (vehicles where user's approved photo is the earliest ever on VNBA)
+        const earliestByPlate = {};
+        firstSpotResArr.forEach(r => {
+            (r.data || []).forEach(row => {
+                const pl = (row.license_plate || '').trim();
+                if (!pl) return;
+                if (!earliestByPlate[pl] || (row.created_at && row.created_at < earliestByPlate[pl].created_at)) {
+                    earliestByPlate[pl] = row;
+                }
+            });
+        });
+        const firstSpottedPlates = [];
+        Object.entries(earliestByPlate).forEach(([pl, row]) => {
+            if (row.uploader_id === userId) firstSpottedPlates.push(pl);
+        });
+
+        // Compute Top Liked Authors (excluding self-likes)
+        const likedAuthorMap = {};
+        (givenLikesDetailRes?.data || []).forEach(row => {
+            const prof = row.photos?.profiles;
+            const authorId = prof?.id || row.photos?.uploader_id;
+            if (!authorId || authorId === userId) return;
+            if (!likedAuthorMap[authorId]) {
+                likedAuthorMap[authorId] = {
+                    id: authorId,
+                    username: prof?.username || 'Thành viên',
+                    avatarUrl: prof?.avatar_url || '',
+                    count: 0
+                };
+            }
+            likedAuthorMap[authorId].count++;
+        });
+        const topLikedAuthors = Object.values(likedAuthorMap)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 3);
+
         let totalViews = 0;
+        let borrowedCount = 0;
+        let docCount = 0;
         const routeFreq = {}, routePhoto = {};
         const opFreq = {}, opPhoto = {};
         const plateFreq = {}, platePhoto = {};
         const modelFreq = {}, modelPhoto = {};
         const monthCounts = Array(12).fill(0);
+        const weekdayCounts = Array(7).fill(0); // 0=CN, 1=T2 ... 6=T7
+        const dayFreq = {};
         const camFreq = {};
         const cityFreq = {};
         let topPhoto = null;
+        let firstPhoto = null;
+        let lastPhoto = null;
 
         list.forEach(p => {
             const v = Number(p.views) || 0;
             const l = likesByPhoto[p.id] || 0;
             totalViews += v;
             const validUrl = (p.url && /^https?:\/\//i.test(p.url)) ? p.url : null;
+            const enriched = { ...p, views: v, likes: l, validUrl };
+
+            if (!lastPhoto && validUrl) lastPhoto = enriched;
+            if (validUrl) firstPhoto = enriched;
 
             if (!topPhoto || v > topPhoto.views || (v === topPhoto.views && l > topPhoto.likes)) {
-                topPhoto = { ...p, views: v, likes: l, validUrl };
+                topPhoto = enriched;
             }
+
+            const br = (p.borrowed_route || '').trim();
+            if (br && br !== '---' && br.toLowerCase() !== 'n/a') borrowedCount++;
+            if (p.is_documentary === true) docCount++;
 
             const r = (p.route_no || '').trim();
             if (r && r !== '---' && r !== 'N/A' && r !== 'Dừng hoạt động') {
@@ -303,8 +403,22 @@
             }
 
             if (p.created_at) {
-                const mIdx = new Date(p.created_at).getMonth();
+                const vnTs = new Date(new Date(p.created_at).getTime() + 7 * 3600000);
+                const mIdx = vnTs.getUTCMonth();
                 if (mIdx >= 0 && mIdx < 12) monthCounts[mIdx]++;
+            }
+
+            const dateRef = p.taken_at || p.created_at;
+            if (dateRef) {
+                const vnD = new Date(new Date(dateRef).getTime() + 7 * 3600000);
+                if (!isNaN(vnD.getTime())) {
+                    weekdayCounts[vnD.getUTCDay()]++;
+                    const dd = String(vnD.getUTCDate()).padStart(2, '0');
+                    const mm = String(vnD.getUTCMonth() + 1).padStart(2, '0');
+                    const yyyy = vnD.getUTCFullYear();
+                    const key = `${dd}/${mm}/${yyyy}`;
+                    dayFreq[key] = (dayFreq[key] || 0) + 1;
+                }
             }
 
             const cam = (p.camera_model || '').trim();
@@ -316,27 +430,47 @@
             if (city) cityFreq[city] = (cityFreq[city] || 0) + 1;
         });
 
-        const getTopEntry = (freqMap, photoMap) => {
-            const entries = Object.entries(freqMap).sort((a, b) => b[1] - a[1]);
-            if (entries.length === 0) return null;
-            const [name, count] = entries[0];
-            return { name, count, photoUrl: photoMap ? (photoMap[name] || null) : null };
+        const getTopEntries = (freqMap, photoMap, limit = 5) => {
+            return Object.entries(freqMap)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, limit)
+                .map(([name, count]) => ({ name, count, photoUrl: photoMap ? (photoMap[name] || null) : null }));
         };
 
-        const topRoute = getTopEntry(routeFreq, routePhoto);
-        const topOperator = getTopEntry(opFreq, opPhoto);
-        const topPlateRaw = getTopEntry(plateFreq, platePhoto);
+        const topRoutes = getTopEntries(routeFreq, routePhoto, 5);
+        const topRoute = topRoutes[0] || null;
+        const topOperators = getTopEntries(opFreq, opPhoto, 3);
+        const topOperator = topOperators[0] || null;
+        const topPlateRaw = getTopEntries(plateFreq, platePhoto, 1)[0] || null;
         const topPlate = topPlateRaw ? {
             ...topPlateRaw,
             display: app.utils?.displayPlate ? app.utils.displayPlate(topPlateRaw.name) : topPlateRaw.name
         } : null;
-        const topModel = getTopEntry(modelFreq, modelPhoto);
+        const topModels = getTopEntries(modelFreq, modelPhoto, 3);
+        const topModel = topModels[0] || null;
+
         const maxMonthCount = Math.max(...monthCounts);
         const busiestMonthIdx = maxMonthCount > 0 ? monthCounts.indexOf(maxMonthCount) : -1;
         const busiestMonth = busiestMonthIdx >= 0 ? { month: busiestMonthIdx + 1, count: maxMonthCount } : null;
-        const topCamera = getTopEntry(camFreq, null);
-        const topCity = getTopEntry(cityFreq, null);
+
+        const topCameras = getTopEntries(camFreq, null, 4);
+        const topCamera = topCameras[0] || null;
+        const topCities = getTopEntries(cityFreq, null, 3);
+        const topCity = topCities[0] || null;
+        const uniqueCitiesCount = Object.keys(cityFreq).length;
         const uniquePlatesCount = Object.keys(plateFreq).length;
+
+        const dayEntries = Object.entries(dayFreq).sort((a, b) => b[1] - a[1]);
+        const busiestDay = dayEntries.length > 0 ? { dateStr: dayEntries[0][0], count: dayEntries[0][1] } : null;
+        const uniqueDaysCount = dayEntries.length;
+
+        const totalWd = weekdayCounts.reduce((a, b) => a + b, 0);
+        const weekendCount = weekdayCounts[0] + weekdayCounts[6];
+        const weekendPct = totalWd > 0 ? Math.round((weekendCount / totalWd) * 100) : 0;
+        const wdLabels = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+        const maxWd = Math.max(...weekdayCounts);
+        const peakWeekdayIdx = maxWd > 0 ? weekdayCounts.indexOf(maxWd) : -1;
+        const peakWeekday = peakWeekdayIdx >= 0 ? { label: wdLabels[peakWeekdayIdx], count: maxWd } : null;
 
         const stats = {
             year,
@@ -347,20 +481,38 @@
             userId,
             totalPhotos: list.length,
             uniquePlatesCount,
+            uniqueCitiesCount,
+            uniqueDaysCount,
             totalViews,
             totalLikesReceived,
             totalCommentsReceived,
-            likesGiven: Number(givenLikesRes?.count) || 0,
+            likesGiven: Number(givenLikesDetailRes?.count) || 0,
             commentsWritten: Number(writtenCommentsRes?.count) || 0,
             topRoute,
+            topRoutes,
             topOperator,
+            topOperators,
             topPlate,
             topModel,
+            topModels,
             topPhoto,
+            firstPhoto,
+            lastPhoto,
+            firstSpotCount: firstSpottedPlates.length,
+            firstSpottedSample: firstSpottedPlates.slice(0, 4).map(pl => app.utils?.displayPlate ? app.utils.displayPlate(pl) : pl),
+            borrowedCount,
+            docCount,
             monthCounts,
             busiestMonth,
+            weekdayCounts,
+            weekendPct,
+            peakWeekday,
+            busiestDay,
             topCamera,
-            topCity
+            topCameras,
+            topCity,
+            topCities,
+            topLikedAuthors
         };
         stats.persona = computePersona(stats);
         return stats;
@@ -393,6 +545,18 @@
         const slides = [];
         const heroBg = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'full') : '';
         const avatarSrc = d.avatarUrl ? proxied(d.avatarUrl.replace(/"/g, ''), 'avatar') : 'https://files.catbox.moe/zzh1q1.png';
+        let stationNum = 0;
+        const nextStation = (label) => {
+            stationNum++;
+            return `Trạm ${String(stationNum).padStart(2, '0')} · ${label}`;
+        };
+        const fmtShortDate = (iso) => {
+            if (!iso) return '';
+            const dt = new Date(new Date(iso).getTime() + 7 * 3600000);
+            if (isNaN(dt.getTime())) return '';
+            return `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+        };
+        const fmtPlate = (pl) => app.utils?.displayPlate ? app.utils.displayPlate(pl) : (pl || '');
 
         // 1. COVER
         slides.push({
@@ -452,11 +616,11 @@
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
-                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">Trạm 01 · Dấu ấn đóng góp</p>
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">${nextStation('Dấu ấn đóng góp')}</p>
                             <div class="recap-s2">
                                 <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.totalPhotos}">0</div>
                                 <p class="text-lg font-semibold text-white/85 mt-2">bức ảnh đã được lưu trữ</p>
-                                <p class="text-xs text-white/55 mt-1">Ghi lại ${fmtNum(d.uniquePlatesCount)} chiếc xe khác nhau trên khắp nẻo đường.</p>
+                                <p class="text-xs text-white/55 mt-1">Ghi lại ${fmtNum(d.uniquePlatesCount)} chiếc xe khác nhau trong ${fmtNum(d.uniqueDaysCount)} ngày bấm máy.</p>
                             </div>
                         </div>
 
@@ -493,7 +657,7 @@
                 bgMode: 'none',
                 html: `
                     <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
-                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">Trạm 01 · Hành khách năm ${d.year}</p>
+                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation(`Hành khách năm ${d.year}`)}</p>
                         <h3 class="recap-s2 text-3xl font-extrabold text-white tracking-tight leading-tight mb-6">Cảm ơn bạn đã đồng hành cùng VNBUSARCHIVE</h3>
                         <div class="grid grid-cols-2 gap-3 mb-6">
                             <div class="recap-s3 recap-glass rounded-xl p-4">
@@ -511,9 +675,75 @@
             });
         }
 
-        // 3. TOP ROUTE & OPERATOR
+        // 3. FIRST & LAST SHOT OF THE YEAR
+        if (d.totalPhotos >= 2 && d.firstPhoto && d.lastPhoto && d.firstPhoto.id !== d.lastPhoto.id) {
+            const fp = d.firstPhoto;
+            const lp = d.lastPhoto;
+            slides.push({
+                id: 'first-last',
+                bgUrl: proxied(lp.validUrl, 'thumb'),
+                bgMode: 'dark-blur',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-7 text-left">
+                        <div class="recap-s1">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-1">${nextStation('Khởi đầu & Hiện tại')}</p>
+                            <h3 class="text-2xl font-black text-white tracking-tight">Từ chuyến đầu tiên đến mới nhất</h3>
+                        </div>
+
+                        <div class="space-y-3 my-auto py-2">
+                            <div class="recap-s2 rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl">
+                                <div class="relative h-36 bg-zinc-900">
+                                    <img src="${escAttr(proxied(fp.validUrl, 'full'))}" alt="" class="w-full h-full object-cover block">
+                                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-white">Mở bát · ${esc(fmtShortDate(fp.created_at))}</span>
+                                </div>
+                                <div class="px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                                    <span class="font-mono font-bold text-white">${esc(fmtPlate(fp.license_plate))}</span>
+                                    <span class="text-white/60 truncate">${esc(fp.route_no && fp.route_no !== '---' ? `Tuyến ${fp.route_no}` : (fp.operator || ''))}</span>
+                                </div>
+                            </div>
+
+                            <div class="recap-s3 flex items-center justify-center gap-2 text-white/40 text-[10px] font-mono">
+                                <span class="h-[1px] flex-1 bg-white/15"></span>
+                                <span><i class="fa-solid fa-angles-down mr-1"></i>${fmtNum(d.totalPhotos)} khung hình</span>
+                                <span class="h-[1px] flex-1 bg-white/15"></span>
+                            </div>
+
+                            <div class="recap-s4 rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl">
+                                <div class="relative h-36 bg-zinc-900">
+                                    <img src="${escAttr(proxied(lp.validUrl, 'full'))}" alt="" class="w-full h-full object-cover block">
+                                    <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-white text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Gần nhất · ${esc(fmtShortDate(lp.created_at))}</span>
+                                </div>
+                                <div class="px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                                    <span class="font-mono font-bold text-white">${esc(fmtPlate(lp.license_plate))}</span>
+                                    <span class="text-white/60 truncate">${esc(lp.route_no && lp.route_no !== '---' ? `Tuyến ${lp.route_no}` : (lp.operator || ''))}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            });
+        }
+
+        // 4. TOP 5 ROUTES & OPERATOR
         if (d.topRoute || d.topOperator) {
             const routeBg = d.topRoute?.photoUrl ? proxied(d.topRoute.photoUrl, 'full') : heroBg;
+            const maxRouteCnt = d.topRoutes.length > 0 ? Math.max(1, d.topRoutes[0].count) : 1;
+            const routeBarsHtml = d.topRoutes.map((rt, idx) => {
+                const pct = Math.max(12, Math.round((rt.count / maxRouteCnt) * 100));
+                const delay = (0.35 + idx * 0.1).toFixed(2);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(rt.name)}</span>
+                            <span class="font-mono text-[11px] font-bold text-white/80 shrink-0">${fmtNum(rt.count)} ảnh</span>
+                        </div>
+                        <div class="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
+                            <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/45'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
             slides.push({
                 id: 'route',
                 bgUrl: routeBg,
@@ -522,28 +752,32 @@
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
-                                <i class="fa-solid fa-route text-[10px]"></i> Trạm 02 · Tuyến ruột
+                                <i class="fa-solid fa-route text-[10px]"></i> ${nextStation('Tuyến ruột')}
                             </span>
                         </div>
 
-                        <div class="space-y-4">
+                        <div class="space-y-3.5">
                             ${d.topRoute ? `
                                 <div class="recap-s2">
                                     <p class="text-xs font-medium text-white/70 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
-                                    <div class="inline-block px-4 py-2 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
+                                    <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
                                         ${esc(d.topRoute.name)}
                                     </div>
-                                    <p class="text-sm text-white/85 font-semibold mt-3">
-                                        Xuất hiện <span class="font-black text-white" data-countup="${d.topRoute.count}">0</span> lần trong bộ sưu tập năm ${d.year}
-                                    </p>
+                                </div>
+                            ` : ''}
+
+                            ${d.topRoutes.length > 1 ? `
+                                <div class="recap-s3 recap-glass rounded-xl p-3.5 space-y-2.5">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất</p>
+                                    ${routeBarsHtml}
                                 </div>
                             ` : ''}
 
                             ${d.topOperator ? `
-                                <div class="recap-s4 recap-glass rounded-xl p-4">
-                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-1">Đơn vị vận hành gắn bó nhất</p>
-                                    <p class="text-base font-bold text-white leading-snug">${esc(d.topOperator.name)}</p>
-                                    <p class="text-xs text-white/65 mt-1">${fmtNum(d.topOperator.count)} bức ảnh được ghi nhận</p>
+                                <div class="recap-s4 recap-glass rounded-xl px-4 py-3">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Đơn vị vận hành gắn bó nhất</p>
+                                    <p class="text-sm font-bold text-white leading-snug truncate">${esc(d.topOperator.name)}</p>
+                                    <p class="text-[11px] text-white/65 mt-0.5">${fmtNum(d.topOperator.count)} bức ảnh được ghi nhận</p>
                                 </div>
                             ` : ''}
                         </div>
@@ -552,9 +786,26 @@
             });
         }
 
-        // 4. TOP VEHICLE & MODEL
+        // 5. TOP VEHICLE & TOP 3 MODELS
         if (d.topPlate || d.topModel) {
             const plateBg = d.topPlate?.photoUrl ? proxied(d.topPlate.photoUrl, 'full') : heroBg;
+            const maxModCnt = d.topModels.length > 0 ? Math.max(1, d.topModels[0].count) : 1;
+            const modelsHtml = d.topModels.map((md, idx) => {
+                const pct = Math.max(14, Math.round((md.count / maxModCnt) * 100));
+                const delay = (0.45 + idx * 0.12).toFixed(2);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${idx + 1}</span>${esc(md.name)}</span>
+                            <span class="font-mono text-[11px] font-bold text-white/80 shrink-0">${fmtNum(md.count)}</span>
+                        </div>
+                        <div class="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
+                            <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/45'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
             slides.push({
                 id: 'vehicle',
                 bgUrl: plateBg,
@@ -563,28 +814,27 @@
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
-                                <i class="fa-solid fa-bus text-[10px]"></i> Trạm 03 · Chuyến xe có duyên
+                                <i class="fa-solid fa-bus text-[10px]"></i> ${nextStation('Chuyến xe có duyên')}
                             </span>
                         </div>
 
                         <div class="space-y-4">
                             ${d.topPlate ? `
                                 <div class="recap-s2">
-                                    <p class="text-xs font-medium text-white/70 mb-2.5">Chiếc xe lọt vào ống kính nhiều nhất</p>
+                                    <p class="text-xs font-medium text-white/70 mb-2">Chiếc xe lọt vào ống kính nhiều nhất</p>
                                     <div class="recap-plate-badge">
                                         <span class="font-mono font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
                                     </div>
-                                    <p class="text-sm text-white/85 font-semibold mt-3">
+                                    <p class="text-sm text-white/85 font-semibold mt-2.5">
                                         Gặp nhau <span class="font-black text-white" data-countup="${d.topPlate.count}">0</span> lần suốt năm ${d.year}
                                     </p>
                                 </div>
                             ` : ''}
 
-                            ${d.topModel ? `
-                                <div class="recap-s4 recap-glass rounded-xl p-4">
-                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-1">Dòng xe chân ái</p>
-                                    <p class="text-lg font-extrabold text-white leading-snug">${esc(d.topModel.name)}</p>
-                                    <p class="text-xs text-white/65 mt-1">${fmtNum(d.topModel.count)} bức ảnh trong năm</p>
+                            ${d.topModels.length > 0 ? `
+                                <div class="recap-s4 recap-glass rounded-xl p-4 space-y-2.5">
+                                    <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Top dòng xe chân ái</p>
+                                    ${modelsHtml}
                                 </div>
                             ` : ''}
                         </div>
@@ -593,10 +843,131 @@
             });
         }
 
-        // 5. PHOTO OF THE YEAR
+        // 6. FIRST SPOTTING & RARE FINDS
+        if (d.totalPhotos > 0 && (d.firstSpotCount > 0 || d.borrowedCount > 0 || d.docCount > 0)) {
+            slides.push({
+                id: 'rare-finds',
+                bgUrl: heroBg,
+                bgMode: 'dark-blur',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div>
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">${nextStation('Khai phá & Hàng hiếm')}</p>
+                            <div class="recap-s2">
+                                <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.firstSpotCount}">0</div>
+                                <p class="text-lg font-semibold text-white/85 mt-2">chiếc xe do bạn khai phá đầu tiên</p>
+                                <p class="text-xs text-white/55 mt-1">Là người đầu tiên trên toàn VNBUSARCHIVE ghi lại những biển số này.</p>
+                            </div>
+                            ${d.firstSpottedSample.length > 0 ? `
+                                <div class="recap-s3 flex flex-wrap gap-1.5 mt-4">
+                                    ${d.firstSpottedSample.map(pl => `<span class="px-2.5 py-1 rounded-md recap-glass font-mono text-[11px] font-bold text-white">${esc(pl)}</span>`).join('')}
+                                    ${d.firstSpotCount > d.firstSpottedSample.length ? `<span class="px-2.5 py-1 rounded-md bg-white/10 font-mono text-[11px] text-white/70">+${fmtNum(d.firstSpotCount - d.firstSpottedSample.length)} xe nữa</span>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="recap-s4 recap-glass rounded-xl p-4">
+                                <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80 mb-2.5">
+                                    <i class="fa-solid fa-shuffle text-xs"></i>
+                                </div>
+                                <p class="text-2xl font-black text-white tabular-nums" data-countup="${d.borrowedCount}">0</p>
+                                <p class="text-[11px] font-semibold text-white/70 mt-0.5">Xe tăng cường</p>
+                                <p class="text-[10px] text-white/45 mt-0.5">Chạy mượn tuyến</p>
+                            </div>
+                            <div class="recap-s5 recap-glass rounded-xl p-4">
+                                <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80 mb-2.5">
+                                    <i class="fa-solid fa-box-archive text-xs"></i>
+                                </div>
+                                <p class="text-2xl font-black text-white tabular-nums" data-countup="${d.docCount}">0</p>
+                                <p class="text-[11px] font-semibold text-white/70 mt-0.5">Ảnh tư liệu</p>
+                                <p class="text-[10px] text-white/45 mt-0.5">Khoảnh khắc lịch sử</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            });
+        }
+
+        // 7. TERRITORY & SPOTTING HABITS (Cities + Busiest Day + Weekday Chart)
+        if (d.totalPhotos > 0) {
+            const wdOrder = [1, 2, 3, 4, 5, 6, 0]; // T2..T7, CN
+            const wdShort = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+            const maxWd = Math.max(1, ...d.weekdayCounts);
+            const wdBarsHtml = wdOrder.map((wIdx, pos) => {
+                const cnt = d.weekdayCounts[wIdx] || 0;
+                const pct = cnt > 0 ? Math.max(16, Math.round((cnt / maxWd) * 100)) : 6;
+                const isPeak = cnt > 0 && cnt === maxWd;
+                const delay = (0.35 + pos * 0.06).toFixed(2);
+                return `
+                    <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                        <div class="w-full flex-1 flex items-end">
+                            <div class="w-full rounded-t-sm ${isPeak ? 'bg-white' : (cnt > 0 ? 'bg-white/40' : 'bg-white/12')} recap-chart-bar" style="height: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        </div>
+                        <span class="text-[9px] font-mono ${isPeak ? 'text-white font-bold' : 'text-white/45'}">${wdShort[wIdx]}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const habitLine = d.weekendPct >= 50
+                ? `${d.weekendPct}% ảnh được bạn bấm máy vào dịp cuối tuần.`
+                : (d.peakWeekday ? `${d.peakWeekday.label} là ngày bạn hay cầm máy ra đường nhất (${fmtNum(d.peakWeekday.count)} ảnh).` : '');
+
+            slides.push({
+                id: 'habits',
+                bgUrl: heroBg,
+                bgMode: 'dark-blur',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div>
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Địa bàn & Thói quen')}</p>
+                            ${d.uniqueCitiesCount > 0 ? `
+                                <div class="recap-s2">
+                                    <div class="flex items-baseline gap-2.5">
+                                        <span class="text-6xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.uniqueCitiesCount}">0</span>
+                                        <span class="text-lg font-bold text-white/85">tỉnh / thành phố</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5 mt-3">
+                                        ${d.topCities.map((c, idx) => `<span class="px-2.5 py-1 rounded-md recap-glass text-[11px] font-semibold ${idx === 0 ? 'text-white' : 'text-white/75'}"><i class="fa-solid fa-location-dot mr-1 text-white/50"></i>${esc(c.name)} <span class="text-white/45 font-mono">(${fmtNum(c.count)})</span></span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : `
+                                <h3 class="recap-s2 text-3xl font-black text-white tracking-tight">Nhịp độ bấm máy của bạn</h3>
+                            `}
+                        </div>
+
+                        <div class="space-y-3">
+                            ${d.busiestDay ? `
+                                <div class="recap-s3 recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+                                    <div>
+                                        <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Ngày năng suất nhất</p>
+                                        <p class="text-base font-extrabold text-white font-mono mt-0.5">${esc(d.busiestDay.dateStr)}</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-2xl font-black text-white tabular-nums" data-countup="${d.busiestDay.count}">0</span>
+                                        <span class="text-xs text-white/60 block -mt-1">bức ảnh</span>
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div class="recap-s4 recap-glass rounded-xl p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Phân bố theo thứ trong tuần</span>
+                                    <span class="text-[10px] font-mono text-white/75">Cuối tuần ${d.weekendPct}%</span>
+                                </div>
+                                <div class="h-20 flex items-end gap-2">${wdBarsHtml}</div>
+                                ${habitLine ? `<p class="text-[11px] text-white/65 mt-3 leading-relaxed">${esc(habitLine)}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `
+            });
+        }
+
+        // 8. PHOTO OF THE YEAR
         if (d.topPhoto && d.topPhoto.validUrl) {
             const tp = d.topPhoto;
-            const tpPlate = app.utils?.displayPlate ? app.utils.displayPlate(tp.license_plate) : (tp.license_plate || '');
+            const tpPlate = fmtPlate(tp.license_plate);
             const tpImg = proxied(tp.validUrl, 'full');
             const takenStr = tp.taken_at ? new Date(tp.taken_at).toLocaleDateString('vi-VN') : '';
             slides.push({
@@ -605,7 +976,7 @@
                 bgMode: 'dark-blur',
                 html: `
                     <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
-                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-3">Trạm 04 · Khung hình tỏa sáng nhất</p>
+                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-3">${nextStation('Khung hình tỏa sáng nhất')}</p>
                         <div class="recap-scale-in rounded-xl overflow-hidden border border-white/15 bg-black/50 shadow-2xl mb-4">
                             <img src="${escAttr(tpImg)}" alt="" class="w-full aspect-[4/3] object-cover block">
                             <div class="px-3.5 py-2.5 bg-zinc-950/90 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
@@ -632,7 +1003,84 @@
             });
         }
 
-        // 6. YEAR RHYTHM (12-Month Chart) + PERSONA
+        // 9. CAMERA GEAR (only if user used >= 2 distinct cameras)
+        if (d.topCameras.length >= 2) {
+            const totalCamPhotos = d.topCameras.reduce((s, c) => s + c.count, 0) || 1;
+            const camBarsHtml = d.topCameras.map((c, idx) => {
+                const pct = Math.max(8, Math.round((c.count / totalCamPhotos) * 100));
+                const delay = (0.35 + idx * 0.12).toFixed(2);
+                return `
+                    <div class="recap-glass rounded-xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white truncate"><i class="fa-solid fa-camera text-white/50 mr-2"></i>${esc(c.name)}</span>
+                            <span class="font-mono text-xs font-extrabold text-white shrink-0">${pct}%</span>
+                        </div>
+                        <div class="h-1.5 w-full rounded-full bg-white/12 overflow-hidden">
+                            <div class="h-full rounded-full ${idx === 0 ? 'bg-white' : 'bg-white/45'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                        </div>
+                        <p class="text-[10px] text-white/50">${fmtNum(c.count)} bức ảnh trong năm ${d.year}</p>
+                    </div>
+                `;
+            }).join('');
+
+            slides.push({
+                id: 'cameras',
+                bgUrl: heroBg,
+                bgMode: 'dark-blur',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div>
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Kho đồ nghề')}</p>
+                            <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Những người bạn đồng hành qua từng khung hình</h3>
+                        </div>
+                        <div class="recap-s3 space-y-2.5 my-auto py-3">
+                            ${camBarsHtml}
+                        </div>
+                    </div>
+                `
+            });
+        }
+
+        // 10. COMMUNITY BOND — TOP LIKED AUTHORS
+        if (d.topLikedAuthors.length > 0) {
+            const authorsHtml = d.topLikedAuthors.map((au, idx) => {
+                const av = au.avatarUrl ? proxied(au.avatarUrl.replace(/"/g, ''), 'avatar') : 'https://files.catbox.moe/zzh1q1.png';
+                return `
+                    <div class="recap-glass rounded-xl p-3.5 flex items-center gap-3">
+                        <span class="font-mono text-sm font-black ${idx === 0 ? 'text-white' : 'text-white/45'} w-5 text-center shrink-0">#${idx + 1}</span>
+                        <img src="${escAttr(av)}" alt="" class="w-10 h-10 rounded-full object-cover border border-white/20 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-bold text-white truncate">${esc(au.username)}</p>
+                            <p class="text-[11px] text-white/55">Bạn đã thả thích ${fmtNum(au.count)} ảnh</p>
+                        </div>
+                        <i class="fa-solid fa-heart text-xs ${idx === 0 ? 'text-white' : 'text-white/40'} shrink-0"></i>
+                    </div>
+                `;
+            }).join('');
+
+            slides.push({
+                id: 'community',
+                bgUrl: heroBg,
+                bgMode: 'dark-blur',
+                html: `
+                    <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
+                        <div>
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Kết nối cộng đồng')}</p>
+                            <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Những tác giả bạn yêu thích nhất</h3>
+                            <p class="recap-s3 text-xs text-white/65 mt-2">Bạn đã thả ${fmtNum(d.likesGiven)} lượt thích và viết ${fmtNum(d.commentsWritten)} bình luận trong năm ${d.year}.</p>
+                        </div>
+
+                        <div class="recap-s4 space-y-2.5 my-auto py-3">
+                            ${authorsHtml}
+                        </div>
+
+                        <p class="recap-s5 text-[11px] text-white/50 text-center">Mỗi lượt thích là nguồn động lực để các tác giả tiếp tục lên đường.</p>
+                    </div>
+                `
+            });
+        }
+
+        // 11. YEAR RHYTHM (12-Month Chart) + PERSONA
         slides.push({
             id: 'persona',
             bgUrl: heroBg,
@@ -640,7 +1088,7 @@
             html: `
                 <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                     <div>
-                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">Trạm 05 · Danh hiệu ${d.year}</p>
+                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation(`Danh hiệu ${d.year}`)}</p>
                         <h3 class="recap-s2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-[1.12]">${esc(d.persona.title)}</h3>
                         <p class="recap-s3 text-xs sm:text-sm text-white/70 leading-relaxed mt-2.5">${esc(d.persona.desc)}</p>
                     </div>
