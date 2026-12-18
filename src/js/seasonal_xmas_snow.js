@@ -1,38 +1,81 @@
 /**
  * ============================================================================
- * [SEASONAL FEATURE: DECEMBER / CHRISTMAS HEADER PIXEL WORLD]
+ * [SEASONAL FEATURE: VIETNAMESE HOLIDAYS HEADER PIXEL WORLD]
  * ============================================================================
- * Tự động kích hoạt theo lịch Việt Nam (UTC+7): CHỈ hiển thị trong tháng 12.
- * Ngoài tháng 12: không tạo canvas, không chạy vòng lặp, không hiện nút tắt/bật
- * và giữ nguyên logo VNBUSARCHIVE bình thường.
+ * Tự động kích hoạt theo lịch Việt Nam (UTC+7):
+ *   - 'xmas'      : Tháng 12 (01/12 – 31/12) + Easter egg cặp đôi (24/12 – 31/12)
+ *   - 'tet'       : Tết Nguyên Đán (23 tháng Chạp – Mùng 7 Tết Âm lịch)
+ *   - 'midautumn' : Tết Trung Thu (10/8 – 15/8 Âm lịch)
+ *   - 'national'  : Đại lễ 30/4–1/5 (28/4 – 2/5) & Quốc khánh 2/9 (30/8 – 3/9)
+ *
+ * Ngoài các dịp lễ: không tạo canvas, không chạy vòng lặp, không hiện nút tắt/bật.
+ * Xem trước bất kỳ lúc nào qua Console: app.seasonal.preview('tet' | 'midautumn' | 'national' | 'xmas' | 'xmas_love' | null)
  * ============================================================================
  */
 (function () {
     'use strict';
 
-    function isDecemberSeason() {
-        const vnMonth = new Date(Date.now() + 7 * 3600000).getUTCMonth();
-        return vnMonth === 11; // 0-indexed: 11 = December
+    // Exact Gregorian dates for Mùng 1 Tết & Rằm Trung Thu (2025-2032)
+    const TET_DAY1 = {
+        2025: [1, 29], 2026: [2, 17], 2027: [2, 6], 2028: [1, 26],
+        2029: [2, 13], 2030: [2, 3], 2031: [1, 23], 2032: [2, 11]
+    };
+    const MIDAUTUMN_DAY = {
+        2025: [10, 6], 2026: [9, 25], 2027: [9, 15], 2028: [10, 3],
+        2029: [9, 22], 2030: [9, 12], 2031: [10, 1], 2032: [9, 19]
+    };
+
+    let _previewSeason = null; // null | 'xmas' | 'xmas_love' | 'tet' | 'midautumn' | 'national'
+    let _forceLovePreview = false;
+    let _initialized = false;
+
+    function getVnDate() {
+        return new Date(Date.now() + 7 * 3600000);
     }
 
-    let _forceLovePreview = false;
+    function detectAutoSeason() {
+        const vn = getVnDate();
+        const y = vn.getUTCFullYear();
+        const m = vn.getUTCMonth() + 1; // 1..12
+        const d = vn.getUTCDate();
+        const todayUtc = Date.UTC(y, m - 1, d);
+
+        // 1. December (Christmas)
+        if (m === 12) return 'xmas';
+
+        // 2. Tết Nguyên Đán (7 days before Mùng 1 -> 6 days after Mùng 1)
+        const tetRef = TET_DAY1[y];
+        if (tetRef) {
+            const tetUtc = Date.UTC(y, tetRef[0] - 1, tetRef[1]);
+            const diffDays = Math.round((todayUtc - tetUtc) / 86400000);
+            if (diffDays >= -7 && diffDays <= 6) return 'tet';
+        }
+
+        // 3. Tết Trung Thu (5 days before Rằm -> Rằm 15/8)
+        const maRef = MIDAUTUMN_DAY[y];
+        if (maRef) {
+            const maUtc = Date.UTC(y, maRef[0] - 1, maRef[1]);
+            const diffDays = Math.round((todayUtc - maUtc) / 86400000);
+            if (diffDays >= -5 && diffDays <= 0) return 'midautumn';
+        }
+
+        // 4. Đại lễ 30/4 - 1/5 (28/4 -> 2/5) & Quốc khánh 2/9 (30/8 -> 3/9)
+        if ((m === 4 && d >= 28) || (m === 5 && d <= 2)) return 'national';
+        if ((m === 8 && d >= 30) || (m === 9 && d <= 3)) return 'national';
+
+        return null;
+    }
+
+    function getActiveSeason() {
+        if (_previewSeason) return _previewSeason === 'xmas_love' ? 'xmas' : _previewSeason;
+        return detectAutoSeason();
+    }
 
     function isChristmasLoveDays() {
-        if (_forceLovePreview) return true;
-        // Easter egg: Dec 24 (Christmas Eve) -> Dec 31 (Vietnam time UTC+7)
-        const vn = new Date(Date.now() + 7 * 3600000);
+        if (_previewSeason === 'xmas_love' || _forceLovePreview) return true;
+        if (_previewSeason && _previewSeason !== 'xmas') return false;
+        const vn = getVnDate();
         return vn.getUTCMonth() === 11 && vn.getUTCDate() >= 24;
-    }
-
-    if (!isDecemberSeason()) {
-        if (window.app) {
-            window.app.xmasSnow = {
-                toggle: () => {},
-                isEnabled: () => false,
-                isSeasonActive: () => false
-            };
-        }
-        return;
     }
 
     const STORAGE_KEY = 'vnb_xmas_snow_off';
@@ -71,6 +114,8 @@
             snowballs: [],
             flashes: [],
             hearts: [],
+            fireworks: [],
+            fireworkCd: 2.5,
             snowmen: new Map(), // boxId -> { localX }
             boxKeys: ''
         }
@@ -419,32 +464,46 @@
         });
         for (let i = 0; i < emptyPiles.length; i++) state.piles.delete(emptyPiles[i]);
 
-        // 2. Spawn sparse falling flakes
-        if (state.enabled && boxes.length > 0) {
+        // 2. Spawn sparse falling particles (snow for xmas, petals for tet, fireflies for midautumn, confetti for national)
+        const activeSeason = getActiveSeason();
+        if (state.enabled && activeSeason && boxes.length > 0) {
             const maxFlakes = Math.max(10, Math.min(26, Math.floor(w / 62)));
             state.spawnAcc += dt;
-            const spawnInterval = 0.21;
+            const spawnInterval = activeSeason === 'xmas' ? 0.21 : 0.28;
             if (state.spawnAcc >= spawnInterval && state.flakes.length < maxFlakes) {
                 state.spawnAcc = 0;
                 spawnFlake(boxes);
             }
         }
 
-        // Theme-aware monochrome slightly-grayish snow palette
+        // Theme-aware particle palette per season
         const dark = isDarkMode();
         const snowRGB = dark ? '212,212,216' : '148,163,184';
         const deepRGB = dark ? '161,161,170' : '100,116,139';
+        const getFlakeColor = (f, a) => {
+            if (activeSeason === 'tet') {
+                return (f.phase > Math.PI) ? `rgba(250,204,21,${a.toFixed(3)})` : `rgba(244,114,182,${a.toFixed(3)})`;
+            }
+            if (activeSeason === 'midautumn') {
+                const glow = 0.55 + 0.45 * Math.sin(t * 5 + f.phase);
+                return `rgba(250,204,21,${(a * glow).toFixed(3)})`;
+            }
+            if (activeSeason === 'national') {
+                return (f.phase > Math.PI) ? `rgba(239,68,68,${a.toFixed(3)})` : `rgba(250,204,21,${a.toFixed(3)})`;
+            }
+            return `rgba(${snowRGB},${a.toFixed(3)})`;
+        };
 
-        // 3. Update & draw falling snowflakes
+        // 3. Update & draw falling seasonal particles
         for (let i = state.flakes.length - 1; i >= 0; i--) {
             const f = state.flakes[i];
             const driftVx = globalWind + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
             f.x += driftVx * dt;
-            f.y += f.vy * dt;
+            f.y += (activeSeason === 'midautumn' ? (f.vy * 0.45) : f.vy) * dt;
 
-            // Check landing on any floating header container (following rounded corner arc!)
+            // Only accumulate snow piles during Christmas ('xmas')!
             let landed = false;
-            if (state.enabled) {
+            if (state.enabled && activeSeason === 'xmas') {
                 const cx = f.x + f.size * 0.5;
                 const box = findBoxForX(boxes, cx);
                 if (box) {
@@ -479,7 +538,7 @@
                 continue;
             }
 
-            ctx.fillStyle = `rgba(${snowRGB},${a.toFixed(3)})`;
+            ctx.fillStyle = getFlakeColor(f, a);
             ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
         }
 
@@ -496,59 +555,62 @@
                 state.shedFlakes.splice(i, 1);
                 continue;
             }
-            ctx.fillStyle = `rgba(${snowRGB},${a.toFixed(3)})`;
+            ctx.fillStyle = p.color ? p.color : `rgba(${snowRGB},${a.toFixed(3)})`;
+            if (p.color) ctx.globalAlpha = a;
             ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            if (p.color) ctx.globalAlpha = 1;
         }
 
-        // 5. Draw accumulated snow drifts + soaked-in ("ngấm") pixels on container top edge
-        state.piles.forEach((pile) => {
-            pile.forEach((entry, localCol) => {
-                const x = Math.round(entry.lastX);
-                const hCells = Math.floor(entry.height);
-                const topY = Math.round(entry.surfaceY);
+        // 5. Draw accumulated snow drifts + soaked-in ("ngấm") pixels (Christmas only)
+        if (activeSeason === 'xmas') {
+            state.piles.forEach((pile) => {
+                pile.forEach((entry, localCol) => {
+                    const x = Math.round(entry.lastX);
+                    const hCells = Math.floor(entry.height);
+                    const topY = Math.round(entry.surfaceY);
 
-                for (let k = 0; k < hCells; k++) {
-                    const py = topY - (k + 1) * CELL;
-                    const isTop = k === hCells - 1;
-                    const a = isTop ? (dark ? 0.88 : 0.78) : (dark ? 0.72 : 0.62);
-                    ctx.fillStyle = `rgba(${isTop ? snowRGB : deepRGB},${a})`;
-                    ctx.fillRect(x, py, CELL, CELL);
-                }
+                    for (let k = 0; k < hCells; k++) {
+                        const py = topY - (k + 1) * CELL;
+                        const isTop = k === hCells - 1;
+                        const a = isTop ? (dark ? 0.88 : 0.78) : (dark ? 0.72 : 0.62);
+                        ctx.fillStyle = `rgba(${isTop ? snowRGB : deepRGB},${a})`;
+                        ctx.fillRect(x, py, CELL, CELL);
+                    }
 
-                // "Ngấm" (seep/frost creeping 1..6px inside the container's top glass border)
-                if (entry.seep > 0.12) {
-                    const seepDepth = Math.min(3, Math.ceil(entry.seep * 3));
-                    for (let d = 0; d < seepDepth; d++) {
-                        const hash = Math.sin(localCol * 12.9898 + d * 78.233 + entry.seepSeed) * 43758.5453;
-                        const frac = hash - Math.floor(hash);
-                        const threshold = d === 0 ? 0.68 : (d === 1 ? 0.42 : 0.24);
-                        if (frac < threshold * entry.seep) {
-                            const sa = (dark ? 0.22 : 0.20) * (1 - d * 0.28) * entry.seep;
-                            ctx.fillStyle = `rgba(${deepRGB},${sa.toFixed(3)})`;
-                            ctx.fillRect(x, topY + d * CELL, CELL, CELL);
+                    // "Ngấm" (seep/frost creeping 1..6px inside the container's top glass border)
+                    if (entry.seep > 0.12) {
+                        const seepDepth = Math.min(3, Math.ceil(entry.seep * 3));
+                        for (let d = 0; d < seepDepth; d++) {
+                            const hash = Math.sin(localCol * 12.9898 + d * 78.233 + entry.seepSeed) * 43758.5453;
+                            const frac = hash - Math.floor(hash);
+                            const threshold = d === 0 ? 0.68 : (d === 1 ? 0.42 : 0.24);
+                            if (frac < threshold * entry.seep) {
+                                const sa = (dark ? 0.22 : 0.20) * (1 - d * 0.28) * entry.seep;
+                                ctx.fillStyle = `rgba(${deepRGB},${sa.toFixed(3)})`;
+                                ctx.fillRect(x, topY + d * CELL, CELL, CELL);
+                            }
                         }
                     }
-                }
+                });
             });
-        });
+        }
 
-        // 6. Beta: Living Monochrome Pixel World (NPCs, mini bus, snowball fights, camera flashes)
+        // 6. Beta: Living Seasonal Pixel World (NPCs, mini bus, decorations & interactions)
         const npcsActive = Boolean(
             state.enabled &&
+            activeSeason &&
             boxes.length > 0 &&
-            window.app &&
-            window.app.beta &&
-            window.app.beta.has &&
-            window.app.beta.has('xmas_pixel_npcs')
+            (_previewSeason || (window.app && window.app.beta && window.app.beta.has && window.app.beta.has('xmas_pixel_npcs')))
         );
         if (npcsActive) {
-            updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB);
+            updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB, activeSeason);
         } else if (state.world.npcs.length > 0 || state.world.bus || state.world.snowballs.length > 0) {
             state.world.npcs = [];
             state.world.bus = null;
             state.world.snowballs = [];
             state.world.flashes = [];
             state.world.hearts = [];
+            state.world.fireworks = [];
             state.world.snowmen.clear();
             state.world.boxKeys = '';
         }
@@ -599,7 +661,7 @@
         ctx.fillRect(Math.round(x), Math.round(y), wCells * CELL, hCells * CELL);
     }
 
-    function drawPixelNpc(ctx, x, feetY, npc, pal, t) {
+    function drawPixelNpc(ctx, x, feetY, npc, pal, t, season) {
         // 5x6 grid = 10x12 CSS px (fits cleanly inside 12-16px top margin!)
         const dir = npc.dir >= 0 ? 1 : -1;
         const hop = npc.hop > 0 ? Math.round(Math.sin(npc.hop * Math.PI) * 3) : 0;
@@ -607,33 +669,69 @@
         const ox = Math.round(x - 2.5 * CELL);
         const stepFrame = npc.state === 'walk' ? (Math.floor(t * 7 + npc.seed) % 2) : 0;
 
-        // Row 0: Beanie / Hat (3px wide)
-        drawPx(ctx, ox + CELL, topY, npc.role === 'spotter' ? pal.scarf : pal.mid, 3, 1);
+        // Seasonal outfit colors
+        const hatCol = season === 'tet'
+            ? (npc.role === 'spotter' ? '#dc2626' : '#f59e0b')
+            : (season === 'national' ? '#dc2626' : (npc.role === 'spotter' ? pal.scarf : pal.mid));
+        const torsoCol = season === 'tet'
+            ? (npc.role === 'spotter' ? '#dc2626' : '#eab308')
+            : (season === 'national' ? '#dc2626' : pal.mid);
+
+        // Row 0: Hat / Hair (3px wide)
+        drawPx(ctx, ox + CELL, topY, hatCol, 3, 1);
         // Row 1: Head (3px wide)
         drawPx(ctx, ox + CELL, topY + CELL, pal.ink, 3, 1);
         // Eye dot facing direction
         drawPx(ctx, ox + (dir > 0 ? 3 : 1) * CELL, topY + CELL, pal.win, 1, 1);
-        // Row 2: Scarf (3px wide + fluttering tail behind!)
-        drawPx(ctx, ox + CELL, topY + 2 * CELL, npc.hasScarf ? pal.scarf : pal.mid, 3, 1);
-        if (npc.hasScarf) {
+        // Row 2: Scarf / Collar
+        const collarCol = (season === 'xmas' && npc.hasScarf) ? pal.scarf : (season === 'tet' ? '#facc15' : torsoCol);
+        drawPx(ctx, ox + CELL, topY + 2 * CELL, collarCol, 3, 1);
+        if (season === 'xmas' && npc.hasScarf) {
             const tailCol = dir > 0 ? 0 : 4;
             drawPx(ctx, ox + tailCol * CELL, topY + 2 * CELL, pal.scarf, 1, 1);
         }
-        // Row 3-4: Coat / Torso
-        drawPx(ctx, ox + CELL, topY + 3 * CELL, pal.mid, 3, 2);
+        // Row 3-4: Coat / Áo dài / Flag Shirt
+        drawPx(ctx, ox + CELL, topY + 3 * CELL, torsoCol, 3, 2);
+        if (season === 'national') {
+            // Tiny yellow star on red shirt
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(ox + 2 * CELL, topY + 3 * CELL + 1, 2, 2);
+        }
 
-        // Arms / Camera / Wave
+        // Held props / Arms per season & state
+        const frontCol = dir > 0 ? 4 : 0;
         if (npc.state === 'snap') {
-            // Holding tiny camera forward
-            const camCol = dir > 0 ? 4 : 0;
-            drawPx(ctx, ox + camCol * CELL, topY + 2 * CELL, pal.dim, 1, 2);
+            drawPx(ctx, ox + frontCol * CELL, topY + 2 * CELL, pal.dim, 1, 2);
         } else if (npc.state === 'wave') {
             const waveUp = Math.floor(t * 10) % 2 === 0;
-            const armCol = dir > 0 ? 4 : 0;
-            drawPx(ctx, ox + armCol * CELL, topY + (waveUp ? 1 : 2) * CELL, pal.ink, 1, 1);
+            drawPx(ctx, ox + frontCol * CELL, topY + (waveUp ? 1 : 2) * CELL, pal.ink, 1, 1);
         } else if (npc.state === 'throw') {
-            const armCol = dir > 0 ? 4 : 0;
-            drawPx(ctx, ox + armCol * CELL, topY + 2 * CELL, pal.snow, 1, 1);
+            drawPx(ctx, ox + frontCol * CELL, topY + 2 * CELL, pal.snow, 1, 1);
+        } else if (season === 'midautumn') {
+            // Carrying glowing red lantern!
+            const swing = Math.floor(t * 5 + npc.seed) % 2;
+            const lx = ox + frontCol * CELL;
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(lx, topY + 2 * CELL, 2, 1);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(lx + (swing ? 0 : (dir > 0 ? 1 : -1)), topY + 3 * CELL, 2, 2);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(lx + (swing ? 0 : (dir > 0 ? 1 : -1)), topY + 3 * CELL + 1, 1, 1);
+        } else if (season === 'national') {
+            // Holding tiny Vietnam flag!
+            const fx = ox + frontCol * CELL;
+            ctx.fillStyle = pal.mid;
+            ctx.fillRect(fx, topY + CELL, 1, 4);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(fx + (dir > 0 ? 1 : -3), topY + CELL, 3, 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(fx + (dir > 0 ? 2 : -2), topY + CELL + 1, 1, 1);
+        } else if (season === 'tet' && npc.state === 'cuddle') {
+            // Holding red lì xì envelope!
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(ox + frontCol * CELL, topY + 3 * CELL, 2, 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(ox + frontCol * CELL, topY + 3 * CELL + 1, 2, 1);
         }
 
         // Row 5: Animated legs
@@ -657,6 +755,15 @@
             } else if (npc.emote === 'cam') {
                 drawPx(ctx, ex, ey + CELL, pal.light, 2, 1);
                 drawPx(ctx, ex + CELL, ey, pal.flash, 1, 1);
+            } else if (npc.emote === 'lixi') {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(ex, ey, 4, 5);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(ex + 1, ey + 2, 2, 1);
+            } else if (npc.emote === 'star') {
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(ex + 1, ey, 2, 4);
+                ctx.fillRect(ex, ey + 1, 4, 2);
             }
         }
     }
@@ -741,6 +848,103 @@
         drawPx(ctx, ox + (twinkle ? 0 : 4) * CELL, topY + 4 * CELL, pal.snow, 1, 1);
         // Row 5: Trunk
         drawPx(ctx, ox + 2 * CELL, topY + 5 * CELL, trunk, 1, 1);
+    }
+
+    function drawPixelBlossomTree(ctx, x, feetY, isMai, t) {
+        // 10x12 CSS px Hoa Đào (pink) or Hoa Mai (gold) in festive red pot!
+        const topY = Math.max(0, Math.round(feetY - 12));
+        const ox = Math.round(x - 5);
+        const shimmer = Math.floor(t * 2.5) % 2 === 0;
+        const mainCol = isMai ? '#facc15' : '#f472b6';
+        const hiCol = isMai ? '#fef08a' : '#fbcfe8';
+        const darkCol = isMai ? '#eab308' : '#ec4899';
+        const trunkCol = '#78350f';
+
+        // Blossom canopy
+        ctx.fillStyle = mainCol;
+        ctx.fillRect(ox + 2, topY, 6, 2);
+        ctx.fillRect(ox, topY + 2, 10, 4);
+        ctx.fillRect(ox + 1, topY + 6, 8, 1);
+        // Shimmering petals
+        ctx.fillStyle = shimmer ? hiCol : darkCol;
+        ctx.fillRect(ox + 3, topY + 1, 2, 1);
+        ctx.fillRect(ox + 1, topY + 3, 2, 1);
+        ctx.fillRect(ox + 7, topY + 4, 2, 1);
+        ctx.fillStyle = shimmer ? darkCol : hiCol;
+        ctx.fillRect(ox + 5, topY + 2, 2, 1);
+        ctx.fillRect(ox + 3, topY + 5, 2, 1);
+        // Trunk & branches
+        ctx.fillStyle = trunkCol;
+        ctx.fillRect(ox + 4, topY + 6, 2, 3);
+        ctx.fillRect(ox + 2, topY + 5, 2, 1);
+        ctx.fillRect(ox + 6, topY + 5, 2, 1);
+        // Red festive ceramic pot with gold rim
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(ox + 2, topY + 9, 6, 3);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(ox + 2, topY + 9, 6, 1);
+    }
+
+    function drawPixelStarLantern(ctx, x, feetY, t) {
+        // 10x12 CSS px glowing Đèn Ông Sao (Mid-Autumn)
+        const topY = Math.max(0, Math.round(feetY - 12));
+        const ox = Math.round(x - 5);
+        const pulse = Math.floor(t * 3) % 2 === 0;
+        // Bamboo stick
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(ox + 4, topY + 8, 2, 4);
+        // Red circular frame
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(ox + 2, topY, 6, 8);
+        ctx.fillRect(ox + 1, topY + 1, 8, 6);
+        // Bright glowing yellow star inside
+        ctx.fillStyle = pulse ? '#fef08a' : '#facc15';
+        ctx.fillRect(ox + 4, topY + 1, 2, 6);
+        ctx.fillRect(ox + 2, topY + 3, 6, 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(ox + 4, topY + 3, 2, 2);
+    }
+
+    function drawPixelMoonRabbit(ctx, x, feetY, dark) {
+        // 10x12 CSS px golden full moon + tiny white jade rabbit!
+        const topY = Math.max(0, Math.round(feetY - 12));
+        const ox = Math.round(x - 5);
+        // Soft full moon behind
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(ox + 2, topY, 6, 6);
+        ctx.fillRect(ox + 1, topY + 1, 8, 4);
+        // Tiny white rabbit sitting in front
+        const rbCol = dark ? '#fafafa' : '#ffffff';
+        const rbEdge = dark ? '#a1a1aa' : '#94a3b8';
+        ctx.fillStyle = rbEdge;
+        ctx.fillRect(ox + 2, topY + 7, 6, 5);
+        ctx.fillStyle = rbCol;
+        ctx.fillRect(ox + 3, topY + 4, 1, 3); // Left ear
+        ctx.fillRect(ox + 5, topY + 4, 1, 3); // Right ear
+        ctx.fillRect(ox + 3, topY + 7, 4, 5); // Body
+        ctx.fillRect(ox + 2, topY + 8, 6, 3);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(ox + 3, topY + 8, 1, 1); // Cute ruby eye
+    }
+
+    function drawPixelVietnamFlag(ctx, x, feetY, t, dark) {
+        // 12x12 CSS px waving Vietnamese National Flag on pole!
+        const topY = Math.max(0, Math.round(feetY - 12));
+        const ox = Math.round(x - 5);
+        const wave = Math.floor(t * 5) % 2;
+        // Flagpole
+        ctx.fillStyle = dark ? '#e4e4e7' : '#52525b';
+        ctx.fillRect(ox + 1, topY, 1, 12);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(ox + 1, topY, 1, 1); // Gold finial
+        // Red waving flag cloth (9x6)
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(ox + 2, topY + 1, 5, 6);
+        ctx.fillRect(ox + 7, topY + 1 + wave, 4, 6);
+        // Crisp yellow star in center
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(ox + 6, topY + 2, 1, 4);
+        ctx.fillRect(ox + 5, topY + 3, 3, 2);
     }
 
     function drawPixelBus(ctx, bus, pal, t, dark) {
@@ -862,24 +1066,65 @@
         }
     }
 
-    function updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB) {
+    function updateAndDrawPixelWorld(ctx, dt, t, boxes, boxById, dark, snowRGB, season) {
         syncPixelWorldEntities(boxes);
         const w = state.world;
         const pal = getPixelPalette(dark);
 
-        // 1. Update & draw Christmas tree (left) + snowman (right) on wide surfaces
+        // 1. Update & draw seasonal left/right props on wide surfaces
         w.snowmen.forEach((sm, boxId) => {
             const box = boxById.get(boxId);
             if (!box || box.width < 150) return;
-            const lx = Math.max(18, Math.min(box.width - 18, sm.localX));
-            const sy = getSurfaceY(box, lx);
-            drawPixelSnowman(ctx, box.rawLeft + lx, sy, pal, dark);
-            if (box.width >= 180) {
-                const treeLx = 18;
-                const treeSy = getSurfaceY(box, treeLx);
-                drawPixelTree(ctx, box.rawLeft + treeLx, treeSy, pal, t);
+            const rx = Math.max(18, Math.min(box.width - 18, sm.localX));
+            const rsy = getSurfaceY(box, rx);
+            const hasLeft = box.width >= 180;
+            const lx = 18;
+            const lsy = hasLeft ? getSurfaceY(box, lx) : rsy;
+
+            if (season === 'tet') {
+                drawPixelBlossomTree(ctx, box.rawLeft + rx, rsy, true, t);  // Right: Hoa Mai
+                if (hasLeft) drawPixelBlossomTree(ctx, box.rawLeft + lx, lsy, false, t); // Left: Hoa Đào
+            } else if (season === 'midautumn') {
+                drawPixelMoonRabbit(ctx, box.rawLeft + rx, rsy, dark);     // Right: Full moon + Jade rabbit
+                if (hasLeft) drawPixelStarLantern(ctx, box.rawLeft + lx, lsy, t); // Left: Đèn ông sao
+            } else if (season === 'national') {
+                drawPixelVietnamFlag(ctx, box.rawLeft + rx, rsy, t, dark); // Right: Vietnam flag
+                if (hasLeft) drawPixelVietnamFlag(ctx, box.rawLeft + lx, lsy, t + 0.3, dark); // Left: Vietnam flag
+            } else {
+                drawPixelSnowman(ctx, box.rawLeft + rx, rsy, pal, dark);
+                if (hasLeft) drawPixelTree(ctx, box.rawLeft + lx, lsy, pal, t);
             }
         });
+
+        // 1b. Tết mini pixel fireworks!
+        if (season === 'tet' && boxes.length > 0) {
+            w.fireworkCd -= dt;
+            if (w.fireworkCd <= 0) {
+                w.fireworkCd = 3.2 + Math.random() * 3.5;
+                const fwBox = boxes[Math.floor(Math.random() * boxes.length)];
+                if (fwBox && fwBox.width >= 90) {
+                    const fx = fwBox.rawLeft + 24 + Math.random() * (fwBox.width - 48);
+                    const fy = Math.max(5, getSurfaceY(fwBox, 24) - 8);
+                    const colors = ['#facc15', '#ef4444', '#f472b6', '#fb923c'];
+                    const fwCol = colors[Math.floor(Math.random() * colors.length)];
+                    for (let k = 0; k < 8; k++) {
+                        const ang = (k / 8) * Math.PI * 2 + Math.random() * 0.25;
+                        const spd = 16 + Math.random() * 14;
+                        state.shedFlakes.push({
+                            x: fx,
+                            y: fy,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd - 12,
+                            size: CELL,
+                            alpha: 0.95,
+                            color: fwCol,
+                            life: 0,
+                            maxLife: 0.55
+                        });
+                    }
+                }
+            }
+        }
 
         // 2. Mini Pixel Bus spawning & movement on widest visible box (>= 140px)
         const busBox = boxes.filter(b => b.width >= 140).sort((a, b) => b.width - a.width)[0] || null;
@@ -948,7 +1193,7 @@
         }
 
         // 3. Update & draw NPCs + interactions (with Christmas Love Easter Egg on Dec 24-31!)
-        const loveSeason = isChristmasLoveDays();
+        const loveSeason = (season === 'xmas') && isChristmasLoveDays();
         for (let i = 0; i < w.npcs.length; i++) {
             const npc = w.npcs[i];
             const box = boxById.get(npc.boxId);
@@ -1032,8 +1277,8 @@
                     if (absDx >= 18 && absDx <= 46) {
                         npc.dir = dx >= 0 ? 1 : -1;
                         other.dir = -npc.dir;
-                        if (absDx >= 26 && Math.random() < 0.55) {
-                            // Snowball throw!
+                        if (season === 'xmas' && absDx >= 26 && Math.random() < 0.55) {
+                            // Snowball throw! (Christmas only)
                             npc.state = 'throw';
                             npc.timer = 0.7;
                             npc.interactCd = 7 + Math.random() * 4;
@@ -1054,15 +1299,15 @@
                                 maxLife: flightT + 0.15
                             });
                         } else {
-                            // Friendly wave + tiny heart!
-                            npc.state = 'wave';
+                            // Friendly seasonal greeting!
+                            npc.state = season === 'tet' ? 'cuddle' : 'wave';
                             other.state = 'wave';
-                            npc.timer = 1.5;
-                            other.timer = 1.5;
-                            npc.interactCd = 8 + Math.random() * 5;
-                            other.interactCd = 8 + Math.random() * 5;
-                            npc.emote = 'heart';
-                            npc.emoteTimer = 1.4;
+                            npc.timer = 1.6;
+                            other.timer = 1.6;
+                            npc.interactCd = 7 + Math.random() * 4;
+                            other.interactCd = 7 + Math.random() * 4;
+                            npc.emote = season === 'tet' ? 'lixi' : (season === 'midautumn' || season === 'national' ? 'star' : 'heart');
+                            npc.emoteTimer = 1.5;
                             npc.hop = 1;
                             other.hop = 1;
                         }
@@ -1095,7 +1340,7 @@
             }
 
             const feetY = getSurfaceY(box, npc.localX);
-            drawPixelNpc(ctx, box.rawLeft + npc.localX, feetY, npc, pal, t);
+            drawPixelNpc(ctx, box.rawLeft + npc.localX, feetY, npc, pal, t, season);
         }
 
         // Christmas Love Easter Egg: draw tiny holding-hands pixel bridge when close together!
@@ -1193,12 +1438,18 @@
     function updateToggleButtonUI(btn) {
         if (!btn) btn = document.getElementById(TOGGLE_BTN_ID);
         if (!btn) return;
+        const season = getActiveSeason();
+        if (!season) {
+            btn.classList.add('hidden');
+            return;
+        }
+        btn.classList.remove('hidden');
         if (state.enabled) {
             btn.innerHTML = '<i class="fa-regular fa-face-frown"></i><span>Tôi không muốn vui vẻ</span>';
-            btn.setAttribute('title', 'Tắt hiệu ứng tuyết rơi trên thanh điều hướng');
+            btn.setAttribute('title', 'Tắt hiệu ứng lễ hội trên thanh điều hướng');
         } else {
             btn.innerHTML = '<i class="fa-regular fa-face-smile"></i><span>Nvm tôi lại muốn vui vẻ</span>';
-            btn.setAttribute('title', 'Bật lại hiệu ứng tuyết rơi Giáng sinh');
+            btn.setAttribute('title', 'Bật lại hiệu ứng lễ hội');
         }
     }
 
@@ -1231,7 +1482,7 @@
         } catch (e) {}
 
         updateToggleButtonUI();
-        applyBrandTreeLogo(state.enabled);
+        applyBrandTreeLogo(state.enabled && getActiveSeason() === 'xmas');
 
         if (state.enabled) {
             state.draining = false;
@@ -1264,15 +1515,66 @@
         contactLink.insertAdjacentElement('afterend', btn);
     }
 
-    function init() {
+    function resetVisualParticles() {
+        state.flakes = [];
+        state.shedFlakes = [];
+        state.piles.clear();
+        state.world.snowballs = [];
+        state.world.flashes = [];
+        state.world.hearts = [];
+        state.world.fireworks = [];
+        state.world.npcs.forEach(n => { n.interactCd = 0; n.emote = null; n.emoteTimer = 0; });
+    }
+
+    function setPreviewSeason(mode) {
+        const allowed = new Set(['xmas', 'xmas_love', 'tet', 'midautumn', 'national']);
+        if (!mode || mode === 'auto' || mode === 'off') {
+            _previewSeason = null;
+            _forceLovePreview = false;
+        } else if (allowed.has(String(mode).toLowerCase())) {
+            _previewSeason = String(mode).toLowerCase();
+            _forceLovePreview = (_previewSeason === 'xmas_love');
+            state.enabled = true;
+        } else {
+            return 'Chế độ không hợp lệ. Dùng: "xmas", "xmas_love", "tet", "midautumn", "national", hoặc null';
+        }
+
+        resetVisualParticles();
+        const active = getActiveSeason();
+        if (active) {
+            if (!_initialized) init(true);
+            state.draining = false;
+            injectToggleButton();
+            updateToggleButtonUI();
+            applyBrandTreeLogo(state.enabled && active === 'xmas');
+            if (state.enabled) startLoop();
+            return `Đang xem trước sự kiện: ${mode} (${active})`;
+        } else {
+            applyBrandTreeLogo(false);
+            updateToggleButtonUI();
+            if (state.rafId) {
+                window.cancelAnimationFrame(state.rafId);
+                state.rafId = null;
+            }
+            if (state.ctx && state.canvas) state.ctx.clearRect(0, 0, state.width, HEADER_H);
+            return 'Đã tắt xem trước (hiện ngoài mùa lễ hội)';
+        }
+    }
+
+    function init(forceInit = false) {
+        const active = getActiveSeason();
+        if (!active && !forceInit) return;
+        if (_initialized) return;
+        _initialized = true;
+
         injectToggleButton();
-        applyBrandTreeLogo(state.enabled);
+        applyBrandTreeLogo(state.enabled && active === 'xmas');
 
         // Re-inject automatically whenever #vnb-account-links is re-rendered on login/logout
         const accountLinks = document.getElementById('vnb-account-links');
         if (accountLinks && typeof MutationObserver !== 'undefined') {
             const obs = new MutationObserver(() => {
-                if (!document.getElementById(TOGGLE_BTN_ID)) {
+                if (getActiveSeason() && !document.getElementById(TOGGLE_BTN_ID)) {
                     injectToggleButton();
                 }
             });
@@ -1287,27 +1589,29 @@
             if (!document.hidden) resizeCanvas(false);
         });
 
-        if (state.enabled) {
+        if (state.enabled && active) {
             startLoop();
         }
     }
 
     if (window.app) {
+        window.app.seasonal = {
+            preview: setPreviewSeason,
+            getActive: getActiveSeason,
+            toggle: toggleSnow,
+            isEnabled: () => state.enabled
+        };
         window.app.xmasSnow = {
             toggle: toggleSnow,
             isEnabled: () => state.enabled,
-            isSeasonActive: () => true,
-            previewLove: (on = true) => {
-                _forceLovePreview = Boolean(on);
-                state.world.npcs.forEach(n => { n.interactCd = 0; });
-                return _forceLovePreview ? 'Đã bật xem trước chế độ Giáng sinh yêu nhau ❤️' : 'Đã tắt xem trước (về theo ngày thật)';
-            }
+            isSeasonActive: () => Boolean(getActiveSeason()),
+            previewLove: (on = true) => setPreviewSeason(on ? 'xmas_love' : null)
         };
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', () => init(false));
     } else {
-        init();
+        init(false);
     }
 })();
