@@ -943,9 +943,12 @@
                 </button>
             </div>
 
-            <div id="vnba-recap-page-actions" class="hidden w-full max-w-[420px] mt-4">
-                <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="w-full py-3 px-4 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
-                    <i class="fa-solid fa-download"></i> Tải ảnh Story (9:16)
+            <div id="vnba-recap-page-actions" class="hidden w-full max-w-[420px] mt-4 grid grid-cols-2 gap-1">
+                <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="py-3 px-3 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-download"></i> Chia sẻ ảnh
+                </button>
+                <button type="button" id="vnba-recap-share-btn" onclick="app.routeRecap.shareProfile()" class="py-3 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-share-nodes"></i> Chia sẻ hồ sơ
                 </button>
             </div>
         `;
@@ -1340,6 +1343,16 @@
         }
     }
 
+    function shareProfile() {
+        const d = state.data;
+        if (!d || !d.userId) return;
+        if (app.utils && app.utils.shareProfile) {
+            app.utils.shareProfile(d.userId, d.username);
+        } else if (app.utils && app.utils.shareLink) {
+            app.utils.shareLink('/user/' + d.userId, 'Hồ sơ của ' + (d.username || 'Thành viên'), 'Đã sao chép liên kết hồ sơ!');
+        }
+    }
+
     async function loadBannerBg(userId, year) {
         const imgEl = document.getElementById('vnba-route-banner-img');
         const phEl = document.getElementById('vnba-route-banner-placeholder');
@@ -1395,6 +1408,7 @@
         next: nextSlide,
         prev: prevSlide,
         downloadCard,
+        shareProfile,
         isSeasonActive,
         getTargetYear,
         getTitle
