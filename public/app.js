@@ -2794,7 +2794,7 @@ ${"<br>".repeat(a-2)}
                 <svg width="250" height="250" viewBox="0 0 250 250">
                     <circle cx="125" cy="125" r="110" stroke="#64748b" stroke-width="1" stroke-dasharray="2 4" fill="none" opacity="0.4"/>
                 </svg>
-            </div>`;const r=L.divIcon({className:"custom-sun-overlay",html:i,iconSize:[250,250],iconAnchor:[125,125]});this.sunMarker?(this.sunMarker.setLatLng([this.currentLocationForSun.lat,this.currentLocationForSun.lon]),this.sunMarker.setIcon(r)):this.sunMarker=L.marker([this.currentLocationForSun.lat,this.currentLocationForSun.lon],{icon:r,interactive:!1,zIndexOffset:-100}).addTo(this.instance)},animateShow(e){e&&(e.classList.remove("hidden"),e.offsetWidth,e.classList.remove("opacity-0","scale-95","-translate-y-2"))},animateHide(e){e&&(e.classList.add("opacity-0","scale-95","-translate-y-2"),setTimeout(()=>{e.classList.contains("opacity-0")&&e.classList.add("hidden")},300))}},(function(){"use strict";const e="vnba-route-recap-page-root",t="vnba-route-recap-style",a={isActive:!1,year:2026,slides:[],idx:0,data:null,timerId:null,remainingMs:9200,slideStartedAt:0,paused:!1,holdTimer:null,justLockedPause:!1,touchStartX:0,touchStartY:0,keyHandler:null,countRafs:[]};function o(){return new Date(Date.now()+7*36e5)}function s(){const y=o(),H=y.getUTCFullYear();return y.getUTCMonth()+1===1?H-1:H}function i(){const y=o(),H=y.getUTCMonth()+1,D=y.getUTCDate();return H===12&&D>=15||H===1&&D<=10}function r(y){const H=y||s();return`VNBA Route '${String(H).slice(-2)}`}function l(y){return new Intl.NumberFormat("vi-VN").format(Number(y)||0)}function c(y){return window.app&&app.utils&&app.utils.escapeHtml?app.utils.escapeHtml(String(y??"")):String(y??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function d(y){return window.app&&app.utils&&app.utils.escapeAttr?app.utils.escapeAttr(String(y??"")):c(y)}function u(){const y=document.getElementById("route-recap-view");return!!(a.isActive&&y&&y.classList.contains("active"))}function h(){const y=document.getElementById(t);y&&y.remove();const H=document.createElement("style");H.id=t,H.textContent=`
+            </div>`;const r=L.divIcon({className:"custom-sun-overlay",html:i,iconSize:[250,250],iconAnchor:[125,125]});this.sunMarker?(this.sunMarker.setLatLng([this.currentLocationForSun.lat,this.currentLocationForSun.lon]),this.sunMarker.setIcon(r)):this.sunMarker=L.marker([this.currentLocationForSun.lat,this.currentLocationForSun.lon],{icon:r,interactive:!1,zIndexOffset:-100}).addTo(this.instance)},animateShow(e){e&&(e.classList.remove("hidden"),e.offsetWidth,e.classList.remove("opacity-0","scale-95","-translate-y-2"))},animateHide(e){e&&(e.classList.add("opacity-0","scale-95","-translate-y-2"),setTimeout(()=>{e.classList.contains("opacity-0")&&e.classList.add("hidden")},300))}},(function(){"use strict";const e="vnba-route-recap-page-root",t="vnba-route-recap-style",a={isActive:!1,year:2026,slides:[],idx:0,data:null,timerId:null,remainingMs:10200,slideStartedAt:0,paused:!1,holdTimer:null,justLockedPause:!1,touchStartX:0,touchStartY:0,keyHandler:null,countRafs:[]};function o(){return new Date(Date.now()+7*36e5)}function s(){const y=o(),H=y.getUTCFullYear();return y.getUTCMonth()+1===1?H-1:H}function i(){const y=o(),H=y.getUTCMonth()+1,D=y.getUTCDate();return H===12&&D>=15||H===1&&D<=10}function r(y){const H=y||s();return`VNBA Route '${String(H).slice(-2)}`}function l(y){return new Intl.NumberFormat("vi-VN").format(Number(y)||0)}function c(y){return window.app&&app.utils&&app.utils.escapeHtml?app.utils.escapeHtml(String(y??"")):String(y??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function d(y){return window.app&&app.utils&&app.utils.escapeAttr?app.utils.escapeAttr(String(y??"")):c(y)}function u(){const y=document.getElementById("route-recap-view");return!!(a.isActive&&y&&y.classList.contains("active"))}function h(){const y=document.getElementById(t);y&&y.remove();const H=document.createElement("style");H.id=t,H.textContent=`
             @keyframes vnbaRecapReveal {
                 0%   { opacity: 0; transform: translateY(18px); filter: blur(4px); }
                 100% { opacity: 1; transform: none; filter: none; }
@@ -2823,12 +2823,37 @@ ${"<br>".repeat(a-2)}
                 animation: vnbaRecapKenBurns 11s ease-out forwards;
                 will-change: transform;
             }
+            @keyframes vnbaRecapBoom {
+                0%   { opacity: 0; transform: scale(0.82) translateY(22px); filter: blur(10px); }
+                62%  { opacity: 1; transform: scale(1.035) translateY(-2px); filter: blur(0); }
+                100% { opacity: 1; transform: none; filter: none; }
+            }
+            @keyframes vnbaRecapBgUnblur {
+                0%   { filter: blur(18px) brightness(0.42); transform: scale(1.12); }
+                100% { filter: none; transform: scale(1.04); }
+            }
+            @keyframes vnbaRecapTeaseDots {
+                0%, 100% { opacity: 0.35; }
+                50%      { opacity: 1; }
+            }
+            #${e} .recap-bg-unblur {
+                animation: vnbaRecapBgUnblur 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+            }
+            #${e} .recap-tease {
+                animation: vnbaRecapReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+            }
+            #${e} .recap-boom {
+                animation: vnbaRecapBoom 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 1.1s) both;
+            }
+            #${e} .recap-after {
+                animation: vnbaRecapReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 1.85s) both;
+            }
             #${e} .recap-s1 { animation: vnbaRecapReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s both; }
-            #${e} .recap-s2 { animation: vnbaRecapReveal 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-            #${e} .recap-s3 { animation: vnbaRecapReveal 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
-            #${e} .recap-s4 { animation: vnbaRecapReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
-            #${e} .recap-s5 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
-            #${e} .recap-scale-in { animation: vnbaRecapScaleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
+            #${e} .recap-s2 { animation: vnbaRecapReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+            #${e} .recap-s3 { animation: vnbaRecapReveal 0.60s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both; }
+            #${e} .recap-s4 { animation: vnbaRecapReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both; }
+            #${e} .recap-s5 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.15s both; }
+            #${e} .recap-scale-in { animation: vnbaRecapScaleIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.1s) both; }
             #${e} .recap-line-draw {
                 transform-origin: left center;
                 animation: vnbaRecapLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
@@ -2842,7 +2867,7 @@ ${"<br>".repeat(a-2)}
                 animation: vnbaRecapLineDraw 1.05s cubic-bezier(0.16, 1, 0.3, 1) var(--bar-delay, 0.35s) both;
             }
             #${e} .recap-bar-fill.is-running {
-                animation: vnbaRecapProgress 9200ms linear forwards;
+                animation: vnbaRecapProgress 10200ms linear forwards;
             }
             @keyframes vnbaRecapBgFadeIn {
                 0%   { opacity: 0; }
@@ -2876,8 +2901,7 @@ ${"<br>".repeat(a-2)}
             #${e} #vnba-recap-stage.recap-paused {
                 transform: scale(0.962);
             }
-            #${e} .recap-paused .recap-bar-fill,
-            #${e} .recap-paused .recap-kenburns {
+            #${e} .recap-paused * {
                 animation-play-state: paused !important;
             }
             #${e} .recap-glass {
@@ -3080,7 +3104,7 @@ ${"<br>".repeat(a-2)}
                             </div>
                         </div>
                     </div>
-                `})}if(y.topRoute){const ie=y.topRoute?.photoUrl?f(y.topRoute.photoUrl,"full"):D,se=y.topRoutes.length>0?Math.max(1,y.topRoutes[0].count):1,ye=y.topRoutes.map((W,v)=>{const A=Math.max(14,Math.round(W.count/se*100)),z=(.35+v*.1).toFixed(2);return`
+                `})}if(y.topRoute){const ie=y.topRoute?.photoUrl?f(y.topRoute.photoUrl,"full"):D,se=y.topRoutes.length>0?Math.max(1,y.topRoutes[0].count):1,ye=y.topRoutes.map((W,v)=>{const A=Math.max(14,Math.round(W.count/se*100)),z=(2.15+v*.12).toFixed(2);return`
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${v+1}</span>${c(W.name)}</span>
@@ -3090,7 +3114,7 @@ ${"<br>".repeat(a-2)}
                             <div class="h-full rounded-full ${v===0?"recap-bar-peak":"recap-bar-active"} recap-hbar" style="width: ${A}%; --bar-delay: ${z}s;"></div>
                         </div>
                     </div>
-                `}).join("");H.push({id:"route",bgUrl:ie,bgMode:"hero",html:`
+                `}).join("");H.push({id:"route",bgUrl:ie,bgMode:"hero",suspense:!0,html:`
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
@@ -3099,25 +3123,25 @@ ${"<br>".repeat(a-2)}
                         </div>
 
                         <div class="recap-stack-4">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2">Tuy\u1EBFn b\u1EA1n b\u1EA5m m\xE1y nhi\u1EC1u nh\u1EA5t</p>
-                                <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2">Tuy\u1EBFn b\u1EA1n b\u1EA5m m\xE1y nhi\u1EC1u nh\u1EA5t n\u0103m nay l\xE0...</p>
+                                <div class="recap-boom inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
                                     ${c(y.topRoute.name)}
                                 </div>
-                                <p class="text-sm text-white/85 font-semibold mt-2.5">
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 1.75s;">
                                     Xu\u1EA5t hi\u1EC7n <span class="font-black text-white" data-countup="${y.topRoute.count}">0</span> l\u1EA7n trong n\u0103m ${y.year}
                                 </p>
                             </div>
 
                             ${y.topRoutes.length>1?`
-                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${y.topRoutes.length} tuy\u1EBFn xu\u1EA5t hi\u1EC7n nhi\u1EC1u nh\u1EA5t</p>
                                     ${ye}
                                 </div>
                             `:""}
                         </div>
                     </div>
-                `})}if(y.topOperator){const ie=y.topOperator?.photoUrl?f(y.topOperator.photoUrl,"full"):D,se=y.topOperators.length>0?Math.max(1,y.topOperators[0].count):1,ye=y.topOperators.map((W,v)=>{const A=Math.max(16,Math.round(W.count/se*100)),z=(.4+v*.12).toFixed(2);return`
+                `})}if(y.topOperator){const ie=y.topOperator?.photoUrl?f(y.topOperator.photoUrl,"full"):D,se=y.topOperators.length>0?Math.max(1,y.topOperators[0].count):1,ye=y.topOperators.map((W,v)=>{const A=Math.max(16,Math.round(W.count/se*100)),z=(2.15+v*.14).toFixed(2);return`
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${v+1}</span>${c(W.name)}</span>
@@ -3127,7 +3151,7 @@ ${"<br>".repeat(a-2)}
                             <div class="h-full rounded-full ${v===0?"recap-bar-peak":"recap-bar-active"} recap-hbar" style="width: ${A}%; --bar-delay: ${z}s;"></div>
                         </div>
                     </div>
-                `}).join("");H.push({id:"operator",bgUrl:ie,bgMode:"hero",html:`
+                `}).join("");H.push({id:"operator",bgUrl:ie,bgMode:"hero",suspense:!0,html:`
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
@@ -3136,23 +3160,23 @@ ${"<br>".repeat(a-2)}
                         </div>
 
                         <div class="recap-stack-4">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2">\u0110\u01A1n v\u1ECB v\u1EADn h\xE0nh g\u1EAFn b\xF3 nh\u1EA5t</p>
-                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${c(y.topOperator.name)}</h3>
-                                <p class="text-sm text-white/85 font-semibold mt-2">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2">\u0110\u01A1n v\u1ECB v\u1EADn h\xE0nh g\u1EAFn b\xF3 nh\u1EA5t v\u1EDBi \u1ED1ng k\xEDnh c\u1EE7a b\u1EA1n...</p>
+                                <h3 class="recap-boom text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${c(y.topOperator.name)}</h3>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.75s;">
                                     <span class="font-black text-white" data-countup="${y.topOperator.count}">0</span> b\u1EE9c \u1EA3nh \u0111\u01B0\u1EE3c ghi nh\u1EADn trong n\u0103m ${y.year}
                                 </p>
                             </div>
 
                             ${y.topOperators.length>1?`
-                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${y.topOperators.length} \u0111\u01A1n v\u1ECB v\u1EADn h\xE0nh</p>
                                     ${ye}
                                 </div>
                             `:""}
                         </div>
                     </div>
-                `})}if(y.topPlate){const ie=y.topPlate?.photoUrl?f(y.topPlate.photoUrl,"full"):D;H.push({id:"vehicle",bgUrl:ie,bgMode:"hero",html:`
+                `})}if(y.topPlate){const ie=y.topPlate?.photoUrl?f(y.topPlate.photoUrl,"full"):D;H.push({id:"vehicle",bgUrl:ie,bgMode:"hero",suspense:!0,html:`
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
@@ -3161,20 +3185,20 @@ ${"<br>".repeat(a-2)}
                         </div>
 
                         <div class="recap-stack-3">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2.5">Chi\u1EBFc xe l\u1ECDt v\xE0o \u1ED1ng k\xEDnh c\u1EE7a b\u1EA1n nhi\u1EC1u nh\u1EA5t</p>
-                                <div class="recap-plate-badge">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2.5">Trong h\xE0ng tr\u0103m chuy\u1EBFn xe l\u01B0\u1EDBt qua, c\xF3 m\u1ED9t bi\u1EC3n s\u1ED1 c\u1EE9 g\u1EB7p m\xE3i...</p>
+                                <div class="recap-boom recap-plate-badge" style="--delay: 1.2s;">
                                     <span class="font-black text-3xl sm:text-4xl text-white tracking-wider">${c(y.topPlate.display)}</span>
                                 </div>
                             </div>
-                            <div class="recap-s3 recap-glass rounded-xl p-4">
+                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 1.95s;">
                                 <p class="text-sm text-white/90 font-semibold leading-relaxed">
                                     C\u1EA3 hai \u0111\xE3 t\xECnh c\u1EDD ch\u1EA1m m\u1EB7t nhau <span class="text-xl font-black text-white tabular-nums" data-countup="${y.topPlate.count}">0</span> l\u1EA7n tr\xEAn \u0111\u01B0\u1EDDng ph\u1ED1 su\u1ED1t n\u0103m ${y.year}.
                                 </p>
                             </div>
                         </div>
                     </div>
-                `})}if(y.topModels.length>0){const ie=y.topModel?.photoUrl?f(y.topModel.photoUrl,"full"):D,se=Math.max(1,y.topModels[0].count),ye=y.topModels.map((W,v)=>{const A=Math.max(16,Math.round(W.count/se*100)),z=(.4+v*.12).toFixed(2);return`
+                `})}if(y.topModels.length>0){const ie=y.topModel?.photoUrl?f(y.topModel.photoUrl,"full"):D,se=Math.max(1,y.topModels[0].count),ye=y.topModels.map((W,v)=>{const A=Math.max(16,Math.round(W.count/se*100)),z=(2.15+v*.14).toFixed(2);return`
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="font-bold text-white truncate"><span class="font-mono text-white/45 mr-1.5">#${v+1}</span>${c(W.name)}</span>
@@ -3184,7 +3208,7 @@ ${"<br>".repeat(a-2)}
                             <div class="h-full rounded-full ${v===0?"recap-bar-peak":"recap-bar-active"} recap-hbar" style="width: ${A}%; --bar-delay: ${z}s;"></div>
                         </div>
                     </div>
-                `}).join("");H.push({id:"model",bgUrl:ie,bgMode:"hero",html:`
+                `}).join("");H.push({id:"model",bgUrl:ie,bgMode:"hero",suspense:!0,html:`
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md recap-glass text-[10px] font-bold uppercase tracking-[0.18em] text-white/85">
@@ -3193,16 +3217,16 @@ ${"<br>".repeat(a-2)}
                         </div>
 
                         <div class="recap-stack-4">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2">D\xF2ng xe chi\u1EBFm s\xF3ng \u1ED1ng k\xEDnh nhi\u1EC1u nh\u1EA5t</p>
-                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${c(y.topModel.name)}</h3>
-                                <p class="text-sm text-white/85 font-semibold mt-2">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2">V\xE0 d\xF2ng xe chi\u1EBFm s\xF3ng \u1ED1ng k\xEDnh nhi\u1EC1u nh\u1EA5t l\xE0...</p>
+                                <h3 class="recap-boom text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${c(y.topModel.name)}</h3>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.75s;">
                                     <span class="font-black text-white" data-countup="${y.topModel.count}">0</span> b\u1EE9c \u1EA3nh trong n\u0103m ${y.year}
                                 </p>
                             </div>
 
                             ${y.topModels.length>1?`
-                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${y.topModels.length} d\xF2ng xe y\xEAu th\xEDch</p>
                                     ${ye}
                                 </div>
@@ -3297,19 +3321,20 @@ ${"<br>".repeat(a-2)}
                     </div>
                 `})}if(y.topPhoto&&y.topPhoto.validUrl){const ie=y.topPhoto,se=_(ie.license_plate),ye=f(ie.validUrl,"full"),W=ie.taken_at?new Date(ie.taken_at).toLocaleDateString("vi-VN"):"";H.push({id:"top-photo",bgUrl:f(ie.validUrl,"thumb"),bgMode:"dark-blur",html:`
                     <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
-                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-3">${oe("Khung h\xECnh t\u1ECFa s\xE1ng nh\u1EA5t")}</p>
-                        <div class="recap-scale-in rounded-xl overflow-hidden border border-white/15 bg-black/50 shadow-2xl mb-4">
+                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-1.5">${oe("Khung h\xECnh t\u1ECFa s\xE1ng nh\u1EA5t")}</p>
+                        <p class="recap-tease text-xs text-white/75 mb-3">V\xE0 b\u1EE9c \u1EA3nh t\u1ECFa s\xE1ng nh\u1EA5t n\u0103m ${y.year} c\u1EE7a b\u1EA1n ch\xEDnh l\xE0...</p>
+                        <div class="recap-boom rounded-xl overflow-hidden border border-white/15 bg-black/50 shadow-2xl mb-4" style="--delay: 1.05s;">
                             <img src="${d(ye)}" alt="" class="w-full aspect-[4/3] object-cover block">
                             <div class="px-3.5 py-2.5 bg-zinc-950/90 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
                                 <span class="font-mono font-bold text-white">${c(se)}</span>
                                 <span class="text-white/55 truncate">${c(W||ie.camera_model||"")}</span>
                             </div>
                         </div>
-                        <div class="recap-s3">
+                        <div class="recap-after" style="--delay: 1.75s;">
                             <p class="text-sm font-bold text-white truncate">${c(ie.operator||"VNBUSARCHIVE")}</p>
                             ${ie.location?`<p class="text-xs text-white/60 truncate mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${c(ie.location)}</p>`:""}
                         </div>
-                        <div class="recap-s4 grid grid-cols-2 gap-2.5 mt-4">
+                        <div class="recap-after grid grid-cols-2 gap-2.5 mt-4" style="--delay: 2.05s;">
                             <div class="recap-glass rounded-xl px-3.5 py-2.5">
                                 <p class="text-[10px] text-white/55 uppercase font-semibold">L\u01B0\u1EE3t xem</p>
                                 <p class="text-xl font-black text-white tabular-nums" data-countup="${ie.views}">0</p>
@@ -3388,10 +3413,10 @@ ${"<br>".repeat(a-2)}
                 `}),H.push({id:"persona",bgUrl:D,bgMode:"dark-blur",html:`
                 <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
                     <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 mb-3">${oe(`Danh hi\u1EC7u ${y.year}`)}</p>
-                    <p class="recap-s2 text-sm text-white/70 mb-2">Sau m\u1ED9t n\u0103m c\u1EA7m m\xE1y c\xF9ng VNBUSARCHIVE, b\u1EA1n ch\xEDnh l\xE0</p>
-                    <h3 class="recap-s3 text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]">${c(y.persona.title)}</h3>
-                    <div class="recap-s4 mt-5 h-[2px] w-16 bg-white/40 rounded-full"></div>
-                    <p class="recap-s4 text-sm text-white/75 leading-relaxed mt-5">${c(y.persona.desc)}</p>
+                    <p class="recap-tease text-sm text-white/75 mb-3">Sau m\u1ED9t n\u0103m c\u1EA7m m\xE1y c\xF9ng VNBUSARCHIVE, b\u1EA1n ch\xEDnh l\xE0...</p>
+                    <h3 class="recap-boom text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]" style="--delay: 1.35s;">${c(y.persona.title)}</h3>
+                    <div class="recap-after mt-5 h-[2px] w-16 bg-white/40 rounded-full" style="--delay: 2.05s;"></div>
+                    <p class="recap-after text-sm text-white/75 leading-relaxed mt-5" style="--delay: 2.2s;">${c(y.persona.desc)}</p>
                 </div>
             `});const me=y.community||{totalSubmitted:0,totalApproved:0,newAccounts:0},xe=me.totalApproved>0&&y.totalPhotos>0?(y.totalPhotos/me.totalApproved*100).toFixed(y.totalPhotos/me.totalApproved>=.01?1:2):null;H.push({id:"vnba-community",bgUrl:D,bgMode:"dark-blur",html:`
                 <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
@@ -3450,7 +3475,7 @@ ${"<br>".repeat(a-2)}
                     </div>
 
                     <div class="recap-stack-3 my-auto py-3">
-                        <div class="recap-s2 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 0.9s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-gavel text-sm"></i></span>
                                 <span class="text-sm font-bold text-white">S\u1ED1 anh T\xE0y \u0111\xE3 ban</span>
@@ -3458,7 +3483,7 @@ ${"<br>".repeat(a-2)}
                             <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="1">0</span>
                         </div>
 
-                        <div class="recap-s3 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 1.65s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-ban text-sm"></i></span>
                                 <span class="text-sm font-bold text-white">S\u1ED1 em T\xE0y \u0111\xE3 ban</span>
@@ -3466,7 +3491,7 @@ ${"<br>".repeat(a-2)}
                             <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="1">0</span>
                         </div>
 
-                        <div class="recap-s4 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 2.4s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-fire text-sm"></i></span>
                                 <span class="text-sm font-bold text-white">S\u1ED1 page \u0111\xE3 var</span>
@@ -3475,7 +3500,7 @@ ${"<br>".repeat(a-2)}
                         </div>
                     </div>
 
-                    <p class="recap-s5 text-center font-mono text-xs text-white/60 tracking-wide">(if you know, you know \u{1F440})</p>
+                    <p class="recap-after text-center font-mono text-xs text-white/60 tracking-wide" style="--delay: 3.15s;">(if you know, you know \u{1F440})</p>
                 </div>
             `}),H.push({id:"thank-you",bgUrl:"https://cdn.vnbusarchive.io.vn/file/1797604106932_IMG_20261218_212751.jpg",bgMode:"hero",html:`
                 <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
@@ -3596,11 +3621,11 @@ ${"<br>".repeat(a-2)}
                         </div>
                     </div>
                 </div>
-            `}),H}function b(){for(let y=0;y<a.countRafs.length;y++)window.cancelAnimationFrame(a.countRafs[y]);a.countRafs=[]}function k(y){if(b(),!y)return;y.querySelectorAll("[data-countup]").forEach((D,V)=>{const ce=Number(D.getAttribute("data-countup"))||0,oe=220+V*140,B=1350,_=performance.now()+oe;D.textContent="0";const me=xe=>{if(!u())return;if(xe<_){a.countRafs.push(window.requestAnimationFrame(me));return}const J=Math.min(1,(xe-_)/B),ie=1-Math.pow(1-J,3);D.textContent=l(Math.round(ce*ie)),J<1?a.countRafs.push(window.requestAnimationFrame(me)):D.textContent=l(ce)};a.countRafs.push(window.requestAnimationFrame(me))})}function E(){a.timerId&&(clearTimeout(a.timerId),a.timerId=null)}function T(y){E();const H=a.slides[a.idx];!H||H.isSummary||(a.remainingMs=y,a.slideStartedAt=Date.now(),a.timerId=setTimeout(()=>{u()&&!a.paused&&a.idx<a.slides.length-1&&(a.idx++,C(1))},y))}function S(y){const H=document.getElementById("vnba-recap-stage"),D=document.getElementById("vnba-recap-pause-actions"),V=a.slides[a.idx];if(H&&!(y&&(!V||V.isSummary))&&y!==a.paused)if(a.paused=y,H.classList.toggle("recap-paused",y),D&&D.classList.toggle("hidden",!y||!V||V.isSummary),y){D&&(D.classList.remove("recap-actions-in"),D.offsetWidth,D.classList.add("recap-actions-in"));const ce=Date.now()-a.slideStartedAt;a.remainingMs=Math.max(400,a.remainingMs-ce),E()}else T(a.remainingMs)}function P(){S(!1)}function C(y=0){const H=document.getElementById(e);if(!H||!a.slides.length)return;E(),b(),a.paused=!1;const D=H.querySelector("#vnba-recap-stage"),V=a.slides[a.idx],ce=H.querySelector("#vnba-recap-bars"),oe=H.querySelector("#vnba-recap-bg"),B=H.querySelector("#vnba-recap-body"),_=H.querySelector("#vnba-recap-page-actions"),me=H.querySelector("#vnba-recap-pause-actions");if(me&&me.classList.add("hidden"),D&&(D.classList.remove("recap-paused"),D.classList.toggle("recap-stage-auto",!!(V&&V.isSummary))),ce&&(ce.innerHTML=a.slides.map((xe,J)=>{let ie="";return J<a.idx?ie='<div class="h-full recap-progress-fill w-full rounded-full"></div>':J===a.idx&&(ie=`<div class="h-full recap-progress-fill ${V.isSummary?"w-full":"recap-bar-fill is-running"} rounded-full"></div>`),`<div class="flex-1 h-[3px] recap-progress-track rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${J})">${ie}</div>`}).join("")),oe){const xe=document.createElement("div");if(xe.className="recap-bg-layer",V.bgUrl){let ie="w-full h-full object-cover",se="bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]";V.bgMode==="hero"?(ie+=" opacity-80 recap-kenburns",se="bg-gradient-to-b from-black/55 via-black/25 to-[#09090b]"):V.bgMode==="dark-blur"?(ie+=" blur-md opacity-25 scale-110",se="bg-gradient-to-b from-[#09090b]/82 via-[#09090b]/74 to-[#09090b]"):ie+=" blur-[2px] opacity-45 recap-kenburns",xe.innerHTML=`
+            `}),H}function b(){for(let y=0;y<a.countRafs.length;y++)window.cancelAnimationFrame(a.countRafs[y]);a.countRafs=[]}function k(y){if(b(),!y)return;y.querySelectorAll("[data-countup]").forEach((D,V)=>{const ce=Number(D.getAttribute("data-countup"))||0,oe=220+V*140,B=1350,_=performance.now()+oe;D.textContent="0";const me=xe=>{if(!u())return;if(xe<_){a.countRafs.push(window.requestAnimationFrame(me));return}const J=Math.min(1,(xe-_)/B),ie=1-Math.pow(1-J,3);D.textContent=l(Math.round(ce*ie)),J<1?a.countRafs.push(window.requestAnimationFrame(me)):D.textContent=l(ce)};a.countRafs.push(window.requestAnimationFrame(me))})}function E(){a.timerId&&(clearTimeout(a.timerId),a.timerId=null)}function T(y){E();const H=a.slides[a.idx];!H||H.isSummary||(a.remainingMs=y,a.slideStartedAt=Date.now(),a.timerId=setTimeout(()=>{u()&&!a.paused&&a.idx<a.slides.length-1&&(a.idx++,C(1))},y))}function S(y){const H=document.getElementById("vnba-recap-stage"),D=document.getElementById("vnba-recap-pause-actions"),V=a.slides[a.idx];if(H&&!(y&&(!V||V.isSummary))&&y!==a.paused)if(a.paused=y,H.classList.toggle("recap-paused",y),D&&D.classList.toggle("hidden",!y||!V||V.isSummary),y){D&&(D.classList.remove("recap-actions-in"),D.offsetWidth,D.classList.add("recap-actions-in"));const ce=Date.now()-a.slideStartedAt;a.remainingMs=Math.max(400,a.remainingMs-ce),E()}else T(a.remainingMs)}function P(){S(!1)}function C(y=0){const H=document.getElementById(e);if(!H||!a.slides.length)return;E(),b(),a.paused=!1;const D=H.querySelector("#vnba-recap-stage"),V=a.slides[a.idx],ce=H.querySelector("#vnba-recap-bars"),oe=H.querySelector("#vnba-recap-bg"),B=H.querySelector("#vnba-recap-body"),_=H.querySelector("#vnba-recap-page-actions"),me=H.querySelector("#vnba-recap-pause-actions");if(me&&me.classList.add("hidden"),D&&(D.classList.remove("recap-paused"),D.classList.toggle("recap-stage-auto",!!(V&&V.isSummary))),ce&&(ce.innerHTML=a.slides.map((xe,J)=>{let ie="";return J<a.idx?ie='<div class="h-full recap-progress-fill w-full rounded-full"></div>':J===a.idx&&(ie=`<div class="h-full recap-progress-fill ${V.isSummary?"w-full":"recap-bar-fill is-running"} rounded-full"></div>`),`<div class="flex-1 h-[3px] recap-progress-track rounded-full overflow-hidden cursor-pointer" onclick="event.stopPropagation(); app.routeRecap.goTo(${J})">${ie}</div>`}).join("")),oe){const xe=document.createElement("div");if(xe.className="recap-bg-layer",V.bgUrl){let ie="w-full h-full object-cover",se="bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]";V.bgMode==="hero"?(ie+=V.suspense?" opacity-80 recap-bg-unblur":" opacity-80 recap-kenburns",se="bg-gradient-to-b from-black/55 via-black/25 to-[#09090b]"):V.bgMode==="dark-blur"?(ie+=" blur-md opacity-25 scale-110",se="bg-gradient-to-b from-[#09090b]/82 via-[#09090b]/74 to-[#09090b]"):ie+=" blur-[2px] opacity-45 recap-kenburns",xe.innerHTML=`
                     <img src="${d(V.bgUrl)}" decoding="async" alt="" class="${ie}">
                     <div class="absolute inset-0 ${se}"></div>
                     <div class="absolute inset-0 recap-grain opacity-60"></div>
-                `}else xe.innerHTML='<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';const J=Array.from(oe.children);J.forEach(ie=>ie.classList.add("recap-bg-old")),oe.appendChild(xe),J.length>0&&setTimeout(()=>{J.forEach(ie=>{ie.parentNode===oe&&ie.remove()})},360)}B&&(a.bodyAnimTimer&&(clearTimeout(a.bodyAnimTimer),a.bodyAnimTimer=null),B.classList.remove("recap-slide-in-fade"),B.offsetWidth,B.innerHTML=V.html,B.classList.add("recap-slide-in-fade"),a.bodyAnimTimer=setTimeout(()=>{B.classList.remove("recap-slide-in-fade"),a.bodyAnimTimer=null},310),k(B)),_&&(V.isSummary?(_.classList.remove("hidden"),_.classList.remove("recap-actions-in"),_.offsetWidth,_.classList.add("recap-actions-in")):_.classList.add("hidden")),T(9200)}function R(y){if(!a.slides.length)return;const H=Math.max(0,Math.min(a.slides.length-1,y));if(H===a.idx)return;const D=H>a.idx?1:-1;a.idx=H,C(D)}function $(){a.slides.length&&a.idx<a.slides.length-1&&(a.idx++,C(1))}function j(){a.slides.length&&a.idx>0&&(a.idx--,C(-1))}function Q(){h();const y=document.getElementById(e);if(!y)return null;y.innerHTML=`
+                `}else xe.innerHTML='<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';const J=Array.from(oe.children);J.forEach(ie=>ie.classList.add("recap-bg-old")),oe.appendChild(xe),J.length>0&&setTimeout(()=>{J.forEach(ie=>{ie.parentNode===oe&&ie.remove()})},360)}B&&(a.bodyAnimTimer&&(clearTimeout(a.bodyAnimTimer),a.bodyAnimTimer=null),B.classList.remove("recap-slide-in-fade"),B.offsetWidth,B.innerHTML=V.html,B.classList.add("recap-slide-in-fade"),a.bodyAnimTimer=setTimeout(()=>{B.classList.remove("recap-slide-in-fade"),a.bodyAnimTimer=null},310),k(B)),_&&(V.isSummary?(_.classList.remove("hidden"),_.classList.remove("recap-actions-in"),_.offsetWidth,_.classList.add("recap-actions-in")):_.classList.add("hidden")),T(10200)}function R(y){if(!a.slides.length)return;const H=Math.max(0,Math.min(a.slides.length-1,y));if(H===a.idx)return;const D=H>a.idx?1:-1;a.idx=H,C(D)}function $(){a.slides.length&&a.idx<a.slides.length-1&&(a.idx++,C(1))}function j(){a.slides.length&&a.idx>0&&(a.idx--,C(-1))}function Q(){h();const y=document.getElementById(e);if(!y)return null;y.innerHTML=`
             <div class="w-full flex items-center justify-center gap-3 sm:gap-5">
                 <button type="button" id="vnba-recap-prev-btn" class="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-card border border-border text-foreground hover:bg-accent transition shrink-0" aria-label="Slide tr\u01B0\u1EDBc">
                     <i class="fa-solid fa-chevron-left text-sm"></i>

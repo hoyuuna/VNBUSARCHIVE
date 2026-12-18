@@ -12,7 +12,7 @@
 
     const ROOT_ID = 'vnba-route-recap-page-root';
     const STYLE_ID = 'vnba-route-recap-style';
-    const AUTO_ADVANCE_MS = 9200;
+    const AUTO_ADVANCE_MS = 10200;
 
     const state = {
         isActive: false,
@@ -108,12 +108,37 @@
                 animation: vnbaRecapKenBurns 11s ease-out forwards;
                 will-change: transform;
             }
+            @keyframes vnbaRecapBoom {
+                0%   { opacity: 0; transform: scale(0.82) translateY(22px); filter: blur(10px); }
+                62%  { opacity: 1; transform: scale(1.035) translateY(-2px); filter: blur(0); }
+                100% { opacity: 1; transform: none; filter: none; }
+            }
+            @keyframes vnbaRecapBgUnblur {
+                0%   { filter: blur(18px) brightness(0.42); transform: scale(1.12); }
+                100% { filter: none; transform: scale(1.04); }
+            }
+            @keyframes vnbaRecapTeaseDots {
+                0%, 100% { opacity: 0.35; }
+                50%      { opacity: 1; }
+            }
+            #${ROOT_ID} .recap-bg-unblur {
+                animation: vnbaRecapBgUnblur 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+            }
+            #${ROOT_ID} .recap-tease {
+                animation: vnbaRecapReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+            }
+            #${ROOT_ID} .recap-boom {
+                animation: vnbaRecapBoom 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 1.1s) both;
+            }
+            #${ROOT_ID} .recap-after {
+                animation: vnbaRecapReveal 0.72s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 1.85s) both;
+            }
             #${ROOT_ID} .recap-s1 { animation: vnbaRecapReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s both; }
-            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
-            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
-            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
-            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
+            #${ROOT_ID} .recap-s2 { animation: vnbaRecapReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+            #${ROOT_ID} .recap-s3 { animation: vnbaRecapReveal 0.60s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both; }
+            #${ROOT_ID} .recap-s4 { animation: vnbaRecapReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both; }
+            #${ROOT_ID} .recap-s5 { animation: vnbaRecapReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.15s both; }
+            #${ROOT_ID} .recap-scale-in { animation: vnbaRecapScaleIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0.1s) both; }
             #${ROOT_ID} .recap-line-draw {
                 transform-origin: left center;
                 animation: vnbaRecapLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
@@ -161,8 +186,7 @@
             #${ROOT_ID} #vnba-recap-stage.recap-paused {
                 transform: scale(0.962);
             }
-            #${ROOT_ID} .recap-paused .recap-bar-fill,
-            #${ROOT_ID} .recap-paused .recap-kenburns {
+            #${ROOT_ID} .recap-paused * {
                 animation-play-state: paused !important;
             }
             #${ROOT_ID} .recap-glass {
@@ -804,7 +828,7 @@
             const maxRouteCnt = d.topRoutes.length > 0 ? Math.max(1, d.topRoutes[0].count) : 1;
             const routeBarsHtml = d.topRoutes.map((rt, idx) => {
                 const pct = Math.max(14, Math.round((rt.count / maxRouteCnt) * 100));
-                const delay = (0.35 + idx * 0.1).toFixed(2);
+                const delay = (2.15 + idx * 0.12).toFixed(2);
                 return `
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
@@ -822,6 +846,7 @@
                 id: 'route',
                 bgUrl: routeBg,
                 bgMode: 'hero',
+                suspense: true,
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
@@ -831,18 +856,18 @@
                         </div>
 
                         <div class="recap-stack-4">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2">Tuyến bạn bấm máy nhiều nhất</p>
-                                <div class="inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2">Tuyến bạn bấm máy nhiều nhất năm nay là...</p>
+                                <div class="recap-boom inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
                                     ${esc(d.topRoute.name)}
                                 </div>
-                                <p class="text-sm text-white/85 font-semibold mt-2.5">
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 1.75s;">
                                     Xuất hiện <span class="font-black text-white" data-countup="${d.topRoute.count}">0</span> lần trong năm ${d.year}
                                 </p>
                             </div>
 
                             ${d.topRoutes.length > 1 ? `
-                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất</p>
                                     ${routeBarsHtml}
                                 </div>
@@ -859,7 +884,7 @@
             const maxOpCnt = d.topOperators.length > 0 ? Math.max(1, d.topOperators[0].count) : 1;
             const opBarsHtml = d.topOperators.map((op, idx) => {
                 const pct = Math.max(16, Math.round((op.count / maxOpCnt) * 100));
-                const delay = (0.4 + idx * 0.12).toFixed(2);
+                const delay = (2.15 + idx * 0.14).toFixed(2);
                 return `
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
@@ -877,6 +902,7 @@
                 id: 'operator',
                 bgUrl: opBg,
                 bgMode: 'hero',
+                suspense: true,
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
@@ -886,16 +912,16 @@
                         </div>
 
                         <div class="recap-stack-4">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2">Đơn vị vận hành gắn bó nhất</p>
-                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topOperator.name)}</h3>
-                                <p class="text-sm text-white/85 font-semibold mt-2">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2">Đơn vị vận hành gắn bó nhất với ống kính của bạn...</p>
+                                <h3 class="recap-boom text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topOperator.name)}</h3>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.75s;">
                                     <span class="font-black text-white" data-countup="${d.topOperator.count}">0</span> bức ảnh được ghi nhận trong năm ${d.year}
                                 </p>
                             </div>
 
                             ${d.topOperators.length > 1 ? `
-                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topOperators.length} đơn vị vận hành</p>
                                     ${opBarsHtml}
                                 </div>
@@ -913,6 +939,7 @@
                 id: 'vehicle',
                 bgUrl: plateBg,
                 bgMode: 'hero',
+                suspense: true,
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
@@ -922,13 +949,13 @@
                         </div>
 
                         <div class="recap-stack-3">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2.5">Chiếc xe lọt vào ống kính của bạn nhiều nhất</p>
-                                <div class="recap-plate-badge">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2.5">Trong hàng trăm chuyến xe lướt qua, có một biển số cứ gặp mãi...</p>
+                                <div class="recap-boom recap-plate-badge" style="--delay: 1.2s;">
                                     <span class="font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
                                 </div>
                             </div>
-                            <div class="recap-s3 recap-glass rounded-xl p-4">
+                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 1.95s;">
                                 <p class="text-sm text-white/90 font-semibold leading-relaxed">
                                     Cả hai đã tình cờ chạm mặt nhau <span class="text-xl font-black text-white tabular-nums" data-countup="${d.topPlate.count}">0</span> lần trên đường phố suốt năm ${d.year}.
                                 </p>
@@ -945,7 +972,7 @@
             const maxModCnt = Math.max(1, d.topModels[0].count);
             const modelsHtml = d.topModels.map((md, idx) => {
                 const pct = Math.max(16, Math.round((md.count / maxModCnt) * 100));
-                const delay = (0.4 + idx * 0.12).toFixed(2);
+                const delay = (2.15 + idx * 0.14).toFixed(2);
                 return `
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center justify-between gap-2 text-xs">
@@ -963,6 +990,7 @@
                 id: 'model',
                 bgUrl: modelBg,
                 bgMode: 'hero',
+                suspense: true,
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div class="recap-s1">
@@ -972,16 +1000,16 @@
                         </div>
 
                         <div class="recap-stack-4">
-                            <div class="recap-s2">
-                                <p class="text-xs font-medium text-white/75 mb-2">Dòng xe chiếm sóng ống kính nhiều nhất</p>
-                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topModel.name)}</h3>
-                                <p class="text-sm text-white/85 font-semibold mt-2">
+                            <div>
+                                <p class="recap-tease text-xs font-medium text-white/80 mb-2">Và dòng xe chiếm sóng ống kính nhiều nhất là...</p>
+                                <h3 class="recap-boom text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topModel.name)}</h3>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.75s;">
                                     <span class="font-black text-white" data-countup="${d.topModel.count}">0</span> bức ảnh trong năm ${d.year}
                                 </p>
                             </div>
 
                             ${d.topModels.length > 1 ? `
-                                <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topModels.length} dòng xe yêu thích</p>
                                     ${modelsHtml}
                                 </div>
@@ -1126,19 +1154,20 @@
                 bgMode: 'dark-blur',
                 html: `
                     <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
-                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-3">${nextStation('Khung hình tỏa sáng nhất')}</p>
-                        <div class="recap-scale-in rounded-xl overflow-hidden border border-white/15 bg-black/50 shadow-2xl mb-4">
+                        <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/60 mb-1.5">${nextStation('Khung hình tỏa sáng nhất')}</p>
+                        <p class="recap-tease text-xs text-white/75 mb-3">Và bức ảnh tỏa sáng nhất năm ${d.year} của bạn chính là...</p>
+                        <div class="recap-boom rounded-xl overflow-hidden border border-white/15 bg-black/50 shadow-2xl mb-4" style="--delay: 1.05s;">
                             <img src="${escAttr(tpImg)}" alt="" class="w-full aspect-[4/3] object-cover block">
                             <div class="px-3.5 py-2.5 bg-zinc-950/90 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
                                 <span class="font-mono font-bold text-white">${esc(tpPlate)}</span>
                                 <span class="text-white/55 truncate">${esc(takenStr || tp.camera_model || '')}</span>
                             </div>
                         </div>
-                        <div class="recap-s3">
+                        <div class="recap-after" style="--delay: 1.75s;">
                             <p class="text-sm font-bold text-white truncate">${esc(tp.operator || 'VNBUSARCHIVE')}</p>
                             ${tp.location ? `<p class="text-xs text-white/60 truncate mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${esc(tp.location)}</p>` : ''}
                         </div>
-                        <div class="recap-s4 grid grid-cols-2 gap-2.5 mt-4">
+                        <div class="recap-after grid grid-cols-2 gap-2.5 mt-4" style="--delay: 2.05s;">
                             <div class="recap-glass rounded-xl px-3.5 py-2.5">
                                 <p class="text-[10px] text-white/55 uppercase font-semibold">Lượt xem</p>
                                 <p class="text-xl font-black text-white tabular-nums" data-countup="${tp.views}">0</p>
@@ -1268,10 +1297,10 @@
             html: `
                 <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
                     <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 mb-3">${nextStation(`Danh hiệu ${d.year}`)}</p>
-                    <p class="recap-s2 text-sm text-white/70 mb-2">Sau một năm cầm máy cùng VNBUSARCHIVE, bạn chính là</p>
-                    <h3 class="recap-s3 text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]">${esc(d.persona.title)}</h3>
-                    <div class="recap-s4 mt-5 h-[2px] w-16 bg-white/40 rounded-full"></div>
-                    <p class="recap-s4 text-sm text-white/75 leading-relaxed mt-5">${esc(d.persona.desc)}</p>
+                    <p class="recap-tease text-sm text-white/75 mb-3">Sau một năm cầm máy cùng VNBUSARCHIVE, bạn chính là...</p>
+                    <h3 class="recap-boom text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]" style="--delay: 1.35s;">${esc(d.persona.title)}</h3>
+                    <div class="recap-after mt-5 h-[2px] w-16 bg-white/40 rounded-full" style="--delay: 2.05s;"></div>
+                    <p class="recap-after text-sm text-white/75 leading-relaxed mt-5" style="--delay: 2.2s;">${esc(d.persona.desc)}</p>
                 </div>
             `
         });
@@ -1350,7 +1379,7 @@
                     </div>
 
                     <div class="recap-stack-3 my-auto py-3">
-                        <div class="recap-s2 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 0.9s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-gavel text-sm"></i></span>
                                 <span class="text-sm font-bold text-white">Số anh Tày đã ban</span>
@@ -1358,7 +1387,7 @@
                             <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="1">0</span>
                         </div>
 
-                        <div class="recap-s3 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 1.65s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-ban text-sm"></i></span>
                                 <span class="text-sm font-bold text-white">Số em Tày đã ban</span>
@@ -1366,7 +1395,7 @@
                             <span class="text-3xl font-black text-white font-mono tabular-nums" data-countup="1">0</span>
                         </div>
 
-                        <div class="recap-s4 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 2.4s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-solid fa-fire text-sm"></i></span>
                                 <span class="text-sm font-bold text-white">Số page đã var</span>
@@ -1375,7 +1404,7 @@
                         </div>
                     </div>
 
-                    <p class="recap-s5 text-center font-mono text-xs text-white/60 tracking-wide">(if you know, you know 👀)</p>
+                    <p class="recap-after text-center font-mono text-xs text-white/60 tracking-wide" style="--delay: 3.15s;">(if you know, you know 👀)</p>
                 </div>
             `
         });
@@ -1648,7 +1677,7 @@
                 let imgCls = 'w-full h-full object-cover';
                 let scrimCls = 'bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]';
                 if (slide.bgMode === 'hero') {
-                    imgCls += ' opacity-80 recap-kenburns';
+                    imgCls += slide.suspense ? ' opacity-80 recap-bg-unblur' : ' opacity-80 recap-kenburns';
                     scrimCls = 'bg-gradient-to-b from-black/55 via-black/25 to-[#09090b]';
                 } else if (slide.bgMode === 'dark-blur') {
                     imgCls += ' blur-md opacity-25 scale-110';
