@@ -6047,9 +6047,13 @@ html.theme-dark .ct-icon {
                                 <i class="fa-solid fa-chart-pie"></i> Chỉ số chi tiết
                             </button>
 
-                            <button id="btn-manage-comments" onclick="app.utils.navigate('/profile/comments')" class="w-full mb-6 py-3 bg-card border border-border rounded-lg text-sm font-bold text-foreground hover:bg-black hover:text-white hover:border-ring transition shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 group">
+                            <button id="btn-manage-comments" onclick="app.utils.navigate('/profile/comments')" class="w-full mb-2 py-3 bg-card border border-border rounded-lg text-sm font-bold text-foreground hover:bg-black hover:text-white hover:border-ring transition shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 group">
                                 <i class="fa-solid fa-comments"></i> <span>Quản lý bình luận</span>
                                 <span id="vnb-comments-badge" class="vnb-news-badge !ml-1 hidden"></span>
+                            </button>
+
+                            <button id="btn-vnba-route-recap" data-beta="vnba_route_recap" onclick="app.routeRecap && app.routeRecap.open()" class="hidden w-full mb-6 py-3 bg-black text-white rounded-lg text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-route"></i> <span id="btn-vnba-route-recap-label">VNBA Route '26</span>
                             </button>
 
                             <!-- ĐOẠN CODE THÊM MỚI: PHẦN GIỚI THIỆU -->

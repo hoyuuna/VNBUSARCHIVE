@@ -915,6 +915,15 @@ Object.assign(window.app, {
                                 if (app.comments && typeof app.comments.checkUnread === 'function') app.comments.checkUnread();
                             }
                         }
+                        const routeRecapBtn = document.getElementById('btn-vnba-route-recap');
+                        if (routeRecapBtn) {
+                            const showRecap = !isBannedUser && app.routeRecap && typeof app.routeRecap.isSeasonActive === 'function' && app.routeRecap.isSeasonActive();
+                            routeRecapBtn.classList.toggle('hidden', !showRecap);
+                            if (showRecap) {
+                                const lbl = document.getElementById('btn-vnba-route-recap-label');
+                                if (lbl) lbl.textContent = app.routeRecap.getTitle();
+                            }
+                        }
 
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ HOẠT ĐỘNG";
                         document.getElementById('profile-photos-title').innerText = "Ảnh của bạn";
@@ -924,6 +933,8 @@ Object.assign(window.app, {
                         if (editProfileBtn) { editProfileBtn.classList.add('hidden'); editProfileBtn.classList.remove('flex'); }
                         if (document.getElementById('btn-detailed-stats')) document.getElementById('btn-detailed-stats').classList.add('hidden');
                         if (manageCommentBtn) manageCommentBtn.classList.add('hidden');
+                        const routeRecapBtn = document.getElementById('btn-vnba-route-recap');
+                        if (routeRecapBtn) routeRecapBtn.classList.add('hidden');
 
                         document.getElementById('profile-stats-title').innerText = "THỐNG KÊ CỦA " + displayUsername.toUpperCase();
                         document.getElementById('profile-photos-title').innerText = "Ảnh đã đăng";
