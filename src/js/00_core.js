@@ -5072,8 +5072,7 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        seasonal_extra_events: 'beta',
-        vnba_route_recap: 'beta'
+        seasonal_extra_events: 'beta'
     },
 
     _isMember: false,
