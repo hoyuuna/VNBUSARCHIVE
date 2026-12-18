@@ -129,6 +129,67 @@
             #${ROOT_ID} .recap-bar-fill.is-running {
                 animation: vnbaRecapProgress ${AUTO_ADVANCE_MS}ms linear forwards;
             }
+            @keyframes vnbaRecapBgFadeIn {
+                0%   { opacity: 0; }
+                100% { opacity: 1; }
+            }
+            @keyframes vnbaRecapSlideInNext {
+                0%   { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.982); }
+                100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            }
+            @keyframes vnbaRecapSlideInPrev {
+                0%   { opacity: 0; transform: translate3d(-34px, 0, 0) scale(0.982); }
+                100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            }
+            @keyframes vnbaRecapSlideInFade {
+                0%   { opacity: 0; transform: scale(0.978); }
+                100% { opacity: 1; transform: scale(1); }
+            }
+            @keyframes vnbaRecapSlideOutNext {
+                0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+                100% { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.975); }
+            }
+            @keyframes vnbaRecapSlideOutPrev {
+                0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+                100% { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.975); }
+            }
+            @keyframes vnbaRecapActionsIn {
+                0%   { opacity: 0; transform: translateY(8px); }
+                100% { opacity: 1; transform: translateY(0); }
+            }
+            #${ROOT_ID} .recap-bg-layer {
+                position: absolute;
+                inset: 0;
+                animation: vnbaRecapBgFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+            }
+            #${ROOT_ID} .recap-slide-in-next {
+                animation: vnbaRecapSlideInNext 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+                will-change: transform, opacity;
+            }
+            #${ROOT_ID} .recap-slide-in-prev {
+                animation: vnbaRecapSlideInPrev 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+                will-change: transform, opacity;
+            }
+            #${ROOT_ID} .recap-slide-in-fade {
+                animation: vnbaRecapSlideInFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
+            #${ROOT_ID} .recap-slide-ghost-next {
+                position: absolute;
+                inset: 0;
+                z-index: 15;
+                pointer-events: none;
+                animation: vnbaRecapSlideOutNext 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+            #${ROOT_ID} .recap-slide-ghost-prev {
+                position: absolute;
+                inset: 0;
+                z-index: 15;
+                pointer-events: none;
+                animation: vnbaRecapSlideOutPrev 0.32s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+            #${ROOT_ID} .recap-actions-in {
+                animation: vnbaRecapActionsIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
             #${ROOT_ID} .recap-paused .recap-bar-fill,
             #${ROOT_ID} .recap-paused .recap-kenburns {
                 animation-play-state: paused !important;
@@ -1540,7 +1601,7 @@
         state.timerId = setTimeout(() => {
             if (isViewStillOpen() && !state.paused && state.idx < state.slides.length - 1) {
                 state.idx++;
-                renderCurrentSlide();
+                renderCurrentSlide(1);
             }
         }, ms);
     }
@@ -1558,6 +1619,11 @@
             pauseActions.classList.toggle('hidden', !paused || !slide || slide.isSummary);
         }
         if (paused) {
+            if (pauseActions) {
+                pauseActions.classList.remove('recap-actions-in');
+                void pauseActions.offsetWidth;
+                pauseActions.classList.add('recap-actions-in');
+            }
             const elapsed = Date.now() - state.slideStartedAt;
             state.remainingMs = Math.max(400, state.remainingMs - elapsed);
             clearAutoTimer();
@@ -1570,7 +1636,7 @@
         setPaused(false);
     }
 
-    function renderCurrentSlide() {
+    function renderCurrentSlide(dir = 0) {
         const root = document.getElementById(ROOT_ID);
         if (!root || !state.slides.length) return;
         clearAutoTimer();
@@ -1579,17 +1645,27 @@
 
         const stage = root.querySelector('#vnba-recap-stage');
         const slide = state.slides[state.idx];
-        if (stage) {
-            stage.classList.remove('recap-paused');
-            stage.classList.toggle('recap-stage-auto', Boolean(slide && slide.isSummary));
-        }
-
         const barsEl = root.querySelector('#vnba-recap-bars');
         const bgEl = root.querySelector('#vnba-recap-bg');
         const bodyEl = root.querySelector('#vnba-recap-body');
         const footerActions = root.querySelector('#vnba-recap-page-actions');
         const pauseActions = root.querySelector('#vnba-recap-pause-actions');
         if (pauseActions) pauseActions.classList.add('hidden');
+
+        // Spawn smooth outgoing ghost of previous slide when navigating
+        if (stage && bodyEl && dir !== 0 && bodyEl.innerHTML.trim()) {
+            stage.querySelectorAll('.recap-slide-ghost-next, .recap-slide-ghost-prev').forEach(el => el.remove());
+            const ghost = document.createElement('div');
+            ghost.className = dir > 0 ? 'recap-slide-ghost-next' : 'recap-slide-ghost-prev';
+            ghost.innerHTML = bodyEl.innerHTML;
+            stage.appendChild(ghost);
+            setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 360);
+        }
+
+        if (stage) {
+            stage.classList.remove('recap-paused');
+            stage.classList.toggle('recap-stage-auto', Boolean(slide && slide.isSummary));
+        }
 
         if (barsEl) {
             barsEl.innerHTML = state.slides.map((_, i) => {
@@ -1605,6 +1681,8 @@
         }
 
         if (bgEl) {
+            const newLayer = document.createElement('div');
+            newLayer.className = 'recap-bg-layer';
             if (slide.bgUrl) {
                 let imgCls = 'w-full h-full object-cover recap-kenburns';
                 let scrimCls = 'bg-gradient-to-b from-black/75 via-black/45 to-[#09090b]';
@@ -1617,24 +1695,37 @@
                 } else {
                     imgCls += ' blur-[2px] opacity-45';
                 }
-                bgEl.innerHTML = `
+                newLayer.innerHTML = `
                     <img src="${escAttr(slide.bgUrl)}" alt="" class="${imgCls}">
                     <div class="absolute inset-0 ${scrimCls}"></div>
                     <div class="absolute inset-0 recap-grain opacity-60"></div>
                 `;
             } else {
-                bgEl.innerHTML = '<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';
+                newLayer.innerHTML = '<div class="absolute inset-0 bg-[#09090b]"></div><div class="absolute inset-0 recap-grain opacity-50"></div>';
+            }
+            const oldLayers = Array.from(bgEl.children);
+            bgEl.appendChild(newLayer);
+            if (oldLayers.length > 0) {
+                setTimeout(() => {
+                    oldLayers.forEach(el => { if (el.parentNode === bgEl) el.remove(); });
+                }, 580);
             }
         }
 
         if (bodyEl) {
+            bodyEl.classList.remove('recap-slide-in-next', 'recap-slide-in-prev', 'recap-slide-in-fade');
+            void bodyEl.offsetWidth;
             bodyEl.innerHTML = slide.html;
+            bodyEl.classList.add(dir > 0 ? 'recap-slide-in-next' : (dir < 0 ? 'recap-slide-in-prev' : 'recap-slide-in-fade'));
             runCountUps(bodyEl);
         }
 
         if (footerActions) {
             if (slide.isSummary) {
                 footerActions.classList.remove('hidden');
+                footerActions.classList.remove('recap-actions-in');
+                void footerActions.offsetWidth;
+                footerActions.classList.add('recap-actions-in');
             } else {
                 footerActions.classList.add('hidden');
             }
@@ -1646,15 +1737,17 @@
     function goToSlide(index) {
         if (!state.slides.length) return;
         const clamped = Math.max(0, Math.min(state.slides.length - 1, index));
+        if (clamped === state.idx) return;
+        const dir = clamped > state.idx ? 1 : -1;
         state.idx = clamped;
-        renderCurrentSlide();
+        renderCurrentSlide(dir);
     }
 
     function nextSlide() {
         if (!state.slides.length) return;
         if (state.idx < state.slides.length - 1) {
             state.idx++;
-            renderCurrentSlide();
+            renderCurrentSlide(1);
         }
     }
 
@@ -1662,7 +1755,7 @@
         if (!state.slides.length) return;
         if (state.idx > 0) {
             state.idx--;
-            renderCurrentSlide();
+            renderCurrentSlide(-1);
         }
     }
 
