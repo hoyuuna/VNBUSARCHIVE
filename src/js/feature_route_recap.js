@@ -2009,7 +2009,7 @@
             document.body.appendChild(a);
             a.click();
             a.remove();
-            if (app.toast && app.toast.show) app.toast.show('success', 'Đã tải xuống', 'Ảnh Story VNBA Route đã được lưu về máy!');
+            if (app.toast && app.toast.show) app.toast.show('success', 'Đã tải xuống', 'Ảnh đã được lưu về máy');
         } catch (err) {
             console.error('VNBA Route PNG export error:', err);
             if (app.toast && app.toast.show) app.toast.show('error', 'Lỗi', 'Không thể xuất ảnh Story, vui lòng thử lại.');
