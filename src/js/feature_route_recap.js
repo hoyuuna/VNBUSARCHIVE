@@ -708,30 +708,31 @@
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
-                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">${nextStation('Dấu ấn đóng góp')}</p>
-                            <div class="recap-s2">
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Dấu ấn đóng góp')}</p>
+                            <p class="recap-tease text-xs text-white/75 mb-3">Trong suốt năm ${d.year}, ống kính của bạn đã lưu giữ...</p>
+                            <div class="recap-boom" style="--delay: 1.0s;">
                                 <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.totalPhotos}">0</div>
                                 <p class="text-lg font-semibold text-white/85 mt-2">bức ảnh đã được lưu trữ</p>
                                 <p class="text-xs text-white/55 mt-1">Ghi lại ${fmtNum(d.uniquePlatesCount)} chiếc xe khác nhau trong ${fmtNum(d.uniqueDaysCount)} ngày bấm máy.</p>
                             </div>
                         </div>
 
-                        <div class="space-y-2.5">
-                            <div class="recap-s3 recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between">
+                        <div class="recap-stack-2">
+                            <div class="recap-after recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between" style="--delay: 1.75s;">
                                 <div class="flex items-center gap-3">
                                     <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-regular fa-eye text-xs"></i></span>
                                     <span class="text-xs font-medium text-white/75">Tổng lượt xem</span>
                                 </div>
                                 <span class="text-xl font-extrabold text-white tabular-nums" data-countup="${d.totalViews}">0</span>
                             </div>
-                            <div class="recap-s4 recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between">
+                            <div class="recap-after recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between" style="--delay: 2.1s;">
                                 <div class="flex items-center gap-3">
                                     <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-regular fa-thumbs-up text-xs"></i></span>
                                     <span class="text-xs font-medium text-white/75">Lượt thích nhận được</span>
                                 </div>
                                 <span class="text-xl font-extrabold text-white tabular-nums" data-countup="${d.totalLikesReceived}">0</span>
                             </div>
-                            <div class="recap-s5 recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between">
+                            <div class="recap-after recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between" style="--delay: 2.45s;">
                                 <div class="flex items-center gap-3">
                                     <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80"><i class="fa-regular fa-comment text-xs"></i></span>
                                     <span class="text-xs font-medium text-white/75">Bình luận & tương tác</span>
@@ -783,7 +784,7 @@
                         </div>
 
                         <div class="recap-stack-3 my-auto py-2">
-                            <div class="recap-s2 rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl">
+                            <div class="recap-boom rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl" style="--delay: 0.85s;">
                                 <div class="px-3 py-2 flex items-center justify-between gap-2 border-b border-white/10">
                                     <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold uppercase tracking-wider text-white">Mở bát · ${esc(fmtShortDate(fp.created_at))}</span>
                                     <span class="font-mono text-xs font-bold text-white">${esc(fmtPlate(fp.license_plate))}</span>
@@ -797,13 +798,13 @@
                                 </div>
                             </div>
 
-                            <div class="recap-s3 flex items-center justify-center gap-2 text-white/45 text-[10px] font-mono">
+                            <div class="recap-after flex items-center justify-center gap-2 text-white/45 text-[10px] font-mono" style="--delay: 1.55s;">
                                 <span style="height: 1px; flex: 1; background: rgba(255,255,255,0.16);"></span>
                                 <span><i class="fa-solid fa-angles-down mr-1"></i>${fmtNum(d.totalPhotos)} khung hình</span>
                                 <span style="height: 1px; flex: 1; background: rgba(255,255,255,0.16);"></span>
                             </div>
 
-                            <div class="recap-s4 rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl">
+                            <div class="recap-boom rounded-xl overflow-hidden border border-white/15 bg-zinc-950/90 shadow-xl" style="--delay: 2.0s;">
                                 <div class="px-3 py-2 flex items-center justify-between gap-2 border-b border-white/10">
                                     <span class="px-2 py-0.5 rounded bg-white text-zinc-950 text-[10px] font-extrabold uppercase tracking-wider">Gần nhất · ${esc(fmtShortDate(lp.created_at))}</span>
                                     <span class="font-mono text-xs font-bold text-white">${esc(fmtPlate(lp.license_plate))}</span>
@@ -1029,14 +1030,15 @@
                 html: `
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
-                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-3">${nextStation('Khai phá & Hàng hiếm')}</p>
-                            <div class="recap-s2">
+                            <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Khai phá & Hàng hiếm')}</p>
+                            <p class="recap-tease text-xs text-white/75 mb-3">Có những biển số mà bạn là người đầu tiên trên VNBA bắt gặp...</p>
+                            <div class="recap-boom" style="--delay: 1.05s;">
                                 <div class="text-7xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.firstSpotCount}">0</div>
                                 <p class="text-lg font-semibold text-white/85 mt-2">chiếc xe do bạn khai phá đầu tiên</p>
                                 <p class="text-xs text-white/55 mt-1">Là người đầu tiên trên toàn VNBUSARCHIVE ghi lại những biển số này.</p>
                             </div>
                             ${d.firstSpottedSample.length > 0 ? `
-                                <div class="recap-s3 flex flex-wrap gap-1.5 mt-4">
+                                <div class="recap-after flex flex-wrap gap-1.5 mt-4" style="--delay: 1.75s;">
                                     ${d.firstSpottedSample.map(pl => `<span class="px-2.5 py-1 rounded-md recap-glass font-mono text-[11px] font-bold text-white">${esc(pl)}</span>`).join('')}
                                     ${d.firstSpotCount > d.firstSpottedSample.length ? `<span class="px-2.5 py-1 rounded-md bg-white/10 font-mono text-[11px] text-white/70">+${fmtNum(d.firstSpotCount - d.firstSpottedSample.length)} xe nữa</span>` : ''}
                                 </div>
@@ -1044,7 +1046,7 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
-                            <div class="recap-s4 recap-glass rounded-xl p-4">
+                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 2.05s;">
                                 <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80 mb-2.5">
                                     <i class="fa-solid fa-shuffle text-xs"></i>
                                 </div>
@@ -1052,7 +1054,7 @@
                                 <p class="text-[11px] font-semibold text-white/75 mt-0.5">Xe tăng cường</p>
                                 <p class="text-[10px] text-white/45 mt-0.5">Chạy mượn tuyến</p>
                             </div>
-                            <div class="recap-s5 recap-glass rounded-xl p-4">
+                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 2.35s;">
                                 <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/80 mb-2.5">
                                     <i class="fa-solid fa-map-location-dot text-xs"></i>
                                 </div>
@@ -1076,7 +1078,7 @@
                 const pct = cnt > 0 ? Math.max(18, Math.round((cnt / maxWd) * 100)) : 8;
                 const isPeak = cnt > 0 && cnt === maxWd;
                 const barCls = isPeak ? 'recap-bar-peak' : (cnt > 0 ? 'recap-bar-active' : 'recap-bar-empty');
-                const delay = (0.35 + pos * 0.06).toFixed(2);
+                const delay = (2.2 + pos * 0.08).toFixed(2);
                 return `
                     <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                         <div class="w-full flex-1 flex items-end">
@@ -1087,9 +1089,9 @@
                 `;
             }).join('');
 
-            const habitLine = d.weekendPct >= 50
-                ? `${d.weekendPct}% ảnh được bạn bấm máy vào dịp cuối tuần.`
-                : (d.peakWeekday ? `${d.peakWeekday.label} là ngày bạn hay cầm máy ra đường nhất (${fmtNum(d.peakWeekday.count)} ảnh).` : '');
+            const habitLine = d.peakWeekday
+                ? `${d.peakWeekday.label} là ngày bạn hay cầm máy ra đường nhất (${fmtNum(d.peakWeekday.count)} ảnh).`
+                : '';
 
             slides.push({
                 id: 'habits',
@@ -1099,8 +1101,9 @@
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Địa bàn & Thói quen')}</p>
+                            <p class="recap-tease text-xs text-white/75 mb-2.5">Dấu chân và ống kính của bạn đã đi qua...</p>
                             ${d.uniqueCitiesCount > 0 ? `
-                                <div class="recap-s2">
+                                <div class="recap-boom" style="--delay: 1.0s;">
                                     <div class="flex items-baseline gap-2.5 flex-wrap">
                                         <span class="text-6xl font-black text-white tracking-tighter tabular-nums leading-none" data-countup="${d.uniqueCitiesCount}">0</span>
                                         <span class="text-lg font-bold text-white/85">địa điểm khác nhau</span>
@@ -1110,13 +1113,13 @@
                                     </div>
                                 </div>
                             ` : `
-                                <h3 class="recap-s2 text-3xl font-black text-white tracking-tight">Nhịp độ bấm máy của bạn</h3>
+                                <h3 class="recap-boom text-3xl font-black text-white tracking-tight" style="--delay: 1.0s;">Nhịp độ bấm máy của bạn</h3>
                             `}
                         </div>
 
                         <div class="recap-stack-3">
                             ${d.busiestDay ? `
-                                <div class="recap-s3 recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+                                <div class="recap-after recap-glass rounded-xl px-4 py-3.5 flex items-center justify-between gap-3" style="--delay: 1.75s;">
                                     <div>
                                         <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold">Ngày năng suất nhất</p>
                                         <p class="text-base font-extrabold text-white font-mono mt-0.5">${esc(d.busiestDay.dateStr)}</p>
@@ -1128,10 +1131,9 @@
                                 </div>
                             ` : ''}
 
-                            <div class="recap-s4 recap-glass rounded-xl p-4">
+                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 2.1s;">
                                 <div class="flex items-center justify-between mb-3">
                                     <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Phân bố theo thứ trong tuần</span>
-                                    <span class="text-[10px] font-mono text-white/75">Cuối tuần ${d.weekendPct}%</span>
                                 </div>
                                 <div class="h-20 flex items-end gap-2">${wdBarsHtml}</div>
                                 ${habitLine ? `<p class="text-[11px] text-white/65 mt-3 leading-relaxed">${esc(habitLine)}</p>` : ''}
@@ -1187,15 +1189,16 @@
             const totalCamPhotos = d.topCameras.reduce((s, c) => s + c.count, 0) || 1;
             const camBarsHtml = d.topCameras.map((c, idx) => {
                 const pct = Math.max(8, Math.round((c.count / totalCamPhotos) * 100));
-                const delay = (0.35 + idx * 0.12).toFixed(2);
+                const cardDelay = (0.95 + idx * 0.42).toFixed(2);
+                const barDelay = (1.15 + idx * 0.42).toFixed(2);
                 return `
-                    <div class="recap-glass rounded-xl p-3.5 recap-stack-2">
+                    <div class="recap-after recap-glass rounded-xl p-3.5 recap-stack-2" style="--delay: ${cardDelay}s;">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-white truncate"><i class="fa-solid fa-camera text-white/50 mr-2"></i>${esc(c.name)}</span>
                             <span class="font-mono text-xs font-extrabold text-white shrink-0">${pct}%</span>
                         </div>
                         <div class="recap-track">
-                            <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${delay}s;"></div>
+                            <div class="h-full rounded-full ${idx === 0 ? 'recap-bar-peak' : 'recap-bar-active'} recap-hbar" style="width: ${pct}%; --bar-delay: ${barDelay}s;"></div>
                         </div>
                         <p class="text-[10px] text-white/50">${fmtNum(c.count)} bức ảnh trong năm ${d.year}</p>
                     </div>
@@ -1210,9 +1213,9 @@
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Kho đồ nghề')}</p>
-                            <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Những người bạn đồng hành qua từng khung hình</h3>
+                            <h3 class="recap-tease text-3xl font-black text-white tracking-tight leading-tight">Những người bạn đồng hành qua từng khung hình...</h3>
                         </div>
-                        <div class="recap-s3 recap-stack-2 my-auto py-3">
+                        <div class="recap-stack-2 my-auto py-3">
                             ${camBarsHtml}
                         </div>
                     </div>
@@ -1224,8 +1227,9 @@
         if (d.topLikedAuthors.length > 0) {
             const authorsHtml = d.topLikedAuthors.map((au, idx) => {
                 const av = au.avatarUrl ? proxied(au.avatarUrl.replace(/"/g, ''), 'avatar') : 'https://files.catbox.moe/zzh1q1.png';
+                const cardDelay = (1.0 + idx * 0.45).toFixed(2);
                 return `
-                    <div class="recap-glass rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="recap-after recap-glass rounded-xl p-3.5 flex items-center gap-3" style="--delay: ${cardDelay}s;">
                         <span class="font-mono text-sm font-black ${idx === 0 ? 'text-white' : 'text-white/45'} w-5 text-center shrink-0">#${idx + 1}</span>
                         <img src="${escAttr(av)}" alt="" class="w-10 h-10 rounded-full object-cover border border-white/20 shrink-0">
                         <div class="min-w-0 flex-1">
@@ -1245,15 +1249,15 @@
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Kết nối cộng đồng')}</p>
-                            <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Những tác giả bạn yêu thích nhất</h3>
-                            <p class="recap-s3 text-xs text-white/65 mt-2">Bạn đã thả ${fmtNum(d.likesGiven)} lượt thích và viết ${fmtNum(d.commentsWritten)} bình luận trong năm ${d.year}.</p>
+                            <h3 class="recap-tease text-3xl font-black text-white tracking-tight leading-tight">Những tác giả bạn yêu thích nhất năm nay...</h3>
+                            <p class="recap-after text-xs text-white/65 mt-2" style="--delay: 0.55s;">Bạn đã thả ${fmtNum(d.likesGiven)} lượt thích và viết ${fmtNum(d.commentsWritten)} bình luận trong năm ${d.year}.</p>
                         </div>
 
-                        <div class="recap-s4 recap-stack-2 my-auto py-3">
+                        <div class="recap-stack-2 my-auto py-3">
                             ${authorsHtml}
                         </div>
 
-                        <p class="recap-s5 text-[11px] text-white/50 text-center">Mỗi lượt thích là nguồn động lực để các tác giả tiếp tục lên đường.</p>
+                        <p class="recap-after text-[11px] text-white/50 text-center" style="--delay: 2.35s;">Mỗi lượt thích là nguồn động lực để các tác giả tiếp tục lên đường.</p>
                     </div>
                 `
             });
@@ -1269,15 +1273,16 @@
                     <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                         <div>
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Nhịp độ 12 tháng')}</p>
+                            <p class="recap-tease text-xs text-white/75 mb-2.5">Có một tháng bạn cầm máy ra đường nhiệt nhất năm...</p>
                             ${d.busiestMonth ? `
-                                <h3 class="recap-s2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight">Tháng ${d.busiestMonth.month} là đỉnh cao của bạn</h3>
-                                <p class="recap-s3 text-sm text-white/75 mt-2">Bạn đã lưu trữ tới <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
+                                <h3 class="recap-boom text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight" style="--delay: 1.1s;">Tháng ${d.busiestMonth.month} là đỉnh cao của bạn</h3>
+                                <p class="recap-after text-sm text-white/75 mt-2" style="--delay: 1.75s;">Bạn đã lưu trữ tới <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
                             ` : `
-                                <h3 class="recap-s2 text-3xl font-black text-white tracking-tight">Nhịp độ săn xe năm ${d.year}</h3>
+                                <h3 class="recap-boom text-3xl font-black text-white tracking-tight" style="--delay: 1.1s;">Nhịp độ săn xe năm ${d.year}</h3>
                             `}
                         </div>
 
-                        <div class="recap-s3 recap-glass rounded-xl p-4">
+                        <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 1.95s;">
                             <div class="flex items-center justify-between mb-4">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">Biểu đồ hoạt động năm ${d.year}</span>
                                 ${d.busiestMonth ? `<span class="text-[11px] font-bold text-white">Tháng ${d.busiestMonth.month} - ${fmtNum(d.busiestMonth.count)} ảnh</span>` : ''}
@@ -1318,12 +1323,11 @@
                 <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                     <div>
                         <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation(`Cả cộng đồng VNBA ${d.year}`)}</p>
-                        <h3 class="recap-s2 text-3xl font-black text-white tracking-tight leading-tight">Một năm rực rỡ cùng VNBUSARCHIVE</h3>
-                        <p class="recap-s3 text-xs text-white/65 mt-2 leading-relaxed">Hàng nghìn chuyến xe trên khắp Việt Nam đã được cả cộng đồng cùng nhau lưu giữ.</p>
+                        <h3 class="recap-tease text-3xl font-black text-white tracking-tight leading-tight">Và đây là những gì cả cộng đồng VNBA đã cùng làm nên...</h3>
                     </div>
 
                     <div class="recap-stack-3 my-auto py-3">
-                        <div class="recap-s2 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 0.9s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/85"><i class="fa-solid fa-cloud-arrow-up text-sm"></i></span>
                                 <div>
@@ -1334,7 +1338,7 @@
                             <span class="text-2xl font-black text-white tabular-nums" data-countup="${comm.totalSubmitted}">0</span>
                         </div>
 
-                        <div class="recap-s3 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 1.55s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/85"><i class="fa-solid fa-circle-check text-sm"></i></span>
                                 <div>
@@ -1345,7 +1349,7 @@
                             <span class="text-2xl font-black text-white tabular-nums" data-countup="${comm.totalApproved}">0</span>
                         </div>
 
-                        <div class="recap-s4 recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3">
+                        <div class="recap-after recap-glass rounded-xl px-4 py-4 flex items-center justify-between gap-3" style="--delay: 2.2s;">
                             <div class="flex items-center gap-3">
                                 <span class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-white/85"><i class="fa-solid fa-user-plus text-sm"></i></span>
                                 <div>
@@ -1357,7 +1361,7 @@
                         </div>
                     </div>
 
-                    <p class="recap-s5 text-xs text-white/70 text-center">
+                    <p class="recap-after text-xs text-white/75 text-center" style="--delay: 2.85s;">
                         ${userSharePct ? `Riêng bạn đã đóng góp <strong class="text-white">${userSharePct}%</strong> kho ảnh được duyệt năm ${d.year}!` : `Cảm ơn bạn đã là một phần của VNBUSARCHIVE năm ${d.year}.`}
                     </p>
                 </div>
@@ -1414,6 +1418,7 @@
             id: 'thank-you',
             bgUrl: 'https://cdn.vnbusarchive.io.vn/file/1797604106932_IMG_20261218_212751.jpg',
             bgMode: 'hero',
+            suspense: true,
             html: `
                 <div class="flex flex-col justify-between h-full p-6 pt-14 pb-8 text-left">
                     <div class="recap-s1">
@@ -1423,13 +1428,13 @@
                     </div>
 
                     <div class="recap-stack-3">
-                        <div class="recap-s2">
+                        <div class="recap-boom" style="--delay: 0.95s;">
                             <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight drop-shadow-md">
                                 Cảm ơn bạn đã đồng hành cùng VNBUSARCHIVE
                             </h3>
                         </div>
 
-                        <div class="recap-s3 recap-glass rounded-xl p-4 recap-stack-2">
+                        <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 1.65s;">
                             <i class="fa-solid fa-quote-left text-white/35 text-sm"></i>
                             <p class="text-[13px] sm:text-sm text-white/90 leading-relaxed italic">
                                 “Chỉ một lần thất bại cũng có thể khiến bạn hoài nghi về mọi giấc mơ mà bạn từng ấp ủ trong tim. Một ngôi sao sa dẫu vậy cũng từng tỏa sáng rực rỡ, hãy đứng dậy một lần nữa và thắp sáng lại cho những giấc mơ của bạn.”
@@ -1440,7 +1445,7 @@
                             </div>
                         </div>
 
-                        <p class="recap-s4 text-center text-[11px] text-white/65 tracking-wide">
+                        <p class="recap-after text-center text-[11px] text-white/65 tracking-wide" style="--delay: 2.35s;">
                             Hẹn gặp lại bạn trên những cung đường năm ${d.year + 1}
                         </p>
                     </div>
@@ -2654,10 +2659,6 @@
                 ctx.fillStyle = 'rgba(255,255,255,0.6)';
                 ctx.font = `700 22px ${fontSans}`;
                 ctx.fillText('PHÂN BỐ THEO THỨ TRONG TUẦN', pad + 36, 1222);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#fafafa';
-                ctx.fillText(`Cuối tuần ${d.weekendPct}%`, pad + innerW - 36, 1222);
-                ctx.textAlign = 'left';
                 const wdOrder = [1, 2, 3, 4, 5, 6, 0];
                 const wdShort = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
                 const maxWd = Math.max(1, ...d.weekdayCounts);
