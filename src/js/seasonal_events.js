@@ -979,9 +979,10 @@
     }
 
     function drawPixelBus(ctx, bus, pal, t, dark) {
-        // 12x6 grid = 24x12 CSS px — 2 iconic Vietnamese liveries:
-        //   'ev'       : HCMC Electric Bus (lime-green + white beltline + deep emerald-teal skirt)
-        //   'hanoibus' : Hanoibus Transerco (sky-blue + white dove stripe + deep cobalt-blue skirt)
+        // 12x6 grid = 24x12 CSS px — 3 iconic Vietnamese regional liveries (Bắc - Trung - Nam):
+        //   'hanoibus' : Miền Bắc — Hanoibus Transerco (sky-blue + white dove stripe + deep cobalt-blue skirt)
+        //   'central'  : Miền Trung — Golden-yellow roof & lower skirt + crisp white body + diagonal sky-blue swoop
+        //   'ev'       : Miền Nam — HCMC Electric Bus (lime-green + white beltline + deep emerald-teal skirt)
         const dir = bus.dir >= 0 ? 1 : -1;
         const topY = Math.max(0, Math.round(bus.y - 6 * CELL));
         const ox = Math.round(bus.x - 6 * CELL);
@@ -989,22 +990,23 @@
         const by = Math.max(0, topY - bounce);
 
         const isEv = bus.livery === 'ev';
-        const roofCol = isEv ? '#84cc16' : '#0ea5e9';
-        const upperCol = isEv ? '#a3e635' : '#0ea5e9';
-        const lowerCol = isEv ? '#0f766e' : '#1d4ed8';
+        const isCentral = bus.livery === 'central';
+        const roofCol = isEv ? '#84cc16' : (isCentral ? '#eab308' : '#0ea5e9');
+        const upperCol = isEv ? '#a3e635' : (isCentral ? '#f4f4f5' : '#0ea5e9');
+        const lowerCol = isEv ? '#0f766e' : (isCentral ? '#eab308' : '#1d4ed8');
         const glassBg = dark ? '#09090b' : '#18181b';
         const glassGlint = dark ? '#3f3f46' : '#52525b';
         const wheelRim = '#a1a1aa';
 
-        // Row 0: Roof (10px centered) + AC unit bump for Hanoibus
+        // Row 0: Roof (10px centered) + AC unit bump for Hanoibus & Central
         drawPx(ctx, ox + CELL, by, roofCol, 10, 1);
         if (!isEv) {
-            drawPx(ctx, ox + (dir > 0 ? 5 : 3) * CELL, by, '#38bdf8', 3, 1);
+            drawPx(ctx, ox + (dir > 0 ? 5 : 3) * CELL, by, isCentral ? '#d4d4d8' : '#38bdf8', 3, 1);
         }
 
         // Row 1-2: Panoramic dark window band
         drawPx(ctx, ox, by + CELL, glassBg, 12, 2);
-        // Rear pillar in body color
+        // Rear pillar in roof color
         const rearCol = dir > 0 ? 0 : 11;
         drawPx(ctx, ox + rearCol * CELL, by + CELL, roofCol, 1, 2);
         // Subtle window mullions / reflection pixels so glass reads crisply in Dark Mode
@@ -1017,19 +1019,39 @@
             drawPx(ctx, ox + signCol * CELL, by + CELL, '#4ade80', 1, 1);
         }
 
-        // Row 3: Upper skirt (lime-green or sky-blue)
+        // Row 3: Upper skirt
         drawPx(ctx, ox, by + 3 * CELL, upperCol, 12, 1);
 
-        // Row 4: Lower skirt (teal or cobalt-blue) + crisp 1px white horizontal beltline
+        // Row 4: Lower skirt
         drawPx(ctx, ox, by + 4 * CELL, lowerCol, 12, 1);
-        ctx.fillStyle = '#fafafa';
-        ctx.fillRect(Math.round(ox), Math.round(by + 4 * CELL), 12 * CELL, 1);
 
-        // Iconic Hanoibus white dove wing swoop at rear!
-        if (!isEv) {
-            const doveRear = dir > 0 ? 1 : 9;
-            drawPx(ctx, ox + doveRear * CELL, by + 3 * CELL, '#fafafa', 2, 1);
-            drawPx(ctx, ox + (dir > 0 ? 0 : 11) * CELL, by + 3 * CELL, '#e0f2fe', 1, 1);
+        if (isCentral) {
+            // Iconic diagonal sky-blue swoop from front-bottom rising up toward rear-mid!
+            const blueStripe = '#0ea5e9';
+            if (dir > 0) {
+                // Moving right: front is col 11, rear is col 0
+                drawPx(ctx, ox + 7 * CELL, by + 4 * CELL, blueStripe, 4, 1);
+                drawPx(ctx, ox + 4 * CELL, by + 3 * CELL, blueStripe, 4, 1);
+                drawPx(ctx, ox + 1 * CELL, by + 3 * CELL, blueStripe, 3, 1);
+                // Yellow wedge climbing under the diagonal at rear
+                drawPx(ctx, ox + 0 * CELL, by + 4 * CELL, '#eab308', 7, 1);
+            } else {
+                // Moving left: front is col 0, rear is col 11
+                drawPx(ctx, ox + 1 * CELL, by + 4 * CELL, blueStripe, 4, 1);
+                drawPx(ctx, ox + 4 * CELL, by + 3 * CELL, blueStripe, 4, 1);
+                drawPx(ctx, ox + 8 * CELL, by + 3 * CELL, blueStripe, 3, 1);
+                drawPx(ctx, ox + 5 * CELL, by + 4 * CELL, '#eab308', 7, 1);
+            }
+        } else {
+            // Crisp 1px white horizontal beltline for EV & Hanoibus
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(Math.round(ox), Math.round(by + 4 * CELL), 12 * CELL, 1);
+            // Iconic Hanoibus white dove wing swoop at rear!
+            if (!isEv) {
+                const doveRear = dir > 0 ? 1 : 9;
+                drawPx(ctx, ox + doveRear * CELL, by + 3 * CELL, '#fafafa', 2, 1);
+                drawPx(ctx, ox + (dir > 0 ? 0 : 11) * CELL, by + 3 * CELL, '#e0f2fe', 1, 1);
+            }
         }
 
         // Glowing warm amber headlight + subtle beam in front
@@ -1163,7 +1185,9 @@
             w.busCooldown -= dt;
             if (w.busCooldown <= 0) {
                 const dir = Math.random() < 0.5 ? 1 : -1;
-                const nextLivery = w.lastLivery === 'ev' ? 'hanoibus' : (w.lastLivery === 'hanoibus' ? 'ev' : (Math.random() < 0.5 ? 'ev' : 'hanoibus'));
+                const liveries = ['hanoibus', 'central', 'ev'];
+                const prevIdx = liveries.indexOf(w.lastLivery);
+                const nextLivery = prevIdx >= 0 ? liveries[(prevIdx + 1) % liveries.length] : liveries[Math.floor(Math.random() * liveries.length)];
                 w.lastLivery = nextLivery;
                 w.bus = {
                     boxId: busBox.id,
