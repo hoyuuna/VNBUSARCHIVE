@@ -920,8 +920,12 @@ Object.assign(window.app, {
                             const showRecap = !isBannedUser && app.routeRecap && typeof app.routeRecap.isSeasonActive === 'function' && app.routeRecap.isSeasonActive();
                             routeRecapBtn.classList.toggle('hidden', !showRecap);
                             if (showRecap) {
+                                const targetY = app.routeRecap.getTargetYear();
                                 const lbl = document.getElementById('btn-vnba-route-recap-label');
-                                if (lbl) lbl.textContent = app.routeRecap.getTitle();
+                                const sub = document.getElementById('btn-vnba-route-recap-sub');
+                                if (lbl) lbl.textContent = app.routeRecap.getTitle(targetY);
+                                if (sub) sub.textContent = `Nhìn lại hành trình năm ${targetY} của bạn`;
+                                if (typeof app.routeRecap.loadBannerBg === 'function') app.routeRecap.loadBannerBg(targetUserId, targetY);
                             }
                         }
 

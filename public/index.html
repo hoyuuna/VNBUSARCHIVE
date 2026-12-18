@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '7f4c32dcb745';
+        window.__VNBA_BUILD_HASH__ = 'a93f2ca73639';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -109,7 +109,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1797598124484" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1797598354128" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2017,7 +2017,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1797598124484" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1797598354128" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -6033,6 +6033,23 @@ html.theme-dark .ct-icon {
                     <div class="w-full lg:w-3/4 space-y-6">
                         <div id="profile-beta-alert-container" class="hidden"></div>
 
+                        <!-- BANNER VNBA ROUTE 'YY (CHỈ HIỆN TRÊN HỒ SƠ CÁ NHÂN DỊP CUỐI NĂM) -->
+                        <div id="btn-vnba-route-recap" data-beta="vnba_route_recap" onclick="app.utils.navigate('/profile/route')" class="hidden achievement-hero-card vehicle-hero-banner rounded-xl border border-border bg-black text-white relative overflow-hidden shadow-sm cursor-pointer group">
+                            <div class="relative w-full min-h-[108px] sm:min-h-[118px] bg-muted overflow-hidden flex items-end">
+                                <div id="vnba-route-banner-placeholder" class="absolute inset-0 bg-muted animate-pulse"></div>
+                                <img id="vnba-route-banner-img" decoding="async" alt="" class="opacity-0 absolute inset-0 w-full h-full object-cover object-center transition-[transform,opacity] duration-300">
+                                <div class="vehicle-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-4/5 z-10"></div>
+                                <div class="relative w-full pt-10 p-4 sm:p-5 z-20 flex items-end justify-between gap-3 pointer-events-none">
+                                    <div class="min-w-0">
+                                        <p id="btn-vnba-route-recap-sub" class="text-[11px] text-white/80 font-bold mb-0.5">Nhìn lại hành trình năm 2026 của bạn</p>
+                                        <p id="btn-vnba-route-recap-label" class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-tight drop-shadow-md">VNBA Route '26</p>
+                                    </div>
+                                    <span class="w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0 group-hover:translate-x-0.5 transition-transform">
+                                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- CARD RIÊNG BIỆT CHO THỐNG KÊ & HOẠT ĐỘNG (ẨN VỚI KHÁCH) -->
                         <div id="profile-auth-only-content" class="bg-card border border-border shadow-sm p-6 rounded-lg">
@@ -6056,13 +6073,9 @@ html.theme-dark .ct-icon {
                                 <i class="fa-solid fa-chart-pie"></i> Chỉ số chi tiết
                             </button>
 
-                            <button id="btn-manage-comments" onclick="app.utils.navigate('/profile/comments')" class="w-full mb-2 py-3 bg-card border border-border rounded-lg text-sm font-bold text-foreground hover:bg-black hover:text-white hover:border-ring transition shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 group">
+                            <button id="btn-manage-comments" onclick="app.utils.navigate('/profile/comments')" class="w-full mb-6 py-3 bg-card border border-border rounded-lg text-sm font-bold text-foreground hover:bg-black hover:text-white hover:border-ring transition shadow-[0_1px_2px_0_rgba(0,0,0,0.05)] flex items-center justify-center gap-2 group">
                                 <i class="fa-solid fa-comments"></i> <span>Quản lý bình luận</span>
                                 <span id="vnb-comments-badge" class="vnb-news-badge !ml-1 hidden"></span>
-                            </button>
-
-                            <button id="btn-vnba-route-recap" data-beta="vnba_route_recap" onclick="app.utils.navigate('/profile/route')" class="hidden w-full mb-6 py-3 bg-black text-white rounded-lg text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-route"></i> <span id="btn-vnba-route-recap-label">VNBA Route '26</span>
                             </button>
 
                             <!-- ĐOẠN CODE THÊM MỚI: PHẦN GIỚI THIỆU -->
@@ -8697,7 +8710,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.a3c51051a7e7.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.344ba61884a0.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

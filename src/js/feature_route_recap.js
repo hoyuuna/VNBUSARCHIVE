@@ -943,15 +943,9 @@
                 </button>
             </div>
 
-            <div id="vnba-recap-page-actions" class="hidden w-full max-w-[420px] mt-4 flex flex-wrap items-center gap-1.5">
-                <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="flex-1 py-2.5 px-4 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <div id="vnba-recap-page-actions" class="hidden w-full max-w-[420px] mt-4">
+                <button type="button" id="vnba-recap-download-btn" onclick="app.routeRecap.downloadCard()" class="w-full py-3 px-4 rounded-md bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
                     <i class="fa-solid fa-download"></i> Tải ảnh Story (9:16)
-                </button>
-                <button type="button" onclick="app.utils.shareProfile()" class="flex-1 py-2.5 px-4 rounded-md bg-card border border-border text-foreground font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-accent transition">
-                    <i class="fa-solid fa-share-nodes"></i> Chia sẻ hồ sơ
-                </button>
-                <button type="button" onclick="app.routeRecap.goTo(0)" class="py-2.5 px-3.5 rounded-md bg-card border border-border text-foreground font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-accent transition" title="Xem lại từ đầu">
-                    <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
         `;
@@ -1346,6 +1340,47 @@
         }
     }
 
+    async function loadBannerBg(userId, year) {
+        const imgEl = document.getElementById('vnba-route-banner-img');
+        const phEl = document.getElementById('vnba-route-banner-placeholder');
+        if (!imgEl || !phEl || !userId) return;
+        const targetY = year || getTargetYear();
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.classList.add('opacity-0');
+        imgEl.classList.remove('opacity-100');
+        phEl.classList.remove('hidden');
+        phEl.classList.add('animate-pulse');
+        try {
+            const { data } = await window.sb
+                .from('photos')
+                .select('url')
+                .eq('uploader_id', userId)
+                .eq('status', 'approved')
+                .gte('created_at', `${targetY}-01-01T00:00:00.000Z`)
+                .lte('created_at', `${targetY}-12-31T23:59:59.999Z`)
+                .order('views', { ascending: false, nullsFirst: false })
+                .limit(1);
+            const rawUrl = data?.[0]?.url;
+            if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+                const reveal = () => {
+                    imgEl.classList.remove('opacity-0');
+                    imgEl.classList.add('opacity-100');
+                    phEl.classList.remove('animate-pulse');
+                    phEl.classList.add('hidden');
+                };
+                imgEl.onload = reveal;
+                imgEl.onerror = () => { phEl.classList.remove('animate-pulse'); };
+                imgEl.src = proxied(rawUrl, 'thumb');
+                if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
+            } else {
+                phEl.classList.remove('animate-pulse');
+            }
+        } catch (e) {
+            phEl.classList.remove('animate-pulse');
+        }
+    }
+
     window.addEventListener('popstate', () => {
         if (!window.location.pathname.startsWith('/profile/route')) cleanup();
     });
@@ -1355,6 +1390,7 @@
         open,
         openPage,
         cleanup,
+        loadBannerBg,
         goTo: goToSlide,
         next: nextSlide,
         prev: prevSlide,
