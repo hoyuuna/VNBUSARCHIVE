@@ -29,7 +29,8 @@
         touchStartX: 0,
         touchStartY: 0,
         keyHandler: null,
-        countRafs: []
+        countRafs: [],
+        rouletteTimers: []
     };
 
     function getVnDate() {
@@ -121,8 +122,20 @@
                 0%, 100% { opacity: 0.35; }
                 50%      { opacity: 1; }
             }
+            @keyframes vnbaRecapSlotLock {
+                0%   { transform: scale(0.92) translateY(-6px); opacity: 0.72; }
+                55%  { transform: scale(1.06) translateY(0); opacity: 1; }
+                100% { transform: none; opacity: 1; }
+            }
+            #${ROOT_ID} .recap-slot-spinning {
+                opacity: 0.78;
+                transition: opacity 0.12s ease;
+            }
+            #${ROOT_ID} .recap-slot-lock {
+                animation: vnbaRecapSlotLock 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
             #${ROOT_ID} .recap-bg-unblur {
-                animation: vnbaRecapBgUnblur 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+                animation: vnbaRecapBgUnblur 1.15s cubic-bezier(0.16, 1, 0.3, 1) 1.35s both;
             }
             #${ROOT_ID} .recap-tease {
                 animation: vnbaRecapReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
@@ -546,6 +559,12 @@
         const uniquePlatesCount = Object.keys(plateFreq).length;
         const uniqueRoutesCount = Object.keys(routeFreq).length;
 
+        const fmtPlateLocal = (pl) => app.utils?.displayPlate ? app.utils.displayPlate(pl) : pl;
+        const routePool = Object.keys(routeFreq).slice(0, 24);
+        const operatorPool = Object.keys(opFreq).slice(0, 16);
+        const platePool = Object.keys(plateFreq).slice(0, 28).map(fmtPlateLocal);
+        const modelPool = Object.keys(modelFreq).slice(0, 16);
+
         const dayEntries = Object.entries(dayFreq).sort((a, b) => b[1] - a[1]);
         const busiestDay = dayEntries.length > 0 ? { dateStr: dayEntries[0][0], count: dayEntries[0][1] } : null;
         const uniqueDaysCount = dayEntries.length;
@@ -582,11 +601,15 @@
             commentsWritten: Number(writtenCommentsRes?.count) || 0,
             topRoute,
             topRoutes,
+            routePool,
             topOperator,
             topOperators,
+            operatorPool,
             topPlate,
+            platePool,
             topModel,
             topModels,
+            modelPool,
             topPhoto,
             firstPhoto,
             lastPhoto,
@@ -859,16 +882,16 @@
                         <div class="recap-stack-4">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2">Tuyến bạn bấm máy nhiều nhất năm nay là...</p>
-                                <div class="recap-boom inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words">
+                                <div class="recap-s2 inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words" data-roulette="route" data-roulette-final="${escAttr(d.topRoute.name)}">
                                     ${esc(d.topRoute.name)}
                                 </div>
-                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 1.75s;">
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 1.95s;">
                                     Xuất hiện <span class="font-black text-white" data-countup="${d.topRoute.count}">0</span> lần trong năm ${d.year}
                                 </p>
                             </div>
 
                             ${d.topRoutes.length > 1 ? `
-                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.25s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topRoutes.length} tuyến xuất hiện nhiều nhất</p>
                                     ${routeBarsHtml}
                                 </div>
@@ -915,14 +938,14 @@
                         <div class="recap-stack-4">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2">Đơn vị vận hành gắn bó nhất với ống kính của bạn...</p>
-                                <h3 class="recap-boom text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topOperator.name)}</h3>
-                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.75s;">
+                                <h3 class="recap-s2 text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md" data-roulette="operator" data-roulette-final="${escAttr(d.topOperator.name)}">${esc(d.topOperator.name)}</h3>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.95s;">
                                     <span class="font-black text-white" data-countup="${d.topOperator.count}">0</span> bức ảnh được ghi nhận trong năm ${d.year}
                                 </p>
                             </div>
 
                             ${d.topOperators.length > 1 ? `
-                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.25s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topOperators.length} đơn vị vận hành</p>
                                     ${opBarsHtml}
                                 </div>
@@ -952,11 +975,11 @@
                         <div class="recap-stack-3">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2.5">Trong hàng trăm chuyến xe lướt qua, có một biển số cứ gặp mãi...</p>
-                                <div class="recap-boom recap-plate-badge" style="--delay: 1.2s;">
-                                    <span class="font-black text-3xl sm:text-4xl text-white tracking-wider">${esc(d.topPlate.display)}</span>
+                                <div class="recap-s2 recap-plate-badge">
+                                    <span class="font-black text-3xl sm:text-4xl text-white tracking-wider" data-roulette="plate" data-roulette-final="${escAttr(d.topPlate.display)}">${esc(d.topPlate.display)}</span>
                                 </div>
                             </div>
-                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 1.95s;">
+                            <div class="recap-after recap-glass rounded-xl p-4" style="--delay: 2.05s;">
                                 <p class="text-sm text-white/90 font-semibold leading-relaxed">
                                     Cả hai đã tình cờ chạm mặt nhau <span class="text-xl font-black text-white tabular-nums" data-countup="${d.topPlate.count}">0</span> lần trên đường phố suốt năm ${d.year}.
                                 </p>
@@ -1003,14 +1026,14 @@
                         <div class="recap-stack-4">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2">Và dòng xe chiếm sóng ống kính nhiều nhất là...</p>
-                                <h3 class="recap-boom text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md">${esc(d.topModel.name)}</h3>
-                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.75s;">
+                                <h3 class="recap-s2 text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md" data-roulette="model" data-roulette-final="${escAttr(d.topModel.name)}">${esc(d.topModel.name)}</h3>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.95s;">
                                     <span class="font-black text-white" data-countup="${d.topModel.count}">0</span> bức ảnh trong năm ${d.year}
                                 </p>
                             </div>
 
                             ${d.topModels.length > 1 ? `
-                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.05s;">
+                                <div class="recap-after recap-glass rounded-xl p-4 recap-stack-2" style="--delay: 2.25s;">
                                     <p class="text-[10px] uppercase tracking-wider text-white/55 font-bold mb-0.5">Top ${d.topModels.length} dòng xe yêu thích</p>
                                     ${modelsHtml}
                                 </div>
@@ -1275,8 +1298,8 @@
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Nhịp độ 12 tháng')}</p>
                             <p class="recap-tease text-xs text-white/75 mb-2.5">Có một tháng bạn cầm máy ra đường nhiệt nhất năm...</p>
                             ${d.busiestMonth ? `
-                                <h3 class="recap-boom text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight" style="--delay: 1.1s;">Tháng ${d.busiestMonth.month} là đỉnh cao của bạn</h3>
-                                <p class="recap-after text-sm text-white/75 mt-2" style="--delay: 1.75s;">Bạn đã lưu trữ tới <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
+                                <h3 class="recap-s2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight"><span data-roulette="month" data-roulette-final="Tháng ${d.busiestMonth.month}">Tháng ${d.busiestMonth.month}</span> là đỉnh cao của bạn</h3>
+                                <p class="recap-after text-sm text-white/75 mt-2" style="--delay: 1.95s;">Bạn đã lưu trữ tới <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
                             ` : `
                                 <h3 class="recap-boom text-3xl font-black text-white tracking-tight" style="--delay: 1.1s;">Nhịp độ săn xe năm ${d.year}</h3>
                             `}
@@ -1303,7 +1326,7 @@
                 <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
                     <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 mb-3">${nextStation(`Danh hiệu ${d.year}`)}</p>
                     <p class="recap-tease text-sm text-white/75 mb-3">Sau một năm cầm máy cùng VNBUSARCHIVE, bạn chính là...</p>
-                    <h3 class="recap-boom text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]" style="--delay: 1.35s;">${esc(d.persona.title)}</h3>
+                    <h3 class="recap-s2 text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]" data-roulette="persona" data-roulette-final="${escAttr(d.persona.title)}">${esc(d.persona.title)}</h3>
                     <div class="recap-after mt-5 h-[2px] w-16 bg-white/40 rounded-full" style="--delay: 2.05s;"></div>
                     <p class="recap-after text-sm text-white/75 leading-relaxed mt-5" style="--delay: 2.2s;">${esc(d.persona.desc)}</p>
                 </div>
@@ -1590,6 +1613,80 @@
         });
     }
 
+    function cancelRoulettes() {
+        for (let i = 0; i < state.rouletteTimers.length; i++) {
+            clearTimeout(state.rouletteTimers[i]);
+        }
+        state.rouletteTimers = [];
+    }
+
+    function getRoulettePool(kind, finalVal) {
+        const d = state.data || {};
+        const fallbacks = {
+            route: ['01', '02', '08', '14', '22', '32', '55', '61', '73', '150', 'BRT01', 'E03', 'E06'],
+            operator: ['Hanoibus', 'VinBus', 'FUTA City Bus', 'Samco', 'Phương Trang', 'Bảo Yến', 'Transerco'],
+            plate: ['29B-184.22', '29F-001.78', '50E-845.37', '51B-246.81', '29E-559.91', '30F-412.09', '43B-019.55'],
+            model: ['VinFast Green Bus', 'Thaco TB85S', 'Samco City', 'KimLong 99', 'Daewoo BC095', 'Hyundai County'],
+            month: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
+            persona: [
+                'Nhà Lưu Trữ Huyền Thoại', 'Người Tiên Phong', 'Lữ Khách Xuyên Việt',
+                'Thợ Săn Tăng Cường', 'Thợ Săn Xe Điện', 'Tín Đồ Hanoibus',
+                'Tín Đồ Xe Buýt Phương Nam', 'Chiến Thần Thaco', 'Tay Máy Bền Bỉ',
+                'Tác Giả Triệu View', 'Cú Săn Cuối Tuần', 'Người Ghi Sử Đường Phố'
+            ]
+        };
+        let raw = [];
+        if (kind === 'route') raw = d.routePool || [];
+        else if (kind === 'operator') raw = d.operatorPool || [];
+        else if (kind === 'plate') raw = d.platePool || [];
+        else if (kind === 'model') raw = d.modelPool || [];
+        else if (kind === 'month') raw = fallbacks.month;
+        else if (kind === 'persona') raw = fallbacks.persona;
+
+        const merged = [...new Set([...raw, ...(fallbacks[kind] || [])])].filter(x => x && x !== finalVal);
+        return merged.length ? merged : [finalVal];
+    }
+
+    function runRoulettes(container) {
+        cancelRoulettes();
+        if (!container) return;
+        const els = container.querySelectorAll('[data-roulette]');
+        // Decelerating slot-machine cadence (total ~1.55s of spinning after 260ms start delay)
+        const intervals = [48, 48, 52, 56, 60, 68, 76, 88, 102, 120, 145, 175, 215, 270];
+        els.forEach((el) => {
+            const kind = el.getAttribute('data-roulette') || 'route';
+            const finalVal = el.getAttribute('data-roulette-final') || el.textContent || '';
+            const pool = getRoulettePool(kind, finalVal);
+            let step = 0;
+            let lastIdx = -1;
+
+            // Start immediately with a non-final item so it feels like a real slot spin
+            el.classList.add('recap-slot-spinning');
+            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+
+            const tick = () => {
+                if (!isViewStillOpen()) return;
+                if (step < intervals.length) {
+                    let pick = Math.floor(Math.random() * pool.length);
+                    if (pool.length > 1 && pick === lastIdx) pick = (pick + 1) % pool.length;
+                    lastIdx = pick;
+                    el.textContent = pool[pick];
+                    const wait = intervals[step++];
+                    state.rouletteTimers.push(setTimeout(tick, wait));
+                } else {
+                    el.textContent = finalVal;
+                    el.classList.remove('recap-slot-spinning');
+                    const lockTarget = el.closest('.recap-plate-badge') || el;
+                    lockTarget.classList.remove('recap-slot-lock');
+                    void lockTarget.offsetWidth;
+                    lockTarget.classList.add('recap-slot-lock');
+                }
+            };
+
+            state.rouletteTimers.push(setTimeout(tick, 260));
+        });
+    }
+
     function clearAutoTimer() {
         if (state.timerId) {
             clearTimeout(state.timerId);
@@ -1646,6 +1743,7 @@
         if (!root || !state.slides.length) return;
         clearAutoTimer();
         cancelCountUps();
+        cancelRoulettes();
         state.paused = false;
 
         const stage = root.querySelector('#vnba-recap-stage');
@@ -1722,6 +1820,7 @@
                 state.bodyAnimTimer = null;
             }, 310);
             runCountUps(bodyEl);
+            runRoulettes(bodyEl);
         }
 
         if (footerActions) {
@@ -1872,6 +1971,7 @@
         state.isActive = false;
         clearAutoTimer();
         cancelCountUps();
+        cancelRoulettes();
         clearTimeout(state.holdTimer);
     }
 
