@@ -123,19 +123,85 @@
                 50%      { opacity: 1; }
             }
             @keyframes vnbaRecapSlotLock {
-                0%   { transform: scale(0.92) translateY(-6px); opacity: 0.72; }
-                55%  { transform: scale(1.06) translateY(0); opacity: 1; }
-                100% { transform: none; opacity: 1; }
+                0%   { transform: scale(0.95); }
+                52%  { transform: scale(1.045); }
+                100% { transform: none; }
             }
-            #${ROOT_ID} .recap-slot-spinning {
-                opacity: 0.78;
-                transition: opacity 0.12s ease;
+            @keyframes vnbaRecapSlotSheen {
+                0%   { transform: translateX(-140%) skewX(-22deg); }
+                100% { transform: translateX(260%) skewX(-22deg); }
             }
-            #${ROOT_ID} .recap-slot-lock {
-                animation: vnbaRecapSlotLock 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+            #${ROOT_ID} .recap-slot-shell {
+                position: relative;
+                overflow: hidden;
+                border-radius: 14px;
+                padding: 10px 16px;
+                background: rgba(24, 24, 27, 0.52);
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                transition: background-color 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                            border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+                            color 0.35s ease,
+                            box-shadow 0.42s ease;
+            }
+            #${ROOT_ID} .recap-slot-shell.is-locked {
+                background: rgba(255, 255, 255, 0.14);
+                border-color: rgba(255, 255, 255, 0.45);
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+                animation: vnbaRecapSlotLock 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
+            #${ROOT_ID} .recap-slot-shell.recap-slot-route {
+                display: inline-block;
+                background: rgba(24, 24, 27, 0.72);
+                color: #fafafa;
+            }
+            #${ROOT_ID} .recap-slot-shell.recap-slot-route.is-locked {
+                background: #fafafa;
+                border-color: #fafafa;
+                color: #09090b;
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+            }
+            #${ROOT_ID} .recap-plate-badge.is-locked {
+                border-color: #ffffff;
+                background: rgba(9, 9, 11, 0.92);
+                box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 14px 36px rgba(0, 0, 0, 0.65);
+                animation: vnbaRecapSlotLock 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
+            #${ROOT_ID} .recap-slot-shell.is-locked::after,
+            #${ROOT_ID} .recap-plate-badge.is-locked::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 44%;
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+                pointer-events: none;
+                animation: vnbaRecapSlotSheen 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+            }
+            #${ROOT_ID} .recap-plate-badge {
+                position: relative;
+                overflow: hidden;
+            }
+            #${ROOT_ID} .recap-reel-window {
+                overflow: hidden;
+                position: relative;
+                display: block;
+            }
+            #${ROOT_ID} .recap-reel-track {
+                display: flex;
+                flex-direction: column;
+                will-change: transform;
+                transform: translate3d(0, 0, 0);
+            }
+            #${ROOT_ID} .recap-reel-item {
+                display: flex;
+                align-items: center;
+                flex-shrink: 0;
+                width: 100%;
+                overflow: hidden;
             }
             #${ROOT_ID} .recap-bg-unblur {
-                animation: vnbaRecapBgUnblur 1.15s cubic-bezier(0.16, 1, 0.3, 1) 1.35s both;
+                animation: vnbaRecapBgUnblur 1.15s cubic-bezier(0.16, 1, 0.3, 1) 1.5s both;
             }
             #${ROOT_ID} .recap-tease {
                 animation: vnbaRecapReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
@@ -378,7 +444,8 @@
             writtenCommentsRes,
             commTotalRes,
             commApprovedRes,
-            commNewAccRes
+            commNewAccRes,
+            dbSampleRes
         ] = await Promise.all([
             Promise.all(likeChunks),
             Promise.all(commentChunks),
@@ -393,7 +460,13 @@
             window.sb.from('photo_comments').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', startIso).lte('created_at', endIso),
             window.sb.from('photos').select('id', { count: 'exact', head: true }).gte('created_at', startIso).lte('created_at', endIso),
             window.sb.from('photos').select('id', { count: 'exact', head: true }).eq('status', 'approved').gte('created_at', startIso).lte('created_at', endIso),
-            window.sb.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', startIso).lte('created_at', endIso)
+            window.sb.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', startIso).lte('created_at', endIso),
+            window.sb
+                .from('photos')
+                .select('route_no, operator, license_plate, vehicles(model)')
+                .eq('status', 'approved')
+                .order('created_at', { ascending: false })
+                .limit(60)
         ]);
 
         likeResArr.forEach(r => {
@@ -560,10 +633,42 @@
         const uniqueRoutesCount = Object.keys(routeFreq).length;
 
         const fmtPlateLocal = (pl) => app.utils?.displayPlate ? app.utils.displayPlate(pl) : pl;
-        const routePool = Object.keys(routeFreq).slice(0, 24);
-        const operatorPool = Object.keys(opFreq).slice(0, 16);
-        const platePool = Object.keys(plateFreq).slice(0, 28).map(fmtPlateLocal);
-        const modelPool = Object.keys(modelFreq).slice(0, 16);
+        const dbSample = Array.isArray(dbSampleRes?.data) ? dbSampleRes.data : [];
+        const cleanVal = (s) => {
+            const v = String(s || '').trim();
+            return (v && v !== '---' && v.toLowerCase() !== 'n/a' && v !== 'Dừng hoạt động') ? v : null;
+        };
+        const mergeRealPool = (userItems, dbItems, maxLen) => {
+            const out = [];
+            const seen = new Set();
+            [...userItems, ...dbItems].forEach(item => {
+                if (!item || seen.has(item)) return;
+                seen.add(item);
+                if (out.length < maxLen) out.push(item);
+            });
+            return out;
+        };
+
+        const routePool = mergeRealPool(
+            Object.keys(routeFreq),
+            dbSample.map(r => cleanVal(r.route_no)),
+            24
+        );
+        const operatorPool = mergeRealPool(
+            Object.keys(opFreq),
+            dbSample.map(r => cleanVal(r.operator)),
+            20
+        );
+        const platePool = mergeRealPool(
+            Object.keys(plateFreq).map(fmtPlateLocal),
+            dbSample.map(r => cleanVal(r.license_plate)).filter(Boolean).map(fmtPlateLocal),
+            28
+        );
+        const modelPool = mergeRealPool(
+            Object.keys(modelFreq),
+            dbSample.map(r => cleanVal(r.vehicles?.model)),
+            20
+        );
 
         const dayEntries = Object.entries(dayFreq).sort((a, b) => b[1] - a[1]);
         const busiestDay = dayEntries.length > 0 ? { dateStr: dayEntries[0][0], count: dayEntries[0][1] } : null;
@@ -882,10 +987,10 @@
                         <div class="recap-stack-4">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2">Tuyến bạn bấm máy nhiều nhất năm nay là...</p>
-                                <div class="recap-s2 inline-block px-4 py-1.5 rounded-xl bg-white text-zinc-950 font-black text-3xl sm:text-4xl tracking-tight shadow-xl max-w-full break-words" data-roulette="route" data-roulette-final="${escAttr(d.topRoute.name)}">
+                                <div class="recap-s2 recap-slot-shell recap-slot-route font-black text-3xl sm:text-4xl tracking-tight max-w-full" data-roulette="route" data-roulette-final="${escAttr(d.topRoute.name)}">
                                     ${esc(d.topRoute.name)}
                                 </div>
-                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 1.95s;">
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 2.05s;">
                                     Xuất hiện <span class="font-black text-white" data-countup="${d.topRoute.count}">0</span> lần trong năm ${d.year}
                                 </p>
                             </div>
@@ -938,8 +1043,10 @@
                         <div class="recap-stack-4">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2">Đơn vị vận hành gắn bó nhất với ống kính của bạn...</p>
-                                <h3 class="recap-s2 text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md" data-roulette="operator" data-roulette-final="${escAttr(d.topOperator.name)}">${esc(d.topOperator.name)}</h3>
-                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.95s;">
+                                <div class="recap-s2 recap-slot-shell">
+                                    <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug" data-roulette="operator" data-roulette-final="${escAttr(d.topOperator.name)}">${esc(d.topOperator.name)}</h3>
+                                </div>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 2.05s;">
                                     <span class="font-black text-white" data-countup="${d.topOperator.count}">0</span> bức ảnh được ghi nhận trong năm ${d.year}
                                 </p>
                             </div>
@@ -1026,8 +1133,10 @@
                         <div class="recap-stack-4">
                             <div>
                                 <p class="recap-tease text-xs font-medium text-white/80 mb-2">Và dòng xe chiếm sóng ống kính nhiều nhất là...</p>
-                                <h3 class="recap-s2 text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-md" data-roulette="model" data-roulette-final="${escAttr(d.topModel.name)}">${esc(d.topModel.name)}</h3>
-                                <p class="recap-after text-sm text-white/85 font-semibold mt-2" style="--delay: 1.95s;">
+                                <div class="recap-s2 recap-slot-shell">
+                                    <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug" data-roulette="model" data-roulette-final="${escAttr(d.topModel.name)}">${esc(d.topModel.name)}</h3>
+                                </div>
+                                <p class="recap-after text-sm text-white/85 font-semibold mt-2.5" style="--delay: 2.05s;">
                                     <span class="font-black text-white" data-countup="${d.topModel.count}">0</span> bức ảnh trong năm ${d.year}
                                 </p>
                             </div>
@@ -1298,8 +1407,10 @@
                             <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2">${nextStation('Nhịp độ 12 tháng')}</p>
                             <p class="recap-tease text-xs text-white/75 mb-2.5">Có một tháng bạn cầm máy ra đường nhiệt nhất năm...</p>
                             ${d.busiestMonth ? `
-                                <h3 class="recap-s2 text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight"><span data-roulette="month" data-roulette-final="Tháng ${d.busiestMonth.month}">Tháng ${d.busiestMonth.month}</span> là đỉnh cao của bạn</h3>
-                                <p class="recap-after text-sm text-white/75 mt-2" style="--delay: 1.95s;">Bạn đã lưu trữ tới <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
+                                <div class="recap-s2 recap-slot-shell inline-block">
+                                    <span class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight" data-roulette="month" data-roulette-final="Tháng ${d.busiestMonth.month}">Tháng ${d.busiestMonth.month}</span>
+                                </div>
+                                <p class="recap-after text-sm text-white/80 mt-2.5" style="--delay: 2.05s;">Là đỉnh cao năm ${d.year} với <strong class="text-white">${fmtNum(d.busiestMonth.count)} bức ảnh</strong> chỉ riêng trong tháng này.</p>
                             ` : `
                                 <h3 class="recap-boom text-3xl font-black text-white tracking-tight" style="--delay: 1.1s;">Nhịp độ săn xe năm ${d.year}</h3>
                             `}
@@ -1326,9 +1437,11 @@
                 <div class="flex flex-col justify-center h-full p-6 pt-14 pb-8 text-left">
                     <p class="recap-s1 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55 mb-3">${nextStation(`Danh hiệu ${d.year}`)}</p>
                     <p class="recap-tease text-sm text-white/75 mb-3">Sau một năm cầm máy cùng VNBUSARCHIVE, bạn chính là...</p>
-                    <h3 class="recap-s2 text-4xl sm:text-5xl font-black text-white tracking-tight leading-[1.1]" data-roulette="persona" data-roulette-final="${escAttr(d.persona.title)}">${esc(d.persona.title)}</h3>
-                    <div class="recap-after mt-5 h-[2px] w-16 bg-white/40 rounded-full" style="--delay: 2.05s;"></div>
-                    <p class="recap-after text-sm text-white/75 leading-relaxed mt-5" style="--delay: 2.2s;">${esc(d.persona.desc)}</p>
+                    <div class="recap-s2 recap-slot-shell">
+                        <h3 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-[1.15]" data-roulette="persona" data-roulette-final="${escAttr(d.persona.title)}">${esc(d.persona.title)}</h3>
+                    </div>
+                    <div class="recap-after mt-5 h-[2px] w-16 bg-white/40 rounded-full" style="--delay: 2.1s;"></div>
+                    <p class="recap-after text-sm text-white/75 leading-relaxed mt-5" style="--delay: 2.25s;">${esc(d.persona.desc)}</p>
                 </div>
             `
         });
@@ -1622,68 +1735,87 @@
 
     function getRoulettePool(kind, finalVal) {
         const d = state.data || {};
-        const fallbacks = {
-            route: ['01', '02', '08', '14', '22', '32', '55', '61', '73', '150', 'BRT01', 'E03', 'E06'],
-            operator: ['Hanoibus', 'VinBus', 'FUTA City Bus', 'Samco', 'Phương Trang', 'Bảo Yến', 'Transerco'],
-            plate: ['29B-184.22', '29F-001.78', '50E-845.37', '51B-246.81', '29E-559.91', '30F-412.09', '43B-019.55'],
-            model: ['VinFast Green Bus', 'Thaco TB85S', 'Samco City', 'KimLong 99', 'Daewoo BC095', 'Hyundai County'],
-            month: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
-            persona: [
-                'Nhà Lưu Trữ Huyền Thoại', 'Người Tiên Phong', 'Lữ Khách Xuyên Việt',
-                'Thợ Săn Tăng Cường', 'Thợ Săn Xe Điện', 'Tín Đồ Hanoibus',
-                'Tín Đồ Xe Buýt Phương Nam', 'Chiến Thần Thaco', 'Tay Máy Bền Bỉ',
-                'Tác Giả Triệu View', 'Cú Săn Cuối Tuần', 'Người Ghi Sử Đường Phố'
-            ]
-        };
+        const months = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+        const personas = [
+            'Nhà Lưu Trữ Huyền Thoại', 'Người Tiên Phong', 'Lữ Khách Xuyên Việt',
+            'Thợ Săn Tăng Cường', 'Thợ Săn Xe Điện', 'Tín Đồ Hanoibus',
+            'Tín Đồ Xe Buýt Phương Nam', 'Chiến Thần Thaco', 'Tay Máy Bền Bỉ',
+            'Tác Giả Triệu View', 'Cú Săn Cuối Tuần', 'Người Ghi Sử Đường Phố',
+            'Cây Bình Luận Sôi Nổi', 'Người Ủng Hộ Nhiệt Thành', 'Hành Khách Đồng Hành'
+        ];
         let raw = [];
         if (kind === 'route') raw = d.routePool || [];
         else if (kind === 'operator') raw = d.operatorPool || [];
         else if (kind === 'plate') raw = d.platePool || [];
         else if (kind === 'model') raw = d.modelPool || [];
-        else if (kind === 'month') raw = fallbacks.month;
-        else if (kind === 'persona') raw = fallbacks.persona;
+        else if (kind === 'month') raw = months;
+        else if (kind === 'persona') raw = personas;
 
-        const merged = [...new Set([...raw, ...(fallbacks[kind] || [])])].filter(x => x && x !== finalVal);
-        return merged.length ? merged : [finalVal];
+        return [...new Set(raw)].filter(x => x && x !== finalVal);
     }
 
     function runRoulettes(container) {
         cancelRoulettes();
         if (!container) return;
         const els = container.querySelectorAll('[data-roulette]');
-        // Decelerating slot-machine cadence (total ~1.55s of spinning after 260ms start delay)
-        const intervals = [48, 48, 52, 56, 60, 68, 76, 88, 102, 120, 145, 175, 215, 270];
         els.forEach((el) => {
             const kind = el.getAttribute('data-roulette') || 'route';
             const finalVal = el.getAttribute('data-roulette-final') || el.textContent || '';
+            const lockBox = el.closest('.recap-slot-shell, .recap-plate-badge') || el;
             const pool = getRoulettePool(kind, finalVal);
-            let step = 0;
-            let lastIdx = -1;
 
-            // Start immediately with a non-final item so it feels like a real slot spin
-            el.classList.add('recap-slot-spinning');
-            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+            // If DB & user genuinely only have this 1 value, just lock straight in cleanly
+            if (!pool.length) {
+                state.rouletteTimers.push(setTimeout(() => {
+                    if (isViewStillOpen()) lockBox.classList.add('is-locked');
+                }, 400));
+                return;
+            }
 
-            const tick = () => {
+            // Build 13 real items scrolling from bottom to top, ending on exact finalVal
+            const spinCount = 12;
+            const reelItems = [];
+            for (let i = 0; i < spinCount; i++) {
+                reelItems.push(pool[i % pool.length]);
+            }
+            // Shuffle only the decoy prefix while preserving real DB values
+            for (let i = reelItems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = reelItems[i];
+                reelItems[i] = reelItems[j];
+                reelItems[j] = tmp;
+            }
+            reelItems.push(finalVal);
+
+            // Measure exact height of finalVal so multi-line text never clips
+            el.textContent = finalVal;
+            const measuredH = Math.max(32, Math.ceil(el.getBoundingClientRect().height));
+
+            el.innerHTML = `
+                <span class="recap-reel-window" style="height: ${measuredH}px;">
+                    <span class="recap-reel-track">
+                        ${reelItems.map(txt => `<span class="recap-reel-item" style="height: ${measuredH}px;">${esc(txt)}</span>`).join('')}
+                    </span>
+                </span>
+            `;
+
+            const track = el.querySelector('.recap-reel-track');
+            if (!track) return;
+
+            // Start vertical bottom-to-top roll with mechanical deceleration
+            state.rouletteTimers.push(setTimeout(() => {
                 if (!isViewStillOpen()) return;
-                if (step < intervals.length) {
-                    let pick = Math.floor(Math.random() * pool.length);
-                    if (pool.length > 1 && pick === lastIdx) pick = (pick + 1) % pool.length;
-                    lastIdx = pick;
-                    el.textContent = pool[pick];
-                    const wait = intervals[step++];
-                    state.rouletteTimers.push(setTimeout(tick, wait));
-                } else {
-                    el.textContent = finalVal;
-                    el.classList.remove('recap-slot-spinning');
-                    const lockTarget = el.closest('.recap-plate-badge') || el;
-                    lockTarget.classList.remove('recap-slot-lock');
-                    void lockTarget.offsetWidth;
-                    lockTarget.classList.add('recap-slot-lock');
-                }
-            };
+                const targetY = (reelItems.length - 1) * measuredH;
+                track.style.transition = 'transform 1.55s cubic-bezier(0.12, 0.88, 0.18, 1)';
+                track.style.transform = `translate3d(0, -${targetY}px, 0)`;
 
-            state.rouletteTimers.push(setTimeout(tick, 260));
+                // Right as reel lands on winner -> celebrate with background fill, sheen & spring pop!
+                state.rouletteTimers.push(setTimeout(() => {
+                    if (!isViewStillOpen()) return;
+                    el.textContent = finalVal;
+                    lockBox.classList.add('is-locked');
+                }, 1580));
+            }, 180));
         });
     }
 
