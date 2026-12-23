@@ -3405,10 +3405,13 @@ Object.assign(window.app, {
                                 } else { queueCount = Math.max(0, pendingData.length - 1); }
                             }
                         } catch (e) {}
+                        const uploadMascotPrefix = (app.mascot && app.mascot.isEnabled && app.mascot.isEnabled())
+                            ? `<div class="flex items-center gap-2 mt-1">${app.mascot.celebrateSvg('sm')}<span>Chờ duyệt trước bạn: <b>${queueCount} ảnh</b>. Nhấn để xem chi tiết.</span></div>`
+                            : `Chờ duyệt trước bạn: <b>${queueCount} ảnh</b>. Nhấn để xem chi tiết.`;
                         app.toast.show(
                             'success',
                             `Đã tải lên xe ${item.plate}!`,
-                            `Chờ duyệt trước bạn: <b>${queueCount} ảnh</b>. Nhấn để xem chi tiết.`,
+                            uploadMascotPrefix,
                             7000,
                             newPhotoId ? () => { app.utils.navigate(`/photo/${newPhotoId}`); } : null
                         );

@@ -5071,7 +5071,9 @@ window.app.beta = {
     //   'beta'   : Chỉ người dùng beta (đang ở bản thử nghiệm) mới thấy & dùng được.
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
-    features: {},
+    features: {
+        mascot_world: 'beta'
+    },
 
     _isMember: false,
     _pausedBuild: null,

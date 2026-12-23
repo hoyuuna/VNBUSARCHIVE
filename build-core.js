@@ -27,6 +27,7 @@ try {
             'page_admin.js',
             'page_map.js',
             'feature_route_recap.js',
+            'feature_mascots.js',
             'seasonal_events.js' // [SEASONAL] Auto-scheduled Vietnamese holidays pixel header world
         ];
         

@@ -345,7 +345,9 @@ Object.assign(window.app, {
                     const grid = document.getElementById('photo-grid');
                     const { data: photos, count: exactCount } = gridResult;
                     if (!photos || photos.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
+                        grid.innerHTML = (app.mascot && app.mascot.emptyStateHtml)
+                            ? app.mascot.emptyStateHtml('Chưa có ảnh nào.', 'Hai bé vẫn đang đứng chờ chuyến xe đầu tiên đi qua...')
+                            : '<div class="col-span-full text-center py-10">Chưa có ảnh nào.</div>';
                         document.getElementById('load-more-container').classList.add('hidden');
                         return;
                     }
@@ -439,11 +441,17 @@ Object.assign(window.app, {
                         const targetMilestone = isAchieved ? floorMilestone : ceilMilestone;
                         const prevMilestone = targetMilestone - 5000;
                         const progressPercent = isAchieved ? 100 : Math.min(100, Math.max(0, ((totalPhotos - prevMilestone) / (targetMilestone - prevMilestone)) * 100));
+                        const mascotCelebrateHtml = (app.mascot && app.mascot.isEnabled && app.mascot.isEnabled())
+                            ? app.mascot.celebrateSvg('md')
+                            : '';
                         banner.innerHTML = `
                             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-3">
-                                <span class="font-semibold text-foreground text-sm md:text-base">
-                                    Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh
-                                </span>
+                                <div class="flex items-center gap-2.5">
+                                    ${mascotCelebrateHtml}
+                                    <span class="font-semibold text-foreground text-sm md:text-base">
+                                        Cột mốc ${targetMilestone.toLocaleString('vi-VN')} ảnh
+                                    </span>
+                                </div>
                                 <span class="font-semibold text-sm md:text-base text-foreground tabular-nums">
                                     ${totalPhotos.toLocaleString('vi-VN')} / ${targetMilestone.toLocaleString('vi-VN')}
                                 </span>
@@ -562,7 +570,9 @@ Object.assign(window.app, {
                             app.currentSearchResults = photos;
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         } else {
-                            grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
+                            grid.innerHTML = (app.mascot && app.mascot.emptyStateHtml)
+                                ? app.mascot.emptyStateHtml('Không tìm thấy kết quả phù hợp.', 'Thử đổi từ khóa hoặc biển số khác xem sao nhé.')
+                                : '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
                         }
                         app.searchCurrentPage = page;
                         if (app.searchTotalPages > 1) {
@@ -1141,7 +1151,9 @@ Object.assign(window.app, {
                     if (error || !photos || photos.length === 0) {
                         grid.style.opacity = '1';
                         grid.style.pointerEvents = 'auto';
-                        grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-4 text-center py-4">Chưa có ảnh nào.</p>';
+                        grid.innerHTML = (app.mascot && app.mascot.emptyStateHtml)
+                            ? app.mascot.emptyStateHtml('Chưa có ảnh nào.', 'Hành trình lưu trữ đang chờ bức ảnh đầu tiên.')
+                            : '<p class="text-xs text-muted-foreground col-span-4 text-center py-4">Chưa có ảnh nào.</p>';
                         const pagerEl = document.getElementById('profile-pager');
                         if (pagerEl) pagerEl.innerHTML = '';
                         return;
