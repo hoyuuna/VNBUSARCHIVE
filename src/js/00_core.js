@@ -4761,7 +4761,9 @@ cleanupState: () => {
                     if (app.currentViewMode !== 'search' || app.searchToken !== currentSearchToken) return;
                     if (error) throw error;
                     if (!results || results.length === 0) {
-                        grid.innerHTML = '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
+                        grid.innerHTML = (app.mascot && app.mascot.emptyStateHtml)
+                            ? app.mascot.emptyStateHtml('Không tìm thấy kết quả phù hợp.', 'Thử đổi từ khóa hoặc biển số khác xem sao nhé.')
+                            : '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
                         document.getElementById('search-load-more-container')?.classList.add('hidden');
                         app.searchTotalPages = 0;
                         return;
@@ -5194,6 +5196,7 @@ window.app.beta = {
                 const k = featureKeys[i];
                 docEl.classList.toggle('vnb-feat-' + k, this.has(k));
             }
+            try { window.dispatchEvent(new Event('vnb-beta-updated')); } catch (e) {}
         }
 
         const scope = root || document;

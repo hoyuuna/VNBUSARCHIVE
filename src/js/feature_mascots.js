@@ -478,13 +478,26 @@
         }
     }
 
-    window.addEventListener('DOMContentLoaded', initFooterStrip);
-    window.addEventListener('vnb-beta-updated', () => {
-        if (footerState.visible && isEnabled() && !footerState.rafId) {
+    function ensureFooterRunning() {
+        initFooterStrip();
+        const canvas = document.getElementById(FOOTER_CANVAS_ID);
+        if (!canvas || !isEnabled()) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.top < window.innerHeight + 120 && rect.bottom > -120) {
+            footerState.visible = true;
+        }
+        if (footerState.visible && !footerState.rafId) {
             footerState.lastTime = 0;
             footerState.rafId = window.requestAnimationFrame(stepFooter);
         }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', ensureFooterRunning);
+    } else {
+        ensureFooterRunning();
+    }
+    window.addEventListener('vnb-beta-updated', ensureFooterRunning);
 
     window.app = window.app || {};
     window.app.mascot = {
