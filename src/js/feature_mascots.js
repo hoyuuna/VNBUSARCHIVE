@@ -11,7 +11,54 @@
     'use strict';
 
     const FOOTER_CANVAS_ID = 'vnb-mascot-footer-canvas';
+    const STYLE_ID = 'vnb-mascot-anim-style';
     const CELL = 2;
+
+    function ensureMascotStyles() {
+        if (document.getElementById(STYLE_ID)) return;
+        const style = document.createElement('style');
+        style.id = STYLE_ID;
+        style.textContent = `
+            @keyframes vnbMascotBob {
+                0%, 100% { transform: translateY(0); }
+                50%      { transform: translateY(-1px); }
+            }
+            @keyframes vnbMascotHop {
+                0%, 60%, 100% { transform: translateY(0); }
+                75%           { transform: translateY(-2.5px); }
+                88%           { transform: translateY(0); }
+            }
+            @keyframes vnbMascotDot {
+                0%, 100% { opacity: 0.2; transform: translateY(0); }
+                40%      { opacity: 1; transform: translateY(-1.5px); }
+            }
+            @keyframes vnbMascotFlash {
+                0%, 58%, 74%, 100% { opacity: 0; transform: scale(0.6); }
+                64%                { opacity: 1; transform: scale(1.15); }
+            }
+            @keyframes vnbMascotHeart {
+                0%   { opacity: 0; transform: translateY(2px); }
+                25%  { opacity: 1; transform: translateY(0); }
+                80%  { opacity: 0.9; transform: translateY(-2.5px); }
+                100% { opacity: 0; transform: translateY(-4px); }
+            }
+            @keyframes vnbMascotTwinkle {
+                0%, 100% { opacity: 0.25; }
+                50%      { opacity: 1; }
+            }
+            .vnb-m-bob-a { animation: vnbMascotBob 1.4s steps(2, end) infinite; }
+            .vnb-m-bob-b { animation: vnbMascotBob 1.4s steps(2, end) 0.35s infinite; }
+            .vnb-m-hop   { animation: vnbMascotHop 1.8s ease-in-out infinite; }
+            .vnb-m-dot-1 { animation: vnbMascotDot 1.5s ease-in-out 0s infinite; }
+            .vnb-m-dot-2 { animation: vnbMascotDot 1.5s ease-in-out 0.25s infinite; }
+            .vnb-m-dot-3 { animation: vnbMascotDot 1.5s ease-in-out 0.5s infinite; }
+            .vnb-m-flash { transform-box: fill-box; transform-origin: center; animation: vnbMascotFlash 1.8s ease-out infinite; }
+            .vnb-m-heart { animation: vnbMascotHeart 2.1s ease-out infinite; }
+            .vnb-m-twk-1 { animation: vnbMascotTwinkle 1.4s steps(2, end) 0s infinite; }
+            .vnb-m-twk-2 { animation: vnbMascotTwinkle 1.4s steps(2, end) 0.7s infinite; }
+        `;
+        document.head.appendChild(style);
+    }
 
     function isEnabled() {
         return Boolean(window.app && window.app.beta && typeof window.app.beta.has === 'function' && window.app.beta.has('mascot_world'));
@@ -56,8 +103,9 @@
      * (used in Empty States — uses CSS currentColor + semantic tokens so Light/Dark flips automatically!)
      */
     function emptyStateSvg() {
+        ensureMascotStyles();
         return `
-            <svg viewBox="0 0 64 24" width="128" height="48" shape-rendering="crispEdges" aria-hidden="true" class="mx-auto mb-3 block select-none opacity-90">
+            <svg viewBox="0 0 64 24" width="128" height="48" shape-rendering="crispEdges" aria-hidden="true" class="mx-auto mb-3 block select-none opacity-95 overflow-visible">
                 <!-- Subtle ground line -->
                 <rect x="4" y="22" width="56" height="1" fill="var(--border)"/>
                 <!-- Tiny Bus Stop Sign (right) -->
@@ -65,29 +113,33 @@
                 <rect x="49" y="5" width="7" height="5" fill="var(--card)" stroke="var(--muted-foreground)" stroke-width="1"/>
                 <rect x="51" y="7" width="3" height="1" fill="var(--foreground)"/>
                 <!-- NPC 1: Spotter (left, facing right, wearing chest camera) -->
-                <rect x="17" y="10" width="3" height="1" fill="#ef4444"/>
-                <rect x="17" y="11" width="3" height="2" fill="var(--foreground)"/>
-                <rect x="19" y="11" width="1" height="1" fill="var(--background)"/>
-                <rect x="16" y="13" width="4" height="1" fill="#ef4444"/>
-                <rect x="17" y="14" width="3" height="5" fill="var(--muted-foreground)"/>
-                <rect x="18" y="15" width="2" height="2" fill="var(--foreground)"/>
-                <rect x="19" y="15" width="1" height="1" fill="var(--background)"/>
-                <rect x="17" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
-                <rect x="19" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
+                <g class="vnb-m-bob-a">
+                    <rect x="17" y="10" width="3" height="1" fill="#ef4444"/>
+                    <rect x="17" y="11" width="3" height="2" fill="var(--foreground)"/>
+                    <rect x="19" y="11" width="1" height="1" fill="var(--background)"/>
+                    <rect x="16" y="13" width="4" height="1" fill="#ef4444"/>
+                    <rect x="17" y="14" width="3" height="5" fill="var(--muted-foreground)"/>
+                    <rect x="18" y="15" width="2" height="2" fill="var(--foreground)"/>
+                    <rect x="19" y="15" width="1" height="1" fill="var(--background)"/>
+                    <rect x="17" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
+                    <rect x="19" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
+                </g>
                 <!-- Tiny holding-hands pixel bridge -->
-                <rect x="21" y="16" width="3" height="1" fill="var(--foreground)"/>
+                <rect x="21" y="16" width="3" height="1" fill="var(--foreground)" class="vnb-m-bob-a"/>
                 <!-- NPC 2: Partner (right, facing right toward empty stop) -->
-                <rect x="25" y="10" width="3" height="1" fill="var(--muted-foreground)"/>
-                <rect x="25" y="11" width="3" height="2" fill="var(--foreground)"/>
-                <rect x="27" y="11" width="1" height="1" fill="var(--background)"/>
-                <rect x="24" y="13" width="4" height="1" fill="#ef4444"/>
-                <rect x="25" y="14" width="3" height="5" fill="var(--muted-foreground)"/>
-                <rect x="25" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
-                <rect x="27" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
-                <!-- Floating tiny question dots -->
-                <rect x="33" y="8" width="1" height="1" fill="var(--muted-foreground)" opacity="0.65"/>
-                <rect x="36" y="7" width="1" height="1" fill="var(--muted-foreground)" opacity="0.85"/>
-                <rect x="39" y="8" width="1" height="1" fill="var(--muted-foreground)" opacity="0.65"/>
+                <g class="vnb-m-bob-b">
+                    <rect x="25" y="10" width="3" height="1" fill="var(--muted-foreground)"/>
+                    <rect x="25" y="11" width="3" height="2" fill="var(--foreground)"/>
+                    <rect x="27" y="11" width="1" height="1" fill="var(--background)"/>
+                    <rect x="24" y="13" width="4" height="1" fill="#ef4444"/>
+                    <rect x="25" y="14" width="3" height="5" fill="var(--muted-foreground)"/>
+                    <rect x="25" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
+                    <rect x="27" y="19" width="1" height="3" fill="var(--muted-foreground)"/>
+                </g>
+                <!-- Floating animated waiting dots -->
+                <rect x="33" y="8" width="1" height="1" fill="var(--muted-foreground)" class="vnb-m-dot-1"/>
+                <rect x="36" y="7" width="1" height="1" fill="var(--muted-foreground)" class="vnb-m-dot-2"/>
+                <rect x="39" y="8" width="1" height="1" fill="var(--muted-foreground)" class="vnb-m-dot-3"/>
             </svg>
         `;
     }
@@ -97,43 +149,56 @@
      * Used in Milestone Banner & Upload Success Toast.
      */
     function celebrateSvg(size = 'md') {
+        ensureMascotStyles();
         const w = size === 'sm' ? 64 : 88;
         const h = size === 'sm' ? 28 : 38;
         return `
-            <svg viewBox="0 0 44 20" width="${w}" height="${h}" shape-rendering="crispEdges" aria-hidden="true" class="shrink-0 block select-none">
-                <!-- Sparkle star -->
-                <rect x="6" y="3" width="1" height="3" fill="#facc15"/>
-                <rect x="5" y="4" width="3" height="1" fill="#facc15"/>
+            <svg viewBox="0 0 44 20" width="${w}" height="${h}" shape-rendering="crispEdges" aria-hidden="true" class="shrink-0 block select-none overflow-visible">
+                <!-- Sparkle star left -->
+                <g class="vnb-m-twk-1">
+                    <rect x="6" y="3" width="1" height="3" fill="#facc15"/>
+                    <rect x="5" y="4" width="3" height="1" fill="#facc15"/>
+                </g>
                 <!-- NPC 1: Spotter snapping photo -->
-                <rect x="13" y="7" width="3" height="1" fill="#ef4444"/>
-                <rect x="13" y="8" width="3" height="2" fill="var(--foreground)"/>
-                <rect x="15" y="8" width="1" height="1" fill="var(--background)"/>
-                <rect x="12" y="10" width="4" height="1" fill="#ef4444"/>
-                <rect x="13" y="11" width="3" height="4" fill="var(--muted-foreground)"/>
-                <rect x="16" y="11" width="2" height="2" fill="var(--foreground)"/>
-                <rect x="13" y="15" width="1" height="3" fill="var(--muted-foreground)"/>
-                <rect x="15" y="15" width="1" height="3" fill="var(--muted-foreground)"/>
-                <!-- Camera flash sparkle -->
-                <rect x="19" y="10" width="1" height="1" fill="#fde047"/>
-                <rect x="18" y="11" width="3" height="1" fill="#facc15"/>
-                <rect x="19" y="12" width="1" height="1" fill="#fde047"/>
+                <g class="vnb-m-bob-a">
+                    <rect x="13" y="7" width="3" height="1" fill="#ef4444"/>
+                    <rect x="13" y="8" width="3" height="2" fill="var(--foreground)"/>
+                    <rect x="15" y="8" width="1" height="1" fill="var(--background)"/>
+                    <rect x="12" y="10" width="4" height="1" fill="#ef4444"/>
+                    <rect x="13" y="11" width="3" height="4" fill="var(--muted-foreground)"/>
+                    <rect x="16" y="11" width="2" height="2" fill="var(--foreground)"/>
+                    <rect x="13" y="15" width="1" height="3" fill="var(--muted-foreground)"/>
+                    <rect x="15" y="15" width="1" height="3" fill="var(--muted-foreground)"/>
+                </g>
+                <!-- Animated camera flash sparkle -->
+                <g class="vnb-m-flash">
+                    <rect x="19" y="10" width="1" height="1" fill="#fde047"/>
+                    <rect x="18" y="11" width="3" height="1" fill="#facc15"/>
+                    <rect x="19" y="12" width="1" height="1" fill="#fde047"/>
+                </g>
                 <!-- Floating tiny heart between them -->
-                <rect x="21" y="4" width="1" height="1" fill="#f43f5e"/>
-                <rect x="23" y="4" width="1" height="1" fill="#f43f5e"/>
-                <rect x="21" y="5" width="3" height="1" fill="#f43f5e"/>
-                <rect x="22" y="6" width="1" height="1" fill="#f43f5e"/>
+                <g class="vnb-m-heart">
+                    <rect x="21" y="4" width="1" height="1" fill="#f43f5e"/>
+                    <rect x="23" y="4" width="1" height="1" fill="#f43f5e"/>
+                    <rect x="21" y="5" width="3" height="1" fill="#f43f5e"/>
+                    <rect x="22" y="6" width="1" height="1" fill="#f43f5e"/>
+                </g>
                 <!-- NPC 2: Partner hopping & waving -->
-                <rect x="27" y="6" width="3" height="1" fill="var(--muted-foreground)"/>
-                <rect x="27" y="7" width="3" height="2" fill="var(--foreground)"/>
-                <rect x="27" y="7" width="1" height="1" fill="var(--background)"/>
-                <rect x="27" y="9" width="4" height="1" fill="#ef4444"/>
-                <rect x="27" y="10" width="3" height="4" fill="var(--muted-foreground)"/>
-                <rect x="26" y="8" width="1" height="2" fill="var(--foreground)"/>
-                <rect x="27" y="14" width="1" height="3" fill="var(--muted-foreground)"/>
-                <rect x="29" y="14" width="1" height="3" fill="var(--muted-foreground)"/>
-                <!-- Right sparkle -->
-                <rect x="36" y="4" width="1" height="3" fill="#facc15"/>
-                <rect x="35" y="5" width="3" height="1" fill="#facc15"/>
+                <g class="vnb-m-hop">
+                    <rect x="27" y="6" width="3" height="1" fill="var(--muted-foreground)"/>
+                    <rect x="27" y="7" width="3" height="2" fill="var(--foreground)"/>
+                    <rect x="27" y="7" width="1" height="1" fill="var(--background)"/>
+                    <rect x="27" y="9" width="4" height="1" fill="#ef4444"/>
+                    <rect x="27" y="10" width="3" height="4" fill="var(--muted-foreground)"/>
+                    <rect x="26" y="8" width="1" height="2" fill="var(--foreground)"/>
+                    <rect x="27" y="14" width="1" height="3" fill="var(--muted-foreground)"/>
+                    <rect x="29" y="14" width="1" height="3" fill="var(--muted-foreground)"/>
+                </g>
+                <!-- Sparkle star right -->
+                <g class="vnb-m-twk-2">
+                    <rect x="36" y="4" width="1" height="3" fill="#facc15"/>
+                    <rect x="35" y="5" width="3" height="1" fill="#facc15"/>
+                </g>
             </svg>
         `;
     }
