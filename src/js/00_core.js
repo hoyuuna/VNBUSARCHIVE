@@ -3875,14 +3875,25 @@ cleanupState: () => {
                 app.loadingBar.start(); 
                 app.utils.cleanupState();
                 if (app.utils && app.utils.updateCanonical) app.utils.updateCanonical();
-                const path = window.location.pathname;
+                const rawPath = window.location.pathname || '/';
+                const path = (rawPath.length > 1 && rawPath.endsWith('/')) ? rawPath.replace(/\/+$/, '') : rawPath;
                 const searchParams = new URLSearchParams(window.location.search);
-                app.currentPathForScroll = path + window.location.search;
+                app.currentPathForScroll = rawPath + window.location.search;
                 
-                if (path === '/login' && searchParams.get('qr')) {
-                    const qrClient = searchParams.get('client') || '';
+                if (path === '/' || path === '/index.html') {
                     app.views.switch('home', false);
-                    setTimeout(() => app.qrLogin.initClient(searchParams.get('qr'), qrClient), 500);
+                    app.views.loadHome();
+                } else if (path === '/login') {
+                    if (searchParams.get('qr')) {
+                        const qrClient = searchParams.get('client') || '';
+                        app.views.switch('home', false);
+                        setTimeout(() => app.qrLogin.initClient(searchParams.get('qr'), qrClient), 500);
+                    } else if (app.user) {
+                        app.utils.navigate('/');
+                    } else {
+                        document.title = 'Xác thực | VNBUSARCHIVE';
+                        app.views.switch('auth', false);
+                    }
                 } else if (path === '/auth') {
                     document.title = 'Xác thực | VNBUSARCHIVE';
                     const isRecovery = window.location.hash.includes('type=recovery') || app.auth.mode === 'recovery';
@@ -3982,7 +3993,7 @@ cleanupState: () => {
                         app.route.loadRoutePage('', routeNo);
                     } else app.views.loadHome();
 
-                } else if (path.startsWith('/search')) {
+                } else if (path === '/search') {
                     document.title = 'Tìm kiếm | VNBUSARCHIVE';
                     const q = searchParams.get('q');
                     let filter = searchParams.get('filter') || 'all';
@@ -4052,8 +4063,23 @@ cleanupState: () => {
                         }, 200);
                     }
                 } else {
-                    app.views.switch('home', false);
-                    app.views.loadHome();
+                    if (app.beta && typeof app.beta.has === 'function' && app.beta.has('page_404')) {
+                        document.title = '404 · Không tìm thấy trang | VNBUSARCHIVE';
+                        app.views.switch('not-found-view', false);
+                        const mascotHost = document.getElementById('not-found-mascot');
+                        if (mascotHost && app.mascot && typeof app.mascot.emptyStateSvg === 'function') {
+                            mascotHost.innerHTML = app.mascot.emptyStateSvg();
+                        }
+                        const pathBox = document.getElementById('not-found-path-box');
+                        if (pathBox) {
+                            pathBox.textContent = rawPath;
+                            pathBox.classList.remove('hidden');
+                        }
+                        window.scrollTo(0, 0);
+                    } else {
+                        app.views.switch('home', false);
+                        app.views.loadHome();
+                    }
                 }
                 app.utils.updateBreadcrumbs();
                 setTimeout(() => {
@@ -5074,7 +5100,8 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        mascot_world: 'beta'
+        mascot_world: 'beta',
+        page_404: 'beta'
     },
 
     _isMember: false,
