@@ -764,11 +764,12 @@
         drawPx(ctx, ox + CELL, topY + CELL, pal.ink, 3, 1);
         // Eye dot facing direction
         drawPx(ctx, ox + (dir > 0 ? 3 : 1) * CELL, topY + CELL, pal.win, 1, 1);
-        // Row 2: Scarf / Collar
-        const hasCouplesScarf = (season === 'xmas' && npc.hasScarf) || season === 'valentine';
+        // Row 2: Scarf / Collar (Matching couple scarf in all canon couple chapters!)
+        const isCoupleCanon = (season !== 'xmas') || isChristmasLoveDays();
+        const hasCouplesScarf = (season === 'xmas' && (npc.hasScarf || isCoupleCanon)) || season === 'valentine';
         const collarCol = season === 'valentine'
             ? '#f43f5e'
-            : ((season === 'xmas' && npc.hasScarf) ? pal.scarf : (season === 'tet' ? '#facc15' : (season === 'halloween' ? '#f97316' : torsoCol)));
+            : ((season === 'xmas' && hasCouplesScarf) ? pal.scarf : (season === 'tet' ? '#facc15' : (season === 'halloween' ? '#f97316' : (season === 'womensday' ? '#f472b6' : torsoCol))));
         drawPx(ctx, ox + CELL, topY + 2 * CELL, collarCol, 3, 1);
         if (hasCouplesScarf) {
             const tailCol = dir > 0 ? 0 : 4;
@@ -780,6 +781,12 @@
             // Tiny yellow star on red shirt
             ctx.fillStyle = '#facc15';
             ctx.fillRect(ox + 2 * CELL, topY + 3 * CELL + 1, 2, 2);
+        } else if (npc.role === 'spotter' && npc.state !== 'snap') {
+            // Signature identity: Spotter always wears a tiny pixel camera on their chest!
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(ox + 2 * CELL, topY + 3 * CELL + 1, 3, 2);
+            ctx.fillStyle = '#e4e4e7';
+            ctx.fillRect(ox + 2 * CELL + 1, topY + 3 * CELL + 1, 1, 1);
         }
 
         // Held props / Arms per season & state
@@ -811,17 +818,17 @@
             ctx.fillStyle = '#facc15';
             ctx.fillRect(fx + (dir > 0 ? 2 : -2), topY + CELL + 1, 1, 1);
         } else if (season === 'tet' && npc.state === 'cuddle') {
-            // Holding red lì xì envelope!
+            // Exchanging red lì xì envelope!
             ctx.fillStyle = '#dc2626';
             ctx.fillRect(ox + frontCol * CELL, topY + 3 * CELL, 2, 2);
             ctx.fillStyle = '#facc15';
             ctx.fillRect(ox + frontCol * CELL, topY + 3 * CELL + 1, 2, 1);
-        } else if (season === 'womensday' && npc.role === 'spotter') {
-            // Holding tiny pink flower bouquet!
+        } else if ((season === 'womensday' || season === 'valentine') && npc.role === 'spotter') {
+            // Spotter carrying tiny rose/flower bouquet for their partner!
             const fx = ox + frontCol * CELL;
             ctx.fillStyle = '#16a34a';
             ctx.fillRect(fx, topY + 3 * CELL, 2, 2);
-            ctx.fillStyle = '#f43f5e';
+            ctx.fillStyle = season === 'valentine' ? '#e11d48' : '#f43f5e';
             ctx.fillRect(fx, topY + 2 * CELL, 2, 2);
         }
 
@@ -1440,13 +1447,16 @@
             }
         }
 
-        // 3. Update & draw NPCs + interactions (Couple mode on Christmas Dec 24-31 & Valentine Feb 14!)
-        const loveSeason = ((season === 'xmas') && isChristmasLoveDays()) || season === 'valentine';
+        // 3. Update & draw NPCs + Unified Year-Round Couple Lore!
+        //    - Dec 1-23 ('xmas' before Dec 24): Pre-couple chapter (shy waves & playful snowballs)
+        //    - Dec 24-31 ('xmas_love') & ALL other events (Birthday, Tết, Valentine, 8/3-20/10, National, Mid-Autumn, Halloween):
+        //      Official Couple Canon — walk together, hold hands, and share season-specific micro-stories!
+        const isCoupleCanon = (season !== 'xmas') || isChristmasLoveDays();
         for (let i = 0; i < w.npcs.length; i++) {
             const npc = w.npcs[i];
             const box = boxById.get(npc.boxId);
             if (!box) continue;
-            if (loveSeason) npc.hasScarf = true; // Matching couple scarves!
+            if (isCoupleCanon) npc.hasScarf = true; // Matching couple scarves!
             const minX = (w.snowmen.has(box.id) && box.width >= 180) ? 34 : 14;
             const maxX = Math.max(minX + 4, box.width - (w.snowmen.has(box.id) ? 34 : 14));
             npc.localX = Math.max(minX, Math.min(maxX, npc.localX));
@@ -1480,43 +1490,135 @@
                 }
             }
 
-            // Christmas Love Easter Egg (Dec 24-31): the two NPCs gently stay close & share hearts!
-            if (loveSeason && i === 1 && w.npcs[0] && w.npcs[0].boxId === npc.boxId) {
-                const partner = w.npcs[0];
+            // Unified Canon Couple Behavior (Dec 24-31 & all other seasonal chapters):
+            // Partner stays close to Spotter, holds hands, and shares season-specific micro-stories!
+            if (isCoupleCanon && i === 1 && w.npcs[0] && w.npcs[0].boxId === npc.boxId) {
+                const partner = w.npcs[0]; // Spotter
                 const dxToPartner = partner.localX - npc.localX;
                 const absDist = Math.abs(dxToPartner);
-                if (absDist > 16 && npc.state !== 'cuddle') {
-                    // Gently catch up to partner
+                if (absDist > 16 && npc.state !== 'cuddle' && npc.state !== 'wave') {
+                    // Gently catch up to Spotter so they always stroll together
                     npc.dir = dxToPartner >= 0 ? 1 : -1;
                     npc.state = 'walk';
                     npc.speed = Math.max(18, partner.speed + 2);
                 } else if (absDist <= 15 && npc.interactCd <= 0 && partner.state !== 'snap') {
-                    // Cozy couple moment: face each other, tiny hop & floating hearts!
                     npc.dir = dxToPartner >= 0 ? 1 : -1;
                     partner.dir = -npc.dir;
-                    npc.state = 'cuddle';
-                    partner.state = 'cuddle';
-                    npc.timer = 2.4;
-                    partner.timer = 2.4;
-                    npc.interactCd = 6 + Math.random() * 4;
-                    partner.interactCd = 6 + Math.random() * 4;
-                    npc.hop = 1;
-                    partner.hop = 1;
-                    const midX = box.rawLeft + (npc.localX + partner.localX) * 0.5;
-                    const midY = Math.max(3, getSurfaceY(box, (npc.localX + partner.localX) * 0.5) - 10);
-                    w.hearts.push({
-                        x: midX,
-                        y: midY,
-                        vx: (Math.random() - 0.5) * 6,
-                        vy: -9 - Math.random() * 5,
-                        life: 0,
-                        maxLife: 1.5
-                    });
+                    npc.interactCd = 6.2 + Math.random() * 3.8;
+                    partner.interactCd = 6.2 + Math.random() * 3.8;
+
+                    const midLx = (npc.localX + partner.localX) * 0.5;
+                    const midX = box.rawLeft + midLx;
+                    const midY = Math.max(3, getSurfaceY(box, midLx) - 10);
+
+                    const spawnHeart = (offsetX = 0) => {
+                        w.hearts.push({
+                            x: midX + offsetX,
+                            y: midY,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: -9 - Math.random() * 5,
+                            life: 0,
+                            maxLife: 1.55
+                        });
+                    };
+
+                    if (season === 'birthday') {
+                        // Chapter: VNBA Birthday (06/01) — Spotter snaps a commemorative photo of their partner!
+                        partner.state = 'snap';
+                        partner.timer = 1.6;
+                        partner.emote = 'cam';
+                        partner.emoteTimer = 1.4;
+                        npc.state = 'wave';
+                        npc.timer = 1.8;
+                        npc.emote = 'star';
+                        npc.emoteTimer = 1.6;
+                        npc.hop = 1;
+                        w.flashes.push({
+                            x: box.rawLeft + partner.localX + partner.dir * 6,
+                            y: Math.max(3, getSurfaceY(box, partner.localX) - 7),
+                            life: 0,
+                            maxLife: 0.3
+                        });
+                        spawnHeart();
+                    } else if (season === 'tet') {
+                        // Chapter: Tết — Exchanging red lì xì envelopes together!
+                        npc.state = 'cuddle';
+                        partner.state = 'cuddle';
+                        npc.timer = 2.2;
+                        partner.timer = 2.2;
+                        partner.emote = 'lixi';
+                        partner.emoteTimer = 1.8;
+                        npc.hop = 1;
+                        partner.hop = 1;
+                        spawnHeart();
+                    } else if (season === 'valentine') {
+                        // Chapter: Valentine (14/02) — Giving a rose + double hearts!
+                        npc.state = 'cuddle';
+                        partner.state = 'cuddle';
+                        npc.timer = 2.5;
+                        partner.timer = 2.5;
+                        partner.emote = 'flower';
+                        partner.emoteTimer = 1.8;
+                        npc.hop = 1;
+                        partner.hop = 1;
+                        spawnHeart(-3);
+                        spawnHeart(3);
+                    } else if (season === 'womensday') {
+                        // Chapter: 08/03 & 20/10 — Spotter hands over a flower bouquet, partner hops happily!
+                        npc.state = 'wave';
+                        partner.state = 'cuddle';
+                        npc.timer = 2.2;
+                        partner.timer = 2.2;
+                        partner.emote = 'flower';
+                        partner.emoteTimer = 1.9;
+                        npc.hop = 1;
+                        spawnHeart();
+                    } else if (season === 'national') {
+                        // Chapter: 30/4–1/5 & 2/9 — Proudly waving Vietnam flags together!
+                        npc.state = 'wave';
+                        partner.state = 'wave';
+                        npc.timer = 2.0;
+                        partner.timer = 2.0;
+                        partner.emote = 'star';
+                        partner.emoteTimer = 1.6;
+                        npc.hop = 1;
+                        partner.hop = 1;
+                    } else if (season === 'midautumn') {
+                        // Chapter: Trung Thu — Carrying star lanterns together under the full moon!
+                        npc.state = 'cuddle';
+                        partner.state = 'cuddle';
+                        npc.timer = 2.2;
+                        partner.timer = 2.2;
+                        npc.emote = 'star';
+                        npc.emoteTimer = 1.6;
+                        npc.hop = 0.7;
+                        partner.hop = 0.7;
+                        spawnHeart();
+                    } else if (season === 'halloween') {
+                        // Chapter: Halloween (30-31/10) — Playful "Boo!" spook then laughing with a heart!
+                        partner.state = 'wave';
+                        partner.timer = 1.8;
+                        partner.emote = 'boo';
+                        partner.emoteTimer = 1.4;
+                        npc.state = 'cuddle';
+                        npc.timer = 2.0;
+                        npc.hop = 1;
+                        spawnHeart();
+                    } else {
+                        // Chapter: Christmas Love (Dec 24-31) — Cozy couple cuddle & floating heart under the snow!
+                        npc.state = 'cuddle';
+                        partner.state = 'cuddle';
+                        npc.timer = 2.4;
+                        partner.timer = 2.4;
+                        npc.hop = 1;
+                        partner.hop = 1;
+                        spawnHeart();
+                    }
                 }
             }
 
-            // Normal NPC-to-NPC interactions before Dec 24 (wave or snowball fight!)
-            if (!loveSeason && npc.interactCd <= 0 && (npc.state === 'walk' || npc.state === 'idle')) {
+            // Pre-couple interactions (Dec 1-23 only: shy wave or playful snowball fight!)
+            if (!isCoupleCanon && npc.interactCd <= 0 && (npc.state === 'walk' || npc.state === 'idle')) {
                 for (let j = i + 1; j < w.npcs.length; j++) {
                     const other = w.npcs[j];
                     if (other.boxId !== npc.boxId || other.interactCd > 0) continue;
@@ -1525,8 +1627,8 @@
                     if (absDx >= 18 && absDx <= 46) {
                         npc.dir = dx >= 0 ? 1 : -1;
                         other.dir = -npc.dir;
-                        if (season === 'xmas' && absDx >= 26 && Math.random() < 0.55) {
-                            // Snowball throw! (Christmas only)
+                        if (absDx >= 26 && Math.random() < 0.55) {
+                            // Playful snowball throw before Dec 24!
                             npc.state = 'throw';
                             npc.timer = 0.7;
                             npc.interactCd = 7 + Math.random() * 4;
@@ -1547,23 +1649,17 @@
                                 maxLife: flightT + 0.15
                             });
                         } else {
-                            // Friendly seasonal greeting!
-                            npc.state = season === 'tet' ? 'cuddle' : 'wave';
+                            // Shy pre-couple wave at the bus stop
+                            npc.state = 'wave';
                             other.state = 'wave';
                             npc.timer = 1.6;
                             other.timer = 1.6;
                             npc.interactCd = 7 + Math.random() * 4;
                             other.interactCd = 7 + Math.random() * 4;
-                            npc.emote = season === 'tet'
-                                ? 'lixi'
-                                : (season === 'womensday'
-                                    ? 'flower'
-                                    : (season === 'halloween'
-                                        ? 'boo'
-                                        : ((season === 'midautumn' || season === 'national' || season === 'birthday') ? 'star' : 'heart')));
-                            npc.emoteTimer = 1.5;
-                            npc.hop = 1;
-                            other.hop = 1;
+                            npc.emote = 'heart';
+                            npc.emoteTimer = 1.2;
+                            npc.hop = 0.8;
+                            other.hop = 0.8;
                         }
                         break;
                     }
@@ -1589,7 +1685,7 @@
                 }
             } else if (npc.timer <= 0) {
                 npc.state = 'walk';
-                if (!loveSeason && Math.random() < 0.35) npc.dir = -npc.dir;
+                if (!isCoupleCanon && Math.random() < 0.35) npc.dir = -npc.dir;
                 npc.timer = 2.0 + Math.random() * 3.5;
             }
 
@@ -1597,8 +1693,8 @@
             drawPixelNpc(ctx, box.rawLeft + npc.localX, feetY, npc, pal, t, season);
         }
 
-        // Christmas Love Easter Egg: draw tiny holding-hands pixel bridge when close together!
-        if (loveSeason && w.npcs.length >= 2 && w.npcs[0].boxId === w.npcs[1].boxId) {
+        // Canon Couple Detail: draw tiny holding-hands pixel bridge whenever close together!
+        if (isCoupleCanon && w.npcs.length >= 2 && w.npcs[0].boxId === w.npcs[1].boxId) {
             const a = w.npcs[0];
             const b = w.npcs[1];
             const box = boxById.get(a.boxId);
