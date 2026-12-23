@@ -4070,11 +4070,6 @@ cleanupState: () => {
                         if (mascotHost && app.mascot && typeof app.mascot.emptyStateSvg === 'function') {
                             mascotHost.innerHTML = app.mascot.emptyStateSvg();
                         }
-                        const pathBox = document.getElementById('not-found-path-box');
-                        if (pathBox) {
-                            pathBox.textContent = rawPath;
-                            pathBox.classList.remove('hidden');
-                        }
                         window.scrollTo(0, 0);
                     } else {
                         app.views.switch('home', false);
