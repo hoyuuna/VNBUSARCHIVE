@@ -149,6 +149,9 @@ try {
             `/index.html`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
+            `/hbds-map.html`,
+            `  Cache-Control: no-cache, no-store, must-revalidate`,
+            ``,
             `/`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
@@ -194,6 +197,7 @@ try {
     const routesConfig = {
         version: 1,
         include: [
+            '/',
             '/api/*',
             '/photo/*',
             '/vehicle/*',

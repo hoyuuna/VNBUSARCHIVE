@@ -27,7 +27,10 @@
     "https://docs.opencv.org",
     "https://*.opencv.org",
     "https://widget.trustpilot.com",
-    "https://*.trustpilot.com"
+    "https://*.trustpilot.com",
+    "https://www.gstatic.com",
+    "https://*.firebaseio.com",
+    "https://*.firebasedatabase.app"
   ],
   "style-src": [
     "'self'",
@@ -75,7 +78,12 @@
     "https://*.payos.vn",
     "https://payos.vn",
     "https://img.vietqr.io",
-    "https://*.vietqr.io"
+    "https://*.vietqr.io",
+    "https://*.tile.openstreetmap.org",
+    "https://server.arcgisonline.com",
+    "https://*.tile.opentopomap.org",
+    "https://github.com",
+    "https://*.githubusercontent.com"
   ],
   "font-src": [
     "'self'",
@@ -134,13 +142,19 @@
     "https://*.payos.vn",
     "https://payos.vn",
     "https://img.vietqr.io",
-    "https://*.vietqr.io"
+    "https://*.vietqr.io",
+    "https://*.firebaseio.com",
+    "wss://*.firebaseio.com",
+    "https://*.firebasedatabase.app",
+    "wss://*.firebasedatabase.app"
   ],
   "frame-src": [
     "'self'",
     "https://challenges.cloudflare.com",
     "https://widget.trustpilot.com",
-    "https://*.trustpilot.com"
+    "https://*.trustpilot.com",
+    "https://*.firebaseio.com",
+    "https://*.firebasedatabase.app"
   ],
   "worker-src": [
     "'self'",
