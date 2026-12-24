@@ -1492,7 +1492,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 .hbds-map-controls {
     position: fixed;
     right: 16px;
-    bottom: 24px;
+    bottom: 66px;
     z-index: 420;
     display: flex;
     flex-direction: column;
@@ -1501,7 +1501,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 
 .hbds-telemetry-card {
     position: fixed;
-    bottom: 20px;
+    bottom: 64px;
     left: calc(356px + (100vw - 356px) / 2);
     z-index: 430;
     width: 416px;
@@ -1531,12 +1531,44 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     transform: translate3d(-50%, 0, 0) scale(1);
 }
 
+.hbds-disclaimer-bar {
+    position: fixed;
+    left: 368px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 415;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hbds-disclaimer-bar b {
+    color: var(--foreground);
+    font-weight: 700;
+}
+.hbds-disclaimer-bar.panel-collapsed {
+    left: 16px;
+}
+
 /* Desktop: automatically yield to VNBUSARCHIVE's real open sidebar */
 @media (min-width: 1024px) {
     body.vnb-sidebar-open-desktop .hbds-radar-panel,
     body.vnb-sidebar-open-desktop .hbds-reopen-btn {
         left: 336px;
         top: 16px;
+    }
+    body.vnb-sidebar-open-desktop .hbds-radar-panel {
+        bottom: 64px;
     }
     body.vnb-sidebar-open-desktop .hbds-telemetry-card {
         left: calc(676px + (100vw - 676px) / 2);
@@ -1546,31 +1578,50 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
         left: calc(326px + (100vw - 326px) / 2);
         max-width: calc(100vw - 420px);
     }
+    body.vnb-sidebar-open-desktop .hbds-disclaimer-bar {
+        left: 336px;
+    }
 }
 
+@media (max-width: 1023px) {
+    .hbds-radar-panel {
+        bottom: 64px;
+    }
+    .hbds-disclaimer-bar,
+    .hbds-disclaimer-bar.panel-collapsed {
+        left: 12px;
+        right: 12px;
+        bottom: 10px;
+    }
+}
+
+/* Mobile: Panel stays at TOP and ALWAYS slides out from the LEFT */
 @media (max-width: 900px) {
     .hbds-reopen-btn {
         top: 72px;
         left: 12px;
     }
     .hbds-radar-panel {
-        top: auto;
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
+        top: 72px;
+        left: 12px;
+        right: 12px;
+        bottom: auto;
         width: auto;
         max-width: none;
-        height: 54vh;
-        max-height: 460px;
+        max-height: calc(100vh - 156px);
     }
     .hbds-radar-panel.is-collapsed {
-        transform: translate3d(0, calc(100% + 28px), 0);
+        transform: translate3d(calc(-100% - 28px), 0, 0);
+    }
+    .hbds-map-controls {
+        right: 12px;
+        bottom: 72px;
     }
     .hbds-telemetry-card,
     .hbds-telemetry-card.panel-collapsed {
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        bottom: 68px;
         width: auto;
         max-width: none;
         transform: translate3d(0, 18px, 0) scale(0.97);

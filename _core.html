@@ -3705,6 +3705,11 @@ html.theme-dark .ct-icon {
                     <span id="vnb-news-badge" class="vnb-news-badge hidden"></span>
                 </button>
 
+                <button type="button" data-nav-route="/hbds-map" onclick="app.sidebar.nav('/hbds-map')" class="vnb-nav-btn">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>HBDS Map</span>
+                </button>
+
                 <a href="/admin" id="nav-admin" data-nav-route="/admin" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="hidden vnb-nav-btn">
                     <i id="nav-admin-icon" class="fa-solid fa-shield-halved"></i>
                     <span>Admin</span>
@@ -4690,6 +4695,31 @@ html.theme-dark .ct-icon {
                                 <span>Thu phóng gần</span>
                             </button>
                         </div>
+                    </div>
+
+                    <!-- Thẻ thông tin Trạm dừng & Xe sắp tới -->
+                    <div id="hbds-stop-card" class="hbds-telemetry-card" role="dialog" aria-live="polite">
+                        <div class="flex items-start justify-between gap-3 pb-2.5 border-b border-border">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div class="w-9 h-9 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
+                                    <img src="/media/hbds-stop.png" alt="Trạm dừng" class="w-5 h-5 object-contain" />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h2 id="hbds-stop-name" class="text-sm font-extrabold text-foreground leading-tight truncate">Trạm dừng xe buýt</h2>
+                                    <p class="text-[11px] text-muted-foreground mt-0.5">Các tuyến đi qua & thời gian dự kiến</p>
+                                </div>
+                            </div>
+                            <button type="button" id="hbds-stop-close-btn" class="w-8 h-8 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center shrink-0 transition" aria-label="Đóng thông tin trạm">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                        <div id="hbds-stop-routes" class="mt-2.5 max-h-56 overflow-y-auto flex flex-col gap-2.5 custom-scrollbar pr-0.5"></div>
+                    </div>
+
+                    <!-- Thanh cảnh báo bản đồ ảo luôn hiển thị ở dưới cùng -->
+                    <div id="hbds-disclaimer-bar" class="hbds-disclaimer-bar" role="note">
+                        <i class="fa-solid fa-circle-info text-xs shrink-0 text-muted-foreground"></i>
+                        <span>Đây là dự án bản đồ ảo dành cho trò chơi <b>HanoiBus Driving Simulator (HBDS)</b>, không phải dữ liệu giao thông thực tế. VNBUSARCHIVE không chịu trách nhiệm về mọi hiểu nhầm hoặc sử dụng sai mục đích.</span>
                     </div>
                 </div>
             </div>

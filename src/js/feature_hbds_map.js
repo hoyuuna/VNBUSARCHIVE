@@ -18,6 +18,10 @@
     const FOCUS_ZOOM_DELTA = 1;
     const HEADING_OFFSET_DEG = 0;
     const STALE_AFTER_SEC = 30;
+    const STOPS_JSON_URL = "/data/hbds-stops.json";
+    const STOP_ICON_URL = "/media/hbds-stop.png";
+    const STOP_ZOOM_THRESHOLD = 16;
+    const AVG_SPEED_METERS_PER_MIN = 500;
 
     const CALIBRATION_POINTS = [
         { x: 0, z: 0, lat: 21.0301547, lng: 105.8423799 },
@@ -128,6 +132,12 @@
         markers: new Map(),
         busTrails: new Map(),
         activeTrailLine: null,
+        stopsData: [],
+        stopsLoaded: false,
+        stopsLayer: null,
+        stopIcon: null,
+        renderedStops: {},
+        selectedStop: null,
 
         async init() {
             if (!this._eventsBound) {
@@ -149,6 +159,7 @@
                 } else {
                     setTimeout(() => this.instance && this.instance.invalidateSize(), 150);
                 }
+                this._loadStopsData();
             } catch (err) {
                 console.error("[HBDS] Leaflet load failed:", err);
             }
@@ -189,7 +200,32 @@
             });
             resizeObserver.observe(container);
 
-            this.instance.on("click", () => this.hideTelemetry());
+            this.stopsLayer = L.layerGroup().addTo(this.instance);
+            this.stopIcon = L.icon({ iconUrl: STOP_ICON_URL, iconSize: [24, 24], iconAnchor: [12, 12] });
+            this.instance.on("moveend", () => this._updateVisibleStops());
+            this.instance.on("zoomend", () => this._updateVisibleStops());
+
+            this.instance.on("click", (e) => {
+                let nearestStop = null;
+                let minDist = Infinity;
+                if (this.stopsData.length && this.instance.getZoom() >= STOP_ZOOM_THRESHOLD) {
+                    for (let i = 0; i < this.stopsData.length; i++) {
+                        const s = this.stopsData[i];
+                        if (!s || s.lat === 0 || s.lng === 0) continue;
+                        const dist = this.instance.distance(e.latlng, [s.lat, s.lng]);
+                        if (dist < 40 && dist < minDist) {
+                            nearestStop = s;
+                            minDist = dist;
+                        }
+                    }
+                }
+                if (nearestStop) {
+                    this.showStopCard(nearestStop);
+                } else {
+                    this.hideTelemetry();
+                    this.hideStopCard();
+                }
+            });
             this.instance.on("dragstart", () => {
                 if (this.selectedUUID && this.followSelected) {
                     this.followSelected = false;
@@ -198,6 +234,136 @@
             });
 
             setTimeout(() => this.instance && this.instance.invalidateSize(), 150);
+        },
+
+        async _loadStopsData() {
+            if (this.stopsLoaded) {
+                this._updateVisibleStops();
+                return;
+            }
+            this.stopsLoaded = true;
+            try {
+                const res = await fetch(STOPS_JSON_URL);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        this.stopsData = data;
+                        this._updateVisibleStops();
+                    }
+                }
+            } catch (err) {
+                this.stopsLoaded = false;
+                console.error("[HBDS] Failed to load stops:", err);
+            }
+        },
+
+        _updateVisibleStops() {
+            if (!this.instance || !this.stopsLayer || !this.stopsData.length) return;
+            if (this.instance.getZoom() < STOP_ZOOM_THRESHOLD) {
+                this.stopsLayer.clearLayers();
+                this.renderedStops = {};
+                return;
+            }
+            const bounds = this.instance.getBounds().pad(0.1);
+            const newRendered = {};
+            for (let i = 0; i < this.stopsData.length; i++) {
+                const stop = this.stopsData[i];
+                if (!stop || stop.lat === 0 || stop.lng === 0) continue;
+                const latlng = L.latLng(stop.lat, stop.lng);
+                if (bounds.contains(latlng)) {
+                    if (this.renderedStops[i]) {
+                        newRendered[i] = this.renderedStops[i];
+                        delete this.renderedStops[i];
+                    } else {
+                        const marker = L.marker([stop.lat, stop.lng], { icon: this.stopIcon });
+                        marker.on("click", (e) => {
+                            L.DomEvent.stopPropagation(e);
+                            this.showStopCard(stop);
+                        });
+                        this.stopsLayer.addLayer(marker);
+                        newRendered[i] = marker;
+                    }
+                }
+            }
+            for (const key in this.renderedStops) {
+                this.stopsLayer.removeLayer(this.renderedStops[key]);
+            }
+            this.renderedStops = newRendered;
+        },
+
+        showStopCard(stop) {
+            if (!stop) return;
+            this.hideTelemetry();
+            this.selectedStop = stop;
+            if (window.innerWidth <= 900) {
+                this.isPanelCollapsed = true;
+                this._syncPanelState();
+            }
+            const card = document.getElementById("hbds-stop-card");
+            const nameEl = document.getElementById("hbds-stop-name");
+            const routesEl = document.getElementById("hbds-stop-routes");
+            if (nameEl) nameEl.textContent = stop.name || "Trạm dừng xe buýt";
+            this._renderStopRoutes(stop, routesEl);
+            if (card) card.classList.add("is-open");
+        },
+
+        _renderStopRoutes(stop, routesEl) {
+            if (!routesEl || !stop) return;
+            const routes = Array.isArray(stop.routes) ? stop.routes : [];
+            if (!routes.length) {
+                routesEl.innerHTML = `<div class="py-4 text-center text-xs text-muted-foreground">Trạm này chưa có dữ liệu tuyến.</div>`;
+                return;
+            }
+            routesEl.innerHTML = routes.map((route) => {
+                const busesOnRoute = [];
+                for (const [uuid, b] of this.latestBusData.entries()) {
+                    if (String(b.routeNum || "") === String(route)) {
+                        const pos = robloxToLatLng(b.x, b.z);
+                        const distMeters = this.instance ? this.instance.distance([stop.lat, stop.lng], [pos.lat, pos.lng]) : 0;
+                        const timeMin = Math.max(1, Math.ceil(distMeters / AVG_SPEED_METERS_PER_MIN));
+                        busesOnRoute.push({ uuid, b, distMeters, timeMin });
+                    }
+                }
+                const uniqueByPlate = {};
+                busesOnRoute.forEach((item) => {
+                    const plate = item.b.plate || item.uuid;
+                    if (!uniqueByPlate[plate] || item.distMeters < uniqueByPlate[plate].distMeters) {
+                        uniqueByPlate[plate] = item;
+                    }
+                });
+                const sorted = Object.values(uniqueByPlate).sort((a, b) => a.timeMin - b.timeMin);
+
+                const busRows = sorted.length > 0
+                    ? sorted.map((item) => {
+                        const distText = item.distMeters < 1000 ? `${Math.round(item.distMeters)} m` : `${(item.distMeters / 1000).toFixed(1)} km`;
+                        return `
+                            <button type="button" data-stop-bus-uuid="${esc(item.uuid)}" class="w-full text-left px-2.5 py-2 rounded-md bg-card border border-border hover:bg-accent transition flex items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-bold text-foreground truncate">${esc(item.b.plate || "Unknown")}</span>
+                                <div class="text-right shrink-0">
+                                    <div class="text-xs font-extrabold text-foreground">${item.timeMin} phút</div>
+                                    <div class="text-[10px] text-muted-foreground">Cách ${distText}</div>
+                                </div>
+                            </button>
+                        `;
+                    }).join("")
+                    : `<div class="px-2.5 py-2 rounded-md bg-muted/50 border border-border text-[11px] text-muted-foreground">Hiện không có xe nào sắp tới.</div>`;
+
+                return `
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-route text-[10px]"></i>
+                            <span>Tuyến ${esc(route)}</span>
+                        </div>
+                        <div class="flex flex-col gap-1">${busRows}</div>
+                    </div>
+                `;
+            }).join("");
+        },
+
+        hideStopCard() {
+            this.selectedStop = null;
+            const card = document.getElementById("hbds-stop-card");
+            if (card) card.classList.remove("is-open");
         },
 
         _bindEvents() {
@@ -213,6 +379,20 @@
             const telFollowBtn = document.getElementById("hbds-tel-follow-btn");
             const telFocusBtn = document.getElementById("hbds-tel-focus-btn");
             const telCloseBtn = document.getElementById("hbds-tel-close-btn");
+            const stopCloseBtn = document.getElementById("hbds-stop-close-btn");
+            const stopRoutesEl = document.getElementById("hbds-stop-routes");
+
+            stopCloseBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.hideStopCard();
+            });
+            stopRoutesEl?.addEventListener("click", (e) => {
+                const btn = e.target.closest("button[data-stop-bus-uuid]");
+                if (btn) {
+                    this.hideStopCard();
+                    this.focusOnBus(btn.dataset.stopBusUuid);
+                }
+            });
 
             collapseBtn?.addEventListener("click", () => {
                 this.isPanelCollapsed = true;
@@ -287,9 +467,13 @@
             const panel = document.getElementById("hbds-radar-panel");
             const reopen = document.getElementById("hbds-reopen-btn");
             const tel = document.getElementById("hbds-telemetry-card");
+            const stopCard = document.getElementById("hbds-stop-card");
+            const disclaimer = document.getElementById("hbds-disclaimer-bar");
             if (panel) panel.classList.toggle("is-collapsed", this.isPanelCollapsed);
             if (reopen) reopen.classList.toggle("is-visible", this.isPanelCollapsed);
             if (tel) tel.classList.toggle("panel-collapsed", this.isPanelCollapsed);
+            if (stopCard) stopCard.classList.toggle("panel-collapsed", this.isPanelCollapsed);
+            if (disclaimer) disclaimer.classList.toggle("panel-collapsed", this.isPanelCollapsed);
         },
 
         _syncFollowUI() {
@@ -400,6 +584,7 @@
         showTelemetry(uuid) {
             const bus = this.latestBusData.get(uuid);
             if (!bus) return this.hideTelemetry();
+            this.hideStopCard();
             this.selectedUUID = uuid;
 
             const card = document.getElementById("hbds-telemetry-card");
@@ -588,6 +773,9 @@
 
                     this._syncMarkerVisibility();
                     this._renderList();
+                    if (this.selectedStop) {
+                        this._renderStopRoutes(this.selectedStop, document.getElementById("hbds-stop-routes"));
+                    }
                 }, () => {
                     dot1?.classList.add("is-error");
                     dot2?.classList.add("is-error");
