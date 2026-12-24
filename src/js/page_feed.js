@@ -163,7 +163,7 @@ Object.assign(window.app, {
                     const targetEl = document.getElementById(id);
                     if (targetEl) {
                         targetEl.classList.add('active');
-                        if (animationClass && app._initialLoadingDismissed) {
+                        if (animationClass && app._initialLoadingDismissed && id !== 'map' && id !== 'hbds-map-view') {
                             targetEl.classList.add(animationClass);
                             targetEl.onanimationend = () => {
                                 targetEl.classList.remove(animationClass);
