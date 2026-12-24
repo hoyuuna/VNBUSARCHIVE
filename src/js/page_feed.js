@@ -119,10 +119,10 @@ Object.assign(window.app, {
                         
                         const footer = document.querySelector('footer');
                         if (footer) {
-                            if (id === 'map') {
+                            if (id === 'map' || id === 'hbds-map-view') {
                                 footer.parentElement.style.display = 'none';
                                 document.body.style.overflow = 'hidden';
-                                if (app.map && typeof app.map.startLocation === 'function') {
+                                if (id === 'map' && app.map && typeof app.map.startLocation === 'function') {
                                     app.map.startLocation();
                                 }
                             } else {

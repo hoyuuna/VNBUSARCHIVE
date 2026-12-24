@@ -130,22 +130,6 @@
         activeTrailLine: null,
 
         async init() {
-            await Promise.all([
-                app.utils.ensureLeaflet(false),
-                typeof window.firebase === "undefined"
-                    ? app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js")
-                        .then(() => app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"))
-                    : (typeof window.firebase.database === "undefined"
-                        ? app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js")
-                        : Promise.resolve())
-            ]);
-
-            if (!this.instance) {
-                this._initMap();
-            } else {
-                setTimeout(() => this.instance && this.instance.invalidateSize(), 150);
-            }
-
             if (!this._eventsBound) {
                 this._bindEvents();
                 this._eventsBound = true;
@@ -157,7 +141,31 @@
             this.isPanelCollapsed = window.innerWidth <= 900;
             this._syncPanelState();
             this._renderList();
-            this._connectFirebase();
+
+            try {
+                await app.utils.ensureLeaflet(false);
+                if (!this.instance) {
+                    this._initMap();
+                } else {
+                    setTimeout(() => this.instance && this.instance.invalidateSize(), 150);
+                }
+            } catch (err) {
+                console.error("[HBDS] Leaflet load failed:", err);
+            }
+
+            try {
+                if (typeof window.firebase === "undefined") {
+                    await app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js");
+                }
+                if (typeof window.firebase.database === "undefined") {
+                    await app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js");
+                }
+                this._connectFirebase();
+            } catch (err) {
+                console.error("[HBDS] Firebase load failed:", err);
+                const statusText = document.getElementById("hbds-status-text");
+                if (statusText) statusText.textContent = "Không thể tải thư viện kết nối trực tuyến";
+            }
         },
 
         _initMap() {
