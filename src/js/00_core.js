@@ -3942,6 +3942,16 @@ cleanupState: () => {
                     app.views.switch('admin', false);
                     app.admin.refreshCounts();
                     app.admin.loadTab(app.adminTab);
+                } else if (path === '/admin/poster') {
+                    if (app.beta && typeof app.beta.has === 'function' && app.beta.has('poster_studio')) {
+                        document.title = 'Poster Studio | VNBUSARCHIVE';
+                        app.views.switch('poster-studio-view', false);
+                        if (app.posterStudio && typeof app.posterStudio.mount === 'function') {
+                            app.posterStudio.mount();
+                        }
+                    } else {
+                        app.utils.navigate('/admin');
+                    }
                 } else if (path === '/support-us') {
                     document.title = 'Ủng hộ chúng tôi | VNBUSARCHIVE';
                     app.views.switch('support-us', false);
@@ -4992,6 +5002,12 @@ dropdown.innerHTML = `
                         app.admin.checkNotification();
                         if (app.role === 'manager') {
                             document.getElementById('adm-tab-manager').classList.remove('hidden');
+                            const posterBtn = document.getElementById('adm-tab-poster');
+                            if (posterBtn) posterBtn.classList.remove('hidden');
+                            if (window.location.pathname === '/admin/poster' && app.beta && app.beta.has('poster_studio') && app.posterStudio) {
+                                app.views.switch('poster-studio-view', false);
+                                app.posterStudio.mount();
+                            }
                         }
                         if (typeof app.initRealtimeChannel === 'function') app.initRealtimeChannel();
                     } else {
@@ -5096,7 +5112,8 @@ window.app.beta = {
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
         mascot_world: 'beta',
-        page_404: 'beta'
+        page_404: 'beta',
+        poster_studio: 'beta'
     },
 
     _isMember: false,

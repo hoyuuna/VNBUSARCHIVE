@@ -4574,6 +4574,15 @@ html.theme-dark .ct-icon {
                 <div id="vnba-route-recap-page-root" class="w-full flex flex-col items-center justify-center py-2"></div>
             </div>
 
+            <div id="poster-studio-view" class="view-section">
+                <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
+                    <span onclick="app.utils.navigate('/admin')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Quản trị</span>
+                    <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
+                    <span class="font-bold text-foreground truncate shrink min-w-0">Poster Studio</span>
+                </div>
+                <div id="poster-studio-root" class="w-full"></div>
+            </div>
+
             <div id="comment-dashboard" class="view-section">
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span onclick="app.utils.navigate('/profile')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Hồ sơ</span>
@@ -5975,6 +5984,7 @@ html.theme-dark .ct-icon {
 
                     <button onclick="app.admin.loadTab('comments')" id="adm-tab-comments" class="px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản lý bình luận</button>
                     <button onclick="app.admin.loadTab('manager')" id="adm-tab-manager" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản lý (Manager)</button>
+                    <button type="button" onclick="app.utils.navigate('/admin/poster')" id="adm-tab-poster" data-beta="poster_studio" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-muted-foreground"></i>Poster Studio</button>
                 </div>
 
                 <!-- Toolbar tiện ích duyệt ảnh: khay nền đặc chống đè chữ khi cuộn -->

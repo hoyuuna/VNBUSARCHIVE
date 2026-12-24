@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '1d04b2d8e03b';
+        window.__VNBA_BUILD_HASH__ = '020ccad018ef';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -109,7 +109,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798033379518" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798112854272" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2017,7 +2017,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798033379518" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798112854272" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -4574,6 +4574,15 @@ html.theme-dark .ct-icon {
                 <div id="vnba-route-recap-page-root" class="w-full flex flex-col items-center justify-center py-2"></div>
             </div>
 
+            <div id="poster-studio-view" class="view-section">
+                <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
+                    <span onclick="app.utils.navigate('/admin')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Quản trị</span>
+                    <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
+                    <span class="font-bold text-foreground truncate shrink min-w-0">Poster Studio</span>
+                </div>
+                <div id="poster-studio-root" class="w-full"></div>
+            </div>
+
             <div id="comment-dashboard" class="view-section">
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span onclick="app.utils.navigate('/profile')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Hồ sơ</span>
@@ -5975,6 +5984,7 @@ html.theme-dark .ct-icon {
 
                     <button onclick="app.admin.loadTab('comments')" id="adm-tab-comments" class="px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản lý bình luận</button>
                     <button onclick="app.admin.loadTab('manager')" id="adm-tab-manager" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap">Quản lý (Manager)</button>
+                    <button type="button" onclick="app.utils.navigate('/admin/poster')" id="adm-tab-poster" data-beta="poster_studio" class="hidden px-3.5 py-2 bg-card border border-border text-foreground font-bold rounded-md text-xs hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-muted-foreground"></i>Poster Studio</button>
                 </div>
 
                 <!-- Toolbar tiện ích duyệt ảnh: khay nền đặc chống đè chữ khi cuộn -->
@@ -8728,7 +8738,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.aafc8477c38d.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.0bdb3ece8736.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
