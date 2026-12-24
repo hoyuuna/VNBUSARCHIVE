@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>HBDS Live Map | VNBUSARCHIVE × HanoiBus Driving Simulator</title>
-    <meta name="description" content="Bản đồ theo dõi xe buýt trực tuyến theo thời gian thực của HanoiBus Driving Simulator, hợp tác vận hành cùng VNBUSARCHIVE." />
+    <title>HBDS Live Map | VNBUSARCHIVE</title>
+    <meta name="description" content="Bản đồ theo dõi xe buýt trực tuyến HanoiBus Driving Simulator trên VNBUSARCHIVE." />
     <link rel="icon" type="image/png" href="/media/favicon.png" />
 
-    <!-- Zero-FOUC Theme Bootstrap (Syncs with VNBUSARCHIVE theme preference) -->
+    <!-- Zero-FOUC Theme Bootstrap (Syncs with VNBUSARCHIVE theme) -->
     <script>
         (function () {
             try {
@@ -30,7 +30,7 @@
     <link rel="stylesheet" href="/tailwind.css" />
 
     <style>
-        html, body, #map {
+        html, body {
             margin: 0;
             padding: 0;
             width: 100%;
@@ -41,370 +41,37 @@
             color: var(--foreground);
         }
 
-        /* Brand Logo Light/Dark Swap */
-        .hbds-logo-dark { display: none; }
-        .hbds-logo-light { display: block; }
-        html.theme-dark .hbds-logo-dark { display: block; }
-        html.theme-dark .hbds-logo-light { display: none; }
+        /* Light/Dark logo swap */
+        .vnb-logo-dark { display: none; }
+        .vnb-logo-light { display: block; }
+        html.theme-dark .vnb-logo-dark { display: block; }
+        html.theme-dark .vnb-logo-light { display: none; }
 
-        /* Frosted Glass Surface Utility (LightningCSS-safe order) */
-        .hbds-glass {
+        /* Pure untouched VNBUSARCHIVE top-left pill */
+        .hbds-top-pill {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 500;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: var(--radius-sm);
             background: var(--glass-bg);
             -webkit-backdrop-filter: blur(14px);
             backdrop-filter: blur(14px);
             border: 1px solid var(--border-control);
-            color: var(--foreground);
-            box-shadow: var(--shadow-md);
-        }
-
-        /* Top-Left Brand Pill (Matches #vnb-sidebar-pill) */
-        .hbds-brand-pill {
-            position: fixed;
-            top: 14px;
-            left: 14px;
-            z-index: 1000;
-            height: 44px;
-            padding: 0 12px;
-            border-radius: var(--radius-sm);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            max-width: calc(100vw - 28px);
-        }
-        .hbds-brand-link {
+            box-shadow: var(--shadow-sm);
             display: inline-flex;
             align-items: center;
             text-decoration: none;
-            color: inherit;
         }
-        .hbds-brand-link img {
+        .hbds-top-pill img {
             height: 22px;
             width: auto;
             object-fit: contain;
         }
-        .hbds-brand-sep {
-            width: 1px;
-            height: 18px;
-            background: var(--border);
-            flex-shrink: 0;
-        }
-        .hbds-brand-tag {
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: var(--foreground);
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .hbds-live-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: var(--radius-full);
-            background: var(--tone-green, #22c55e);
-            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
-            flex-shrink: 0;
-        }
-        .hbds-live-dot.is-error {
-            background: var(--tone-red, #ef4444);
-            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
-        }
 
-        /* Top-Right Floating Action Bar with Pressed-Corner Physics (10px outer / 4px inner) */
-        .hbds-hud-bar {
-            position: fixed;
-            top: 14px;
-            right: 14px;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .hbds-hud-btn {
-            height: 44px;
-            padding: 0 12px;
-            border-radius: var(--radius-xs);
-            background: var(--glass-bg);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border-control);
-            color: var(--foreground);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            cursor: pointer;
-            text-decoration: none;
-            white-space: nowrap;
-            box-shadow: var(--shadow-sm);
-            transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-        }
-        .hbds-hud-btn:hover {
-            background: var(--glass-bg-hover);
-            border-color: var(--border-control-hover);
-        }
-        .hbds-hud-btn:active {
-            transform: scale(0.97);
-        }
-        .hbds-hud-btn.is-icon {
-            width: 44px;
-            padding: 0;
-        }
-        .hbds-hud-btn.is-primary {
-            background: var(--primary-glass-bg);
-            border-color: var(--primary-glass-border);
-            color: var(--primary-foreground);
-        }
-        .hbds-hud-btn.is-primary:hover {
-            background: var(--primary-glass-bg-hover);
-        }
-        .hbds-hud-bar > .hbds-hud-item:first-child .hbds-hud-btn,
-        .hbds-hud-bar > .hbds-hud-btn:first-child {
-            border-top-left-radius: var(--radius-sm);
-            border-bottom-left-radius: var(--radius-sm);
-        }
-        .hbds-hud-bar > .hbds-hud-item:last-child .hbds-hud-btn,
-        .hbds-hud-bar > .hbds-hud-btn:last-child {
-            border-top-right-radius: var(--radius-sm);
-            border-bottom-right-radius: var(--radius-sm);
-        }
-
-        /* Custom Layer Popover (Matches VNBUSARCHIVE .filter-menu) */
-        .hbds-hud-item {
-            position: relative;
-        }
-        .hbds-popover {
-            position: absolute;
-            top: calc(100% + 8px);
-            right: 0;
-            min-width: 204px;
-            padding: 6px;
-            border-radius: var(--radius-md);
-            background: var(--glass-bg);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-lg);
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            z-index: 1010;
-        }
-        .hbds-popover.hidden {
-            display: none;
-        }
-        .hbds-pop-item {
-            width: 100%;
-            padding: 8px 10px;
-            border-radius: var(--radius-sm);
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--foreground);
-            font-family: inherit;
-            font-size: 12px;
-            font-weight: 600;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            cursor: pointer;
-            transition: background 0.12s ease;
-        }
-        .hbds-pop-item:hover {
-            background: var(--accent);
-        }
-        .hbds-pop-item.is-active {
-            background: var(--primary-glass-bg);
-            color: var(--primary-foreground);
-            font-weight: 700;
-        }
-
-        /* Active Fleet Drawer */
-        .hbds-fleet-drawer {
-            position: fixed;
-            top: 68px;
-            right: 14px;
-            z-index: 1005;
-            width: 320px;
-            max-width: calc(100vw - 28px);
-            max-height: min(62vh, 480px);
-            border-radius: var(--radius-lg);
-            background: var(--glass-bg);
-            -webkit-backdrop-filter: blur(16px);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-lg);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .hbds-fleet-drawer.hidden {
-            display: none;
-        }
-        .hbds-fleet-head {
-            padding: 12px 14px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        .hbds-fleet-search {
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--border);
-        }
-        .hbds-fleet-input {
-            width: 100%;
-            padding: 8px 10px;
-            border-radius: var(--radius-sm);
-            background: var(--card);
-            border: 1px solid var(--border-control);
-            color: var(--foreground);
-            font-family: inherit;
-            font-size: 12px;
-            outline: none;
-        }
-        .hbds-fleet-input:focus {
-            border-color: var(--ring);
-            box-shadow: var(--ring-shadow);
-        }
-        .hbds-fleet-list {
-            overflow-y: auto;
-            padding: 6px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .hbds-fleet-row {
-            width: 100%;
-            padding: 8px 10px;
-            border-radius: var(--radius-sm);
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--foreground);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-align: left;
-            cursor: pointer;
-            transition: background 0.12s ease, border-color 0.12s ease;
-        }
-        .hbds-fleet-row:hover {
-            background: var(--accent);
-            border-color: var(--border);
-        }
-        .hbds-fleet-row.is-selected {
-            background: var(--primary-glass-bg);
-            color: var(--primary-foreground);
-            border-color: var(--primary-glass-border);
-        }
-        .hbds-fleet-row.is-selected .hbds-fleet-sub {
-            color: var(--primary-muted);
-        }
-        .hbds-fleet-badge {
-            min-width: 42px;
-            height: 30px;
-            padding: 0 8px;
-            border-radius: var(--radius-sm);
-            background: var(--muted);
-            color: var(--foreground);
-            font-family: "JetBrains Mono", ui-monospace, monospace;
-            font-size: 12px;
-            font-weight: 800;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .hbds-fleet-row.is-selected .hbds-fleet-badge {
-            background: rgba(255, 255, 255, 0.16);
-            color: var(--primary-foreground);
-        }
-        html.theme-dark .hbds-fleet-row.is-selected .hbds-fleet-badge {
-            background: rgba(24, 24, 27, 0.14);
-        }
-        .hbds-fleet-sub {
-            font-size: 11px;
-            color: var(--muted-foreground);
-        }
-
-        /* Bottom Selected Bus Detail Card (--radius-lg: 16px) */
-        .hbds-info-card {
-            position: fixed;
-            bottom: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 1000;
-            width: fit-content;
-            min-width: 300px;
-            max-width: calc(100vw - 28px);
-            border-radius: var(--radius-lg);
-            background: var(--glass-bg);
-            -webkit-backdrop-filter: blur(16px);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-lg);
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-        }
-        .hbds-info-card.hidden {
-            display: none;
-        }
-        .hbds-route-squircle {
-            min-width: 54px;
-            height: 50px;
-            padding: 0 12px;
-            border-radius: var(--radius-md);
-            background: var(--primary-glass-bg);
-            color: var(--primary-foreground);
-            font-family: "JetBrains Mono", ui-monospace, monospace;
-            font-size: 19px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .hbds-route-squircle.is-ev {
-            background: var(--tone-green, #16a34a);
-            color: #ffffff;
-        }
-        .hbds-route-squircle.is-shuttle {
-            background: var(--tone-purple, #7c3aed);
-            color: #ffffff;
-        }
-        .hbds-tag {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px 7px;
-            border-radius: var(--radius-xs);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-            flex-shrink: 0;
-        }
-        .hbds-tag.is-ev {
-            background: var(--tone-green-soft, rgba(34, 197, 94, 0.14));
-            color: var(--tone-green-text, #16a34a);
-            border: 1px solid var(--tone-green-border, rgba(34, 197, 94, 0.35));
-        }
-        .hbds-tag.is-shuttle {
-            background: var(--tone-purple-soft, rgba(139, 92, 246, 0.15));
-            color: var(--tone-purple-text, #8b5cf6);
-            border: 1px solid var(--tone-purple-border, rgba(139, 92, 246, 0.35));
-        }
-
-        /* Bus Marker Sprite */
+        /* Bus Sprite Markers */
         .bus-marker {
             background: transparent;
             border: none;
@@ -430,183 +97,96 @@
             scale: 1.12;
         }
 
-        /* Leaflet Controls Matching Zinc Theme */
-        .leaflet-control-zoom {
-            border: none !important;
-            box-shadow: none !important;
-            margin: 0 0 16px 14px !important;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
+        .hbds-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: var(--tone-green, #22c55e);
+            flex-shrink: 0;
         }
-        .leaflet-control-zoom a {
-            width: 38px !important;
-            height: 38px !important;
-            line-height: 36px !important;
-            background: var(--glass-bg) !important;
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            color: var(--foreground) !important;
-            border: 1px solid var(--border-control) !important;
-            box-shadow: var(--shadow-sm);
-            font-weight: 700;
-        }
-        .leaflet-control-zoom a:first-child {
-            border-radius: var(--radius-sm) var(--radius-sm) var(--radius-xs) var(--radius-xs) !important;
-        }
-        .leaflet-control-zoom a:last-child {
-            border-radius: var(--radius-xs) var(--radius-xs) var(--radius-sm) var(--radius-sm) !important;
-        }
-        .leaflet-control-zoom a:hover {
-            background: var(--glass-bg-hover) !important;
-        }
-        .leaflet-control-attribution {
-            background: var(--glass-bg) !important;
-            color: var(--muted-foreground) !important;
-            border-top-left-radius: var(--radius-xs);
-            font-size: 10px !important;
-        }
-        .leaflet-control-attribution a {
-            color: var(--foreground) !important;
-        }
-
-        /* Responsive Mobile Stacking */
-        @media (max-width: 768px) {
-            .hbds-brand-pill {
-                top: 10px;
-                left: 10px;
-                height: 40px;
-                padding: 0 10px;
-                gap: 8px;
-            }
-            .hbds-brand-link img { height: 18px; }
-            .hbds-hud-bar {
-                top: 58px;
-                right: 10px;
-                left: 10px;
-                justify-content: flex-end;
-            }
-            .hbds-hud-btn {
-                height: 38px;
-                padding: 0 10px;
-                font-size: 11px;
-            }
-            .hbds-hud-btn.is-icon {
-                width: 38px;
-            }
-            .hbds-fleet-drawer {
-                top: 104px;
-                right: 10px;
-                left: 10px;
-                width: auto;
-            }
-            .hbds-info-card {
-                bottom: 12px;
-                width: calc(100vw - 20px);
-                min-width: 0;
-                padding: 10px 12px;
-                gap: 10px;
-            }
-            .hbds-hide-xs {
-                display: none;
-            }
+        .hbds-live-dot.is-error {
+            background: var(--tone-red, #ef4444);
         }
     </style>
 </head>
 <body>
-    <!-- Top-Left VNBUSARCHIVE × HBDS Brand Pill -->
-    <div class="hbds-brand-pill hbds-glass">
-        <a href="https://vnbusarchive.io.vn" class="hbds-brand-link" title="Về VNBUSARCHIVE">
-            <img src="/media/combination-w.png" alt="VNBUSARCHIVE" class="hbds-logo-light" />
-            <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="hbds-logo-dark" />
-        </a>
-        <span class="hbds-brand-sep"></span>
-        <span class="hbds-brand-tag">
-            <span id="live-dot" class="hbds-live-dot"></span>
-            <span>HBDS Live</span>
-        </span>
-    </div>
+    <!-- Untouched VNBUSARCHIVE Brand Pill (Top-Left, no extra clutter) -->
+    <a href="https://vnbusarchive.io.vn" class="hbds-top-pill" title="Về VNBUSARCHIVE">
+        <img src="/media/combination-w.png" alt="VNBUSARCHIVE" class="vnb-logo-light" />
+        <img src="/media/combination-b.png" alt="VNBUSARCHIVE" class="vnb-logo-dark" />
+    </a>
 
-    <!-- Top-Right Frosted-Glass Pressed-Corner Control Bar -->
-    <div class="hbds-hud-bar">
-        <button type="button" id="fleet-toggle-btn" class="hbds-hud-btn" title="Danh sách xe đang hoạt động">
-            <i class="fa-solid fa-bus text-xs"></i>
-            <span id="fleet-count">0 xe</span>
-        </button>
+    <!-- Fullscreen Map Wrapper (Exact match to VNBUSARCHIVE /map view) -->
+    <div class="fixed inset-0 z-[10] bg-card">
+        <div id="leaflet-map" class="absolute inset-0 z-0"></div>
 
-        <div class="hbds-hud-item">
-            <button type="button" id="layer-toggle-btn" class="hbds-hud-btn" title="Đổi nền bản đồ" aria-haspopup="true" aria-expanded="false">
-                <i class="fa-solid fa-layer-group text-xs"></i>
-                <span id="layer-label" class="hbds-hide-xs">Zinc</span>
-                <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
-            </button>
-            <div id="layer-menu" class="hbds-popover hidden" role="menu">
-                <button type="button" class="hbds-pop-item" data-style="zinc"><span>Zinc (Sáng / Tối)</span><i class="fa-solid fa-check text-[10px] hidden"></i></button>
-                <button type="button" class="hbds-pop-item" data-style="osm"><span>OpenStreetMap</span><i class="fa-solid fa-check text-[10px] hidden"></i></button>
-                <button type="button" class="hbds-pop-item" data-style="street"><span>Esri Đường phố</span><i class="fa-solid fa-check text-[10px] hidden"></i></button>
-                <button type="button" class="hbds-pop-item" data-style="satellite"><span>Vệ tinh (Satellite)</span><i class="fa-solid fa-check text-[10px] hidden"></i></button>
-                <button type="button" class="hbds-pop-item" data-style="topo"><span>Địa hình (Topo)</span><i class="fa-solid fa-check text-[10px] hidden"></i></button>
-            </div>
-        </div>
-
-        <button type="button" id="recenter-btn" class="hbds-hud-btn is-icon" title="Về trung tâm Hà Nội" aria-label="Về trung tâm Hà Nội">
-            <i class="fa-solid fa-crosshairs text-xs"></i>
-        </button>
-
-        <button type="button" id="theme-toggle-btn" class="hbds-hud-btn is-icon" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
-            <i id="theme-icon" class="fa-solid fa-moon text-xs"></i>
-        </button>
-
-        <a id="game-link-btn" class="hbds-hud-btn is-primary" href="#" target="_blank" rel="noopener noreferrer">
-            <i class="fa-solid fa-gamepad text-xs"></i>
-            <span>Chơi HBDS</span>
-        </a>
-    </div>
-
-    <!-- Active Fleet Drawer -->
-    <div id="fleet-drawer" class="hbds-fleet-drawer hidden" role="region" aria-label="Xe đang hoạt động">
-        <div class="hbds-fleet-head">
-            <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xs font-extrabold text-foreground">Xe đang hoạt động</span>
-                <span id="fleet-drawer-count" class="font-mono text-[11px] font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded">0</span>
-            </div>
-            <button type="button" id="fleet-close-btn" class="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition cursor-pointer border-0 bg-transparent" aria-label="Đóng danh sách">
-                <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
-        </div>
-        <div class="hbds-fleet-search">
-            <input type="text" id="fleet-search-input" class="hbds-fleet-input" placeholder="Tìm theo số tuyến, tên tuyến hoặc biển số..." />
-        </div>
-        <div id="fleet-list" class="hbds-fleet-list"></div>
-    </div>
-
-    <!-- Bottom Selected Bus Card -->
-    <div id="bus-info-panel" class="hbds-info-card hidden" role="dialog" aria-live="polite">
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-            <div class="hbds-route-squircle" id="info-route-num">N/A</div>
-            <div class="flex flex-col gap-0.5 min-w-0">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="text-base sm:text-lg font-extrabold text-foreground truncate" id="info-route-name">Out of Service</div>
-                    <span class="hbds-tag is-shuttle hidden" id="info-shuttle-tag">Shuttle</span>
-                    <span class="hbds-tag is-ev hidden" id="info-ev-tag">EV</span>
+        <!-- Vùng tìm kiếm & danh sách xe (Nằm gọn bên dưới header, khớp 100% bố cục /map) -->
+        <div class="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 w-[92vw] sm:w-96 z-[400] flex flex-col pointer-events-none">
+            <div class="flex items-center gap-1.5 pointer-events-auto relative z-[500]">
+                <div class="flex-1 flex items-center bg-card border border-border rounded-md overflow-hidden relative">
+                    <input type="text" id="hbds-search-input" class="w-full bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none pr-20" placeholder="Tìm tuyến hoặc biển số HBDS..." autocomplete="off" />
+                    <button type="button" id="hbds-fleet-btn" class="px-2.5 h-full flex items-center gap-1.5 absolute right-0 bg-card border-l border-border text-xs font-bold text-foreground hover:bg-accent transition-colors whitespace-nowrap" title="Danh sách xe đang hoạt động">
+                        <span id="hbds-live-dot" class="hbds-live-dot"></span>
+                        <span id="hbds-fleet-count">0 xe</span>
+                    </button>
                 </div>
-                <div class="text-xs text-muted-foreground flex items-center gap-2">
-                    <span>Biển số: <strong id="info-plate" class="font-mono text-foreground font-bold">Unknown Plate</strong></span>
+                <button type="button" id="hbds-recenter-btn" class="bg-card border border-border text-foreground w-[42px] h-[42px] flex-shrink-0 flex items-center justify-center rounded-md hover:bg-accent transition-colors shadow-none" title="Về trung tâm Hà Nội">
+                    <i class="fa-solid fa-location-crosshairs text-base"></i>
+                </button>
+
+                <!-- Dropdown danh sách xe đang hoạt động (Khớp #map-search-results) -->
+                <div id="hbds-fleet-dropdown" class="hidden absolute top-[110%] left-0 right-0 bg-card border border-border rounded-md flex-col max-h-64 overflow-y-auto shadow-md z-[600] divide-y divide-border"></div>
+            </div>
+
+            <!-- Info Island cho xe đang chọn (Khớp 100% #map-location-info) -->
+            <div id="hbds-bus-info" class="hidden flex-col pointer-events-auto bg-card border border-border p-4 rounded-md mt-2 z-[400] relative w-full text-foreground shadow-sm">
+                <button type="button" id="hbds-info-close" class="absolute top-2.5 right-2.5 text-muted-foreground hover:text-foreground transition-colors w-7 h-7 flex items-center justify-center rounded-md hover:bg-accent" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+
+                <div class="flex items-center gap-3 pr-7">
+                    <div id="hbds-info-route-num" class="min-w-[48px] h-11 px-2.5 rounded-md bg-black text-white font-mono text-base font-extrabold flex items-center justify-center shrink-0">N/A</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <h3 id="hbds-info-route-name" class="font-bold text-sm sm:text-base text-foreground leading-tight truncate">Out of Service</h3>
+                            <span id="hbds-info-shuttle" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-muted text-foreground border border-border shrink-0">Shuttle</span>
+                            <span id="hbds-info-ev" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-muted text-foreground border border-border shrink-0">EV</span>
+                        </div>
+                        <p class="text-xs text-muted-foreground mt-0.5">Biển số: <strong id="hbds-info-plate" class="font-mono text-foreground font-semibold">Unknown Plate</strong></p>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-border flex items-center gap-1">
+                    <button type="button" id="hbds-follow-btn" class="flex-1 py-2 px-3 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-location-arrow text-[11px]"></i>
+                        <span id="hbds-follow-text">Đang bám theo xe</span>
+                    </button>
                 </div>
             </div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-            <button type="button" id="info-follow-btn" class="hbds-hud-btn" style="height:34px;padding:0 10px;border-radius:var(--radius-sm) var(--radius-xs) var(--radius-xs) var(--radius-sm);" title="Tự động bám theo xe này">
-                <i class="fa-solid fa-location-arrow text-[11px]"></i>
-                <span id="info-follow-text" class="hbds-hide-xs">Đang bám</span>
-            </button>
-            <button type="button" id="info-close-btn" class="hbds-hud-btn is-icon" style="width:34px;height:34px;border-radius:var(--radius-xs) var(--radius-sm) var(--radius-sm) var(--radius-xs);" aria-label="Đóng thông tin xe">
-                <i class="fa-solid fa-xmark text-xs"></i>
+
+        <!-- Vùng chức năng góc dưới trái (Khớp 100% #map-panel-wrapper trong _core.html) -->
+        <div class="absolute bottom-6 left-6 z-[400] flex flex-col items-start justify-end">
+            <div id="hbds-menu-dropdown" class="dropdown-menu hidden absolute bottom-[110%] left-0 w-52 border border-border rounded-lg bg-card z-[1000] overflow-hidden shadow-md mb-2">
+                <button type="button" id="hbds-toggle-type-btn" class="w-full text-left block px-4 py-3 text-sm text-foreground hover:bg-accent border-b border-border font-bold">
+                    <i class="fa-solid fa-layer-group w-5 text-center mr-1 text-muted-foreground"></i>
+                    <span id="hbds-toggle-type-text">Bản đồ vệ tinh</span>
+                </button>
+                <button type="button" id="hbds-toggle-theme-btn" class="w-full text-left block px-4 py-3 text-sm text-foreground hover:bg-accent border-b border-border font-bold">
+                    <i id="hbds-theme-icon" class="fa-solid fa-moon w-5 text-center mr-1 text-muted-foreground"></i>
+                    <span id="hbds-theme-text">Giao diện tối</span>
+                </button>
+                <a id="hbds-game-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full text-left block px-4 py-3 text-sm text-foreground hover:bg-accent font-bold no-underline">
+                    <i class="fa-solid fa-gamepad w-5 text-center mr-1 text-muted-foreground"></i>
+                    <span>Chơi HBDS (Roblox)</span>
+                </a>
+            </div>
+
+            <button type="button" id="hbds-menu-btn" class="bg-card border border-border text-foreground w-10 h-10 rounded-md hover:bg-accent transition-colors flex items-center justify-center shadow-none" aria-label="Menu bản đồ">
+                <i class="fa-solid fa-bars text-lg"></i>
             </button>
         </div>
     </div>
-
-    <div id="map"></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -711,121 +291,86 @@
                 return isElectricBus(info) ? EV_BUS_SPRITE_URL : BUS_SPRITE_URL;
             }
 
-            // DOM refs
-            const gameLinkBtn = document.getElementById("game-link-btn");
-            const liveDot = document.getElementById("live-dot");
-            const countEl = document.getElementById("fleet-count");
-            const fleetToggleBtn = document.getElementById("fleet-toggle-btn");
-            const fleetDrawer = document.getElementById("fleet-drawer");
-            const fleetCloseBtn = document.getElementById("fleet-close-btn");
-            const fleetDrawerCount = document.getElementById("fleet-drawer-count");
-            const fleetSearchInput = document.getElementById("fleet-search-input");
-            const fleetListEl = document.getElementById("fleet-list");
-            const layerToggleBtn = document.getElementById("layer-toggle-btn");
-            const layerLabelEl = document.getElementById("layer-label");
-            const layerMenu = document.getElementById("layer-menu");
-            const recenterBtn = document.getElementById("recenter-btn");
-            const themeToggleBtn = document.getElementById("theme-toggle-btn");
-            const themeIcon = document.getElementById("theme-icon");
+            // DOM Elements
+            const searchInput = document.getElementById("hbds-search-input");
+            const fleetBtn = document.getElementById("hbds-fleet-btn");
+            const liveDot = document.getElementById("hbds-live-dot");
+            const fleetCountEl = document.getElementById("hbds-fleet-count");
+            const recenterBtn = document.getElementById("hbds-recenter-btn");
+            const fleetDropdown = document.getElementById("hbds-fleet-dropdown");
 
-            const infoPanel = document.getElementById("bus-info-panel");
-            const infoRouteNum = document.getElementById("info-route-num");
-            const infoRouteName = document.getElementById("info-route-name");
-            const infoShuttleTag = document.getElementById("info-shuttle-tag");
-            const infoEvTag = document.getElementById("info-ev-tag");
-            const infoPlate = document.getElementById("info-plate");
-            const infoFollowBtn = document.getElementById("info-follow-btn");
-            const infoFollowText = document.getElementById("info-follow-text");
-            const infoCloseBtn = document.getElementById("info-close-btn");
+            const busInfoCard = document.getElementById("hbds-bus-info");
+            const infoCloseBtn = document.getElementById("hbds-info-close");
+            const infoRouteNum = document.getElementById("hbds-info-route-num");
+            const infoRouteName = document.getElementById("hbds-info-route-name");
+            const infoShuttleTag = document.getElementById("hbds-info-shuttle");
+            const infoEvTag = document.getElementById("hbds-info-ev");
+            const infoPlate = document.getElementById("hbds-info-plate");
+            const followBtn = document.getElementById("hbds-follow-btn");
+            const followText = document.getElementById("hbds-follow-text");
 
-            gameLinkBtn.href = ROBLOX_GAME_URL;
+            const menuBtn = document.getElementById("hbds-menu-btn");
+            const menuDropdown = document.getElementById("hbds-menu-dropdown");
+            const toggleTypeBtn = document.getElementById("hbds-toggle-type-btn");
+            const toggleTypeText = document.getElementById("hbds-toggle-type-text");
+            const toggleThemeBtn = document.getElementById("hbds-toggle-theme-btn");
+            const themeIcon = document.getElementById("hbds-theme-icon");
+            const themeText = document.getElementById("hbds-theme-text");
+            const gameLink = document.getElementById("hbds-game-link");
+
+            gameLink.href = ROBLOX_GAME_URL;
+
+            // Leaflet Map using Google Maps Tiles (Exact match to src/js/page_map.js)
+            const map = L.map("leaflet-map", {
+                center: [ORIGIN_LAT, ORIGIN_LNG],
+                zoom: DEFAULT_ZOOM,
+                zoomControl: false
+            });
+            L.control.zoom({ position: "bottomright" }).addTo(map);
+
+            let mapType = "roadmap";
+            try { mapType = localStorage.getItem("vnbus_map_type") || "roadmap"; } catch (_) {}
+            const getLyrs = () => (mapType === "satellite" ? "y" : "m");
+
+            const tileLayer = L.tileLayer(`https://mt1.google.com/vt/lyrs=${getLyrs()}&x={x}&y={y}&z={z}`, {
+                attribution: "&copy; Google Maps",
+                maxZoom: 20
+            }).addTo(map);
+
+            function syncMapTypeUI() {
+                tileLayer.setUrl(`https://mt1.google.com/vt/lyrs=${getLyrs()}&x={x}&y={y}&z={z}`);
+                toggleTypeText.textContent = mapType === "satellite" ? "Bản đồ thường" : "Bản đồ vệ tinh";
+            }
+
+            function syncThemeUI() {
+                const isDark = document.documentElement.classList.contains("theme-dark");
+                themeIcon.className = isDark
+                    ? "fa-solid fa-sun w-5 text-center mr-1 text-muted-foreground"
+                    : "fa-solid fa-moon w-5 text-center mr-1 text-muted-foreground";
+                themeText.textContent = isDark ? "Giao diện sáng" : "Giao diện tối";
+            }
+
+            syncMapTypeUI();
+            syncThemeUI();
 
             let selectedUUID = null;
             let followSelected = true;
             let lastSelectedPos = null;
-            let currentStyle = "zinc";
-            let currentBusCount = 0;
-            let activeLayer = null;
             const latestBusData = new Map();
             const markers = new Map();
 
-            const STYLE_LABELS = {
-                zinc: "Zinc",
-                osm: "OSM",
-                street: "Esri",
-                satellite: "Vệ tinh",
-                topo: "Địa hình"
-            };
-
-            const map = L.map("map", { zoomControl: false }).setView([ORIGIN_LAT, ORIGIN_LNG], DEFAULT_ZOOM);
-            L.control.zoom({ position: "bottomleft" }).addTo(map);
-
-            const layers = {
-                zincLight: L.tileLayer(
-                    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-                    { maxZoom: 19, subdomains: "abcd", attribution: "&copy; OpenStreetMap &copy; CARTO" }
-                ),
-                zincDark: L.tileLayer(
-                    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-                    { maxZoom: 19, subdomains: "abcd", attribution: "&copy; OpenStreetMap &copy; CARTO" }
-                ),
-                osm: L.tileLayer(
-                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                    { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }
-                ),
-                street: L.tileLayer(
-                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-                    { maxZoom: 19, attribution: "Tiles &copy; Esri" }
-                ),
-                satellite: L.tileLayer(
-                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-                    { maxZoom: 19, attribution: "Tiles &copy; Esri" }
-                ),
-                topo: L.tileLayer(
-                    "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
-                    { maxZoom: 17, attribution: "&copy; OpenStreetMap contributors, SRTM" }
-                )
-            };
-
-            function isDarkTheme() {
-                return document.documentElement.classList.contains("theme-dark");
-            }
-
-            function syncThemeIcon() {
-                const dark = isDarkTheme();
-                themeIcon.className = dark ? "fa-solid fa-sun text-xs" : "fa-solid fa-moon text-xs";
-            }
-
-            function setMapStyle(styleKey) {
-                currentStyle = STYLE_LABELS[styleKey] ? styleKey : "zinc";
-                try { localStorage.setItem("hbds_map_style", currentStyle); } catch (_) {}
-                layerLabelEl.textContent = STYLE_LABELS[currentStyle];
-
-                const nextLayer = currentStyle === "zinc"
-                    ? (isDarkTheme() ? layers.zincDark : layers.zincLight)
-                    : (layers[currentStyle] || layers.osm);
-
-                if (activeLayer && activeLayer !== nextLayer) {
-                    map.removeLayer(activeLayer);
-                }
-                nextLayer.addTo(map);
-                activeLayer = nextLayer;
-
-                layerMenu.querySelectorAll(".hbds-pop-item").forEach((btn) => {
-                    const isAct = btn.dataset.style === currentStyle;
-                    btn.classList.toggle("is-active", isAct);
-                    const chk = btn.querySelector("i");
-                    if (chk) chk.classList.toggle("hidden", !isAct);
-                });
-            }
-
             function syncFollowUI() {
-                infoFollowBtn.classList.toggle("is-primary", followSelected);
-                infoFollowText.textContent = followSelected ? "Đang bám" : "Bám theo";
+                if (followSelected) {
+                    followBtn.className = "flex-1 py-2 px-3 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition";
+                    followText.textContent = "Đang bám theo xe";
+                } else {
+                    followBtn.className = "flex-1 py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold flex items-center justify-center gap-1.5 transition";
+                    followText.textContent = "Bám theo xe này";
+                }
             }
 
-            function renderFleetList() {
-                const q = (fleetSearchInput.value || "").trim().toLowerCase();
+            function renderFleetDropdown() {
+                const q = (searchInput.value || "").trim().toLowerCase();
                 const items = Array.from(latestBusData.entries())
                     .map(([uuid, info]) => ({ uuid, info }))
                     .filter(({ info }) => {
@@ -835,34 +380,41 @@
                     })
                     .sort((a, b) => String(a.info.routeNum || "ZZZ").localeCompare(String(b.info.routeNum || "ZZZ"), undefined, { numeric: true }));
 
-                fleetDrawerCount.textContent = String(latestBusData.size);
-
                 if (items.length === 0) {
-                    fleetListEl.innerHTML = `
-                        <div class="py-8 px-4 text-center text-xs text-muted-foreground">
-                            <i class="fa-solid fa-bus text-base mb-2 block opacity-60"></i>
-                            ${latestBusData.size === 0 ? "Hiện chưa có xe buýt nào đang chạy." : "Không tìm thấy xe phù hợp."}
+                    fleetDropdown.innerHTML = `
+                        <div class="px-3 py-5 text-center text-xs text-muted-foreground">
+                            ${latestBusData.size === 0 ? "Hiện chưa có xe buýt nào đang hoạt động." : "Không tìm thấy xe phù hợp."}
                         </div>
                     `;
                     return;
                 }
 
-                fleetListEl.innerHTML = items.map(({ uuid, info }) => {
+                fleetDropdown.innerHTML = items.map(({ uuid, info }) => {
                     const rNum = escapeHtml(info.routeNum || "N/A");
                     const rName = escapeHtml(info.route || "Out of Service");
                     const plate = escapeHtml(info.plate || "Unknown Plate");
                     const isSel = uuid === selectedUUID;
                     return `
-                        <button type="button" class="hbds-fleet-row ${isSel ? "is-selected" : ""}" data-uuid="${escapeHtml(uuid)}">
-                            <span class="hbds-fleet-badge">${rNum}</span>
+                        <button type="button" data-uuid="${escapeHtml(uuid)}" class="w-full text-left px-3 py-2.5 flex items-center gap-2.5 transition-colors ${isSel ? "bg-accent" : "hover:bg-accent"}">
+                            <span class="min-w-[38px] px-1.5 py-1 rounded bg-muted border border-border font-mono text-xs font-bold text-foreground text-center shrink-0">${rNum}</span>
                             <div class="min-w-0 flex-1">
-                                <div class="text-xs font-bold truncate">${rName}</div>
-                                <div class="hbds-fleet-sub font-mono truncate">${plate}</div>
+                                <div class="text-xs font-bold text-foreground truncate">${rName}</div>
+                                <div class="text-[11px] font-mono text-muted-foreground truncate">${plate}</div>
                             </div>
-                            <i class="fa-solid fa-chevron-right text-[10px] opacity-60"></i>
                         </button>
                     `;
                 }).join("");
+            }
+
+            function openFleetDropdown() {
+                renderFleetDropdown();
+                fleetDropdown.classList.remove("hidden");
+                fleetDropdown.classList.add("flex");
+            }
+
+            function closeFleetDropdown() {
+                fleetDropdown.classList.add("hidden");
+                fleetDropdown.classList.remove("flex");
             }
 
             function showBusInfo(uuid) {
@@ -873,22 +425,23 @@
                 const shuttle = isSpaceShuttle(bus);
 
                 infoRouteNum.textContent = bus.routeNum ?? "N/A";
-                infoRouteNum.classList.toggle("is-ev", ev && !shuttle);
-                infoRouteNum.classList.toggle("is-shuttle", shuttle);
                 infoRouteName.textContent = bus.route ?? "Out of Service";
                 infoShuttleTag.classList.toggle("hidden", !shuttle);
                 infoEvTag.classList.toggle("hidden", !ev || shuttle);
                 infoPlate.textContent = bus.plate ?? "Unknown Plate";
-                infoPanel.classList.remove("hidden");
+
+                busInfoCard.classList.remove("hidden");
+                busInfoCard.classList.add("flex");
                 syncFollowUI();
-                if (!fleetDrawer.classList.contains("hidden")) renderFleetList();
+                if (!fleetDropdown.classList.contains("hidden")) renderFleetDropdown();
             }
 
             function hideBusInfo() {
                 selectedUUID = null;
                 lastSelectedPos = null;
-                infoPanel.classList.add("hidden");
-                if (!fleetDrawer.classList.contains("hidden")) renderFleetList();
+                busInfoCard.classList.add("hidden");
+                busInfoCard.classList.remove("flex");
+                if (!fleetDropdown.classList.contains("hidden")) renderFleetDropdown();
             }
 
             function focusOnBus(uuid) {
@@ -900,59 +453,29 @@
                 followSelected = true;
                 map.flyTo([pos.lat, pos.lng], Math.max(map.getZoom(), targetZoom), { duration: 0.45 });
                 showBusInfo(uuid);
+                closeFleetDropdown();
             }
 
-            // UI Event Listeners
-            layerToggleBtn.addEventListener("click", (e) => {
+            // Events
+            searchInput.addEventListener("focus", openFleetDropdown);
+            searchInput.addEventListener("input", openFleetDropdown);
+            fleetBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
-                const willOpen = layerMenu.classList.contains("hidden");
-                layerMenu.classList.toggle("hidden", !willOpen);
-                layerToggleBtn.setAttribute("aria-expanded", String(willOpen));
-                if (willOpen) fleetDrawer.classList.add("hidden");
+                if (fleetDropdown.classList.contains("hidden")) openFleetDropdown();
+                else closeFleetDropdown();
             });
-
-            layerMenu.addEventListener("click", (e) => {
-                const btn = e.target.closest(".hbds-pop-item");
-                if (!btn) return;
-                setMapStyle(btn.dataset.style);
-                layerMenu.classList.add("hidden");
-                layerToggleBtn.setAttribute("aria-expanded", "false");
-            });
-
-            fleetToggleBtn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const willOpen = fleetDrawer.classList.contains("hidden");
-                fleetDrawer.classList.toggle("hidden", !willOpen);
-                if (willOpen) {
-                    layerMenu.classList.add("hidden");
-                    renderFleetList();
-                }
-            });
-
-            fleetCloseBtn.addEventListener("click", () => fleetDrawer.classList.add("hidden"));
-            fleetSearchInput.addEventListener("input", renderFleetList);
-            fleetListEl.addEventListener("click", (e) => {
-                const row = e.target.closest(".hbds-fleet-row");
-                if (!row) return;
-                focusOnBus(row.dataset.uuid);
-                if (window.innerWidth <= 768) fleetDrawer.classList.add("hidden");
+            fleetDropdown.addEventListener("click", (e) => {
+                const btn = e.target.closest("button[data-uuid]");
+                if (btn) focusOnBus(btn.dataset.uuid);
             });
 
             recenterBtn.addEventListener("click", () => {
                 followSelected = false;
                 syncFollowUI();
-                map.flyTo([ORIGIN_LAT, ORIGIN_LNG], DEFAULT_ZOOM, { duration: 0.5 });
+                map.flyTo([ORIGIN_LAT, ORIGIN_LNG], DEFAULT_ZOOM, { duration: 0.45 });
             });
 
-            themeToggleBtn.addEventListener("click", () => {
-                const nextDark = !isDarkTheme();
-                document.documentElement.classList.toggle("theme-dark", nextDark);
-                try { localStorage.setItem("vnbus_theme", nextDark ? "dark" : "light"); } catch (_) {}
-                syncThemeIcon();
-                if (currentStyle === "zinc") setMapStyle("zinc");
-            });
-
-            infoFollowBtn.addEventListener("click", (e) => {
+            followBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
                 followSelected = !followSelected;
                 syncFollowUI();
@@ -968,14 +491,39 @@
                 hideBusInfo();
             });
 
+            menuBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                menuDropdown.classList.toggle("hidden");
+            });
+
+            toggleTypeBtn.addEventListener("click", () => {
+                mapType = mapType === "satellite" ? "roadmap" : "satellite";
+                try { localStorage.setItem("vnbus_map_type", mapType); } catch (_) {}
+                syncMapTypeUI();
+                menuDropdown.classList.add("hidden");
+            });
+
+            toggleThemeBtn.addEventListener("click", () => {
+                const nextDark = !document.documentElement.classList.contains("theme-dark");
+                document.documentElement.classList.toggle("theme-dark", nextDark);
+                try { localStorage.setItem("vnbus_theme", nextDark ? "dark" : "light"); } catch (_) {}
+                syncThemeUI();
+                menuDropdown.classList.add("hidden");
+            });
+
             document.addEventListener("click", (e) => {
-                if (!layerMenu.contains(e.target) && !layerToggleBtn.contains(e.target)) {
-                    layerMenu.classList.add("hidden");
-                    layerToggleBtn.setAttribute("aria-expanded", "false");
+                if (!menuDropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+                    menuDropdown.classList.add("hidden");
+                }
+                if (!fleetDropdown.contains(e.target) && !searchInput.contains(e.target) && !fleetBtn.contains(e.target)) {
+                    closeFleetDropdown();
                 }
             });
 
-            map.on("click", () => hideBusInfo());
+            map.on("click", () => {
+                hideBusInfo();
+                closeFleetDropdown();
+            });
             map.on("dragstart", () => {
                 if (selectedUUID && followSelected) {
                     followSelected = false;
@@ -983,18 +531,13 @@
                 }
             });
 
-            // Initialize Theme & Style
-            syncThemeIcon();
-            let savedStyle = "zinc";
-            try { savedStyle = localStorage.getItem("hbds_map_style") || "zinc"; } catch (_) {}
-            setMapStyle(savedStyle);
             setTimeout(() => map.invalidateSize(), 150);
 
-            // Firebase Real-Time Tracking
+            // Firebase Realtime Tracking
             const FIREBASE_DB_URL = decodeBase64Url(FIREBASE_DB_URL_B64);
             if (!/^https:\/\/[a-z0-9-]+\.firebaseio\.com$/i.test(FIREBASE_DB_URL)) {
                 liveDot.classList.add("is-error");
-                countEl.textContent = "Lỗi cấu hình";
+                fleetCountEl.textContent = "Lỗi";
                 return;
             }
 
@@ -1069,12 +612,11 @@
                     if (!visibleUUIDs.has(uuid)) removeMarker(uuid);
                 }
 
-                currentBusCount = visibleUUIDs.size;
-                countEl.textContent = `${currentBusCount} xe`;
-                if (!fleetDrawer.classList.contains("hidden")) renderFleetList();
+                fleetCountEl.textContent = `${visibleUUIDs.size} xe`;
+                if (!fleetDropdown.classList.contains("hidden")) renderFleetDropdown();
             }, () => {
                 liveDot.classList.add("is-error");
-                countEl.textContent = "Mất kết nối";
+                fleetCountEl.textContent = "Mất kết nối";
             });
         })();
     </script>
