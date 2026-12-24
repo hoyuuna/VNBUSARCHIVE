@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'dd589ccd8bdd';
+        window.__VNBA_BUILD_HASH__ = '02dda552780d';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -109,7 +109,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798117178638" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798117567358" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2017,7 +2017,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798117178638" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798117567358" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -4654,15 +4654,14 @@ html.theme-dark .ct-icon {
 
                     <!-- Thẻ Telemetry chi tiết xe đang chọn (Animation trượt mượt) -->
                     <div id="hbds-telemetry-card" class="hbds-telemetry-card" role="dialog" aria-live="polite">
-                        <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0 flex-1">
                                 <div id="hbds-tel-route-num" class="min-w-[52px] h-12 px-2.5 rounded-lg bg-black text-white font-mono text-lg font-extrabold flex items-center justify-center shrink-0">N/A</div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-1.5 min-w-0">
                                         <h2 id="hbds-tel-route-name" class="text-sm sm:text-base font-extrabold text-foreground leading-tight truncate">Out of Service</h2>
-                                        <span id="hbds-tel-type-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0">EV</span>
+                                        <span id="hbds-tel-type-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0">Shuttle</span>
                                     </div>
-                                    <p class="text-[11px] text-muted-foreground mt-0.5">HanoiBus Driving Simulator · Live GPS</p>
                                 </div>
                             </div>
                             <button type="button" id="hbds-tel-close-btn" class="w-8 h-8 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center shrink-0 transition" aria-label="Đóng thông tin xe">
@@ -4701,8 +4700,8 @@ html.theme-dark .ct-icon {
                     <div id="hbds-stop-card" class="hbds-telemetry-card" role="dialog" aria-live="polite">
                         <div class="flex items-start justify-between gap-3 pb-2.5 border-b border-border">
                             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <div class="w-9 h-9 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
-                                    <img src="/media/hbds-stop.png" alt="Trạm dừng" class="w-5 h-5 object-contain" />
+                                <div class="w-9 h-9 rounded-md bg-muted border border-border text-foreground flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-bus-simple text-sm text-muted-foreground"></i>
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <h2 id="hbds-stop-name" class="text-sm font-extrabold text-foreground leading-tight truncate">Trạm dừng xe buýt</h2>
@@ -8879,7 +8878,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.2e123d5b93dc.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.181c3b159ba3.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

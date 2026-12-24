@@ -19,7 +19,6 @@
     const HEADING_OFFSET_DEG = 0;
     const STALE_AFTER_SEC = 30;
     const STOPS_JSON_URL = "/data/hbds-stops.json";
-    const STOP_ICON_URL = "/media/hbds-stop.png";
     const STOP_ZOOM_THRESHOLD = 16;
     const AVG_SPEED_METERS_PER_MIN = 500;
 
@@ -200,8 +199,29 @@
             });
             resizeObserver.observe(container);
 
+            // Auto-measure disclaimer bar height so mobile/desktop panels & controls ALWAYS stay clear of it
+            const disclaimerEl = document.getElementById("hbds-disclaimer-bar");
+            const viewEl = document.getElementById("hbds-map-view");
+            if (disclaimerEl && viewEl) {
+                const syncSafeBottom = () => {
+                    const h = Math.ceil(disclaimerEl.getBoundingClientRect().height) + 14;
+                    viewEl.style.setProperty("--hbds-safe-bottom", `${h}px`);
+                };
+                new ResizeObserver(syncSafeBottom).observe(disclaimerEl);
+                syncSafeBottom();
+            }
+
+            // Dedicated low-zIndex pane so stop icons NEVER overlap buses, trails, or any UI panels
+            const stopsPane = this.instance.createPane("hbdsStopsPane");
+            stopsPane.style.zIndex = 350;
+
             this.stopsLayer = L.layerGroup().addTo(this.instance);
-            this.stopIcon = L.icon({ iconUrl: STOP_ICON_URL, iconSize: [24, 24], iconAnchor: [12, 12] });
+            this.stopIcon = L.divIcon({
+                className: "hbds-stop-marker",
+                html: `<div class="hbds-stop-pin" title="Trạm dừng xe buýt"><i class="fa-solid fa-bus-simple"></i></div>`,
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
             this.instance.on("moveend", () => this._updateVisibleStops());
             this.instance.on("zoomend", () => this._updateVisibleStops());
 
@@ -275,7 +295,7 @@
                         newRendered[i] = this.renderedStops[i];
                         delete this.renderedStops[i];
                     } else {
-                        const marker = L.marker([stop.lat, stop.lng], { icon: this.stopIcon });
+                        const marker = L.marker([stop.lat, stop.lng], { icon: this.stopIcon, pane: "hbdsStopsPane" });
                         marker.on("click", (e) => {
                             L.DomEvent.stopPropagation(e);
                             this.showStopCard(stop);
@@ -606,11 +626,7 @@
                 else { rNumEl.style.background = ""; rNumEl.style.color = ""; }
             }
             if (badgeEl) {
-                if (kind === "ev") {
-                    badgeEl.textContent = "Xe điện";
-                    badgeEl.style.cssText = "background:var(--tone-green-soft);color:var(--tone-green-text);border:1px solid var(--tone-green-border);";
-                    badgeEl.classList.remove("hidden");
-                } else if (kind === "shuttle") {
+                if (kind === "shuttle") {
                     badgeEl.textContent = "Shuttle";
                     badgeEl.style.cssText = "background:var(--tone-purple-soft);color:var(--tone-purple-text);border:1px solid var(--tone-purple-border);";
                     badgeEl.classList.remove("hidden");

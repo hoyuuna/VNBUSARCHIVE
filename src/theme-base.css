@@ -1489,10 +1489,42 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     border-color: var(--border-control-hover);
 }
 
+#hbds-leaflet-map {
+    isolation: isolate;
+}
+
+.hbds-stop-marker {
+    background: transparent;
+    border: none;
+}
+.hbds-stop-pin {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-xs);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid var(--border-control);
+    color: var(--foreground);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.15s ease, border-color 0.15s ease;
+}
+.hbds-stop-pin:hover {
+    transform: scale(1.16);
+    background: var(--primary-glass-bg);
+    border-color: var(--primary-glass-border);
+    color: var(--primary-foreground);
+}
+
 .hbds-map-controls {
     position: fixed;
     right: 16px;
-    bottom: 66px;
+    bottom: calc(var(--hbds-safe-bottom, 64px) + 10px);
     z-index: 420;
     display: flex;
     flex-direction: column;
@@ -1501,7 +1533,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 
 .hbds-telemetry-card {
     position: fixed;
-    bottom: 64px;
+    bottom: calc(var(--hbds-safe-bottom, 64px) + 10px);
     left: calc(356px + (100vw - 356px) / 2);
     z-index: 430;
     width: 416px;
@@ -1568,7 +1600,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
         top: 16px;
     }
     body.vnb-sidebar-open-desktop .hbds-radar-panel {
-        bottom: 64px;
+        bottom: calc(var(--hbds-safe-bottom, 64px) + 10px);
     }
     body.vnb-sidebar-open-desktop .hbds-telemetry-card {
         left: calc(676px + (100vw - 676px) / 2);
@@ -1585,7 +1617,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 
 @media (max-width: 1023px) {
     .hbds-radar-panel {
-        bottom: 64px;
+        bottom: calc(var(--hbds-safe-bottom, 64px) + 10px);
     }
     .hbds-disclaimer-bar,
     .hbds-disclaimer-bar.panel-collapsed {
@@ -1595,7 +1627,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     }
 }
 
-/* Mobile: Panel stays at TOP and ALWAYS slides out from the LEFT */
+/* Mobile: Panel stays at TOP, ALWAYS slides out from the LEFT, and clears disclaimer dynamically */
 @media (max-width: 900px) {
     .hbds-reopen-btn {
         top: 72px;
@@ -1608,20 +1640,20 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
         bottom: auto;
         width: auto;
         max-width: none;
-        max-height: calc(100vh - 156px);
+        max-height: calc(100vh - 84px - var(--hbds-safe-bottom, 76px));
     }
     .hbds-radar-panel.is-collapsed {
         transform: translate3d(calc(-100% - 28px), 0, 0);
     }
     .hbds-map-controls {
         right: 12px;
-        bottom: 72px;
+        bottom: calc(var(--hbds-safe-bottom, 76px) + 10px);
     }
     .hbds-telemetry-card,
     .hbds-telemetry-card.panel-collapsed {
         left: 12px;
         right: 12px;
-        bottom: 68px;
+        bottom: calc(var(--hbds-safe-bottom, 76px) + 10px);
         width: auto;
         max-width: none;
         transform: translate3d(0, 18px, 0) scale(0.97);
