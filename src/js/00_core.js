@@ -5118,9 +5118,9 @@ window.app.beta = {
     //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
-        mascot_world: 'beta',
-        page_404: 'beta',
-        poster_studio: 'beta'
+        mascot_world: 'stable',
+        page_404: 'stable',
+        poster_studio: 'stable'
     },
 
     _isMember: false,
