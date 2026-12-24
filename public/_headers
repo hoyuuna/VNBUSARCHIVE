@@ -9,6 +9,9 @@
 /index.html
   Cache-Control: no-cache, no-store, must-revalidate
 
+/hbds-map
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /
   Cache-Control: no-cache, no-store, must-revalidate
 

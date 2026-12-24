@@ -2,6 +2,8 @@
   "version": 1,
   "include": [
     "/",
+    "/hbds-map",
+    "/hbds-map/*",
     "/api/*",
     "/photo/*",
     "/vehicle/*",

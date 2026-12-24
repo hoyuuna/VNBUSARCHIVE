@@ -7,6 +7,21 @@ export async function onRequest(context) {
         return Response.redirect('https://vnbusarchive.io.vn/hbds-map', 302);
     }
 
+    // Luôn trả về SPA /index.html với no-store cho /hbds-map (phá cache tĩnh cũ của Cloudflare Edge)
+    if (url.pathname === '/hbds-map' || url.pathname === '/hbds-map/' || url.pathname === '/hbds-map.html') {
+        try {
+            const indexReq = new Request(new URL('/index.html', request.url), request);
+            const indexRes = await env.ASSETS.fetch(indexReq);
+            const headers = new Headers(indexRes.headers);
+            headers.set('Content-Type', 'text/html; charset=utf-8');
+            headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+            return new Response(indexRes.body, {
+                status: 200,
+                headers
+            });
+        } catch (err) {}
+    }
+
     // Xử lý fallback cho các bundle JS (app.*.js hoặc app.js)
     // Ngăn chặn triệt để lỗi Cloudflare Pages trả về text/html index.html khi bundle cũ bị yêu cầu
     if (/^\/app(\.[0-9a-f]+)?\.js$/i.test(url.pathname)) {

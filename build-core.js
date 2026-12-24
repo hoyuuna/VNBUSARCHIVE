@@ -150,6 +150,9 @@ try {
             `/index.html`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
+            `/hbds-map`,
+            `  Cache-Control: no-cache, no-store, must-revalidate`,
+            ``,
             `/`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
@@ -196,6 +199,8 @@ try {
         version: 1,
         include: [
             '/',
+            '/hbds-map',
+            '/hbds-map/*',
             '/api/*',
             '/photo/*',
             '/vehicle/*',
