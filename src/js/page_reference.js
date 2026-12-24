@@ -1930,7 +1930,8 @@ if (!decodedProvince || decodedProvince.trim() === '') {
                     if (targetId) {
                         const targetEl = document.getElementById(targetId);
                         if (targetEl) {
-                            targetEl.value = routeNo;
+                            const isAdminRouteInput = targetId.startsWith('adm-p-route-') || targetId.startsWith('req-route-') || targetId.startsWith('req-h-route-');
+                            targetEl.value = isAdminRouteInput ? selectedDisplayName : routeNo;
                             targetEl.dataset.routeName = selectedDisplayName;
                             targetEl.dataset.routeNo = routeNo;
                             targetEl.dispatchEvent(new Event('change', { bubbles: true }));

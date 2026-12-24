@@ -596,10 +596,33 @@ Object.assign(window.app, {
                 },
                 // ======================================================
 
+                // Chuẩn hóa hiển thị tuyến đồng nhất (<Mã tuyến> - <Tỉnh/TP>) trên toàn bộ trang kiểm duyệt
+                formatRouteCanonical: (routeVal, plate = '', type = 'bus', borrowedRoute = '') => {
+                    const clean = (v) => (app.utils && app.utils.cleanText ? app.utils.cleanText(v || '') : String(v || '')).trim();
+                    const rawBorrowed = clean(borrowedRoute);
+                    const rawRoute = clean(routeVal);
+                    if (type === 'coach') return rawRoute || rawBorrowed;
+                    const special = (app.route && Array.isArray(app.route.specialRoutes)) ? app.route.specialRoutes : [];
+                    const baseVal = rawBorrowed || rawRoute;
+                    if (!baseVal || baseVal === '---' || baseVal === '-' || baseVal.toLowerCase() === 'đang cập nhật' || baseVal.toLowerCase() === 'không rõ') {
+                        return baseVal;
+                    }
+                    const baseNo = baseVal.includes(' - ') ? baseVal.split(' - ')[0].trim() : baseVal;
+                    if (special.includes(baseNo) || special.includes(baseVal)) return baseNo;
+                    if (rawBorrowed && rawBorrowed.includes(' - ')) return rawBorrowed;
+                    if (rawRoute && rawRoute.includes(' - ')) return rawRoute;
+                    const prov = (plate && app.utils && app.utils.getProvinceFromPlate) ? app.utils.getProvinceFromPlate(plate) : '';
+                    if (prov && prov !== 'Không xác định' && prov !== 'Biển tạm') {
+                        return `${baseNo} - ${prov}`;
+                    }
+                    return baseNo;
+                },
+
                 renderSinglePhotoCardHTML: (p, approvedPlateSet = app.admin?.approvedPlateSet || new Set(), approvedOpSet = app.admin?.approvedOpSet || new Set(), approvedRouteSet = app.admin?.approvedRouteSet || new Set(), approvedModelSet = app.admin?.approvedModelSet || new Set(), isQuality = (app.adminTab === 'quality' || p.status === 'pending_quality')) => {
                     const op = app.utils.cleanText(p.operator || '');
                     const type = p.type || 'bus';
                     const route = app.utils.cleanText(p.route_no || '');
+                    const displayRoute = app.admin.formatRouteCanonical(route, p.license_plate, type, p.borrowed_route);
                     const model = app.utils.cleanText(p.vehicles?.model || '');
                     const location = app.utils.cleanText(p.location);
                     const prov = app.utils.cleanText(p.province || '');
@@ -610,11 +633,12 @@ Object.assign(window.app, {
                     const isNewVehicle = Boolean(!plateKey || plateKey === '---' || !approvedPlateSet.has(plateKey));
                     const isInteriorPhoto = (location || '').trim() === 'Chụp trong xe';
                     if (!app.admin.originalData) app.admin.originalData = {};
-                    app.admin.originalData['photo_' + p.id] = { plate: safePlate, operator: op, type: type, route: route, model: model, location: location, isNewVehicle: isNewVehicle, uploaderId: p.uploader_id, takenAt: p.taken_at ? p.taken_at.split('T')[0] : '' };
+                    app.admin.originalData['photo_' + p.id] = { plate: safePlate, operator: op, type: type, route: displayRoute, model: model, location: location, isNewVehicle: isNewVehicle, uploaderId: p.uploader_id, takenAt: p.taken_at ? p.taken_at.split('T')[0] : '' };
                     const tagNew = '<span class="bg-black text-white px-1.5 py-0.5 rounded text-[9px] font-bold ml-1">MỚI</span>';
                     const opKey = app.utils.cleanText(op || '').trim().toLowerCase();
                     const rawRouteKey = app.utils.cleanText(route || '').trim().toLowerCase();
-                    const strippedRouteKey = rawRouteKey.replace(/^tuyến\s+/i, '').trim();
+                    const baseRouteKey = rawRouteKey.includes(' - ') ? rawRouteKey.split(' - ')[0].trim() : rawRouteKey;
+                    const strippedRouteKey = baseRouteKey.replace(/^tuyến\s+/i, '').trim();
                     const numRouteKey = /^\d+$/.test(strippedRouteKey) ? String(parseInt(strippedRouteKey, 10)) : strippedRouteKey;
                     const paddedRouteKey = /^\d+$/.test(strippedRouteKey) ? strippedRouteKey.padStart(2, '0') : strippedRouteKey;
                     const modelKey = app.utils.cleanText(model || '').trim().toLowerCase();
@@ -722,7 +746,7 @@ Object.assign(window.app, {
                                                 <div>
                                                     <span class="admin-label">Tuyến${isNewRoute ? tagNew : ''}</span>
                                                     <div class="relative">
-                                                        <input type="text" id="adm-p-route-${p.id}" value="${route}" class="admin-input cursor-pointer bg-card select-none caret-transparent" readonly onfocus="this.blur()" onclick="this.blur(); app.route.openSelector({ targetInputId: 'adm-p-route-${p.id}', vehicleType: document.getElementById('adm-p-type-${p.id}') ? document.getElementById('adm-p-type-${p.id}').value : '${type}', selectedRoute: this.value })">
+                                                        <input type="text" id="adm-p-route-${p.id}" value="${app.utils.escapeAttr(displayRoute)}" data-route-name="${app.utils.escapeAttr(displayRoute)}" class="admin-input cursor-pointer bg-card select-none caret-transparent" readonly onfocus="this.blur()" onclick="this.blur(); app.route.openSelector({ targetInputId: 'adm-p-route-${p.id}', vehicleType: document.getElementById('adm-p-type-${p.id}') ? document.getElementById('adm-p-type-${p.id}').value : '${type}', selectedRoute: this.dataset.routeName || this.value })">
                                                     </div>
                                                 </div>
                                             </div>
@@ -1943,8 +1967,11 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                 const curRoute = routeMap[d.old_route_name] || routeMap[d.route_name] || {};
                                 if (type === 'update_vehicle_info') {
                                     const tagNew = '<span class="text-red-500 font-bold ml-1 text-[9px]">[MỚI]</span>';
+                                    const curRouteFull = app.admin.formatRouteCanonical(curP.route_no, curV.license_plate || r.license_plate, curP.type, curP.borrowed_route);
+                                    const reqRouteFull = app.admin.formatRouteCanonical(d.route, d.license_plate || curV.license_plate || r.license_plate, d.type || curP.type, d.borrowed_route);
+                                    const isRouteChanged = reqRouteFull.trim().toLowerCase() !== curRouteFull.trim().toLowerCase();
                                     if (!app.admin.originalData) app.admin.originalData = {};
-                                    app.admin.originalData['req_' + r.id] = { plate: d.license_plate, operator: d.operator, type: d.type, route: d.route, model: d.model, location: curP.location };
+                                    app.admin.originalData['req_' + r.id] = { plate: d.license_plate, operator: d.operator, type: d.type, route: reqRouteFull, model: d.model, location: curP.location };
                                     return `
                                     <div class="admin-card overflow-visible">
                                         <div class="admin-card-header"><span class="font-bold text-xs text-blue-600">SỬA THÔNG TIN</span><span class="text-xs text-muted-foreground">${app.utils.cleanText(username)}</span></div>
@@ -1954,7 +1981,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                 <div><span class="font-bold">BKS:</span> ${app.utils.escapeAttr(curV.license_plate || '-')}</div>
                                                 <div><span class="font-bold">Đơn vị:</span> ${app.utils.escapeAttr(curP.operator || '-')}</div>
                                                 <div><span class="font-bold">Dòng xe:</span> ${app.utils.escapeAttr(curV.model || '-')}</div>
-                                                <div><span class="font-bold">Tuyến:</span> ${app.utils.escapeAttr(curP.route_no || '-')}</div>
+                                                <div><span class="font-bold">Tuyến:</span> ${app.utils.escapeAttr(curRouteFull || '-')}</div>
                                                 <div><span class="font-bold">Loại xe:</span> ${curP.type === 'coach' ? 'Xe khách' : (curP.type === 'bus' ? 'Xe buýt' : '-')}</div>
                                                 <div><span class="font-bold">Vị trí:</span> ${app.utils.escapeAttr(curP.location || '-')}</div>
                                                 <div><span class="font-bold">Ghi chú:</span> ${app.utils.escapeAttr(curP.note || '-')}</div>
@@ -1977,9 +2004,9 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                     </div>
                                                 </div>
                                                 <div>
-                                                    <span class="admin-label">Tuyến ${d.route !== curP.route_no ? tagNew : ''}</span>
+                                                    <span class="admin-label">Tuyến ${isRouteChanged ? tagNew : ''}</span>
                                                     <div class="relative">
-                                                        <input type="text" id="req-route-${r.id}" value="${app.utils.escapeAttr(d.route || '')}" class="admin-input cursor-pointer bg-card select-none caret-transparent" readonly onfocus="this.blur()" onclick="this.blur(); app.route.openSelector({ targetInputId: 'req-route-${r.id}', vehicleType: document.getElementById('req-type-${r.id}') ? document.getElementById('req-type-${r.id}').value : '${d.type || curP.type || ''}', selectedRoute: this.value })">
+                                                        <input type="text" id="req-route-${r.id}" value="${app.utils.escapeAttr(reqRouteFull || '')}" data-route-name="${app.utils.escapeAttr(reqRouteFull || '')}" class="admin-input cursor-pointer bg-card select-none caret-transparent" readonly onfocus="this.blur()" onclick="this.blur(); app.route.openSelector({ targetInputId: 'req-route-${r.id}', vehicleType: document.getElementById('req-type-${r.id}') ? document.getElementById('req-type-${r.id}').value : '${d.type || curP.type || ''}', selectedRoute: this.dataset.routeName || this.value })">
                                                     </div>
                                                 </div>
                                             </div>
@@ -2238,22 +2265,25 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         oldHHtml += `<div class="text-muted-foreground">Không có dữ liệu lịch sử cũ</div>`;
                                     } else {
                                         oldHistories.forEach(old => {
-                                            oldHHtml += `<div class="border p-1.5 rounded bg-card">Biển: <span class="font-bold">${app.utils.escapeAttr(old.plate||'-')}</span> | Ngày: ${old.effective_date||'-'} | ĐV: ${app.utils.escapeAttr(old.operator||'-')} | Tuyến: ${app.utils.escapeAttr(old.route||'-')}</div>`;
+                                            const oldRouteDisp = app.admin.formatRouteCanonical(old.route, old.plate || r.license_plate, curV.type || 'bus');
+                                            oldHHtml += `<div class="border p-1.5 rounded bg-card">Biển: <span class="font-bold">${app.utils.escapeAttr(old.plate||'-')}</span> | Ngày: ${old.effective_date||'-'} | ĐV: ${app.utils.escapeAttr(old.operator||'-')} | Tuyến: ${app.utils.escapeAttr(oldRouteDisp||'-')}</div>`;
                                         });
                                     }
                                     oldHHtml += `</div>`;
                                     let details = oldHHtml + `<p class="mb-2 font-bold text-red-500">[MỚI] Yêu cầu cập nhật thành ${d.history_items.length} mục:</p><div id="req-h-list-${r.id}" class="space-y-2">`;
                                     d.history_items.forEach((h, i) => {
-                                        app.admin.originalData[`req-h_${r.id}_${i}`] = { plate: h.plate || '', operator: h.operator || '', route: h.route || '', note: h.note || '' };
+                                        const hRouteDisp = app.admin.formatRouteCanonical(h.route, h.plate || r.license_plate, curV.type || 'bus');
+                                        app.admin.originalData[`req-h_${r.id}_${i}`] = { plate: h.plate || '', operator: h.operator || '', route: hRouteDisp, note: h.note || '' };
                                         let oh = oldHistories.find(old => old.plate === h.plate);
                                         if (!oh) oh = oldHistories[i];
                                         oh = oh || {};
+                                        const ohRouteDisp = app.admin.formatRouteCanonical(oh.route, oh.plate || r.license_plate, curV.type || 'bus');
                                         const tagNew = '<span class="text-red-500 font-bold ml-1 text-[9px]">[MỚI]</span>';
                                         const hasChanged = (oldVal, newVal) => String(oldVal || '').trim() !== String(newVal || '').trim();
                                         const plateTag = hasChanged(oh.plate, h.plate) ? tagNew : '';
                                         const dateTag = hasChanged(oh.effective_date, h.effective_date) ? tagNew : '';
                                         const opTag = hasChanged(oh.operator, h.operator) ? tagNew : '';
-                                        const routeTag = hasChanged(oh.route, h.route) ? tagNew : '';
+                                        const routeTag = hasChanged(ohRouteDisp.toLowerCase(), hRouteDisp.toLowerCase()) ? tagNew : '';
                                         const noteTag = hasChanged(oh.note, h.note) ? tagNew : '';
                                         details += `
                                         <div class="border border-border p-2 rounded relative">
@@ -2278,7 +2308,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                                 <div>
                                                     <span class="admin-label">Tuyến ${routeTag}</span>
                                                     <div class="relative">
-                                                        <input type="text" id="req-h-route-${r.id}-${i}" value="${app.utils.escapeAttr(h.route || '')}" class="admin-input cursor-pointer bg-card select-none caret-transparent" readonly onfocus="this.blur()" onclick="this.blur(); app.route.openSelector({ targetInputId: 'req-h-route-${r.id}-${i}', vehicleType: '${curV.type || ''}', selectedRoute: this.value })">
+                                                        <input type="text" id="req-h-route-${r.id}-${i}" value="${app.utils.escapeAttr(hRouteDisp || '')}" data-route-name="${app.utils.escapeAttr(hRouteDisp || '')}" class="admin-input cursor-pointer bg-card select-none caret-transparent" readonly onfocus="this.blur()" onclick="this.blur(); app.route.openSelector({ targetInputId: 'req-h-route-${r.id}-${i}', vehicleType: '${curV.type || ''}', selectedRoute: this.dataset.routeName || this.value })">
                                                     </div>
                                                 </div>
                                             </div>
@@ -4906,7 +4936,8 @@ app.admin.fetchManagerData('denied');
                             const plate = document.getElementById(`req-plate-${id}`).value;
                             const op = document.getElementById(`req-op-${id}`).value;
                             const type = document.getElementById(`req-type-${id}`).value;
-                            const route = document.getElementById(`req-route-${id}`).value;
+                            const routeEl = document.getElementById(`req-route-${id}`);
+                            const route = routeEl ? (routeEl.dataset?.routeName || routeEl.value.trim()) : '';
                             const model = document.getElementById(`req-model-${id}`).value;
                             const loc = document.getElementById(`req-loc-${id}`).value;
                             const note = document.getElementById(`req-note-${id}`).value;
@@ -5304,7 +5335,7 @@ app.admin.fetchManagerData('denied');
                                         license_plate: req.license_plate,
                                         plate: document.getElementById(`req-h-plate-${id}-${i}`).value || null,
                                         operator: document.getElementById(`req-h-op-${id}-${i}`).value,
-                                        route: document.getElementById(`req-h-route-${id}-${i}`).value,
+                                        route: (document.getElementById(`req-h-route-${id}-${i}`)?.dataset?.routeName || document.getElementById(`req-h-route-${id}-${i}`).value),
                                         note: document.getElementById(`req-h-note-${id}-${i}`).value,
                                         effective_date: ed,
                                         display_order: i
