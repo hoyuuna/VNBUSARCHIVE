@@ -7,16 +7,16 @@ export async function onRequest(context) {
         return Response.redirect('https://vnbusarchive.io.vn/hbds-map', 302);
     }
 
-    // Luôn trả về SPA /index.html với no-store cho /hbds-map (phá cache tĩnh cũ của Cloudflare Edge)
+    // Luôn trả về SPA root HTML với no-store cho /hbds-map (phá cache tĩnh cũ của Cloudflare Edge)
+    // Lưu ý: Cloudflare Pages redirect /index.html -> / (308 body rỗng), nên phải fetch '/'!
     if (url.pathname === '/hbds-map' || url.pathname === '/hbds-map/' || url.pathname === '/hbds-map.html') {
         try {
-            const indexReq = new Request(new URL('/index.html', request.url), request);
-            const indexRes = await env.ASSETS.fetch(indexReq);
+            const indexRes = await env.ASSETS.fetch(new URL('/', request.url));
             const headers = new Headers(indexRes.headers);
             headers.set('Content-Type', 'text/html; charset=utf-8');
             headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
             return new Response(indexRes.body, {
-                status: 200,
+                status: indexRes.status,
                 headers
             });
         } catch (err) {}
