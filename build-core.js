@@ -195,6 +195,7 @@ try {
     const routesConfig = {
         version: 1,
         include: [
+            '/',
             '/api/*',
             '/photo/*',
             '/vehicle/*',

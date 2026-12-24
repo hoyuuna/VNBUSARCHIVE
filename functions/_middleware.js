@@ -2,6 +2,11 @@ export async function onRequest(context) {
     const { request, env, next } = context;
     const url = new URL(request.url);
 
+    // Chuyển hướng subdomain hbds-map.vnbusarchive.io.vn về trang chính để dùng chung phiên đăng nhập & cài đặt
+    if (url.hostname.toLowerCase() === 'hbds-map.vnbusarchive.io.vn') {
+        return Response.redirect('https://vnbusarchive.io.vn/hbds-map', 302);
+    }
+
     // Xử lý fallback cho các bundle JS (app.*.js hoặc app.js)
     // Ngăn chặn triệt để lỗi Cloudflare Pages trả về text/html index.html khi bundle cũ bị yêu cầu
     if (/^\/app(\.[0-9a-f]+)?\.js$/i.test(url.pathname)) {
