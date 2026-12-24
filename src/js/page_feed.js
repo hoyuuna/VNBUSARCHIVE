@@ -2360,12 +2360,37 @@ Object.assign(window.app, {
                         const safePlate = app.utils.cleanText(displayPlate);
                         let safeOp = app.utils.cleanText(h.operator);
                         if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
-                        const safeRoute = app.utils.cleanText(h.route || '-');
+                        const rawRoute = (h.route || '').trim();
+                        const safeRoute = app.utils.cleanText(rawRoute || '-');
+                        const specialList = (app.route && Array.isArray(app.route.specialRoutes)) ? app.route.specialRoutes : ['Dừng hoạt động'];
+                        const baseRouteNo = rawRoute.includes(' - ') ? rawRoute.split(' - ')[0].trim() : rawRoute;
+                        const canLinkRoute = Boolean(
+                            rawRoute &&
+                            rawRoute !== '-' &&
+                            rawRoute !== '---' &&
+                            rawRoute.toLowerCase() !== 'đang cập nhật' &&
+                            rawRoute.toLowerCase() !== 'không rõ' &&
+                            !specialList.includes(rawRoute) &&
+                            !specialList.includes(baseRouteNo)
+                        );
+                        let routeHtml = safeRoute;
+                        if (canLinkRoute) {
+                            let rNo = baseRouteNo;
+                            let rProv = rawRoute.includes(' - ') ? rawRoute.split(' - ').slice(1).join(' - ').trim() : '';
+                            if (!rProv && displayPlate && app.utils && app.utils.getProvinceFromPlate) {
+                                const pFromPlate = app.utils.getProvinceFromPlate(displayPlate);
+                                if (pFromPlate && pFromPlate !== 'Không xác định' && pFromPlate !== 'Biển tạm') rProv = pFromPlate;
+                            }
+                            const routeUrl = rProv
+                                ? `/route/${encodeURIComponent(rProv)}/${encodeURIComponent(rNo)}`
+                                : `/route/${encodeURIComponent(rNo)}`;
+                            routeHtml = `<a href="${routeUrl}" class="font-bold text-foreground hover:underline transition-colors">${safeRoute}</a>`;
+                        }
                         const safeNote = app.utils.cleanText(displayNote);
                         const textCheck = `${h.operator || ''} ${h.route || ''} ${h.note || ''}`.toLowerCase();
                         const isStopped = textCheck.includes('dừng hoạt động') || textCheck.includes('ngừng hoạt động') || textCheck.includes('thanh lý') || textCheck.includes('thu hồi');
                         const barColor = !isLatest ? '#9ca3af' : (isStopped ? '#ef4444' : '#22c55e');
-                        return { safePlate, safeOp, safeRoute, safeNote, barColor };
+                        return { safePlate, safeOp, safeRoute, routeHtml, safeNote, barColor };
                     };
                     const isGuestLimited = !app.user && (rows.length >= 4 || (rows.length === 3 && hasMoreForGuest));
                     const visibleRows = isGuestLimited ? rows.slice(-3) : rows;
@@ -2387,7 +2412,7 @@ Object.assign(window.app, {
                             <tr>
                                 <td class="font-bold border-r border-border" style="border-left: 4px solid ${r.barColor} !important;">${r.safePlate}</td>
                                 <td class="border-r border-border">${r.safeOp}</td>
-                                <td class="border-r border-border">${r.safeRoute}</td>
+                                <td class="border-r border-border">${r.routeHtml}</td>
                                 <td class="text-xs text-muted-foreground whitespace-pre-wrap break-words">${app.utils.linkify(r.safeNote)}</td>
                             </tr>
                         `;
