@@ -1397,3 +1397,245 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
         max-height: 620px !important;
     }
 }
+
+/* ==========================================
+   HBDS LIVE RADAR (VNBUSARCHIVE SPA Native View)
+   ========================================== */
+@keyframes hbds-radar-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    70%  { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.hbds-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--tone-green, #22c55e);
+    animation: hbds-radar-pulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    flex-shrink: 0;
+}
+.hbds-live-dot.is-error {
+    background: var(--tone-red, #ef4444);
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+}
+
+.hbds-radar-panel {
+    position: fixed;
+    top: 74px;
+    left: 16px;
+    bottom: 16px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    z-index: 420;
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                top 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.22s ease;
+}
+.hbds-radar-panel.is-collapsed {
+    transform: translate3d(calc(-100% - 28px), 0, 0);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hbds-reopen-btn {
+    position: fixed;
+    top: 74px;
+    left: 16px;
+    z-index: 410;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-control);
+    color: var(--foreground);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0) scale(0.96);
+    pointer-events: none;
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                top 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.2s ease,
+                background 0.15s ease;
+}
+.hbds-reopen-btn.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+}
+.hbds-reopen-btn:hover {
+    background: var(--glass-bg-hover);
+    border-color: var(--border-control-hover);
+}
+
+.hbds-map-controls {
+    position: fixed;
+    right: 16px;
+    bottom: 24px;
+    z-index: 420;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hbds-telemetry-card {
+    position: fixed;
+    bottom: 20px;
+    left: calc(356px + (100vw - 356px) / 2);
+    z-index: 430;
+    width: 416px;
+    max-width: calc(100vw - 440px);
+    padding: 14px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-50%, 18px, 0) scale(0.97);
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                max-width 0.3s ease,
+                transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.22s ease;
+}
+.hbds-telemetry-card.panel-collapsed {
+    left: 50%;
+    max-width: calc(100vw - 140px);
+}
+.hbds-telemetry-card.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+/* Desktop: automatically yield to VNBUSARCHIVE's real open sidebar */
+@media (min-width: 1024px) {
+    body.vnb-sidebar-open-desktop .hbds-radar-panel,
+    body.vnb-sidebar-open-desktop .hbds-reopen-btn {
+        left: 336px;
+        top: 16px;
+    }
+    body.vnb-sidebar-open-desktop .hbds-telemetry-card {
+        left: calc(676px + (100vw - 676px) / 2);
+        max-width: calc(100vw - 740px);
+    }
+    body.vnb-sidebar-open-desktop .hbds-telemetry-card.panel-collapsed {
+        left: calc(326px + (100vw - 326px) / 2);
+        max-width: calc(100vw - 420px);
+    }
+}
+
+@media (max-width: 900px) {
+    .hbds-reopen-btn {
+        top: 72px;
+        left: 12px;
+    }
+    .hbds-radar-panel {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        max-width: none;
+        height: 54vh;
+        max-height: 460px;
+    }
+    .hbds-radar-panel.is-collapsed {
+        transform: translate3d(0, calc(100% + 28px), 0);
+    }
+    .hbds-telemetry-card,
+    .hbds-telemetry-card.panel-collapsed {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        max-width: none;
+        transform: translate3d(0, 18px, 0) scale(0.97);
+    }
+    .hbds-telemetry-card.is-open,
+    .hbds-telemetry-card.panel-collapsed.is-open {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* Bus Markers + Floating Route Pill */
+.hbds-bus-marker {
+    background: transparent;
+    border: none;
+}
+.hbds-bus-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+}
+.hbds-bus-rotator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    transition: transform 0.25s linear, scale 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+.hbds-bus-rotator img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    display: block;
+}
+.hbds-bus-wrap:hover .hbds-bus-rotator {
+    scale: 1.14;
+}
+.hbds-route-tag {
+    position: absolute;
+    bottom: 4px;
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--primary-glass-bg);
+    color: var(--primary-foreground);
+    border: 1px solid var(--primary-glass-border);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+}
+.hbds-route-tag.is-ev {
+    background: var(--tone-green, #16a34a);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}
+.hbds-route-tag.is-shuttle {
+    background: var(--tone-purple, #7c3aed);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+}

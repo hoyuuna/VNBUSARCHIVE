@@ -3880,7 +3880,14 @@ cleanupState: () => {
                 const searchParams = new URLSearchParams(window.location.search);
                 app.currentPathForScroll = rawPath + window.location.search;
                 
-                if (path === '/' || path === '/index.html') {
+                const isHbdsHost = window.location.hostname.toLowerCase() === 'hbds-map.vnbusarchive.io.vn';
+                if ((isHbdsHost && (path === '/' || path === '/index.html')) || path === '/hbds-map') {
+                    document.title = 'HBDS Live Radar | VNBUSARCHIVE';
+                    app.views.switch('hbds-map-view', false);
+                    if (app.hbdsMap && typeof app.hbdsMap.init === 'function') {
+                        app.hbdsMap.init();
+                    }
+                } else if (path === '/' || path === '/index.html') {
                     app.views.switch('home', false);
                     app.views.loadHome();
                 } else if (path === '/login') {

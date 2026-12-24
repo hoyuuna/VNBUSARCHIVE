@@ -1,0 +1,592 @@
+// ==========================================
+// HBDS LIVE RADAR (HanoiBus Driving Simulator × VNBUSARCHIVE)
+// Runs natively inside VNBUSARCHIVE SPA (hbds-map.vnbusarchive.io.vn & /hbds-map)
+// ==========================================
+(function () {
+    if (!window.app) window.app = {};
+
+    const FIREBASE_DB_URL_B64 = "aHR0cHM6Ly9oYmRzLWJ1cy10cmFja2VyLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ==";
+    const ROBLOX_GAME_URL = "https://www.roblox.com/games/73275173656816/HanoiBus-Driving-Simulator";
+    const BUS_SPRITE_URL = "https://raw.githubusercontent.com/notsoseagatey/notsoseagatey.github.io/main/Assets/o%20algo%20bus.png";
+    const EV_BUS_SPRITE_URL = "https://raw.githubusercontent.com/notsoseagatey/notsoseagatey.github.io/main/Assets/Screenshot%202026-12-23%20at%2018.21.08.png";
+    const SHUTTLE_SPRITE_URL = "https://raw.githubusercontent.com/notsoseagatey/notsoseagatey.github.io/main/Assets/space%20shuttle.png";
+    const BUS_SPRITE_SIZE = 86;
+
+    const ORIGIN_LAT = 21.02877;
+    const ORIGIN_LNG = 105.85240;
+    const DEFAULT_ZOOM = 16;
+    const FOCUS_ZOOM_DELTA = 1;
+    const HEADING_OFFSET_DEG = 0;
+    const STALE_AFTER_SEC = 30;
+
+    const CALIBRATION_POINTS = [
+        { x: 0, z: 0, lat: 21.0301547, lng: 105.8423799 },
+        { x: -483.751, z: -3499.543, lat: 21.016975, lng: 105.844333 },
+        { x: -2386.401, z: -572.294, lat: 21.027861, lng: 105.852306 },
+        { x: -1709.762, z: 3049.383, lat: 21.041384, lng: 105.849491 },
+        { x: 2981.867, z: 531.504, lat: 21.032, lng: 105.8294167 },
+        { x: 8566.69, z: -460.895, lat: 21.028280, lng: 105.805348 },
+        { x: 21790.805, z: -21408.08, lat: 20.950126, lng: 105.748420 }
+    ];
+
+    function decodeBase64Url(b64) {
+        const normalized = String(b64 || "").replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes).trim();
+    }
+
+    function esc(str) {
+        return app.utils && app.utils.escapeHtml
+            ? app.utils.escapeHtml(String(str ?? ""))
+            : String(str ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function solve3x3(A, b) {
+        const m = A.map((row, i) => [...row, b[i]]);
+        for (let col = 0; col < 3; col++) {
+            let pivot = col;
+            for (let row = col + 1; row < 3; row++) {
+                if (Math.abs(m[row][col]) > Math.abs(m[pivot][col])) pivot = row;
+            }
+            [m[col], m[pivot]] = [m[pivot], m[col]];
+            const div = m[col][col] || 1e-12;
+            for (let j = col; j < 4; j++) m[col][j] /= div;
+            for (let row = 0; row < 3; row++) {
+                if (row === col) continue;
+                const factor = m[row][col];
+                for (let j = col; j < 4; j++) m[row][j] -= factor * m[col][j];
+            }
+        }
+        return [m[0][3], m[1][3], m[2][3]];
+    }
+
+    function fitAffineTransform(points) {
+        const ata = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        const atLat = [0, 0, 0];
+        const atLng = [0, 0, 0];
+        for (const p of points) {
+            const v = [p.x, p.z, 1];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) ata[r][c] += v[r] * v[c];
+                atLat[r] += v[r] * p.lat;
+                atLng[r] += v[r] * p.lng;
+            }
+        }
+        const [aLat, bLat, cLat] = solve3x3(ata, atLat);
+        const [aLng, bLng, cLng] = solve3x3(ata, atLng);
+        return { aLat, bLat, cLat, aLng, bLng, cLng };
+    }
+
+    const affine = fitAffineTransform(CALIBRATION_POINTS);
+
+    function robloxToLatLng(x = 0, z = 0) {
+        const nx = Number(x) || 0;
+        const nz = Number(z) || 0;
+        return {
+            lat: affine.aLat * nx + affine.bLat * nz + affine.cLat,
+            lng: affine.aLng * nx + affine.bLng * nz + affine.cLng
+        };
+    }
+
+    function isSpaceShuttle(info) {
+        return info?.isSpaceShuttle === true || info?.vehicleClass === "space_shuttle";
+    }
+
+    function isElectricBus(info) {
+        return info?.isEV === true || info?.powertrain === "electric";
+    }
+
+    function getVehicleKind(info) {
+        if (isSpaceShuttle(info)) return "shuttle";
+        if (isElectricBus(info)) return "ev";
+        return "bus";
+    }
+
+    function getBusSpriteUrl(info) {
+        if (isSpaceShuttle(info)) return SHUTTLE_SPRITE_URL;
+        return isElectricBus(info) ? EV_BUS_SPRITE_URL : BUS_SPRITE_URL;
+    }
+
+    function formatHeading(deg) {
+        const d = ((Number(deg) || 0) % 360 + 360) % 360;
+        const dirs = ["B", "ĐB", "Đ", "ĐN", "N", "TN", "T", "TB"];
+        return `${dirs[Math.round(d / 45) % 8]} · ${Math.round(d)}°`;
+    }
+
+    window.app.hbdsMap = {
+        instance: null,
+        _fbApp: null,
+        _dbRef: null,
+        _eventsBound: false,
+        selectedUUID: null,
+        followSelected: true,
+        lastSelectedPos: null,
+        activeFilter: "all",
+        isPanelCollapsed: false,
+        latestBusData: new Map(),
+        markers: new Map(),
+        busTrails: new Map(),
+        activeTrailLine: null,
+
+        async init() {
+            await Promise.all([
+                app.utils.ensureLeaflet(false),
+                typeof window.firebase === "undefined"
+                    ? app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js")
+                        .then(() => app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"))
+                    : (typeof window.firebase.database === "undefined"
+                        ? app.utils.loadScript("https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js")
+                        : Promise.resolve())
+            ]);
+
+            if (!this.instance) {
+                this._initMap();
+            } else {
+                setTimeout(() => this.instance && this.instance.invalidateSize(), 150);
+            }
+
+            if (!this._eventsBound) {
+                this._bindEvents();
+                this._eventsBound = true;
+            }
+
+            const gameLink = document.getElementById("hbds-game-link");
+            if (gameLink) gameLink.href = ROBLOX_GAME_URL;
+
+            this.isPanelCollapsed = window.innerWidth <= 900;
+            this._syncPanelState();
+            this._renderList();
+            this._connectFirebase();
+        },
+
+        _initMap() {
+            const container = document.getElementById("hbds-leaflet-map");
+            if (!container) return;
+
+            this.instance = L.map(container, {
+                center: [ORIGIN_LAT, ORIGIN_LNG],
+                zoom: DEFAULT_ZOOM,
+                zoomControl: false
+            });
+
+            // Locked strictly to Google Maps Satellite (lyrs=y)
+            L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+                attribution: "&copy; Google Maps",
+                maxZoom: 20
+            }).addTo(this.instance);
+
+            const resizeObserver = new ResizeObserver(() => {
+                if (this.instance) this.instance.invalidateSize();
+            });
+            resizeObserver.observe(container);
+
+            this.instance.on("click", () => this.hideTelemetry());
+            this.instance.on("dragstart", () => {
+                if (this.selectedUUID && this.followSelected) {
+                    this.followSelected = false;
+                    this._syncFollowUI();
+                }
+            });
+
+            setTimeout(() => this.instance && this.instance.invalidateSize(), 150);
+        },
+
+        _bindEvents() {
+            const collapseBtn = document.getElementById("hbds-collapse-btn");
+            const reopenBtn = document.getElementById("hbds-reopen-btn");
+            const searchInput = document.getElementById("hbds-search-input");
+            const searchClear = document.getElementById("hbds-search-clear");
+            const filtersWrap = document.getElementById("hbds-filters");
+            const listEl = document.getElementById("hbds-radar-list");
+            const recenterBtn = document.getElementById("hbds-recenter-btn");
+            const zoomInBtn = document.getElementById("hbds-zoom-in-btn");
+            const zoomOutBtn = document.getElementById("hbds-zoom-out-btn");
+            const telFollowBtn = document.getElementById("hbds-tel-follow-btn");
+            const telFocusBtn = document.getElementById("hbds-tel-focus-btn");
+            const telCloseBtn = document.getElementById("hbds-tel-close-btn");
+
+            collapseBtn?.addEventListener("click", () => {
+                this.isPanelCollapsed = true;
+                this._syncPanelState();
+            });
+            reopenBtn?.addEventListener("click", () => {
+                this.isPanelCollapsed = false;
+                if (window.innerWidth <= 900) this.hideTelemetry();
+                this._syncPanelState();
+            });
+
+            searchInput?.addEventListener("input", () => {
+                searchClear?.classList.toggle("hidden", !searchInput.value);
+                this._syncMarkerVisibility();
+                this._renderList();
+            });
+            searchClear?.addEventListener("click", () => {
+                if (searchInput) searchInput.value = "";
+                searchClear.classList.add("hidden");
+                this._syncMarkerVisibility();
+                this._renderList();
+            });
+
+            filtersWrap?.addEventListener("click", (e) => {
+                const btn = e.target.closest("button[data-filter]");
+                if (!btn) return;
+                this.activeFilter = btn.dataset.filter;
+                filtersWrap.querySelectorAll("button[data-filter]").forEach((b) => {
+                    const act = b === btn;
+                    b.className = act
+                        ? "px-2 py-1.5 rounded-md bg-black text-white text-[11px] font-bold transition truncate"
+                        : "px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate";
+                });
+                this._syncMarkerVisibility();
+                this._renderList();
+            });
+
+            listEl?.addEventListener("click", (e) => {
+                const btn = e.target.closest("button[data-uuid]");
+                if (btn) this.focusOnBus(btn.dataset.uuid);
+            });
+
+            recenterBtn?.addEventListener("click", () => {
+                this.followSelected = false;
+                this._syncFollowUI();
+                this.instance?.flyTo([ORIGIN_LAT, ORIGIN_LNG], DEFAULT_ZOOM, { duration: 0.45 });
+            });
+            zoomInBtn?.addEventListener("click", () => this.instance?.zoomIn());
+            zoomOutBtn?.addEventListener("click", () => this.instance?.zoomOut());
+
+            telFollowBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.followSelected = !this.followSelected;
+                this._syncFollowUI();
+                if (this.followSelected && this.selectedUUID && this.latestBusData.has(this.selectedUUID)) {
+                    const b = this.latestBusData.get(this.selectedUUID);
+                    const p = robloxToLatLng(b.x, b.z);
+                    this.instance?.panTo([p.lat, p.lng], { animate: true, duration: 0.45 });
+                }
+            });
+            telFocusBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (this.selectedUUID) this.focusOnBus(this.selectedUUID);
+            });
+            telCloseBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.hideTelemetry();
+            });
+        },
+
+        _syncPanelState() {
+            const panel = document.getElementById("hbds-radar-panel");
+            const reopen = document.getElementById("hbds-reopen-btn");
+            const tel = document.getElementById("hbds-telemetry-card");
+            if (panel) panel.classList.toggle("is-collapsed", this.isPanelCollapsed);
+            if (reopen) reopen.classList.toggle("is-visible", this.isPanelCollapsed);
+            if (tel) tel.classList.toggle("panel-collapsed", this.isPanelCollapsed);
+        },
+
+        _syncFollowUI() {
+            const btn = document.getElementById("hbds-tel-follow-btn");
+            const txt = document.getElementById("hbds-tel-follow-text");
+            if (!btn || !txt) return;
+            if (this.followSelected) {
+                btn.className = "py-2 px-3 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition";
+                txt.textContent = "Đang bám theo";
+            } else {
+                btn.className = "py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold flex items-center justify-center gap-1.5 transition";
+                txt.textContent = "Bám theo xe";
+            }
+        },
+
+        _matchesFilter(info) {
+            if (this.activeFilter !== "all" && getVehicleKind(info) !== this.activeFilter) return false;
+            const searchInput = document.getElementById("hbds-search-input");
+            const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+            if (!q) return true;
+            const hay = `${info.routeNum || ""} ${info.route || ""} ${info.plate || ""}`.toLowerCase();
+            return hay.includes(q);
+        },
+
+        _syncMarkerVisibility() {
+            if (!this.instance) return;
+            for (const [uuid, marker] of this.markers.entries()) {
+                const info = this.latestBusData.get(uuid);
+                const visible = info && this._matchesFilter(info);
+                if (visible && !this.instance.hasLayer(marker)) marker.addTo(this.instance);
+                else if (!visible && this.instance.hasLayer(marker)) this.instance.removeLayer(marker);
+            }
+        },
+
+        _updateTrail() {
+            if (this.activeTrailLine && this.instance) {
+                this.instance.removeLayer(this.activeTrailLine);
+                this.activeTrailLine = null;
+            }
+            if (!this.selectedUUID || !this.instance) return;
+            const pts = this.busTrails.get(this.selectedUUID);
+            if (!pts || pts.length < 2) return;
+            const bus = this.latestBusData.get(this.selectedUUID);
+            const color = isSpaceShuttle(bus) ? "#8b5cf6" : (isElectricBus(bus) ? "#22c55e" : "#fafafa");
+            this.activeTrailLine = L.polyline(pts, {
+                color,
+                weight: 4,
+                opacity: 0.85,
+                dashArray: "8 6"
+            }).addTo(this.instance);
+        },
+
+        _renderList() {
+            const listEl = document.getElementById("hbds-radar-list");
+            if (!listEl) return;
+            const nowSec = Math.floor(Date.now() / 1000);
+            const items = Array.from(this.latestBusData.entries())
+                .map(([uuid, info]) => ({ uuid, info }))
+                .filter(({ info }) => this._matchesFilter(info))
+                .sort((a, b) => String(a.info.routeNum || "ZZZ").localeCompare(String(b.info.routeNum || "ZZZ"), undefined, { numeric: true }));
+
+            if (items.length === 0) {
+                listEl.innerHTML = `
+                    <div class="my-auto py-10 px-4 text-center">
+                        <div class="w-10 h-10 rounded-lg bg-muted border border-border flex items-center justify-center mx-auto mb-2.5 text-muted-foreground">
+                            <i class="fa-solid fa-bus text-sm"></i>
+                        </div>
+                        <div class="text-xs font-bold text-foreground mb-1">${this.latestBusData.size === 0 ? "Chưa có xe buýt nào hoạt động" : "Không tìm thấy xe phù hợp"}</div>
+                        <div class="text-[11px] text-muted-foreground leading-relaxed">${this.latestBusData.size === 0 ? "Khi có người chơi lái xe trong HBDS, vị trí xe sẽ tự động xuất hiện trực tiếp tại đây." : "Thử đổi từ khóa hoặc bộ lọc loại xe."}</div>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = items.map(({ uuid, info }) => {
+                const kind = getVehicleKind(info);
+                const rNum = esc(info.routeNum || "N/A");
+                const rName = esc(info.route || "Out of Service");
+                const plate = esc(info.plate || "Unknown Plate");
+                const age = info.updatedAt ? Math.max(0, nowSec - Number(info.updatedAt)) : 0;
+                const isSel = uuid === this.selectedUUID;
+                const badgeStyle = kind === "ev"
+                    ? "background:var(--tone-green,#16a34a);color:#ffffff;border-color:transparent;"
+                    : (kind === "shuttle"
+                        ? "background:var(--tone-purple,#7c3aed);color:#ffffff;border-color:transparent;"
+                        : "");
+
+                return `
+                    <button type="button" data-uuid="${esc(uuid)}" class="w-full text-left p-2.5 rounded-md border transition flex items-center gap-2.5 ${isSel ? "bg-accent border-ring" : "bg-card border-border hover:bg-accent"}">
+                        <span style="${badgeStyle}" class="min-w-[44px] h-9 px-2 rounded-md bg-muted border border-border font-mono text-xs font-extrabold text-foreground flex items-center justify-center shrink-0">${rNum}</span>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-foreground truncate">${rName}</div>
+                            <div class="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
+                                <span class="font-mono truncate">${plate}</span>
+                                <span>·</span>
+                                <span class="font-mono shrink-0">${formatHeading(info.heading)}</span>
+                            </div>
+                        </div>
+                        <span class="font-mono text-[10px] text-muted-foreground shrink-0">${age <= 1 ? "live" : age + "s"}</span>
+                    </button>
+                `;
+            }).join("");
+        },
+
+        showTelemetry(uuid) {
+            const bus = this.latestBusData.get(uuid);
+            if (!bus) return this.hideTelemetry();
+            this.selectedUUID = uuid;
+
+            const card = document.getElementById("hbds-telemetry-card");
+            const rNumEl = document.getElementById("hbds-tel-route-num");
+            const rNameEl = document.getElementById("hbds-tel-route-name");
+            const badgeEl = document.getElementById("hbds-tel-type-badge");
+            const plateEl = document.getElementById("hbds-tel-plate");
+            const headEl = document.getElementById("hbds-tel-heading");
+            const sigEl = document.getElementById("hbds-tel-signal");
+
+            const kind = getVehicleKind(bus);
+            const nowSec = Math.floor(Date.now() / 1000);
+            const age = bus.updatedAt ? Math.max(0, nowSec - Number(bus.updatedAt)) : 0;
+
+            if (rNumEl) {
+                rNumEl.textContent = bus.routeNum ?? "N/A";
+                if (kind === "ev") { rNumEl.style.background = "var(--tone-green,#16a34a)"; rNumEl.style.color = "#fff"; }
+                else if (kind === "shuttle") { rNumEl.style.background = "var(--tone-purple,#7c3aed)"; rNumEl.style.color = "#fff"; }
+                else { rNumEl.style.background = ""; rNumEl.style.color = ""; }
+            }
+            if (badgeEl) {
+                if (kind === "ev") {
+                    badgeEl.textContent = "Xe điện";
+                    badgeEl.style.cssText = "background:var(--tone-green-soft);color:var(--tone-green-text);border:1px solid var(--tone-green-border);";
+                    badgeEl.classList.remove("hidden");
+                } else if (kind === "shuttle") {
+                    badgeEl.textContent = "Shuttle";
+                    badgeEl.style.cssText = "background:var(--tone-purple-soft);color:var(--tone-purple-text);border:1px solid var(--tone-purple-border);";
+                    badgeEl.classList.remove("hidden");
+                } else {
+                    badgeEl.classList.add("hidden");
+                }
+            }
+            if (rNameEl) rNameEl.textContent = bus.route ?? "Out of Service";
+            if (plateEl) plateEl.textContent = bus.plate ?? "Unknown Plate";
+            if (headEl) headEl.textContent = formatHeading(bus.heading);
+            if (sigEl) sigEl.textContent = age <= 2 ? "Trực tiếp" : `${age}s trước`;
+
+            if (card) card.classList.add("is-open");
+            this._syncFollowUI();
+            this._updateTrail();
+            this._renderList();
+        },
+
+        hideTelemetry() {
+            this.selectedUUID = null;
+            this.lastSelectedPos = null;
+            const card = document.getElementById("hbds-telemetry-card");
+            if (card) card.classList.remove("is-open");
+            this._updateTrail();
+            this._renderList();
+        },
+
+        focusOnBus(uuid) {
+            const bus = this.latestBusData.get(uuid);
+            if (!bus) return this.hideTelemetry();
+            const pos = robloxToLatLng(bus.x, bus.z);
+            const targetZoom = DEFAULT_ZOOM + FOCUS_ZOOM_DELTA;
+            this.lastSelectedPos = pos;
+            this.followSelected = true;
+            this.instance?.flyTo([pos.lat, pos.lng], Math.max(this.instance.getZoom(), targetZoom), { duration: 0.5 });
+            if (window.innerWidth <= 900) {
+                this.isPanelCollapsed = true;
+                this._syncPanelState();
+            }
+            this.showTelemetry(uuid);
+        },
+
+        _createBusIcon(info) {
+            const angle = (Number(info?.heading) || 0) + HEADING_OFFSET_DEG;
+            const half = BUS_SPRITE_SIZE / 2;
+            const spriteUrl = getBusSpriteUrl(info);
+            const kind = getVehicleKind(info);
+            const rNum = esc(info?.routeNum || "");
+            const tagCls = kind === "ev" ? "is-ev" : (kind === "shuttle" ? "is-shuttle" : "");
+            const tagHtml = rNum ? `<span class="hbds-route-tag ${tagCls}">${rNum}</span>` : "";
+
+            return L.divIcon({
+                className: "hbds-bus-marker",
+                html: `<div class="hbds-bus-wrap" style="width:${BUS_SPRITE_SIZE}px;height:${BUS_SPRITE_SIZE}px;"><div class="hbds-bus-rotator" style="width:${BUS_SPRITE_SIZE}px;height:${BUS_SPRITE_SIZE}px;transform:rotate(${angle}deg);"><img src="${spriteUrl}" alt="Bus" /></div>${tagHtml}</div>`,
+                iconSize: [BUS_SPRITE_SIZE, BUS_SPRITE_SIZE],
+                iconAnchor: [half, half]
+            });
+        },
+
+        _removeMarker(uuid) {
+            const marker = this.markers.get(uuid);
+            if (marker && this.instance) {
+                this.instance.removeLayer(marker);
+                this.markers.delete(uuid);
+            }
+            this.latestBusData.delete(uuid);
+            this.busTrails.delete(uuid);
+            if (this.selectedUUID === uuid) this.hideTelemetry();
+        },
+
+        _connectFirebase() {
+            if (this._dbRef) return;
+            const dbUrl = decodeBase64Url(FIREBASE_DB_URL_B64);
+            const dot1 = document.getElementById("hbds-radar-dot");
+            const dot2 = document.getElementById("hbds-reopen-dot");
+            const statusText = document.getElementById("hbds-status-text");
+
+            if (!/^https:\/\/[a-z0-9-]+\.firebaseio\.com$/i.test(dbUrl) || typeof window.firebase === "undefined") {
+                dot1?.classList.add("is-error");
+                dot2?.classList.add("is-error");
+                if (statusText) statusText.textContent = "Lỗi cấu hình máy chủ dữ liệu";
+                return;
+            }
+
+            try {
+                const existing = window.firebase.apps.find((a) => a.name === "hbds-radar");
+                this._fbApp = existing || window.firebase.initializeApp({ databaseURL: dbUrl }, "hbds-radar");
+                const db = this._fbApp.database();
+                this._dbRef = db.ref("buses");
+
+                this._dbRef.on("value", (snapshot) => {
+                    dot1?.classList.remove("is-error");
+                    dot2?.classList.remove("is-error");
+                    const raw = snapshot.val();
+                    const buses = raw && typeof raw === "object" ? raw : {};
+                    const nowSec = Math.floor(Date.now() / 1000);
+                    const visibleUUIDs = new Set();
+
+                    for (const [uuid, info] of Object.entries(buses)) {
+                        if (!info || typeof info !== "object") continue;
+                        const ageSec = info.updatedAt ? nowSec - Number(info.updatedAt) : 0;
+                        if (ageSec > STALE_AFTER_SEC) continue;
+
+                        visibleUUIDs.add(uuid);
+                        this.latestBusData.set(uuid, info);
+                        const pos = robloxToLatLng(info.x, info.z);
+
+                        let trail = this.busTrails.get(uuid);
+                        if (!trail) {
+                            trail = [[pos.lat, pos.lng]];
+                            this.busTrails.set(uuid, trail);
+                        } else {
+                            const prev = trail[trail.length - 1];
+                            if (Math.abs(prev[0] - pos.lat) > 0.00004 || Math.abs(prev[1] - pos.lng) > 0.00004) {
+                                trail.push([pos.lat, pos.lng]);
+                                if (trail.length > 40) trail.shift();
+                            }
+                        }
+
+                        if (this.markers.has(uuid)) {
+                            const marker = this.markers.get(uuid);
+                            marker.setLatLng([pos.lat, pos.lng]);
+                            marker.setIcon(this._createBusIcon(info));
+                        } else if (this.instance) {
+                            const marker = L.marker([pos.lat, pos.lng], { icon: this._createBusIcon(info) })
+                                .on("click", (e) => {
+                                    L.DomEvent.stopPropagation(e);
+                                    this.focusOnBus(uuid);
+                                });
+                            if (this._matchesFilter(info)) marker.addTo(this.instance);
+                            this.markers.set(uuid, marker);
+                        }
+
+                        if (this.selectedUUID === uuid) {
+                            this.showTelemetry(uuid);
+                            const moved = !this.lastSelectedPos
+                                || Math.abs(pos.lat - this.lastSelectedPos.lat) > 1e-7
+                                || Math.abs(pos.lng - this.lastSelectedPos.lng) > 1e-7;
+                            if (moved && this.followSelected) {
+                                this.lastSelectedPos = pos;
+                                this.instance?.panTo([pos.lat, pos.lng], { animate: true, duration: 0.45, noMoveStart: true });
+                            }
+                        }
+                    }
+
+                    for (const uuid of Array.from(this.markers.keys())) {
+                        if (!visibleUUIDs.has(uuid)) this._removeMarker(uuid);
+                    }
+
+                    const total = visibleUUIDs.size;
+                    const countBadge = document.getElementById("hbds-count-badge");
+                    const reopenCount = document.getElementById("hbds-reopen-count");
+                    if (countBadge) countBadge.textContent = String(total);
+                    if (reopenCount) reopenCount.textContent = `${total} xe`;
+                    if (statusText) {
+                        statusText.textContent = total > 0
+                            ? `Đang theo dõi ${total} xe trực tuyến`
+                            : "Trực tuyến · Chưa có xe hoạt động";
+                    }
+
+                    this._syncMarkerVisibility();
+                    this._renderList();
+                }, () => {
+                    dot1?.classList.add("is-error");
+                    dot2?.classList.add("is-error");
+                    if (statusText) statusText.textContent = "Mất kết nối máy chủ tín hiệu";
+                });
+            } catch (_) {
+                dot1?.classList.add("is-error");
+                dot2?.classList.add("is-error");
+                if (statusText) statusText.textContent = "Không thể khởi tạo kết nối trực tuyến";
+            }
+        }
+    };
+})();

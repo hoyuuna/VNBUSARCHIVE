@@ -4583,6 +4583,124 @@ html.theme-dark .ct-icon {
                 <div id="poster-studio-root" class="w-full"></div>
             </div>
 
+            <div id="hbds-map-view" class="view-section">
+                <div class="fixed inset-0 z-[10] bg-background">
+                    <div id="hbds-leaflet-map" class="absolute inset-0 z-0"></div>
+
+                    <!-- Nút mở lại Radar khi đã thu gọn -->
+                    <button type="button" id="hbds-reopen-btn" class="hbds-reopen-btn">
+                        <span id="hbds-reopen-dot" class="hbds-live-dot"></span>
+                        <span>HBDS Live</span>
+                        <span id="hbds-reopen-count" class="font-mono text-[11px] bg-muted text-foreground px-1.5 py-0.5 rounded border border-border">0 xe</span>
+                    </button>
+
+                    <!-- Bảng điều khiển Live Radar (Tự né sidebar/header mặc định của web) -->
+                    <aside id="hbds-radar-panel" class="hbds-radar-panel" aria-label="Danh sách xe buýt trực tuyến HBDS">
+                        <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span id="hbds-radar-dot" class="hbds-live-dot"></span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h1 class="text-sm font-extrabold text-foreground tracking-tight truncate">HBDS Live Radar</h1>
+                                        <span id="hbds-count-badge" class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">0</span>
+                                    </div>
+                                    <p id="hbds-status-text" class="text-[11px] text-muted-foreground truncate">Đang kết nối tín hiệu thời gian thực...</p>
+                                </div>
+                            </div>
+                            <button type="button" id="hbds-collapse-btn" class="w-8 h-8 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center shrink-0 transition" title="Thu gọn" aria-label="Thu gọn">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-3 border-b border-border flex flex-col gap-2 shrink-0">
+                            <div class="flex items-center bg-card border border-border rounded-md px-2.5 h-9 focus-within:border-ring transition-colors">
+                                <i class="fa-solid fa-magnifying-glass text-xs text-muted-foreground mr-2"></i>
+                                <input type="text" id="hbds-search-input" class="w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none" placeholder="Tìm số tuyến, lộ trình hoặc biển số..." autocomplete="off" />
+                                <button type="button" id="hbds-search-clear" class="hidden text-muted-foreground hover:text-foreground ml-1.5" aria-label="Xóa từ khóa">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            </div>
+                            <div id="hbds-filters" class="grid grid-cols-4 gap-1">
+                                <button type="button" data-filter="all" class="px-2 py-1.5 rounded-md bg-black text-white text-[11px] font-bold transition truncate">Tất cả</button>
+                                <button type="button" data-filter="bus" class="px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate">Xe buýt</button>
+                                <button type="button" data-filter="ev" class="px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate">Xe điện</button>
+                                <button type="button" data-filter="shuttle" class="px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate">Shuttle</button>
+                            </div>
+                        </div>
+
+                        <div id="hbds-radar-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1 custom-scrollbar"></div>
+
+                        <div class="p-3 border-t border-border shrink-0">
+                            <a id="hbds-game-link" href="https://www.roblox.com/games/73275173656816/HanoiBus-Driving-Simulator" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-2 no-underline transition hover:opacity-90">
+                                <i class="fa-solid fa-gamepad text-xs"></i>
+                                <span>Chơi HanoiBus Driving Simulator</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-75"></i>
+                            </a>
+                        </div>
+                    </aside>
+
+                    <!-- Cụm điều khiển góc dưới phải (Chỉ Recenter + Zoom, không nút mặt trời, không đổi nền map) -->
+                    <div class="hbds-map-controls">
+                        <button type="button" id="hbds-recenter-btn" class="w-10 h-10 rounded-md bg-card border border-border text-foreground hover:bg-accent flex items-center justify-center transition shadow-sm" title="Về trung tâm Hà Nội" aria-label="Về trung tâm Hà Nội">
+                            <i class="fa-solid fa-crosshairs text-sm"></i>
+                        </button>
+                        <div class="flex flex-col gap-1">
+                            <button type="button" id="hbds-zoom-in-btn" class="w-10 h-10 rounded-md bg-card border border-border text-foreground hover:bg-accent flex items-center justify-center transition shadow-sm" title="Phóng to" aria-label="Phóng to">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                            <button type="button" id="hbds-zoom-out-btn" class="w-10 h-10 rounded-md bg-card border border-border text-foreground hover:bg-accent flex items-center justify-center transition shadow-sm" title="Thu nhỏ" aria-label="Thu nhỏ">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ Telemetry chi tiết xe đang chọn (Animation trượt mượt) -->
+                    <div id="hbds-telemetry-card" class="hbds-telemetry-card" role="dialog" aria-live="polite">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <div id="hbds-tel-route-num" class="min-w-[52px] h-12 px-2.5 rounded-lg bg-black text-white font-mono text-lg font-extrabold flex items-center justify-center shrink-0">N/A</div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5 min-w-0">
+                                        <h2 id="hbds-tel-route-name" class="text-sm sm:text-base font-extrabold text-foreground leading-tight truncate">Out of Service</h2>
+                                        <span id="hbds-tel-type-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold uppercase shrink-0">EV</span>
+                                    </div>
+                                    <p class="text-[11px] text-muted-foreground mt-0.5">HanoiBus Driving Simulator · Live GPS</p>
+                                </div>
+                            </div>
+                            <button type="button" id="hbds-tel-close-btn" class="w-8 h-8 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center shrink-0 transition" aria-label="Đóng thông tin xe">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-3 p-2.5 rounded-lg bg-muted border border-border">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Biển số</div>
+                                <div id="hbds-tel-plate" class="font-mono text-xs font-bold text-foreground truncate mt-0.5">---</div>
+                            </div>
+                            <div class="min-w-0 border-l border-border pl-2">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Hướng đi</div>
+                                <div id="hbds-tel-heading" class="font-mono text-xs font-bold text-foreground truncate mt-0.5">---</div>
+                            </div>
+                            <div class="min-w-0 border-l border-border pl-2">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tín hiệu</div>
+                                <div id="hbds-tel-signal" class="font-mono text-xs font-bold text-foreground truncate mt-0.5">Trực tiếp</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1 mt-3">
+                            <button type="button" id="hbds-tel-follow-btn" class="py-2 px-3 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-location-arrow text-[11px]"></i>
+                                <span id="hbds-tel-follow-text">Đang bám theo</span>
+                            </button>
+                            <button type="button" id="hbds-tel-focus-btn" class="py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-magnifying-glass-location text-[11px]"></i>
+                                <span>Thu phóng gần</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div id="comment-dashboard" class="view-section">
                 <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 sm:gap-2 w-max max-w-full">
                     <span onclick="app.utils.navigate('/profile')" class="cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Hồ sơ</span>

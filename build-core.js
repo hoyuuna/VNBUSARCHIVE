@@ -29,6 +29,7 @@ try {
             'feature_route_recap.js',
             'feature_mascots.js',
             'feature_poster_studio.js',
+            'feature_hbds_map.js',
             'seasonal_events.js' // [SEASONAL] Auto-scheduled Vietnamese holidays pixel header world
         ];
         
@@ -149,9 +150,6 @@ try {
             `/index.html`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
-            `/hbds-map.html`,
-            `  Cache-Control: no-cache, no-store, must-revalidate`,
-            ``,
             `/`,
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
@@ -197,7 +195,6 @@ try {
     const routesConfig = {
         version: 1,
         include: [
-            '/',
             '/api/*',
             '/photo/*',
             '/vehicle/*',
