@@ -3882,7 +3882,7 @@ cleanupState: () => {
                 
                 const isHbdsHost = window.location.hostname.toLowerCase() === 'hbds-map.vnbusarchive.io.vn';
                 if ((isHbdsHost && (path === '/' || path === '/index.html')) || path === '/hbds-map') {
-                    document.title = 'HBDS Live Radar | VNBUSARCHIVE';
+                    document.title = 'HBDS Map | VNBUSARCHIVE';
                     app.views.switch('hbds-map-view', false);
                     if (app.hbdsMap && typeof app.hbdsMap.init === 'function') {
                         app.hbdsMap.init();

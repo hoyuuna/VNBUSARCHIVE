@@ -306,12 +306,7 @@
         },
 
         _matchesFilter(info) {
-            if (this.activeFilter !== "all" && getVehicleKind(info) !== this.activeFilter) return false;
-            const searchInput = document.getElementById("hbds-search-input");
-            const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-            if (!q) return true;
-            const hay = `${info.routeNum || ""} ${info.route || ""} ${info.plate || ""}`.toLowerCase();
-            return hay.includes(q);
+            return this.activeFilter === "all" || getVehicleKind(info) === this.activeFilter;
         },
 
         _syncMarkerVisibility() {
@@ -332,14 +327,22 @@
             if (!this.selectedUUID || !this.instance) return;
             const pts = this.busTrails.get(this.selectedUUID);
             if (!pts || pts.length < 2) return;
-            const bus = this.latestBusData.get(this.selectedUUID);
-            const color = isSpaceShuttle(bus) ? "#8b5cf6" : (isElectricBus(bus) ? "#22c55e" : "#fafafa");
-            this.activeTrailLine = L.polyline(pts, {
-                color,
-                weight: 4,
-                opacity: 0.85,
-                dashArray: "8 6"
-            }).addTo(this.instance);
+            // Solid white route line with crisp black casing
+            const outerLine = L.polyline(pts, {
+                color: "#09090b",
+                weight: 7,
+                opacity: 0.92,
+                lineCap: "round",
+                lineJoin: "round"
+            });
+            const innerLine = L.polyline(pts, {
+                color: "#ffffff",
+                weight: 3.5,
+                opacity: 1,
+                lineCap: "round",
+                lineJoin: "round"
+            });
+            this.activeTrailLine = L.layerGroup([outerLine, innerLine]).addTo(this.instance);
         },
 
         _renderList() {

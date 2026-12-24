@@ -4590,18 +4590,18 @@ html.theme-dark .ct-icon {
                     <!-- Nút mở lại Radar khi đã thu gọn -->
                     <button type="button" id="hbds-reopen-btn" class="hbds-reopen-btn">
                         <span id="hbds-reopen-dot" class="hbds-live-dot"></span>
-                        <span>HBDS Live</span>
+                        <span>HBDS Map</span>
                         <span id="hbds-reopen-count" class="font-mono text-[11px] bg-muted text-foreground px-1.5 py-0.5 rounded border border-border">0 xe</span>
                     </button>
 
-                    <!-- Bảng điều khiển Live Radar (Tự né sidebar/header mặc định của web) -->
+                    <!-- Bảng điều khiển HBDS Map (Tự né sidebar/header mặc định của web) -->
                     <aside id="hbds-radar-panel" class="hbds-radar-panel" aria-label="Danh sách xe buýt trực tuyến HBDS">
                         <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-2 shrink-0">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span id="hbds-radar-dot" class="hbds-live-dot"></span>
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2">
-                                        <h1 class="text-sm font-extrabold text-foreground tracking-tight truncate">HBDS Live Radar</h1>
+                                        <h1 class="text-sm font-extrabold text-foreground tracking-tight truncate">HBDS Map</h1>
                                         <span id="hbds-count-badge" class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">0</span>
                                     </div>
                                     <p id="hbds-status-text" class="text-[11px] text-muted-foreground truncate">Đang kết nối tín hiệu thời gian thực...</p>
@@ -4612,14 +4612,7 @@ html.theme-dark .ct-icon {
                             </button>
                         </div>
 
-                        <div class="p-3 border-b border-border flex flex-col gap-2 shrink-0">
-                            <div class="flex items-center bg-card border border-border rounded-md px-2.5 h-9 focus-within:border-ring transition-colors">
-                                <i class="fa-solid fa-magnifying-glass text-xs text-muted-foreground mr-2"></i>
-                                <input type="text" id="hbds-search-input" class="w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none" placeholder="Tìm số tuyến, lộ trình hoặc biển số..." autocomplete="off" />
-                                <button type="button" id="hbds-search-clear" class="hidden text-muted-foreground hover:text-foreground ml-1.5" aria-label="Xóa từ khóa">
-                                    <i class="fa-solid fa-xmark text-xs"></i>
-                                </button>
-                            </div>
+                        <div class="p-3 border-b border-border shrink-0">
                             <div id="hbds-filters" class="grid grid-cols-4 gap-1">
                                 <button type="button" data-filter="all" class="px-2 py-1.5 rounded-md bg-black text-white text-[11px] font-bold transition truncate">Tất cả</button>
                                 <button type="button" data-filter="bus" class="px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate">Xe buýt</button>
