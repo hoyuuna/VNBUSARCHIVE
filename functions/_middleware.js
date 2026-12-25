@@ -12,7 +12,7 @@ const STATIC_PAGE_META = {
         desc: 'Tra cứu biển số xe, tuyến đường, đơn vị vận hành và dòng xe buýt tại Việt Nam.'
     },
     '/leaderboard': {
-        title: 'Bảng xếp hạng | VNBUSARCHIVE',
+        title: 'Bảng xếp hạng đóng góp | VNBUSARCHIVE',
         desc: 'Bảng xếp hạng các thành viên đóng góp hình ảnh xe buýt tiêu biểu trên VNBUSARCHIVE.'
     },
     '/upload': {
@@ -29,26 +29,26 @@ const STATIC_PAGE_META = {
     },
     '/help': {
         title: 'Trung tâm hỗ trợ | VNBUSARCHIVE',
-        desc: 'Hướng dẫn sử dụng, quy chuẩn đóng góp và giải đáp thắc mắc trên VNBUSARCHIVE.'
+        desc: 'Hướng dẫn sử dụng, quy định kiểm duyệt và giải đáp thắc mắc trên VNBUSARCHIVE.'
     },
     '/tos': {
-        title: 'Điều khoản dịch vụ | VNBUSARCHIVE',
-        desc: 'Điều khoản sử dụng dịch vụ tại VNBUSARCHIVE.'
+        title: 'Chính sách & Điều khoản | VNBUSARCHIVE',
+        desc: 'Chính sách bảo mật, bản quyền và các điều khoản khi sử dụng website.'
     },
     '/ar': {
-        title: 'Quy chuẩn lưu trữ | VNBUSARCHIVE',
-        desc: 'Tiêu chuẩn chất lượng và quy định lưu trữ hình ảnh tại VNBUSARCHIVE.'
+        title: 'Quy định kiểm duyệt | VNBUSARCHIVE',
+        desc: 'Điều kiện và tiêu chuẩn để ảnh được duyệt đăng tải lên hệ thống.'
     },
     '/cr': {
-        title: 'Chính sách bản quyền | VNBUSARCHIVE',
-        desc: 'Chính sách bảo vệ bản quyền hình ảnh và tác giả tại VNBUSARCHIVE.'
+        title: 'Tiêu chuẩn bình luận | VNBUSARCHIVE',
+        desc: 'Quy tắc ứng xử và tiêu chuẩn khi bình luận trên hệ thống.'
     },
     '/intro': {
-        title: 'Giới thiệu | VNBUSARCHIVE',
-        desc: 'Giới thiệu về dự án lưu trữ ảnh xe buýt dữ liệu mở VNBUSARCHIVE.'
+        title: 'Giới thiệu dự án | VNBUSARCHIVE',
+        desc: 'Tổng quan về mục tiêu, phạm vi và cách VNBUSARCHIVE hoạt động.'
     },
     '/profile': {
-        title: 'Hồ sơ cá nhân | VNBUSARCHIVE',
+        title: 'Tài khoản của tôi | VNBUSARCHIVE',
         desc: 'Xem hồ sơ, thống kê đóng góp và bộ sưu tập ảnh của bạn trên VNBUSARCHIVE.'
     },
     '/profile/route': {
@@ -60,11 +60,11 @@ const STATIC_PAGE_META = {
         desc: 'Theo dõi và quản lý bình luận trên các bức ảnh của bạn tại VNBUSARCHIVE.'
     },
     '/auth': {
-        title: 'Đăng nhập | VNBUSARCHIVE',
+        title: 'Xác thực | VNBUSARCHIVE',
         desc: 'Đăng nhập hoặc tạo tài khoản để tham gia đóng góp cùng cộng đồng VNBUSARCHIVE.'
     },
     '/login': {
-        title: 'Đăng nhập | VNBUSARCHIVE',
+        title: 'Xác thực | VNBUSARCHIVE',
         desc: 'Đăng nhập hoặc tạo tài khoản để tham gia đóng góp cùng cộng đồng VNBUSARCHIVE.'
     },
     '/admin': {
