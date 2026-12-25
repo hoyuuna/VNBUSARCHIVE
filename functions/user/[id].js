@@ -17,7 +17,7 @@ export async function onRequest(context) {
     
     let title = `Hồ sơ người dùng | VNBUSARCHIVE`;
     let desc = `Xem trang cá nhân của thành viên trên VNBUSARCHIVE - Dự án lưu trữ ảnh xe buýt phi lợi nhuận.`;
-    let imageUrl = 'https://www.vnbusarchive.io.vn/img/banner.jpg';
+    let imageUrl = 'https://www.vnbusarchive.io.vn/media/banner.png';
     
     try {
         const res = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?${query.toString()}`, {

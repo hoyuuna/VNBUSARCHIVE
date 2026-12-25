@@ -11,7 +11,7 @@ export async function onRequest(context) {
     const canonicalUrl = `https://www.vnbusarchive.io.vn/vehicle/${encodeURIComponent(plate)}`;
     let title = `${plate} | VNBUSARCHIVE`;
     let desc = `Xem chi tiết phương tiện ${plate} trên VNBUSARCHIVE - Dự án lưu trữ ảnh xe buýt phi lợi nhuận.`;
-    let imageUrl = 'https://www.vnbusarchive.io.vn/img/banner.jpg';
+    let imageUrl = 'https://www.vnbusarchive.io.vn/media/banner.png';
     
     if (env.SUPABASE_URL && env.SUPABASE_KEY) {
         try {

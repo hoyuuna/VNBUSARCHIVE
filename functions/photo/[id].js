@@ -42,7 +42,7 @@ export async function onRequest(context) {
     const canonicalUrl = `https://www.vnbusarchive.io.vn/photo/${encodeURIComponent(photoId || rawId || '')}`;
     let title = 'Ảnh xe | VNBUSARCHIVE';
     let desc = 'Xem ảnh xe buýt/xe khách trên VNBUSARCHIVE - Dự án lưu trữ ảnh xe buýt phi lợi nhuận.';
-    let imageUrl = 'https://www.vnbusarchive.io.vn/img/banner.jpg';
+    let imageUrl = 'https://www.vnbusarchive.io.vn/media/banner.png';
 
     if (photo) {
         const model = photo.vehicles?.model || 'Đang cập nhật';
