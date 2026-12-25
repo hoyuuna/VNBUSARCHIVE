@@ -1,3 +1,82 @@
+const STATIC_PAGE_META = {
+    '/hbds-map': {
+        title: 'HBDS Map | VNBUSARCHIVE',
+        desc: 'Bản đồ theo dõi xe buýt trực tuyến cho trò chơi HanoiBus Driving Simulator (HBDS) trên VNBUSARCHIVE.'
+    },
+    '/map': {
+        title: 'Bản đồ | VNBUSARCHIVE',
+        desc: 'Bản đồ điểm chụp, khu vực hạn chế và thời tiết cho cộng đồng xe buýt Việt Nam.'
+    },
+    '/search': {
+        title: 'Tìm kiếm | VNBUSARCHIVE',
+        desc: 'Tra cứu biển số xe, tuyến đường, đơn vị vận hành và dòng xe buýt tại Việt Nam.'
+    },
+    '/leaderboard': {
+        title: 'Bảng xếp hạng | VNBUSARCHIVE',
+        desc: 'Bảng xếp hạng các thành viên đóng góp hình ảnh xe buýt tiêu biểu trên VNBUSARCHIVE.'
+    },
+    '/upload': {
+        title: 'Đăng tải ảnh | VNBUSARCHIVE',
+        desc: 'Đóng góp hình ảnh xe buýt, xe khách vào kho lưu trữ dữ liệu mở VNBUSARCHIVE.'
+    },
+    '/support-us': {
+        title: 'Ủng hộ chúng tôi | VNBUSARCHIVE',
+        desc: 'Đồng hành và ủng hộ duy trì dự án lưu trữ ảnh xe buýt phi lợi nhuận VNBUSARCHIVE.'
+    },
+    '/contact': {
+        title: 'Liên hệ hỗ trợ | VNBUSARCHIVE',
+        desc: 'Gửi yêu cầu hỗ trợ, góp ý hoặc báo cáo vi phạm đến đội ngũ VNBUSARCHIVE.'
+    },
+    '/help': {
+        title: 'Trung tâm hỗ trợ | VNBUSARCHIVE',
+        desc: 'Hướng dẫn sử dụng, quy chuẩn đóng góp và giải đáp thắc mắc trên VNBUSARCHIVE.'
+    },
+    '/tos': {
+        title: 'Điều khoản dịch vụ | VNBUSARCHIVE',
+        desc: 'Điều khoản sử dụng dịch vụ tại VNBUSARCHIVE.'
+    },
+    '/ar': {
+        title: 'Quy chuẩn lưu trữ | VNBUSARCHIVE',
+        desc: 'Tiêu chuẩn chất lượng và quy định lưu trữ hình ảnh tại VNBUSARCHIVE.'
+    },
+    '/cr': {
+        title: 'Chính sách bản quyền | VNBUSARCHIVE',
+        desc: 'Chính sách bảo vệ bản quyền hình ảnh và tác giả tại VNBUSARCHIVE.'
+    },
+    '/intro': {
+        title: 'Giới thiệu | VNBUSARCHIVE',
+        desc: 'Giới thiệu về dự án lưu trữ ảnh xe buýt dữ liệu mở VNBUSARCHIVE.'
+    },
+    '/profile': {
+        title: 'Hồ sơ cá nhân | VNBUSARCHIVE',
+        desc: 'Xem hồ sơ, thống kê đóng góp và bộ sưu tập ảnh của bạn trên VNBUSARCHIVE.'
+    },
+    '/profile/route': {
+        title: "VNBA Route '26 | VNBUSARCHIVE",
+        desc: 'Nhìn lại hành trình bấm máy và lưu trữ xe buýt trong năm của bạn trên VNBUSARCHIVE.'
+    },
+    '/profile/comments': {
+        title: 'Quản lý bình luận | VNBUSARCHIVE',
+        desc: 'Theo dõi và quản lý bình luận trên các bức ảnh của bạn tại VNBUSARCHIVE.'
+    },
+    '/auth': {
+        title: 'Đăng nhập | VNBUSARCHIVE',
+        desc: 'Đăng nhập hoặc tạo tài khoản để tham gia đóng góp cùng cộng đồng VNBUSARCHIVE.'
+    },
+    '/login': {
+        title: 'Đăng nhập | VNBUSARCHIVE',
+        desc: 'Đăng nhập hoặc tạo tài khoản để tham gia đóng góp cùng cộng đồng VNBUSARCHIVE.'
+    },
+    '/admin': {
+        title: 'Quản trị hệ thống | VNBUSARCHIVE',
+        desc: 'Khu vực kiểm duyệt và quản trị hệ thống VNBUSARCHIVE.'
+    },
+    '/admin/poster': {
+        title: 'Poster Studio | VNBUSARCHIVE',
+        desc: 'Công cụ thiết kế poster và banner chính thức của VNBUSARCHIVE.'
+    }
+};
+
 export async function onRequest(context) {
     const { request, env, next } = context;
     const url = new URL(request.url);
@@ -7,16 +86,34 @@ export async function onRequest(context) {
         return Response.redirect('https://vnbusarchive.io.vn/hbds-map', 302);
     }
 
-    // Luôn trả về SPA root HTML với no-store cho /hbds-map (phá cache tĩnh cũ của Cloudflare Edge)
-    // Lưu ý: Cloudflare Pages redirect /index.html -> / (308 body rỗng), nên phải fetch '/'!
-    if (url.pathname === '/hbds-map' || url.pathname === '/hbds-map/' || url.pathname === '/hbds-map.html') {
+    // Đồng bộ thẻ Open Graph / Twitter Card (<Tên trang> | VNBUSARCHIVE) cho mọi trang tĩnh SPA
+    const normPath = (url.pathname.length > 1 && url.pathname.endsWith('/'))
+        ? url.pathname.replace(/\/+$/, '')
+        : url.pathname;
+    const lookupPath = normPath === '/hbds-map.html' ? '/hbds-map' : (/^\/profile\/route\/\d{4}$/.test(normPath) ? '/profile/route' : normPath);
+    const pageMeta = STATIC_PAGE_META[lookupPath];
+
+    if (pageMeta) {
         try {
             const indexRes = await env.ASSETS.fetch(new URL('/', request.url));
-            const headers = new Headers(indexRes.headers);
+            const canonicalUrl = `https://www.vnbusarchive.io.vn${lookupPath}`;
+            const rewritten = new HTMLRewriter()
+                .on('title', { element(e) { e.setInnerContent(pageMeta.title); } })
+                .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', canonicalUrl); } })
+                .on('meta[name="description"]', { element(e) { e.setAttribute('content', pageMeta.desc); } })
+                .on('meta[property="og:url"]', { element(e) { e.setAttribute('content', canonicalUrl); } })
+                .on('meta[property="og:title"]', { element(e) { e.setAttribute('content', pageMeta.title); } })
+                .on('meta[property="og:description"]', { element(e) { e.setAttribute('content', pageMeta.desc); } })
+                .on('meta[name="twitter:url"]', { element(e) { e.setAttribute('content', canonicalUrl); } })
+                .on('meta[name="twitter:title"]', { element(e) { e.setAttribute('content', pageMeta.title); } })
+                .on('meta[name="twitter:description"]', { element(e) { e.setAttribute('content', pageMeta.desc); } })
+                .transform(indexRes);
+
+            const headers = new Headers(rewritten.headers);
             headers.set('Content-Type', 'text/html; charset=utf-8');
             headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-            return new Response(indexRes.body, {
-                status: indexRes.status,
+            return new Response(rewritten.body, {
+                status: rewritten.status,
                 headers
             });
         } catch (err) {}
