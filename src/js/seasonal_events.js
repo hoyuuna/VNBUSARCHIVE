@@ -164,6 +164,8 @@
             hearts: [],
             fireworks: [],
             fireworkCd: 2.5,
+            special: null,
+            specialCd: 2.0,
             snowmen: new Map(), // boxId -> { localX }
             boxKeys: ''
         }
@@ -1448,6 +1450,12 @@
             }
         }
 
+        // 2.5. SIGNATURE SPECIAL HOLIDAY SET-PIECE ANIMATION
+        // 30/4: Xe tăng 390 húc cổng Dinh Độc Lập | Tết: Múa Lân | Giáng sinh: Xe tuần lộc Ông già Noel
+        // Trung thu: Trăng rằm & đèn trời | Sinh nhật: Bánh kem & pháo giấy | Halloween: Bóng ma & dơi bay
+        // Valentine & 8/3-20/10: Mưa tim & cánh hoa
+        updateAndDrawSpecialEvent(ctx, w, boxes, boxById, pal, t, dt, dark, season);
+
         // 3. Update & draw NPCs + Unified Year-Round Couple Lore!
         //    - Dec 1-23 ('xmas' before Dec 24): Pre-couple chapter (shy waves & playful snowballs)
         //    - Dec 24-31 ('xmas_love') & ALL other events (Birthday, Tết, Valentine, 8/3-20/10, National, Mid-Autumn, Halloween):
@@ -1866,6 +1874,450 @@
         contactLink.insertAdjacentElement('afterend', btn);
     }
 
+    function updateAndDrawSpecialEvent(ctx, w, boxes, boxById, pal, t, dt, dark, season) {
+        const mainBox = boxes.filter(b => b.width >= 140).sort((a, b) => b.width - a.width)[0] || null;
+        if (!mainBox) return;
+
+        // Ambient Moon for Mid-Autumn (always gently glowing on upper right)
+        if (season === 'midautumn') {
+            const mx = Math.round(mainBox.rawLeft + mainBox.width - 22);
+            const my = 8;
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+            ctx.fillRect(mx - 6, my - 6, 14, 14);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(mx - 4, my - 4, 10, 10);
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillRect(mx - 2, my - 2, 5, 5);
+        }
+
+        // Spawn next special set-piece when idle
+        if (!w.special) {
+            w.specialCd -= dt;
+            if (w.specialCd <= 0) {
+                if (season === 'national') {
+                    w.special = {
+                        kind: 'tank_gate',
+                        boxId: mainBox.id,
+                        localX: 8,
+                        gateX: Math.max(84, mainBox.width - 44),
+                        gateDown: false,
+                        gateAngle: 0,
+                        speed: 26,
+                        age: 0
+                    };
+                } else if (season === 'tet') {
+                    const dir = Math.random() < 0.5 ? 1 : -1;
+                    w.special = {
+                        kind: 'lion_dance',
+                        boxId: mainBox.id,
+                        localX: dir > 0 ? 12 : mainBox.width - 12,
+                        dir,
+                        speed: 28,
+                        age: 0
+                    };
+                } else if (season === 'xmas') {
+                    w.special = {
+                        kind: 'santa_sleigh',
+                        boxId: mainBox.id,
+                        localX: -18,
+                        speed: 38,
+                        age: 0
+                    };
+                } else if (season === 'midautumn') {
+                    w.special = {
+                        kind: 'sky_lanterns',
+                        boxId: mainBox.id,
+                        age: 0,
+                        maxAge: 7.5,
+                        lanterns: [0.22, 0.45, 0.68, 0.84].map((r, i) => ({
+                            x: mainBox.rawLeft + mainBox.width * r,
+                            y: HEADER_H - 4 + i * 5,
+                            vy: 7 + (i % 2) * 2.5,
+                            phase: i * 1.7
+                        }))
+                    };
+                } else if (season === 'birthday') {
+                    w.special = {
+                        kind: 'birthday_cake',
+                        boxId: mainBox.id,
+                        localX: mainBox.width * 0.5,
+                        age: 0,
+                        maxAge: 7.5,
+                        blown: false
+                    };
+                } else if (season === 'halloween') {
+                    const dir = Math.random() < 0.5 ? 1 : -1;
+                    w.special = {
+                        kind: 'ghost_bats',
+                        boxId: mainBox.id,
+                        localX: dir > 0 ? 10 : mainBox.width - 10,
+                        dir,
+                        speed: 28,
+                        scared: false,
+                        age: 0
+                    };
+                } else if (season === 'valentine' || season === 'womensday') {
+                    w.special = {
+                        kind: 'petal_fountain',
+                        boxId: mainBox.id,
+                        localX: mainBox.width * 0.5,
+                        age: 0,
+                        maxAge: 5.5,
+                        isRose: season === 'valentine'
+                    };
+                }
+            }
+            return;
+        }
+
+        const sp = w.special;
+        const box = boxById.get(sp.boxId);
+        if (!box) {
+            w.special = null;
+            w.specialCd = 4;
+            return;
+        }
+        sp.age += dt;
+
+        // 1. 30/4 & 2/9: XE TĂNG 390 HÚC ĐỔ CỔNG DINH ĐỘC LẬP!
+        if (sp.kind === 'tank_gate') {
+            sp.localX += sp.speed * dt;
+            const gx = Math.round(box.rawLeft + sp.gateX);
+            const gy = Math.round(getSurfaceY(box, Math.min(box.width - 8, sp.gateX)));
+
+            // Check crash moment!
+            if (!sp.gateDown && sp.localX >= sp.gateX - 18) {
+                sp.gateDown = true;
+                // Debris & celebratory sparks
+                for (let k = 0; k < 12; k++) {
+                    state.shedFlakes.push({
+                        x: gx,
+                        y: gy - 6,
+                        vx: 14 + Math.random() * 34,
+                        vy: -14 - Math.random() * 24,
+                        size: CELL,
+                        alpha: 0.95,
+                        life: 0,
+                        maxLife: 0.65
+                    });
+                }
+                // Make NPCs jump & cheer!
+                w.npcs.forEach(n => {
+                    if (n.boxId === box.id) {
+                        n.hop = 1.1;
+                        n.state = 'wave';
+                        n.timer = 2.0;
+                        n.emote = 'heart';
+                        n.emoteTimer = 1.8;
+                    }
+                });
+                // Spotter flash!
+                w.flashes.push({ x: gx - 24, y: gy - 10, life: 0, maxLife: 0.3 });
+            }
+            if (sp.gateDown && sp.gateAngle < 1) {
+                sp.gateAngle = Math.min(1, sp.gateAngle + dt * 5.2);
+            }
+
+            // Draw Independence Palace Gate (Cổng Dinh Độc Lập)
+            // Left & right cream stone pillars
+            ctx.fillStyle = '#e7e5e4';
+            ctx.fillRect(gx - 2, gy - 16, 4, 16);
+            ctx.fillRect(gx + 14, gy - 16, 4, 16);
+            ctx.fillStyle = '#a8a29e';
+            ctx.fillRect(gx - 3, gy - 17, 6, 2);
+            ctx.fillRect(gx + 13, gy - 17, 6, 2);
+            // Iron gate bars (standing vs knocked flat!)
+            ctx.fillStyle = dark ? '#71717a' : '#27272a';
+            if (!sp.gateDown) {
+                ctx.fillRect(gx + 2, gy - 13, 12, 2);
+                ctx.fillRect(gx + 2, gy - 4, 12, 2);
+                for (let bar = 3; bar <= 12; bar += 3) {
+                    ctx.fillRect(gx + bar, gy - 13, 1, 11);
+                }
+            } else {
+                // Knocked down flat to the right!
+                const shift = Math.round(sp.gateAngle * 10);
+                ctx.fillRect(gx + 4 + shift, gy - 3, 13, 2);
+                ctx.fillStyle = '#a1a1aa';
+                ctx.fillRect(gx + 6 + shift, gy - 2, 9, 1);
+            }
+
+            // Draw Tank 390 (Olive green T-54B + waving Liberation flag!)
+            const tx = Math.round(box.rawLeft + sp.localX);
+            const ty = Math.round(getSurfaceY(box, Math.max(8, Math.min(box.width - 8, sp.localX))));
+            // Tracks & moving roadwheels
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(tx - 11, ty - 4, 22, 4);
+            const wheelShift = Math.floor(t * 10) % 2;
+            ctx.fillStyle = '#52525b';
+            for (let wx = -9 + wheelShift; wx <= 8; wx += 4) {
+                ctx.fillRect(tx + wx, ty - 3, 2, 2);
+            }
+            // Hull
+            ctx.fillStyle = '#3f6212';
+            ctx.fillRect(tx - 12, ty - 8, 24, 4);
+            ctx.fillStyle = '#4d7c0f';
+            ctx.fillRect(tx - 10, ty - 9, 20, 2);
+            // Turret + long barrel facing right
+            ctx.fillStyle = '#365314';
+            ctx.fillRect(tx - 5, ty - 12, 11, 4);
+            ctx.fillStyle = '#4d7c0f';
+            ctx.fillRect(tx + 6, ty - 11, 11, 2);
+            // Tiny white "390" hull mark
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(tx - 3, ty - 7, 5, 1);
+            // Waving Liberation Flag (half red, half blue, yellow star!)
+            const wave = Math.sin(t * 14) > 0 ? 1 : 0;
+            ctx.fillStyle = '#d4d4d8';
+            ctx.fillRect(tx - 3, ty - 20, 1, 8);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(tx - 2, ty - 20 + wave, 7, 2);
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(tx - 2, ty - 18 + wave, 7, 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(tx + 1, ty - 19 + wave, 2, 2);
+
+            if (sp.localX > box.width + 20) {
+                w.special = null;
+                w.specialCd = 11 + Math.random() * 6;
+            }
+        }
+        // 2. TẾT NGUYÊN ĐÁN: ĐỘI MÚA LÂN NHẢY MÚA!
+        else if (sp.kind === 'lion_dance') {
+            sp.localX += sp.dir * sp.speed * dt;
+            const lx = Math.round(box.rawLeft + sp.localX);
+            const ly = Math.round(getSurfaceY(box, Math.max(8, Math.min(box.width - 8, sp.localX))));
+            const hop = Math.round(Math.abs(Math.sin(t * 9)) * 4);
+            const d = sp.dir;
+
+            // Body dancer (behind)
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(lx - d * 10 - 5, ly - 10 - Math.round(hop * 0.5), 11, 6);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(lx - d * 10 - 3, ly - 9 - Math.round(hop * 0.5), 7, 2);
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(lx - d * 10 - 3, ly - 4, 2, 4);
+            ctx.fillRect(lx - d * 10 + 1, ly - 4, 2, 4);
+
+            // Lion Head (front, bold red & gold!)
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(lx - 4, ly - 13 - hop, 9, 8);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(lx - 5, ly - 14 - hop, 11, 2); // Gold mane
+            ctx.fillRect(lx + (d > 0 ? 3 : -4), ly - 9 - hop, 2, 3); // Snout
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(lx + (d > 0 ? 1 : -2), ly - 11 - hop, 2, 2); // Big bright eye
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(lx + (d > 0 ? 2 : -2), ly - 11 - hop, 1, 1);
+            // Front dancer legs
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(lx - 2, ly - 5, 2, 5);
+            ctx.fillRect(lx + 1, ly - 5, 2, 5);
+
+            // Festive firecracker sparks behind lion
+            if (Math.random() < dt * 12) {
+                state.shedFlakes.push({
+                    x: lx - d * 12,
+                    y: ly - 6,
+                    vx: -d * (10 + Math.random() * 14),
+                    vy: -10 - Math.random() * 14,
+                    size: CELL,
+                    alpha: 0.9,
+                    life: 0,
+                    maxLife: 0.5
+                });
+            }
+
+            if (sp.localX < -16 || sp.localX > box.width + 16) {
+                w.special = null;
+                w.specialCd = 10 + Math.random() * 6;
+            }
+        }
+        // 3. GIÁNG SINH: XE TUẦN LỘC ÔNG GIÀ NOEL BAY QUA BẦU TRỜI!
+        else if (sp.kind === 'santa_sleigh') {
+            sp.localX += sp.speed * dt;
+            const sx = Math.round(box.rawLeft + sp.localX);
+            const sy = Math.round(9 + Math.sin(t * 4) * 2.5);
+
+            // Reindeer (front right)
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(sx + 10, sy - 3, 7, 4);
+            ctx.fillRect(sx + 15, sy - 6, 3, 4);
+            ctx.fillStyle = '#ef4444'; // Rudolph red nose!
+            ctx.fillRect(sx + 18, sy - 5, 2, 2);
+            ctx.fillStyle = '#d97706'; // Antlers
+            ctx.fillRect(sx + 15, sy - 8, 1, 2);
+            ctx.fillRect(sx + 17, sy - 8, 1, 2);
+            // Harness line
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(sx + 5, sy - 2, 5, 1);
+            // Santa's Red Sleigh
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(sx - 6, sy - 4, 11, 4);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(sx - 7, sy, 13, 1); // Gold runner
+            // Santa hat & beard
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(sx - 2, sy - 8, 4, 4);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(sx + 1, sy - 7, 2, 2);
+
+            if (Math.random() < dt * 16) {
+                state.shedFlakes.push({
+                    x: sx - 8,
+                    y: sy,
+                    vx: -8 - Math.random() * 8,
+                    vy: 6 + Math.random() * 10,
+                    size: CELL,
+                    alpha: 0.85,
+                    life: 0,
+                    maxLife: 0.7
+                });
+            }
+
+            if (sp.localX > box.width + 26) {
+                w.special = null;
+                w.specialCd = 14 + Math.random() * 8;
+            }
+        }
+        // 4. TRUNG THU: ĐÈN TRỜI BAY LÊN DƯỚI TRĂNG RẰM
+        else if (sp.kind === 'sky_lanterns') {
+            sp.lanterns.forEach(lt => {
+                lt.y -= lt.vy * dt;
+                const lx = Math.round(lt.x + Math.sin(t * 2.5 + lt.phase) * 4);
+                const ly = Math.round(lt.y);
+                if (ly > -8 && ly < HEADER_H + 4) {
+                    ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+                    ctx.fillRect(lx - 4, ly - 5, 8, 9);
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(lx - 2, ly - 4, 4, 5);
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(lx - 1, ly - 2, 2, 3);
+                }
+            });
+            if (sp.age >= sp.maxAge) {
+                w.special = null;
+                w.specialCd = 9 + Math.random() * 5;
+            }
+        }
+        // 5. SINH NHẬT VNBUSARCHIVE (06/01): BÁNH KEM & PHÁO GIẤY!
+        else if (sp.kind === 'birthday_cake') {
+            const cx = Math.round(box.rawLeft + sp.localX);
+            const cy = Math.round(getSurfaceY(box, sp.localX));
+
+            // 2-tier cake
+            ctx.fillStyle = '#f4f4f5';
+            ctx.fillRect(cx - 7, cy - 6, 14, 6);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillRect(cx - 7, cy - 6, 14, 2);
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(cx - 5, cy - 10, 10, 4);
+            ctx.fillStyle = '#ec4899';
+            ctx.fillRect(cx - 5, cy - 10, 10, 1);
+            // Candles
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(cx - 3, cy - 13, 2, 3);
+            ctx.fillRect(cx + 1, cy - 13, 2, 3);
+            if (!sp.blown) {
+                const fl = Math.sin(t * 20) > 0 ? '#facc15' : '#fb923c';
+                ctx.fillStyle = fl;
+                ctx.fillRect(cx - 3, cy - 15, 2, 2);
+                ctx.fillRect(cx + 1, cy - 15, 2, 2);
+            }
+
+            if (!sp.blown && sp.age >= 2.8) {
+                sp.blown = true;
+                for (let k = 0; k < 16; k++) {
+                    state.shedFlakes.push({
+                        x: cx,
+                        y: cy - 12,
+                        vx: (Math.random() - 0.5) * 60,
+                        vy: -18 - Math.random() * 28,
+                        size: CELL,
+                        alpha: 1,
+                        life: 0,
+                        maxLife: 0.9
+                    });
+                }
+                w.npcs.forEach(n => {
+                    if (n.boxId === box.id) {
+                        n.hop = 1.2;
+                        n.emote = 'heart';
+                        n.emoteTimer = 2.0;
+                    }
+                });
+            }
+
+            if (sp.age >= sp.maxAge) {
+                w.special = null;
+                w.specialCd = 10 + Math.random() * 5;
+            }
+        }
+        // 6. HALLOWEEN: BÓNG MA PIXEL & DƠI BAY TRÊU NPC!
+        else if (sp.kind === 'ghost_bats') {
+            sp.localX += sp.dir * sp.speed * dt;
+            const gx = Math.round(box.rawLeft + sp.localX);
+            const gy = Math.round(13 + Math.sin(t * 6) * 3);
+
+            // Translucent cute pixel ghost
+            ctx.fillStyle = 'rgba(250, 250, 250, 0.85)';
+            ctx.fillRect(gx - 4, gy - 6, 8, 8);
+            ctx.fillRect(gx - 3, gy - 8, 6, 2);
+            // Wavy hem
+            const hem = Math.floor(t * 8) % 2;
+            ctx.fillRect(gx - 4 + hem, gy + 2, 2, 2);
+            ctx.fillRect(gx - 1, gy + 2, 2, 2);
+            ctx.fillRect(gx + 2 - hem, gy + 2, 2, 2);
+            // Spooky eyes
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(gx - 2, gy - 4, 2, 2);
+            ctx.fillRect(gx + 1, gy - 4, 2, 2);
+
+            // Tiny flapping bat trailing behind
+            const bx = gx - sp.dir * 13;
+            const by = gy - 4;
+            const wing = Math.sin(t * 18) > 0 ? -2 : 1;
+            ctx.fillStyle = dark ? '#a1a1aa' : '#18181b';
+            ctx.fillRect(bx - 1, by, 2, 2);
+            ctx.fillRect(bx - 4, by + wing, 3, 1);
+            ctx.fillRect(bx + 1, by + wing, 3, 1);
+
+            if (!sp.scared && Math.abs(sp.localX - box.width * 0.5) < 16) {
+                sp.scared = true;
+                w.npcs.forEach(n => {
+                    if (n.boxId === box.id) {
+                        n.hop = 1.0;
+                        n.emote = 'heart';
+                        n.emoteTimer = 1.2;
+                    }
+                });
+                w.flashes.push({ x: gx, y: gy, life: 0, maxLife: 0.28 });
+            }
+
+            if (sp.localX < -18 || sp.localX > box.width + 18) {
+                w.special = null;
+                w.specialCd = 10 + Math.random() * 6;
+            }
+        }
+        // 7. VALENTINE & 8/3-20/10: MƯA TRÁI TIM & CÁNH HOA!
+        else if (sp.kind === 'petal_fountain') {
+            if (Math.random() < dt * 8) {
+                const cx = box.rawLeft + box.width * (0.25 + Math.random() * 0.5);
+                w.hearts.push({
+                    x: cx,
+                    y: HEADER_H - 6,
+                    vy: -14 - Math.random() * 10,
+                    life: 0,
+                    maxLife: 1.5
+                });
+            }
+            if (sp.age >= sp.maxAge) {
+                w.special = null;
+                w.specialCd = 9 + Math.random() * 5;
+            }
+        }
+    }
+
     function resetVisualParticles() {
         state.flakes = [];
         state.shedFlakes = [];
@@ -1874,6 +2326,8 @@
         state.world.flashes = [];
         state.world.hearts = [];
         state.world.fireworks = [];
+        state.world.special = null;
+        state.world.specialCd = 1.5;
         state.world.npcs.forEach(n => { n.interactCd = 0; n.emote = null; n.emoteTimer = 0; });
     }
 
