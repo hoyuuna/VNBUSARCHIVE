@@ -2082,62 +2082,122 @@
                 w.specialCd = 11 + Math.random() * 6;
             }
         }
-        // 2. TẾT NGUYÊN ĐÁN: ĐỘI MÚA LÂN NHẢY MÚA!
+        // 2. TẾT NGUYÊN ĐÁN: ĐỘI MÚA LÂN (Đầu lân sừng vàng, lông trắng, há miệng + thân lụa nối liền 2 vũ công)
         else if (sp.kind === 'lion_dance') {
             sp.localX += sp.dir * sp.speed * dt;
             const lx = Math.round(box.rawLeft + sp.localX);
             const ly = Math.round(getSurfaceY(box, Math.max(8, Math.min(box.width - 8, sp.localX))));
-            const hop = Math.round(Math.abs(Math.sin(t * 9)) * 4);
+            const bounce = Math.sin(t * 9);
+            const hop = Math.round(Math.abs(bounce) * 3.5);
+            const rearHop = Math.round(Math.abs(Math.sin(t * 9 - 0.9)) * 2.5);
+            const mouthOpen = Math.sin(t * 14) > 0.2 ? 1 : 0;
             const d = sp.dir;
 
-            // Body dancer (behind)
+            // Rear dancer legs (animated stepping)
+            const rearX = lx - d * 13;
+            const stepR = Math.sin(t * 11) > 0 ? 1 : -1;
+            ctx.fillStyle = '#facc15'; // Gold martial pants
+            ctx.fillRect(rearX - 2 + stepR, ly - 4, 2, 4);
+            ctx.fillRect(rearX + 1 - stepR, ly - 4, 2, 4);
+
+            // Flowing red & gold embroidered silk body connecting head to rear dancer
+            const bodyLeft = d > 0 ? rearX - 4 : lx + 2;
+            const bodyY = ly - 10 - Math.round((hop + rearHop) * 0.45);
+            ctx.fillStyle = '#b91c1c';
+            ctx.fillRect(bodyLeft, bodyY, 15, 6);
             ctx.fillStyle = '#dc2626';
-            ctx.fillRect(lx - d * 10 - 5, ly - 10 - Math.round(hop * 0.5), 11, 6);
+            ctx.fillRect(bodyLeft + 1, bodyY, 13, 4);
+            // Gold scale/stripe embroidery on silk cape
             ctx.fillStyle = '#facc15';
-            ctx.fillRect(lx - d * 10 - 3, ly - 9 - Math.round(hop * 0.5), 7, 2);
-            ctx.fillStyle = '#18181b';
-            ctx.fillRect(lx - d * 10 - 3, ly - 4, 2, 4);
-            ctx.fillRect(lx - d * 10 + 1, ly - 4, 2, 4);
+            ctx.fillRect(bodyLeft + 3, bodyY + 1, 2, 2);
+            ctx.fillRect(bodyLeft + 7, bodyY + 1, 2, 2);
+            ctx.fillRect(bodyLeft + 11, bodyY + 1, 2, 2);
+            // Fluffy white fur hem along bottom of body
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(bodyLeft, bodyY + 5, 15, 1);
+            // Little wagging lion tail at the back
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(rearX - d * 6, bodyY + 1 + (stepR > 0 ? 0 : 1), 3, 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(rearX - d * 7, bodyY + (stepR > 0 ? 0 : 1), 2, 2);
 
-            // Lion Head (front, bold red & gold!)
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(lx - 4, ly - 13 - hop, 9, 8);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(lx - 5, ly - 14 - hop, 11, 2); // Gold mane
-            ctx.fillRect(lx + (d > 0 ? 3 : -4), ly - 9 - hop, 2, 3); // Snout
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(lx + (d > 0 ? 1 : -2), ly - 11 - hop, 2, 2); // Big bright eye
-            ctx.fillStyle = '#09090b';
-            ctx.fillRect(lx + (d > 0 ? 2 : -2), ly - 11 - hop, 1, 1);
             // Front dancer legs
-            ctx.fillStyle = '#18181b';
-            ctx.fillRect(lx - 2, ly - 5, 2, 5);
-            ctx.fillRect(lx + 1, ly - 5, 2, 5);
+            const stepF = -stepR;
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(lx - 2 + stepF, ly - 4, 2, 4);
+            ctx.fillRect(lx + 1 - stepF, ly - 4, 2, 4);
 
-            // Festive firecracker sparks behind lion
-            if (Math.random() < dt * 12) {
+            // Iconic Vietnamese Lion Head (Đầu Lân)
+            const hy = ly - 15 - hop;
+            // Golden horn (sừng lân) on top
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(lx + (d > 0 ? 1 : -2), hy - 2, 2, 2);
+            // White fluffy mane & crown ruff
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(lx - 5, hy, 10, 9);
+            // Crimson face
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(lx - 4, hy + 1, 8, 7);
+            // Gold forehead ornament
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(lx + (d > 0 ? 1 : -3), hy + 1, 2, 2);
+            // Big expressive blinking eye
+            const eyeX = lx + (d > 0 ? 1 : -3);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(eyeX, hy + 3, 3, 2);
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(eyeX + (d > 0 ? 1 : 0), hy + 3, 2, 2);
+            // Flapping ear on back of head
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(lx - d * 5, hy + 1 + mouthOpen, 2, 3);
+            // White fur beard + animated clapping mouth (no duck beak!)
+            ctx.fillStyle = '#fafafa';
+            ctx.fillRect(lx - 4, hy + 7 + mouthOpen, 8, 2);
+            if (mouthOpen) {
+                ctx.fillStyle = '#7f1d1d';
+                ctx.fillRect(lx + (d > 0 ? 1 : -4), hy + 6, 3, 2);
+            }
+
+            // Festive firecracker sparks behind tail
+            if (Math.random() < dt * 10) {
                 state.shedFlakes.push({
-                    x: lx - d * 12,
-                    y: ly - 6,
-                    vx: -d * (10 + Math.random() * 14),
-                    vy: -10 - Math.random() * 14,
+                    x: rearX - d * 7,
+                    y: ly - 7,
+                    vx: -d * (14 + Math.random() * 14),
+                    vy: -6 - Math.random() * 10,
                     size: CELL,
                     alpha: 0.9,
                     life: 0,
-                    maxLife: 0.5
+                    maxLife: 0.45
                 });
             }
 
-            if (sp.localX < -16 || sp.localX > box.width + 16) {
+            if (sp.localX < -20 || sp.localX > box.width + 20) {
                 w.special = null;
                 w.specialCd = 10 + Math.random() * 6;
             }
         }
-        // 3. GIÁNG SINH: XE TUẦN LỘC ÔNG GIÀ NOEL BAY QUA BẦU TRỜI!
+        // 3. GIÁNG SINH: XE TUẦN LỘC ÔNG GIÀ NOEL BAY QUA BẦU TRỜI (vệt bụi sao ngang mượt mà!)
         else if (sp.kind === 'santa_sleigh') {
             sp.localX += sp.speed * dt;
             const sx = Math.round(box.rawLeft + sp.localX);
-            const sy = Math.round(9 + Math.sin(t * 4) * 2.5);
+            const sy = Math.round(9 + Math.sin(t * 3.5) * 1.5);
+
+            // Crisp horizontal magic stardust trail directly behind the sleigh runners
+            const trailColors = ['#fde047', '#ffffff', '#facc15', '#e4e4e7'];
+            for (let ti = 1; ti <= 11; ti++) {
+                const tx = sx - 7 - ti * 4;
+                if (tx < box.rawLeft - 4) break;
+                const alpha = Math.max(0.08, 1 - ti / 12);
+                const jitterY = ((ti * 7 + Math.floor(t * 10)) % 3) - 1;
+                ctx.fillStyle = trailColors[ti % trailColors.length];
+                ctx.globalAlpha = alpha * 0.85;
+                ctx.fillRect(tx, sy - 1 + jitterY, ti < 4 ? 3 : 2, 1);
+                if (ti % 3 === 0) {
+                    ctx.fillRect(tx + 1, sy - 3 + (jitterY > 0 ? 1 : 0), 1, 1);
+                }
+            }
+            ctx.globalAlpha = 1;
 
             // Reindeer (front right)
             ctx.fillStyle = '#92400e';
@@ -2162,20 +2222,7 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(sx + 1, sy - 7, 2, 2);
 
-            if (Math.random() < dt * 16) {
-                state.shedFlakes.push({
-                    x: sx - 8,
-                    y: sy,
-                    vx: -8 - Math.random() * 8,
-                    vy: 6 + Math.random() * 10,
-                    size: CELL,
-                    alpha: 0.85,
-                    life: 0,
-                    maxLife: 0.7
-                });
-            }
-
-            if (sp.localX > box.width + 26) {
+            if (sp.localX > box.width + 54) {
                 w.special = null;
                 w.specialCd = 14 + Math.random() * 8;
             }
