@@ -171,7 +171,16 @@ export async function onRequestPost(context) {
             if (isSpecialRoute(h.route)) return true;
             return false;
         };
-        const isSameRoute = (r1, r2) => (r1 || '').trim().toLowerCase() === (r2 || '').trim().toLowerCase();
+        const isSameRoute = (r1, r2) => {
+            const s1 = String(r1 || '').trim().toLowerCase();
+            const s2 = String(r2 || '').trim().toLowerCase();
+            if (!s1 || !s2) return s1 === s2;
+            if (s1 === s2) return true;
+            const p1 = s1.includes(' - ') ? s1.split(' - ').slice(1).join(' - ').trim() : '';
+            const p2 = s2.includes(' - ') ? s2.split(' - ').slice(1).join(' - ').trim() : '';
+            if (p1 && p2 && p1 !== p2) return false;
+            return s1.split(' - ')[0].trim() === s2.split(' - ')[0].trim();
+        };
 
         if (isFinalApprove) {
             const isInterior = (location || '').trim() === 'Chụp trong xe';
@@ -240,9 +249,13 @@ export async function onRequestPost(context) {
                 return jsonRes({ error: 'Ngày chụp ảnh không hợp lệ.' }, 400);
             }
 
+            const isCoachType = type === 'coach';
+            const rawRouteStr = String(route || '').trim();
+            const cleanRouteNo = (!isCoachType && rawRouteStr.includes(' - ')) ? rawRouteStr.split(' - ')[0].trim() : rawRouteStr;
+
             let borrowedRouteToAssign = null;
-            if (route) {
-                const safeRoutePrefix = String(route).replace(/[\\%_]/g, '\\$&');
+            if (!isCoachType && cleanRouteNo) {
+                const safeRoutePrefix = String(cleanRouteNo).replace(/[\\%_]/g, '\\$&');
                 const { data: rtInfo } = await sbAdmin.from('route_info')
                     .select('route_name, metadata')
                     .like('route_name', `${safeRoutePrefix} - %`);
@@ -272,7 +285,7 @@ export async function onRequestPost(context) {
                 status: 'approved',
                 operator: op,
                 type: type,
-                route_no: route,
+                route_no: cleanRouteNo,
                 review_progress: newProgress,
                 reviewer_count: newReviewerCount,
                 needs_third: needsThird,
@@ -289,7 +302,8 @@ export async function onRequestPost(context) {
                 return jsonRes({ error: 'Lỗi lưu trạng thái duyệt cuối cùng.' }, 500);
             }
 
-            if (!isSpecialRoute(route) && !isStoppedRoute(route)) {
+            const historyRouteVal = borrowedRouteToAssign || cleanRouteNo;
+            if (!isSpecialRoute(cleanRouteNo) && !isStoppedRoute(cleanRouteNo)) {
                 // Xác định hồ sơ chính nếu biển số này đã được gộp vào xe khác ([MERGED_INTO:...] hoặc vehicle_history.plate)
                 let historyPlate = plate;
                 const { data: vehMeta } = await sbAdmin.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
@@ -349,19 +363,19 @@ export async function onRequestPost(context) {
                 if (H_cov) {
                     const hCovDateStr = H_cov.effective_date ? new Date(H_cov.effective_date).toISOString().split('T')[0] : '';
                     if (hCovDateStr === takenDateString) {
-                        if (isSameRoute(H_cov.route, route)) {
+                        if (isSameRoute(H_cov.route, historyRouteVal)) {
                             if (op && H_cov.operator !== op) {
                                 await sbAdmin.from('vehicle_history').update({ operator: op }).eq('id', H_cov.id);
                             }
                             needInsert = false;
                         } else {
-                            await sbAdmin.from('vehicle_history').update({ route: route, operator: op }).eq('id', H_cov.id);
+                            await sbAdmin.from('vehicle_history').update({ route: historyRouteVal, operator: op }).eq('id', H_cov.id);
                             needInsert = false;
                         }
                     } else {
                         // hCovDateStr < takenDateString
                         // Trùng khớp với số tuyến của mốc cũ hơn gần nhất
-                        if (isSameRoute(H_cov.route, route)) {
+                        if (isSameRoute(H_cov.route, historyRouteVal)) {
                             // Gộp vào số tuyến giống y hệt đó cũ hơn -> KHÔNG tạo mới
                             needInsert = false;
                         } else {
@@ -373,7 +387,7 @@ export async function onRequestPost(context) {
                     // takenDateObj cũ hơn TẤT CẢ các mốc lịch sử đang có
                     if (currentHistory.length > 0) {
                         const H_oldest = currentHistory[0];
-                        if (isSameRoute(H_oldest.route, route)) {
+                        if (isSameRoute(H_oldest.route, historyRouteVal)) {
                             // Mở rộng mốc cũ nhất về quá khứ (vì cùng tuyến)
                             await sbAdmin.from('vehicle_history').update({
                                 effective_date: takenDateString,
@@ -392,7 +406,7 @@ export async function onRequestPost(context) {
                 if (needInsert) {
                     const { count } = await sbAdmin.from('vehicle_history').select('*', { count: 'exact', head: true }).eq('license_plate', historyPlate);
                     const insertHist = {
-                        license_plate: historyPlate, operator: op, route: route,
+                        license_plate: historyPlate, operator: op, route: historyRouteVal,
                         display_order: count || 0,
                         effective_date: takenDateString
                     };

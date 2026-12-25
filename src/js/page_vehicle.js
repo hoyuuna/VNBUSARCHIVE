@@ -94,7 +94,16 @@ Object.assign(window.app, {
                             if (isSpecialRoute(h.route)) return true;
                             return false;
                         };
-                        const isSameRoute = (r1, r2) => (r1 || '').trim().toLowerCase() === (r2 || '').trim().toLowerCase();
+                        const isSameRoute = (r1, r2) => {
+                            const s1 = (r1 || '').trim().toLowerCase();
+                            const s2 = (r2 || '').trim().toLowerCase();
+                            if (!s1 || !s2) return s1 === s2;
+                            if (s1 === s2) return true;
+                            const p1 = s1.includes(' - ') ? s1.split(' - ').slice(1).join(' - ').trim() : '';
+                            const p2 = s2.includes(' - ') ? s2.split(' - ').slice(1).join(' - ').trim() : '';
+                            if (p1 && p2 && p1 !== p2) return false;
+                            return s1.split(' - ')[0].trim() === s2.split(' - ')[0].trim();
+                        };
 
                         // Không tự ý xóa mốc lịch sử khi chưa có ảnh tương ứng
 

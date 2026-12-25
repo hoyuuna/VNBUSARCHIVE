@@ -2361,9 +2361,15 @@ Object.assign(window.app, {
                         let safeOp = app.utils.cleanText(h.operator);
                         if ((h.route || '').trim() === 'Dừng hoạt động') safeOp = '';
                         const rawRoute = (h.route || '').trim();
-                        const safeRoute = app.utils.cleanText(rawRoute || '-');
                         const specialList = (app.route && Array.isArray(app.route.specialRoutes)) ? app.route.specialRoutes : ['Dừng hoạt động'];
                         const baseRouteNo = rawRoute.includes(' - ') ? rawRoute.split(' - ')[0].trim() : rawRoute;
+                        const routeProvPart = rawRoute.includes(' - ') ? rawRoute.split(' - ').slice(1).join(' - ').trim() : '';
+                        const plateProvForDisplay = (displayPlate && app.utils && app.utils.getProvinceFromPlate) ? app.utils.getProvinceFromPlate(displayPlate) : '';
+                        // Chỉ giữ đuôi "- Tỉnh" trong bảng lịch sử nếu là xe mượn khác tỉnh với biển số
+                        const cleanDisplayRoute = (routeProvPart && plateProvForDisplay && routeProvPart.toLowerCase() === plateProvForDisplay.toLowerCase())
+                            ? baseRouteNo
+                            : (rawRoute || '-');
+                        const safeRoute = app.utils.cleanText(cleanDisplayRoute);
                         const canLinkRoute = Boolean(
                             rawRoute &&
                             rawRoute !== '-' &&
@@ -2376,10 +2382,9 @@ Object.assign(window.app, {
                         let routeHtml = safeRoute;
                         if (canLinkRoute) {
                             let rNo = baseRouteNo;
-                            let rProv = rawRoute.includes(' - ') ? rawRoute.split(' - ').slice(1).join(' - ').trim() : '';
-                            if (!rProv && displayPlate && app.utils && app.utils.getProvinceFromPlate) {
-                                const pFromPlate = app.utils.getProvinceFromPlate(displayPlate);
-                                if (pFromPlate && pFromPlate !== 'Không xác định' && pFromPlate !== 'Biển tạm') rProv = pFromPlate;
+                            let rProv = routeProvPart;
+                            if (!rProv && plateProvForDisplay && plateProvForDisplay !== 'Không xác định' && plateProvForDisplay !== 'Biển tạm') {
+                                rProv = plateProvForDisplay;
                             }
                             const routeUrl = rProv
                                 ? `/route/${encodeURIComponent(rProv)}/${encodeURIComponent(rNo)}`

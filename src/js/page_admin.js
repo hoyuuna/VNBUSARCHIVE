@@ -4957,7 +4957,10 @@ app.admin.fetchManagerData('denied');
                                 const { data: oldP } = await window.sb.from('photos').select('license_plate, operator, route_no, taken_at').eq('id', req.new_data.photo_id).single();
                                 const isCoach = type === 'coach';
                                 const finalRouteNo = (!isCoach && route && route.includes(' - ')) ? route.split(' - ')[0].trim() : route;
-                                const finalBorrowed = (!isCoach && route && route.includes(' - ')) ? route : (!isCoach ? (req.new_data?.borrowed_route || null) : null);
+                                const routeProv = (!isCoach && route && route.includes(' - ')) ? route.split(' - ').slice(1).join(' - ').trim() : '';
+                                const plateProv = (plate && app.utils && app.utils.getProvinceFromPlate) ? app.utils.getProvinceFromPlate(plate) : '';
+                                const isDifferentProv = Boolean(routeProv && plateProv && plateProv !== 'Không xác định' && plateProv !== 'Biển tạm' && routeProv.toLowerCase() !== plateProv.toLowerCase());
+                                const finalBorrowed = (!isCoach && isDifferentProv) ? route : null;
                                 let updateObj = {
                                     license_plate: plate,
                                     note: note,
@@ -5331,11 +5334,21 @@ app.admin.fetchManagerData('denied');
                                     }
                                     let ed = parsedDate || null;
                                     if (ed && ed.length > 10) ed = ed.substring(0, 10);
+                                    const rawHRoute = (document.getElementById(`req-h-route-${id}-${i}`)?.dataset?.routeName || document.getElementById(`req-h-route-${id}-${i}`).value || '').trim();
+                                    const hPlate = document.getElementById(`req-h-plate-${id}-${i}`).value || req.license_plate || '';
+                                    const hProv = (hPlate && app.utils && app.utils.getProvinceFromPlate) ? app.utils.getProvinceFromPlate(hPlate) : '';
+                                    let normalizedHRoute = rawHRoute;
+                                    if (rawHRoute.includes(' - ')) {
+                                        const rProv = rawHRoute.split(' - ').slice(1).join(' - ').trim();
+                                        if (hProv && rProv.toLowerCase() === hProv.toLowerCase()) {
+                                            normalizedHRoute = rawHRoute.split(' - ')[0].trim();
+                                        }
+                                    }
                                     newItems.push({
                                         license_plate: req.license_plate,
                                         plate: document.getElementById(`req-h-plate-${id}-${i}`).value || null,
                                         operator: document.getElementById(`req-h-op-${id}-${i}`).value,
-                                        route: (document.getElementById(`req-h-route-${id}-${i}`)?.dataset?.routeName || document.getElementById(`req-h-route-${id}-${i}`).value),
+                                        route: normalizedHRoute,
                                         note: document.getElementById(`req-h-note-${id}-${i}`).value,
                                         effective_date: ed,
                                         display_order: i
