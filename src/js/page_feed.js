@@ -2365,10 +2365,10 @@ Object.assign(window.app, {
                         const baseRouteNo = rawRoute.includes(' - ') ? rawRoute.split(' - ')[0].trim() : rawRoute;
                         const routeProvPart = rawRoute.includes(' - ') ? rawRoute.split(' - ').slice(1).join(' - ').trim() : '';
                         const plateProvForDisplay = (displayPlate && app.utils && app.utils.getProvinceFromPlate) ? app.utils.getProvinceFromPlate(displayPlate) : '';
-                        // Chỉ giữ đuôi "- Tỉnh" trong bảng lịch sử nếu là xe mượn khác tỉnh với biển số
-                        const cleanDisplayRoute = (routeProvPart && plateProvForDisplay && routeProvPart.toLowerCase() === plateProvForDisplay.toLowerCase())
-                            ? baseRouteNo
-                            : (rawRoute || '-');
+                        // Không bao giờ hiển thị đuôi "- Tỉnh/TP" cho xe buýt (kể cả xe mượn khác tỉnh); chỉ giữ ngầm để tạo link phân biệt
+                        const provList = (app.utils && Array.isArray(app.utils.PROVINCE_LIST)) ? app.utils.PROVINCE_LIST : [];
+                        const isProvSuffix = Boolean(routeProvPart && (provList.length === 0 || provList.some(p => p.toLowerCase() === routeProvPart.toLowerCase())));
+                        const cleanDisplayRoute = (isProvSuffix && baseRouteNo) ? baseRouteNo : (rawRoute || '-');
                         const safeRoute = app.utils.cleanText(cleanDisplayRoute);
                         const canLinkRoute = Boolean(
                             rawRoute &&
