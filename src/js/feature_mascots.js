@@ -108,10 +108,24 @@
             <svg viewBox="0 0 64 24" width="128" height="48" shape-rendering="crispEdges" aria-hidden="true" class="mx-auto mb-3 block select-none opacity-95 overflow-visible">
                 <!-- Subtle ground line -->
                 <rect x="4" y="22" width="56" height="1" fill="var(--border)"/>
-                <!-- Tiny Bus Stop Sign (right) -->
-                <rect x="52" y="8" width="1" height="14" fill="var(--muted-foreground)"/>
-                <rect x="49" y="5" width="7" height="5" fill="var(--card)" stroke="var(--muted-foreground)" stroke-width="1"/>
-                <rect x="51" y="7" width="3" height="1" fill="var(--foreground)"/>
+                <!-- Hanoi Blue Side-Mounted "LỘ TRÌNH" Bus Stop Sign (right) -->
+                <rect x="46" y="4" width="2" height="18" fill="#71717a"/>
+                <rect x="46" y="4" width="1" height="18" fill="#a1a1aa"/>
+                <!-- 2 Mounting Brackets -->
+                <rect x="48" y="6" width="1" height="2" fill="#52525b"/>
+                <rect x="48" y="12" width="1" height="2" fill="#52525b"/>
+                <!-- Cobalt-Blue Rectangular Board -->
+                <rect x="49" y="4" width="10" height="11" fill="#1e3a8a"/>
+                <rect x="50" y="5" width="8" height="9" fill="#1d4ed8"/>
+                <!-- "LỘ TRÌNH" White Header Bar -->
+                <rect x="52" y="6" width="4" height="1" fill="#ffffff"/>
+                <!-- 3 Route Rows (white circle dot + white route line) -->
+                <rect x="51" y="8" width="1" height="1" fill="#ffffff"/>
+                <rect x="53" y="8" width="4" height="1" fill="#dbeafe"/>
+                <rect x="51" y="10" width="1" height="1" fill="#ffffff"/>
+                <rect x="53" y="10" width="4" height="1" fill="#dbeafe"/>
+                <rect x="51" y="12" width="1" height="1" fill="#ffffff"/>
+                <rect x="53" y="12" width="3" height="1" fill="#dbeafe"/>
                 <!-- NPC 1: Spotter (left, facing right, wearing chest camera) -->
                 <g class="vnb-m-bob-a">
                     <rect x="17" y="10" width="3" height="1" fill="#ef4444"/>
@@ -327,15 +341,30 @@
 
     function drawBusStopSign(ctx, x, pal) {
         const baseY = footerState.height - 2;
-        ctx.fillStyle = pal.signRim;
-        ctx.fillRect(Math.round(x), baseY - 14, 2, 14);
-        ctx.fillStyle = pal.signBg;
-        ctx.fillRect(Math.round(x - 4), baseY - 19, 10, 7);
-        ctx.strokeStyle = pal.signRim;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(Math.round(x - 3.5), baseY - 18.5, 9, 6);
-        ctx.fillStyle = pal.ink;
-        ctx.fillRect(Math.round(x - 1), baseY - 16, 4, 2);
+        const px = Math.round(x - 6);
+        // Thick metallic grey pole on the left
+        ctx.fillStyle = '#71717a';
+        ctx.fillRect(px, baseY - 19, 3, 19);
+        ctx.fillStyle = '#a1a1aa';
+        ctx.fillRect(px, baseY - 19, 1, 19);
+        // 2 side mounting brackets
+        ctx.fillStyle = '#52525b';
+        ctx.fillRect(px + 3, baseY - 17, 2, 2);
+        ctx.fillRect(px + 3, baseY - 10, 2, 2);
+        // Iconic Hanoi cobalt-blue rectangular "LỘ TRÌNH" board
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(px + 5, baseY - 19, 12, 13);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(px + 6, baseY - 18, 10, 11);
+        // White "LỘ TRÌNH" header + 3 route rows (white circle dot + itinerary line)
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 8, baseY - 17, 6, 1);
+        [baseY - 15, baseY - 12, baseY - 9].forEach((ry, idx) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(px + 7, ry, 1, 1);
+            ctx.fillStyle = '#dbeafe';
+            ctx.fillRect(px + 9, ry, idx === 2 ? 5 : 6, 1);
+        });
     }
 
     function stepFooter(now) {

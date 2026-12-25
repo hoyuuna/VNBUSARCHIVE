@@ -960,12 +960,22 @@
                 this._px(ctx, ox, oy, u, 2.4, -0.3, 0.5, 0.6, '#facc15');
                 this._px(ctx, ox, oy, u, 4.1, -0.3, 0.5, 0.6, '#facc15');
             } else if (id === 'bus_stop') {
-                const ox = cx - 2 * u, oy = groundY - 11 * u;
-                this._px(ctx, ox, oy, u, 1.6, 2.8, 0.8, 8.2, '#71717a');
-                this._px(ctx, ox, oy, u, 0.6, 10.4, 2.8, 0.6, '#52525b');
-                this._px(ctx, ox, oy, u, 0.2, 0.2, 3.6, 2.8, '#2563eb');
-                this._px(ctx, ox, oy, u, 0.7, 0.7, 2.6, 1.8, '#fafafa');
-                this._px(ctx, ox, oy, u, 1.1, 1.1, 1.8, 1, '#18181b');
+                const ox = cx - 3 * u, oy = groundY - 11 * u;
+                // Thick grey pole on left + highlight
+                this._px(ctx, ox, oy, u, 0.4, 0.4, 1.1, 10.6, '#71717a');
+                this._px(ctx, ox, oy, u, 0.4, 0.4, 0.35, 10.6, '#a1a1aa');
+                // 2 side mounting brackets
+                this._px(ctx, ox, oy, u, 1.5, 1.4, 0.6, 0.8, '#52525b');
+                this._px(ctx, ox, oy, u, 1.5, 4.6, 0.6, 0.8, '#52525b');
+                // Iconic Hanoi cobalt-blue rectangular "LỘ TRÌNH" board
+                this._px(ctx, ox, oy, u, 2.0, 0.4, 4.8, 5.8, '#1e3a8a');
+                this._px(ctx, ox, oy, u, 2.3, 0.7, 4.2, 5.2, '#1d4ed8');
+                // White "LỘ TRÌNH" header + 3 route rows
+                this._px(ctx, ox, oy, u, 3.2, 1.2, 2.4, 0.45, '#ffffff');
+                [2.2, 3.4, 4.6].forEach((ry, idx) => {
+                    this._px(ctx, ox, oy, u, 2.7, ry, 0.55, 0.55, '#ffffff');
+                    this._px(ctx, ox, oy, u, 3.5, ry + 0.08, idx === 2 ? 2.1 : 2.6, 0.38, '#dbeafe');
+                });
             } else if (id === 'lamp') {
                 const ox = cx - 2 * u, oy = groundY - 12 * u;
                 this._px(ctx, ox, oy, u, 1.6, 1.5, 0.7, 10.5, '#52525b');
