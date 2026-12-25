@@ -3,7 +3,7 @@
  * [SEASONAL FEATURE: VIETNAMESE HOLIDAYS HEADER PIXEL WORLD]
  * ============================================================================
  * Tự động kích hoạt theo lịch Việt Nam (UTC+7):
- *   - 'xmas'      : Tháng 12 (01/12 – 31/12) + Easter egg cặp đôi (24/12 – 31/12)
+ *   - 'xmas'      : Giáng sinh (01/12 – 25/12) + Easter egg cặp đôi (24/12 – 25/12)
  *   - 'birthday'  : Sinh nhật VNBUSARCHIVE (06/01)
  *   - 'tet'       : Tết Nguyên Đán (23 tháng Chạp – Mùng 7 Tết Âm lịch)
  *   - 'valentine' : Valentine (14/02 — tự nhường nếu trùng Tết Nguyên Đán)
@@ -65,8 +65,8 @@
         const d = vn.getUTCDate();
         const todayUtc = Date.UTC(y, m - 1, d);
 
-        // 1. December (Christmas)
-        if (m === 12) return 'xmas';
+        // 1. December (Christmas: 01/12 -> hết 25/12)
+        if (m === 12 && d <= 25) return 'xmas';
 
         // 2. Sinh nhật VNBUSARCHIVE (06/01)
         if (m === 1 && d === 6) return 'birthday';
@@ -122,7 +122,8 @@
         if (_previewSeason === 'xmas_love' || _forceLovePreview) return true;
         if (_previewSeason && _previewSeason !== 'xmas') return false;
         const vn = getVnDate();
-        return vn.getUTCMonth() === 11 && vn.getUTCDate() >= 24;
+        const day = vn.getUTCDate();
+        return vn.getUTCMonth() === 11 && day >= 24 && day <= 25;
     }
 
     const STORAGE_KEY = 'vnb_xmas_snow_off';
