@@ -727,6 +727,11 @@ input.sr-only.peer[type="checkbox"]:checked + div.rounded-full[class*="peer-chec
     backdrop-filter: blur(4px) !important;
     padding: 0 !important; margin: 0 !important; border: none !important;
 }
+#preview-footer-bar.wm-retro-bar {
+    background: #000000 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
 
 /* 13. Settings & Newsboard */
 #newsboard-content .border-gray-200\/50, #settings-content .border-gray-200\/50, #achievement-content .border-gray-200\/50,

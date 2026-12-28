@@ -3154,19 +3154,22 @@ cleanupState: () => {
                                         }
                                     });
                                 }
-                                const barScale = (pos && typeof pos.barScale === 'number') ? pos.barScale : 1.0;
-                                const barHeight = height * 0.0576 * barScale;
+                                const isRetro = (app.utils && app.utils.isRetroWatermarkEnabled) ? app.utils.isRetroWatermarkEnabled(pos) : false;
+                                const barScale = isRetro ? 1.0 : ((pos && typeof pos.barScale === 'number') ? pos.barScale : 1.0);
+                                const barHeight = isRetro ? (height * 0.08) : (height * 0.0576 * barScale);
                                 const barY = height - barHeight;
                                 const fontSize = barHeight * 0.4;
-                                const scale = (pos && typeof pos.scale === 'number') ? pos.scale : 1.0;
-                                const wmFontSize = height * 0.096 * scale;
-                                const rotate = (pos && typeof pos.rotate === 'number') ? pos.rotate : 0;
-                                const fontFace = 'Montserrat, sans-serif';
+                                const scale = isRetro ? 1.0 : ((pos && typeof pos.scale === 'number') ? pos.scale : 1.0);
+                                const wmFontSize = isRetro ? (fontSize * 3) : (height * 0.096 * scale);
+                                const rotate = isRetro ? 0 : ((pos && typeof pos.rotate === 'number') ? pos.rotate : 0);
+                                const fontFace = '"Montserrat", sans-serif';
                                 try {
                                     if (document.fonts && document.fonts.load) {
                                         await Promise.all([
                                             document.fonts.load(`italic 900 ${fontSize}px "Montserrat"`),
                                             document.fonts.load(`italic 700 ${fontSize * 0.8}px "Montserrat"`),
+                                            document.fonts.load(`900 ${fontSize}px "Montserrat"`),
+                                            document.fonts.load(`400 ${fontSize}px "Montserrat"`),
                                             document.fonts.load(`700 ${fontSize}px "Montserrat"`),
                                             document.fonts.load(`700 ${wmFontSize}px "Montserrat"`)
                                         ]);
@@ -3175,34 +3178,48 @@ cleanupState: () => {
                                     console.warn("Font preloading error:", e);
                                 }
                                 await document.fonts.ready;
-                                const safeBarY = Math.floor(barY);
-                                const safeBarHeight = Math.ceil(barHeight);
-                                const tempCanvas = document.createElement('canvas');
-                                tempCanvas.width = width;
-                                tempCanvas.height = safeBarHeight;
-                                const tempCtx = tempCanvas.getContext('2d');
-                                tempCtx.drawImage(ctx.canvas, 0, safeBarY, width, safeBarHeight, 0, 0, width, safeBarHeight);
-                                const blurRadius = Math.max(5, Math.floor(width * 0.005));
-                                StackBlur.canvasRGBA(tempCanvas, 0, 0, width, safeBarHeight, blurRadius);
-                                ctx.drawImage(tempCanvas, 0, safeBarY);
-                                ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-                                ctx.fillRect(0, safeBarY, width, safeBarHeight);
-                                ctx.fillStyle = "white";
-                                ctx.textBaseline = 'alphabetic';
-                                ctx.textAlign = 'left';
-                                const textY = height - barHeight / 2 + (fontSize * 0.35);
-                                ctx.font = `italic 900 ${fontSize}px ${fontFace}`;
-                                ctx.fillText("VNBUSARCHIVE", barHeight / 2, textY);
-                                const vnbusWidth = ctx.measureText("VNBUSARCHIVE").width;
-                                ctx.font = `italic 700 ${fontSize * 0.8}px ${fontFace}`;
-                                ctx.fillText(".io.vn", (barHeight / 2) + vnbusWidth, textY);
-                                ctx.textAlign = 'right';
-                                ctx.textBaseline = 'alphabetic'; 
-                                ctx.font = `700 ${fontSize}px ${fontFace}`;
-                                const rightText = `Bản quyền bởi ${username}`;
-                                ctx.fillText(rightText, width - (barHeight / 2), textY);
+                                if (isRetro) {
+                                    ctx.fillStyle = "black";
+                                    ctx.fillRect(0, height - barHeight, width, barHeight);
+                                    ctx.fillStyle = "white";
+                                    ctx.font = `900 ${fontSize}px ${fontFace}`;
+                                    ctx.textBaseline = 'middle';
+                                    ctx.textAlign = 'left';
+                                    ctx.fillText("VNBUSARCHIVE", barHeight / 2, height - barHeight / 2);
+                                    ctx.font = `400 ${fontSize}px ${fontFace}`;
+                                    const rightText = `Bản quyền bởi ${username}`;
+                                    const rightWidth = ctx.measureText(rightText).width;
+                                    ctx.fillText(rightText, width - rightWidth - (barHeight / 2), height - barHeight / 2);
+                                } else {
+                                    const safeBarY = Math.floor(barY);
+                                    const safeBarHeight = Math.ceil(barHeight);
+                                    const tempCanvas = document.createElement('canvas');
+                                    tempCanvas.width = width;
+                                    tempCanvas.height = safeBarHeight;
+                                    const tempCtx = tempCanvas.getContext('2d');
+                                    tempCtx.drawImage(ctx.canvas, 0, safeBarY, width, safeBarHeight, 0, 0, width, safeBarHeight);
+                                    const blurRadius = Math.max(5, Math.floor(width * 0.005));
+                                    StackBlur.canvasRGBA(tempCanvas, 0, 0, width, safeBarHeight, blurRadius);
+                                    ctx.drawImage(tempCanvas, 0, safeBarY);
+                                    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+                                    ctx.fillRect(0, safeBarY, width, safeBarHeight);
+                                    ctx.fillStyle = "white";
+                                    ctx.textBaseline = 'alphabetic';
+                                    ctx.textAlign = 'left';
+                                    const textY = height - barHeight / 2 + (fontSize * 0.35);
+                                    ctx.font = `italic 900 ${fontSize}px ${fontFace}`;
+                                    ctx.fillText("VNBUSARCHIVE", barHeight / 2, textY);
+                                    const vnbusWidth = ctx.measureText("VNBUSARCHIVE").width;
+                                    ctx.font = `italic 700 ${fontSize * 0.8}px ${fontFace}`;
+                                    ctx.fillText(".io.vn", (barHeight / 2) + vnbusWidth, textY);
+                                    ctx.textAlign = 'right';
+                                    ctx.textBaseline = 'alphabetic'; 
+                                    ctx.font = `700 ${fontSize}px ${fontFace}`;
+                                    const rightText = `Bản quyền bởi ${username}`;
+                                    ctx.fillText(rightText, width - (barHeight / 2), textY);
+                                }
                                 const currentMode = pos.mode || (app.wmState && app.wmState.mode) || (typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_mode')) || 'basic';
-                                if (currentMode !== 'standard') {
+                                if (isRetro || currentMode !== 'standard') {
                                     ctx.save();
                                     ctx.globalAlpha = 0.5;
                                     ctx.fillStyle = pos.color === 'black' ? "black" : "white";
@@ -3243,7 +3260,7 @@ cleanupState: () => {
                                     ctx.fillText(text, 0, 0);
                                     ctx.restore();
                                 }
-                                 const isBlind = options.embedBlind && ((currentMode === 'advanced') || (app.upload && app.upload.isBlindWatermarkEnabled));
+                                 const isBlind = !isRetro && options.embedBlind && ((currentMode === 'advanced') || (app.upload && app.upload.isBlindWatermarkEnabled));
                                  if (isBlind) {
                                      try {
                                          const hiddenText = `VNBUSARCHIVE/${username}/`;
@@ -3278,6 +3295,25 @@ cleanupState: () => {
                          };
                          img.src = url;
                      });
+                 },
+                 isRetroWatermarkEventActive: () => {
+                     const now = new Date();
+                     const vn = new Date(now.getTime() + (now.getTimezoneOffset() + 420) * 60000);
+                     const m = vn.getMonth() + 1;
+                     const d = vn.getDate();
+                     return (m === 12 && d >= 28) || (m === 1 && d <= 30);
+                 },
+                 isRetroWatermarkAvailable: () => {
+                     return !!(app.beta && app.beta.has && app.beta.has('retro_watermark') && app.utils.isRetroWatermarkEventActive());
+                 },
+                 isRetroWatermarkEnabled: (pos) => {
+                     if (!app.utils.isRetroWatermarkAvailable()) return false;
+                     if (pos && typeof pos.retro === 'boolean') return pos.retro;
+                     try {
+                         return typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_retro') === '1';
+                     } catch (e) {
+                         return false;
+                     }
                  },
                  embedBlindWatermarkOpenCV: async (canvas, hiddenText) => {
                      const width = canvas.width;
@@ -5120,7 +5156,8 @@ window.app.beta = {
     features: {
         mascot_world: 'stable',
         page_404: 'stable',
-        poster_studio: 'stable'
+        poster_studio: 'stable',
+        retro_watermark: 'beta'
     },
 
     _isMember: false,

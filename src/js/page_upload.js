@@ -1276,6 +1276,65 @@ Object.assign(window.app, {
                     else el.classList.remove('wm-black');
                     if (app.previewUpdateSize) app.previewUpdateSize();
                 },
+                syncRetroWmUI: () => {
+                    const available = !!(app.utils && app.utils.isRetroWatermarkAvailable && app.utils.isRetroWatermarkAvailable());
+                    const isRetro = !!(app.utils && app.utils.isRetroWatermarkEnabled && app.utils.isRetroWatermarkEnabled());
+                    if (app.wmState) app.wmState.retro = isRetro;
+                    const retroCard = document.getElementById('wm-retro-toggle-card');
+                    if (retroCard) {
+                        retroCard.classList.toggle('hidden', !available);
+                    }
+                    const chkRetro = document.getElementById('chk-wm-retro');
+                    if (chkRetro) chkRetro.checked = isRetro;
+
+                    const modeSec = document.getElementById('wm-mode-section');
+                    const rotCtrl = document.getElementById('wm-rotate-control');
+                    const scaleCtrl = document.getElementById('wm-scale-control');
+                    const barScaleCtrl = document.getElementById('wm-bar-scale-control');
+                    if (modeSec) modeSec.classList.toggle('hidden', isRetro);
+                    if (rotCtrl) rotCtrl.classList.toggle('hidden', isRetro);
+                    if (scaleCtrl) scaleCtrl.classList.toggle('hidden', isRetro);
+                    if (barScaleCtrl) barScaleCtrl.classList.toggle('hidden', isRetro);
+
+                    const customControls = document.getElementById('wm-custom-controls');
+                    const currentMode = (app.wmState && app.wmState.mode) || (typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_mode')) || 'basic';
+                    if (customControls) {
+                        if (isRetro) {
+                            customControls.classList.remove('opacity-40', 'pointer-events-none');
+                        } else if (currentMode === 'standard') {
+                            customControls.classList.add('opacity-40', 'pointer-events-none');
+                        } else {
+                            customControls.classList.remove('opacity-40', 'pointer-events-none');
+                        }
+                    }
+
+                    const footerBar = document.getElementById('preview-footer-bar');
+                    if (footerBar) footerBar.classList.toggle('wm-retro-bar', isRetro);
+
+                    const wmDrag = document.getElementById('draggable-watermark');
+                    const previewBox = document.getElementById('preview-box');
+                    if (wmDrag && previewBox && !previewBox.classList.contains('hidden')) {
+                        if (isRetro || currentMode !== 'standard') {
+                            wmDrag.classList.remove('hidden');
+                        } else {
+                            wmDrag.classList.add('hidden');
+                        }
+                    }
+                },
+                toggleRetroWm: (enabled) => {
+                    const nextVal = !!(enabled && app.utils && app.utils.isRetroWatermarkAvailable && app.utils.isRetroWatermarkAvailable());
+                    try {
+                        if (typeof localStorage !== 'undefined') localStorage.setItem('vnbus_wm_retro', nextVal ? '1' : '0');
+                    } catch (e) {}
+                    if (!app.wmState) app.wmState = { x: 0.5, y: 0.5, color: 'white', scale: 1.0, rotate: 0, barScale: 1.0, mode: 'basic' };
+                    app.wmState.retro = nextVal;
+                    app.upload.syncRetroWmUI();
+                    if (!nextVal && app.upload.updateWmModeSlider) {
+                        setTimeout(() => app.upload.updateWmModeSlider(false), 10);
+                    }
+                    if (app.previewUpdateSize) app.previewUpdateSize();
+                    if (app.upload.clampWmPosition) app.upload.clampWmPosition();
+                },
                 isBlindWatermarkEnabled: (typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_mode') === 'advanced'),
                 loadOpenCV: async (progToast) => {
                     window._openCvReady = true;
@@ -1327,9 +1386,10 @@ Object.assign(window.app, {
                                 '</div>';
                         }
                     }
+                    const isRetro = !!(app.utils && app.utils.isRetroWatermarkEnabled && app.utils.isRetroWatermarkEnabled());
                     const customControls = document.getElementById('wm-custom-controls');
                     if (customControls) {
-                        if (mode === 'standard') {
+                        if (!isRetro && mode === 'standard') {
                             customControls.classList.add('opacity-40', 'pointer-events-none');
                         } else {
                             customControls.classList.remove('opacity-40', 'pointer-events-none');
@@ -1338,7 +1398,7 @@ Object.assign(window.app, {
                     const wmDrag = document.getElementById('draggable-watermark');
                     const previewBox = document.getElementById('preview-box');
                     if (wmDrag && previewBox && !previewBox.classList.contains('hidden')) {
-                        if (mode === 'standard') {
+                        if (!isRetro && mode === 'standard') {
                             wmDrag.classList.add('hidden');
                         } else {
                             wmDrag.classList.remove('hidden');
@@ -1375,9 +1435,13 @@ Object.assign(window.app, {
                             btn.classList.remove('bg-card', 'text-foreground', 'border-border', 'hover:bg-accent', 'hover:text-foreground');
                             btn.classList.add('bg-black', 'text-white', 'border-black');
                         }
+                        if (app.upload.syncRetroWmUI) app.upload.syncRetroWmUI();
                         const currentMode = (typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_mode')) || (app.wmState && app.wmState.mode) || 'basic';
                         if (app.upload.setWmMode) {
-                            setTimeout(() => app.upload.setWmMode(currentMode, false), 10);
+                            setTimeout(() => {
+                                app.upload.setWmMode(currentMode, false);
+                                if (app.upload.syncRetroWmUI) app.upload.syncRetroWmUI();
+                            }, 10);
                         } else if (app.upload.updateWmModeSlider) {
                             setTimeout(() => app.upload.updateWmModeSlider(false), 10);
                         }
@@ -1469,9 +1533,10 @@ Object.assign(window.app, {
                     const container = document.getElementById('preview-container');
                     if (!el || !container) return;
                     
-                    const scale = (app.wmState && app.wmState.scale !== undefined) ? app.wmState.scale : 1.0;
-                    const rotate = (app.wmState && app.wmState.rotate !== undefined) ? app.wmState.rotate : 0;
-                    const barScale = (app.wmState && app.wmState.barScale !== undefined) ? app.wmState.barScale : 1.0;
+                    const isRetro = !!(app.utils && app.utils.isRetroWatermarkEnabled && app.utils.isRetroWatermarkEnabled());
+                    const scale = isRetro ? 1.0 : ((app.wmState && app.wmState.scale !== undefined) ? app.wmState.scale : 1.0);
+                    const rotate = isRetro ? 0 : ((app.wmState && app.wmState.rotate !== undefined) ? app.wmState.rotate : 0);
+                    const barScale = isRetro ? 1.0 : ((app.wmState && app.wmState.barScale !== undefined) ? app.wmState.barScale : 1.0);
                     
                     el.style.transform = `translate(-50%, -50%) rotate(${rotate}deg) scale(${scale})`;
                     
@@ -1490,7 +1555,7 @@ Object.assign(window.app, {
                     const wHalf = (scale * (rawW * cos + rawH * sin)) / 2;
                     const hHalf = (scale * (rawW * sin + rawH * cos)) / 2;
                     
-                    const footerBarH = cHeight * 0.0576 * barScale;
+                    const footerBarH = isRetro ? (cHeight * 0.08) : (cHeight * 0.0576 * barScale);
                     
                     let minLeft = wHalf;
                     let maxLeft = cWidth - wHalf;
@@ -1557,6 +1622,7 @@ Object.assign(window.app, {
                     const savedMode = (typeof localStorage !== 'undefined' && localStorage.getItem('vnbus_wm_mode')) || (app.wmState && app.wmState.mode) || 'basic';
                     app.upload.setWmMode(savedMode, false);
                     app.upload.toggleColor(false);
+                    if (app.upload.syncRetroWmUI) app.upload.syncRetroWmUI();
                     
                     if (app.previewUpdateSize) app.previewUpdateSize();
                     
@@ -2435,13 +2501,15 @@ Object.assign(window.app, {
                             container.style.width = finalW + 'px';
                             container.style.height = finalH + 'px';
 
-                            const barScale = (app.wmState && app.wmState.barScale !== undefined) ? app.wmState.barScale : 1.0;
-                            const barHeight = finalH * 0.0576 * barScale;
+                            const isRetro = !!(app.utils && app.utils.isRetroWatermarkEnabled && app.utils.isRetroWatermarkEnabled());
+                            const barScale = isRetro ? 1.0 : ((app.wmState && app.wmState.barScale !== undefined) ? app.wmState.barScale : 1.0);
+                            const barHeight = isRetro ? (finalH * 0.08) : (finalH * 0.0576 * barScale);
                             const fontSize = barHeight * 0.4;
                             const padX = barHeight / 2;
 
                             const footerBar = document.getElementById('preview-footer-bar');
                             if (footerBar) {
+                                footerBar.classList.toggle('wm-retro-bar', isRetro);
                                 footerBar.style.height = barHeight + 'px';
                                 let footerCanvas = document.getElementById('preview-footer-canvas');
                                 if (!footerCanvas) {
@@ -2462,25 +2530,39 @@ Object.assign(window.app, {
                                 fCtx.save();
                                 fCtx.scale(dpr, dpr);
 
-                                fCtx.fillStyle = "white";
-                                fCtx.textBaseline = 'alphabetic';
-
-                                const fontFace = 'Montserrat, sans-serif';
-                                const textY = (barHeight / 2) + (fontSize * 0.35);
-
-                                // Chữ bên trái: VNBUSARCHIVE.io.vn
-                                fCtx.textAlign = 'left';
-                                fCtx.font = `italic 900 ${fontSize}px ${fontFace}`;
-                                fCtx.fillText("VNBUSARCHIVE", padX, textY);
-                                const vnbusWidth = fCtx.measureText("VNBUSARCHIVE").width;
-                                fCtx.font = `italic 700 ${fontSize * 0.8}px ${fontFace}`;
-                                fCtx.fillText(".io.vn", padX + vnbusWidth, textY);
-
-                                // Chữ bên phải: Bản quyền bởi [name] (dùng chung textY để thẳng tắp một hàng ngang)
-                                fCtx.textAlign = 'right';
-                                fCtx.font = `700 ${fontSize}px ${fontFace}`;
+                                const fontFace = '"Montserrat", sans-serif';
                                 const name = app.username || "Guest";
-                                fCtx.fillText(`Bản quyền bởi ${name}`, finalW - padX, textY);
+
+                                if (isRetro) {
+                                    fCtx.fillStyle = "black";
+                                    fCtx.fillRect(0, 0, finalW, barHeight);
+                                    fCtx.fillStyle = "white";
+                                    fCtx.textBaseline = 'middle';
+                                    fCtx.textAlign = 'left';
+                                    fCtx.font = `900 ${fontSize}px ${fontFace}`;
+                                    fCtx.fillText("VNBUSARCHIVE", padX, barHeight / 2);
+                                    fCtx.textAlign = 'right';
+                                    fCtx.font = `400 ${fontSize}px ${fontFace}`;
+                                    fCtx.fillText(`Bản quyền bởi ${name}`, finalW - padX, barHeight / 2);
+                                } else {
+                                    fCtx.fillStyle = "white";
+                                    fCtx.textBaseline = 'alphabetic';
+
+                                    const textY = (barHeight / 2) + (fontSize * 0.35);
+
+                                    // Chữ bên trái: VNBUSARCHIVE.io.vn
+                                    fCtx.textAlign = 'left';
+                                    fCtx.font = `italic 900 ${fontSize}px ${fontFace}`;
+                                    fCtx.fillText("VNBUSARCHIVE", padX, textY);
+                                    const vnbusWidth = fCtx.measureText("VNBUSARCHIVE").width;
+                                    fCtx.font = `italic 700 ${fontSize * 0.8}px ${fontFace}`;
+                                    fCtx.fillText(".io.vn", padX + vnbusWidth, textY);
+
+                                    // Chữ bên phải: Bản quyền bởi [name] (dùng chung textY để thẳng tắp một hàng ngang)
+                                    fCtx.textAlign = 'right';
+                                    fCtx.font = `700 ${fontSize}px ${fontFace}`;
+                                    fCtx.fillText(`Bản quyền bởi ${name}`, finalW - padX, textY);
+                                }
 
                                 fCtx.restore();
                             }
@@ -2497,8 +2579,8 @@ Object.assign(window.app, {
                                     wmDrag.style.border = 'none';
                                 }
                                 const text = `© ${app.username || 'Guest'}`;
-                                const fontFace = 'Montserrat, sans-serif';
-                                const watermarkFontSize = finalH * 0.096;
+                                const fontFace = '"Montserrat", sans-serif';
+                                const watermarkFontSize = isRetro ? (fontSize * 3) : (finalH * 0.096);
                                 const font = `700 ${watermarkFontSize}px ${fontFace}`;
                                 const ctx = wmCanvas.getContext('2d');
                                 ctx.font = font;
@@ -2520,8 +2602,8 @@ Object.assign(window.app, {
                                 ctx.fillText(text, rawW / 2, rawH / 2);
                                 ctx.restore();
 
-                                const currentScale = app.wmState ? (app.wmState.scale !== undefined ? app.wmState.scale : 1.0) : 1.0;
-                                const currentRotate = app.wmState ? (app.wmState.rotate !== undefined ? app.wmState.rotate : 0) : 0;
+                                const currentScale = isRetro ? 1.0 : (app.wmState ? (app.wmState.scale !== undefined ? app.wmState.scale : 1.0) : 1.0);
+                                const currentRotate = isRetro ? 0 : (app.wmState ? (app.wmState.rotate !== undefined ? app.wmState.rotate : 0) : 0);
                                 wmDrag.style.transform = `translate(-50%, -50%) rotate(${currentRotate}deg) scale(${currentScale})`;
                                 if (app.wmState) {
                                     wmDrag.style.left = (app.wmState.x * finalW) + 'px';
@@ -2536,6 +2618,8 @@ Object.assign(window.app, {
                             Promise.all([
                                 document.fonts.load(`italic 900 16px Montserrat`),
                                 document.fonts.load(`italic 700 16px Montserrat`),
+                                document.fonts.load(`900 16px Montserrat`),
+                                document.fonts.load(`400 16px Montserrat`),
                                 document.fonts.load(`700 16px Montserrat`),
                                 document.fonts.load(`700 32px Montserrat`)
                             ]).then(() => {
@@ -2590,7 +2674,8 @@ Object.assign(window.app, {
                     if (wmName) wmName.innerText = name;
                     const wmDrag = document.getElementById('draggable-watermark');
                     if (wmDrag) {
-                        if (app.wmState && app.wmState.mode === 'standard') {
+                        const isRetroOnLoad = !!(app.utils && app.utils.isRetroWatermarkEnabled && app.utils.isRetroWatermarkEnabled());
+                        if (!isRetroOnLoad && app.wmState && app.wmState.mode === 'standard') {
                             wmDrag.classList.add('hidden');
                         } else {
                             wmDrag.classList.remove('hidden');
@@ -2598,6 +2683,7 @@ Object.assign(window.app, {
                         wmDrag.classList.remove('wm-active');
                     }
                     if (!app.upload._draftPending && app.upload.resetWm) app.upload.resetWm();
+                    if (app.upload.syncRetroWmUI) app.upload.syncRetroWmUI();
                     if (app.upload.resetFilters) app.upload.resetFilters();
                     if (app.upload.initDraggable) app.upload.initDraggable();
                 },
@@ -2648,9 +2734,10 @@ Object.assign(window.app, {
                         const dy = clientY - startY;
                         let newLeft = initialLeft + dx;
                         let newTop = initialTop + dy;
-                        const scale = (app.wmState && app.wmState.scale !== undefined) ? app.wmState.scale : 1.0;
-                        const rotate = (app.wmState && app.wmState.rotate !== undefined) ? app.wmState.rotate : 0;
-                        const barScale = (app.wmState && app.wmState.barScale !== undefined) ? app.wmState.barScale : 1.0;
+                        const isRetro = !!(app.utils && app.utils.isRetroWatermarkEnabled && app.utils.isRetroWatermarkEnabled());
+                        const scale = isRetro ? 1.0 : ((app.wmState && app.wmState.scale !== undefined) ? app.wmState.scale : 1.0);
+                        const rotate = isRetro ? 0 : ((app.wmState && app.wmState.rotate !== undefined) ? app.wmState.rotate : 0);
+                        const barScale = isRetro ? 1.0 : ((app.wmState && app.wmState.barScale !== undefined) ? app.wmState.barScale : 1.0);
 
                         const wmCanvas = document.getElementById('preview-wm-canvas');
                         const rawW = wmCanvas ? (parseFloat(wmCanvas.style.width) || wmCanvas.width) : (el.offsetWidth || 100);
@@ -2664,7 +2751,7 @@ Object.assign(window.app, {
                         const hHalf = (scale * (rawW * sin + rawH * cos)) / 2;
 
                         const cRect = container.getBoundingClientRect();
-                        const footerBarH = cRect.height * 0.0576 * barScale;
+                        const footerBarH = isRetro ? (cRect.height * 0.08) : (cRect.height * 0.0576 * barScale);
 
                         let minLeft = wHalf;
                         let maxLeft = cRect.width - wHalf;

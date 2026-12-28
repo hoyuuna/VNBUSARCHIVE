@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'dbd8cae8c79d';
+        window.__VNBA_BUILD_HASH__ = 'd4b0894afa00';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798448852795" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798465896928" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2020,7 +2020,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798448852795" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798465896928" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -5788,8 +5788,25 @@ html.theme-dark .ct-icon {
                                 <!-- BẢNG ĐIỀU CHỈNH WATERMARK -->
                                 <div id="wm-adjust-panel" class="hidden mt-3 p-4 bg-card border border-border rounded-xl shadow-sm relative z-30">
                                     <div class="grid grid-cols-1 gap-4">
+                                        <!-- CÔNG TẮC WATERMARK RETRO (SINH NHẬT 1 NĂM: 28/12 - 30/01) -->
+                                        <div id="wm-retro-toggle-card" data-beta="retro_watermark" class="hidden bg-card border border-border rounded-xl p-4 flex items-center justify-between shadow-sm transition-colors hover:border-ring group">
+                                            <div class="flex items-start gap-3">
+                                                <div class="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center shrink-0 transition-colors shadow-sm group-hover:border-ring">
+                                                    <i class="fa-solid fa-clock-rotate-left text-lg text-foreground"></i>
+                                                </div>
+                                                <div class="mt-0.5">
+                                                    <h4 class="font-bold text-sm mb-1 text-foreground">Dấu chìm Retro</h4>
+                                                    <p class="text-[10px] font-medium text-muted-foreground leading-snug">Thanh đen đặc &amp; chữ ký cổ điển bản đầu tiên (28/12 – 30/01).</p>
+                                                </div>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4 self-center">
+                                                <input type="checkbox" id="chk-wm-retro" class="sr-only peer" onchange="app.upload.toggleRetroWm(this.checked)">
+                                                <div class="w-11 h-6 bg-muted peer-checked:bg-primary rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-background after:rounded-full after:h-5 after:w-5 after:transition-colors shadow-inner"></div>
+                                            </label>
+                                        </div>
+
                                         <!-- CHẾ ĐỘ DẤU CHÌM (Tiêu chuẩn / Cơ bản / Nâng cao) -->
-                                        <div>
+                                        <div id="wm-mode-section">
                                             <label class="text-xs font-bold text-muted-foreground block mb-2">Chế độ dấu chìm</label>
                                             <div id="wm-mode-track" class="grid grid-cols-3 gap-1.5 bg-muted p-1 rounded-xl border border-border/80 relative">
                                                 <div id="wm-mode-slider" class="absolute top-1 bottom-1 bg-black rounded-lg shadow-md transition-colors duration-300 cubic-bezier(0.4, 0, 0.2, 1) pointer-events-none z-10" style="left: 4px; width: calc((100% - 8px - 12px) / 3);"></div>
@@ -5804,7 +5821,7 @@ html.theme-dark .ct-icon {
 
                                         <div id="wm-custom-controls" class="grid grid-cols-1 gap-4 transition-opacity duration-200">
                                             <!-- CÔNG TẮC DẤU CHÌM MÀU ĐEN -->
-                                            <div class="bg-card border border-border rounded-xl p-4 flex items-center justify-between shadow-sm transition-colors hover:border-ring group">
+                                            <div id="wm-black-toggle-card" class="bg-card border border-border rounded-xl p-4 flex items-center justify-between shadow-sm transition-colors hover:border-ring group">
                                                 <div class="flex items-start gap-3">
                                                     <div class="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center shrink-0 transition-colors shadow-sm group-hover:border-ring">
                                                         <i class="fa-solid fa-circle-half-stroke text-lg text-foreground"></i>
@@ -5820,7 +5837,7 @@ html.theme-dark .ct-icon {
                                                 </label>
                                             </div>
                                             <!-- 1. XOAY DẤU CHÌM TÊN -->
-                                            <div>
+                                            <div id="wm-rotate-control">
                                                 <div class="flex justify-between items-center mb-2">
                                                     <label class="text-[11px] font-bold text-muted-foreground">Xoay dấu chìm tên</label>
                                                     <span id="wm-rotate-val" data-slider="wm-rotate-slider" data-unit="°" class="cursor-pointer hover:border-ring transition-colors select-none text-[10px] font-mono font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border" title="Nhấp để nhập góc xoay">0°</span>
@@ -5837,7 +5854,7 @@ html.theme-dark .ct-icon {
                                             </div>
 
                                             <!-- 2. KÍCH THƯỚC DẤU CHÌM TÊN -->
-                                            <div>
+                                            <div id="wm-scale-control">
                                                 <div class="flex justify-between items-center mb-2">
                                                     <label class="text-[11px] font-bold text-muted-foreground">Kích thước dấu chìm tên</label>
                                                     <span id="wm-scale-val" data-slider="wm-scale-slider" data-unit="%" class="cursor-pointer hover:border-ring transition-colors select-none text-[10px] font-mono font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border" title="Nhấp để nhập kích thước">100%</span>
@@ -5855,7 +5872,7 @@ html.theme-dark .ct-icon {
                                         </div>
 
                                         <!-- 3. KÍCH THƯỚC DẤU CHÌM DƯỚI -->
-                                        <div>
+                                        <div id="wm-bar-scale-control">
                                             <div class="flex justify-between items-center mb-2">
                                                 <label class="text-[11px] font-bold text-muted-foreground">Kích thước dấu chìm dưới</label>
                                                 <span id="wm-bar-scale-val" data-slider="wm-bar-scale-slider" data-unit="%" class="cursor-pointer hover:border-ring transition-colors select-none text-[10px] font-mono font-bold text-muted-foreground bg-muted px-1.5 py-0.5 rounded border border-border" title="Nhấp để nhập kích thước">100%</span>
@@ -8893,7 +8910,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.1f9218f028ed.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.63b4bb468fa1.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
