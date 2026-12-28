@@ -4627,6 +4627,18 @@ html.theme-dark .ct-icon {
                                 <button type="button" data-filter="ev" class="px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate">Xe điện</button>
                                 <button type="button" data-filter="shuttle" class="px-2 py-1.5 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent text-[11px] font-bold transition truncate">Shuttle</button>
                             </div>
+                            <div id="hbds-route-filter-bar" class="hidden mt-2 px-2.5 py-2 rounded-md bg-muted border border-border flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span id="hbds-route-filter-badge" class="px-1.5 py-0.5 rounded bg-black text-white font-mono text-[11px] font-extrabold shrink-0">--</span>
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-bold text-foreground truncate">Lộ trình tuyến <span id="hbds-route-filter-name">--</span></div>
+                                        <div id="hbds-route-filter-meta" class="text-[10px] text-muted-foreground truncate"></div>
+                                    </div>
+                                </div>
+                                <button type="button" id="hbds-route-filter-clear" class="w-7 h-7 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center shrink-0 transition" title="Bỏ lọc tuyến" aria-label="Bỏ lọc tuyến">
+                                    <i class="fa-solid fa-xmark text-[11px]"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div id="hbds-radar-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1 custom-scrollbar"></div>
@@ -4659,7 +4671,7 @@ html.theme-dark .ct-icon {
                     <div id="hbds-telemetry-card" class="hbds-telemetry-card" role="dialog" aria-live="polite">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0 flex-1">
-                                <div id="hbds-tel-route-num" class="min-w-[52px] h-12 px-2.5 rounded-lg bg-black text-white font-mono text-lg font-extrabold flex items-center justify-center shrink-0">N/A</div>
+                                <button type="button" id="hbds-tel-route-num" title="Bấm để lọc & xem lộ trình tuyến này" class="min-w-[52px] h-12 px-2.5 rounded-lg bg-black text-white font-mono text-lg font-extrabold flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 transition">N/A</button>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-1.5 min-w-0">
                                         <h2 id="hbds-tel-route-name" class="text-sm sm:text-base font-extrabold text-foreground leading-tight truncate">Out of Service</h2>

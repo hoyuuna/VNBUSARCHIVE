@@ -1520,6 +1520,30 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     border-color: var(--primary-glass-border);
     color: var(--primary-foreground);
 }
+.hbds-route-stop-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: var(--background);
+    border: 2.5px solid var(--tone-blue, #3b82f6);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    transition: transform 0.14s ease;
+}
+.hbds-route-stop-dot.is-ev {
+    border-color: var(--tone-green, #22c55e);
+}
+.hbds-route-stop-dot:hover {
+    transform: scale(1.3);
+}
+.hbds-route-badge-click {
+    cursor: pointer;
+    transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.hbds-route-badge-click:hover {
+    transform: scale(1.06);
+    opacity: 0.92;
+}
 
 .hbds-map-controls {
     position: fixed;

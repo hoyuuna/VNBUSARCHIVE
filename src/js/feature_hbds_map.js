@@ -117,6 +117,37 @@
         return `${dirs[Math.round(d / 45) % 8]} · ${Math.round(d)}°`;
     }
 
+    function normalizeRouteKey(raw) {
+        return String(raw || "")
+            .trim()
+            .toUpperCase()
+            .replace(/^TUY[EẾ]N\s+/i, "")
+            .replace(/\s+/g, "");
+    }
+
+    function routesMatch(a, b) {
+        const na = normalizeRouteKey(a);
+        const nb = normalizeRouteKey(b);
+        if (!na || !nb) return false;
+        if (na === nb) return true;
+        // Match zero-padded numeric routes: "1" <-> "01", "2A" <-> "02A"
+        return na.replace(/^0+(?=\d)/, "") === nb.replace(/^0+(?=\d)/, "");
+    }
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) ** 2
+            + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function isEvRouteNumber(routeNum) {
+        const k = normalizeRouteKey(routeNum);
+        return /^E\d+/i.test(k) || /^VIN/i.test(k);
+    }
+
     window.app.hbdsMap = {
         instance: null,
         _fbApp: null,
@@ -126,6 +157,10 @@
         followSelected: true,
         lastSelectedPos: null,
         activeFilter: "all",
+        activeRouteFilter: null,
+        routeLayer: null,
+        routeCache: new Map(),
+        _routeReqSeq: 0,
         isPanelCollapsed: false,
         latestBusData: new Map(),
         markers: new Map(),
@@ -370,9 +405,12 @@
 
                 return `
                     <div>
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1 flex items-center gap-1.5">
-                            <i class="fa-solid fa-route text-[10px]"></i>
-                            <span>Tuyến ${esc(route)}</span>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <button type="button" data-route-filter="${esc(route)}" title="Bấm để lọc & xem lộ trình tuyến ${esc(route)}" class="hbds-route-badge-click inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-muted border border-border text-[11px] font-bold uppercase tracking-wider text-foreground hover:bg-accent transition">
+                                <i class="fa-solid fa-route text-[10px] text-muted-foreground"></i>
+                                <span>Tuyến ${esc(route)}</span>
+                            </button>
+                            <span class="text-[10px] text-muted-foreground">Xem lộ trình</span>
                         </div>
                         <div class="flex flex-col gap-1">${busRows}</div>
                     </div>
@@ -407,10 +445,33 @@
                 this.hideStopCard();
             });
             stopRoutesEl?.addEventListener("click", (e) => {
+                const routeBtn = e.target.closest("button[data-route-filter]");
+                if (routeBtn) {
+                    e.stopPropagation();
+                    this.hideStopCard();
+                    this.filterByRoute(routeBtn.dataset.routeFilter);
+                    return;
+                }
                 const btn = e.target.closest("button[data-stop-bus-uuid]");
                 if (btn) {
                     this.hideStopCard();
                     this.focusOnBus(btn.dataset.stopBusUuid);
+                }
+            });
+
+            const routeFilterClear = document.getElementById("hbds-route-filter-clear");
+            routeFilterClear?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.clearRouteFilter();
+            });
+
+            const telRouteBtn = document.getElementById("hbds-tel-route-num");
+            telRouteBtn?.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (!this.selectedUUID) return;
+                const bus = this.latestBusData.get(this.selectedUUID);
+                if (bus && bus.routeNum) {
+                    this.filterByRoute(String(bus.routeNum));
                 }
             });
 
@@ -451,6 +512,13 @@
             });
 
             listEl?.addEventListener("click", (e) => {
+                const routeBadge = e.target.closest("[data-route-filter]");
+                if (routeBadge) {
+                    e.stopPropagation();
+                    const r = routeBadge.dataset.routeFilter;
+                    if (r && r !== "N/A") this.filterByRoute(r);
+                    return;
+                }
                 const btn = e.target.closest("button[data-uuid]");
                 if (btn) this.focusOnBus(btn.dataset.uuid);
             });
@@ -510,7 +578,355 @@
         },
 
         _matchesFilter(info) {
-            return this.activeFilter === "all" || getVehicleKind(info) === this.activeFilter;
+            const typeOk = this.activeFilter === "all" || getVehicleKind(info) === this.activeFilter;
+            if (!typeOk) return false;
+            if (this.activeRouteFilter) {
+                return routesMatch(info?.routeNum, this.activeRouteFilter);
+            }
+            return true;
+        },
+
+        _getStopsForRoute(routeNum) {
+            if (!this.stopsData.length || !routeNum) return [];
+            const matched = [];
+            for (let i = 0; i < this.stopsData.length; i++) {
+                const s = this.stopsData[i];
+                if (!s || !s.lat || !s.lng || !Array.isArray(s.routes)) continue;
+                if (s.routes.some((r) => routesMatch(r, routeNum))) {
+                    matched.push(s);
+                }
+            }
+            return matched;
+        },
+
+        // Collapse opposite-direction stops (~120m across street) into clean corridor spine waypoints
+        _clusterCorridorStops(stops, radiusM = 135) {
+            const clusters = [];
+            for (let i = 0; i < stops.length; i++) {
+                const s = stops[i];
+                let found = null;
+                for (let c = 0; c < clusters.length; c++) {
+                    const cl = clusters[c];
+                    if (haversineMeters(s.lat, s.lng, cl.lat, cl.lng) <= radiusM) {
+                        found = cl;
+                        break;
+                    }
+                }
+                if (found) {
+                    found.count++;
+                    found.lat += (s.lat - found.lat) / found.count;
+                    found.lng += (s.lng - found.lng) / found.count;
+                } else {
+                    clusters.push({ lat: s.lat, lng: s.lng, count: 1 });
+                }
+            }
+            return clusters;
+        },
+
+        // 100% Automatic Corridor Ordering: 2-pass endpoint detection + Nearest-Neighbor + 2-opt uncrossing
+        _orderCorridorStops(points) {
+            const n = points.length;
+            if (n <= 2) return points.slice();
+
+            // Precompute pairwise distance matrix (n is typically 15..55 -> super fast!)
+            const dist = Array.from({ length: n }, () => new Float64Array(n));
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    const d = haversineMeters(points[i].lat, points[i].lng, points[j].lat, points[j].lng);
+                    dist[i][j] = d;
+                    dist[j][i] = d;
+                }
+            }
+
+            // 2-pass farthest-point search to find true terminus A
+            let endA = 0, maxD = -1;
+            for (let i = 1; i < n; i++) {
+                if (dist[0][i] > maxD) { maxD = dist[0][i]; endA = i; }
+            }
+
+            // Greedy nearest-neighbor chain starting from terminus A
+            const visited = new Uint8Array(n);
+            const order = [endA];
+            visited[endA] = 1;
+            let cur = endA;
+            for (let step = 1; step < n; step++) {
+                let best = -1, bestD = Infinity;
+                for (let j = 0; j < n; j++) {
+                    if (!visited[j] && dist[cur][j] < bestD) {
+                        bestD = dist[cur][j];
+                        best = j;
+                    }
+                }
+                if (best === -1) break;
+                visited[best] = 1;
+                order.push(best);
+                cur = best;
+            }
+
+            // Fast 2-opt uncrossing pass to eliminate any zigzags/backtracking
+            let improved = true;
+            let guard = 0;
+            while (improved && guard < 40) {
+                improved = false;
+                guard++;
+                for (let i = 0; i < order.length - 2; i++) {
+                    for (let j = i + 2; j < order.length - 1; j++) {
+                        const a = order[i], b = order[i + 1], c = order[j], d = order[j + 1];
+                        if (dist[a][c] + dist[b][d] + 5 < dist[a][b] + dist[c][d]) {
+                            let l = i + 1, r = j;
+                            while (l < r) {
+                                const tmp = order[l];
+                                order[l] = order[r];
+                                order[r] = tmp;
+                                l++; r--;
+                            }
+                            improved = true;
+                        }
+                    }
+                }
+            }
+
+            return order.map((idx) => points[idx]);
+        },
+
+        // Auto-build real-road polyline via OSRM (same engine as main web page_reference.js, chunked safely)
+        async _buildAutoRouteLatLngs(routeNum, stops) {
+            const cacheKey = normalizeRouteKey(routeNum);
+            if (this.routeCache.has(cacheKey)) return this.routeCache.get(cacheKey);
+            try {
+                const ssRaw = sessionStorage.getItem(`hbds_route_v1_${cacheKey}`);
+                if (ssRaw) {
+                    const parsed = JSON.parse(ssRaw);
+                    if (Array.isArray(parsed) && parsed.length >= 2) {
+                        this.routeCache.set(cacheKey, parsed);
+                        return parsed;
+                    }
+                }
+            } catch (_) {}
+
+            const spine = this._orderCorridorStops(this._clusterCorridorStops(stops, 135));
+            if (spine.length < 2) return spine.map((p) => [p.lat, p.lng]);
+
+            // Downsample slightly if > 48 spine points so we stay within 2 fast OSRM calls
+            let waypoints = spine;
+            if (spine.length > 48) {
+                const step = (spine.length - 1) / 47;
+                waypoints = [];
+                for (let k = 0; k < 48; k++) waypoints.push(spine[Math.round(k * step)]);
+            }
+
+            const CHUNK = 24;
+            const mergedLatLngs = [];
+            let osrmOk = false;
+
+            for (let start = 0; start < waypoints.length - 1; start += (CHUNK - 1)) {
+                const slice = waypoints.slice(start, start + CHUNK);
+                if (slice.length < 2) break;
+                const coordsStr = slice.map((s) => `${s.lng.toFixed(6)},${s.lat.toFixed(6)}`).join(";");
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=full&geometries=geojson`;
+                try {
+                    const resp = await fetch(osrmUrl);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const coords = data?.code === "Ok" && data.routes?.[0]?.geometry?.coordinates;
+                        if (Array.isArray(coords) && coords.length >= 2) {
+                            osrmOk = true;
+                            for (let ci = 0; ci < coords.length; ci++) {
+                                const pt = [coords[ci][1], coords[ci][0]];
+                                if (mergedLatLngs.length > 0 && ci === 0) {
+                                    const prev = mergedLatLngs[mergedLatLngs.length - 1];
+                                    if (Math.abs(prev[0] - pt[0]) < 1e-6 && Math.abs(prev[1] - pt[1]) < 1e-6) continue;
+                                }
+                                mergedLatLngs.push(pt);
+                            }
+                            continue;
+                        }
+                    }
+                } catch (_) {}
+                // Graceful fallback for this chunk if OSRM fails
+                slice.forEach((s, si) => {
+                    if (mergedLatLngs.length > 0 && si === 0) return;
+                    mergedLatLngs.push([s.lat, s.lng]);
+                });
+            }
+
+            const finalPts = mergedLatLngs.length >= 2 ? mergedLatLngs : waypoints.map((p) => [p.lat, p.lng]);
+            if (osrmOk) {
+                this.routeCache.set(cacheKey, finalPts);
+                try { sessionStorage.setItem(`hbds_route_v1_${cacheKey}`, JSON.stringify(finalPts)); } catch (_) {}
+            }
+            return finalPts;
+        },
+
+        _clearRouteLayer() {
+            if (this.routeLayer && this.instance) {
+                this.instance.removeLayer(this.routeLayer);
+            }
+            this.routeLayer = null;
+        },
+
+        _syncRouteFilterBar(metaHtml) {
+            const bar = document.getElementById("hbds-route-filter-bar");
+            const badge = document.getElementById("hbds-route-filter-badge");
+            const nameEl = document.getElementById("hbds-route-filter-name");
+            const metaEl = document.getElementById("hbds-route-filter-meta");
+            if (!bar) return;
+
+            if (!this.activeRouteFilter) {
+                bar.classList.add("hidden");
+                return;
+            }
+            bar.classList.remove("hidden");
+            const rLabel = String(this.activeRouteFilter);
+            const isEv = isEvRouteNumber(rLabel);
+            if (badge) {
+                badge.textContent = rLabel;
+                badge.style.background = isEv ? "var(--tone-green,#16a34a)" : "";
+                badge.style.color = isEv ? "#ffffff" : "";
+            }
+            if (nameEl) nameEl.textContent = rLabel;
+            if (metaEl && typeof metaHtml === "string") metaEl.innerHTML = metaHtml;
+        },
+
+        _syncReopenCount() {
+            const reopenCount = document.getElementById("hbds-reopen-count");
+            if (!reopenCount) return;
+            if (this.activeRouteFilter) {
+                const filtered = Array.from(this.latestBusData.values()).filter((b) => this._matchesFilter(b)).length;
+                reopenCount.textContent = `Tuyến ${this.activeRouteFilter} · ${filtered} xe`;
+            } else {
+                reopenCount.textContent = `${this.latestBusData.size} xe`;
+            }
+        },
+
+        clearRouteFilter() {
+            this._routeReqSeq++;
+            this.activeRouteFilter = null;
+            this._clearRouteLayer();
+            this._syncRouteFilterBar();
+            this._syncMarkerVisibility();
+            this._renderList();
+            this._syncReopenCount();
+        },
+
+        async filterByRoute(routeNum) {
+            const cleanRoute = String(routeNum || "").trim();
+            if (!cleanRoute) return;
+
+            // Toggle off if clicking the already-active route number
+            if (this.activeRouteFilter && routesMatch(this.activeRouteFilter, cleanRoute)) {
+                this.clearRouteFilter();
+                return;
+            }
+
+            const reqId = ++this._routeReqSeq;
+            this.activeRouteFilter = cleanRoute;
+            this.followSelected = false;
+            this._syncFollowUI();
+
+            // If selected bus is not on this route, close telemetry card
+            if (this.selectedUUID) {
+                const selBus = this.latestBusData.get(this.selectedUUID);
+                if (!selBus || !routesMatch(selBus.routeNum, cleanRoute)) {
+                    this.hideTelemetry();
+                }
+            }
+
+            this._syncMarkerVisibility();
+            this._renderList();
+            this._syncReopenCount();
+            this._clearRouteLayer();
+
+            this._syncRouteFilterBar(
+                `<span class="inline-flex items-center gap-1.5"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span><span>Đang tự động dựng lộ trình...</span></span>`
+            );
+
+            // Ensure stops DB is loaded before reconstructing route
+            if (!this.stopsData.length) {
+                await this._loadStopsData();
+            }
+            if (reqId !== this._routeReqSeq) return;
+
+            const routeStops = this._getStopsForRoute(cleanRoute);
+            const activeBusCount = Array.from(this.latestBusData.values()).filter((b) => this._matchesFilter(b)).length;
+
+            if (routeStops.length < 2) {
+                this._syncRouteFilterBar(`${activeBusCount} xe đang chạy · Chưa đủ dữ liệu trạm để vẽ lộ trình`);
+                return;
+            }
+
+            const latlngs = await this._buildAutoRouteLatLngs(cleanRoute, routeStops);
+            if (reqId !== this._routeReqSeq || !this.instance) return;
+
+            const isEv = isEvRouteNumber(cleanRoute);
+            const routeColor = isEv ? "#22c55e" : "#38bdf8";
+            const layers = [];
+
+            if (latlngs.length >= 2) {
+                // Dark casing + crisp solid route line (distinct from white live bus GPS trail)
+                layers.push(L.polyline(latlngs, {
+                    color: "#09090b",
+                    weight: 8,
+                    opacity: 0.85,
+                    lineCap: "round",
+                    lineJoin: "round",
+                    pane: "hbdsStopsPane"
+                }));
+                layers.push(L.polyline(latlngs, {
+                    color: routeColor,
+                    weight: 4,
+                    opacity: 0.96,
+                    lineCap: "round",
+                    lineJoin: "round",
+                    pane: "hbdsStopsPane"
+                }));
+            }
+
+            // Plot all stops belonging to this route (clickable, low-zIndex pane)
+            const dotIcon = L.divIcon({
+                className: "hbds-stop-marker",
+                html: `<div class="hbds-route-stop-dot ${isEv ? "is-ev" : ""}"></div>`,
+                iconSize: [12, 12],
+                iconAnchor: [6, 6]
+            });
+            for (let i = 0; i < routeStops.length; i++) {
+                const stop = routeStops[i];
+                const m = L.marker([stop.lat, stop.lng], { icon: dotIcon, pane: "hbdsStopsPane" });
+                m.on("click", (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    this.showStopCard(stop);
+                });
+                layers.push(m);
+            }
+
+            this.routeLayer = L.layerGroup(layers).addTo(this.instance);
+            this._syncRouteFilterBar(`${activeBusCount} xe đang chạy · ${routeStops.length} điểm dừng`);
+
+            // Fit map cleanly to show the entire route + active buses
+            try {
+                const bounds = L.latLngBounds(latlngs);
+                for (const [uuid, info] of this.latestBusData.entries()) {
+                    if (this._matchesFilter(info)) {
+                        const bp = robloxToLatLng(info.x, info.z);
+                        bounds.extend([bp.lat, bp.lng]);
+                    }
+                }
+                if (bounds.isValid()) {
+                    const padLeft = (!this.isPanelCollapsed && window.innerWidth > 900) ? 380 : 32;
+                    this.instance.fitBounds(bounds, {
+                        paddingTopLeft: [padLeft, 48],
+                        paddingBottomRight: [48, 96],
+                        maxZoom: 16,
+                        animate: true,
+                        duration: 0.55
+                    });
+                }
+            } catch (_) {}
+
+            if (window.innerWidth <= 900) {
+                this.isPanelCollapsed = true;
+                this._syncPanelState();
+            }
         },
 
         _syncMarkerVisibility() {
@@ -578,15 +994,16 @@
                 const plate = esc(info.plate || "Unknown Plate");
                 const age = info.updatedAt ? Math.max(0, nowSec - Number(info.updatedAt)) : 0;
                 const isSel = uuid === this.selectedUUID;
+                const isRouteFiltered = this.activeRouteFilter && routesMatch(info.routeNum, this.activeRouteFilter);
                 const badgeStyle = kind === "ev"
                     ? "background:var(--tone-green,#16a34a);color:#ffffff;border-color:transparent;"
                     : (kind === "shuttle"
                         ? "background:var(--tone-purple,#7c3aed);color:#ffffff;border-color:transparent;"
-                        : "");
+                        : (isRouteFiltered ? "background:var(--primary);color:var(--primary-foreground);border-color:transparent;" : ""));
 
                 return `
                     <button type="button" data-uuid="${esc(uuid)}" class="w-full text-left p-2.5 rounded-md border transition flex items-center gap-2.5 ${isSel ? "bg-accent border-ring" : "bg-card border-border hover:bg-accent"}">
-                        <span style="${badgeStyle}" class="min-w-[44px] h-9 px-2 rounded-md bg-muted border border-border font-mono text-xs font-extrabold text-foreground flex items-center justify-center shrink-0">${rNum}</span>
+                        <span data-route-filter="${rNum}" title="Bấm để lọc & xem lộ trình tuyến ${rNum}" style="${badgeStyle}" class="hbds-route-badge-click min-w-[44px] h-9 px-2 rounded-md bg-muted border border-border font-mono text-xs font-extrabold text-foreground flex items-center justify-center shrink-0">${rNum}</span>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-bold text-foreground truncate">${rName}</div>
                             <div class="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
@@ -778,9 +1195,8 @@
 
                     const total = visibleUUIDs.size;
                     const countBadge = document.getElementById("hbds-count-badge");
-                    const reopenCount = document.getElementById("hbds-reopen-count");
                     if (countBadge) countBadge.textContent = String(total);
-                    if (reopenCount) reopenCount.textContent = `${total} xe`;
+                    this._syncReopenCount();
                     if (statusText) {
                         statusText.textContent = total > 0
                             ? `Đang theo dõi ${total} xe trực tuyến`
@@ -789,6 +1205,13 @@
 
                     this._syncMarkerVisibility();
                     this._renderList();
+                    if (this.activeRouteFilter && this.stopsData.length) {
+                        const filteredCount = Array.from(this.latestBusData.values()).filter((b) => this._matchesFilter(b)).length;
+                        const stopCount = this._getStopsForRoute(this.activeRouteFilter).length;
+                        if (stopCount >= 2 && this.routeLayer) {
+                            this._syncRouteFilterBar(`${filteredCount} xe đang chạy · ${stopCount} điểm dừng`);
+                        }
+                    }
                     if (this.selectedStop) {
                         this._renderStopRoutes(this.selectedStop, document.getElementById("hbds-stop-routes"));
                     }
