@@ -1196,7 +1196,7 @@ Object.assign(window.app, {
                     }
 
                     const milestones = [
-                        { id: 'm0', min: -Infinity, max: -51, label: '< -50 điểm', perk: '1 ảnh/ngày', sub: 'Mức tối thiểu' },
+                        { id: 'm0', min: -Infinity, max: -51, label: '< -50 điểm', perk: '1 ảnh/ngày', sub: '' },
                         { id: 'm1', min: -50, max: 0, label: '-50 – 0 điểm', perk: '3 ảnh/ngày', sub: '' },
                         { id: 'm2', min: 1, max: 49, label: '1 – 49 điểm', perk: '5 ảnh/ngày', sub: '' },
                         { id: 'm3', min: 50, max: 99, label: '50 – 99 điểm', perk: '8 ảnh/ngày', sub: '' },
@@ -1204,9 +1204,9 @@ Object.assign(window.app, {
                         { id: 'm5', min: 101, max: 130, label: '101 – 130 điểm', perk: '15 ảnh/ngày', sub: '' },
                         { id: 'm6', min: 131, max: 160, label: '131 – 160 điểm', perk: '20 ảnh/ngày', sub: '' },
                         { id: 'm7', min: 161, max: 199, label: '161 – 199 điểm', perk: '25 ảnh/ngày', sub: '' },
-                        { id: 'm8', min: 200, max: 449, label: '200 – 449 điểm', perk: '30 ảnh/ngày', sub: 'Lượt đăng tối đa' },
+                        { id: 'm8', min: 200, max: 449, label: '200 – 449 điểm', perk: '30 ảnh/ngày', sub: '' },
                         { id: 'm9', min: 450, max: 499, label: '450 – 499 điểm', perk: 'Tín nhiệm', sub: 'Bỏ qua duyệt chất lượng + Badge ngôi sao' },
-                        { id: 'm10', min: 500, max: Infinity, label: '500 điểm', perk: 'Mức trần an toàn', sub: 'Dự phòng tối đa cho Tín nhiệm' }
+                        { id: 'm10', min: 500, max: Infinity, label: '500 điểm', perk: 'Tối đa', sub: '' }
                     ];
 
                     let currentIdx = milestones.findIndex(m => score >= m.min && score <= m.max);
@@ -1240,7 +1240,7 @@ Object.assign(window.app, {
                                             <div class="h-full rounded-full transition-all" style="width: ${progressPct}%; background-color: var(--primary);"></div>
                                         </div>
                                    </div>`
-                                : `<div class="mt-2 text-[11px] font-semibold text-muted-foreground">Bạn đã chạm mức trần tối đa 500 điểm!</div>`
+                                : ''
                             }
                         </div>
                     `;
@@ -1280,7 +1280,7 @@ Object.assign(window.app, {
                                     </div>
                                     ${isCurrent
                                         ? `<div class="mt-0.5 flex items-center justify-between gap-2">
-                                                <span class="text-[10px] text-muted-foreground">${m.sub || 'Mốc đang áp dụng'}</span>
+                                                ${m.sub ? `<span class="text-[10px] text-muted-foreground">${m.sub}</span>` : '<span></span>'}
                                                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-background border border-border text-foreground shrink-0">Bạn ở đây (${score})</span>
                                            </div>`
                                         : (m.sub ? `<div class="text-[10px] text-muted-foreground mt-0.5">${m.sub}</div>` : '')
