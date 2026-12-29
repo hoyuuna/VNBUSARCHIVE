@@ -263,10 +263,12 @@ export async function onRequest(context) {
             throw vErr;
         }
 
-        // Documentary photos still show documentary alert to admins, but only skip quality review if taken > 2 years before upload
+        // Skip quality review for old documentary photos (> 2 years) OR trusted uploaders (>= 450 reputation score)
         const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
         const takenTimeMs = metadata.taken_at ? new Date(metadata.taken_at).getTime() : NaN;
-        const canSkipQuality = Boolean(metadata.is_documentary && !Number.isNaN(takenTimeMs) && (Date.now() - takenTimeMs) > TWO_YEARS_MS);
+        const isOldDocumentary = Boolean(metadata.is_documentary && !Number.isNaN(takenTimeMs) && (Date.now() - takenTimeMs) > TWO_YEARS_MS);
+        const isTrustedReputation = Number(profile?.reputation_score ?? 100) >= 450;
+        const canSkipQuality = isOldDocumentary || isTrustedReputation;
 
         const { error: dbError } = await sbAdmin
             .from('photos')

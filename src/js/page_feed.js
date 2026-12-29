@@ -1907,7 +1907,7 @@ Object.assign(window.app, {
                                 }
                             }
                             if (codes.length > 0) {
-                                let html = '<div class="space-y-3">';
+                                let html = '<p class="text-xs text-muted-foreground font-medium leading-relaxed mb-3">Đừng nản nhé! Hầu hết ảnh chưa đạt chỉ cần chỉnh nhẹ lại theo gợi ý bên dưới rồi đăng lại là duyệt được ngay.</p><div class="space-y-3">';
                                 codes.forEach(c => {
                                     const titleStr = fullReasons[c] ? `LỖI [${c}]: ${fullReasons[c]}` : `LỖI [${c}]:`;
                                     html += `<div class="bg-card p-3.5 md:p-4 rounded-xl border border-border">
@@ -1918,7 +1918,7 @@ Object.assign(window.app, {
                                 html += '</div>';
                                 html += '<p class="text-[11px] text-muted-foreground mt-4 flex items-start gap-1.5"><i class="fa-solid fa-circle-info mt-0.5 text-muted-foreground"></i> <span>Đây là góp ý tự động, có thể sẽ không phản ánh thực tế tình trạng ảnh. Vui lòng chỉ sử dụng để tham khảo.</span></p>';
                                 suggestContent.innerHTML = html;
-                                suggestBox.removeAttribute('open');
+                                suggestBox.setAttribute('open', '');
                                 suggestBox.classList.remove('hidden');
                             } else {
                                 suggestBox.removeAttribute('open');
