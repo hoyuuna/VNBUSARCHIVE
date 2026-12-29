@@ -804,13 +804,6 @@ input.sr-only.peer[type="checkbox"]:checked + div.rounded-full[class*="peer-chec
 }
 #btn-crop-toggle-ruler:not(.bg-black) * { color: var(--foreground) !important; }
 
-#btn-toggle-ruler {
-    width: 160px !important; min-width: 160px !important; max-width: 160px !important;
-    height: 38px !important; min-height: 38px !important; max-height: 38px !important;
-    box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important;
-}
-#status-ruler { display: inline-block !important; width: 28px !important; min-width: 28px !important; max-width: 28px !important; text-align: center !important; }
-
 #manager-edit-content .border-gray-200\/50, #manager-edit-content .border-gray-300\/80 { border-color: var(--border) !important; }
 #manager-edit-content .bg-white\/60 { background-color: var(--background) !important; }
 

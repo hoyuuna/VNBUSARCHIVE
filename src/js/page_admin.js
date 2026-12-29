@@ -872,10 +872,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-ruler');
                     if (btn && statusText) {
                         if (mode === 0) {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         } else {
-                            btn.className = "w-[160px] min-w-[160px] max-w-[160px] flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2 bg-black dark:bg-white border border-border rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black border border-border rounded-md text-xs font-bold text-white transition shadow-none whitespace-nowrap";
                             statusText.innerText = mode.toString();
                         }
                     }
