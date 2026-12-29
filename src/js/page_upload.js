@@ -1776,11 +1776,11 @@ Object.assign(window.app, {
                     const btnRgb = document.getElementById('up-hist-btn-rgb');
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
-                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition";
-                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white transition";
+                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground hover:bg-accent transition";
                         } else {
-                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition";
-                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition";
+                            btnRgb.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-black text-white transition";
+                            btnLuma.className = "text-[10px] font-bold px-2.5 py-1 rounded border border-border bg-card text-foreground hover:bg-accent transition";
                         }
                     }
 
@@ -4327,10 +4327,10 @@ Object.assign(window.app, {
             const btn = document.getElementById('btn-crop-toggle-ruler');
             if (btn) {
                 if (mode === 0) {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-card dark:bg-black text-foreground border border-border rounded-md hover:bg-accent dark:hover:bg-zinc-800 font-bold transition flex items-center justify-center";
+                    btn.className = "shrink-0 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs bg-card text-foreground border border-border rounded-md hover:bg-accent font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang</span>`;
                 } else {
-                    btn.className = "w-[48px] sm:w-[136px] shrink-0 text-xs bg-black dark:bg-white text-white dark:text-black border border-border rounded-md hover:bg-gray-800 dark:hover:bg-accent font-bold transition flex items-center justify-center";
+                    btn.className = "shrink-0 px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs bg-black text-white border border-border rounded-md font-bold transition flex items-center justify-center";
                     btn.innerHTML = `<i class="fa-solid fa-ruler-horizontal"></i><span class="hidden sm:inline ml-1.5">Thước ngang <b class="font-mono font-bold">${mode}</b></span><span class="sm:hidden ml-1 font-mono font-bold text-xs leading-none">${mode}</span>`;
                 }
             }

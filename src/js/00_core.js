@@ -736,8 +736,8 @@ Object.assign(window.app, {
                                     icon.innerHTML = '<span></span><span></span><span></span>';
                                 }
                                 if (inner) {
-                                    inner.classList.add('bg-black', 'text-white', 'dark:bg-white', 'dark:text-black');
-                                    inner.classList.remove('bg-card', 'text-foreground', 'dark:bg-black', '');
+                                    inner.classList.add('bg-black', 'text-white');
+                                    inner.classList.remove('bg-card', 'text-foreground');
                                 }
                             };
                             if (document.readyState === 'loading') {
@@ -887,7 +887,7 @@ Object.assign(window.app, {
                         badge.innerHTML = '';
                         badge.appendChild(wrapper);
 
-                        badge.classList.add('ring-1', 'ring-black', 'dark:ring-white', 'border-black', 'dark:border-white', 'bg-card', 'dark:bg-black');
+                        badge.classList.add('ring-1', 'ring-ring', 'border-ring', 'bg-card');
 
                         setTimeout(() => {
                             input.focus();
@@ -898,7 +898,7 @@ Object.assign(window.app, {
 
                         const cleanup = () => {
                             badge.dataset.isEditing = 'false';
-                            badge.classList.remove('ring-1', 'ring-black', 'dark:ring-white', 'border-black', 'dark:border-white', 'bg-card', 'dark:bg-black');
+                            badge.classList.remove('ring-1', 'ring-ring', 'border-ring', 'bg-card');
                         };
 
                         const revert = () => {

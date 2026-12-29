@@ -371,11 +371,11 @@ Object.assign(window.app, {
                     const btnRgb = document.getElementById(`adm-hist-btn-rgb-${photoId}`);
                     if (btnLuma && btnRgb) {
                         if (activeMode === 'luma') {
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white transition whitespace-nowrap";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground hover:bg-accent transition whitespace-nowrap";
                         } else {
-                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white dark:bg-white dark:text-black transition whitespace-nowrap";
-                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground dark:bg-black hover:bg-accent dark:hover:bg-gray-800 transition whitespace-nowrap";
+                            btnRgb.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-black text-white transition whitespace-nowrap";
+                            btnLuma.className = "text-[10px] font-bold px-2 py-0.5 rounded border border-border bg-card text-foreground hover:bg-accent transition whitespace-nowrap";
                         }
                     }
                     
@@ -848,10 +848,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-3x3');
                     if (btn && statusText) {
                         if (app.admin.is3x3Enabled) {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-border rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black border border-border rounded-md text-xs font-bold text-white transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }
@@ -929,10 +929,10 @@ Object.assign(window.app, {
                     const statusText = document.getElementById('status-hide-mine');
                     if (btn && statusText) {
                         if (app.admin.isHideMineEnabled) {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black dark:bg-white border border-border rounded-md text-xs font-bold text-white dark:text-black hover:bg-gray-800 dark:hover:bg-accent transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-black border border-border rounded-md text-xs font-bold text-white transition shadow-none whitespace-nowrap";
                             statusText.innerText = "BẬT";
                         } else {
-                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-black border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent dark:hover:bg-zinc-800 transition shadow-none whitespace-nowrap";
+                            btn.className = "flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-md text-xs font-bold text-foreground hover:bg-accent transition shadow-none whitespace-nowrap";
                             statusText.innerText = "TẮT";
                         }
                     }

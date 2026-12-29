@@ -576,7 +576,7 @@ app.map = {
             div.className = 'flex items-center justify-between bg-card border border-border p-2 rounded-md';
             
             const span = document.createElement('span');
-            span.className = 'text-xs font-bold dark:text-white';
+            span.className = 'text-xs font-bold text-foreground';
             span.innerText = 'Vùng ' + (index + 1);
             
             const btn = document.createElement('button');
