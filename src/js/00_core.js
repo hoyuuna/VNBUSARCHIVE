@@ -1217,6 +1217,19 @@ Object.assign(window.app, {
                     const overallPct = Math.max(0, Math.min(100, Math.round((score / 500) * 100)));
                     const repMult = (app.maintenance && app.maintenance.getReputationMultiplier) ? app.maintenance.getReputationMultiplier() : 1;
 
+                    const barTicks = [
+                        { val: 0, posStyle: 'left: 3px; top: 50%; transform: translateY(-50%);' },
+                        { val: 100, posStyle: 'left: 20%; top: 50%; transform: translate(-50%, -50%);' },
+                        { val: 200, posStyle: 'left: 40%; top: 50%; transform: translate(-50%, -50%);' },
+                        { val: 450, posStyle: 'left: 90%; top: 50%; transform: translate(-50%, -50%);' },
+                        { val: 500, posStyle: 'right: 3px; top: 50%; transform: translateY(-50%);' }
+                    ];
+                    const barDotsHtml = barTicks.map(t => {
+                        const isFilled = score >= t.val && overallPct >= (t.val / 500) * 100 && (t.val > 0 || overallPct > 0);
+                        const dotColor = isFilled ? 'var(--primary-foreground)' : 'var(--primary)';
+                        return `<span class="absolute z-10 w-1 h-1 rounded-full pointer-events-none" style="${t.posStyle} background-color: ${dotColor};"></span>`;
+                    }).join('');
+
                     const summaryHtml = `
                         <div class="bg-muted border border-border rounded-xl p-3.5 mb-3 text-left">
                             <div class="flex items-baseline justify-between gap-2">
@@ -1227,8 +1240,9 @@ Object.assign(window.app, {
                                 <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-card border border-border text-foreground shrink-0">${currentTier.perk}</span>
                             </div>
                             <div class="mt-3">
-                                <div class="relative w-full h-2 rounded-full bg-background border border-border overflow-hidden">
+                                <div class="relative w-full h-2.5 rounded-full bg-background border border-border overflow-hidden">
                                     <div class="h-full rounded-full transition-all" style="width: ${overallPct}%; background-color: var(--primary);"></div>
+                                    ${barDotsHtml}
                                 </div>
                                 <div class="relative h-4 text-[9px] font-mono text-muted-foreground mt-1.5 select-none">
                                     <span class="absolute left-0 top-0">0</span>
