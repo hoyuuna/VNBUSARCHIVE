@@ -1758,7 +1758,7 @@ closeCustomRolePrompt: () => {
                     if (!pill) return;
                     const mult = app.maintenance.getReputationMultiplier();
                     if (mult > 1) {
-                        if (txt) txt.innerText = `Gấp ${mult} điểm`;
+                        if (txt) txt.innerText = `Gấp ${mult}`;
                         pill.classList.remove('hidden');
                     } else {
                         pill.classList.add('hidden');
