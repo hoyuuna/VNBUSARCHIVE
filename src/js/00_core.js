@@ -1196,17 +1196,17 @@ Object.assign(window.app, {
                     }
 
                     const milestones = [
-                        { id: 'm0', min: -Infinity, max: -51, label: '< -50 điểm', perk: '1 ảnh/ngày', sub: '' },
-                        { id: 'm1', min: -50, max: 0, label: '-50 – 0 điểm', perk: '3 ảnh/ngày', sub: '' },
-                        { id: 'm2', min: 1, max: 49, label: '1 – 49 điểm', perk: '5 ảnh/ngày', sub: '' },
-                        { id: 'm3', min: 50, max: 99, label: '50 – 99 điểm', perk: '8 ảnh/ngày', sub: '' },
-                        { id: 'm4', min: 100, max: 100, label: '100 điểm', perk: '10 ảnh/ngày', sub: 'Mặc định' },
-                        { id: 'm5', min: 101, max: 130, label: '101 – 130 điểm', perk: '15 ảnh/ngày', sub: '' },
-                        { id: 'm6', min: 131, max: 160, label: '131 – 160 điểm', perk: '20 ảnh/ngày', sub: '' },
-                        { id: 'm7', min: 161, max: 199, label: '161 – 199 điểm', perk: '25 ảnh/ngày', sub: '' },
-                        { id: 'm8', min: 200, max: 449, label: '200 – 449 điểm', perk: '30 ảnh/ngày', sub: '' },
-                        { id: 'm9', min: 450, max: 499, label: '450 – 499 điểm', perk: 'Tín nhiệm', sub: 'Bỏ qua duyệt chất lượng + Badge ngôi sao' },
-                        { id: 'm10', min: 500, max: Infinity, label: '500 điểm', perk: 'Tối đa', sub: '' }
+                        { id: 'm0', min: -Infinity, max: -51, label: '< -50', perk: '1 ảnh/ngày', sub: '' },
+                        { id: 'm1', min: -50, max: 0, label: '-50 – 0', perk: '3 ảnh/ngày', sub: '' },
+                        { id: 'm2', min: 1, max: 49, label: '1 – 49', perk: '5 ảnh/ngày', sub: '' },
+                        { id: 'm3', min: 50, max: 99, label: '50 – 99', perk: '8 ảnh/ngày', sub: '' },
+                        { id: 'm4', min: 100, max: 100, label: '100', perk: '10 ảnh/ngày', sub: 'Mặc định' },
+                        { id: 'm5', min: 101, max: 130, label: '101 – 130', perk: '15 ảnh/ngày', sub: '' },
+                        { id: 'm6', min: 131, max: 160, label: '131 – 160', perk: '20 ảnh/ngày', sub: '' },
+                        { id: 'm7', min: 161, max: 199, label: '161 – 199', perk: '25 ảnh/ngày', sub: '' },
+                        { id: 'm8', min: 200, max: 449, label: '200 – 449', perk: '30 ảnh/ngày', sub: '' },
+                        { id: 'm9', min: 450, max: 499, label: '450 – 499', perk: 'Tín nhiệm', icon: 'fa-star', sub: 'Bỏ qua duyệt chất lượng + Badge ngôi sao' },
+                        { id: 'm10', min: 500, max: Infinity, label: '500', perk: 'Tối đa', sub: '' }
                     ];
 
                     let currentIdx = milestones.findIndex(m => score >= m.min && score <= m.max);
@@ -1214,31 +1214,33 @@ Object.assign(window.app, {
                     const currentTier = milestones[currentIdx];
                     const nextTier = milestones[currentIdx + 1] || null;
                     const pointsToNext = nextTier ? Math.max(0, nextTier.min - score) : 0;
-
-                    let progressPct = 100;
-                    if (nextTier && Number.isFinite(currentTier.min) && Number.isFinite(nextTier.min)) {
-                        const span = Math.max(1, nextTier.min - currentTier.min);
-                        progressPct = Math.max(0, Math.min(100, Math.round(((score - currentTier.min) / span) * 100)));
-                    }
+                    const overallPct = Math.max(0, Math.min(100, Math.round((score / 500) * 100)));
 
                     const summaryHtml = `
-                        <div class="bg-muted border border-border rounded-xl p-3 mb-3 text-left">
-                            <div class="flex items-center justify-between gap-2">
-                                <div>
-                                    <div class="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Vị trí hiện tại</div>
-                                    <div class="text-base font-extrabold text-foreground leading-tight mt-0.5 tabular-nums">${score} <span class="text-xs font-semibold text-muted-foreground">/ 500 điểm</span></div>
+                        <div class="bg-muted border border-border rounded-xl p-3.5 mb-3 text-left">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-2xl font-extrabold text-foreground leading-none tabular-nums">${score}</span>
+                                    <span class="text-xs font-semibold text-muted-foreground">/ 500 điểm</span>
                                 </div>
-                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-card border border-border text-foreground shrink-0">${currentTier.perk}</span>
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-card border border-border text-foreground shrink-0">${currentTier.perk}</span>
+                            </div>
+                            <div class="mt-3">
+                                <div class="relative w-full h-2 rounded-full bg-background border border-border overflow-hidden">
+                                    <div class="h-full rounded-full transition-all" style="width: ${overallPct}%; background-color: var(--primary);"></div>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] font-mono text-muted-foreground mt-1.5">
+                                    <span>0</span>
+                                    <span>100</span>
+                                    <span>200</span>
+                                    <span>450</span>
+                                    <span>500</span>
+                                </div>
                             </div>
                             ${nextTier
-                                ? `<div class="mt-2.5">
-                                        <div class="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
-                                            <span>Mốc tiếp theo: <strong class="text-foreground">${nextTier.perk}</strong></span>
-                                            <span class="font-bold text-foreground tabular-nums">+${pointsToNext} điểm</span>
-                                        </div>
-                                        <div class="w-full h-1.5 rounded-full bg-background border border-border overflow-hidden">
-                                            <div class="h-full rounded-full transition-all" style="width: ${progressPct}%; background-color: var(--primary);"></div>
-                                        </div>
+                                ? `<div class="mt-2 pt-2 border-t border-border flex items-center justify-between text-[11px]">
+                                        <span class="text-muted-foreground">Mốc tiếp: <strong class="text-foreground">${nextTier.perk}</strong></span>
+                                        <span class="font-bold text-foreground tabular-nums">+${pointsToNext} điểm</span>
                                    </div>`
                                 : ''
                             }
@@ -1255,36 +1257,36 @@ Object.assign(window.app, {
                         const dotHtml = isCurrent
                             ? `<span class="relative z-10 w-3.5 h-3.5 rounded-full shrink-0" style="background-color: var(--primary); box-shadow: 0 0 0 4px var(--border);"></span>`
                             : isReached
-                                ? `<span class="relative z-10 w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--primary);"></span>`
+                                ? `<span class="relative z-10 w-3 h-3 rounded-full shrink-0 flex items-center justify-center" style="background-color: var(--primary); color: var(--primary-foreground);"><i class="fa-solid fa-check" style="font-size: 7px;"></i></span>`
                                 : `<span class="relative z-10 w-2.5 h-2.5 rounded-full shrink-0 bg-card" style="border: 2px solid var(--border-control);"></span>`;
 
                         const rowClass = isCurrent
-                            ? 'bg-muted border border-border rounded-lg px-2.5 py-2'
-                            : 'px-2 py-1.5';
+                            ? 'bg-card border rounded-xl px-3 py-2.5 shadow-sm'
+                            : 'px-2.5 py-2 rounded-lg';
+                        const rowStyle = isCurrent ? 'border-color: var(--border-control-hover);' : '';
 
-                        const labelClass = (isCurrent || isReached)
+                        const titleClass = (isCurrent || isReached)
                             ? 'text-foreground font-bold'
                             : 'text-muted-foreground font-semibold';
 
+                        const perkIcon = m.icon ? `<i class="fa-solid ${m.icon} text-[10px] mr-1 ${isCurrent || isReached ? 'text-foreground' : 'text-muted-foreground'}"></i>` : '';
+
                         return `
-                            <div ${isCurrent ? 'id="rep-map-current"' : ''} class="flex items-stretch gap-2.5">
+                            <div ${isCurrent ? 'id="rep-map-current"' : ''} class="flex items-stretch gap-2">
                                 <div class="relative w-7 flex flex-col items-center justify-center shrink-0">
                                     ${idx > 0 ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${lineAboveColor};"></span>` : ''}
                                     ${!isLast ? `<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${lineBelowColor};"></span>` : ''}
                                     ${dotHtml}
                                 </div>
-                                <div class="flex-1 min-w-0 my-0.5 ${rowClass}">
+                                <div class="flex-1 min-w-0 my-0.5 ${rowClass}" style="${rowStyle}">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="text-xs ${labelClass} truncate">${m.perk}</span>
-                                        <span class="text-[10px] font-mono text-muted-foreground shrink-0">${m.label}</span>
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="text-[13px] ${titleClass} truncate">${perkIcon}${m.perk}</span>
+                                            ${isCurrent ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0" style="background-color: var(--primary); color: var(--primary-foreground);">Hiện tại</span>` : ''}
+                                        </div>
+                                        <span class="text-[11px] font-mono tabular-nums ${isCurrent ? 'text-foreground font-bold' : 'text-muted-foreground'} shrink-0">${m.label}</span>
                                     </div>
-                                    ${isCurrent
-                                        ? `<div class="mt-0.5 flex items-center justify-between gap-2">
-                                                ${m.sub ? `<span class="text-[10px] text-muted-foreground">${m.sub}</span>` : '<span></span>'}
-                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-background border border-border text-foreground shrink-0">Bạn ở đây (${score})</span>
-                                           </div>`
-                                        : (m.sub ? `<div class="text-[10px] text-muted-foreground mt-0.5">${m.sub}</div>` : '')
-                                    }
+                                    ${m.sub ? `<div class="text-[11px] text-muted-foreground mt-0.5 leading-snug">${m.sub}</div>` : ''}
                                 </div>
                             </div>
                         `;
@@ -1292,7 +1294,7 @@ Object.assign(window.app, {
 
                     const html = `
                         ${summaryHtml}
-                        <div class="max-h-[260px] overflow-y-auto py-2 px-1 text-left">
+                        <div class="max-h-[250px] overflow-y-auto py-3 px-1 text-left" style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%);">
                             ${trackHtml}
                         </div>
                         <div class="mt-3 text-center">
