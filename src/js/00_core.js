@@ -5554,3 +5554,154 @@ window.app.beta = {
     }
 };
 window.app.beta.init();
+
+// ==========================================
+// 100% DYNAMIC 2D PRESSED-CORNER PHYSICS ENGINE
+// Computes real 2D bounding-box adjacency (top/bottom/left/right) on Desktop & Mobile
+// ==========================================
+(function initDynamicPressedCorners() {
+    const ELIGIBLE_SELECTOR = [
+        'button.border', 'button.bg-black', 'button[class^="bg-"]:not(.bg-transparent)', 'button[class*=" bg-"]:not(.bg-transparent)',
+        'a.border', 'a.bg-black', 'a[class^="bg-"]:not(.bg-transparent)', 'a[class*=" bg-"]:not(.bg-transparent)',
+        '.vnb-nav-btn', '.page-btn:not(.dots)', '.pref-option', '.donate-preset-btn', '.route-selector-item', '.route-stop-card'
+    ].join(',');
+
+    const EXCLUDE_SELECTOR = '.rounded-full, .underline, .filter-menu *, .dropdown-menu *, #user-dropdown *, .suggestion-box *, footer *, .leaflet-control-container *, .leaflet-popup *, #page-search-box button, #header-search-box button, #vnb-sidebar-pill *';
+    const LAYER_SELECTOR = 'div[id$="-modal"], #vnb-sidebar, #vnb-floating-actions, #hbds-radar-panel, #hbds-telemetry-card, #hbds-stop-card, .hbds-map-controls';
+
+    const GAP_MAX = 11;
+    let _rafId = 0;
+    let _timerId = 0;
+
+    function syncPressedCorners() {
+        _rafId = 0;
+        const nodes = document.querySelectorAll(ELIGIBLE_SELECTOR);
+        if (!nodes.length) return;
+
+        // 1. Batch-read geometry grouped by visual layer (zero layout thrashing)
+        const groups = new Map();
+        for (let i = 0; i < nodes.length; i++) {
+            const el = nodes[i];
+            if (el.matches(EXCLUDE_SELECTOR)) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 12 || r.height < 12) continue;
+            const layer = el.closest(LAYER_SELECTOR) || document.body;
+            let list = groups.get(layer);
+            if (!list) {
+                list = [];
+                groups.set(layer, list);
+            }
+            list.push({ el, l: r.left, r: r.right, t: r.top, b: r.bottom, tl: 0, tr: 0, br: 0, bl: 0 });
+        }
+
+        // 2. Compute true 2D physical adjacency inside each layer
+        for (const list of groups.values()) {
+            const n = list.length;
+            for (let i = 0; i < n; i++) {
+                const a = list[i];
+                for (let j = i + 1; j < n; j++) {
+                    const b = list[j];
+
+                    // Horizontal adjacency (left <-> right)
+                    const vOverlap = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+                    if (vOverlap > 10) {
+                        const dxAB = b.l - a.r;
+                        if (dxAB >= -2 && dxAB <= GAP_MAX) {
+                            a.tr = 1; a.br = 1;
+                            b.tl = 1; b.bl = 1;
+                        } else {
+                            const dxBA = a.l - b.r;
+                            if (dxBA >= -2 && dxBA <= GAP_MAX) {
+                                b.tr = 1; b.br = 1;
+                                a.tl = 1; a.bl = 1;
+                            }
+                        }
+                    }
+
+                    // Vertical adjacency (top <-> bottom)
+                    const hOverlap = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+                    if (hOverlap > 10) {
+                        const dyAB = b.t - a.b;
+                        if (dyAB >= -2 && dyAB <= GAP_MAX) {
+                            a.bl = 1; a.br = 1;
+                            b.tl = 1; b.tr = 1;
+                        } else {
+                            const dyBA = a.t - b.b;
+                            if (dyBA >= -2 && dyBA <= GAP_MAX) {
+                                b.bl = 1; b.br = 1;
+                                a.tl = 1; a.tr = 1;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Apply CSS custom properties only when corner mask actually changed
+            for (let i = 0; i < n; i++) {
+                const it = list[i];
+                const mask = (it.tl << 3) | (it.tr << 2) | (it.br << 1) | it.bl;
+                if (it.el._pcMask === mask) continue;
+                it.el._pcMask = mask;
+                if (mask === 0) {
+                    if (it.el.hasAttribute('data-pc')) {
+                        it.el.removeAttribute('data-pc');
+                        it.el.style.removeProperty('--pc-tl');
+                        it.el.style.removeProperty('--pc-tr');
+                        it.el.style.removeProperty('--pc-br');
+                        it.el.style.removeProperty('--pc-bl');
+                    }
+                } else {
+                    it.el.setAttribute('data-pc', '');
+                    it.el.style.setProperty('--pc-tl', it.tl ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
+                    it.el.style.setProperty('--pc-tr', it.tr ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
+                    it.el.style.setProperty('--pc-br', it.br ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
+                    it.el.style.setProperty('--pc-bl', it.bl ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
+                }
+            }
+        }
+    }
+
+    function scheduleSync(delayMs = 0) {
+        if (delayMs > 0) {
+            if (_timerId) clearTimeout(_timerId);
+            _timerId = setTimeout(() => {
+                _timerId = 0;
+                if (!_rafId) _rafId = requestAnimationFrame(syncPressedCorners);
+            }, delayMs);
+            return;
+        }
+        if (!_rafId) _rafId = requestAnimationFrame(syncPressedCorners);
+    }
+
+    if (window.app && window.app.ui) {
+        window.app.ui.syncPressedCorners = () => scheduleSync(0);
+    }
+
+    window.addEventListener('resize', () => scheduleSync(50), { passive: true });
+    window.addEventListener('load', () => scheduleSync(60));
+
+    const startObserver = () => {
+        if (!document.body) return;
+        const obs = new MutationObserver((mutations) => {
+            for (let i = 0; i < mutations.length; i++) {
+                const m = mutations[i];
+                if (m.type === 'attributes' && m.attributeName === 'data-pc') continue;
+                scheduleSync(45);
+                return;
+            }
+        });
+        obs.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'hidden']
+        });
+        scheduleSync(60);
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startObserver);
+    } else {
+        startObserver();
+    }
+})();

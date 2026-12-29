@@ -1280,27 +1280,21 @@ Object.assign(window.app, {
 
             if (topicsEl) {
                 const topicButtons = topics.map(t => `
-                    <button type="button" onclick="app.contact.selectQuickTopic('${t.id}', '${app.utils.escapeJsAttr(t.title)}')" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center justify-between gap-3 cursor-pointer">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <i class="fa-solid ${t.icon} text-sm text-muted-foreground w-4 text-center shrink-0"></i>
-                            <div class="min-w-0">
-                                <div class="text-sm font-bold text-foreground truncate">${app.utils.escapeHtml(t.title)}</div>
-                                <div class="text-xs text-muted-foreground truncate mt-0.5">${app.utils.escapeHtml(t.desc)}</div>
-                            </div>
+                    <button type="button" onclick="app.contact.selectQuickTopic('${t.id}', '${app.utils.escapeJsAttr(t.title)}')" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center gap-3 cursor-pointer">
+                        <i class="fa-solid ${t.icon} text-sm text-muted-foreground w-4 text-center shrink-0"></i>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-bold text-foreground truncate">${app.utils.escapeHtml(t.title)}</div>
+                            <div class="text-xs text-muted-foreground truncate mt-0.5">${app.utils.escapeHtml(t.desc)}</div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-[11px] text-muted-foreground shrink-0"></i>
                     </button>
                 `).join('');
                 const otherOptionBtn = `
-                    <button type="button" onclick="app.contact.openFullContactFromQuick()" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center justify-between gap-3 cursor-pointer">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <i class="fa-solid fa-arrow-up-right-from-square text-sm text-muted-foreground w-4 text-center shrink-0"></i>
-                            <div class="min-w-0">
-                                <div class="text-sm font-bold text-foreground truncate">Lựa chọn khác</div>
-                                <div class="text-xs text-muted-foreground truncate mt-0.5">Mở trang Hỗ trợ đầy đủ với tất cả chủ đề</div>
-                            </div>
+                    <button type="button" onclick="app.contact.openFullContactFromQuick()" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center gap-3 cursor-pointer">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-sm text-muted-foreground w-4 text-center shrink-0"></i>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-bold text-foreground truncate">Lựa chọn khác</div>
+                            <div class="text-xs text-muted-foreground truncate mt-0.5">Mở trang Hỗ trợ đầy đủ với tất cả chủ đề</div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-[11px] text-muted-foreground shrink-0"></i>
                     </button>
                 `;
                 topicsEl.innerHTML = topicButtons + otherOptionBtn;

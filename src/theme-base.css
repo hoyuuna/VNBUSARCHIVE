@@ -483,7 +483,12 @@ select.info-input.appearance-none {
     border-color: var(--border-control-hover) !important;
 }
 
-/* Pressed-Corner Physics: Horizontal & Vertical Button Groups */
+/* Dynamic 2D Pressed-Corner Physics (driven by app.ui.syncPressedCorners via real 2D bounding-box adjacency) */
+[data-pc] {
+    border-radius: var(--pc-tl, var(--glass-radius)) var(--pc-tr, var(--glass-radius)) var(--pc-br, var(--glass-radius)) var(--pc-bl, var(--glass-radius)) !important;
+}
+
+/* CSS fallback Pressed-Corner Physics (instant first paint before JS rAF) */
 :is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button):has(+ :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline)) {
     border-top-right-radius: 4px !important;
     border-bottom-right-radius: 4px !important;
@@ -499,34 +504,6 @@ select.info-input.appearance-none {
 .flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) {
     border-top-left-radius: 4px !important;
     border-top-right-radius: 4px !important;
-}
-
-#quick-report-content .flex-col > button,
-#quick-report-content .flex:not(.flex-col) > button,
-#contact-topic-stack > button { border-radius: var(--glass-radius) !important; }
-
-/* Specificity boost over global :is(button.border):not(#...) chain */
-html body #quick-report-modal #quick-report-content .flex-col > button:not(.hidden):has(+ button:not(.hidden)),
-html body #contact #contact-form #contact-topic-stack > button:not(.hidden):has(+ button:not(.hidden)),
-#vnb-sidebar-nav > .vnb-nav-btn:not(.hidden):has(~ .vnb-nav-btn:not(.hidden)),
-#vnb-account-links > .vnb-nav-btn:not(.hidden):has(~ .vnb-nav-btn:not(.hidden)) {
-    border-bottom-left-radius: 4px !important;
-    border-bottom-right-radius: 4px !important;
-}
-html body #quick-report-modal #quick-report-content .flex-col > button:not(.hidden) + button:not(.hidden),
-html body #contact #contact-form #contact-topic-stack > button:not(.hidden) + button:not(.hidden),
-#vnb-sidebar-nav > .vnb-nav-btn:not(.hidden) ~ .vnb-nav-btn:not(.hidden),
-#vnb-account-links > .vnb-nav-btn:not(.hidden) ~ .vnb-nav-btn:not(.hidden) {
-    border-top-left-radius: 4px !important;
-    border-top-right-radius: 4px !important;
-}
-html body #quick-report-modal #quick-report-content .flex:not(.flex-col) > button:not(.hidden):has(+ button:not(.hidden)) {
-    border-top-right-radius: 4px !important;
-    border-bottom-right-radius: 4px !important;
-}
-html body #quick-report-modal #quick-report-content .flex:not(.flex-col) > button:not(.hidden) + button:not(.hidden) {
-    border-top-left-radius: 4px !important;
-    border-bottom-left-radius: 4px !important;
 }
 
 button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none !important; }
