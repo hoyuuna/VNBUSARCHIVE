@@ -3232,6 +3232,9 @@ Object.assign(window.app, {
                             scoreVal.innerText = score;
                             scoreUI.classList.remove('hidden');
                         }
+                        if (app.maintenance && app.maintenance.syncReputationMultiplierUI) {
+                            app.maintenance.syncReputationMultiplierUI();
+                        }
                         
                         let baseLimit = 10;
                         if (score < -50) baseLimit = 1;

@@ -516,6 +516,21 @@ export async function onRequestPost(context) {
                 if (isFinalApprove) {
                     const baseBonus = photo.is_documentary ? 6 : 3;
                     const exifBonus = (body.exif_perfect && !photo.suspected_exif_fraud && photo.camera_model) ? 1 : 0;
+                    let repMultiplier = 1;
+                    try {
+                        const { data: multRow } = await sbAdmin
+                            .from('system_settings')
+                            .select('is_active, reason')
+                            .eq('id', 'reputation_multiplier')
+                            .maybeSingle();
+                        if (multRow && multRow.is_active) {
+                            const parsedMult = parseFloat(multRow.reason);
+                            if (Number.isFinite(parsedMult) && parsedMult > 1 && parsedMult <= 10) {
+                                repMultiplier = parsedMult;
+                            }
+                        }
+                    } catch {}
+                    const earnedBonus = Math.round((baseBonus + exifBonus) * repMultiplier);
                     if (photo.status === 'denied') {
                         // Refund last penalty + grant single normal bonus (prevents alternating deny/approve 2x farming)
                         let refundedPenalty = 0;
@@ -523,10 +538,11 @@ export async function onRequestPost(context) {
                             const { data: prevLog } = await sbAdmin.from('reputation_logs').select('change_amount').eq('photo_id', photoId).lt('change_amount', 0).order('created_at', { ascending: false }).limit(1).maybeSingle();
                             if (prevLog && prevLog.change_amount < 0) refundedPenalty = Math.abs(prevLog.change_amount);
                         } catch {}
-                        change = refundedPenalty + baseBonus + exifBonus;
+                        change = refundedPenalty + earnedBonus;
                     } else {
-                        change = baseBonus + exifBonus;
+                        change = earnedBonus;
                     }
+                    var multSuffix = repMultiplier > 1 ? ` (Gấp ${repMultiplier} điểm)` : '';
                 } else if (isFinalDeny) {
                     let penalty = 0;
                     let isDocAbuse = false;
@@ -553,7 +569,7 @@ export async function onRequestPost(context) {
                     user_id: uploaderId,
                     photo_id: photoId,
                     change_amount: change,
-                    reason: isFinalApprove ? (photo.is_documentary ? 'Ảnh tư liệu duyệt thành công' : 'Ảnh duyệt thành công') : finalDenialReason
+                    reason: isFinalApprove ? ((photo.is_documentary ? 'Ảnh tư liệu duyệt thành công' : 'Ảnh duyệt thành công') + (multSuffix || '')) : finalDenialReason
                 });
             }
 

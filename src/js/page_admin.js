@@ -4439,8 +4439,48 @@ app.admin.fetchManagerData('denied');
                             <div class="mt-4 text-right"><button onclick="app.admin.saveAdminOpsSetting(this)" class="bg-black text-white px-5 py-2 text-xs font-bold rounded shadow-sm">Lưu cài đặt giờ</button></div>
                         </div>`;
 
+                      // Thêm block Khuyến mãi nhân điểm uy tín
+                      const multData = app.maintenance.settings['reputation_multiplier'] || { is_active: false, reason: '2' };
+                      const multVal = (multData.reason && !isNaN(parseFloat(multData.reason))) ? multData.reason : '2';
+
+                      html += `<div class="border border-border rounded-lg p-5 bg-card mb-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-amber-600 text-sm"><i class="fa-solid fa-bolt mr-2"></i>Khuyến mãi nhân Điểm uy tín</h3>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="mt-active-reputation_multiplier" class="sr-only peer" ${multData.is_active ? 'checked' : ''}>
+                                    <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-amber-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                </label>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-muted-foreground font-bold block mb-1">Cấp nhân điểm thưởng (VD: 2 = Gấp 2 điểm)</label>
+                                    <input type="number" id="mt-rep-multiplier" min="1" max="10" step="0.5" value="${app.utils.escapeAttr(multVal)}" class="w-full border p-2.5 text-sm rounded">
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-muted-foreground mt-2">Khi bật (hệ số &gt; 1), điểm thưởng khi duyệt ảnh hợp lệ sẽ được nhân theo cấp nhân này (không nhân điểm phạt) và hiện nhãn "Gấp X điểm" cạnh ô điểm ở trang Đăng ảnh.</p>
+                            <div class="mt-4 text-right"><button onclick="app.admin.saveRepMultiplierSetting(this)" class="bg-black text-white px-5 py-2 text-xs font-bold rounded shadow-sm">Lưu khuyến mãi</button></div>
+                        </div>`;
+
                       container.innerHTML = html;
 
+                },
+                
+                saveRepMultiplierSetting: async (btn) => {
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>'; btn.disabled = true;
+                    const isActive = document.getElementById('mt-active-reputation_multiplier').checked;
+                    let mult = parseFloat(document.getElementById('mt-rep-multiplier').value);
+                    if (!Number.isFinite(mult) || mult < 1) mult = 1;
+                    if (mult > 10) mult = 10;
+                    try {
+                        const { error } = await window.sb.from('system_settings').upsert({
+                            id: 'reputation_multiplier', is_active: isActive, reason: String(mult), updated_by: app.user.id
+                        });
+                        if (error) throw error;
+                        await app.maintenance.fetch();
+                        app.ui.showAlert(isActive && mult > 1 ? `Đã bật khuyến mãi Gấp ${mult} điểm uy tín` : 'Đã tắt khuyến mãi nhân điểm uy tín');
+                    } catch (e) { app.ui.showAlert("Lỗi: " + e.message); }
+                    finally { btn.innerHTML = originalHTML; btn.disabled = false; }
                 },
                 
                 saveAdminOpsSetting: async (btn) => {

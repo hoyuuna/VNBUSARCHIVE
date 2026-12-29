@@ -1742,8 +1742,27 @@ closeCustomRolePrompt: () => {
                         } else {
                             if (opsNotice1) opsNotice1.classList.add('hidden');
                         }
+                        if (app.maintenance.syncReputationMultiplierUI) app.maintenance.syncReputationMultiplierUI();
 
                     } catch (e) { console.error("Lỗi lấy thông tin bảo trì", e); }
+                },
+                getReputationMultiplier: () => {
+                    const row = app.maintenance.settings['reputation_multiplier'];
+                    if (!row || !row.is_active) return 1;
+                    const parsed = parseFloat(row.reason);
+                    return (Number.isFinite(parsed) && parsed > 1 && parsed <= 10) ? parsed : 1;
+                },
+                syncReputationMultiplierUI: () => {
+                    const pill = document.getElementById('upload-reputation-multiplier');
+                    const txt = document.getElementById('upload-reputation-multiplier-text');
+                    if (!pill) return;
+                    const mult = app.maintenance.getReputationMultiplier();
+                    if (mult > 1) {
+                        if (txt) txt.innerText = `Gấp ${mult} điểm`;
+                        pill.classList.remove('hidden');
+                    } else {
+                        pill.classList.add('hidden');
+                    }
                 },
                 checkAdminHours: () => {
                     if (app.maintenance.isBypassed) return false;
