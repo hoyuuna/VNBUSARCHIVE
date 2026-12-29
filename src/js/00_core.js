@@ -5786,7 +5786,8 @@ window.app.beta.init();
     const LAYER_SELECTOR = '[role="dialog"], [id$="-modal"], aside, nav';
 
     // Tight physical touch threshold: catches 0px..6px pressed groups (gap-1 = 4px, gap-1.5 = 6px) without false-triggering on separated 8px+/12px+ elements
-    const GAP_MAX = 7;
+    const GAP_MAX = 6;
+    const CORNER_TOL = 8;
     let _rafId = 0;
     let _timerId = 0;
 
@@ -5803,12 +5804,41 @@ window.app.beta.init();
         return document.body;
     }
 
-    function isBoxControl(el) {
+    function isLayoutGroup(el) {
+        if (!el || el === document.body || el === document.documentElement) return false;
+        const tag = el.tagName;
+        if (tag === 'MAIN' || tag === 'SECTION' || tag === 'FORM' || tag === 'ARTICLE') return false;
+        const d = window.getComputedStyle(el).display;
+        return d === 'flex' || d === 'inline-flex' || d === 'grid' || d === 'inline-grid';
+    }
+
+    // Two controls belong to the same pressed-corner group only if they are direct siblings
+    // OR at most 1 wrapper level apart inside a shared flex/grid control group.
+    function areSameControlGroup(a, b) {
+        const pa = a.parentElement;
+        const pb = b.parentElement;
+        if (!pa || !pb) return false;
+        if (pa === pb) return true;
+        const gpa = pa.parentElement;
+        const gpb = pb.parentElement;
+        if (gpa && gpa === pb && isLayoutGroup(pb)) return true;
+        if (gpb && gpb === pa && isLayoutGroup(pa)) return true;
+        if (gpa && gpa === gpb && isLayoutGroup(gpa)) return true;
+        return false;
+    }
+
+    function isBoxControl(el, rect) {
         if (el.matches(EXCLUDE_SELECTOR)) return false;
-        // Exclude media/photo/banner cards (e.g. <a> wrapping an <img>) — only real button-like controls press corners
-        if (el.tagName === 'A' && el.querySelector('img, picture, video, canvas, table')) return false;
+        // Exclude media/photo/banner cards and oversized link/role-button cards — only real button-like controls press corners
+        if (el.tagName === 'A' && (rect.height > 88 || el.querySelector('img, picture, video, canvas, table'))) return false;
+        if (el.getAttribute('role') === 'button' && rect.height > 88 && !el.matches('.pref-option, .donate-preset-btn, .route-selector-item, .route-stop-card')) return false;
         const cs = window.getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+        // Skip circular / full-pill buttons even when styled inline without .rounded-full
+        if (!el.hasAttribute('data-pc')) {
+            const tlRad = parseFloat(cs.borderTopLeftRadius) || 0;
+            if (tlRad >= Math.min(rect.width, rect.height) / 2 - 1) return false;
+        }
         const hasBg = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
         const hasBorder = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
         return hasBg || hasBorder;
@@ -5834,42 +5864,46 @@ window.app.beta.init();
         for (let i = 0; i < nodes.length; i++) {
             const el = nodes[i];
             const r = el.getBoundingClientRect();
-            if (r.width < 16 || r.height < 16 || !isBoxControl(el)) {
+            if (r.width < 20 || r.height < 20 || !isBoxControl(el, r)) {
                 clearCorners(el);
                 continue;
             }
             const layer = getVisualLayer(el);
-            const scope = (el.parentElement && el.parentElement.closest('.bg-card, section, form, [role="dialog"], aside, nav')) || layer;
             let list = groups.get(layer);
             if (!list) {
                 list = [];
                 groups.set(layer, list);
             }
-            list.push({ el, scope, l: r.left, r: r.right, t: r.top, b: r.bottom, tl: 0, tr: 0, br: 0, bl: 0 });
+            list.push({ el, l: r.left, r: r.right, t: r.top, b: r.bottom, tl: 0, tr: 0, br: 0, bl: 0 });
         }
 
-        // 2. Compute true 2D physical adjacency inside each layer & same card/section scope
+        // 2. Compute true 2D per-corner physical contact inside each layer & control group
+        // A corner is ONLY pressed if an adjacent sibling in the same group actually covers that corner's edge.
         for (const list of groups.values()) {
             const n = list.length;
             for (let i = 0; i < n; i++) {
                 const a = list[i];
                 for (let j = i + 1; j < n; j++) {
                     const b = list[j];
-                    if (a.scope !== b.scope) continue;
                     if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+                    if (!areSameControlGroup(a.el, b.el)) continue;
 
                     // Horizontal adjacency (left <-> right)
                     const vOverlap = Math.min(a.b, b.b) - Math.max(a.t, b.t);
                     if (vOverlap > 12) {
                         const dxAB = b.l - a.r;
                         if (dxAB >= -2 && dxAB <= GAP_MAX) {
-                            a.tr = 1; a.br = 1;
-                            b.tl = 1; b.bl = 1;
+                            if (b.t <= a.t + CORNER_TOL && b.b >= a.t + 6) a.tr = 1;
+                            if (b.b >= a.b - CORNER_TOL && b.t <= a.b - 6) a.br = 1;
+                            if (a.t <= b.t + CORNER_TOL && a.b >= b.t + 6) b.tl = 1;
+                            if (a.b >= b.b - CORNER_TOL && a.t <= b.b - 6) b.bl = 1;
                         } else {
                             const dxBA = a.l - b.r;
                             if (dxBA >= -2 && dxBA <= GAP_MAX) {
-                                b.tr = 1; b.br = 1;
-                                a.tl = 1; a.bl = 1;
+                                if (a.t <= b.t + CORNER_TOL && a.b >= b.t + 6) b.tr = 1;
+                                if (a.b >= b.b - CORNER_TOL && a.t <= b.b - 6) b.br = 1;
+                                if (b.t <= a.t + CORNER_TOL && b.b >= a.t + 6) a.tl = 1;
+                                if (b.b >= a.b - CORNER_TOL && b.t <= a.b - 6) a.bl = 1;
                             }
                         }
                     }
@@ -5879,13 +5913,17 @@ window.app.beta.init();
                     if (hOverlap > 12) {
                         const dyAB = b.t - a.b;
                         if (dyAB >= -2 && dyAB <= GAP_MAX) {
-                            a.bl = 1; a.br = 1;
-                            b.tl = 1; b.tr = 1;
+                            if (b.l <= a.l + CORNER_TOL && b.r >= a.l + 6) a.bl = 1;
+                            if (b.r >= a.r - CORNER_TOL && b.l <= a.r - 6) a.br = 1;
+                            if (a.l <= b.l + CORNER_TOL && a.r >= b.l + 6) b.tl = 1;
+                            if (a.r >= b.r - CORNER_TOL && a.l <= b.r - 6) b.tr = 1;
                         } else {
                             const dyBA = a.t - b.b;
                             if (dyBA >= -2 && dyBA <= GAP_MAX) {
-                                b.bl = 1; b.br = 1;
-                                a.tl = 1; a.tr = 1;
+                                if (a.l <= b.l + CORNER_TOL && a.r >= b.l + 6) b.bl = 1;
+                                if (a.r >= b.r - CORNER_TOL && a.l <= b.r - 6) b.br = 1;
+                                if (b.l <= a.l + CORNER_TOL && b.r >= a.l + 6) a.tl = 1;
+                                if (b.r >= a.r - CORNER_TOL && b.l <= a.r - 6) a.tr = 1;
                             }
                         }
                     }

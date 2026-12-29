@@ -73,7 +73,7 @@ footer {
 .rounded-3xl, .rounded-2xl { border-radius: var(--radius-lg) !important; }
 .rounded-xl, .rounded-lg { border-radius: var(--radius-md) !important; }
 .rounded-md { border-radius: var(--radius-sm) !important; }
-.rounded { border-radius: var(--radius-xs) !important; }
+:where(.rounded) { border-radius: var(--radius-xs) !important; }
 .rounded-full { border-radius: var(--radius-full) !important; }
 
 .border-white\/20,
