@@ -1215,6 +1215,7 @@ Object.assign(window.app, {
                     const nextTier = milestones[currentIdx + 1] || null;
                     const pointsToNext = nextTier ? Math.max(0, nextTier.min - score) : 0;
                     const overallPct = Math.max(0, Math.min(100, Math.round((score / 500) * 100)));
+                    const repMult = (app.maintenance && app.maintenance.getReputationMultiplier) ? app.maintenance.getReputationMultiplier() : 1;
 
                     const summaryHtml = `
                         <div class="bg-muted border border-border rounded-xl p-3.5 mb-3 text-left">
@@ -1241,6 +1242,13 @@ Object.assign(window.app, {
                                 ? `<div class="mt-2 pt-2 border-t border-border flex items-center justify-between text-[11px]">
                                         <span class="text-muted-foreground">Mốc tiếp: <strong class="text-foreground">${nextTier.perk}</strong></span>
                                         <span class="font-bold text-foreground tabular-nums">+${pointsToNext} điểm</span>
+                                   </div>`
+                                : ''
+                            }
+                            ${repMult > 1
+                                ? `<div class="mt-2.5 w-full rounded-lg border px-2.5 py-2 flex items-center gap-2 text-[11px] font-semibold leading-snug" style="background-color: var(--tone-amber-soft); border-color: var(--tone-amber-border); color: var(--tone-amber-text);">
+                                        <i class="fa-solid fa-bolt shrink-0 text-xs"></i>
+                                        <span>Hiện tại đăng ảnh được duyệt sẽ được nhân <strong>${repMult}</strong> số điểm thưởng!</span>
                                    </div>`
                                 : ''
                             }
