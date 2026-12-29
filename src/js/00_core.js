@@ -1166,7 +1166,7 @@ Object.assign(window.app, {
                             null,
                             {
                                 title: "Tín nhiệm",
-                                iconHtml: '<i class="fa-solid fa-star text-3xl" style="color: #0d9488;"></i>',
+                                iconHtml: '<i class="fa-solid fa-star text-3xl text-foreground"></i>',
                                 btnOkText: "Đóng"
                             }
                         );
@@ -1177,7 +1177,7 @@ Object.assign(window.app, {
                             null,
                             {
                                 title: "Mầm non",
-                                iconHtml: '<i class="fa-solid fa-seedling text-3xl" style="color: #16a34a;"></i>',
+                                iconHtml: '<i class="fa-solid fa-seedling text-3xl text-foreground"></i>',
                                 btnOkText: "Đóng"
                             }
                         );
