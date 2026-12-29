@@ -1275,8 +1275,8 @@ Object.assign(window.app, {
             }
 
             if (topicsEl) {
-                topicsEl.innerHTML = topics.map(t => `
-                    <button type="button" onclick="app.contact.selectQuickTopic('${t.id}', '${app.utils.escapeJsAttr(t.title)}')" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center justify-between gap-3">
+                const topicButtons = topics.map(t => `
+                    <button type="button" onclick="app.contact.selectQuickTopic('${t.id}', '${app.utils.escapeJsAttr(t.title)}')" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center justify-between gap-3 cursor-pointer">
                         <div class="flex items-center gap-3 min-w-0">
                             <i class="fa-solid ${t.icon} text-sm text-muted-foreground w-4 text-center shrink-0"></i>
                             <div class="min-w-0">
@@ -1287,14 +1287,30 @@ Object.assign(window.app, {
                         <i class="fa-solid fa-chevron-right text-[11px] text-muted-foreground shrink-0"></i>
                     </button>
                 `).join('');
+                const otherOptionBtn = `
+                    <button type="button" onclick="app.contact.openFullContactFromQuick()" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center justify-between gap-3 cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-sm text-muted-foreground w-4 text-center shrink-0"></i>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-foreground truncate">Lựa chọn khác</div>
+                                <div class="text-xs text-muted-foreground truncate mt-0.5">Mở trang Hỗ trợ đầy đủ với tất cả chủ đề</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-[11px] text-muted-foreground shrink-0"></i>
+                    </button>
+                `;
+                topicsEl.innerHTML = topicButtons + otherOptionBtn;
             }
 
+            content.classList.remove('opacity-100', 'scale-100');
+            content.classList.add('opacity-0', 'scale-95');
             modal.classList.remove('hidden');
             if (app.ui && app.ui.lockScroll) app.ui.lockScroll();
-            requestAnimationFrame(() => {
+            void content.offsetWidth;
+            setTimeout(() => {
                 content.classList.remove('opacity-0', 'scale-95');
                 content.classList.add('opacity-100', 'scale-100');
-            });
+            }, 16);
         },
         closeQuickReport: () => {
             const modal = document.getElementById('quick-report-modal');
@@ -1318,7 +1334,11 @@ Object.assign(window.app, {
             st.topic = topicId;
             document.getElementById('qr-step-topics')?.classList.add('hidden');
             const formEl = document.getElementById('qr-step-form');
-            if (formEl) formEl.classList.remove('hidden');
+            if (formEl) {
+                formEl.classList.remove('hidden', 'fade-zoom-in');
+                void formEl.offsetWidth;
+                formEl.classList.add('fade-zoom-in');
+            }
             const lbl = document.getElementById('qr-selected-topic-label');
             if (lbl) lbl.textContent = topicTitle;
 
@@ -1337,15 +1357,20 @@ Object.assign(window.app, {
         backQuickReport: () => {
             app.contact._quickState.topic = null;
             document.getElementById('qr-step-form')?.classList.add('hidden');
-            document.getElementById('qr-step-topics')?.classList.remove('hidden');
+            const topicsEl = document.getElementById('qr-step-topics');
+            if (topicsEl) {
+                topicsEl.classList.remove('hidden', 'fade-zoom-in');
+                void topicsEl.offsetWidth;
+                topicsEl.classList.add('fade-zoom-in');
+            }
         },
         setQuickPrivacyAction: (action) => {
             app.contact._quickState.privacyAction = action;
             document.querySelectorAll('#qr-privacy-wrap .qr-priv-btn').forEach(btn => {
                 const act = btn.dataset.qrPrivacy === action;
                 btn.className = act
-                    ? 'qr-priv-btn py-2 px-3 rounded-md bg-black text-white text-xs font-bold transition'
-                    : 'qr-priv-btn py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition';
+                    ? 'qr-priv-btn flex-1 py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer'
+                    : 'qr-priv-btn flex-1 py-2.5 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer';
             });
         },
         openFullContactFromQuick: () => {
