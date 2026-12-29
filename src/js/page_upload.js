@@ -3225,6 +3225,7 @@ Object.assign(window.app, {
                     try {
                         const { data: profile } = await window.sb.from('profiles').select('reputation_score').eq('id', app.user.id).single();
                         const score = profile?.reputation_score !== undefined ? profile.reputation_score : 100;
+                        app.upload.currentReputationScore = score;
                         const scoreUI = document.getElementById('upload-reputation-score');
                         const scoreVal = document.getElementById('reputation-score-val');
                         if (scoreUI && scoreVal) {

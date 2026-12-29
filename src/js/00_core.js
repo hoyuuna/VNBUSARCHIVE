@@ -1183,6 +1183,136 @@ Object.assign(window.app, {
                         );
                     }
                 },
+                showReputationMap: (scoreOverride) => {
+                    let score = Number(scoreOverride);
+                    if (!Number.isFinite(score)) {
+                        if (app.upload && Number.isFinite(Number(app.upload.currentReputationScore))) {
+                            score = Number(app.upload.currentReputationScore);
+                        } else {
+                            const valEl = document.getElementById('reputation-score-val');
+                            const parsed = valEl ? parseInt(valEl.innerText, 10) : 100;
+                            score = Number.isFinite(parsed) ? parsed : 100;
+                        }
+                    }
+
+                    const milestones = [
+                        { id: 'm0', min: -Infinity, max: -51, label: '< -50 điểm', perk: '1 ảnh/ngày', sub: 'Mức tối thiểu' },
+                        { id: 'm1', min: -50, max: 0, label: '-50 – 0 điểm', perk: '3 ảnh/ngày', sub: '' },
+                        { id: 'm2', min: 1, max: 49, label: '1 – 49 điểm', perk: '5 ảnh/ngày', sub: '' },
+                        { id: 'm3', min: 50, max: 99, label: '50 – 99 điểm', perk: '8 ảnh/ngày', sub: '' },
+                        { id: 'm4', min: 100, max: 100, label: '100 điểm', perk: '10 ảnh/ngày', sub: 'Mặc định' },
+                        { id: 'm5', min: 101, max: 130, label: '101 – 130 điểm', perk: '15 ảnh/ngày', sub: '' },
+                        { id: 'm6', min: 131, max: 160, label: '131 – 160 điểm', perk: '20 ảnh/ngày', sub: '' },
+                        { id: 'm7', min: 161, max: 199, label: '161 – 199 điểm', perk: '25 ảnh/ngày', sub: '' },
+                        { id: 'm8', min: 200, max: 449, label: '200 – 449 điểm', perk: '30 ảnh/ngày', sub: 'Lượt đăng tối đa' },
+                        { id: 'm9', min: 450, max: 499, label: '450 – 499 điểm', perk: 'Tín nhiệm', sub: 'Bỏ qua duyệt chất lượng + Badge ngôi sao' },
+                        { id: 'm10', min: 500, max: Infinity, label: '500 điểm', perk: 'Mức trần an toàn', sub: 'Dự phòng tối đa cho Tín nhiệm' }
+                    ];
+
+                    let currentIdx = milestones.findIndex(m => score >= m.min && score <= m.max);
+                    if (currentIdx === -1) currentIdx = 4;
+                    const currentTier = milestones[currentIdx];
+                    const nextTier = milestones[currentIdx + 1] || null;
+                    const pointsToNext = nextTier ? Math.max(0, nextTier.min - score) : 0;
+
+                    let progressPct = 100;
+                    if (nextTier && Number.isFinite(currentTier.min) && Number.isFinite(nextTier.min)) {
+                        const span = Math.max(1, nextTier.min - currentTier.min);
+                        progressPct = Math.max(0, Math.min(100, Math.round(((score - currentTier.min) / span) * 100)));
+                    }
+
+                    const summaryHtml = `
+                        <div class="bg-muted border border-border rounded-xl p-3 mb-3 text-left">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <div class="text-[10px] font-bold text-muted-foreground uppercase tracking-wide">Vị trí hiện tại</div>
+                                    <div class="text-base font-extrabold text-foreground leading-tight mt-0.5 tabular-nums">${score} <span class="text-xs font-semibold text-muted-foreground">/ 500 điểm</span></div>
+                                </div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-card border border-border text-foreground shrink-0">${currentTier.perk}</span>
+                            </div>
+                            ${nextTier
+                                ? `<div class="mt-2.5">
+                                        <div class="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
+                                            <span>Mốc tiếp theo: <strong class="text-foreground">${nextTier.perk}</strong></span>
+                                            <span class="font-bold text-foreground tabular-nums">+${pointsToNext} điểm</span>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-background border border-border overflow-hidden">
+                                            <div class="h-full rounded-full transition-all" style="width: ${progressPct}%; background-color: var(--primary);"></div>
+                                        </div>
+                                   </div>`
+                                : `<div class="mt-2 text-[11px] font-semibold text-muted-foreground">Bạn đã chạm mức trần tối đa 500 điểm!</div>`
+                            }
+                        </div>
+                    `;
+
+                    const trackHtml = milestones.map((m, idx) => {
+                        const isReached = idx < currentIdx;
+                        const isCurrent = idx === currentIdx;
+                        const isLast = idx === milestones.length - 1;
+                        const lineAboveColor = idx <= currentIdx ? 'var(--primary)' : 'var(--border)';
+                        const lineBelowColor = idx < currentIdx ? 'var(--primary)' : 'var(--border)';
+
+                        const dotHtml = isCurrent
+                            ? `<span class="relative z-10 w-3.5 h-3.5 rounded-full shrink-0" style="background-color: var(--primary); box-shadow: 0 0 0 4px var(--border);"></span>`
+                            : isReached
+                                ? `<span class="relative z-10 w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--primary);"></span>`
+                                : `<span class="relative z-10 w-2.5 h-2.5 rounded-full shrink-0 bg-card" style="border: 2px solid var(--border-control);"></span>`;
+
+                        const rowClass = isCurrent
+                            ? 'bg-muted border border-border rounded-lg px-2.5 py-2'
+                            : 'px-2 py-1.5';
+
+                        const labelClass = (isCurrent || isReached)
+                            ? 'text-foreground font-bold'
+                            : 'text-muted-foreground font-semibold';
+
+                        return `
+                            <div ${isCurrent ? 'id="rep-map-current"' : ''} class="flex items-stretch gap-2.5">
+                                <div class="relative w-5 flex flex-col items-center justify-center shrink-0">
+                                    ${idx > 0 ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${lineAboveColor};"></span>` : ''}
+                                    ${!isLast ? `<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${lineBelowColor};"></span>` : ''}
+                                    ${dotHtml}
+                                </div>
+                                <div class="flex-1 min-w-0 my-0.5 ${rowClass}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs ${labelClass} truncate">${m.perk}</span>
+                                        <span class="text-[10px] font-mono text-muted-foreground shrink-0">${m.label}</span>
+                                    </div>
+                                    ${isCurrent
+                                        ? `<div class="mt-0.5 flex items-center justify-between gap-2">
+                                                <span class="text-[10px] text-muted-foreground">${m.sub || 'Mốc đang áp dụng'}</span>
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-background border border-border text-foreground shrink-0">Bạn ở đây (${score})</span>
+                                           </div>`
+                                        : (m.sub ? `<div class="text-[10px] text-muted-foreground mt-0.5">${m.sub}</div>` : '')
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const html = `
+                        ${summaryHtml}
+                        <div class="max-h-[260px] overflow-y-auto pr-1 text-left">
+                            ${trackHtml}
+                        </div>
+                        <div class="mt-3 text-center">
+                            <a href="https://www.vnbusarchive.io.vn/help/1553453963427324017" target="_blank" rel="noopener noreferrer" class="text-foreground hover:underline font-bold text-xs inline-flex items-center gap-1">
+                                Tìm hiểu thêm về chính sách Điểm uy tín
+                            </a>
+                        </div>
+                    `;
+
+                    app.ui.showAlert(html, null, null, {
+                        title: 'Lộ trình Điểm uy tín',
+                        iconHtml: '<i class="fa-solid fa-route text-2xl text-foreground"></i>',
+                        btnOkText: 'Đóng'
+                    });
+
+                    setTimeout(() => {
+                        const curEl = document.getElementById('rep-map-current');
+                        if (curEl) curEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    }, 80);
+                },
                 showQuotaInfo: () => {
                     const q = app.upload?.currentQuota;
                     const limitTxt = (q && q.limit !== null) ? `${q.limit}` : 'không giới hạn';
