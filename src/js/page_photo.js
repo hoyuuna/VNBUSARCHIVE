@@ -227,14 +227,11 @@ Object.assign(window.app, {
                     try {
                         let parents, count, error;
                         let useThreads = true;
-                        if (countEl) {
-                            const { count: totalCount } = await window.sb
-                                .from('photo_comments')
-                                .select('*', { count: 'exact', head: true })
-                                .eq('photo_id', photoId);
-                            countEl.innerText = totalCount || 0;
-                        }
-                        const result = await window.sb
+                        // Chạy song song đếm tổng bình luận + lấy danh sách bình luận gốc trong 1 lượt
+                        const countPromise = countEl
+                            ? window.sb.from('photo_comments').select('*', { count: 'exact', head: true }).eq('photo_id', photoId)
+                            : Promise.resolve(null);
+                        const parentsPromise = window.sb
                             .from('photo_comments')
                             .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status)', { count: 'exact' })
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
@@ -242,6 +239,11 @@ Object.assign(window.app, {
                             .is('parent_id', null)
                             .order('created_at', { ascending: false })
                             .range(from, to);
+
+                        const [countRes, result] = await Promise.all([countPromise, parentsPromise]);
+                        if (countEl && countRes) {
+                            countEl.innerText = countRes.count || 0;
+                        }
                         parents = result.data;
                         count = result.count;
                         error = result.error;

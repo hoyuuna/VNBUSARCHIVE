@@ -1737,7 +1737,7 @@ Object.assign(window.app, {
                     if (fbCommentsWrapper) fbCommentsWrapper.innerHTML = '';
                     let { data: photo } = await window.sb
                         .from('photos')
-                        .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, audit_date, views, review_progress, reviewer_count, profiles(id, username, avatar_url, role, subroles, ban_status, preferences), vehicles(model)`)
+                        .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, audit_date, views, review_progress, reviewer_count, profiles(id, username, avatar_url, role, subroles, ban_status, preferences), vehicles(model, merged_into)`)
                         .eq('id', photoId)
                         .single();
                     if (!photo && app.user) {
@@ -2164,23 +2164,33 @@ Object.assign(window.app, {
                         });
                     }, 0);
                     const statUploaderEl = document.getElementById('stat-uploader');
-                    if (Object.keys(app.topUploaders).length === 0) {
-                        await app.utils.fetchTopUploaders();
+                    const historyPlate = v?.license_plate || photo.license_plate;
+                    // Khởi chạy song song Lịch sử hoạt động + Bình luận ngay lập tức (không bị chặn bởi topUploaders & photo_likes)
+                    if (window.location.pathname === `/photo/${photoId}`) {
+                        app.views.loadHistory(historyPlate, v?.merged_into ?? null);
+                        app.comments.init(photoId);
                     }
+                    const topUploadersPromise = Object.keys(app.topUploaders).length === 0
+                        ? app.utils.fetchTopUploaders().catch(() => {})
+                        : Promise.resolve();
+                    const likeCountPromise = isDenied
+                        ? Promise.resolve({ count: 0 })
+                        : window.sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
+                    const myLikePromise = (app.user && !isDenied)
+                        ? window.sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle()
+                        : Promise.resolve({ data: null });
+
+                    const [, likeCountRes, myLikeRes] = await Promise.all([topUploadersPromise, likeCountPromise, myLikePromise]);
+                    if (window.location.pathname !== `/photo/${photoId}`) return;
+
                     const badges = uploaderDisplay.isBanned ? '' : app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role, photo.profiles?.subroles);
                     statUploaderEl.innerHTML = `<img loading="lazy" decoding="async" src="${uploaderDisplay.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
                     statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderDisplay.linkId);
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
                     document.getElementById('stat-views').innerText = views;
-                    let realLikeCount = 0;
-                    const { count } = await window.sb.from('photo_likes').select('*', { count: 'exact', head: true }).eq('photo_id', photoId);
-                    realLikeCount = isDenied ? 0 : (count || 0);
+                    const realLikeCount = isDenied ? 0 : (likeCountRes?.count || 0);
                     document.getElementById('stat-likes').innerText = realLikeCount;
-                    let isLikedByMe = false;
-                    if (app.user) {
-                        const { data: likeData } = await window.sb.from('photo_likes').select('user_id').eq('photo_id', photoId).eq('user_id', app.user.id).maybeSingle();
-                        if (likeData) isLikedByMe = true;
-                    }
+                    const isLikedByMe = Boolean(myLikeRes?.data);
                     const likeBtn = document.getElementById('btn-like');
                     const deleteBtn = document.getElementById('btn-request-delete');
                     if (isLikedByMe || isDenied) {
@@ -2320,11 +2330,7 @@ Object.assign(window.app, {
                             };
                         }
                     }
-                    const historyPlate = v?.license_plate || photo.license_plate;
                     if (window.location.pathname !== `/photo/${photoId}`) return;
-                    app.views.loadHistory(historyPlate);
-
-                    app.comments.init(photoId);
                     const fbSection = document.getElementById('fb-comments-section');
                     if (fbCommentsWrapper) {
                         if (photo.status === 'approved') {
@@ -2452,7 +2458,7 @@ Object.assign(window.app, {
                         ro.observe(blurRow);
                     }
                 },
-                loadHistory: async (plate) => {
+                loadHistory: async (plate, knownMergedInto = undefined) => {
                     const btnEditHist = document.getElementById('btn-edit-history');
                     if (btnEditHist) btnEditHist.disabled = true;
                     const editUi = document.getElementById('history-edit-ui');
@@ -2462,28 +2468,58 @@ Object.assign(window.app, {
                     const tableContainer = document.getElementById('history-table-container');
                     const btnContainer = document.getElementById('btn-edit-history-container');
                     if(tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</td></tr>';
+
                     let historyPlate = plate;
+                    let prefetchedHistory = null;
+                    const safePlate = String(plate || '').replace(/[",()]/g, '');
+
                     try {
-                        const { data: vMeta } = await window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle();
-                        if (vMeta && vMeta.merged_into && vMeta.merged_into !== plate) {
-                            historyPlate = vMeta.merged_into;
+                        if (knownMergedInto && knownMergedInto !== plate) {
+                            historyPlate = knownMergedInto;
+                        } else if (knownMergedInto === undefined) {
+                            // Gọi song song vehicles.merged_into + vehicle_history trong 1 lượt duy nhất
+                            const [vMetaRes, histRes] = await Promise.all([
+                                window.sb.from('vehicles').select('merged_into').eq('license_plate', plate).maybeSingle(),
+                                window.sb.from('vehicle_history')
+                                    .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
+                                    .or(`license_plate.eq.${safePlate},plate.eq.${safePlate}`)
+                            ]);
+                            const vMeta = vMetaRes?.data;
+                            if (vMeta && vMeta.merged_into && vMeta.merged_into !== plate) {
+                                historyPlate = vMeta.merged_into;
+                            } else {
+                                const rows = histRes?.data || [];
+                                const linked = rows.find(h => h.plate === plate && h.license_plate && h.license_plate !== plate);
+                                if (linked) {
+                                    historyPlate = linked.license_plate;
+                                } else {
+                                    prefetchedHistory = rows.filter(h => h.license_plate === plate);
+                                }
+                            }
                         } else {
-                            const { data: linkedHist } = await window.sb.from('vehicle_history')
-                                .select('license_plate')
-                                .eq('plate', plate)
-                                .neq('license_plate', plate)
-                                .limit(1)
-                                .maybeSingle();
-                            if (linkedHist && linkedHist.license_plate) historyPlate = linkedHist.license_plate;
+                            // Đã biết vehicles.merged_into là null từ query photos -> chỉ cần 1 query vehicle_history duy nhất
+                            const { data: rows } = await window.sb.from('vehicle_history')
+                                .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
+                                .or(`license_plate.eq.${safePlate},plate.eq.${safePlate}`);
+                            const list = rows || [];
+                            const linked = list.find(h => h.plate === plate && h.license_plate && h.license_plate !== plate);
+                            if (linked) {
+                                historyPlate = linked.license_plate;
+                            } else {
+                                prefetchedHistory = list.filter(h => h.license_plate === plate);
+                            }
                         }
                     } catch (e) {}
+
                     let isLocked = false;
                     if (tbody && app.currentPhoto && app.currentPhoto.status.startsWith('pending')) {
                         let platesToCheck = [plate, historyPlate];
                         try {
                             const [mergedRes, histPlatesRes] = await Promise.all([
                                 window.sb.from('vehicles').select('license_plate').eq('merged_into', historyPlate),
-                                window.sb.from('vehicle_history').select('plate').eq('license_plate', historyPlate)
+                                prefetchedHistory
+                                    ? Promise.resolve({ data: prefetchedHistory })
+                                    : window.sb.from('vehicle_history').select('plate').eq('license_plate', historyPlate)
                             ]);
                             if (mergedRes.data) platesToCheck.push(...mergedRes.data.map(v => v.license_plate));
                             if (histPlatesRes.data) platesToCheck.push(...histPlatesRes.data.map(h => h.plate));
@@ -2510,10 +2546,14 @@ Object.assign(window.app, {
                     if (lockedMsg) { lockedMsg.classList.add('hidden'); lockedMsg.innerText = ''; }
                     if (tableContainer) tableContainer.classList.remove('hidden');
                     if (btnContainer) btnContainer.classList.remove('hidden');
-                    const { data: history } = await window.sb
-                        .from('vehicle_history')
-                        .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
-                        .eq('license_plate', historyPlate);
+                    let history = prefetchedHistory;
+                    if (!history) {
+                        const res = await window.sb
+                            .from('vehicle_history')
+                            .select('id, license_plate, plate, operator, route, note, effective_date, display_order')
+                            .eq('license_plate', historyPlate);
+                        history = res.data;
+                    }
                     if (app.currentPlate !== plate) return;
                     let parsedHistory = (history || []).map(h => {
                         if (!h.effective_date && h.note) {
