@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'bdcec036c627';
+        window.__VNBA_BUILD_HASH__ = 'b74d671cd2a5';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798542731705" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798543116416" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,7 +2021,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798542731705" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798543116416" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -4557,13 +4557,13 @@ html.theme-dark .ct-icon {
                             </div>
                             
                             <div class="detail-actions-group mt-3 flex flex-col gap-1">
-                                <button id="btn-download" onclick="app.photo.downloadImage(event)"
-                                    class="w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm">
-                                    <i class="fa-solid fa-download mr-1"></i> Tải hình ảnh
-                                </button>
                                 <button id="btn-like" onclick="app.utils.handleLike()"
                                     class="w-full bg-black text-white py-2.5 text-sm font-bold rounded-md transition shadow-sm">
                                     <i class="fa-regular fa-thumbs-up mr-1"></i> Thích ảnh này
+                                </button>
+                                <button id="btn-download" onclick="app.photo.downloadImage(event)"
+                                    class="w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm">
+                                    <i class="fa-solid fa-download mr-1"></i> Tải hình ảnh
                                 </button>
                                 <button id="btn-manager-edit-photo" onclick="app.admin.openEditPhotoModal()"
                                     class="hidden w-full bg-card border border-border text-foreground py-2.5 text-sm font-bold rounded-md hover:bg-accent transition shadow-sm">
