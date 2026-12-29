@@ -1164,7 +1164,10 @@ Object.assign(window.app, {
             emailMethod: 'account_email',
             targetUrl: '',
             photoId: null,
-            profileLabel: ''
+            profileLabel: '',
+            commentId: null,
+            commentAuthor: '',
+            commentSnippet: ''
         },
         openPreviousSupport: () => {
             if (!app.user) {
@@ -1185,7 +1188,7 @@ Object.assign(window.app, {
                 app.utils.navigate('/profile');
             }
         },
-        openQuickReport: (context = 'photo') => {
+        openQuickReport: (context = 'photo', meta = null) => {
             // Beta-First Gate: chỉ user beta mới mở popup báo cáo nhanh; user stable giữ nguyên luồng /contact cũ
             if (!app.beta || typeof app.beta.has !== 'function' || !app.beta.has('quick_report_popup')) {
                 return app.views.loadContact();
@@ -1201,6 +1204,9 @@ Object.assign(window.app, {
             st.photoId = null;
             st.targetUrl = '';
             st.profileLabel = '';
+            st.commentId = null;
+            st.commentAuthor = '';
+            st.commentSnippet = '';
 
             const titleEl = document.getElementById('qr-modal-title');
             const subEl = document.getElementById('qr-modal-subtitle');
@@ -1246,6 +1252,37 @@ Object.assign(window.app, {
                 if (photo.status === 'denied' && app.user && photo.uploader_id === app.user.id) {
                     topics.unshift({ id: 'appeal', icon: 'fa-gavel', title: 'Kháng cáo ảnh bị từ chối', desc: 'Gửi lý do để đội ngũ xem xét lại quyết định từ chối', auth: true });
                 }
+            } else if (context === 'comment') {
+                const cMeta = meta || {};
+                const photoId = cMeta.photoId ? String(cMeta.photoId) : (app.currentPhoto ? String(app.currentPhoto.id) : null);
+                const commentId = cMeta.commentId ? String(cMeta.commentId) : '';
+                const authorName = cMeta.authorName ? String(cMeta.authorName) : 'Người dùng';
+                const avatarSrc = cMeta.avatar ? String(cMeta.avatar) : 'https://files.catbox.moe/zzh1q1.png';
+                const rawContent = cMeta.content ? String(cMeta.content).trim() : '';
+                const snippet = rawContent.length > 140 ? rawContent.slice(0, 140) + '…' : rawContent;
+
+                st.photoId = photoId;
+                st.commentId = commentId;
+                st.commentAuthor = authorName;
+                st.commentSnippet = snippet;
+                st.targetUrl = photoId ? buildUrl(`/photo/${photoId}`) : buildUrl(window.location.pathname || '/');
+
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-flag text-muted-foreground shrink-0"></i><span class="truncate">Báo cáo bình luận này</span>';
+                if (subEl) subEl.textContent = 'Chọn lý do phù hợp để gửi nhanh tới quản trị viên';
+                if (previewEl) {
+                    previewEl.innerHTML = `
+                        <img src="${app.utils.escapeAttr(avatarSrc)}" alt="Avatar" class="w-10 h-10 rounded-full object-cover border border-border shrink-0 bg-card">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-foreground truncate">${app.utils.escapeHtml(authorName)}${photoId ? ` <span class="text-muted-foreground font-mono font-normal">· Ảnh #${app.utils.escapeHtml(photoId)}</span>` : ''}</div>
+                            <div class="text-[11px] text-muted-foreground line-clamp-2 mt-0.5 break-words">${app.utils.escapeHtml(snippet || '(Không có nội dung)')}</div>
+                        </div>
+                    `;
+                    previewEl.classList.remove('hidden');
+                }
+                topics = [
+                    { id: 'report_violation', icon: 'fa-triangle-exclamation', title: 'Bình luận vi phạm tiêu chuẩn', desc: 'Ngôn từ xúc phạm, spam, công kích hoặc trái quy định cộng đồng' },
+                    { id: 'scam', icon: 'fa-shield-exclamation', title: 'Lừa đảo / Quấy rối / Hành vi xấu', desc: 'Link lừa đảo, giả mạo hoặc quấy rối thành viên khác' }
+                ];
             } else {
                 // Profile context
                 const pathMatch = (window.location.pathname || '').match(/^\/user\/([^\/?#]+)/i);
@@ -1417,6 +1454,15 @@ Object.assign(window.app, {
             }
         },
         openFullContactFromQuick: () => {
+            const st = app.contact._quickState;
+            if (st && st.context === 'comment' && st.photoId) {
+                app.contact._sourceContext = {
+                    type: 'photo',
+                    id: st.photoId,
+                    url: st.targetUrl || '',
+                    ts: Date.now()
+                };
+            }
             app.contact.closeQuickReport();
             app.views.loadContact();
         },
@@ -1469,9 +1515,13 @@ Object.assign(window.app, {
                 btn.disabled = true;
             }
 
-            const fullDesc = (st.context === 'profile' && topic !== 'report_violation' && st.targetUrl)
-                ? `[Hồ sơ liên quan: ${st.profileLabel} (${st.targetUrl})]\n${desc}`
-                : desc;
+            let fullDesc = desc;
+            if (st.context === 'comment') {
+                const cHeader = `[Bình luận${st.commentId ? ` #${st.commentId}` : ''} của ${st.commentAuthor || 'Người dùng'}${st.photoId ? ` tại ảnh #${st.photoId}` : ''}${st.targetUrl ? ` (${st.targetUrl})` : ''}${st.commentSnippet ? `: "${st.commentSnippet}"` : ''}]`;
+                fullDesc = `${cHeader}\n${desc}`;
+            } else if (st.context === 'profile' && topic !== 'report_violation' && st.targetUrl) {
+                fullDesc = `[Hồ sơ liên quan: ${st.profileLabel} (${st.targetUrl})]\n${desc}`;
+            }
 
             const payload = {
                 action: 'contact_submit',

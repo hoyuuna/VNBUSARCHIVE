@@ -306,12 +306,32 @@ Object.assign(window.app, {
                         }
                     } catch (e) { console.error(e); }
                 },
+                _reportMeta: {},
+                report: (cid) => {
+                    const key = String(cid || '');
+                    const meta = app.comments._reportMeta[key] || {
+                        commentId: key,
+                        photoId: app.currentPhoto ? String(app.currentPhoto.id) : ''
+                    };
+                    if (app.contact && typeof app.contact.openQuickReport === 'function') {
+                        app.contact.openQuickReport('comment', meta);
+                    } else {
+                        app.utils.navigate('/contact');
+                    }
+                },
                 renderItem: (c, replies = []) => {
                     const isMe = app.user && c.user_id === app.user.id;
                     const isPhotoOwner = app.user && app.currentPhoto && app.currentPhoto.uploader_id === app.user.id;
                     const canDelete = isMe || isPhotoOwner || app.role === 'admin' || app.role === 'manager';
                     const authorDisplay = app.utils.formatProfileDisplay(c.profiles);
                     const avatar = authorDisplay.avatar;
+                    app.comments._reportMeta[String(c.id)] = {
+                        commentId: String(c.id),
+                        authorName: authorDisplay.username,
+                        avatar: avatar,
+                        content: c.content || '',
+                        photoId: String(c.photo_id || (app.currentPhoto ? app.currentPhoto.id : ''))
+                    };
                     let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles, false, c.profiles);
                     if (app.currentPhoto && c.user_id === app.currentPhoto.uploader_id) {
                         badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
@@ -324,7 +344,7 @@ Object.assign(window.app, {
                     const toolbar = app.user ? `
                         <div class="flex flex-wrap gap-1 mt-3">
                             <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.comments.startReply('${safeCid}', '${safeAuthorJs}')" ><i class="fa-solid fa-reply"></i> Phản hồi</button>
-                            <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
+                            <button class="flex items-center gap-1.5 bg-card border border-border text-foreground px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-accent" onclick="app.comments.report('${safeCid}')" ><i class="fa-solid fa-flag"></i> Báo cáo</button>
                             ${canDelete ? `<button class="flex items-center gap-1.5 bg-card border border-red-300 text-red-600 px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${safeCid}')" ><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                         </div>` : `
                         <div class="flex flex-wrap gap-1 mt-3">
@@ -376,14 +396,22 @@ Object.assign(window.app, {
                     const canDelete = isMe || isPhotoOwner || app.role === 'admin' || app.role === 'manager';
                     const authorDisplay = app.utils.formatProfileDisplay(r.profiles);
                     const avatar = authorDisplay.avatar;
+                    const safeReplyIdJs = app.utils.escapeJsAttr(r.id);
+                    app.comments._reportMeta[String(r.id)] = {
+                        commentId: String(r.id),
+                        authorName: authorDisplay.username,
+                        avatar: avatar,
+                        content: r.content || '',
+                        photoId: String(r.photo_id || (app.currentPhoto ? app.currentPhoto.id : ''))
+                    };
                     let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(r.user_id, r.profiles?.role, r.profiles?.subroles, false, r.profiles);
                     if (app.currentPhoto && r.user_id === app.currentPhoto.uploader_id) {
                         badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
                     const toolbar = app.user ? `
                         <div class="flex flex-wrap gap-1 mt-2">
-                            <button class="flex items-center gap-1 bg-card border border-border text-foreground px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-accent" onclick="app.utils.navigate('/contact')" ><i class="fa-solid fa-flag" style="font-size: 10px;"></i> Báo cáo</button>
-                            ${canDelete ? `<button class="flex items-center gap-1 bg-card border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
+                            <button class="flex items-center gap-1 bg-card border border-border text-foreground px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-accent" onclick="app.comments.report('${safeReplyIdJs}')" ><i class="fa-solid fa-flag" style="font-size: 10px;"></i> Báo cáo</button>
+                            ${canDelete ? `<button class="flex items-center gap-1 bg-card border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${safeReplyIdJs}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
                         </div>` : `
                         <div class="flex flex-wrap gap-1 mt-2">
                             ${canDelete ? `<button class="flex items-center gap-1 bg-card border border-red-300 text-red-600 px-2 py-1 rounded-md font-bold text-[10px] shadow-sm transition-colors hover:bg-red-50" onclick="app.comments.delete('${r.id}')" ><i class="fa-solid fa-trash-can" style="font-size: 10px;"></i> Xóa</button>` : ''}
@@ -987,26 +1015,44 @@ Object.assign(window.app, {
                                 <div id="cs-replies-${safeKey}" class="${isExpanded ? '' : 'hidden'} mt-2.5 space-y-2 pl-3 border-l-2 border-border">
                                     ${t.replies.map(r => {
                                         const rAuth = app.utils.formatProfileDisplay(r.profiles);
-                                        const rCanDel = r.user_id === app.user.id || photo.uploader_id === app.user.id || app.role === 'admin' || app.role === 'manager';
+                                        const rIsMe = r.user_id === app.user.id;
+                                        const rCanDel = rIsMe || photo.uploader_id === app.user.id || app.role === 'admin' || app.role === 'manager';
                                         const rSafeIdJs = app.utils.escapeJsAttr(r.id);
                                         const rSafeLinkJs = app.utils.escapeJsAttr(rAuth.linkId);
+                                        app.comments._reportMeta[String(r.id)] = {
+                                            commentId: String(r.id),
+                                            authorName: rAuth.username,
+                                            avatar: rAuth.avatar,
+                                            content: r.content || '',
+                                            photoId: String(r.photo_id || photo.id || '')
+                                        };
                                         return `
                                         <div class="flex items-start gap-2.5 bg-muted/40 rounded-lg p-2.5 border border-border">
                                             <img src="${app.utils.escapeAttr(rAuth.avatar)}" onclick="app.views.loadUserProfile('${rSafeLinkJs}')" class="w-6 h-6 rounded-full object-cover border border-border shrink-0 mt-0.5 cursor-pointer">
                                             <div class="flex-1 min-w-0">
                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                     <span onclick="app.views.loadUserProfile('${rSafeLinkJs}')" class="text-xs font-bold text-foreground cursor-pointer hover:underline">${app.utils.escapeHtml(rAuth.username)}</span>
-                                                    ${r.user_id === app.user.id ? `<span class="text-[10px] text-muted-foreground font-semibold">(Bạn)</span>` : ''}
+                                                    ${rIsMe ? `<span class="text-[10px] text-muted-foreground font-semibold">(Bạn)</span>` : ''}
                                                     <span class="text-[10px] text-muted-foreground" title="${new Date(r.created_at).toLocaleString('vi-VN')}">• ${app.comments._formatRelativeTime(r.created_at)}</span>
                                                 </div>
                                                 <p class="text-xs text-foreground mt-1 leading-relaxed whitespace-pre-wrap break-words">${app.utils.cleanText(r.content)}</p>
                                             </div>
-                                            ${rCanDel ? `<button type="button" onclick="app.comments.delete('${rSafeIdJs}')" class="text-muted-foreground hover:text-red-500 p-1 text-xs shrink-0 transition" title="Xóa phản hồi"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                ${!rIsMe ? `<button type="button" onclick="app.comments.report('${rSafeIdJs}')" class="text-muted-foreground hover:text-foreground p-1 text-xs transition" title="Báo cáo phản hồi"><i class="fa-solid fa-flag"></i></button>` : ''}
+                                                ${rCanDel ? `<button type="button" onclick="app.comments.delete('${rSafeIdJs}')" class="text-muted-foreground hover:text-red-500 p-1 text-xs transition" title="Xóa phản hồi"><i class="fa-solid fa-trash-can"></i></button>` : ''}
+                                            </div>
                                         </div>`;
                                     }).join('')}
                                 </div>
                             </div>` : '';
 
+                        app.comments._reportMeta[String(c.id)] = {
+                            commentId: String(c.id),
+                            authorName: author.username,
+                            avatar: author.avatar,
+                            content: c.content || '',
+                            photoId: String(c.photo_id || photo.id || '')
+                        };
                         const plateDisplay = app.utils.displayPlate(photo.license_plate || '');
                         const subMeta = [photo.route_no && photo.route_no !== '---' ? `Tuyến ${photo.route_no}` : '', photo.operator || ''].filter(Boolean).join(' • ');
                         const thumbUrl = photo.url ? app.utils.getProxiedUrl(photo.url, 'thumb.jpg', 'thumb') : '';
@@ -1035,6 +1081,7 @@ Object.assign(window.app, {
                                             <button type="button" onclick="app.comments.jumpToComment('${safePidJs}', '${safeCidJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
                                                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Xem
                                             </button>
+                                            ${c.user_id !== app.user?.id ? `<button type="button" onclick="app.comments.report('${safeCidJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition"><i class="fa-solid fa-flag"></i> Báo cáo</button>` : ''}
                                             ${canDelete ? `<button type="button" onclick="app.comments.delete('${safeCidJs}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-red-500 text-red-600 text-xs font-bold rounded-md transition"><i class="fa-solid fa-trash-can"></i> Xóa</button>` : ''}
                                         </div>
 
