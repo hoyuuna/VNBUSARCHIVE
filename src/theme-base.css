@@ -419,7 +419,7 @@ select.info-input.appearance-none {
 }
 .bg-black:hover { background-color: var(--primary-glass-bg-hover) !important; }
 
-:is(
+:where(
     button.border, button.bg-black,
     button[class^="bg-"]:not(.bg-transparent), button[class*=" bg-"]:not(.bg-transparent),
     a.border, a.bg-black,
@@ -429,7 +429,7 @@ select.info-input.appearance-none {
     #adm-photo-grid-toggle-bar button, #set-menu-main button, #set-menu-account button,
     #set-menu-docs button, #newsboard-toc button, #btn-crop-toggle-ruler, #btn-toggle-ruler,
     .caret-transparent
-):not(.rounded-full):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(#page-search-box button):not(.underline) {
+):where(:not(.rounded-full):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(#page-search-box button):not(.underline)) {
     border-width: 1px !important;
     border-radius: var(--glass-radius) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
@@ -501,17 +501,32 @@ select.info-input.appearance-none {
     border-top-right-radius: 4px !important;
 }
 
-#vnb-sidebar-nav > .vnb-nav-btn,
-#vnb-account-links > .vnb-nav-btn { border-radius: var(--glass-radius) !important; }
+#quick-report-content .flex-col > button,
+#quick-report-content .flex:not(.flex-col) > button,
+#contact-topic-stack > button { border-radius: var(--glass-radius) !important; }
+
+/* Specificity boost over global :is(button.border):not(#...) chain */
+html body #quick-report-modal #quick-report-content .flex-col > button:not(.hidden):has(+ button:not(.hidden)),
+html body #contact #contact-form #contact-topic-stack > button:not(.hidden):has(+ button:not(.hidden)),
 #vnb-sidebar-nav > .vnb-nav-btn:not(.hidden):has(~ .vnb-nav-btn:not(.hidden)),
 #vnb-account-links > .vnb-nav-btn:not(.hidden):has(~ .vnb-nav-btn:not(.hidden)) {
     border-bottom-left-radius: 4px !important;
     border-bottom-right-radius: 4px !important;
 }
+html body #quick-report-modal #quick-report-content .flex-col > button:not(.hidden) + button:not(.hidden),
+html body #contact #contact-form #contact-topic-stack > button:not(.hidden) + button:not(.hidden),
 #vnb-sidebar-nav > .vnb-nav-btn:not(.hidden) ~ .vnb-nav-btn:not(.hidden),
 #vnb-account-links > .vnb-nav-btn:not(.hidden) ~ .vnb-nav-btn:not(.hidden) {
     border-top-left-radius: 4px !important;
     border-top-right-radius: 4px !important;
+}
+html body #quick-report-modal #quick-report-content .flex:not(.flex-col) > button:not(.hidden):has(+ button:not(.hidden)) {
+    border-top-right-radius: 4px !important;
+    border-bottom-right-radius: 4px !important;
+}
+html body #quick-report-modal #quick-report-content .flex:not(.flex-col) > button:not(.hidden) + button:not(.hidden) {
+    border-top-left-radius: 4px !important;
+    border-bottom-left-radius: 4px !important;
 }
 
 button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none !important; }

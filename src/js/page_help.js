@@ -1160,6 +1160,8 @@ Object.assign(window.app, {
             context: 'photo',
             topic: null,
             privacyAction: 'blur',
+            copyrightType: 'internal',
+            emailMethod: 'account_email',
             targetUrl: '',
             photoId: null,
             profileLabel: ''
@@ -1234,11 +1236,12 @@ Object.assign(window.app, {
                     previewEl.classList.remove('hidden');
                 }
                 topics = [
-                    { id: 'report_violation', icon: 'fa-triangle-exclamation', title: 'Ảnh vi phạm quy định', desc: 'Nội dung không phù hợp, spam hoặc trái chuẩn cộng đồng' },
+                    { id: 'report_violation', icon: 'fa-triangle-exclamation', title: 'Báo cáo ảnh / bình luận vi phạm', desc: 'Nội dung không phù hợp, spam hoặc trái chuẩn cộng đồng' },
                     { id: 'bad_photo', icon: 'fa-image', title: 'Ảnh chưa đạt chuẩn kiểm duyệt', desc: 'Mờ, cắt xén hỏng, sai góc chụp hoặc chất lượng kém', auth: true },
                     { id: 'privacy', icon: 'fa-user-shield', title: 'Khiếu nại quyền riêng tư', desc: 'Yêu cầu che mờ khuôn mặt hoặc gỡ ảnh liên quan tới bạn' },
-                    { id: 'copyright', icon: 'fa-copyright', title: 'Vi phạm bản quyền ảnh', desc: 'Ảnh của bạn bị đăng trái phép lên hệ thống' },
-                    { id: 'policy_violation', icon: 'fa-scale-balanced', title: 'Sử dụng ảnh sai mục đích', desc: 'Ảnh trên VNBUSARCHIVE bị lấy sử dụng sai điều khoản' }
+                    { id: 'copyright', icon: 'fa-copyright', title: 'Báo cáo vi phạm bản quyền ảnh', desc: 'Ảnh của bạn bị đăng trái phép lên nền tảng hoặc bên ngoài' },
+                    { id: 'policy_violation', icon: 'fa-scale-balanced', title: 'Báo cáo sử dụng ảnh sai mục đích', desc: 'Ảnh trên VNBUSARCHIVE bị lấy sử dụng sai điều khoản' },
+                    { id: 'incorrect_info', icon: 'fa-pen-to-square', title: 'Sai thông tin ảnh / xe / lịch sử', desc: 'Gửi đề xuất chỉnh sửa trực tiếp ngay tại trang ảnh' }
                 ];
                 if (photo.status === 'denied' && app.user && photo.uploader_id === app.user.id) {
                     topics.unshift({ id: 'appeal', icon: 'fa-gavel', title: 'Kháng cáo ảnh bị từ chối', desc: 'Gửi lý do để đội ngũ xem xét lại quyết định từ chối', auth: true });
@@ -1266,8 +1269,9 @@ Object.assign(window.app, {
                     previewEl.classList.remove('hidden');
                 }
                 topics = [
-                    { id: 'report_violation', icon: 'fa-flag', title: 'Báo cáo hồ sơ / hành vi vi phạm', desc: 'Tên, ảnh đại diện, bình luận hoặc nội dung trái quy định' },
-                    { id: 'scam', icon: 'fa-shield-exclamation', title: 'Báo cáo lừa đảo / Hành vi xấu', desc: 'Giả mạo, lừa đảo hoặc quấy rối thành viên khác' }
+                    { id: 'report_violation', icon: 'fa-flag', title: 'Báo cáo hồ sơ / bình luận vi phạm', desc: 'Tên, ảnh đại diện, bình luận hoặc nội dung trái quy định' },
+                    { id: 'scam', icon: 'fa-shield-exclamation', title: 'Báo cáo lừa đảo / Hành vi xấu', desc: 'Giả mạo, lừa đảo hoặc quấy rối thành viên khác' },
+                    { id: 'copyright', icon: 'fa-copyright', title: 'Báo cáo vi phạm bản quyền ảnh', desc: 'Tài khoản này đăng tải trái phép tác phẩm của bạn' }
                 ];
                 if (app.user && (!pathMatch || app._isOwnProfile)) {
                     topics.push({ id: 'account', icon: 'fa-user-gear', title: 'Hỗ trợ / Kháng cáo tài khoản', desc: 'Vấn đề đăng nhập, khóa tài khoản hoặc thông tin cá nhân', auth: true });
@@ -1324,6 +1328,17 @@ Object.assign(window.app, {
             }, 180);
         },
         selectQuickTopic: (topicId, topicTitle) => {
+            if (topicId === 'incorrect_info') {
+                app.contact.closeQuickReport();
+                const editBtn = document.getElementById('btn-toggle-edit');
+                if (editBtn && !editBtn.disabled) {
+                    editBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => editBtn.click(), 220);
+                } else {
+                    app.ui.showAlert("Bạn vui lòng gửi yêu cầu chỉnh sửa trực tiếp tại mục Sửa thông tin ảnh hoặc Cập nhật lịch sử trên trang này.");
+                }
+                return;
+            }
             if ((topicId === 'appeal' || topicId === 'account' || topicId === 'bad_photo') && !app.user) {
                 app.contact.closeQuickReport();
                 return app.ui.showAlert("Chức năng này yêu cầu bạn phải đăng nhập vào hệ thống để xác thực.", () => {
@@ -1348,10 +1363,15 @@ Object.assign(window.app, {
             document.getElementById('qr-desc-wrap')?.classList.toggle('hidden', topicId === 'privacy');
 
             if (topicId === 'privacy') app.contact.setQuickPrivacyAction('blur');
+            if (topicId === 'copyright') app.contact.setQuickCopyrightType('internal');
 
-            const emailEl = document.getElementById('qr-email');
-            if (emailEl) {
-                emailEl.value = (app.user && app.user.email) ? app.user.email : '';
+            const emWrap = document.getElementById('qr-email-method-wrap');
+            if (app.user && app.user.email) {
+                emWrap?.classList.remove('hidden');
+                app.contact.setQuickEmailMethod('account_email');
+            } else {
+                emWrap?.classList.add('hidden');
+                app.contact.setQuickEmailMethod('custom_email');
             }
         },
         backQuickReport: () => {
@@ -1369,9 +1389,38 @@ Object.assign(window.app, {
             document.querySelectorAll('#qr-privacy-wrap .qr-priv-btn').forEach(btn => {
                 const act = btn.dataset.qrPrivacy === action;
                 btn.className = act
-                    ? 'qr-priv-btn flex-1 py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer'
-                    : 'qr-priv-btn flex-1 py-2.5 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer';
+                    ? 'qr-priv-btn w-full text-left py-2.5 px-3.5 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer'
+                    : 'qr-priv-btn w-full text-left py-2.5 px-3.5 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer';
             });
+        },
+        setQuickCopyrightType: (cType) => {
+            app.contact._quickState.copyrightType = cType;
+            document.querySelectorAll('#qr-copyright-wrap .qr-copy-btn').forEach(btn => {
+                const act = btn.dataset.qrCopytype === cType;
+                btn.className = act
+                    ? 'qr-copy-btn w-full text-left py-2.5 px-3.5 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer'
+                    : 'qr-copy-btn w-full text-left py-2.5 px-3.5 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer';
+            });
+            document.getElementById('qr-copy-ext-wrap')?.classList.toggle('hidden', cType !== 'external');
+            document.getElementById('qr-orig-work-wrap')?.classList.toggle('hidden', cType === 'external' && app.contact._quickState.context === 'photo');
+        },
+        setQuickEmailMethod: (method) => {
+            app.contact._quickState.emailMethod = method;
+            const emailEl = document.getElementById('qr-email');
+            document.querySelectorAll('#qr-email-method-wrap .qr-em-btn').forEach(btn => {
+                const act = btn.dataset.qrEm === method;
+                btn.className = act
+                    ? 'qr-em-btn flex-1 py-2 px-3 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer'
+                    : 'qr-em-btn flex-1 py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer';
+            });
+            if (!emailEl) return;
+            if (method === 'account_email' && app.user && app.user.email) {
+                emailEl.value = app.user.email;
+                emailEl.readOnly = true;
+            } else {
+                emailEl.readOnly = false;
+                if (emailEl.value === app.user?.email) emailEl.value = '';
+            }
         },
         openFullContactFromQuick: () => {
             app.contact.closeQuickReport();
@@ -1387,19 +1436,23 @@ Object.assign(window.app, {
             const email = (document.getElementById('qr-email')?.value || '').trim();
             const legalName = (document.getElementById('qr-legal-name')?.value || '').trim();
             const originalWork = (document.getElementById('qr-original-work')?.value || '').trim();
+            const copyExtUrl = (document.getElementById('qr-copy-ext-url')?.value || '').trim();
             const policyContent = (document.getElementById('qr-policy-content')?.value || '').trim();
-            const declareChk = document.getElementById('qr-declare');
+            const chk1 = document.getElementById('qr-declare-1');
+            const chk2 = document.getElementById('qr-declare-2');
             const btn = document.getElementById('qr-submit-btn');
 
-            if (declareChk && !declareChk.checked) {
-                return app.ui.showAlert("Vui lòng xác nhận cam kết thông tin báo cáo là trung thực!");
+            if ((chk1 && !chk1.checked) || (chk2 && !chk2.checked)) {
+                return app.ui.showAlert("Vui lòng xác nhận và đồng ý với cả 2 mục tuyên bố cam kết bắt buộc!");
             }
+            const isExtCopy = topic === 'copyright' && st.copyrightType === 'external';
             if (topic === 'copyright') {
                 if (!legalName) return app.ui.showAlert("Vui lòng nhập Họ và tên hợp pháp của bạn.");
-                if (!originalWork) return app.ui.showAlert("Vui lòng nhập Link tác phẩm gốc / minh chứng.");
+                if (isExtCopy && !copyExtUrl) return app.ui.showAlert("Vui lòng nhập Link bài đăng / trang vi phạm bên ngoài.");
+                if (!isExtCopy && !originalWork) return app.ui.showAlert("Vui lòng nhập Link tác phẩm gốc / minh chứng.");
             }
             if (topic === 'policy_violation' && !policyContent) {
-                return app.ui.showAlert("Vui lòng nhập Link bài đăng sử dụng sai mục đích.");
+                return app.ui.showAlert("Vui lòng nhập Link nội dung sử dụng sai mục đích.");
             }
             if (topic !== 'privacy' && desc.length < 10) {
                 return app.ui.showAlert("Vui lòng mô tả chi tiết vấn đề (ít nhất 10 ký tự).");
@@ -1430,16 +1483,16 @@ Object.assign(window.app, {
                 action: 'contact_submit',
                 topic: topic,
                 description: fullDesc,
-                contactMethod: (app.user && app.user.email === email) ? 'account_email' : 'custom_email',
+                contactMethod: st.emailMethod || ((app.user && app.user.email === email) ? 'account_email' : 'custom_email'),
                 contactInfo: email,
                 captcha: captchaResponse,
                 userId: app.user ? app.user.id : null,
                 userName: app.username || 'Khách (Chưa đăng nhập)',
-                photoId: (['copyright', 'appeal', 'report_violation', 'bad_photo', 'policy_violation', 'privacy'].includes(topic)) ? st.photoId : null,
-                externalLink: (topic === 'report_violation' && !st.photoId) ? st.targetUrl : null,
-                originalWork: topic === 'copyright' ? originalWork : null,
+                photoId: (['copyright', 'appeal', 'report_violation', 'bad_photo', 'policy_violation', 'privacy'].includes(topic)) ? (!isExtCopy ? st.photoId : null) : null,
+                externalLink: isExtCopy ? copyExtUrl : ((topic === 'report_violation' && !st.photoId) ? st.targetUrl : null),
+                originalWork: topic === 'copyright' ? (isExtCopy && st.context === 'photo' ? st.targetUrl : originalWork) : null,
                 legalName: topic === 'copyright' ? legalName : null,
-                copyrightType: topic === 'copyright' ? 'internal' : null,
+                copyrightType: topic === 'copyright' ? (st.copyrightType || 'internal') : null,
                 policyContent: topic === 'policy_violation' ? policyContent : null,
                 privacyAction: topic === 'privacy' ? st.privacyAction : null
             };

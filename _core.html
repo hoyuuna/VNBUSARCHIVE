@@ -3362,26 +3362,37 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div id="qr-privacy-wrap" class="hidden">
-                            <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Yêu cầu xử lý <span class="text-red-500">*</span></label>
-                            <div class="flex gap-1">
-                                <button type="button" data-qr-privacy="blur" onclick="app.contact.setQuickPrivacyAction('blur')" class="qr-priv-btn flex-1 py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer">Che mờ khuôn mặt</button>
-                                <button type="button" data-qr-privacy="remove" onclick="app.contact.setQuickPrivacyAction('remove')" class="qr-priv-btn flex-1 py-2.5 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer">Gỡ bỏ ảnh</button>
+                            <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Phương pháp xử lý <span class="text-red-500">*</span></label>
+                            <div class="flex flex-col gap-1">
+                                <button type="button" data-qr-privacy="blur" onclick="app.contact.setQuickPrivacyAction('blur')" class="qr-priv-btn w-full text-left py-2.5 px-3.5 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer">Che mờ các khuôn mặt xuất hiện trong ảnh</button>
+                                <button type="button" data-qr-privacy="takedown" onclick="app.contact.setQuickPrivacyAction('takedown')" class="qr-priv-btn w-full text-left py-2.5 px-3.5 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer">Đặt ảnh về riêng tư và xóa hoàn toàn (chờ khiếu nại 7 ngày)</button>
                             </div>
                         </div>
 
                         <div id="qr-copyright-wrap" class="hidden space-y-3">
                             <div>
-                                <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Họ và tên hợp pháp <span class="text-red-500">*</span></label>
-                                <input type="text" id="qr-legal-name" placeholder="Nhập họ tên đầy đủ của bạn..." class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
+                                <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Hình thức vi phạm bản quyền <span class="text-red-500">*</span></label>
+                                <div class="flex flex-col gap-1">
+                                    <button type="button" data-qr-copytype="internal" onclick="app.contact.setQuickCopyrightType('internal')" class="qr-copy-btn w-full text-left py-2.5 px-3.5 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer">Ảnh của tôi bị đăng trái luật lên nền tảng</button>
+                                    <button type="button" data-qr-copytype="external" onclick="app.contact.setQuickCopyrightType('external')" class="qr-copy-btn w-full text-left py-2.5 px-3.5 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer">Ảnh trên nền tảng của tôi bị đăng trái luật bên ngoài</button>
+                                </div>
+                            </div>
+                            <div id="qr-copy-ext-wrap" class="hidden">
+                                <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Link bài đăng / trang vi phạm bên ngoài <span class="text-red-500">*</span></label>
+                                <input type="text" id="qr-copy-ext-url" placeholder="Dán link bài đăng Facebook, TikTok, web bên ngoài..." class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Link tác phẩm gốc / minh chứng <span class="text-red-500">*</span></label>
-                                <input type="text" id="qr-original-work" placeholder="Dán link ảnh gốc (Facebook, Flickr, Drive...)" class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
+                                <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Họ và tên hợp pháp <span class="text-red-500">*</span></label>
+                                <input type="text" id="qr-legal-name" placeholder="Nhập họ tên thật / pháp lý của bạn..." class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
+                            </div>
+                            <div id="qr-orig-work-wrap">
+                                <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Minh chứng / Tác phẩm gốc của bạn <span class="text-red-500">*</span></label>
+                                <input type="text" id="qr-original-work" placeholder="Link ảnh gốc, link bài đăng gốc của bạn..." class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
                             </div>
                         </div>
 
                         <div id="qr-policy-wrap" class="hidden">
-                            <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Link bài đăng / trang sử dụng sai mục đích <span class="text-red-500">*</span></label>
+                            <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Link nội dung sử dụng sai mục đích <span class="text-red-500">*</span></label>
                             <input type="text" id="qr-policy-content" placeholder="Dán link bài đăng vi phạm..." class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
                         </div>
 
@@ -3392,16 +3403,27 @@ html.theme-dark .ct-icon {
 
                         <div>
                             <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Email nhận phản hồi <span class="text-red-500">*</span></label>
+                            <div id="qr-email-method-wrap" class="hidden flex gap-1 mb-2">
+                                <button type="button" data-qr-em="account_email" onclick="app.contact.setQuickEmailMethod('account_email')" class="qr-em-btn flex-1 py-2 px-3 rounded-md bg-black text-white text-xs font-bold transition-colors cursor-pointer">Email tài khoản</button>
+                                <button type="button" data-qr-em="custom_email" onclick="app.contact.setQuickEmailMethod('custom_email')" class="qr-em-btn flex-1 py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition-colors cursor-pointer">Email khác</button>
+                            </div>
                             <input type="email" id="qr-email" placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-md bg-card border border-border text-sm text-foreground outline-none transition-colors select-text">
                         </div>
 
-                        <div class="bg-card border border-border rounded-xl p-3.5">
+                        <div class="bg-card border border-border rounded-xl p-3.5 space-y-3">
                             <label class="flex items-start cursor-pointer group select-none">
-                                <input type="checkbox" id="qr-declare" class="custom-cb-input sr-only">
+                                <input type="checkbox" id="qr-declare-1" class="custom-cb-input sr-only">
                                 <div class="custom-cb-box shrink-0 shadow-sm">
                                     <i class="fa-solid fa-check"></i>
                                 </div>
-                                <span class="text-xs font-semibold text-foreground leading-relaxed pt-0.5">Tôi đảm bảo thông tin báo cáo là chính xác và chấp nhận chịu xử phạt nếu khai man hoặc spam. <span class="text-red-500">*</span></span>
+                                <span class="text-xs font-semibold text-foreground leading-relaxed pt-0.5">Tôi đảm bảo rằng đã đọc kĩ chính sách, quy định hoặc tài liệu liên quan tới thông tin bên trên. <span class="text-red-500">*</span></span>
+                            </label>
+                            <label class="flex items-start cursor-pointer group select-none">
+                                <input type="checkbox" id="qr-declare-2" class="custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-foreground leading-relaxed pt-0.5">Tôi đảm bảo rằng thông tin bên trên là chính xác và chấp nhận chịu hình phạt nếu khai man hoặc spam. <span class="text-red-500">*</span></span>
                             </label>
                         </div>
 
@@ -5124,7 +5146,7 @@ html.theme-dark .ct-icon {
                                 <label class="block text-[11px] font-bold text-muted-foreground mb-1.5">Chủ đề cần hỗ trợ <span class="text-red-500">*</span></label>
                                 <input type="hidden" id="contact-topic" value="">
                                 
-                                <div class="flex flex-col gap-1">
+                                <div id="contact-topic-stack" class="flex flex-col gap-1">
                                     <button type="button" id="contact-topic-btn" onclick="document.getElementById('contact-topic-menu').classList.toggle('active')" class="w-full flex items-center justify-between bg-card border border-border hover:bg-accent rounded-md p-3.5 text-sm font-bold text-foreground transition-colors outline-none cursor-pointer">
                                         <span id="contact-topic-label" class="truncate pr-4">-- Vui lòng chọn một chủ đề --</span>
                                         <i class="fa-solid fa-chevron-down text-muted-foreground shrink-0"></i>
