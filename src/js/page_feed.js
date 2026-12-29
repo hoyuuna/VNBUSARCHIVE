@@ -735,7 +735,7 @@ Object.assign(window.app, {
                     const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUsername);
                     const queryCol = isUUID ? 'id' : 'username';
                     const [profileRes] = await Promise.all([
-                        window.sb.from('profiles').select('id, username, avatar_url, role, subroles, favorite_photo_id, created_at, ban_status, preferences').eq(queryCol, targetUsername).single(),
+                        window.sb.from('profiles').select('id, username, avatar_url, role, subroles, favorite_photo_id, created_at, ban_status, preferences, reputation_score').eq(queryCol, targetUsername).single(),
                         Object.keys(app.topUploaders).length === 0 ? app.utils.fetchTopUploaders().catch(() => {}) : Promise.resolve()
                     ]);
                     const profile = profileRes?.data;

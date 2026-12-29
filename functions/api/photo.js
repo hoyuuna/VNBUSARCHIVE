@@ -9,9 +9,9 @@ import {
 } from '../../src/api-security.js';
 
 const ALLOWED_STATUSES = new Set(['pending', 'pending_quality', 'pending_info', 'approved', 'denied']);
-const PUBLIC_PHOTO_FIELDS = 'id, license_plate, url, uploader_id, status, views, location, note, created_at, camera_model, exif_params, taken_at, route_no, operator, type, audit_date, borrowed_route, is_documentary, profiles(id, username, avatar_url, role, subroles), vehicles(model)';
+const PUBLIC_PHOTO_FIELDS = 'id, license_plate, url, uploader_id, status, views, location, note, created_at, camera_model, exif_params, taken_at, route_no, operator, type, audit_date, borrowed_route, is_documentary, profiles(id, username, avatar_url, role, subroles, reputation_score, created_at), vehicles(model)';
 const OWNER_PHOTO_FIELDS = `${PUBLIC_PHOTO_FIELDS}, denial_reason, review_progress`;
-const STAFF_PHOTO_FIELDS = '*, profiles(id, username, avatar_url, role, subroles, ban_status), vehicles(model), photo_reviews(action, reason, admin_id)';
+const STAFF_PHOTO_FIELDS = '*, profiles(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at), vehicles(model), photo_reviews(action, reason, admin_id)';
 
 export async function onRequest(context) {
     const { request, env } = context;
@@ -52,7 +52,7 @@ export async function onRequest(context) {
 
             let query = supabaseAdmin
                 .from('photos')
-                .select(isManagerOrAdmin ? STAFF_PHOTO_FIELDS : `${OWNER_PHOTO_FIELDS}, profiles(id, username, avatar_url, role, subroles, ban_status)`)
+                .select(isManagerOrAdmin ? STAFF_PHOTO_FIELDS : `${OWNER_PHOTO_FIELDS}, profiles(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at)`)
                 .eq('id', id);
 
             if (!isManagerOrAdmin) {
