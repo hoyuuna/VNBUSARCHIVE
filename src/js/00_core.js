@@ -1229,12 +1229,12 @@ Object.assign(window.app, {
                                 <div class="relative w-full h-2 rounded-full bg-background border border-border overflow-hidden">
                                     <div class="h-full rounded-full transition-all" style="width: ${overallPct}%; background-color: var(--primary);"></div>
                                 </div>
-                                <div class="flex items-center justify-between text-[10px] font-mono text-muted-foreground mt-1.5">
-                                    <span>0</span>
-                                    <span>100</span>
-                                    <span>200</span>
-                                    <span>450</span>
-                                    <span>500</span>
+                                <div class="relative h-4 text-[9px] font-mono text-muted-foreground mt-1.5 select-none">
+                                    <span class="absolute left-0 top-0">0</span>
+                                    <span class="absolute top-0 -translate-x-1/2" style="left: 20%;">100</span>
+                                    <span class="absolute top-0 -translate-x-1/2" style="left: 40%;">200</span>
+                                    <span class="absolute top-0 -translate-x-1/2" style="left: 90%;">450</span>
+                                    <span class="absolute right-0 top-0">500</span>
                                 </div>
                             </div>
                             ${nextTier
