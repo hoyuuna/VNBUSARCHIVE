@@ -141,3 +141,10 @@
      - Guard logic with `if (app.beta.has('my_new_feature')) { ... } else { ... }`.
 - **How to Graduate a Feature to Stable (ONLY when the user asks):**
   * Change `my_new_feature: 'beta'` → `'stable'` in `window.app.beta.features` (`src/js/00_core.js`) and run `node build-core.js`. All HTML (`data-beta` / `data-beta-fallback`), CSS (`html.vnb-feat-*`), and JS (`app.beta.has(...)`) automatically switch to live for all users. (Old fallback code/attributes can be cleaned up afterward when requested.)
+
+## Open, Non-Overriding Architecture Law (MANDATORY — NO Hardcoding, NO Overrides)
+- **Strict Ban on Hardcoding & Overriding:** NEVER hardcode per-element/per-page special-case lists, magic IDs, or brute-force CSS/JS overrides (such as stacking `!important` hacks, inline `style.setProperty(..., 'important')` patches, or writing a second competing rule to beat an earlier rule's specificity).
+- **Single Open Contract (Zero Competing Rules):**
+  * Every shared visual or behavioral system (colors, radii, pressed-corner physics `--pc-{tl,tr,br,bl}`, modal surfaces, buttons, layouts) MUST be defined through **one open, generic contract** (CSS custom properties / semantic tokens / generic DOM roles & computed geometry) so **no rule ever fights or overrides another rule**.
+  * If a new feature conflicts with an existing rule, **fix the root architecture cleanly** rather than layering an override on top.
+  * Dynamic layout behaviors (such as 2D pressed-corner physics across Desktop & Mobile) MUST derive from real runtime geometry/state rather than hardcoded container classes or element IDs.

@@ -431,7 +431,7 @@ select.info-input.appearance-none {
     .caret-transparent
 ):where(:not(.rounded-full):not(.info-table .caret-transparent):not(#admin-zoom-container):not(.zoom-img-cursor):not(.zoom-img-active):not(.filter-menu *):not(.dropdown-menu *):not(#user-dropdown *):not(.suggestion-box *):not(footer *):not(.leaflet-control-container *):not(.leaflet-popup *):not(.nav-link):not(#nav-admin):not(#header-search-box button):not(#page-search-box button):not(.underline)) {
     border-width: 1px !important;
-    border-radius: var(--glass-radius) !important;
+    border-radius: var(--pc-tl, var(--glass-radius)) var(--pc-tr, var(--glass-radius)) var(--pc-br, var(--glass-radius)) var(--pc-bl, var(--glass-radius)) !important;
     -webkit-backdrop-filter: var(--glass-blur) !important;
     backdrop-filter: var(--glass-blur) !important;
     box-shadow: var(--shadow-sm) !important;
@@ -483,23 +483,10 @@ select.info-input.appearance-none {
     border-color: var(--border-control-hover) !important;
 }
 
-/* Dynamic 2D Pressed-Corner Physics (driven by app.ui.syncPressedCorners via real 2D bounding-box adjacency) */
-/* CSS fallback runs ONLY before JS initializes (:not([data-pc-ready])) so static flex rules NEVER fight real 2D geometry */
-html:not([data-pc-ready]) :is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button):has(+ :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline)) {
-    border-top-right-radius: 4px !important;
-    border-bottom-right-radius: 4px !important;
-}
-html:not([data-pc-ready]) :is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button) {
-    border-top-left-radius: 4px !important;
-    border-bottom-left-radius: 4px !important;
-}
-html:not([data-pc-ready]) .flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline):has(+ :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline)) {
-    border-bottom-left-radius: 4px !important;
-    border-bottom-right-radius: 4px !important;
-}
-html:not([data-pc-ready]) .flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) {
-    border-top-left-radius: 4px !important;
-    border-top-right-radius: 4px !important;
+/* Dynamic 2D Pressed-Corner Physics:
+   Single source of truth via --pc-{tl,tr,br,bl} tokens computed by app.ui.syncPressedCorners (no competing static overrides) */
+.vnb-nav-btn, .route-stop-card, [data-pc] {
+    border-radius: var(--pc-tl, var(--glass-radius)) var(--pc-tr, var(--glass-radius)) var(--pc-br, var(--glass-radius)) var(--pc-bl, var(--glass-radius)) !important;
 }
 
 button:disabled, .page-btn:disabled { opacity: 0.5 !important; box-shadow: none !important; }
@@ -1253,18 +1240,9 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     justify-content: center;
     gap: 0.35rem;
     white-space: nowrap;
-    border-radius: var(--glass-radius) !important;
 }
 #detail .detail-actions-group > button.hidden {
     display: none !important;
-}
-#detail .detail-actions-group > button:not(.hidden):has(~ button:not(.hidden)) {
-    border-top-right-radius: 4px !important;
-    border-bottom-right-radius: 4px !important;
-}
-#detail .detail-actions-group > button:not(.hidden) ~ button:not(.hidden) {
-    border-top-left-radius: 4px !important;
-    border-bottom-left-radius: 4px !important;
 }
 
 /* 3. Photo detail card heading & button spacing */

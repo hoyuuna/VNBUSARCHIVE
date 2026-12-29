@@ -5556,39 +5556,39 @@ window.app.beta = {
 window.app.beta.init();
 
 // ==========================================
-// 100% DYNAMIC 2D PRESSED-CORNER PHYSICS ENGINE
-// Computes real 2D bounding-box adjacency (top/bottom/left/right) on Desktop & Mobile
+// 100% DYNAMIC 2D PRESSED-CORNER PHYSICS ENGINE (OPEN, ZERO HARDCODED IDS, ZERO INLINE OVERRIDES)
+// Computes real 2D bounding-box adjacency and sets open CSS custom properties (--pc-tl/tr/br/bl)
 // ==========================================
 (function initDynamicPressedCorners() {
-    const ELIGIBLE_SELECTOR = [
-        'button.border', 'button.bg-black', 'button[class^="bg-"]:not(.bg-transparent)', 'button[class*=" bg-"]:not(.bg-transparent)',
-        'a.border', 'a.bg-black', 'a[class^="bg-"]:not(.bg-transparent)', 'a[class*=" bg-"]:not(.bg-transparent)',
-        '.detail-actions-group button', '#vnb-floating-actions button', '#vnb-floating-actions a',
-        '.vnb-nav-btn', '.page-btn:not(.dots)', '.pref-option', '.donate-preset-btn', '.route-selector-item', '.route-stop-card'
-    ].join(',');
-
-    const EXCLUDE_SELECTOR = '.rounded-full, .underline, .filter-menu *, .dropdown-menu *, #user-dropdown *, .suggestion-box *, footer *, .leaflet-control-container *, .leaflet-popup *, #page-search-box button, #header-search-box button, #vnb-sidebar-pill *';
-    const LAYER_SELECTOR = 'div[id$="-modal"], #vnb-sidebar, #vnb-floating-actions, #hbds-radar-panel, #hbds-telemetry-card, #hbds-stop-card, .hbds-map-controls';
+    const CANDIDATE_SELECTOR = 'button, a, [role="button"], .page-btn, .pref-option, .donate-preset-btn, .route-selector-item, .route-stop-card';
+    const EXCLUDE_SELECTOR = '.rounded-full, .underline, .dots, .filter-menu *, .dropdown-menu *, .suggestion-box *, footer *, .leaflet-control-container *, .leaflet-popup *, [data-pc-ignore], [data-pc-ignore] *';
+    const LAYER_SELECTOR = '[role="dialog"], [id$="-modal"], aside, nav';
 
     const GAP_MAX = 12;
     let _rafId = 0;
     let _timerId = 0;
 
+    function isBoxControl(el) {
+        if (el.matches(EXCLUDE_SELECTOR)) return false;
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+        const hasBg = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+        const hasBorder = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
+        return hasBg || hasBorder;
+    }
+
     function syncPressedCorners() {
         _rafId = 0;
-        if (!document.documentElement.hasAttribute('data-pc-ready')) {
-            document.documentElement.setAttribute('data-pc-ready', '1');
-        }
-        const nodes = document.querySelectorAll(ELIGIBLE_SELECTOR);
+        const nodes = document.querySelectorAll(CANDIDATE_SELECTOR);
         if (!nodes.length) return;
 
-        // 1. Batch-read geometry grouped by visual layer (zero layout thrashing)
+        // 1. Batch-read geometry grouped by open visual layer
         const groups = new Map();
         for (let i = 0; i < nodes.length; i++) {
             const el = nodes[i];
-            if (el.matches(EXCLUDE_SELECTOR)) continue;
             const r = el.getBoundingClientRect();
-            if (r.width < 12 || r.height < 12) continue;
+            if (r.width < 16 || r.height < 16) continue;
+            if (!isBoxControl(el)) continue;
             const layer = el.closest(LAYER_SELECTOR) || document.body;
             let list = groups.get(layer);
             if (!list) {
@@ -5640,20 +5640,26 @@ window.app.beta.init();
                 }
             }
 
-            // 3. Apply exact 4-corner inline !important border-radius only when mask changed
+            // 3. Publish open CSS custom properties (--pc-*) only when corner mask changed
             for (let i = 0; i < n; i++) {
                 const it = list[i];
                 const mask = (it.tl << 3) | (it.tr << 2) | (it.br << 1) | it.bl;
                 if (it.el._pcMask === mask) continue;
                 it.el._pcMask = mask;
                 if (mask === 0) {
-                    it.el.style.removeProperty('border-radius');
+                    if (it.el.hasAttribute('data-pc')) {
+                        it.el.removeAttribute('data-pc');
+                        it.el.style.removeProperty('--pc-tl');
+                        it.el.style.removeProperty('--pc-tr');
+                        it.el.style.removeProperty('--pc-br');
+                        it.el.style.removeProperty('--pc-bl');
+                    }
                 } else {
-                    const tl = it.tl ? '4px' : 'var(--glass-radius, 10px)';
-                    const tr = it.tr ? '4px' : 'var(--glass-radius, 10px)';
-                    const br = it.br ? '4px' : 'var(--glass-radius, 10px)';
-                    const bl = it.bl ? '4px' : 'var(--glass-radius, 10px)';
-                    it.el.style.setProperty('border-radius', `${tl} ${tr} ${br} ${bl}`, 'important');
+                    it.el.setAttribute('data-pc', '');
+                    it.el.style.setProperty('--pc-tl', it.tl ? 'var(--radius-xs)' : 'var(--glass-radius)');
+                    it.el.style.setProperty('--pc-tr', it.tr ? 'var(--radius-xs)' : 'var(--glass-radius)');
+                    it.el.style.setProperty('--pc-br', it.br ? 'var(--radius-xs)' : 'var(--glass-radius)');
+                    it.el.style.setProperty('--pc-bl', it.bl ? 'var(--radius-xs)' : 'var(--glass-radius)');
                 }
             }
         }
