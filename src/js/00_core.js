@@ -5744,17 +5744,43 @@ window.app.beta.init();
     const EXCLUDE_SELECTOR = '.rounded-full, .underline, .dots, .filter-menu *, .dropdown-menu *, .suggestion-box *, footer *, .leaflet-control-container *, .leaflet-popup *, [data-pc-ignore], [data-pc-ignore] *';
     const LAYER_SELECTOR = '[role="dialog"], [id$="-modal"], aside, nav';
 
-    const GAP_MAX = 12;
+    // Tight physical touch threshold: catches 0px..6px pressed groups (gap-1 = 4px, gap-1.5 = 6px) without false-triggering on separated 8px+/12px+ elements
+    const GAP_MAX = 7;
     let _rafId = 0;
     let _timerId = 0;
 
+    function getVisualLayer(el) {
+        const named = el.closest(LAYER_SELECTOR);
+        if (named) return named;
+        // Isolate any position:fixed / position:sticky floating cluster into its own layer generically
+        let cur = el;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+            const pos = window.getComputedStyle(cur).position;
+            if (pos === 'fixed' || pos === 'sticky') return cur;
+            cur = cur.parentElement;
+        }
+        return document.body;
+    }
+
     function isBoxControl(el) {
         if (el.matches(EXCLUDE_SELECTOR)) return false;
+        // Exclude media/photo/banner cards (e.g. <a> wrapping an <img>) — only real button-like controls press corners
+        if (el.tagName === 'A' && el.querySelector('img, picture, video, canvas, table')) return false;
         const cs = window.getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
         const hasBg = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
         const hasBorder = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
         return hasBg || hasBorder;
+    }
+
+    function clearCorners(el) {
+        if (el._pcMask === 0 && !el.hasAttribute('data-pc')) return;
+        el._pcMask = 0;
+        el.removeAttribute('data-pc');
+        el.style.removeProperty('--pc-tl');
+        el.style.removeProperty('--pc-tr');
+        el.style.removeProperty('--pc-br');
+        el.style.removeProperty('--pc-bl');
     }
 
     function syncPressedCorners() {
@@ -5767,28 +5793,33 @@ window.app.beta.init();
         for (let i = 0; i < nodes.length; i++) {
             const el = nodes[i];
             const r = el.getBoundingClientRect();
-            if (r.width < 16 || r.height < 16) continue;
-            if (!isBoxControl(el)) continue;
-            const layer = el.closest(LAYER_SELECTOR) || document.body;
+            if (r.width < 16 || r.height < 16 || !isBoxControl(el)) {
+                clearCorners(el);
+                continue;
+            }
+            const layer = getVisualLayer(el);
+            const scope = (el.parentElement && el.parentElement.closest('.bg-card, section, form, [role="dialog"], aside, nav')) || layer;
             let list = groups.get(layer);
             if (!list) {
                 list = [];
                 groups.set(layer, list);
             }
-            list.push({ el, l: r.left, r: r.right, t: r.top, b: r.bottom, tl: 0, tr: 0, br: 0, bl: 0 });
+            list.push({ el, scope, l: r.left, r: r.right, t: r.top, b: r.bottom, tl: 0, tr: 0, br: 0, bl: 0 });
         }
 
-        // 2. Compute true 2D physical adjacency inside each layer
+        // 2. Compute true 2D physical adjacency inside each layer & same card/section scope
         for (const list of groups.values()) {
             const n = list.length;
             for (let i = 0; i < n; i++) {
                 const a = list[i];
                 for (let j = i + 1; j < n; j++) {
                     const b = list[j];
+                    if (a.scope !== b.scope) continue;
+                    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
 
                     // Horizontal adjacency (left <-> right)
                     const vOverlap = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-                    if (vOverlap > 10) {
+                    if (vOverlap > 12) {
                         const dxAB = b.l - a.r;
                         if (dxAB >= -2 && dxAB <= GAP_MAX) {
                             a.tr = 1; a.br = 1;
@@ -5804,7 +5835,7 @@ window.app.beta.init();
 
                     // Vertical adjacency (top <-> bottom)
                     const hOverlap = Math.min(a.r, b.r) - Math.max(a.l, b.l);
-                    if (hOverlap > 10) {
+                    if (hOverlap > 12) {
                         const dyAB = b.t - a.b;
                         if (dyAB >= -2 && dyAB <= GAP_MAX) {
                             a.bl = 1; a.br = 1;
@@ -5827,13 +5858,7 @@ window.app.beta.init();
                 if (it.el._pcMask === mask) continue;
                 it.el._pcMask = mask;
                 if (mask === 0) {
-                    if (it.el.hasAttribute('data-pc')) {
-                        it.el.removeAttribute('data-pc');
-                        it.el.style.removeProperty('--pc-tl');
-                        it.el.style.removeProperty('--pc-tr');
-                        it.el.style.removeProperty('--pc-br');
-                        it.el.style.removeProperty('--pc-bl');
-                    }
+                    clearCorners(it.el);
                 } else {
                     it.el.setAttribute('data-pc', '');
                     it.el.style.setProperty('--pc-tl', it.tl ? 'var(--radius-xs)' : 'var(--glass-radius)');
