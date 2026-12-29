@@ -1218,7 +1218,7 @@ Object.assign(window.app, {
                 const photo = app.currentPhoto;
                 st.photoId = String(photo.id);
                 st.targetUrl = buildUrl(`/photo/${photo.id}`);
-                if (titleEl) titleEl.textContent = 'Báo cáo ảnh này';
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-flag text-muted-foreground shrink-0"></i><span class="truncate">Báo cáo ảnh này</span>';
                 if (subEl) subEl.textContent = 'Chọn lý do phù hợp để gửi nhanh tới quản trị viên';
                 if (previewEl) {
                     const thumb = app.utils.getProxiedUrl(photo.url, 'preview.jpg', 'thumb');
@@ -1253,7 +1253,7 @@ Object.assign(window.app, {
                 st.photoId = rawTarget ? `user:${rawTarget}` : null;
                 st.profileLabel = nameText;
 
-                if (titleEl) titleEl.textContent = 'Báo cáo hồ sơ này';
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-flag text-muted-foreground shrink-0"></i><span class="truncate">Báo cáo hồ sơ này</span>';
                 if (subEl) subEl.textContent = 'Chọn lý do phù hợp để gửi nhanh tới quản trị viên';
                 if (previewEl) {
                     previewEl.innerHTML = `
@@ -1276,17 +1276,15 @@ Object.assign(window.app, {
 
             if (topicsEl) {
                 topicsEl.innerHTML = topics.map(t => `
-                    <button type="button" onclick="app.contact.selectQuickTopic('${t.id}', '${app.utils.escapeJsAttr(t.title)}')" class="w-full text-left p-3 rounded-md bg-card border border-border hover:bg-accent transition flex items-center justify-between gap-3">
+                    <button type="button" onclick="app.contact.selectQuickTopic('${t.id}', '${app.utils.escapeJsAttr(t.title)}')" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border hover:bg-accent transition-colors flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-8 h-8 rounded-md bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
-                                <i class="fa-solid ${t.icon} text-xs"></i>
-                            </div>
+                            <i class="fa-solid ${t.icon} text-sm text-muted-foreground w-4 text-center shrink-0"></i>
                             <div class="min-w-0">
-                                <div class="text-xs font-bold text-foreground truncate">${app.utils.escapeHtml(t.title)}</div>
-                                <div class="text-[11px] text-muted-foreground truncate mt-0.5">${app.utils.escapeHtml(t.desc)}</div>
+                                <div class="text-sm font-bold text-foreground truncate">${app.utils.escapeHtml(t.title)}</div>
+                                <div class="text-xs text-muted-foreground truncate mt-0.5">${app.utils.escapeHtml(t.desc)}</div>
                             </div>
                         </div>
-                        <i class="fa-solid fa-chevron-right text-[10px] text-muted-foreground shrink-0"></i>
+                        <i class="fa-solid fa-chevron-right text-[11px] text-muted-foreground shrink-0"></i>
                     </button>
                 `).join('');
             }
