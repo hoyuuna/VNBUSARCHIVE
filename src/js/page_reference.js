@@ -317,13 +317,34 @@ Object.assign(window.app, {
                     document.getElementById('model-load-more-container').classList.add('hidden');
                     try {
                         const brandName = modelName.split(' ')[0];
-                        const { data: exactInfo } = await window.sb.from('model_info').select('model_name, logo_url, description').eq('model_name', modelName).maybeSingle();
-                        const { data: brandLogoData } = await window.sb.from('model_info')
-                            .select('logo_url')
-                            .ilike('model_name', `${brandName}%`)
-                            .not('logo_url', 'is', null)
-                            .limit(1)
-                            .maybeSingle();
+                        const [exactInfoRes, brandLogoRes, stats] = await Promise.all([
+                            window.sb.from('model_info').select('model_name, logo_url, description').eq('model_name', modelName).maybeSingle(),
+                            window.sb.from('model_info')
+                                .select('logo_url')
+                                .ilike('model_name', `${brandName}%`)
+                                .not('logo_url', 'is', null)
+                                .limit(1)
+                                .maybeSingle(),
+                            app.utils.getCachedStats('mdl_stats_' + modelName, 10 * 60 * 1000, async () => {
+                                const rpc = await app.utils.getModelStats(modelName);
+                                if (rpc) return rpc;
+                                const { data, error: statsErr } = await window.sb.from('photos')
+                                    .select('views, license_plate, operator, vehicles!inner(model)')
+                                    .eq('status', 'approved')
+                                    .eq('vehicles.model', modelName)
+                                    .limit(500);
+                                if (statsErr) throw statsErr;
+                                let totalViews = 0; const pSet = new Set(); const oSet = new Set();
+                                (data || []).forEach(p => {
+                                    totalViews += (p.views || 0);
+                                    if (p.license_plate) pSet.add(p.license_plate.toUpperCase());
+                                    if (p.operator && p.operator !== '---') oSet.add(p.operator.toLowerCase());
+                                });
+                                return { total_photos: data ? data.length : 0, total_views: totalViews, total_vehicles: pSet.size, total_ops: oSet.size };
+                            })
+                        ]);
+                        const exactInfo = exactInfoRes?.data;
+                        const brandLogoData = brandLogoRes?.data;
                         const logoEl = document.getElementById('model-logo');
                         const descEl = document.getElementById('model-desc');
                         if (brandLogoData && brandLogoData.logo_url) {
@@ -341,23 +362,6 @@ Object.assign(window.app, {
                             descEl.classList.add('hidden');
                             if (descSec) descSec.classList.add('hidden');
                         }
-                        const stats = await app.utils.getCachedStats('mdl_stats_' + modelName, 10 * 60 * 1000, async () => {
-                            const rpc = await app.utils.getModelStats(modelName);
-                            if (rpc) return rpc;
-                            const { data, error: statsErr } = await window.sb.from('photos')
-                                .select('views, license_plate, operator, vehicles!inner(model)')
-                                .eq('status', 'approved')
-                                .eq('vehicles.model', modelName)
-                                .limit(500);
-                            if (statsErr) throw statsErr;
-                            let totalViews = 0; const pSet = new Set(); const oSet = new Set();
-                            (data || []).forEach(p => {
-                                totalViews += (p.views || 0);
-                                if (p.license_plate) pSet.add(p.license_plate.toUpperCase());
-                                if (p.operator && p.operator !== '---') oSet.add(p.operator.toLowerCase());
-                            });
-                            return { total_photos: data ? data.length : 0, total_views: totalViews, total_vehicles: pSet.size, total_ops: oSet.size };
-                        });
                         const statsData = stats; 
                         const totalViews = stats.total_views || 0;
                         const uniquePlates = new Set();

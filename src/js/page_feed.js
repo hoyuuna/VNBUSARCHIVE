@@ -734,7 +734,11 @@ Object.assign(window.app, {
 
                     const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUsername);
                     const queryCol = isUUID ? 'id' : 'username';
-                    const { data: profile } = await window.sb.from('profiles').select('id, username, avatar_url, role, subroles, favorite_photo_id, created_at, ban_status, preferences').eq(queryCol, targetUsername).single();
+                    const [profileRes] = await Promise.all([
+                        window.sb.from('profiles').select('id, username, avatar_url, role, subroles, favorite_photo_id, created_at, ban_status, preferences').eq(queryCol, targetUsername).single(),
+                        Object.keys(app.topUploaders).length === 0 ? app.utils.fetchTopUploaders().catch(() => {}) : Promise.resolve()
+                    ]);
+                    const profile = profileRes?.data;
                     if (!profile) {
                         app.ui.showAlert("Không tìm thấy người dùng này.");
                         return app.views.loadHome();
@@ -756,7 +760,6 @@ Object.assign(window.app, {
                     document.title = isOwnProfile ? 'Tài khoản của tôi | VNBUSARCHIVE' : `Hồ sơ: ${displayUsername} | VNBUSARCHIVE`;
                     const targetUserId = profile.id;
                     app.currentProfileId = targetUserId;
-                    if (Object.keys(app.topUploaders).length === 0) await app.utils.fetchTopUploaders();
                     const badges = isBannedUser ? '' : app.utils.getBadgesHTML(profile.id, profile.role, profile.subroles, true);
                     document.getElementById('acc-name').innerHTML = isBannedUser 
                         ? '<span class="text-foreground font-bold">Người dùng bị cấm</span>' 
@@ -1013,32 +1016,34 @@ Object.assign(window.app, {
                         if (alertBox) alertBox.classList.add('hidden');
                     }
 
-                    // Check for top viewed 24h photos (only for own profile)
+                    // Check for top viewed 24h photos (chạy nền song song, không chặn lưới ảnh hồ sơ)
                     if (isOwnProfile && app.topPhotosCache && app.topPhotosCache.length > 0) {
                         const topPhotoIds = app.topPhotosCache.map(p => p.id);
-                        try {
-                            const { data: userTopPhotos } = await window.sb
-                                .from('photos')
-                                .select('id, license_plate')
-                                .eq('uploader_id', app.currentProfileId)
-                                .in('id', topPhotoIds);
-                            
-                            if (userTopPhotos && userTopPhotos.length > 0) {
-                                let html = 'Bạn có ảnh ';
-                                const links = userTopPhotos.map(p => `<a href="javascript:void(0)" onclick="app.views.loadDetail('${p.id}')" class="font-bold underline hover:text-blue-900">${app.utils.displayPlate(p.license_plate)}</a>`);
-                                if (links.length === 1) html += links[0];
-                                else if (links.length === 2) html += links.join(' và ');
-                                else { const last = links.pop(); html += links.join(', ') + ' và ' + last; }
-                                html += ' đạt top Ảnh được xem nhiều nhất 24h qua. Hãy tiếp tục cố gắng nhé!';
-                                document.getElementById('profile-top-photos-alert-text').innerHTML = html;
-                                document.getElementById('profile-top-photos-alert').classList.remove('hidden');
-                            } else {
+                        const expectedProfileId = app.currentProfileId;
+                        window.sb
+                            .from('photos')
+                            .select('id, license_plate')
+                            .eq('uploader_id', expectedProfileId)
+                            .in('id', topPhotoIds)
+                            .then(({ data: userTopPhotos }) => {
+                                if (app.currentProfileId !== expectedProfileId) return;
+                                if (userTopPhotos && userTopPhotos.length > 0) {
+                                    let html = 'Bạn có ảnh ';
+                                    const links = userTopPhotos.map(p => `<a href="javascript:void(0)" onclick="app.views.loadDetail('${p.id}')" class="font-bold underline hover:text-blue-900">${app.utils.displayPlate(p.license_plate)}</a>`);
+                                    if (links.length === 1) html += links[0];
+                                    else if (links.length === 2) html += links.join(' và ');
+                                    else { const last = links.pop(); html += links.join(', ') + ' và ' + last; }
+                                    html += ' đạt top Ảnh được xem nhiều nhất 24h qua. Hãy tiếp tục cố gắng nhé!';
+                                    document.getElementById('profile-top-photos-alert-text').innerHTML = html;
+                                    document.getElementById('profile-top-photos-alert').classList.remove('hidden');
+                                } else {
+                                    document.getElementById('profile-top-photos-alert').classList.add('hidden');
+                                }
+                            })
+                            .catch((e) => {
+                                console.warn('Lỗi kiểm tra top ảnh 24h:', e);
                                 document.getElementById('profile-top-photos-alert').classList.add('hidden');
-                            }
-                        } catch (e) {
-                            console.warn('Lỗi kiểm tra top ảnh 24h:', e);
-                            document.getElementById('profile-top-photos-alert').classList.add('hidden');
-                        }
+                            });
                     } else {
                         document.getElementById('profile-top-photos-alert').classList.add('hidden');
                     }
@@ -1113,13 +1118,18 @@ Object.assign(window.app, {
                         if (!error && allPhotos && allPhotos.length > 0) {
                             const photoIds = allPhotos.map(p => p.id);
                             const likeCountMap = {};
+                            const likeChunks = [];
                             for (let i = 0; i < photoIds.length; i += 300) {
-                                const chunk = photoIds.slice(i, i + 300);
-                                const { data: likeRows } = await window.sb.from('photo_likes').select('photo_id').in('photo_id', chunk);
+                                likeChunks.push(photoIds.slice(i, i + 300));
+                            }
+                            const likeChunkResults = await Promise.all(
+                                likeChunks.map(chunk => window.sb.from('photo_likes').select('photo_id').in('photo_id', chunk))
+                            );
+                            likeChunkResults.forEach(({ data: likeRows }) => {
                                 (likeRows || []).forEach(r => {
                                     likeCountMap[r.photo_id] = (likeCountMap[r.photo_id] || 0) + 1;
                                 });
-                            }
+                            });
                             allPhotos.sort((a, b) => {
                                 const likesA = likeCountMap[a.id] || 0;
                                 const likesB = likeCountMap[b.id] || 0;
@@ -3042,19 +3052,16 @@ let currentRouteProvName = null;
                     const targetNorm = app.utils.normOperator(operatorName).toLowerCase();
                     let resolvedOperator = operatorName;
                     try {
-                        const { data: opCandidates } = await window.sb
-                            .from('photos')
-                            .select('operator')
-                            .eq('status', 'approved')
-                            .not('operator', 'is', null)
-                            .limit(50);
+                        const [opCandRes, allOpsRes] = await Promise.all([
+                            window.sb.from('photos').select('operator').eq('status', 'approved').not('operator', 'is', null).limit(50).catch(() => ({ data: null })),
+                            window.sb.from('operator_info').select('operator_name, logo_url, description, parent_operator')
+                        ]);
+                        const opCandidates = opCandRes?.data;
                         if (opCandidates && opCandidates.length > 0) {
                             const match = opCandidates.find(r => app.utils.normOperator(r.operator).toLowerCase() === targetNorm);
                             if (match) resolvedOperator = match.operator;
                         }
-                    } catch (e) {  }
-                    try {
-                        const { data: allOps } = await window.sb.from('operator_info').select('operator_name, logo_url, description, parent_operator');
+                        const allOps = allOpsRes?.data;
                         let opInfo = null;
                         let rawChildOps = [];
                         if (allOps) {
@@ -3131,20 +3138,22 @@ let currentRouteProvName = null;
                         } else {
                             ecoEl.classList.add('hidden');
                         }
-                        const stats = await app.utils.getCachedStats('op_stats_' + resolvedOperator, 10 * 60 * 1000, async () => {
-                            const rpc = await app.utils.getOperatorStats(resolvedOperator);
-                            if (rpc) return rpc;
-                            let cq = window.sb.from('photos').select('id', { count: 'exact', head: true }).eq('status', 'approved').ilike('operator', resolvedOperator);
-                            const { count } = await cq;
-                            return { total_photos: count || 0, total_views: 0, total_vehicles: null, total_routes: null };
-                        });
+                        const [stats, platesRpc] = await Promise.all([
+                            app.utils.getCachedStats('op_stats_' + resolvedOperator, 10 * 60 * 1000, async () => {
+                                const rpc = await app.utils.getOperatorStats(resolvedOperator);
+                                if (rpc) return rpc;
+                                let cq = window.sb.from('photos').select('id', { count: 'exact', head: true }).eq('status', 'approved').ilike('operator', resolvedOperator);
+                                const { count } = await cq;
+                                return { total_photos: count || 0, total_views: 0, total_vehicles: null, total_routes: null };
+                            }),
+                            app.utils.getCachedStats('op_plates_' + resolvedOperator, 10 * 60 * 1000, async () => {
+                                try {
+                                    const { data } = await window.sb.rpc('get_operator_plates', { op_name: resolvedOperator });
+                                    return data || [];
+                                } catch (e) { return null; }
+                            })
+                        ]);
                         let allStatsData = [];
-                        const platesRpc = await app.utils.getCachedStats('op_plates_' + resolvedOperator, 10 * 60 * 1000, async () => {
-                            try {
-                                const { data } = await window.sb.rpc('get_operator_plates', { op_name: resolvedOperator });
-                                return data || [];
-                            } catch (e) { return null; }
-                        });
                         if (platesRpc && platesRpc.length > 0) {
                             allStatsData = platesRpc.map(p => ({
                                 license_plate: p.license_plate,
@@ -3195,12 +3204,26 @@ let currentRouteProvName = null;
                         const uniquePlatesArr = Array.from(uniquePlates);
                         let plateToBorrowed = new Map();
                         let plateToType = new Map();
+                        const plateChunks = [];
                         for (let i = 0; i < uniquePlatesArr.length; i += 150) {
-                            const chunk = uniquePlatesArr.slice(i, i + 150);
-                            const { data: bData } = await window.sb.from('photos')
-                                .select('license_plate, borrowed_route, type')
-                                .in('license_plate', chunk)
-                                .eq('status', 'approved');
+                            plateChunks.push(uniquePlatesArr.slice(i, i + 150));
+                        }
+                        const [borrowedResults, histResults] = await Promise.all([
+                            Promise.all(plateChunks.map(chunk =>
+                                window.sb.from('photos')
+                                    .select('license_plate, borrowed_route, type')
+                                    .in('license_plate', chunk)
+                                    .eq('status', 'approved')
+                            )),
+                            Promise.all(plateChunks.map(chunk =>
+                                window.sb.from('vehicle_history')
+                                    .select('license_plate, operator, route, vehicles(model)')
+                                    .in('license_plate', chunk)
+                                    .order('effective_date', { ascending: false, nullsFirst: false })
+                                    .order('display_order', { ascending: false })
+                            ))
+                        ]);
+                        borrowedResults.forEach(({ data: bData }) => {
                             if (bData) {
                                 bData.forEach(p => {
                                     const pl = p.license_plate.toUpperCase();
@@ -3208,14 +3231,8 @@ let currentRouteProvName = null;
                                     if (p.type === 'coach') plateToType.set(pl, 'coach');
                                 });
                             }
-                        }
-                        for (let i = 0; i < uniquePlatesArr.length; i += 150) {
-                            const chunk = uniquePlatesArr.slice(i, i + 150);
-                            const { data } = await window.sb.from('vehicle_history')
-                                .select('license_plate, operator, route, vehicles(model)')
-                                .in('license_plate', chunk)
-                                .order('effective_date', { ascending: false, nullsFirst: false })
-                                .order('display_order', { ascending: false });
+                        });
+                        histResults.forEach(({ data }) => {
                             if (data) {
                                 data.forEach(h => {
                                     const pl = h.license_plate.toUpperCase();
@@ -3224,7 +3241,7 @@ let currentRouteProvName = null;
                                     }
                                 });
                             }
-                        }
+                        });
                         const modelStats = {};
                         let totalActive = 0;
                         let totalInactive = 0;
