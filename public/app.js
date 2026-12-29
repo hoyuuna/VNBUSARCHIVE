@@ -59,7 +59,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                             </div>
                         `}).join(""),d=`
                         ${l}
-                        <div class="max-h-[260px] overflow-y-auto pr-1 text-left">
+                        <div class="max-h-[260px] overflow-y-auto py-2 pr-1 text-left">
                             ${p}
                         </div>
                         <div class="mt-3 text-center">

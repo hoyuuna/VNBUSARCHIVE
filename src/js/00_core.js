@@ -1292,7 +1292,7 @@ Object.assign(window.app, {
 
                     const html = `
                         ${summaryHtml}
-                        <div class="max-h-[260px] overflow-y-auto pr-1 text-left">
+                        <div class="max-h-[260px] overflow-y-auto py-2 pr-1 text-left">
                             ${trackHtml}
                         </div>
                         <div class="mt-3 text-center">
