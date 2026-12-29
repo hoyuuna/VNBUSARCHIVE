@@ -1205,7 +1205,7 @@ Object.assign(window.app, {
                         { id: 'm6', min: 131, max: 160, label: '131 – 160', perk: '20 ảnh/ngày', sub: '' },
                         { id: 'm7', min: 161, max: 199, label: '161 – 199', perk: '25 ảnh/ngày', sub: '' },
                         { id: 'm8', min: 200, max: 449, label: '200 – 449', perk: '30 ảnh/ngày', sub: '' },
-                        { id: 'm9', min: 450, max: 499, label: '450 – 499', perk: 'Tín nhiệm', icon: 'fa-star', sub: 'Bỏ qua duyệt chất lượng + Badge ngôi sao' },
+                        { id: 'm9', min: 450, max: 499, label: '450 – 499', perk: 'Tín nhiệm', sub: 'Bỏ qua duyệt chất lượng' },
                         { id: 'm10', min: 500, max: Infinity, label: '500', perk: 'Tối đa', sub: '' }
                     ];
 
@@ -1305,7 +1305,7 @@ Object.assign(window.app, {
                     `;
 
                     app.ui.showAlert(html, null, null, {
-                        title: 'Lộ trình Điểm uy tín',
+                        title: 'Điểm uy tín',
                         iconHtml: '<i class="fa-solid fa-route text-2xl text-foreground"></i>',
                         btnOkText: 'Đóng'
                     });
