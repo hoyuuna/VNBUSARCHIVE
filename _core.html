@@ -3335,6 +3335,94 @@ html.theme-dark .ct-icon {
         </div>
 
 
+        <!-- QUICK REPORT MODAL (Beta: quick_report_popup) -->
+        <div id="quick-report-modal" class="fixed inset-0 z-[120] hidden bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-200" onclick="if(event.target===this) app.contact.closeQuickReport()">
+            <div id="quick-report-content" class="bg-card border border-border rounded-2xl shadow-lg w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden opacity-0 scale-95 transition-all duration-200">
+                <div class="px-5 py-4 border-b border-border flex items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-md bg-muted border border-border flex items-center justify-center text-muted-foreground shrink-0">
+                            <i class="fa-solid fa-flag text-xs"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 id="qr-modal-title" class="text-sm font-bold text-foreground truncate">Báo cáo sai phạm</h3>
+                            <p id="qr-modal-subtitle" class="text-[11px] text-muted-foreground truncate">Chọn lý do phù hợp để gửi nhanh</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="app.contact.closeQuickReport()" class="w-8 h-8 rounded-md bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent flex items-center justify-center shrink-0 transition" aria-label="Đóng">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
+                    <div id="qr-target-preview" class="hidden p-2.5 rounded-xl bg-muted border border-border flex items-center gap-3"></div>
+                    <div id="qr-step-topics" class="space-y-1.5"></div>
+
+                    <form id="qr-step-form" class="hidden space-y-3.5" onsubmit="app.contact.submitQuickReport(event)">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-border">
+                            <button type="button" onclick="app.contact.backQuickReport()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card border border-border hover:bg-accent text-[11px] font-bold text-foreground transition">
+                                <i class="fa-solid fa-arrow-left text-[10px] text-muted-foreground"></i> Đổi lý do
+                            </button>
+                            <span id="qr-selected-topic-label" class="text-xs font-bold text-foreground truncate"></span>
+                        </div>
+
+                        <div id="qr-privacy-wrap" class="hidden space-y-1.5">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Yêu cầu xử lý <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" data-qr-privacy="blur" onclick="app.contact.setQuickPrivacyAction('blur')" class="qr-priv-btn py-2 px-3 rounded-md bg-black text-white text-xs font-bold transition">Che mờ khuôn mặt</button>
+                                <button type="button" data-qr-privacy="remove" onclick="app.contact.setQuickPrivacyAction('remove')" class="qr-priv-btn py-2 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold transition">Gỡ bỏ ảnh</button>
+                            </div>
+                        </div>
+
+                        <div id="qr-copyright-wrap" class="hidden space-y-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Họ và tên hợp pháp <span class="text-red-500">*</span></label>
+                                <input type="text" id="qr-legal-name" placeholder="Nhập họ tên đầy đủ của bạn..." class="w-full px-3 py-2 rounded-md bg-card border border-border text-xs text-foreground outline-none focus:border-ring">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Link tác phẩm gốc / minh chứng <span class="text-red-500">*</span></label>
+                                <input type="text" id="qr-original-work" placeholder="Dán link ảnh gốc (Facebook, Flickr, Drive...)" class="w-full px-3 py-2 rounded-md bg-card border border-border text-xs text-foreground outline-none focus:border-ring">
+                            </div>
+                        </div>
+
+                        <div id="qr-policy-wrap" class="hidden">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Link bài đăng / trang sử dụng sai mục đích <span class="text-red-500">*</span></label>
+                            <input type="text" id="qr-policy-content" placeholder="Dán link bài đăng vi phạm..." class="w-full px-3 py-2 rounded-md bg-card border border-border text-xs text-foreground outline-none focus:border-ring">
+                        </div>
+
+                        <div id="qr-desc-wrap">
+                            <label id="qr-desc-label" class="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Mô tả chi tiết <span class="text-red-500">*</span></label>
+                            <textarea id="qr-description" rows="3" placeholder="Mô tả ngắn gọn vấn đề (ít nhất 10 ký tự)..." class="w-full px-3 py-2 rounded-md bg-card border border-border text-xs text-foreground outline-none focus:border-ring resize-y"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Email nhận phản hồi <span class="text-red-500">*</span></label>
+                            <input type="email" id="qr-email" placeholder="name@example.com" class="w-full px-3 py-2 rounded-md bg-card border border-border text-xs text-foreground outline-none focus:border-ring">
+                        </div>
+
+                        <label class="flex items-start gap-2 cursor-pointer select-none pt-0.5">
+                            <input type="checkbox" id="qr-declare" class="mt-0.5 shrink-0">
+                            <span class="text-[11px] text-foreground leading-relaxed">Tôi cam kết thông tin báo cáo là trung thực và chịu trách nhiệm về yêu cầu này.</span>
+                        </label>
+
+                        <button type="submit" id="qr-submit-btn" class="w-full py-2.5 px-4 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-2 transition hover:opacity-90">
+                            <i class="fa-solid fa-paper-plane text-[11px]"></i>
+                            <span>Gửi báo cáo ngay</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="px-5 py-3 border-t border-border bg-muted/40 shrink-0">
+                    <button type="button" onclick="app.contact.openFullContactFromQuick()" class="w-full py-2 px-3 rounded-md bg-card border border-border hover:bg-accent text-xs font-bold text-foreground flex items-center justify-between gap-2 transition">
+                        <span class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-muted-foreground"></i>
+                            <span class="truncate">Lựa chọn khác (Mở trang Hỗ trợ đầy đủ)</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-muted-foreground shrink-0"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div id="newsboard-modal"
             class="hidden fixed inset-0 z-[3000] flex items-center justify-center p-2 md:p-6 backdrop-blur-md">
             <!-- Đã đổi rounded-xl thành rounded-2xl để đồng bộ -->
@@ -3446,7 +3534,7 @@ html.theme-dark .ct-icon {
                 </button>
 
                 <!-- Nút Hỗ trợ -->
-                <button id="zoom-btn-contact" onclick="app.admin.closeZoom(); app.views.loadContact()" class="flex items-center justify-center gap-1.5 text-foreground bg-transparent hover:bg-black hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold text-[11px] md:text-sm transition-colors whitespace-nowrap">
+                <button id="zoom-btn-contact" onclick="app.admin.closeZoom(); app.contact.openQuickReport('photo')" class="flex items-center justify-center gap-1.5 text-foreground bg-transparent hover:bg-black hover:text-white px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold text-[11px] md:text-sm transition-colors whitespace-nowrap">
                     <i class="fa-solid fa-headset text-sm md:text-base"></i> <span class="hidden md:inline">Hỗ trợ</span>
                 </button>
             </div>
@@ -4200,7 +4288,7 @@ html.theme-dark .ct-icon {
                             <div
                                 class="detail-copyright-bar bg-card px-3 py-2 mt-1.5 flex justify-between items-center text-xs text-foreground border border-border rounded-md">
                                 <div id="detail-copyright"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
-                                <button id="btn-report-photo" onclick="app.views.loadContact()"
+                                <button id="btn-report-photo" onclick="app.contact.openQuickReport('photo')"
                                     class="text-muted-foreground hover:text-red-600 font-bold flex items-center gap-1 transition">
                                     <i class="fa-solid fa-flag"></i> Báo cáo sai phạm
                                 </button>
@@ -5086,6 +5174,14 @@ html.theme-dark .ct-icon {
                                         <span class="font-bold">Vấn đề khác</span>
                                     </div>
                                 </div>
+
+                                <button type="button" id="btn-contact-prev-support" data-beta="quick_report_popup" onclick="app.contact.openPreviousSupport()" class="mt-2.5 w-full flex items-center justify-between bg-card border border-border hover:bg-accent rounded-md px-3.5 py-2.5 text-xs font-bold text-foreground transition-colors">
+                                    <span class="flex items-center gap-2 truncate">
+                                        <i class="fa-solid fa-clock-rotate-left text-muted-foreground shrink-0"></i>
+                                        <span class="truncate">Hỗ trợ trước đây của bạn</span>
+                                    </span>
+                                    <i class="fa-solid fa-arrow-right text-[11px] text-muted-foreground shrink-0"></i>
+                                </button>
                             </div>
 
                             <!-- THÔNG BÁO CHO CHỦ ĐỀ SAI THÔNG TIN -->
@@ -6225,7 +6321,7 @@ html.theme-dark .ct-icon {
                                 </button>
                             </div>
 
-                            <button id="btn-report-profile" onclick="app.views.loadContact()"
+                            <button id="btn-report-profile" onclick="app.contact.openQuickReport('profile')"
                                 class="hidden mx-auto text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition mb-4">
                                 <i class="fa-solid fa-flag"></i> Báo cáo sai phạm
                             </button>

@@ -5157,7 +5157,8 @@ window.app.beta = {
         mascot_world: 'stable',
         page_404: 'stable',
         poster_studio: 'stable',
-        retro_watermark: 'stable'
+        retro_watermark: 'stable',
+        quick_report_popup: 'beta'
     },
 
     _isMember: false,

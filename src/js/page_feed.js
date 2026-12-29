@@ -890,7 +890,7 @@ Object.assign(window.app, {
                                         </button>
                                     </div>
                                     <div class="mt-5 text-center">
-                                        <button onclick="app.ui.closeAlert(false); app.views.loadContact()" class="text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition">
+                                        <button onclick="app.ui.closeAlert(false); app.contact.openQuickReport('profile')" class="text-[10px] text-red-500 hover:text-red-700 font-bold items-center gap-1 transition">
                                             <i class="fa-solid fa-flag"></i> Báo cáo sai phạm
                                         </button>
                                     </div>
@@ -1304,6 +1304,12 @@ Object.assign(window.app, {
                     if (!requests || requests.length === 0) {
                         if (page === 1 && activeFilter === 'all') {
                             section.classList.add('hidden');
+                            if (app.views._pendingScrollToRequests) {
+                                app.views._pendingScrollToRequests = false;
+                                if (app.toast && app.toast.show) {
+                                    app.toast.show('info', 'Yêu cầu của bạn', 'Bạn chưa có yêu cầu hỗ trợ nào trước đây.');
+                                }
+                            }
                         } else {
                             section.classList.remove('hidden');
                             grid.innerHTML = '<p class="text-xs text-muted-foreground col-span-full text-center py-4">Không có yêu cầu nào trong mục này.</p>';
@@ -1313,6 +1319,17 @@ Object.assign(window.app, {
                         return;
                     }
                     section.classList.remove('hidden');
+                    if (app.views._pendingScrollToRequests) {
+                        app.views._pendingScrollToRequests = false;
+                        requestAnimationFrame(() => {
+                            setTimeout(() => {
+                                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                section.style.transition = 'box-shadow 0.3s ease';
+                                section.style.boxShadow = '0 0 0 2px var(--ring)';
+                                setTimeout(() => { section.style.boxShadow = ''; }, 1800);
+                            }, 80);
+                        });
+                    }
                     const reqTypeMap = {
                         'update_history': 'sửa lịch sử',
                         'delete_photo': 'xóa ảnh',
