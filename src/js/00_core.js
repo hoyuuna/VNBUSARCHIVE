@@ -5563,18 +5563,22 @@ window.app.beta.init();
     const ELIGIBLE_SELECTOR = [
         'button.border', 'button.bg-black', 'button[class^="bg-"]:not(.bg-transparent)', 'button[class*=" bg-"]:not(.bg-transparent)',
         'a.border', 'a.bg-black', 'a[class^="bg-"]:not(.bg-transparent)', 'a[class*=" bg-"]:not(.bg-transparent)',
+        '.detail-actions-group button', '#vnb-floating-actions button', '#vnb-floating-actions a',
         '.vnb-nav-btn', '.page-btn:not(.dots)', '.pref-option', '.donate-preset-btn', '.route-selector-item', '.route-stop-card'
     ].join(',');
 
     const EXCLUDE_SELECTOR = '.rounded-full, .underline, .filter-menu *, .dropdown-menu *, #user-dropdown *, .suggestion-box *, footer *, .leaflet-control-container *, .leaflet-popup *, #page-search-box button, #header-search-box button, #vnb-sidebar-pill *';
     const LAYER_SELECTOR = 'div[id$="-modal"], #vnb-sidebar, #vnb-floating-actions, #hbds-radar-panel, #hbds-telemetry-card, #hbds-stop-card, .hbds-map-controls';
 
-    const GAP_MAX = 11;
+    const GAP_MAX = 12;
     let _rafId = 0;
     let _timerId = 0;
 
     function syncPressedCorners() {
         _rafId = 0;
+        if (!document.documentElement.hasAttribute('data-pc-ready')) {
+            document.documentElement.setAttribute('data-pc-ready', '1');
+        }
         const nodes = document.querySelectorAll(ELIGIBLE_SELECTOR);
         if (!nodes.length) return;
 
@@ -5636,26 +5640,20 @@ window.app.beta.init();
                 }
             }
 
-            // 3. Apply CSS custom properties only when corner mask actually changed
+            // 3. Apply exact 4-corner inline !important border-radius only when mask changed
             for (let i = 0; i < n; i++) {
                 const it = list[i];
                 const mask = (it.tl << 3) | (it.tr << 2) | (it.br << 1) | it.bl;
                 if (it.el._pcMask === mask) continue;
                 it.el._pcMask = mask;
                 if (mask === 0) {
-                    if (it.el.hasAttribute('data-pc')) {
-                        it.el.removeAttribute('data-pc');
-                        it.el.style.removeProperty('--pc-tl');
-                        it.el.style.removeProperty('--pc-tr');
-                        it.el.style.removeProperty('--pc-br');
-                        it.el.style.removeProperty('--pc-bl');
-                    }
+                    it.el.style.removeProperty('border-radius');
                 } else {
-                    it.el.setAttribute('data-pc', '');
-                    it.el.style.setProperty('--pc-tl', it.tl ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
-                    it.el.style.setProperty('--pc-tr', it.tr ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
-                    it.el.style.setProperty('--pc-br', it.br ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
-                    it.el.style.setProperty('--pc-bl', it.bl ? 'var(--radius-xs, 4px)' : 'var(--glass-radius, 10px)');
+                    const tl = it.tl ? '4px' : 'var(--glass-radius, 10px)';
+                    const tr = it.tr ? '4px' : 'var(--glass-radius, 10px)';
+                    const br = it.br ? '4px' : 'var(--glass-radius, 10px)';
+                    const bl = it.bl ? '4px' : 'var(--glass-radius, 10px)';
+                    it.el.style.setProperty('border-radius', `${tl} ${tr} ${br} ${bl}`, 'important');
                 }
             }
         }
@@ -5679,6 +5677,7 @@ window.app.beta.init();
 
     window.addEventListener('resize', () => scheduleSync(50), { passive: true });
     window.addEventListener('load', () => scheduleSync(60));
+    document.addEventListener('transitionend', () => scheduleSync(60), { passive: true });
 
     const startObserver = () => {
         if (!document.body) return;

@@ -484,24 +484,20 @@ select.info-input.appearance-none {
 }
 
 /* Dynamic 2D Pressed-Corner Physics (driven by app.ui.syncPressedCorners via real 2D bounding-box adjacency) */
-[data-pc] {
-    border-radius: var(--pc-tl, var(--glass-radius)) var(--pc-tr, var(--glass-radius)) var(--pc-br, var(--glass-radius)) var(--pc-bl, var(--glass-radius)) !important;
-}
-
-/* CSS fallback Pressed-Corner Physics (instant first paint before JS rAF) */
-:is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button):has(+ :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline)) {
+/* CSS fallback runs ONLY before JS initializes (:not([data-pc-ready])) so static flex rules NEVER fight real 2D geometry */
+html:not([data-pc-ready]) :is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button):has(+ :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline)) {
     border-top-right-radius: 4px !important;
     border-bottom-right-radius: 4px !important;
 }
-:is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button) {
+html:not([data-pc-ready]) :is(.flex:not(.flex-col), .inline-flex:not(.flex-col)) > :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .page-btn:not(.dots)):not(.hidden):not(.rounded-full):not(.underline):not(#page-search-box button) {
     border-top-left-radius: 4px !important;
     border-bottom-left-radius: 4px !important;
 }
-.flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline):has(+ :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline)) {
+html:not([data-pc-ready]) .flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline):has(+ :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline)) {
     border-bottom-left-radius: 4px !important;
     border-bottom-right-radius: 4px !important;
 }
-.flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) {
+html:not([data-pc-ready]) .flex-col > :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) + :is(button, a, .vnb-nav-btn, .route-stop-card):not(.hidden):not(.rounded-full):not(.underline) {
     border-top-left-radius: 4px !important;
     border-top-right-radius: 4px !important;
 }
