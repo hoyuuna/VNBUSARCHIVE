@@ -41,7 +41,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                         </div>
                     `,p=n.map((m,g)=>{const c=g<a,h=g===a,v=g===n.length-1,u=g<=a?"var(--primary)":"var(--border)",f=g<a?"var(--primary)":"var(--border)",y=h?'<span class="relative z-10 w-3.5 h-3.5 rounded-full shrink-0" style="background-color: var(--primary); box-shadow: 0 0 0 4px var(--border);"></span>':c?'<span class="relative z-10 w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--primary);"></span>':'<span class="relative z-10 w-2.5 h-2.5 rounded-full shrink-0 bg-card" style="border: 2px solid var(--border-control);"></span>',b=h?"bg-muted border border-border rounded-lg px-2.5 py-2":"px-2 py-1.5",x=h||c?"text-foreground font-bold":"text-muted-foreground font-semibold";return`
                             <div ${h?'id="rep-map-current"':""} class="flex items-stretch gap-2.5">
-                                <div class="relative w-5 flex flex-col items-center justify-center shrink-0">
+                                <div class="relative w-7 flex flex-col items-center justify-center shrink-0">
                                     ${g>0?`<span class="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${u};"></span>`:""}
                                     ${v?"":`<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${f};"></span>`}
                                     ${y}
@@ -59,7 +59,7 @@ window.app=window.app||{},window.addEventListener("unhandledrejection",function(
                             </div>
                         `}).join(""),d=`
                         ${l}
-                        <div class="max-h-[260px] overflow-y-auto py-2 pr-1 text-left">
+                        <div class="max-h-[260px] overflow-y-auto py-2 px-1 text-left">
                             ${p}
                         </div>
                         <div class="mt-3 text-center">

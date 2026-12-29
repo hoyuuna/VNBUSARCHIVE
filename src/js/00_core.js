@@ -1268,7 +1268,7 @@ Object.assign(window.app, {
 
                         return `
                             <div ${isCurrent ? 'id="rep-map-current"' : ''} class="flex items-stretch gap-2.5">
-                                <div class="relative w-5 flex flex-col items-center justify-center shrink-0">
+                                <div class="relative w-7 flex flex-col items-center justify-center shrink-0">
                                     ${idx > 0 ? `<span class="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${lineAboveColor};"></span>` : ''}
                                     ${!isLast ? `<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[2px] h-1/2" style="background-color: ${lineBelowColor};"></span>` : ''}
                                     ${dotHtml}
@@ -1292,7 +1292,7 @@ Object.assign(window.app, {
 
                     const html = `
                         ${summaryHtml}
-                        <div class="max-h-[260px] overflow-y-auto py-2 pr-1 text-left">
+                        <div class="max-h-[260px] overflow-y-auto py-2 px-1 text-left">
                             ${trackHtml}
                         </div>
                         <div class="mt-3 text-center">
