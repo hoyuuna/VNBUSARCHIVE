@@ -5158,7 +5158,7 @@ window.app.beta = {
         page_404: 'stable',
         poster_studio: 'stable',
         retro_watermark: 'stable',
-        quick_report_popup: 'beta'
+        quick_report_popup: 'stable'
     },
 
     _isMember: false,
