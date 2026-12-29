@@ -233,7 +233,7 @@ Object.assign(window.app, {
                             : Promise.resolve(null);
                         const parentsPromise = window.sb
                             .from('photo_comments')
-                            .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status)', { count: 'exact' })
+                            .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at)', { count: 'exact' })
                             .filter('profiles.ban_status->>banned', 'neq', 'true')
                             .eq('photo_id', photoId)
                             .is('parent_id', null)
@@ -251,7 +251,7 @@ Object.assign(window.app, {
                             useThreads = false;
                             const fallback = await window.sb
                                 .from('photo_comments')
-                                .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status)', { count: 'exact' })
+                                .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at)', { count: 'exact' })
                                 .filter('profiles.ban_status->>banned', 'neq', 'true')
                                 .eq('photo_id', photoId)
                                 .order('created_at', { ascending: false })
@@ -271,7 +271,7 @@ Object.assign(window.app, {
                             const parentIds = parents.map(p => p.id);
                             const { data: replies } = await window.sb
                                 .from('photo_comments')
-                                .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status)')
+                                .select('*, profiles!inner(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at)')
                                 .filter('profiles.ban_status->>banned', 'neq', 'true')
                                 .in('parent_id', parentIds)
                                 .order('created_at', { ascending: true });
@@ -312,7 +312,7 @@ Object.assign(window.app, {
                     const canDelete = isMe || isPhotoOwner || app.role === 'admin' || app.role === 'manager';
                     const authorDisplay = app.utils.formatProfileDisplay(c.profiles);
                     const avatar = authorDisplay.avatar;
-                    let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles);
+                    let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles, false, c.profiles);
                     if (app.currentPhoto && c.user_id === app.currentPhoto.uploader_id) {
                         badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
@@ -376,7 +376,7 @@ Object.assign(window.app, {
                     const canDelete = isMe || isPhotoOwner || app.role === 'admin' || app.role === 'manager';
                     const authorDisplay = app.utils.formatProfileDisplay(r.profiles);
                     const avatar = authorDisplay.avatar;
-                    let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(r.user_id, r.profiles?.role, r.profiles?.subroles);
+                    let badges = authorDisplay.isBanned ? '' : app.utils.getBadgesHTML(r.user_id, r.profiles?.role, r.profiles?.subroles, false, r.profiles);
                     if (app.currentPhoto && r.user_id === app.currentPhoto.uploader_id) {
                         badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                     }
@@ -565,7 +565,7 @@ Object.assign(window.app, {
 
                         const p1 = window.sb
                             .from('photo_comments')
-                            .select('*, photos!inner(id, license_plate, url, uploader_id, route_no, operator), profiles(id, username, avatar_url, role, subroles, ban_status)')
+                            .select('*, photos!inner(id, license_plate, url, uploader_id, route_no, operator), profiles(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at)')
                             .eq('photos.uploader_id', app.user.id)
                             .order('created_at', { ascending: false })
                             .limit(500);
@@ -573,7 +573,7 @@ Object.assign(window.app, {
                         const p2 = myCommentIds.length > 0
                             ? window.sb
                                 .from('photo_comments')
-                                .select('*, photos!inner(id, license_plate, url, uploader_id, route_no, operator), profiles(id, username, avatar_url, role, subroles, ban_status)')
+                                .select('*, photos!inner(id, license_plate, url, uploader_id, route_no, operator), profiles(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at)')
                                 .in('parent_id', myCommentIds)
                                 .order('created_at', { ascending: false })
                                 .limit(300)
@@ -962,7 +962,7 @@ Object.assign(window.app, {
                         const safeAuthorName = app.utils.escapeHtml(author.username);
                         const canDelete = c.user_id === app.user.id || photo.uploader_id === app.user.id || app.role === 'admin' || app.role === 'manager';
 
-                        let badges = author.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles);
+                        let badges = author.isBanned ? '' : app.utils.getBadgesHTML(c.user_id, c.profiles?.role, c.profiles?.subroles, false, c.profiles);
                         if (c.user_id === photo.uploader_id) {
                             badges += `<span class="badge-shiny" style="background-color: var(--tone-blue-soft); border: 1px solid var(--tone-blue-border); color: var(--tone-blue-text);" title="Người đăng"><i class="fa-solid fa-pen mr-1 text-[10px]"></i> Người đăng</span>`;
                         }

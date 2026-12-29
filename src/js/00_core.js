@@ -1158,7 +1158,29 @@ Object.assign(window.app, {
                                 btnOkText: "Đóng"
                             }
                         );
-
+                    } else if (type === 'trusted') {
+                        helpUrl = 'https://www.vnbusarchive.io.vn/help/1553453963427324017';
+                        desc = `Danh hiệu <b>Tín nhiệm</b> được tự động cấp cho các tài khoản đạt từ <b>450 điểm uy tín</b> trở lên. Ảnh do thành viên này đăng tải sẽ tự động bỏ qua bước kiểm duyệt chất lượng và chuyển thẳng sang bước kiểm duyệt thông tin.<br><br><a href="${helpUrl}" target="_blank" class="text-foreground hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về Điểm uy tín</a>`;
+                        app.ui.showAlert(desc,
+                            null,
+                            null,
+                            {
+                                title: "Tín nhiệm",
+                                iconHtml: '<i class="fa-solid fa-star text-3xl" style="color: #0d9488;"></i>',
+                                btnOkText: "Đóng"
+                            }
+                        );
+                    } else if (type === 'newbie') {
+                        desc = `Danh hiệu <b>Mầm non</b> dành cho các thành viên mới gia nhập VNBUSARCHIVE (tài khoản được tạo dưới 30 ngày). Hãy cùng chào đón và hỗ trợ bạn ấy trong những lần đăng ảnh đầu tiên nhé!`;
+                        app.ui.showAlert(desc,
+                            null,
+                            null,
+                            {
+                                title: "Mầm non",
+                                iconHtml: '<i class="fa-solid fa-seedling text-3xl" style="color: #16a34a;"></i>',
+                                btnOkText: "Đóng"
+                            }
+                        );
                     }
                 },
                 showQuotaInfo: () => {
@@ -3826,14 +3848,15 @@ cleanupState: () => {
                     const avatar = isBanned ? DEFAULT_AVATAR : (profile.avatar_url ? app.utils.getProxiedUrl(profile.avatar_url.replace(/"/g, ''), 'avatar.jpg', 'avatar') : DEFAULT_AVATAR);
                     return { username, avatar, isBanned, id: profile.id || '', linkId: profile.id || profile.username || '' };
                 },
-                getBadgesHTML: (userId, role, subroles = [], enableClick = false) => {
+                getBadgesHTML: (userId, role, subroles = [], enableClick = false, meta = null) => {
                     let html = '';
+                    const circleStyle = `padding: 0; width: 15px; height: 15px; border-radius: 50%; justify-content: center; align-items: center;${enableClick ? ' cursor: pointer;' : ''}`;
                     if (subroles && Array.isArray(subroles)) {
                         const vvccRole = subroles.find(s => s === 'vvcc' || s.startsWith('vvcc|'));
                         if (vvccRole) {
                             const link = vvccRole.includes('|') ? vvccRole.split('|')[1] : null;
                             const innerHtml = `<i class="fa-solid fa-check text-[9px]" style="line-height: 15px; display: block;"></i>`;
-                            const styleStr = `background-color: black; color: white; padding: 0; width: 15px; height: 15px; border-radius: 50%; justify-content: center; align-items: center;${enableClick ? ' cursor: pointer;' : ''}`;
+                            const styleStr = `background-color: black; color: white; ${circleStyle}`;
                             if (enableClick) {
                                 html += `<span class="badge-shiny badge-vvcc" style="${styleStr}" onclick="app.ui.showVerifiedPopup('vvcc', '${link ? app.utils.escapeHtml(link) : ''}')" title="Verified Content Creator">${innerHtml}</span>`;
                             } else {
@@ -3842,14 +3865,39 @@ cleanupState: () => {
                         }
                         if (subroles.includes('dev')) {
                             const innerHtml = `<i class="fa-solid fa-code text-[9px]" style="line-height: 15px; display: block;"></i>`;
-                            const styleStr = `background-color: black; color: white; padding: 0; width: 15px; height: 15px; border-radius: 50%; justify-content: center; align-items: center;${enableClick ? ' cursor: pointer;' : ''}`;
+                            const styleStr = `background-color: black; color: white; ${circleStyle}`;
                             if (enableClick) {
                                 html += `<span class="badge-shiny badge-dev" style="${styleStr}" onclick="app.ui.showVerifiedPopup('dev', '')" title="VNBUSARCHIVE Code Contributor">${innerHtml}</span>`;
                             } else {
                                 html += `<span class="badge-shiny badge-dev" style="${styleStr}" title="VNBUSARCHIVE Code Contributor">${innerHtml}</span>`;
                             }
                         }
+                    }
 
+                    if (meta && typeof meta === 'object') {
+                        const repScore = Number(meta.reputation_score);
+                        if (Number.isFinite(repScore) && repScore >= 450) {
+                            const innerHtml = `<i class="fa-solid fa-star text-[8px]" style="line-height: 15px; display: block;"></i>`;
+                            const styleStr = `background-color: #0d9488; color: white; ${circleStyle}`;
+                            if (enableClick) {
+                                html += `<span class="badge-shiny badge-trusted" style="${styleStr}" onclick="app.ui.showVerifiedPopup('trusted', '')" title="Tín nhiệm (≥ 450 điểm uy tín)">${innerHtml}</span>`;
+                            } else {
+                                html += `<span class="badge-shiny badge-trusted" style="${styleStr}" title="Tín nhiệm (≥ 450 điểm uy tín)">${innerHtml}</span>`;
+                            }
+                        }
+                        if (meta.created_at) {
+                            const createdMs = new Date(meta.created_at).getTime();
+                            const ageMs = Date.now() - createdMs;
+                            if (!Number.isNaN(createdMs) && ageMs >= 0 && ageMs < 30 * 24 * 60 * 60 * 1000) {
+                                const innerHtml = `<i class="fa-solid fa-seedling text-[9px]" style="line-height: 15px; display: block;"></i>`;
+                                const styleStr = `background-color: #16a34a; color: white; ${circleStyle}`;
+                                if (enableClick) {
+                                    html += `<span class="badge-shiny badge-newbie" style="${styleStr}" onclick="app.ui.showVerifiedPopup('newbie', '')" title="Mầm non (Thành viên mới < 30 ngày)">${innerHtml}</span>`;
+                                } else {
+                                    html += `<span class="badge-shiny badge-newbie" style="${styleStr}" title="Mầm non (Thành viên mới < 30 ngày)">${innerHtml}</span>`;
+                                }
+                            }
+                        }
                     }
                     
                     if (role === 'admin' || role === 'manager') {
@@ -4452,7 +4500,7 @@ cleanupState: () => {
                     if (filterType === 'uploader' || filterType === 'all') {
                         cardPromises.push((async () => {
                             try {
-                                let uQuery = window.sb.from('profiles').select('id, username, avatar_url, role, subroles, ban_status').filter('ban_status->>banned', 'neq', 'true');
+                                let uQuery = window.sb.from('profiles').select('id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at').filter('ban_status->>banned', 'neq', 'true');
                                 searchWords.forEach(w => { uQuery = uQuery.ilike('username', `%${w}%`); });
                                 const { data: usersData } = await uQuery.limit(5);
                                 if (usersData && usersData.length > 0) {
@@ -4461,7 +4509,7 @@ cleanupState: () => {
                                         if (uDisplay.isBanned) continue; 
                                         const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', user.id).eq('status', 'approved');
                                         const avatarSrc = uDisplay.avatar;
-                                        const userBadges = app.utils.getBadgesHTML(user.id, user.role, user.subroles);
+                                        const userBadges = app.utils.getBadgesHTML(user.id, user.role, user.subroles, false, user);
                                         uploaderCards.push(`
                                             <div class="bg-card border border-border rounded-md p-4 flex items-center gap-4 cursor-pointer hover:shadow-md transition" onclick="app.views.loadUserProfile('${uDisplay.linkId}')">
                                                 <img src="${avatarSrc}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-12 h-12 rounded-full object-cover bg-muted shrink-0">

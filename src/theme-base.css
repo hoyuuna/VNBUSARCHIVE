@@ -656,6 +656,10 @@ input.sr-only.peer[type="checkbox"]:checked + div.rounded-full[class*="peer-chec
 /* 12. Badges, Upload Dropzone, Vehicle Type & Pref Options */
 .badge-vvcc, .badge-dev { background-color: var(--primary) !important; color: var(--primary-foreground) !important; }
 .badge-vvcc i, .badge-dev i { color: var(--primary-foreground) !important; }
+.badge-trusted { background-color: #0d9488 !important; color: #ffffff !important; }
+.badge-trusted i { color: #ffffff !important; }
+.badge-newbie { background-color: #16a34a !important; color: #ffffff !important; }
+.badge-newbie i { color: #ffffff !important; }
 
 #drop-zone, #webrtc-mobile-btn {
     background-color: var(--surface-subtle) !important;

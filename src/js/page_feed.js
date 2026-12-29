@@ -760,7 +760,7 @@ Object.assign(window.app, {
                     document.title = isOwnProfile ? 'Tài khoản của tôi | VNBUSARCHIVE' : `Hồ sơ: ${displayUsername} | VNBUSARCHIVE`;
                     const targetUserId = profile.id;
                     app.currentProfileId = targetUserId;
-                    const badges = isBannedUser ? '' : app.utils.getBadgesHTML(profile.id, profile.role, profile.subroles, true);
+                    const badges = isBannedUser ? '' : app.utils.getBadgesHTML(profile.id, profile.role, profile.subroles, true, profile);
                     document.getElementById('acc-name').innerHTML = isBannedUser 
                         ? '<span class="text-foreground font-bold">Người dùng bị cấm</span>' 
                         : `${profile.username} ${badges}`;
@@ -1764,7 +1764,7 @@ Object.assign(window.app, {
                     if (fbCommentsWrapper) fbCommentsWrapper.innerHTML = '';
                     let { data: photo } = await window.sb
                         .from('photos')
-                        .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, audit_date, views, review_progress, reviewer_count, profiles(id, username, avatar_url, role, subroles, ban_status, preferences), vehicles(model, merged_into)`)
+                        .select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, uploader_id, note, exif_params, borrowed_route, camera_model, location, status, denial_reason, is_documentary, audit_date, views, review_progress, reviewer_count, profiles(id, username, avatar_url, role, subroles, ban_status, preferences, reputation_score, created_at), vehicles(model, merged_into)`)
                         .eq('id', photoId)
                         .single();
                     if (!photo && app.user) {
@@ -2210,7 +2210,7 @@ Object.assign(window.app, {
                     const [, likeCountRes, myLikeRes] = await Promise.all([topUploadersPromise, likeCountPromise, myLikePromise]);
                     if (window.location.pathname !== `/photo/${photoId}`) return;
 
-                    const badges = uploaderDisplay.isBanned ? '' : app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role, photo.profiles?.subroles);
+                    const badges = uploaderDisplay.isBanned ? '' : app.utils.getBadgesHTML(photo.profiles?.id, photo.profiles?.role, photo.profiles?.subroles, false, photo.profiles);
                     statUploaderEl.innerHTML = `<img loading="lazy" decoding="async" src="${uploaderDisplay.avatar}" onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';" class="w-5 h-5 rounded-full inline-block mr-1 object-cover align-middle"> ${safeUploaderName} ${badges}`;
                     statUploaderEl.onclick = () => app.views.loadUserProfile(uploaderDisplay.linkId);
                     document.getElementById('stat-date').innerText = new Date(photo.created_at).toLocaleDateString('vi-VN');
@@ -2687,7 +2687,7 @@ Object.assign(window.app, {
                         }
                         const historyPlates = effectiveHistory.map(h => h.plate).filter(Boolean);
                         const allPlatesToFetch = [...new Set([plate, ...historyPlates, ...mergedPlates])];
-                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, location, borrowed_route, profiles!inner(id, username, avatar_url, role, subroles, ban_status), vehicles(model)`)
+                        let pQuery = window.sb.from('photos').select(`id, url, license_plate, operator, type, route_no, taken_at, created_at, location, borrowed_route, profiles!inner(id, username, avatar_url, role, subroles, ban_status, reputation_score, created_at), vehicles(model)`)
                                 .in('license_plate', allPlatesToFetch)
                                 .eq('status', 'approved')
                                 .filter('profiles.ban_status->>banned', 'neq', 'true');
@@ -2737,7 +2737,7 @@ Object.assign(window.app, {
                         const isCoach = topPhoto && topPhoto.type === 'coach';
                         const topUploader = topPhoto ? app.utils.formatProfileDisplay(topPhoto.profiles) : null;
                         const topUploaderBadges = (topPhoto && topUploader && !topUploader.isBanned)
-                            ? app.utils.getBadgesHTML(topPhoto.profiles?.id, topPhoto.profiles?.role, topPhoto.profiles?.subroles)
+                            ? app.utils.getBadgesHTML(topPhoto.profiles?.id, topPhoto.profiles?.role, topPhoto.profiles?.subroles, false, topPhoto.profiles)
                             : '';
                         let rawHistory = effectiveHistory;
                         let historyData = rawHistory.map(h => {

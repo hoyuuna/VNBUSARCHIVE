@@ -53,6 +53,23 @@ Object.assign(window.app, {
                         if (b.photoCount !== a.photoCount) return b.photoCount - a.photoCount;
                         return b.viewCount - a.viewCount;
                     });
+                const displayedIds = [...new Set([...topSpotters, ...adminManagers].map(u => u.id))];
+                if (displayedIds.length > 0) {
+                    try {
+                        const { data: metaRows } = await window.sb
+                            .from('profiles')
+                            .select('id, reputation_score, created_at')
+                            .in('id', displayedIds);
+                        const metaMap = new Map((metaRows || []).map(m => [m.id, m]));
+                        [...topSpotters, ...adminManagers].forEach(u => {
+                            const m = metaMap.get(u.id);
+                            if (m) {
+                                u.reputation_score = m.reputation_score;
+                                u.created_at = m.created_at;
+                            }
+                        });
+                    } catch (e) {}
+                }
                 const otherCount = Math.max(0, totalAccounts - 10);
                 app.leaderboard.render(topSpotters, adminManagers, otherCount);
             } catch (err) {
@@ -126,7 +143,7 @@ Object.assign(window.app, {
                             </div>
                             <div class="font-semibold text-foreground text-xl md:text-2xl w-full truncate mb-2 transition-colors">${app.utils.cleanText(user.username)}</div>
                             <div class="flex items-center justify-center gap-1.5 flex-wrap mb-6 min-h-[20px]">
-                                ${app.utils.getBadgesHTML(user.id, user.role, user.subroles)}
+                                ${app.utils.getBadgesHTML(user.id, user.role, user.subroles, false, user)}
                             </div>
                             <div class="w-full border-t border-border pt-4 mt-auto grid grid-cols-2 gap-2 divide-x divide-border">
                                 <div>
@@ -169,7 +186,7 @@ Object.assign(window.app, {
                                         <div class="min-w-0 flex-1">
                                             <div class="font-semibold text-foreground text-sm md:text-base truncate transition-colors">${app.utils.cleanText(user.username)}</div>
                                             <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                                                ${app.utils.getBadgesHTML(user.id, user.role, user.subroles)}
+                                                ${app.utils.getBadgesHTML(user.id, user.role, user.subroles, false, user)}
                                             </div>
                                         </div>
                                     </div>
@@ -200,7 +217,7 @@ Object.assign(window.app, {
                                     </div>
                                     <div class="min-w-0 flex-1">
                                         <div class="font-semibold text-foreground text-sm truncate transition-colors">${app.utils.cleanText(user.username)}</div>
-                                        <div class="mt-1 flex items-center gap-1 flex-wrap">${app.utils.getBadgesHTML(user.id, user.role, user.subroles)}</div>
+                                        <div class="mt-1 flex items-center gap-1 flex-wrap">${app.utils.getBadgesHTML(user.id, user.role, user.subroles, false, user)}</div>
                                     </div>
                                     <div class="text-right shrink-0 border-l border-border pl-3 md:pl-4">
                                         <div class="font-semibold text-foreground text-sm leading-none mb-1 tabular-nums">${user.photoCount}</div>

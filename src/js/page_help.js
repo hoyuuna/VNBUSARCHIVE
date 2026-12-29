@@ -834,7 +834,7 @@ Object.assign(window.app, {
                 if (!targetUsername) return;
                 try {
                     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUsername);
-                    let query = window.sb.from('profiles').select('id, username, avatar_url, role, subroles');
+                    let query = window.sb.from('profiles').select('id, username, avatar_url, role, subroles, reputation_score, created_at');
                     if (isUuid) {
                         query = query.eq('id', targetUsername);
                     } else {
@@ -844,7 +844,7 @@ Object.assign(window.app, {
                     if (uErr || !uData) throw new Error("Hồ sơ người dùng không tồn tại.");
                     const { count } = await window.sb.from('photos').select('*', { count: 'exact', head: true }).eq('uploader_id', uData.id).eq('status', 'approved');
                     const avatarSrc = uData.avatar_url ? app.utils.getProxiedUrl(uData.avatar_url.replace(/"/g, ''), 'avatar.jpg', 'avatar') : 'https://files.catbox.moe/zzh1q1.png';
-                    const badges = app.utils.getBadgesHTML(uData.id, uData.role, uData.subroles, true);
+                    const badges = app.utils.getBadgesHTML(uData.id, uData.role, uData.subroles, true, uData);
                     document.getElementById('contact-preview-user-avatar').src = avatarSrc;
                     document.getElementById('contact-preview-user-name').innerHTML = `${uData.username} ${badges}`;
                     document.getElementById('contact-preview-user-stats').innerText = `${count || 0} ảnh đã đăng trên hệ thống`;
