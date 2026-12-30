@@ -561,6 +561,24 @@ grid.innerHTML = tiers.map(tier => {
     apiKeys: {
         _lastCreatedRawKey: null,
         _snippetLang: 'curl',
+        _activeTab: 'keys',
+
+        switchViewTab: (tab) => {
+            app.apiKeys._activeTab = tab === 'playground' ? 'playground' : 'keys';
+            const keysPanel = document.getElementById('dev-panel-keys');
+            const pgPanel = document.getElementById('dev-panel-playground');
+            const keysBtn = document.getElementById('dev-nav-keys');
+            const pgBtn = document.getElementById('dev-nav-playground');
+            const isPg = app.apiKeys._activeTab === 'playground';
+            if (keysPanel) keysPanel.classList.toggle('hidden', isPg);
+            if (pgPanel) pgPanel.classList.toggle('hidden', !isPg);
+            const activeCls = 'h-9 px-4 text-xs font-semibold bg-black text-white rounded-md inline-flex items-center gap-1.5';
+            const inactiveCls = 'h-9 px-4 text-xs font-semibold border border-border bg-card text-foreground rounded-md inline-flex items-center gap-1.5';
+            if (keysBtn) keysBtn.className = isPg ? inactiveCls : activeCls;
+            if (pgBtn) pgBtn.className = isPg ? activeCls : inactiveCls;
+            if (isPg) app.apiKeys.switchSnippet(app.apiKeys._snippetLang || 'curl');
+            if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
+        },
 
         _getSnippetText: (lang) => {
             const keySample = app.apiKeys._lastCreatedRawKey || 'vnba_live_YOUR_API_KEY';
