@@ -5475,7 +5475,8 @@ window.app.beta = {
         quick_report_popup: 'stable',
         failover_overload_screen: 'stable',
         sidebar_swipe_setting: 'stable',
-        exhibition_view: 'stable'
+        exhibition_view: 'stable',
+        public_api_keys: 'beta'
     },
 
     _isMember: false,

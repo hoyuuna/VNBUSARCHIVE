@@ -18,6 +18,7 @@ Object.assign(window.app, {
                         { text: "Mật khẩu", tab: "security", parent: "account", icon: "fa-shield-halved" },
                         { text: "Email", tab: "security", parent: "account", icon: "fa-shield-halved" },
                         { text: "Mã User ID", tab: "security", parent: "account", icon: "fa-shield-halved" },
+                        { text: "API Key", tab: "security", parent: "account", icon: "fa-key" },
                         { text: "Liên kết tài khoản", tab: "links", parent: "account", icon: "fa-link" },
                         { text: "Google", tab: "links", parent: "account", icon: "fa-link" },
                         { text: "Discord", tab: "links", parent: "account", icon: "fa-link" },
@@ -170,8 +171,9 @@ Object.assign(window.app, {
                             content.classList.remove('block');
                         }
                     });
-                    if (tab === 'security' && app.twofa && app.twofa.loadSettingsUI) {
-                        app.twofa.loadSettingsUI();
+                    if (tab === 'security') {
+                        if (app.twofa && app.twofa.loadSettingsUI) app.twofa.loadSettingsUI();
+                        if (app.apiKeys && app.apiKeys.loadSettingsUI) app.apiKeys.loadSettingsUI();
                     }
                     if (tab === 'links') {
                         app.settings.loadIdentities();
@@ -555,5 +557,138 @@ grid.innerHTML = tiers.map(tier => {
                     }
 }
                 },
+
+    apiKeys: {
+        _lastCreatedRawKey: null,
+
+        loadSettingsUI: async () => {
+            const body = document.getElementById('set-apikey-body');
+            if (!body) return;
+            if (!app.beta || !app.beta.has('public_api_keys')) return;
+
+            body.innerHTML = '<p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</p>';
+            try {
+                const { data: { session } } = await window.sb.auth.getSession();
+                if (!session?.access_token) {
+                    body.innerHTML = '<p class="text-xs text-muted-foreground">Vui lòng đăng nhập để quản lý API Key.</p>';
+                    return;
+                }
+                const res = await fetch('/api/keys', {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${session.access_token}` }
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'Không thể tải API Key.');
+
+                const keys = Array.isArray(json.keys) ? json.keys : [];
+                let html = '';
+
+                if (app.apiKeys._lastCreatedRawKey) {
+                    const raw = app.apiKeys._lastCreatedRawKey;
+                    html += `
+                        <div class="mb-3 p-3 rounded-md border" style="background: var(--tone-amber-soft); border-color: var(--tone-amber-border);">
+                            <p class="text-xs font-semibold mb-1.5" style="color: var(--tone-amber-text);">Lưu lại API Key ngay - chỉ hiển thị một lần duy nhất</p>
+                            <div class="flex items-center gap-2">
+                                <code class="flex-1 text-xs font-mono px-2.5 py-2 rounded bg-card border border-border text-foreground break-all select-all">${app.utils.escapeHtml(raw)}</code>
+                                <button type="button" onclick="app.apiKeys.copyNewKey()" class="bg-black text-white px-3 py-2 text-xs font-medium rounded-md shrink-0">Sao chép</button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (keys.length > 0) {
+                    const k = keys[0];
+                    const used = Number(k.daily_used || 0);
+                    const limit = Number(k.daily_limit || 1000);
+                    const createdStr = k.created_at ? new Date(k.created_at).toLocaleDateString('vi-VN') : '';
+                    html += `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md border border-border bg-muted/40">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-foreground truncate">${app.utils.escapeHtml(k.name || 'API Key')}</p>
+                                <p class="text-[11px] font-mono text-muted-foreground mt-0.5">${app.utils.escapeHtml(k.key_prefix)}••••••••••••••••</p>
+                                <p class="text-[11px] text-muted-foreground mt-1">Hôm nay: <b class="text-foreground">${used.toLocaleString('vi-VN')} / ${limit.toLocaleString('vi-VN')}</b>${createdStr ? ` - Tạo ngày ${createdStr}` : ''}</p>
+                            </div>
+                            <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(k.id)}', this)" class="px-3.5 py-2 text-xs font-medium rounded-md border shrink-0" style="background: var(--tone-red-soft); border-color: var(--tone-red-border); color: var(--tone-red-text);">Thu hồi key</button>
+                        </div>
+                    `;
+                } else if (!json.email_verified) {
+                    html += '<p class="text-xs text-muted-foreground">Tài khoản cần xác minh email trước khi tạo API Key.</p>';
+                } else {
+                    html += `
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <input type="text" id="set-apikey-name" maxlength="50" placeholder="Tên gợi nhớ (VD: Discord Bot)" class="flex-1 border border-border p-2.5 text-sm rounded-md focus:outline-none">
+                            <button type="button" onclick="app.apiKeys.create(this)" class="bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md shrink-0">Tạo API Key</button>
+                        </div>
+                    `;
+                }
+
+                body.innerHTML = html;
+            } catch (err) {
+                body.innerHTML = `<p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
+            }
+        },
+
+        create: async (btn) => {
+            const nameInput = document.getElementById('set-apikey-name');
+            const name = (nameInput ? nameInput.value.trim() : '') || 'API Key';
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
+            try {
+                const { data: { session } } = await window.sb.auth.getSession();
+                const res = await fetch('/api/keys', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session?.access_token}`
+                    },
+                    body: JSON.stringify({ name })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'Không thể tạo API Key.');
+                app.apiKeys._lastCreatedRawKey = json.key || null;
+                app.toast.show('success', 'Thành công', 'Đã tạo API Key mới.');
+                await app.apiKeys.loadSettingsUI();
+            } catch (err) {
+                app.ui.showAlert(err.message || 'Không thể tạo API Key.');
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        },
+
+        copyNewKey: async () => {
+            if (!app.apiKeys._lastCreatedRawKey) return;
+            try {
+                await navigator.clipboard.writeText(app.apiKeys._lastCreatedRawKey);
+                app.toast.show('success', 'Đã sao chép', 'API Key đã được sao chép vào bộ nhớ tạm.');
+            } catch (_) {
+                app.ui.showAlert('Không thể tự động sao chép, vui lòng bôi đen và copy thủ công.');
+            }
+        },
+
+        revoke: (keyId, btn) => {
+            app.ui.showAlert('Thu hồi API Key này? Các ứng dụng đang dùng khóa này sẽ lập tức bị từ chối truy cập.', async () => {
+                const origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
+                try {
+                    const { data: { session } } = await window.sb.auth.getSession();
+                    const res = await fetch(`/api/keys?id=${encodeURIComponent(keyId)}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${session?.access_token}` }
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.error || 'Không thể thu hồi API Key.');
+                    app.apiKeys._lastCreatedRawKey = null;
+                    app.toast.show('success', 'Đã thu hồi', 'API Key đã bị vô hiệu hóa.');
+                    await app.apiKeys.loadSettingsUI();
+                } catch (err) {
+                    app.ui.showAlert(err.message || 'Không thể thu hồi API Key.');
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }, () => {});
+        }
+    }
 
 });

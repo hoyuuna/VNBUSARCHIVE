@@ -1,0 +1,388 @@
+import { createClient } from '@supabase/supabase-js';
+import {
+    getClientIp,
+    isBannedProfile,
+    parsePositiveSafeInt,
+    INTERNAL_SB_OPTS
+} from '../../../src/api-security.js';
+import { reportServerError } from '../../../src/error-tracker.js';
+
+const KEY_RPM_LIMIT = 30;
+const IP_RPM_LIMIT = 60;
+const WINDOW_MS = 60 * 1000;
+const MAX_LIMIT = 50;
+const DEFAULT_LIMIT = 20;
+
+const _keyMinuteMap = new Map();
+const _ipMinuteMap = new Map();
+
+const CORS_HEADERS = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'X-API-Key, Authorization, Content-Type',
+    'Access-Control-Max-Age': '86400'
+};
+
+function apiJson(payload, status = 200, extraHeaders = {}) {
+    return new Response(JSON.stringify(payload), {
+        status,
+        headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            ...CORS_HEADERS,
+            ...extraHeaders
+        }
+    });
+}
+
+function checkMinuteLimit(map, key, limit) {
+    const now = Date.now();
+    let entry = map.get(key);
+    if (!entry || now >= entry.resetAt) {
+        entry = { count: 0, resetAt: now + WINDOW_MS };
+        map.set(key, entry);
+    }
+    entry.count += 1;
+    if (map.size > 2000) {
+        for (const [k, v] of map) {
+            if (now >= v.resetAt) map.delete(k);
+        }
+    }
+    return {
+        allowed: entry.count <= limit,
+        remaining: Math.max(0, limit - entry.count),
+        retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000))
+    };
+}
+
+async function sha256Hex(str) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function extractApiKey(request) {
+    const headerKey = (request.headers.get('x-api-key') || '').trim();
+    if (headerKey) return headerKey;
+    const auth = (request.headers.get('authorization') || '').trim();
+    if (/^Bearer\s+vnba_live_/i.test(auth)) {
+        return auth.replace(/^Bearer\s+/i, '').trim();
+    }
+    return '';
+}
+
+function todayUtcDate() {
+    return new Date().toISOString().slice(0, 10);
+}
+
+function parsePagination(searchParams) {
+    const rawLimit = parseInt(searchParams.get('limit') || String(DEFAULT_LIMIT), 10);
+    const rawPage = parseInt(searchParams.get('page') || '1', 10);
+    const limit = Number.isFinite(rawLimit) ? Math.min(MAX_LIMIT, Math.max(1, rawLimit)) : DEFAULT_LIMIT;
+    const page = Number.isFinite(rawPage) ? Math.max(1, Math.min(1000, rawPage)) : 1;
+    const from = (page - 1) * limit;
+    const to = from + limit - 1;
+    return { limit, page, from, to };
+}
+
+function sanitizePostgrestPattern(raw) {
+    return String(raw || '').trim().replace(/[%_,()]/g, ' ').replace(/\s+/g, ' ').slice(0, 100);
+}
+
+function formatPhoto(row) {
+    const v = row.vehicles || {};
+    const p = row.profiles || {};
+    return {
+        id: row.id,
+        image_url: row.url,
+        plate: row.plate || v.plate || null,
+        operator: row.operator || v.operator || null,
+        type: row.type || v.type || null,
+        route_no: row.route_no || v.route_no || null,
+        borrowed_route: row.borrowed_route || null,
+        model: v.model || null,
+        location: row.location || null,
+        taken_at: row.taken_at || null,
+        camera_model: row.camera_model || null,
+        is_documentary: Boolean(row.is_documentary),
+        views: row.views || 0,
+        likes_count: row.likes_count || 0,
+        photographer: p.username || null,
+        created_at: row.created_at,
+        page_url: `https://www.vnbusarchive.io.vn/photo/${row.id}`,
+        attribution: p.username ? `${p.username} / VNBUSARCHIVE` : 'VNBUSARCHIVE'
+    };
+}
+
+const PHOTO_SELECT = 'id, url, plate, operator, type, route_no, borrowed_route, location, taken_at, camera_model, is_documentary, views, likes_count, created_at, vehicles(plate, operator, model, type, route_no, province), profiles!photos_uploader_id_fkey(username)';
+
+export async function onRequest(context) {
+    const { request, env, params } = context;
+
+    if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+    if (request.method !== 'GET') {
+        return apiJson({ error: 'Method Not Allowed. Public API v1 is read-only (GET only).' }, 405);
+    }
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+        return apiJson({ error: 'Service temporarily unavailable.' }, 503);
+    }
+
+    // 1. Per-IP burst protection
+    const ip = getClientIp(request) || 'unknown';
+    const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+    if (!ipCheck.allowed) {
+        return apiJson(
+            { error: 'Rate limit exceeded for IP address.' },
+            429,
+            { 'Retry-After': String(ipCheck.retryAfterSec) }
+        );
+    }
+
+    // 2. Authenticate API Key
+    const rawKey = extractApiKey(request);
+    if (!rawKey || !/^vnba_live_[0-9a-f]{48}$/.test(rawKey)) {
+        return apiJson({ error: 'Missing or invalid API key. Pass X-API-Key header.' }, 401);
+    }
+
+    try {
+        const keyHash = await sha256Hex(rawKey);
+        const sbAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
+
+        const { data: keyRow, error: keyErr } = await sbAdmin
+            .from('api_keys')
+            .select('id, user_id, is_active, daily_limit, daily_used, usage_date')
+            .eq('key_hash', keyHash)
+            .eq('is_active', true)
+            .maybeSingle();
+
+        if (keyErr) {
+            console.error('[api/v1 key lookup error]:', keyErr.message);
+            return apiJson({ error: 'Authentication service error.' }, 503);
+        }
+        if (!keyRow) {
+            return apiJson({ error: 'Invalid or revoked API key.' }, 401);
+        }
+
+        // Check owner ban status
+        const { data: owner } = await sbAdmin
+            .from('profiles')
+            .select('ban_status')
+            .eq('id', keyRow.user_id)
+            .maybeSingle();
+        if (isBannedProfile(owner)) {
+            return apiJson({ error: 'API key owner account is suspended.' }, 403);
+        }
+
+        // 3. Per-key minute limit (30 req/min)
+        const minCheck = checkMinuteLimit(_keyMinuteMap, keyRow.id, KEY_RPM_LIMIT);
+        if (!minCheck.allowed) {
+            return apiJson(
+                { error: 'Rate limit exceeded (30 requests/minute).' },
+                429,
+                {
+                    'Retry-After': String(minCheck.retryAfterSec),
+                    'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
+                    'X-RateLimit-Remaining-Minute': '0'
+                }
+            );
+        }
+
+        // 4. Per-key daily limit (1,000 req/day)
+        const today = todayUtcDate();
+        const dailyLimit = keyRow.daily_limit || 1000;
+        const currentDailyUsed = String(keyRow.usage_date || '').slice(0, 10) === today ? (keyRow.daily_used || 0) : 0;
+        if (currentDailyUsed >= dailyLimit) {
+            return apiJson(
+                { error: `Daily quota exceeded (${dailyLimit} requests/day). Resets at 00:00 UTC.` },
+                429,
+                {
+                    'X-RateLimit-Limit-Day': String(dailyLimit),
+                    'X-RateLimit-Remaining-Day': '0'
+                }
+            );
+        }
+
+        const nextDailyUsed = currentDailyUsed + 1;
+        if (context.waitUntil) {
+            context.waitUntil(
+                sbAdmin
+                    .from('api_keys')
+                    .update({
+                        daily_used: nextDailyUsed,
+                        usage_date: today,
+                        last_used_at: new Date().toISOString()
+                    })
+                    .eq('id', keyRow.id)
+                    .then(() => {})
+                    .catch(() => {})
+            );
+        }
+
+        const rlHeaders = {
+            'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
+            'X-RateLimit-Remaining-Minute': String(minCheck.remaining),
+            'X-RateLimit-Limit-Day': String(dailyLimit),
+            'X-RateLimit-Remaining-Day': String(Math.max(0, dailyLimit - nextDailyUsed)),
+            'Cache-Control': 'public, max-age=60, s-maxage=120'
+        };
+
+        // 5. Route dispatch
+        const segments = Array.isArray(params?.path)
+            ? params.path.map(s => decodeURIComponent(s))
+            : String(params?.path || '').split('/').filter(Boolean).map(s => decodeURIComponent(s));
+
+        const url = new URL(request.url);
+        const resource = (segments[0] || '').toLowerCase();
+
+        // GET /api/v1/stats
+        if (resource === 'stats' && segments.length === 1) {
+            const { data: statsData, error } = await sbAdmin.rpc('get_home_stats');
+            if (error) return apiJson({ error: 'Failed to load stats.' }, 500, rlHeaders);
+            return apiJson({ data: statsData || {}, source: 'VNBUSARCHIVE' }, 200, rlHeaders);
+        }
+
+        // GET /api/v1/photos/:id
+        if (resource === 'photos' && segments.length === 2) {
+            const photoId = parsePositiveSafeInt(segments[1]);
+            if (!photoId) return apiJson({ error: 'Invalid photo ID.' }, 400, rlHeaders);
+
+            const { data: row, error } = await sbAdmin
+                .from('photos')
+                .select(PHOTO_SELECT)
+                .eq('id', photoId)
+                .eq('status', 'approved')
+                .maybeSingle();
+
+            if (error) return apiJson({ error: 'Database query failed.' }, 500, rlHeaders);
+            if (!row) return apiJson({ error: 'Photo not found.' }, 404, rlHeaders);
+
+            return apiJson({ data: formatPhoto(row) }, 200, rlHeaders);
+        }
+
+        // GET /api/v1/vehicles/:plate
+        if (resource === 'vehicles' && segments.length === 2) {
+            const plate = sanitizePostgrestPattern(segments[1]).toUpperCase();
+            if (!plate) return apiJson({ error: 'Invalid license plate.' }, 400, rlHeaders);
+
+            const { limit, page, from, to } = parsePagination(url.searchParams);
+
+            const { data: vehicle } = await sbAdmin
+                .from('vehicles')
+                .select('plate, operator, model, type, route_no, province')
+                .ilike('plate', plate)
+                .maybeSingle();
+
+            const { data: photos, count, error } = await sbAdmin
+                .from('photos')
+                .select(PHOTO_SELECT, { count: 'exact' })
+                .eq('status', 'approved')
+                .ilike('plate', plate)
+                .order('taken_at', { ascending: false, nullsFirst: false })
+                .order('created_at', { ascending: false })
+                .range(from, to);
+
+            if (error) return apiJson({ error: 'Database query failed.' }, 500, rlHeaders);
+            if (!vehicle && (!photos || photos.length === 0)) {
+                return apiJson({ error: 'Vehicle not found.' }, 404, rlHeaders);
+            }
+
+            return apiJson({
+                data: {
+                    vehicle: vehicle || { plate },
+                    photos: (photos || []).map(formatPhoto)
+                },
+                pagination: { page, limit, total: count || 0 }
+            }, 200, rlHeaders);
+        }
+
+        // GET /api/v1/routes/:route or /api/v1/routes/:province/:route
+        if (resource === 'routes' && (segments.length === 2 || segments.length === 3)) {
+            const hasProvince = segments.length === 3;
+            const province = hasProvince ? sanitizePostgrestPattern(segments[1]) : '';
+            const routeNo = sanitizePostgrestPattern(hasProvince ? segments[2] : segments[1]);
+            if (!routeNo) return apiJson({ error: 'Invalid route parameter.' }, 400, rlHeaders);
+
+            const { limit, page, from, to } = parsePagination(url.searchParams);
+
+            let query = sbAdmin
+                .from('photos')
+                .select(PHOTO_SELECT, { count: 'exact' })
+                .eq('status', 'approved')
+                .eq('route_no', routeNo);
+
+            if (province) {
+                query = query.ilike('vehicles.province', `%${province}%`);
+            }
+
+            const { data: photos, count, error } = await query
+                .order('created_at', { ascending: false })
+                .range(from, to);
+
+            if (error) return apiJson({ error: 'Database query failed.' }, 500, rlHeaders);
+
+            return apiJson({
+                data: {
+                    route_no: routeNo,
+                    province: province || null,
+                    photos: (photos || []).map(formatPhoto)
+                },
+                pagination: { page, limit, total: count || 0 }
+            }, 200, rlHeaders);
+        }
+
+        // GET /api/v1/search?q=...&filter=all|plate|operator|route|model|location&limit=20&page=1
+        if (resource === 'search' && segments.length === 1) {
+            const q = sanitizePostgrestPattern(url.searchParams.get('q') || '');
+            if (!q || q.length < 2) {
+                return apiJson({ error: 'Query parameter "q" must be at least 2 characters.' }, 400, rlHeaders);
+            }
+
+            const filter = String(url.searchParams.get('filter') || 'all').toLowerCase();
+            const { limit, page, from, to } = parsePagination(url.searchParams);
+
+            let query = sbAdmin
+                .from('photos')
+                .select(PHOTO_SELECT, { count: 'exact' })
+                .eq('status', 'approved');
+
+            if (filter === 'plate') {
+                query = query.ilike('plate', `%${q}%`);
+            } else if (filter === 'operator') {
+                query = query.ilike('operator', `%${q}%`);
+            } else if (filter === 'route') {
+                query = query.ilike('route_no', `%${q}%`);
+            } else if (filter === 'location') {
+                query = query.ilike('location', `%${q}%`);
+            } else {
+                query = query.or(`plate.ilike.%${q}%,operator.ilike.%${q}%,route_no.ilike.%${q}%,location.ilike.%${q}%`);
+            }
+
+            const { data: photos, count, error } = await query
+                .order('created_at', { ascending: false })
+                .range(from, to);
+
+            if (error) return apiJson({ error: 'Search query failed.' }, 500, rlHeaders);
+
+            return apiJson({
+                data: (photos || []).map(formatPhoto),
+                pagination: { page, limit, total: count || 0 }
+            }, 200, rlHeaders);
+        }
+
+        return apiJson({
+            error: 'Endpoint not found.',
+            endpoints: [
+                'GET /api/v1/stats',
+                'GET /api/v1/photos/:id',
+                'GET /api/v1/vehicles/:plate',
+                'GET /api/v1/routes/:route',
+                'GET /api/v1/routes/:province/:route',
+                'GET /api/v1/search?q=...&filter=all|plate|operator|route|location&limit=20&page=1'
+            ]
+        }, 404, rlHeaders);
+    } catch (err) {
+        console.error('[api/v1 FATAL]:', err);
+        if (context.waitUntil) context.waitUntil(reportServerError(env, request, err, { route: 'GET /api/v1' }));
+        return apiJson({ error: 'Internal server error.' }, 500);
+    }
+}

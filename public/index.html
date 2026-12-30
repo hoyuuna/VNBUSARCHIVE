@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '5160ccfaffd3';
+        window.__VNBA_BUILD_HASH__ = '4ec40f6c5e31';
         window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.31bce25addf5.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798642045417');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798642664434');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -4164,6 +4164,17 @@ html.theme-dark .ct-icon {
                                 <button onclick="app.auth.logoutAll()" class="w-full sm:w-auto bg-black text-white px-5 py-2.5 text-xs font-medium rounded-md transition-colors shadow-sm whitespace-nowrap shrink-0">
                                     <i class="fa-solid fa-power-off mr-1.5"></i>Đăng xuất tất cả
                                 </button>
+                            </div>
+                            <!-- PUBLIC READ-ONLY API KEY (BETA: public_api_keys) -->
+                            <div id="set-apikey-card" data-beta="public_api_keys" class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm">
+                                <div class="flex items-center justify-between gap-3 mb-1.5">
+                                    <h3 class="font-semibold text-sm text-foreground">API Key (Public API v1)</h3>
+                                    <a href="https://github.com/hoyuuna/VNBUSARCHIVE/blob/main/doc/api.md" target="_blank" rel="noopener" class="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline">Tài liệu API</a>
+                                </div>
+                                <p class="text-xs text-muted-foreground leading-relaxed">Tạo khóa chỉ đọc để tra cứu dữ liệu công khai (tối đa 1 key, 30 req/phút, 1.000 req/ngày).</p>
+                                <div id="set-apikey-body" class="mt-3">
+                                    <p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra...</p>
+                                </div>
                             </div>
                         </div>
 
@@ -9478,7 +9489,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.cb0e2fca98e3.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.209992850ee2.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

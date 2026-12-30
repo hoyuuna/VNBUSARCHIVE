@@ -165,7 +165,8 @@ const PUBLIC_API_ALLOWLIST = new Set([
     'functions/api/resend-webhook.js',
     'functions/api/donate/webhook.js',
     'functions/api/donate/supporters.js',
-    'functions/api/rest/[[path]].js'
+    'functions/api/rest/[[path]].js',
+    'functions/api/v1/[[path]].js'
 ]);
 const apiFiles = walkJs(path.join(ROOT, 'functions', 'api'));
 for (const file of apiFiles) {
