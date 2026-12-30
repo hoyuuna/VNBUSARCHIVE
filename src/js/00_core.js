@@ -4331,7 +4331,7 @@ cleanupState: () => {
                     document.title = 'Bảng xếp hạng đóng góp | VNBUSARCHIVE';
                     app.views.switch('leaderboard', false);
                     app.leaderboard.load();
-                } else if (path === '/tos' || path === '/ar' || path === '/cr' || path === '/intro') {
+                } else if (path === '/tos' || path === '/ar' || path === '/cr' || path === '/intro' || path === '/api-docs') {
                     app.help.loadPolicy(path.substring(1));
                 } else if (path === '/help' || path === '/help/') {
                     app.help.loadList();

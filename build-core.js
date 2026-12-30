@@ -307,6 +307,7 @@ try {
             '/admin',
             '/admin/*',
             '/developer',
+            '/api-docs',
             '/api/*',
             '/photo/*',
             '/vehicle/*',
