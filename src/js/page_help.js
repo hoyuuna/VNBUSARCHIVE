@@ -187,7 +187,7 @@ Object.assign(window.app, {
                             const res = await fetch('/api/discord?type=help');
                             if (!res.ok) throw new Error("Lỗi fetch API");
                             const data = await res.json();
-                            app.help.data = data;
+                            app.help.data = Array.isArray(data) ? data : [];
                         } catch (e) {
                             container.innerHTML = `<div class="col-span-full text-center py-10 text-red-500 font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Không thể tải dữ liệu: ${e.message}</div>`;
                             app.loadingBar.finish();

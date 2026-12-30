@@ -31,7 +31,8 @@ const server = http.createServer((req, res) => {
     // Lightweight local stub for /api/* calls during frontend E2E smoke tests
     if (pathname.startsWith('/api/')) {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, localStub: true }));
+        const payload = pathname === '/api/discord' ? [] : { ok: true, localStub: true };
+        res.end(JSON.stringify(payload));
         return;
     }
 
