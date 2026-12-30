@@ -604,22 +604,37 @@ grid.innerHTML = tiers.map(tier => {
 
         openCreateModal: () => {
             const modal = document.getElementById('apikey-create-modal');
+            const content = document.getElementById('apikey-create-content');
             const stepForm = document.getElementById('apikey-modal-step-form');
             const stepRes = document.getElementById('apikey-modal-step-result');
             const nameInp = document.getElementById('apikey-modal-name');
             if (!modal) return;
             if (stepForm) stepForm.classList.remove('hidden');
             if (stepRes) stepRes.classList.add('hidden');
-            if (nameInp) { nameInp.value = ''; setTimeout(() => nameInp.focus(), 50); }
+            if (nameInp) { nameInp.value = ''; setTimeout(() => nameInp.focus(), 80); }
             modal.classList.remove('hidden');
+            if (content) {
+                content.classList.remove('modal-content-leave');
+                void content.offsetWidth;
+                content.classList.add('modal-content-enter');
+            }
             if (app.ui && typeof app.ui.lockScroll === 'function') app.ui.lockScroll();
             if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
         },
 
         closeCreateModal: () => {
             const modal = document.getElementById('apikey-create-modal');
-            if (modal) modal.classList.add('hidden');
-            if (app.ui && typeof app.ui.unlockScroll === 'function') app.ui.unlockScroll();
+            const content = document.getElementById('apikey-create-content');
+            if (!modal) return;
+            if (content) {
+                content.classList.remove('modal-content-enter');
+                content.classList.add('modal-content-leave');
+            }
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (content) content.classList.remove('modal-content-leave');
+                if (app.ui && typeof app.ui.unlockScroll === 'function') app.ui.unlockScroll();
+            }, 200);
         },
 
         submitCreate: async (btn) => {
