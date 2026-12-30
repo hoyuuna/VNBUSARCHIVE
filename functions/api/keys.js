@@ -10,7 +10,26 @@ import {
 import { reportServerError } from '../../src/error-tracker.js';
 
 const MAX_ACTIVE_KEYS = 1;
+const MAX_DAILY_CREATES = 5;
 const DEFAULT_DAILY_LIMIT = 1000;
+
+async function getUserTodayStats(sbAdmin, userId, today) {
+    const { data: rows } = await sbAdmin
+        .from('api_keys')
+        .select('daily_used, usage_date, created_at')
+        .eq('user_id', userId);
+    let totalUsed = 0;
+    let createdToday = 0;
+    for (const r of (rows || [])) {
+        if (String(r.usage_date || '').slice(0, 10) === today) {
+            totalUsed += Number(r.daily_used || 0);
+        }
+        if (String(r.created_at || '').slice(0, 10) === today) {
+            createdToday += 1;
+        }
+    }
+    return { totalUsed, createdToday };
+}
 
 async function sha256Hex(str) {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -79,9 +98,10 @@ export async function onRequest(context) {
             }
 
             const today = todayUtcDate();
+            const { totalUsed } = await getUserTodayStats(sbAdmin, user.id, today);
             const items = (rows || []).map((r) => ({
                 ...r,
-                daily_used: String(r.usage_date || '').slice(0, 10) === today ? (r.daily_used || 0) : 0
+                daily_used: totalUsed
             }));
 
             return jsonRes({
@@ -89,6 +109,7 @@ export async function onRequest(context) {
                 max_keys: MAX_ACTIVE_KEYS,
                 rate_limit_minute: 30,
                 rate_limit_day: DEFAULT_DAILY_LIMIT,
+                daily_used: totalUsed,
                 keys: items
             }, 200);
         }
@@ -118,10 +139,15 @@ export async function onRequest(context) {
                 return jsonRes({ error: 'Mỗi tài khoản chỉ được tạo tối đa 1 API Key. Vui lòng thu hồi key cũ trước khi tạo mới.' }, 409);
             }
 
+            const today = todayUtcDate();
+            const { createdToday } = await getUserTodayStats(sbAdmin, user.id, today);
+            if (createdToday >= MAX_DAILY_CREATES) {
+                return jsonRes({ error: `Bạn đã tạo tối đa ${MAX_DAILY_CREATES} khóa trong ngày hôm nay. Vui lòng thử lại vào ngày mai.` }, 429);
+            }
+
             const rawKey = generateApiKey();
             const keyHash = await sha256Hex(rawKey);
             const keyPrefix = rawKey.slice(0, 16);
-            const today = todayUtcDate();
 
             const { data: created, error: insErr } = await sbAdmin
                 .from('api_keys')
@@ -162,9 +188,10 @@ export async function onRequest(context) {
                 return jsonRes({ error: 'Mã API Key không hợp lệ.' }, 400);
             }
 
+            // Soft-revoke only: preserves today's daily_used so revoking & recreating NEVER resets quota
             const { error: delErr } = await sbAdmin
                 .from('api_keys')
-                .delete()
+                .update({ is_active: false })
                 .eq('id', keyId)
                 .eq('user_id', user.id);
 

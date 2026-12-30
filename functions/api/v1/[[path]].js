@@ -173,8 +173,8 @@ export async function onRequest(context) {
             return apiJson({ error: 'API key owner account is suspended.' }, 403);
         }
 
-        // 3. Per-key minute limit (30 req/min)
-        const minCheck = checkMinuteLimit(_keyMinuteMap, keyRow.id, KEY_RPM_LIMIT);
+        // 3. Per-user minute limit (30 req/min - cannot be bypassed by revoking/recreating keys)
+        const minCheck = checkMinuteLimit(_keyMinuteMap, keyRow.user_id, KEY_RPM_LIMIT);
         if (!minCheck.allowed) {
             return apiJson(
                 { error: 'Rate limit exceeded (30 requests/minute).' },
@@ -187,11 +187,17 @@ export async function onRequest(context) {
             );
         }
 
-        // 4. Per-key daily limit (1,000 req/day)
+        // 4. Per-user daily limit (1,000 req/day across ALL active + revoked keys of this user today)
         const today = todayUtcDate();
         const dailyLimit = keyRow.daily_limit || 1000;
-        const currentDailyUsed = String(keyRow.usage_date || '').slice(0, 10) === today ? (keyRow.daily_used || 0) : 0;
-        if (currentDailyUsed >= dailyLimit) {
+        const { data: userTodayRows } = await sbAdmin
+            .from('api_keys')
+            .select('id, daily_used, usage_date')
+            .eq('user_id', keyRow.user_id)
+            .eq('usage_date', today);
+
+        const totalUserUsedToday = (userTodayRows || []).reduce((sum, r) => sum + Number(r.daily_used || 0), 0);
+        if (totalUserUsedToday >= dailyLimit) {
             return apiJson(
                 { error: `Daily quota exceeded (${dailyLimit} requests/day). Resets at 00:00 UTC.` },
                 429,
@@ -202,13 +208,14 @@ export async function onRequest(context) {
             );
         }
 
-        const nextDailyUsed = currentDailyUsed + 1;
+        const keyOwnUsedToday = String(keyRow.usage_date || '').slice(0, 10) === today ? Number(keyRow.daily_used || 0) : 0;
+        const nextTotalUsed = totalUserUsedToday + 1;
         if (context.waitUntil) {
             context.waitUntil(
                 sbAdmin
                     .from('api_keys')
                     .update({
-                        daily_used: nextDailyUsed,
+                        daily_used: keyOwnUsedToday + 1,
                         usage_date: today,
                         last_used_at: new Date().toISOString()
                     })
@@ -222,7 +229,7 @@ export async function onRequest(context) {
             'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
             'X-RateLimit-Remaining-Minute': String(minCheck.remaining),
             'X-RateLimit-Limit-Day': String(dailyLimit),
-            'X-RateLimit-Remaining-Day': String(Math.max(0, dailyLimit - nextDailyUsed)),
+            'X-RateLimit-Remaining-Day': String(Math.max(0, dailyLimit - nextTotalUsed)),
             'Cache-Control': 'public, max-age=60, s-maxage=120'
         };
 

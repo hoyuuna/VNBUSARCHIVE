@@ -779,8 +779,8 @@ grid.innerHTML = tiers.map(tier => {
                 const keys = Array.isArray(json.keys) ? json.keys : [];
                 const maxKeys = Number(json.max_keys || 1);
                 const activeKey = keys[0] || null;
-                const used = activeKey ? Number(activeKey.daily_used || 0) : 0;
-                const limit = activeKey ? Number(activeKey.daily_limit || 1000) : 1000;
+                const used = Number(json.daily_used ?? (activeKey ? activeKey.daily_used : 0) ?? 0);
+                const limit = Number(json.rate_limit_day || (activeKey ? activeKey.daily_limit : 1000) || 1000);
                 const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
                 const quotaStr = `${keys.length}/${maxKeys}`;
 
@@ -799,25 +799,25 @@ grid.innerHTML = tiers.map(tier => {
                     const createdStr = activeKey.created_at ? new Date(activeKey.created_at).toLocaleDateString('vi-VN') : '-';
                     const lastStr = activeKey.last_used_at ? new Date(activeKey.last_used_at).toLocaleString('vi-VN') : 'Chưa dùng';
                     container.innerHTML = `
-                        <div class="overflow-x-auto rounded-lg border border-border">
-                            <table class="data-table w-full text-left border-collapse text-xs">
+                        <div class="history-table-wrapper overflow-x-auto">
+                            <table class="history-table w-full text-left text-xs">
                                 <thead>
                                     <tr>
-                                        <th class="py-2 px-3.5 text-muted-foreground font-semibold">Tên</th>
-                                        <th class="py-2 px-3.5 text-muted-foreground font-semibold">Khóa</th>
-                                        <th class="py-2 px-3.5 text-muted-foreground font-semibold">Ngày tạo</th>
-                                        <th class="py-2 px-3.5 text-muted-foreground font-semibold">Dùng cuối</th>
-                                        <th class="py-2 px-3.5 text-right text-muted-foreground font-semibold">Thao tác</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap">Tên</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap">Khóa</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap">Ngày tạo</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap">Dùng cuối</th>
+                                        <th class="py-3 px-4 border-b border-border text-right whitespace-nowrap">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td class="py-2.5 px-3.5 font-semibold text-foreground">${app.utils.escapeHtml(activeKey.name || 'API Key')}</td>
-                                        <td class="py-2.5 px-3.5 font-mono text-muted-foreground">${app.utils.escapeHtml(activeKey.key_prefix)}••••••••</td>
-                                        <td class="py-2.5 px-3.5 text-muted-foreground">${createdStr}</td>
-                                        <td class="py-2.5 px-3.5 text-muted-foreground">${lastStr}</td>
-                                        <td class="py-2.5 px-3.5 text-right">
-                                            <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1 text-xs font-semibold rounded-md border" style="background: var(--tone-red-soft); border-color: var(--tone-red-border); color: var(--tone-red-text);">Thu hồi</button>
+                                        <td class="py-3 px-4 font-semibold text-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.name || 'API Key')}</td>
+                                        <td class="py-3 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
+                                        <td class="py-3 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
+                                        <td class="py-3 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>
+                                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                                            <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -827,11 +827,11 @@ grid.innerHTML = tiers.map(tier => {
                 } else if (!json.email_verified) {
                     if (createBtn) createBtn.classList.add('hidden');
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa xác minh email';
-                    container.innerHTML = '<p class="text-xs text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p>';
+                    container.innerHTML = '<div class="bg-card border border-border rounded-xl p-5 shadow-sm"><p class="text-xs text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p></div>';
                 } else {
                     if (createBtn) createBtn.classList.remove('hidden');
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa tạo khóa';
-                    container.innerHTML = '<p class="text-xs text-muted-foreground">Chưa có API Key.</p>';
+                    container.innerHTML = '<div class="bg-card border border-border rounded-xl p-5 shadow-sm"><p class="text-xs text-muted-foreground">Chưa có API Key.</p></div>';
                 }
             } catch (err) {
                 if (dailyEl) dailyEl.textContent = '-';
@@ -839,7 +839,7 @@ grid.innerHTML = tiers.map(tier => {
                 if (countEl) countEl.textContent = '-/1';
                 if (lastUsedEl) lastUsedEl.textContent = 'Lỗi tải dữ liệu';
                 if (createBtn) createBtn.classList.add('hidden');
-                container.innerHTML = `<p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
+                container.innerHTML = `<div class="bg-card border border-border rounded-xl p-5 shadow-sm"><p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p></div>`;
             }
         },
 
