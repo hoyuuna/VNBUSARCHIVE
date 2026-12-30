@@ -1866,7 +1866,7 @@ Object.assign(window.app, {
                             const suggestionsMap = {
                                 'B1.1': 'Hệ thống chỉ lưu trữ phương tiện mang biển số và hoạt động tại Việt Nam.',
                                 'B1.2': 'Không tiếp nhận xe biển xanh/đỏ, xe cá nhân hoặc xe đang gặp tai nạn. Với xe khách, ưu tiên xe tuyến cố định có tên nhà xe hoặc bảng lộ trình rõ ràng.',
-                                'B1.3': 'Chọn góc chụp thoáng đãng, tránh chụp lọt khe sát phương tiện/vật thể khác hoặc khung hình nhiều chi tiết lộn xộn, phản cảm.',
+                                'B1.3': 'Chọn bối cảnh sạch sẽ, thoáng đãng; đảm bảo khoảng cách hợp lý với các phương tiện hoặc vật thể xung quanh và tránh khung hình nhiều chi tiết gây rối mắt, phản cảm.',
                                 'B1.4': 'Ưu tiên chụp ban ngày đủ sáng với góc máy rõ ràng, tôn được dáng xe.',
                                 'B2.1': 'Lùi ra xa hoặc thu nhỏ góc chụp để toàn bộ thân xe (gồm gương chiếu hậu, nóc và bánh xe) nằm trọn trong khung hình.',
                                 'B2.2': 'Căn giữa xe theo hai mép ngoài thân xe bằng công cụ Thước ngang trên web; không để xe quá sát mép, quá gần hoặc quá xa khung hình.',

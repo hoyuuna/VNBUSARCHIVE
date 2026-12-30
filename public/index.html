@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '169862076730';
+        window.__VNBA_BUILD_HASH__ = '8a81020da139';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798634554617" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798634658771" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,7 +2021,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798634554617" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798634658771" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -3275,8 +3275,8 @@ html.theme-dark .ct-icon {
                                 <h4 id="deny-title-quality" class="font-bold text-sm text-foreground mb-3 mt-2">Chất lượng hình ảnh</h4>
                                 <div id="deny-group-quality" class="space-y-3 mb-6">
                                     <label class="flex items-start gap-2 cursor-pointer group">
-                                    <input type="checkbox" value="[B1.3] Bối cảnh không đạt yêu cầu: Khung hình chật chội, rối mắt (vật thể/phương tiện khác quá sát xe), chứa chi tiết phản cảm hoặc chụp thiếu chủ đích." class="deny-quick-cb mt-0.5 cursor-pointer accent-red-600">
-                                    <span class="text-sm text-foreground group-hover:text-foreground transition leading-snug">[B1.3] Bối cảnh không đạt yêu cầu: Khung hình chật chội, rối mắt (vật thể/phương tiện khác quá sát xe), chứa chi tiết phản cảm hoặc chụp thiếu chủ đích.</span>
+                                    <input type="checkbox" value="[B1.3] Bối cảnh không đạt yêu cầu: Khung hình chật hẹp, nhiều chi tiết gây rối mắt, vật thể khác nằm quá sát phương tiện, chứa chi tiết phản cảm hoặc chụp thiếu chủ đích." class="deny-quick-cb mt-0.5 cursor-pointer accent-red-600">
+                                    <span class="text-sm text-foreground group-hover:text-foreground transition leading-snug">[B1.3] Bối cảnh không đạt yêu cầu: Khung hình chật hẹp, nhiều chi tiết gây rối mắt, vật thể khác nằm quá sát phương tiện, chứa chi tiết phản cảm hoặc chụp thiếu chủ đích.</span>
                                 </label>
                                     <label class="flex items-start gap-2 cursor-pointer group">
                                     <input type="checkbox" value="[B1.4] Giá trị Lưu trữ và Thẩm mỹ: Không có giá trị lưu trữ hoặc không đạt chất lượng thị giác chung của hệ thống." class="deny-quick-cb mt-0.5 cursor-pointer accent-red-600">
@@ -9232,7 +9232,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.96ded13dc589.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.547f3ea0226c.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
