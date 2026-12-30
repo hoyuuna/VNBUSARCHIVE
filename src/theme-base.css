@@ -1714,3 +1714,62 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     border-color: rgba(255, 255, 255, 0.35);
     color: #ffffff;
 }
+
+/* ==========================================
+   FAILOVER / TEMPORARY OVERLOAD OVERLAY (2 PIXEL MASCOTS)
+   ========================================== */
+#vnb-overload-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background-color: var(--background);
+    color: var(--foreground);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+    user-select: none;
+}
+#vnb-overload-screen.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+@keyframes vnbOvBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-1.2px); }
+}
+@keyframes vnbOvHop {
+    0%, 58%, 100% { transform: translateY(0); }
+    72%           { transform: translateY(-2.4px); }
+    86%           { transform: translateY(0); }
+}
+@keyframes vnbOvDot {
+    0%, 100% { opacity: 0.22; transform: translateY(0); }
+    40%      { opacity: 1; transform: translateY(-1.5px); }
+}
+@keyframes vnbOvLed {
+    0%, 100% { opacity: 0.25; }
+    50%      { opacity: 1; }
+}
+@keyframes vnbOvWave {
+    0%   { opacity: 0; transform: translateY(1px); }
+    45%  { opacity: 0.9; transform: translateY(-0.5px); }
+    100% { opacity: 0; transform: translateY(-2px); }
+}
+#vnb-overload-screen .vnb-ov-bob-a  { animation: vnbOvBob 1.3s steps(2, end) infinite; }
+#vnb-overload-screen .vnb-ov-bob-b  { animation: vnbOvHop 1.9s ease-in-out 0.25s infinite; }
+#vnb-overload-screen .vnb-ov-dot-1  { animation: vnbOvDot 1.4s ease-in-out 0s infinite; }
+#vnb-overload-screen .vnb-ov-dot-2  { animation: vnbOvDot 1.4s ease-in-out 0.22s infinite; }
+#vnb-overload-screen .vnb-ov-dot-3  { animation: vnbOvDot 1.4s ease-in-out 0.44s infinite; }
+#vnb-overload-screen .vnb-ov-led-1  { animation: vnbOvLed 1.1s steps(2, end) 0s infinite; }
+#vnb-overload-screen .vnb-ov-led-2  { animation: vnbOvLed 1.1s steps(2, end) 0.35s infinite; }
+#vnb-overload-screen .vnb-ov-led-3  { animation: vnbOvLed 1.1s steps(2, end) 0.7s infinite; }
+#vnb-overload-screen .vnb-ov-wave-1 { animation: vnbOvWave 1.6s ease-out 0s infinite; }
+#vnb-overload-screen .vnb-ov-wave-2 { animation: vnbOvWave 1.6s ease-out 0.5s infinite; }

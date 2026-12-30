@@ -2543,6 +2543,71 @@ html.theme-dark .ct-icon {
             <div class="spinner"></div>
         </div>
 
+        <!-- MÀN HÌNH QUÁ TẢI TẠM THỜI KHI FAILOVER MÁY CHỦ (BETA: failover_overload_screen) -->
+        <div id="vnb-overload-screen" role="status" aria-live="polite" aria-hidden="true">
+            <svg viewBox="0 0 80 30" width="192" height="72" shape-rendering="crispEdges" aria-hidden="true" class="mb-5 block overflow-visible">
+                <!-- Ground line -->
+                <rect x="6" y="27" width="68" height="1" fill="var(--border)"/>
+
+                <!-- Mascot 1: Spotter (left, facing server tower, holding camera) -->
+                <g class="vnb-ov-bob-a">
+                    <rect x="16" y="15" width="3" height="1" fill="#ef4444"/>
+                    <rect x="16" y="16" width="3" height="2" fill="var(--foreground)"/>
+                    <rect x="18" y="16" width="1" height="1" fill="var(--background)"/>
+                    <rect x="15" y="18" width="4" height="1" fill="#ef4444"/>
+                    <rect x="16" y="19" width="3" height="5" fill="var(--muted-foreground)"/>
+                    <rect x="17" y="20" width="2" height="2" fill="var(--foreground)"/>
+                    <rect x="18" y="20" width="1" height="1" fill="var(--background)"/>
+                    <rect x="16" y="24" width="1" height="3" fill="var(--muted-foreground)"/>
+                    <rect x="18" y="24" width="1" height="3" fill="var(--muted-foreground)"/>
+                </g>
+
+                <!-- Holding hands bridge -->
+                <rect x="20" y="21" width="3" height="1" fill="var(--foreground)" class="vnb-ov-bob-a"/>
+
+                <!-- Mascot 2: Partner (right of Spotter, little hop while waiting) -->
+                <g class="vnb-ov-bob-b">
+                    <rect x="24" y="15" width="3" height="1" fill="var(--muted-foreground)"/>
+                    <rect x="24" y="16" width="3" height="2" fill="var(--foreground)"/>
+                    <rect x="26" y="16" width="1" height="1" fill="var(--background)"/>
+                    <rect x="23" y="18" width="4" height="1" fill="#ef4444"/>
+                    <rect x="24" y="19" width="3" height="5" fill="var(--muted-foreground)"/>
+                    <rect x="24" y="24" width="1" height="3" fill="var(--muted-foreground)"/>
+                    <rect x="26" y="24" width="1" height="3" fill="var(--muted-foreground)"/>
+                </g>
+
+                <!-- Floating animated waiting dots between mascots & relay server -->
+                <rect x="34" y="14" width="2" height="2" fill="var(--muted-foreground)" class="vnb-ov-dot-1"/>
+                <rect x="39" y="13" width="2" height="2" fill="var(--muted-foreground)" class="vnb-ov-dot-2"/>
+                <rect x="44" y="14" width="2" height="2" fill="var(--muted-foreground)" class="vnb-ov-dot-3"/>
+
+                <!-- Mini Pixel Relay Server Tower (right) -->
+                <!-- Antenna + animated signal waves -->
+                <rect x="59" y="8" width="2" height="3" fill="var(--muted-foreground)"/>
+                <rect x="57" y="5" width="6" height="1" fill="var(--muted-foreground)" class="vnb-ov-wave-1"/>
+                <rect x="55" y="3" width="10" height="1" fill="var(--muted-foreground)" class="vnb-ov-wave-2"/>
+                <!-- Server Chassis -->
+                <rect x="53" y="11" width="14" height="16" fill="var(--border)"/>
+                <rect x="54" y="12" width="12" height="14" fill="var(--card)"/>
+                <!-- 3 Server Blades + Animated Status LEDs -->
+                <rect x="55" y="13" width="10" height="3" fill="var(--muted)"/>
+                <rect x="56" y="14" width="1" height="1" fill="#f59e0b" class="vnb-ov-led-1"/>
+                <rect x="59" y="14" width="5" height="1" fill="var(--muted-foreground)"/>
+
+                <rect x="55" y="17" width="10" height="3" fill="var(--muted)"/>
+                <rect x="56" y="18" width="1" height="1" fill="#f59e0b" class="vnb-ov-led-2"/>
+                <rect x="59" y="18" width="5" height="1" fill="var(--muted-foreground)"/>
+
+                <rect x="55" y="21" width="10" height="3" fill="var(--muted)"/>
+                <rect x="56" y="22" width="1" height="1" fill="#22c55e" class="vnb-ov-led-3"/>
+                <rect x="59" y="22" width="5" height="1" fill="var(--muted-foreground)"/>
+            </svg>
+
+            <h2 class="text-lg sm:text-xl font-bold text-foreground tracking-tight">VNBUSARCHIVE hiện đang tạm thời quá tải</h2>
+            <p id="vnb-overload-status" class="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-md leading-relaxed">Hệ thống đang tự động chuyển sang máy chủ dự phòng, bạn chờ chút nhé...</p>
+            <span class="tracker-dots text-muted-foreground mt-5" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
+
 
 
     <!-- MODAL CAPTCHA POPUP -->
@@ -7523,6 +7588,71 @@ html.theme-dark .ct-icon {
                     }
                 }
 
+                // Controller cho màn hình tạm thời quá tải khi failover / máy chủ phản hồi chậm (Beta: failover_overload_screen)
+                const overloadCtrl = (() => {
+                    const activeIds = new Set();
+                    let reqSeq = 0;
+                    let shownAt = 0;
+                    let hideTimer = null;
+
+                    function isEnabled() {
+                        if (window.app && window.app.beta && typeof window.app.beta.has === 'function') {
+                            return window.app.beta.has('failover_overload_screen');
+                        }
+                        return document.documentElement.classList.contains('vnb-beta');
+                    }
+
+                    function getEl() {
+                        return document.getElementById('vnb-overload-screen');
+                    }
+
+                    return {
+                        nextId: () => ++reqSeq,
+                        show: (id, statusMsg) => {
+                            if (!isEnabled()) return;
+                            const el = getEl();
+                            if (!el) return;
+                            if (id !== undefined && id !== null) activeIds.add(id);
+                            if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+                            if (statusMsg) {
+                                const stEl = document.getElementById('vnb-overload-status');
+                                if (stEl) stEl.textContent = statusMsg;
+                            }
+                            if (!el.classList.contains('is-visible')) {
+                                shownAt = Date.now();
+                                el.classList.add('is-visible');
+                                el.setAttribute('aria-hidden', 'false');
+                            }
+                        },
+                        done: (id) => {
+                            if (id !== undefined && id !== null) activeIds.delete(id);
+                            if (activeIds.size > 0) return;
+                            const el = getEl();
+                            if (!el || !el.classList.contains('is-visible')) return;
+                            const elapsed = Date.now() - shownAt;
+                            const waitMs = elapsed < 550 ? (550 - elapsed) : 0;
+                            if (hideTimer) clearTimeout(hideTimer);
+                            hideTimer = setTimeout(() => {
+                                hideTimer = null;
+                                if (activeIds.size === 0) {
+                                    el.classList.remove('is-visible');
+                                    el.setAttribute('aria-hidden', 'true');
+                                }
+                            }, waitMs);
+                        },
+                        forceHide: () => {
+                            activeIds.clear();
+                            if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+                            const el = getEl();
+                            if (el) {
+                                el.classList.remove('is-visible');
+                                el.setAttribute('aria-hidden', 'true');
+                            }
+                        }
+                    };
+                })();
+                window.__vnbOverload = overloadCtrl;
+
                 window.sb = window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_KEY, {
                     auth: {
                         detectSessionInUrl: true,
@@ -7531,6 +7661,8 @@ html.theme-dark .ct-icon {
                     },
                     global: {
                         fetch: async (url, options) => {
+                            const overloadReqId = overloadCtrl.nextId();
+                            let slowTimer = null;
                             try {
                                 const urlStr = typeof url === 'string' ? url : (url?.url || '');
                                 const isRestQuery = urlStr.includes('/rest/v1/');
@@ -7553,6 +7685,11 @@ html.theme-dark .ct-icon {
 
                                     let lastResponse = null;
                                     let lastFetchErr = null;
+
+                                    // Nếu yêu cầu đầu tiên bị treo lâu (>4.5s do máy chủ thức dậy / quá tải), hiện màn hình chờ mascot
+                                    slowTimer = setTimeout(() => {
+                                        overloadCtrl.show(overloadReqId, 'Máy chủ đang phản hồi chậm, bạn chờ chút nhé...');
+                                    }, 4500);
 
                                     for (let i = 0; i < candidateBases.length; i++) {
                                         const base = candidateBases[i];
@@ -7610,6 +7747,10 @@ html.theme-dark .ct-icon {
                                                 const errText = await cloned.text().catch(() => '');
                                                 console.warn(`[Failover] Endpoint ${base} returned status ${resp.status}. Body: ${errText.slice(0, 150)}. Trying next candidate.`);
                                                 if (i === 0) markRenderFailed(base);
+                                                if (i + 1 < candidateBases.length) {
+                                                    clearTimeout(slowTimer);
+                                                    overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, bạn chờ chút nhé...');
+                                                }
                                                 lastResponse = resp;
                                                 continue;
                                             }
@@ -7627,6 +7768,10 @@ html.theme-dark .ct-icon {
                                             lastFetchErr = fErr;
                                             console.warn(`[Failover] Connection to ${base} failed (${fErr.name || fErr.message}). Switching to next.`, fErr);
                                             if (i === 0) markRenderFailed(base);
+                                            if (i + 1 < candidateBases.length) {
+                                                clearTimeout(slowTimer);
+                                                overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, bạn chờ chút nhé...');
+                                            }
                                         }
                                     }
 
@@ -7637,6 +7782,7 @@ html.theme-dark .ct-icon {
                                 // Đối với Auth hoặc các request khác, gọi qua endpoint mặc định (Middleware)
                                 let defaultResp = await window.fetch(url, options);
                                 if (defaultResp.status === 503) {
+                                    overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động kết nối lại, bạn chờ chút nhé...');
                                     for (let r = 0; r < 2; r++) {
                                         await new Promise(res => setTimeout(res, 1500));
                                         defaultResp = await window.fetch(url, options);
@@ -7648,6 +7794,9 @@ html.theme-dark .ct-icon {
                                 if (err.message && err.message.includes('VNBUSARCHIVE')) throw err;
                                 console.error("[DB Connection Error] Details:", err);
                                 throw new Error("Hệ thống VNBUSARCHIVE đang quá tải. Vui lòng thử lại sau.");
+                            } finally {
+                                if (slowTimer) clearTimeout(slowTimer);
+                                overloadCtrl.done(overloadReqId);
                             }
                         }
                     }
