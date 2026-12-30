@@ -6,3 +6,5 @@ node_modules
 update.py
 tailwind.exe
 /temp
+playwright-report/
+test-results/
