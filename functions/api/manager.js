@@ -610,6 +610,16 @@ export async function onRequest(context) {
             const { error: banError } = await supabaseAdmin.from('profiles').update(updateData).eq('id', targetUserId);
             if (banError) throw banError;
 
+            if (action === 'ban') {
+                // Immediately revoke all active Public API keys owned by the banned account
+                await supabaseAdmin
+                    .from('api_keys')
+                    .update({ is_active: false })
+                    .eq('user_id', targetUserId)
+                    .eq('is_active', true)
+                    .catch(e => console.error('Error revoking API keys on ban:', e?.message || e));
+            }
+
             const validIps = (Array.isArray(targetProfile.known_ips) ? targetProfile.known_ips : []).filter(isValidIp);
             if (validIps.length > 0) {
                 if (action === 'ban') {

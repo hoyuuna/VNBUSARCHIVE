@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '269f3c7af148';
+        window.__VNBA_BUILD_HASH__ = 'ca2b44ef6f11';
         window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.31bce25addf5.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798646089142');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798674345963');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -5768,13 +5768,13 @@ html.theme-dark .ct-icon {
                         </div>
                     </div>
 
-                    <!-- 1. BASE ENDPOINT -->
+                    <!-- 1. BASE URL -->
                     <div class="bg-card border border-border rounded-xl p-4 sm:px-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="min-w-0 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5">
-                            <span class="text-xs font-semibold text-muted-foreground shrink-0">Base Endpoint</span>
+                            <span class="text-xs font-semibold text-muted-foreground shrink-0">Base URL</span>
                             <code id="dev-base-url" class="text-xs sm:text-sm font-mono font-semibold text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
                         </div>
-                        <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base Endpoint')" class="h-8 px-3 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
+                        <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base URL')" class="h-8 px-3 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
                             <i class="fa-regular fa-copy"></i>
                             <span>Sao chép</span>
                         </button>
@@ -5913,7 +5913,7 @@ html.theme-dark .ct-icon {
                         </div>
                     </div>
 
-                    <!-- Bước 2: Hiện key 1 lần kèm Base Endpoint -->
+                    <!-- Bước 2: Hiện key 1 lần kèm Base URL -->
                     <div id="apikey-modal-step-result" class="hidden p-5 space-y-4">
                         <p class="text-xs text-muted-foreground">Sao chép và lưu lại ngay. Khóa này chỉ hiển thị một lần.</p>
 
@@ -5926,10 +5926,10 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-muted-foreground mb-1.5">Base Endpoint</label>
+                            <label class="block text-xs font-semibold text-muted-foreground mb-1.5">Base URL</label>
                             <div class="flex items-center gap-1">
                                 <code class="flex-1 text-xs font-mono px-3 py-2.5 rounded-md bg-card border border-border text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
-                                <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base Endpoint')" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
+                                <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base URL')" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
                             </div>
                         </div>
 

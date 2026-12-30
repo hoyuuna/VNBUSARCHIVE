@@ -163,14 +163,29 @@ export async function onRequest(context) {
             return apiJson({ error: 'Invalid or revoked API key.' }, 401);
         }
 
-        // Check owner ban status
-        const { data: owner } = await sbAdmin
+        // Check owner ban status (fail-closed)
+        const { data: owner, error: ownerErr } = await sbAdmin
             .from('profiles')
             .select('ban_status')
             .eq('id', keyRow.user_id)
             .maybeSingle();
-        if (isBannedProfile(owner)) {
-            return apiJson({ error: 'API key owner account is suspended.' }, 403);
+        if (ownerErr) {
+            console.error('[api/v1 owner lookup error]:', ownerErr.message);
+            return apiJson({ error: 'Authentication service error.' }, 503, { 'Cache-Control': 'no-store' });
+        }
+        if (!owner || isBannedProfile(owner)) {
+            if (context.waitUntil) {
+                context.waitUntil(
+                    sbAdmin
+                        .from('api_keys')
+                        .update({ is_active: false })
+                        .eq('user_id', keyRow.user_id)
+                        .eq('is_active', true)
+                        .then(() => {})
+                        .catch(() => {})
+                );
+            }
+            return apiJson({ error: 'API key owner account is suspended.' }, 403, { 'Cache-Control': 'no-store' });
         }
 
         // 3. Per-user minute limit (30 req/min - cannot be bypassed by revoking/recreating keys)
