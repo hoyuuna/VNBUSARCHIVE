@@ -3070,7 +3070,7 @@ let currentRouteProvName = null;
                     let resolvedOperator = operatorName;
                     try {
                         const [opCandRes, allOpsRes] = await Promise.all([
-                            window.sb.from('photos').select('operator').eq('status', 'approved').not('operator', 'is', null).limit(50).catch(() => ({ data: null })),
+                            window.sb.from('photos').select('operator').eq('status', 'approved').not('operator', 'is', null).limit(50).then(r => r, () => ({ data: null })),
                             window.sb.from('operator_info').select('operator_name, logo_url, description, parent_operator')
                         ]);
                         const opCandidates = opCandRes?.data;
