@@ -6161,6 +6161,7 @@ window.app.beta.init();
 
     // Transparent lazy stubs for cross-module calls before a chunk is downloaded
     makeStub('admin', 'admin', ['openZoom', 'closeZoom', 'logAction', 'checkNotification', 'refreshCounts', 'loadTab']);
+    makeStub('admin', 'achievement', ['open', 'close', 'switchTab', 'load']);
     makeStub('map', 'map', ['init', 'startLocation', 'getPointInZones'], ['stopLocation']);
     makeStub('exhibition', 'exhibition', ['load', 'enterDarkMode'], ['leaveDarkMode']);
     makeStub('route_recap', 'routeRecap', ['openPage', 'loadBannerBg']);

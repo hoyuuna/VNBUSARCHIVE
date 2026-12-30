@@ -131,6 +131,7 @@ try {
                 console.warn(`File ${file} không tồn tại.`);
             }
         });
+        combinedCoreJs = `if(!window.__VNBA_CORE_LOADED__){window.__VNBA_CORE_LOADED__=true;(function(){\n${combinedCoreJs}\n})();}`;
         combinedCoreJs = minifyJs(combinedCoreJs, 'core');
 
         // Build lazy chunks
