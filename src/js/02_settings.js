@@ -560,19 +560,134 @@ grid.innerHTML = tiers.map(tier => {
 
     apiKeys: {
         _lastCreatedRawKey: null,
+        _snippetLang: 'curl',
 
-        loadSettingsUI: async () => {
-            const body = document.getElementById('set-apikey-body');
-            if (!body) return;
-            if (!app.beta || !app.beta.has('public_api_keys')) return;
+        _getSnippetText: (lang) => {
+            const keySample = app.apiKeys._lastCreatedRawKey || 'vnba_live_YOUR_API_KEY';
+            if (lang === 'js') {
+                return `const res = await fetch('https://www.vnbusarchive.io.vn/api/v1/search?q=51B&limit=5', {\n  headers: { 'X-API-Key': '${keySample}' }\n});\nconst { data, pagination } = await res.json();\nconsole.log(data, pagination);`;
+            }
+            if (lang === 'py') {
+                return `import requests\n\nres = requests.get(\n    'https://www.vnbusarchive.io.vn/api/v1/search',\n    params={'q': '51B', 'limit': 5},\n    headers={'X-API-Key': '${keySample}'},\n    timeout=10\n)\nprint(res.json())`;
+            }
+            return `curl -H "X-API-Key: ${keySample}" \\\n  "https://www.vnbusarchive.io.vn/api/v1/search?q=51B&limit=5"`;
+        },
 
-            body.innerHTML = '<p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</p>';
+        switchSnippet: (lang) => {
+            app.apiKeys._snippetLang = lang || 'curl';
+            const pre = document.getElementById('dev-snippet-code');
+            if (pre) pre.textContent = app.apiKeys._getSnippetText(app.apiKeys._snippetLang);
+            ['curl', 'js', 'py'].forEach((t) => {
+                const btn = document.getElementById(`dev-tab-${t}`);
+                if (!btn) return;
+                if (t === app.apiKeys._snippetLang) {
+                    btn.className = 'px-2.5 py-1 text-[11px] font-semibold bg-black text-white rounded-md';
+                } else {
+                    btn.className = 'px-2.5 py-1 text-[11px] font-semibold border border-border bg-card text-foreground rounded-md';
+                }
+            });
+        },
+
+        copySnippet: async () => {
+            const text = app.apiKeys._getSnippetText(app.apiKeys._snippetLang);
+            try {
+                await navigator.clipboard.writeText(text);
+                app.toast.show('success', 'Đã sao chép', 'Đoạn mã đã được sao chép.');
+            } catch (_) {
+                app.ui.showAlert('Không thể tự động sao chép.');
+            }
+        },
+
+        setPlaygroundPath: (p) => {
+            const inp = document.getElementById('dev-pg-path');
+            if (inp) inp.value = p;
+        },
+
+        runPlayground: async (btn) => {
+            const pathInp = document.getElementById('dev-pg-path');
+            const keyInp = document.getElementById('dev-pg-key');
+            const outEl = document.getElementById('dev-pg-output');
+            const metaEl = document.getElementById('dev-pg-meta');
+            if (!pathInp || !outEl) return;
+
+            let reqPath = (pathInp.value || '').trim();
+            if (!reqPath.startsWith('/api/v1/')) {
+                reqPath = '/api/v1/' + reqPath.replace(/^\/+/, '');
+                pathInp.value = reqPath;
+            }
+            const apiKey = (keyInp ? keyInp.value.trim() : '') || app.apiKeys._lastCreatedRawKey || '';
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
+            outEl.textContent = '// Đang gửi request...';
+
+            const t0 = performance.now();
+            try {
+                const headers = {};
+                if (apiKey) headers['X-API-Key'] = apiKey;
+                const res = await fetch(reqPath, { method: 'GET', headers });
+                const ms = Math.round(performance.now() - t0);
+                const rawText = await res.text();
+                let pretty = rawText;
+                try { pretty = JSON.stringify(JSON.parse(rawText), null, 2); } catch (_) {}
+
+                if (metaEl) {
+                    const ok = res.ok;
+                    const remDay = res.headers.get('X-RateLimit-Remaining-Day');
+                    metaEl.classList.remove('hidden');
+                    metaEl.innerHTML = `
+                        <span class="px-2 py-0.5 rounded font-semibold border" style="background:${ok ? 'var(--tone-green-soft)' : 'var(--tone-red-soft)'};border-color:${ok ? 'var(--tone-green-border)' : 'var(--tone-red-border)'};color:${ok ? 'var(--tone-green-text)' : 'var(--tone-red-text)'};">HTTP ${res.status}</span>
+                        <span class="text-muted-foreground">${ms}ms</span>
+                        ${remDay !== null ? `<span class="text-muted-foreground">Còn ${app.utils.escapeHtml(remDay)}/ngày</span>` : ''}
+                    `;
+                }
+                outEl.textContent = pretty;
+                if (res.ok) app.apiKeys.loadDashboard(true);
+            } catch (err) {
+                outEl.textContent = `// Lỗi kết nối: ${err.message || err}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        },
+
+        loadSettingsUI: () => {},
+
+        loadDashboard: async (silent = false) => {
+            const container = document.getElementById('dev-apikey-container');
+            const dailyEl = document.getElementById('dev-stat-daily');
+            const barEl = document.getElementById('dev-stat-daily-bar');
+            const statusEl = document.getElementById('dev-stat-status');
+            const lastUsedEl = document.getElementById('dev-stat-lastused');
+            if (!container) return;
+
+            app.apiKeys.switchSnippet(app.apiKeys._snippetLang || 'curl');
+
+            const keyInp = document.getElementById('dev-pg-key');
+            if (keyInp && !keyInp.value && app.apiKeys._lastCreatedRawKey) {
+                keyInp.value = app.apiKeys._lastCreatedRawKey;
+            }
+
+            if (!silent) {
+                container.innerHTML = '<p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</p>';
+            }
+
             try {
                 const { data: { session } } = await window.sb.auth.getSession();
                 if (!session?.access_token) {
-                    body.innerHTML = '<p class="text-xs text-muted-foreground">Vui lòng đăng nhập để quản lý API Key.</p>';
+                    if (dailyEl) dailyEl.textContent = '0 / 1.000';
+                    if (barEl) barEl.style.width = '0%';
+                    if (statusEl) statusEl.innerHTML = '<span class="text-muted-foreground">Chưa đăng nhập</span>';
+                    if (lastUsedEl) lastUsedEl.textContent = 'Đăng nhập để tạo và quản lý API Key';
+                    container.innerHTML = `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg border border-border bg-muted/40">
+                            <p class="text-xs text-muted-foreground">Bạn cần đăng nhập bằng tài khoản đã xác minh email để tạo API Key.</p>
+                            <a href="/auth" class="bg-black text-white px-4 py-2 text-xs font-semibold rounded-md text-center shrink-0">Đăng nhập</a>
+                        </div>
+                    `;
                     return;
                 }
+
                 const res = await fetch('/api/keys', {
                     method: 'GET',
                     headers: { 'Authorization': `Bearer ${session.access_token}` }
@@ -581,50 +696,83 @@ grid.innerHTML = tiers.map(tier => {
                 if (!res.ok) throw new Error(json.error || 'Không thể tải API Key.');
 
                 const keys = Array.isArray(json.keys) ? json.keys : [];
-                let html = '';
+                const activeKey = keys[0] || null;
+                const used = activeKey ? Number(activeKey.daily_used || 0) : 0;
+                const limit = activeKey ? Number(activeKey.daily_limit || 1000) : 1000;
+                const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
 
+                if (dailyEl) dailyEl.innerHTML = `${used.toLocaleString('vi-VN')} <span class="text-xs font-sans font-medium text-muted-foreground">/ ${limit.toLocaleString('vi-VN')}</span>`;
+                if (barEl) barEl.style.width = `${pct}%`;
+
+                if (activeKey) {
+                    if (statusEl) statusEl.innerHTML = `<span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full inline-block" style="background: var(--tone-green);"></span><span>Đang hoạt động</span></span>`;
+                    if (lastUsedEl) {
+                        lastUsedEl.textContent = activeKey.last_used_at
+                            ? `Lần dùng cuối: ${new Date(activeKey.last_used_at).toLocaleString('vi-VN')}`
+                            : 'Lần dùng cuối: Chưa sử dụng';
+                    }
+                } else {
+                    if (statusEl) statusEl.innerHTML = '<span class="inline-flex items-center gap-2 text-muted-foreground"><span class="w-2 h-2 rounded-full bg-muted-foreground inline-block"></span><span>Chưa tạo khóa</span></span>';
+                    if (lastUsedEl) lastUsedEl.textContent = 'Tối đa 1 API Key đang hoạt động';
+                }
+
+                let html = '';
                 if (app.apiKeys._lastCreatedRawKey) {
                     const raw = app.apiKeys._lastCreatedRawKey;
                     html += `
-                        <div class="mb-3 p-3 rounded-md border" style="background: var(--tone-amber-soft); border-color: var(--tone-amber-border);">
-                            <p class="text-xs font-semibold mb-1.5" style="color: var(--tone-amber-text);">Lưu lại API Key ngay - chỉ hiển thị một lần duy nhất</p>
-                            <div class="flex items-center gap-2">
-                                <code class="flex-1 text-xs font-mono px-2.5 py-2 rounded bg-card border border-border text-foreground break-all select-all">${app.utils.escapeHtml(raw)}</code>
-                                <button type="button" onclick="app.apiKeys.copyNewKey()" class="bg-black text-white px-3 py-2 text-xs font-medium rounded-md shrink-0">Sao chép</button>
+                        <div class="mb-4 p-3.5 rounded-lg border" style="background: var(--tone-amber-soft); border-color: var(--tone-amber-border);">
+                            <p class="text-xs font-semibold mb-2" style="color: var(--tone-amber-text);">Lưu lại API Key ngay - chỉ hiển thị một lần duy nhất</p>
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                <code class="flex-1 text-xs font-mono px-3 py-2 rounded-md bg-card border border-border text-foreground break-all select-all">${app.utils.escapeHtml(raw)}</code>
+                                <button type="button" onclick="app.apiKeys.copyNewKey()" class="bg-black text-white px-4 py-2 text-xs font-semibold rounded-md shrink-0">Sao chép</button>
                             </div>
                         </div>
                     `;
                 }
 
-                if (keys.length > 0) {
-                    const k = keys[0];
-                    const used = Number(k.daily_used || 0);
-                    const limit = Number(k.daily_limit || 1000);
-                    const createdStr = k.created_at ? new Date(k.created_at).toLocaleDateString('vi-VN') : '';
+                if (activeKey) {
+                    const createdStr = activeKey.created_at ? new Date(activeKey.created_at).toLocaleDateString('vi-VN') : '-';
+                    const lastStr = activeKey.last_used_at ? new Date(activeKey.last_used_at).toLocaleString('vi-VN') : 'Chưa sử dụng';
                     html += `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-md border border-border bg-muted/40">
-                            <div class="min-w-0">
-                                <p class="text-xs font-semibold text-foreground truncate">${app.utils.escapeHtml(k.name || 'API Key')}</p>
-                                <p class="text-[11px] font-mono text-muted-foreground mt-0.5">${app.utils.escapeHtml(k.key_prefix)}••••••••••••••••</p>
-                                <p class="text-[11px] text-muted-foreground mt-1">Hôm nay: <b class="text-foreground">${used.toLocaleString('vi-VN')} / ${limit.toLocaleString('vi-VN')}</b>${createdStr ? ` - Tạo ngày ${createdStr}` : ''}</p>
-                            </div>
-                            <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(k.id)}', this)" class="px-3.5 py-2 text-xs font-medium rounded-md border shrink-0" style="background: var(--tone-red-soft); border-color: var(--tone-red-border); color: var(--tone-red-text);">Thu hồi key</button>
+                        <div class="overflow-x-auto rounded-lg border border-border">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-border bg-muted/40">
+                                        <th class="py-2.5 px-3.5 font-semibold text-muted-foreground">Tên khóa</th>
+                                        <th class="py-2.5 px-3.5 font-semibold text-muted-foreground">Tiền tố</th>
+                                        <th class="py-2.5 px-3.5 font-semibold text-muted-foreground">Ngày tạo</th>
+                                        <th class="py-2.5 px-3.5 font-semibold text-muted-foreground">Lần dùng cuối</th>
+                                        <th class="py-2.5 px-3.5 font-semibold text-muted-foreground text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="py-3 px-3.5 font-semibold text-foreground">${app.utils.escapeHtml(activeKey.name || 'API Key')}</td>
+                                        <td class="py-3 px-3.5 font-mono text-muted-foreground">${app.utils.escapeHtml(activeKey.key_prefix)}••••••••</td>
+                                        <td class="py-3 px-3.5 text-muted-foreground">${createdStr}</td>
+                                        <td class="py-3 px-3.5 text-muted-foreground">${lastStr}</td>
+                                        <td class="py-3 px-3.5 text-right">
+                                            <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md border" style="background: var(--tone-red-soft); border-color: var(--tone-red-border); color: var(--tone-red-text);">Thu hồi</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     `;
                 } else if (!json.email_verified) {
                     html += '<p class="text-xs text-muted-foreground">Tài khoản cần xác minh email trước khi tạo API Key.</p>';
                 } else {
                     html += `
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                            <input type="text" id="set-apikey-name" maxlength="50" placeholder="Tên gợi nhớ (VD: Discord Bot)" class="flex-1 border border-border p-2.5 text-sm rounded-md focus:outline-none">
-                            <button type="button" onclick="app.apiKeys.create(this)" class="bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md shrink-0">Tạo API Key</button>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <input type="text" id="set-apikey-name" maxlength="50" placeholder="Tên gợi nhớ (VD: Discord Bot)" class="flex-1 h-10 px-3 text-sm border border-border rounded-md bg-background text-foreground focus:outline-none">
+                            <button type="button" onclick="app.apiKeys.create(this)" class="h-10 bg-black text-white px-5 text-xs font-semibold rounded-md shrink-0">Tạo API Key</button>
                         </div>
                     `;
                 }
 
-                body.innerHTML = html;
+                container.innerHTML = html;
             } catch (err) {
-                body.innerHTML = `<p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
+                container.innerHTML = `<p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
             }
         },
 
@@ -647,8 +795,10 @@ grid.innerHTML = tiers.map(tier => {
                 const json = await res.json();
                 if (!res.ok) throw new Error(json.error || 'Không thể tạo API Key.');
                 app.apiKeys._lastCreatedRawKey = json.key || null;
+                const keyInp = document.getElementById('dev-pg-key');
+                if (keyInp && app.apiKeys._lastCreatedRawKey) keyInp.value = app.apiKeys._lastCreatedRawKey;
                 app.toast.show('success', 'Thành công', 'Đã tạo API Key mới.');
-                await app.apiKeys.loadSettingsUI();
+                await app.apiKeys.loadDashboard();
             } catch (err) {
                 app.ui.showAlert(err.message || 'Không thể tạo API Key.');
                 btn.disabled = false;
@@ -680,8 +830,10 @@ grid.innerHTML = tiers.map(tier => {
                     const json = await res.json();
                     if (!res.ok) throw new Error(json.error || 'Không thể thu hồi API Key.');
                     app.apiKeys._lastCreatedRawKey = null;
+                    const keyInp = document.getElementById('dev-pg-key');
+                    if (keyInp) keyInp.value = '';
                     app.toast.show('success', 'Đã thu hồi', 'API Key đã bị vô hiệu hóa.');
-                    await app.apiKeys.loadSettingsUI();
+                    await app.apiKeys.loadDashboard();
                 } catch (err) {
                     app.ui.showAlert(err.message || 'Không thể thu hồi API Key.');
                     btn.disabled = false;

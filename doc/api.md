@@ -19,7 +19,7 @@ Tài liệu hướng dẫn sử dụng Public API chỉ đọc (`GET`) của VNB
 
 ## 2. Cách tạo & Xác thực API Key
 
-1. Đăng nhập vào VNBUSARCHIVE, mở **Cài đặt -> Tài khoản -> Bảo mật -> API Key (Public API v1)**.
+1. Đăng nhập vào VNBUSARCHIVE, chọn mục **API** (ngay dưới nút **Cài đặt** trên thanh bên) hoặc truy cập trực tiếp `https://www.vnbusarchive.io.vn/developer`.
 2. Nhập tên gợi nhớ và chọn **Tạo API Key**.
 3. Sao chép và lưu lại chuỗi khóa dạng `vnba_live_...` ngay lập tức. Khóa chỉ hiển thị **một lần duy nhất** vì hệ thống chỉ lưu mã băm SHA-256.
 

@@ -4309,6 +4309,16 @@ cleanupState: () => {
                     } else {
                         app.utils.navigate('/admin');
                     }
+                } else if (path === '/developer') {
+                    if (!app.beta || !app.beta.has('public_api_keys')) {
+                        app.utils.navigate('/');
+                        return;
+                    }
+                    document.title = 'API Dashboard | VNBUSARCHIVE';
+                    app.views.switch('developer-view', false);
+                    if (app.apiKeys && typeof app.apiKeys.loadDashboard === 'function') {
+                        app.apiKeys.loadDashboard();
+                    }
                 } else if (path === '/support-us') {
                     document.title = 'Ủng hộ chúng tôi | VNBUSARCHIVE';
                     app.views.switch('support-us', false);
@@ -5340,10 +5350,12 @@ cleanupState: () => {
 dropdown.innerHTML = `
                          <a href="/profile" data-nav-route="/profile" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-address-card"></i><span>Hồ sơ của tôi</span><span id="vnb-sidebar-comments-badge" class="vnb-news-badge hidden"></span></a>
                          <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
+                         <a href="/developer" data-nav-route="/developer" data-beta="public_api_keys" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-code"></i><span>API</span></a>
                          <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
                          <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
                          <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.auth.logout()" class="vnb-nav-btn vnb-logout-btn"><i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span></button>
                      `;
+                    if (app.beta && typeof app.beta.syncDOM === 'function') app.beta.syncDOM(dropdown);
                     if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                     const floatBtn = document.getElementById('vnb-floating-upload');
                     if (floatBtn) {
@@ -5394,9 +5406,11 @@ dropdown.innerHTML = `
                          <a href="/auth" data-nav-route="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>Đăng nhập</span></a>
                          <a href="/auth" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-user-plus"></i><span>Tạo tài khoản</span></a>
                          <button type="button" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false); app.settings.open()" class="vnb-nav-btn"><i class="fa-solid fa-gear"></i><span>Cài đặt</span></button>
+                         <a href="/developer" data-nav-route="/developer" data-beta="public_api_keys" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-code"></i><span>API</span></a>
                          <a href="/help" data-nav-route="/help" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-book-open"></i><span>Trung tâm hỗ trợ</span></a>
                          <a href="/contact" data-nav-route="/contact" onclick="if(window.innerWidth<1024) app.sidebar.toggle(false, false);" class="vnb-nav-btn"><i class="fa-solid fa-headset"></i><span>Liên hệ hỗ trợ</span></a>
                      `;
+                    if (app.beta && typeof app.beta.syncDOM === 'function') app.beta.syncDOM(dropdown);
                     if (app.sidebar && app.sidebar.updateActive) app.sidebar.updateActive();
                     const floatBtnGuest = document.getElementById('vnb-floating-upload');
                     if (floatBtnGuest) {
