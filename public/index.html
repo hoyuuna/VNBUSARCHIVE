@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'a5df7bb21cc9';
+        window.__VNBA_BUILD_HASH__ = '537d78fb3218';
         window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.9daf19161941.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798640551856');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798640791610');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -7393,7 +7393,7 @@ html.theme-dark .ct-icon {
         </div>
     </div>
     <script>
-        window.renderModernStatusScreen = function({ title, label, reason, contactSuffix, iconSvg }) {
+        window.renderModernStatusScreen = function({ title, label, reason, contactSuffix, iconSvg } = {}) {
             let isDark = document.documentElement.classList.contains('theme-dark');
             if (!isDark) {
                 try {
@@ -7401,54 +7401,132 @@ html.theme-dark .ct-icon {
                     isDark = saved === 'dark' || (saved === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
                 } catch (e) {}
             }
-            const palette = isDark ? {
-                pageBg: '#09090b', cardBg: '#09090b', subtleBg: '#18181b', border: '#27272a',
-                fg: '#fafafa', body: '#e4e4e7', muted: '#a1a1aa', shadow: '0 16px 32px -6px rgba(0, 0, 0, 0.7)'
+            const p = isDark ? {
+                bg: '#09090b',
+                card: '#09090b',
+                muted: '#27272a',
+                fg: '#fafafa',
+                body: '#d4d4d8',
+                mutedFg: '#a1a1aa',
+                border: '#27272a',
+                borderCtrl: '#3f3f46',
+                glassBg: 'rgba(24, 24, 27, 0.72)',
+                primaryBg: 'rgba(250, 250, 250, 0.90)',
+                primaryBorder: 'rgba(250, 250, 250, 0.95)',
+                primaryFg: '#18181b',
+                red: '#ef4444',
+                redSoft: 'rgba(239, 68, 68, 0.14)',
+                redBorder: 'rgba(239, 68, 68, 0.35)'
             } : {
-                pageBg: '#ffffff', cardBg: '#ffffff', subtleBg: '#f4f4f5', border: '#e4e4e7',
-                fg: '#09090b', body: '#27272a', muted: '#71717a', shadow: '0 10px 24px -4px rgba(0, 0, 0, 0.08)'
+                bg: '#ffffff',
+                card: '#ffffff',
+                muted: '#f4f4f5',
+                fg: '#09090b',
+                body: '#3f3f46',
+                mutedFg: '#71717a',
+                border: '#e4e4e7',
+                borderCtrl: '#d4d4d8',
+                glassBg: 'rgba(255, 255, 255, 0.76)',
+                primaryBg: 'rgba(24, 24, 27, 0.88)',
+                primaryBorder: 'rgba(24, 24, 27, 0.92)',
+                primaryFg: '#fafafa',
+                red: '#dc2626',
+                redSoft: 'rgba(220, 38, 38, 0.08)',
+                redBorder: 'rgba(220, 38, 38, 0.28)'
             };
-            const defaultIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="' + palette.fg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
-            const renderedIcon = iconSvg ? (isDark ? String(iconSvg).replace(/stroke=["']#18181b["']/gi, 'stroke="' + palette.fg + '"') : iconSvg) : defaultIcon;
-            const targetEl = document.getElementById('loading-screen') || document.body;
-            targetEl.innerHTML = `
-                <div style="background-color: ${palette.pageBg}; color: ${palette.fg}; width: 100vw; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; user-select: none; position: fixed; inset: 0; z-index: 99999;">
-                    <!-- LOGO VNBUSARCHIVE CHUẨN FOOTER -->
-                    <div style="margin-bottom: 32px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <img src="/media/vnba.png" alt="VNBUSARCHIVE Logo" style="height: 38px; width: auto; object-fit: contain;">
-                        <span style="font-family: 'Montserrat', sans-serif; font-weight: 800; font-style: italic; font-size: 1.35rem; letter-spacing: 0.05em; color: ${palette.fg};">VNBUSARCHIVE</span>
-                    </div>
 
-                    <!-- KHUNG GIAO DIỆN ĐỒNG BỘ LIGHT / DARK MODE -->
-                    <div style="max-width: 520px; width: 100%; border: 1px solid ${palette.border}; background: ${palette.cardBg}; border-radius: 16px; padding: 36px 28px; box-shadow: ${palette.shadow}; margin-bottom: 24px;">
-                        
-                        <!-- ICON NẰM Ở GIỮA -->
-                        <div style="width: 64px; height: 64px; border-radius: 50%; background: ${palette.subtleBg}; border: 1px solid ${palette.border}; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto;">
-                            ${renderedIcon}
+            const pixelScene = `
+                <svg viewBox="0 0 80 30" width="192" height="72" shape-rendering="crispEdges" aria-hidden="true" style="display:block;margin:0 auto 20px auto;overflow:visible;">
+                    <rect x="6" y="27" width="68" height="1" fill="${p.border}"/>
+                    <g>
+                        <rect x="16" y="15" width="3" height="1" fill="${p.red}"/>
+                        <rect x="16" y="16" width="3" height="2" fill="${p.fg}"/>
+                        <rect x="18" y="16" width="1" height="1" fill="${p.bg}"/>
+                        <rect x="15" y="18" width="4" height="1" fill="${p.red}"/>
+                        <rect x="16" y="19" width="3" height="5" fill="${p.mutedFg}"/>
+                        <rect x="17" y="20" width="2" height="2" fill="${p.fg}"/>
+                        <rect x="18" y="20" width="1" height="1" fill="${p.bg}"/>
+                        <rect x="16" y="24" width="1" height="3" fill="${p.mutedFg}"/>
+                        <rect x="18" y="24" width="1" height="3" fill="${p.mutedFg}"/>
+                    </g>
+                    <rect x="20" y="21" width="3" height="1" fill="${p.fg}"/>
+                    <g>
+                        <rect x="24" y="15" width="3" height="1" fill="${p.mutedFg}"/>
+                        <rect x="24" y="16" width="3" height="2" fill="${p.fg}"/>
+                        <rect x="26" y="16" width="1" height="1" fill="${p.bg}"/>
+                        <rect x="23" y="18" width="4" height="1" fill="${p.red}"/>
+                        <rect x="24" y="19" width="3" height="5" fill="${p.mutedFg}"/>
+                        <rect x="24" y="24" width="1" height="3" fill="${p.mutedFg}"/>
+                        <rect x="26" y="24" width="1" height="3" fill="${p.mutedFg}"/>
+                    </g>
+                    <!-- Pixel X disconnected indicator -->
+                    <rect x="37" y="13" width="2" height="2" fill="${p.red}"/>
+                    <rect x="41" y="13" width="2" height="2" fill="${p.red}"/>
+                    <rect x="39" y="15" width="2" height="2" fill="${p.red}"/>
+                    <rect x="37" y="17" width="2" height="2" fill="${p.red}"/>
+                    <rect x="41" y="17" width="2" height="2" fill="${p.red}"/>
+                    <!-- Offline Server Tower -->
+                    <rect x="59" y="8" width="2" height="3" fill="${p.mutedFg}"/>
+                    <rect x="53" y="11" width="14" height="16" fill="${p.border}"/>
+                    <rect x="54" y="12" width="12" height="14" fill="${p.card}"/>
+                    <rect x="55" y="13" width="10" height="3" fill="${p.muted}"/>
+                    <rect x="56" y="14" width="1" height="1" fill="${p.red}"/>
+                    <rect x="59" y="14" width="5" height="1" fill="${p.mutedFg}"/>
+                    <rect x="55" y="17" width="10" height="3" fill="${p.muted}"/>
+                    <rect x="56" y="18" width="1" height="1" fill="${p.red}"/>
+                    <rect x="59" y="18" width="5" height="1" fill="${p.mutedFg}"/>
+                    <rect x="55" y="21" width="10" height="3" fill="${p.muted}"/>
+                    <rect x="56" y="22" width="1" height="1" fill="${p.mutedFg}"/>
+                    <rect x="59" y="22" width="5" height="1" fill="${p.mutedFg}"/>
+                </svg>
+            `;
+
+            const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const displayTitle = esc(title || 'Không thể kết nối đến máy chủ');
+            const displayReason = esc(reason || 'Hệ thống hiện đang quá tải hoặc tạm gián đoạn. Vui lòng thử lại sau.');
+            const displayLabel = esc(label || 'Chi tiết sự cố');
+
+            const targetEl = document.getElementById('loading-screen') || document.body;
+            if (targetEl && targetEl.id === 'loading-screen') {
+                targetEl.style.display = 'flex';
+                targetEl.style.opacity = '1';
+                targetEl.style.visibility = 'visible';
+                targetEl.style.pointerEvents = 'auto';
+            }
+            targetEl.innerHTML = `
+                <div style="background-color:${p.bg};color:${p.fg};width:100vw;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box;position:fixed;inset:0;z-index:99999;">
+                    <div style="max-width:440px;width:100%;display:flex;flex-direction:column;align-items:center;">
+                        ${pixelScene}
+
+                        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;background:${p.redSoft};border:1px solid ${p.redBorder};color:${p.red};font-size:11px;font-weight:600;letter-spacing:0.02em;margin-bottom:14px;">
+                            <span style="width:6px;height:6px;border-radius:9999px;background:${p.red};display:inline-block;"></span>
+                            <span>${displayLabel}</span>
                         </div>
 
-                        <!-- TIÊU ĐỀ VẤN ĐỀ -->
-                        <h2 style="font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 16px 0; color: ${palette.fg};">
-                            ${title || 'Không thể kết nối đến máy chủ'}
+                        <h2 style="font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1.3;margin:0 0 8px 0;color:${p.fg};">
+                            ${displayTitle}
                         </h2>
 
-                        <!-- CHI TIẾT LÝ DO / LOG WEB -->
-                        <div style="background: ${palette.subtleBg}; border: 1px solid ${palette.border}; border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; text-align: left;">
-                            <div style="font-size: 0.75rem; font-weight: 600; color: ${palette.muted}; margin-bottom: 6px;">
-                                ${label || 'Thông tin sự cố / Web Log'}
-                            </div>
-                            <div style="font-size: 0.92rem; font-weight: 500; color: ${palette.body}; line-height: 1.6; word-break: break-word;">
-                                ${reason || 'VNBUSARCHIVE hiện đang quá tải do có nhiều người truy cập. Vui lòng thử lại sau.'}
-                            </div>
-                        </div>
-
-                        <!-- LIÊN HỆ -->
-                        <p style="font-size: 0.85rem; line-height: 1.65; margin: 0; color: ${palette.muted};">
-                            Vui lòng tải lại trang hoặc liên hệ: <a href="mailto:lienhe@vnbusarchive.io.vn" style="color: ${palette.fg}; font-weight: 600; text-decoration: underline; text-underline-offset: 4px;">lienhe@vnbusarchive.io.vn</a> ${contactSuffix || 'nếu sự cố vẫn tiếp diễn.'}
+                        <p style="font-size:13.5px;line-height:1.6;margin:0 0 24px 0;color:${p.mutedFg};max-width:380px;word-break:break-word;">
+                            ${displayReason}
                         </p>
+
+                        <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;width:100%;max-width:320px;">
+                            <button type="button" onclick="window.location.reload()" style="flex:1;height:40px;padding:0 16px;border-radius:10px 4px 4px 10px;border:1px solid ${p.primaryBorder};background:${p.primaryBg};color:${p.primaryFg};font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:inline-flex;align-items:center;justify-content:center;gap:7px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                                <span>Tải lại trang</span>
+                            </button>
+                            <a href="mailto:lienhe@vnbusarchive.io.vn" style="flex:1;height:40px;padding:0 16px;border-radius:4px 10px 10px 4px;border:1px solid ${p.borderCtrl};background:${p.glassBg};color:${p.fg};font-family:inherit;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                <span>Liên hệ</span>
+                            </a>
+                        </div>
                     </div>
 
-                    <p style="font-size: 0.75rem; color: ${palette.muted}; font-weight: 500; margin: 0;">VNBUSARCHIVE Foundation</p>
+                    <div style="position:fixed;bottom:24px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0.7;">
+                        <img src="/media/vnba.png" alt="VNBUSARCHIVE" style="height:18px;width:auto;object-fit:contain;">
+                        <span style="font-family:'Montserrat',sans-serif;font-weight:800;font-style:italic;font-size:12px;letter-spacing:0.06em;color:${p.mutedFg};">VNBUSARCHIVE</span>
+                    </div>
                 </div>
             `;
         };
@@ -7912,10 +7990,9 @@ html.theme-dark .ct-icon {
                 console.error("Lỗi khởi tạo hệ thống:", error);
                 const errMsg = error && error.message ? error.message : 'Không thể kết nối đến máy chủ VNBUSARCHIVE.';
                 window.renderModernStatusScreen({
-                    title: 'KHÔNG THỂ KẾT NỐI ĐẾN MÁY CHỦ',
-                    label: 'THÔNG TIN SỰ CỐ / WEB LOG',
-                    reason: 'Hệ thống đang quá tải. Vui lòng thử lại sau.',
-                    contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.'
+                    title: 'Không thể kết nối đến máy chủ',
+                    label: 'Quá tải hệ thống',
+                    reason: 'Hệ thống đang quá tải. Vui lòng thử lại sau.'
                 });
             }
         });
