@@ -827,7 +827,7 @@ grid.innerHTML = tiers.map(tier => {
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Khóa</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Ngày tạo</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Dùng cuối</th>
-                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap w-px" style="text-align: center;">Thao tác</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap w-px">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -836,7 +836,7 @@ grid.innerHTML = tiers.map(tier => {
                                         <td class="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>
-                                        <td class="py-3.5 px-4 whitespace-nowrap w-px" style="text-align: center;">
+                                        <td class="py-3.5 px-4 whitespace-nowrap w-px">
                                             <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>
                                         </td>
                                     </tr>

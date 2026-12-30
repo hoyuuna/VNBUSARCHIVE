@@ -284,7 +284,7 @@ print(res.json())`:`curl -H "X-API-Key: ${t}" \\
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Kh\xF3a</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Ng\xE0y t\u1EA1o</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">D\xF9ng cu\u1ED1i</th>
-                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap w-px" style="text-align: center;">Thao t\xE1c</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap w-px">Thao t\xE1c</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -293,7 +293,7 @@ print(res.json())`:`curl -H "X-API-Key: ${t}" \\
                                         <td class="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(b.key_prefix)}\u2022\u2022\u2022\u2022\u2022\u2022</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${E}</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${x}</td>
-                                        <td class="py-3.5 px-4 whitespace-nowrap w-px" style="text-align: center;">
+                                        <td class="py-3.5 px-4 whitespace-nowrap w-px">
                                             <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(b.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu h\u1ED3i</button>
                                         </td>
                                     </tr>
