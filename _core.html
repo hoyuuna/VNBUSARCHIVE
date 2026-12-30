@@ -2615,7 +2615,7 @@ html.theme-dark .ct-icon {
                 <span>Đang chuyển máy chủ</span>
             </div>
             <h2 class="text-lg sm:text-xl font-bold text-foreground tracking-tight">VNBUSARCHIVE hiện đang tạm thời quá tải</h2>
-            <p id="vnb-overload-status" class="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-md leading-relaxed">Hệ thống đang tự động chuyển sang máy chủ dự phòng, bạn chờ chút nhé...</p>
+            <p id="vnb-overload-status" class="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-md leading-relaxed">Hệ thống đang tự động chuyển sang máy chủ dự phòng, vui lòng chờ giây lát...</p>
             <span class="tracker-dots text-muted-foreground mt-5" aria-hidden="true"><span></span><span></span><span></span></span>
         </div>
 
@@ -8127,7 +8127,6 @@ html.theme-dark .ct-icon {
                     global: {
                         fetch: async (url, options) => {
                             const overloadReqId = overloadCtrl.nextId();
-                            let slowTimer = null;
                             try {
                                 const urlStr = typeof url === 'string' ? url : (url?.url || '');
                                 const isRestQuery = urlStr.includes('/rest/v1/');
@@ -8150,11 +8149,6 @@ html.theme-dark .ct-icon {
 
                                     let lastResponse = null;
                                     let lastFetchErr = null;
-
-                                    // Nếu yêu cầu đầu tiên bị treo lâu (>4.5s do máy chủ thức dậy / quá tải), hiện màn hình chờ mascot
-                                    slowTimer = setTimeout(() => {
-                                        overloadCtrl.show(overloadReqId, 'Máy chủ đang phản hồi chậm, bạn chờ chút nhé...');
-                                    }, 4500);
 
                                     for (let i = 0; i < candidateBases.length; i++) {
                                         const base = candidateBases[i];
@@ -8210,8 +8204,7 @@ html.theme-dark .ct-icon {
                                                 console.warn(`[Failover] Endpoint ${base} returned status ${resp.status}. Body: ${errText.slice(0, 150)}. Trying next candidate.`);
                                                 if (i === 0) markRenderFailed(base);
                                                 if (i + 1 < candidateBases.length) {
-                                                    clearTimeout(slowTimer);
-                                                    overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, bạn chờ chút nhé...');
+                                                    overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, vui lòng chờ giây lát...');
                                                 }
                                                 lastResponse = resp;
                                                 continue;
@@ -8220,12 +8213,14 @@ html.theme-dark .ct-icon {
                                             // Thành công (hoặc lỗi client 4xx hợp lệ từ DB)
                                             return resp;
                                         } catch (fErr) {
+                                            if (options && options.signal && options.signal.aborted) {
+                                                throw fErr;
+                                            }
                                             lastFetchErr = fErr;
                                             console.warn(`[Failover] Connection to ${base} failed (${fErr.name || fErr.message}). Switching to next.`, fErr);
                                             if (i === 0) markRenderFailed(base);
                                             if (i + 1 < candidateBases.length) {
-                                                clearTimeout(slowTimer);
-                                                overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, bạn chờ chút nhé...');
+                                                overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, vui lòng chờ giây lát...');
                                             }
                                         }
                                     }
@@ -8237,7 +8232,6 @@ html.theme-dark .ct-icon {
                                 // Đối với Auth hoặc các request khác, gọi qua endpoint mặc định (Middleware)
                                 let defaultResp = await window.fetch(url, options);
                                 if (defaultResp.status === 503) {
-                                    overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động kết nối lại, bạn chờ chút nhé...');
                                     for (let r = 0; r < 2; r++) {
                                         await new Promise(res => setTimeout(res, 1500));
                                         defaultResp = await window.fetch(url, options);
@@ -8250,7 +8244,6 @@ html.theme-dark .ct-icon {
                                 console.error("[DB Connection Error] Details:", err);
                                 throw new Error("Hệ thống VNBUSARCHIVE đang quá tải. Vui lòng thử lại sau.");
                             } finally {
-                                if (slowTimer) clearTimeout(slowTimer);
                                 overloadCtrl.done(overloadReqId);
                             }
                         }
