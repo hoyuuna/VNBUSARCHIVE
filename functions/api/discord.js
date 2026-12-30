@@ -699,7 +699,7 @@ async function handleContactSubmit(request, env, body) {
     const emailTarget = isAccountEmail ? authUser.email : contactInfo;
     if (!emailTarget || !EMAIL_RE.test(emailTarget)) {
         return jsonRes({
-            error: 'Địa chỉ email nhận phản hồi không hợp lệ. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại email và thử lại.',
+            error: 'Địa chỉ email nhận phản hồi không hợp lệ. Yêu cầu đã tự động bị hủy - vui lòng kiểm tra lại email và thử lại.',
             emailFailed: true
         }, 400);
     }
@@ -742,7 +742,7 @@ async function handleContactSubmit(request, env, body) {
     if (!env.RESEND_API_KEY) {
         await rollbackDiscordMessage();
         return jsonRes({
-            error: 'Hệ thống gửi email xác nhận đang tạm gián đoạn. Yêu cầu đã tự động bị hủy — vui lòng thử lại sau.',
+            error: 'Hệ thống gửi email xác nhận đang tạm gián đoạn. Yêu cầu đã tự động bị hủy - vui lòng thử lại sau.',
             emailFailed: true
         }, 503);
     }
@@ -789,7 +789,7 @@ async function handleContactSubmit(request, env, body) {
             console.error('Lỗi gửi email Resend (tự động hủy yêu cầu):', emailRes?.error || 'No email ID returned');
             await rollbackDiscordMessage();
             return jsonRes({
-                error: 'Không thể gửi email xác nhận đến địa chỉ bạn cung cấp. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại địa chỉ email và thử lại.',
+                error: 'Không thể gửi email xác nhận đến địa chỉ bạn cung cấp. Yêu cầu đã tự động bị hủy - vui lòng kiểm tra lại địa chỉ email và thử lại.',
                 emailFailed: true
             }, 422);
         }
@@ -798,7 +798,7 @@ async function handleContactSubmit(request, env, body) {
         console.error('Lỗi khởi tạo/gửi Resend email (tự động hủy yêu cầu):', emailErr?.message || emailErr);
         await rollbackDiscordMessage();
         return jsonRes({
-            error: 'Không thể gửi email xác nhận đến địa chỉ bạn cung cấp. Yêu cầu đã tự động bị hủy — vui lòng kiểm tra lại địa chỉ email và thử lại.',
+            error: 'Không thể gửi email xác nhận đến địa chỉ bạn cung cấp. Yêu cầu đã tự động bị hủy - vui lòng kiểm tra lại địa chỉ email và thử lại.',
             emailFailed: true
         }, 422);
     }

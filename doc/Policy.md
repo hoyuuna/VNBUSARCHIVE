@@ -25,7 +25,7 @@ Khi tải ảnh lên hệ thống, bạn cần tuân thủ các quy chuẩn sau:
 * **Quyền sở hữu:** Chỉ tải lên hình ảnh do chính bạn chụp, không sao chép từ các nguồn khác.
 * **Bố cục:** Ảnh cần lấy trọn vẹn thân xe, không bị cắt cụt các bộ phận chính. Bạn có thể dùng công cụ cắt ảnh có sẵn trên web với các tỉ lệ chuẩn 16:9, 3:2, 4:3.
 * **Chất lượng ảnh:** Ảnh cần rõ nét, đủ sáng và nhìn rõ biển số xe. Không dùng AI để làm nét nhân tạo hay can thiệp làm sai lệch chi tiết gốc. Bạn có thể chỉnh màu cơ bản như độ sáng, tương phản, độ bão hòa nhưng tránh lạm dụng làm mất tính chân thực. Dung lượng tệp tải lên tối đa là 20MB.
-* **Dấu bản quyền:** Không tự chèn chữ ký cá nhân vào ảnh. Hệ thống sẽ tự động đóng dấu bản quyền mang tên hiển thị của bạn với các chế độ dấu chìm (*Tiêu chuẩn*, *Cơ bản*, *Nâng cao* — bao gồm tùy chọn nhúng dấu chìm ẩn bảo vệ bản quyền), đồng thời cho phép tùy chỉnh màu trắng/đen, vị trí, góc xoay và kích thước phù hợp trên bức ảnh.
+* **Dấu bản quyền:** Không tự chèn chữ ký cá nhân vào ảnh. Hệ thống sẽ tự động đóng dấu bản quyền mang tên hiển thị của bạn với các chế độ dấu chìm (*Tiêu chuẩn*, *Cơ bản*, *Nâng cao* - bao gồm tùy chọn nhúng dấu chìm ẩn bảo vệ bản quyền), đồng thời cho phép tùy chỉnh màu trắng/đen, vị trí, góc xoay và kích thước phù hợp trên bức ảnh.
 * **Quyền riêng tư:** Bạn cần làm mờ khuôn mặt của người xuất hiện rõ trong ảnh như hành khách, tài xế hoặc biển số của các phương tiện khác nếu cần thiết bằng công cụ làm mờ trên web.
 * **Giới hạn tải lên:** Nhằm duy trì độ ổn định của máy chủ và khuyến khích chất lượng đóng góp, hệ thống áp dụng hạn mức tải lên trong ngày dựa trên điểm uy tín của tài khoản (từ 1 đến 30 ảnh/ngày, mặc định tài khoản mới với 100 điểm uy tín là 10 ảnh/ngày; các ảnh đang chờ duyệt cũng được tính vào hạn mức). Hạn mức này tự động làm mới vào lúc 7:00 sáng hàng ngày theo giờ Việt Nam. Ngoài ra, hệ thống áp dụng các giới hạn chống trùng lặp theo từng phương tiện (chi tiết tại Quy chuẩn đăng tải hình ảnh).
 
@@ -79,7 +79,7 @@ Hồ sơ cá nhân được hiển thị công khai trên hệ thống. Để gi
 ### 9. Tiếp nhận và xử lý khiếu nại quyền riêng tư
 Nhằm đảm bảo quyền riêng tư cá nhân theo quy định pháp luật:
 * **Quyền yêu cầu:** Nếu bạn xuất hiện rõ mặt hoặc có thông tin nhận diện riêng tư trong ảnh lưu trữ trên hệ thống, bạn có quyền gửi yêu cầu hỗ trợ qua mục [Liên hệ] của website để được hỗ trợ làm mờ.
-* **Quy trình tiếp nhận:** Ban quản trị sẽ phản hồi và kiểm tra nội dung trong vòng 24–72 giờ sau khi nhận đủ thông tin.
+* **Quy trình tiếp nhận:** Ban quản trị sẽ phản hồi và kiểm tra nội dung trong vòng 24-72 giờ sau khi nhận đủ thông tin.
 * **Biện pháp xử lý:** Tùy trường hợp, ban quản trị sẽ làm mờ phần nhận diện cá nhân trực tiếp trên ảnh hoặc tạm ẩn ảnh trong thời gian xử lý.
 * **Yêu cầu gỡ ảnh từ phía nhà xe hoặc tài xế:** Để phục vụ mục đích tư liệu lịch sử giao thông công cộng, VNBUSARCHIVE luôn hỗ trợ làm mờ khuôn mặt người (tài xế, tiếp viên, hành khách) khi nhận được yêu cầu hợp lệ. Tuy nhiên, hệ thống **từ chối các yêu cầu gỡ bỏ hình ảnh phương tiện** được chụp hợp pháp tại không gian công cộng, trừ khi có yêu cầu bằng văn bản chính thức từ cơ quan quản lý Nhà nước có thẩm quyền.
 * Để đảm bảo an toàn cho dự án, ban quản trị có quyền chủ động làm mờ bổ sung hoặc gỡ ảnh có khiếu nại mà không cần sự đồng ý trước của người đã tải ảnh.

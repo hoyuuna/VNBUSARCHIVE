@@ -3,14 +3,14 @@
  * [SEASONAL FEATURE: VIETNAMESE HOLIDAYS HEADER PIXEL WORLD]
  * ============================================================================
  * Tự động kích hoạt theo lịch Việt Nam (UTC+7):
- *   - 'xmas'      : Giáng sinh (01/12 – 25/12) + Easter egg cặp đôi (24/12 – 25/12)
+ *   - 'xmas'      : Giáng sinh (01/12 - 25/12) + Easter egg cặp đôi (24/12 - 25/12)
  *   - 'birthday'  : Sinh nhật VNBUSARCHIVE (06/01)
- *   - 'tet'       : Tết Nguyên Đán (23 tháng Chạp – Mùng 7 Tết Âm lịch)
- *   - 'valentine' : Valentine (14/02 — tự nhường nếu trùng Tết Nguyên Đán)
+ *   - 'tet'       : Tết Nguyên Đán (23 tháng Chạp - Mùng 7 Tết Âm lịch)
+ *   - 'valentine' : Valentine (14/02 - tự nhường nếu trùng Tết Nguyên Đán)
  *   - 'womensday' : Quốc tế Phụ nữ (08/03) & Phụ nữ Việt Nam (20/10)
- *   - 'midautumn' : Tết Trung Thu (10/8 – 15/8 Âm lịch)
- *   - 'national'  : Đại lễ 30/4–1/5 (28/4 – 2/5) & Quốc khánh 2/9 (30/8 – 3/9)
- *   - 'halloween' : Halloween (30/10 – 31/10)
+ *   - 'midautumn' : Tết Trung Thu (10/8 - 15/8 Âm lịch)
+ *   - 'national'  : Đại lễ 30/4-1/5 (28/4 - 2/5) & Quốc khánh 2/9 (30/8 - 3/9)
+ *   - 'halloween' : Halloween (30/10 - 31/10)
  *
  * Xem trước bất kỳ lúc nào qua Console:
  *   app.seasonal.preview('tet' | 'midautumn' | 'national' | 'xmas' | 'xmas_love' | 'halloween' | 'valentine' | 'birthday' | 'womensday' | null)
@@ -38,7 +38,7 @@
     }
 
     function getLunarMonthDay(dateObj) {
-        // Built-in browser Lunar calendar (UTC+7 Asia/Ho_Chi_Minh) — works for ANY year forever!
+        // Built-in browser Lunar calendar (UTC+7 Asia/Ho_Chi_Minh) - works for ANY year forever!
         try {
             const parts = new Intl.DateTimeFormat('en-u-ca-chinese', {
                 timeZone: 'Asia/Ho_Chi_Minh',
@@ -71,7 +71,7 @@
         // 2. Sinh nhật VNBUSARCHIVE (06/01)
         if (m === 1 && d === 6) return 'birthday';
 
-        // 3. Tết Nguyên Đán (23 tháng Chạp -> Mùng 7 Tết Âm lịch — prioritized over Valentine if overlapping!)
+        // 3. Tết Nguyên Đán (23 tháng Chạp -> Mùng 7 Tết Âm lịch - prioritized over Valentine if overlapping!)
         const tetRef = TET_DAY1[y];
         if (tetRef) {
             const tetUtc = Date.UTC(y, tetRef[0] - 1, tetRef[1]);
@@ -1168,10 +1168,10 @@
     }
 
     function drawPixelBus(ctx, bus, pal, t, dark) {
-        // 12x6 grid = 24x12 CSS px — 3 iconic Vietnamese regional liveries (Bắc - Trung - Nam):
-        //   'hanoibus' : Miền Bắc — Hanoibus Transerco (sky-blue + white dove stripe + deep cobalt-blue skirt)
-        //   'central'  : Miền Trung — Golden-yellow roof & lower skirt + crisp white body + diagonal sky-blue swoop
-        //   'ev'       : Miền Nam — HCMC Electric Bus (lime-green + white beltline + deep emerald-teal skirt)
+        // 12x6 grid = 24x12 CSS px - 3 iconic Vietnamese regional liveries (Bắc - Trung - Nam):
+        //   'hanoibus' : Miền Bắc - Hanoibus Transerco (sky-blue + white dove stripe + deep cobalt-blue skirt)
+        //   'central'  : Miền Trung - Golden-yellow roof & lower skirt + crisp white body + diagonal sky-blue swoop
+        //   'ev'       : Miền Nam - HCMC Electric Bus (lime-green + white beltline + deep emerald-teal skirt)
         const dir = bus.dir >= 0 ? 1 : -1;
         const topY = Math.max(0, Math.round(bus.y - 6 * CELL));
         const ox = Math.round(bus.x - 6 * CELL);
@@ -1459,7 +1459,7 @@
         // 3. Update & draw NPCs + Unified Year-Round Couple Lore!
         //    - Dec 1-23 ('xmas' before Dec 24): Pre-couple chapter (shy waves & playful snowballs)
         //    - Dec 24-31 ('xmas_love') & ALL other events (Birthday, Tết, Valentine, 8/3-20/10, National, Mid-Autumn, Halloween):
-        //      Official Couple Canon — walk together, hold hands, and share season-specific micro-stories!
+        //      Official Couple Canon - walk together, hold hands, and share season-specific micro-stories!
         const isCoupleCanon = (season !== 'xmas') || isChristmasLoveDays();
         for (let i = 0; i < w.npcs.length; i++) {
             const npc = w.npcs[i];
@@ -1532,7 +1532,7 @@
                     };
 
                     if (season === 'birthday') {
-                        // Chapter: VNBA Birthday (06/01) — Spotter snaps a commemorative photo of their partner!
+                        // Chapter: VNBA Birthday (06/01) - Spotter snaps a commemorative photo of their partner!
                         partner.state = 'snap';
                         partner.timer = 1.6;
                         partner.emote = 'cam';
@@ -1550,7 +1550,7 @@
                         });
                         spawnHeart();
                     } else if (season === 'tet') {
-                        // Chapter: Tết — Exchanging red lì xì envelopes together!
+                        // Chapter: Tết - Exchanging red lì xì envelopes together!
                         npc.state = 'cuddle';
                         partner.state = 'cuddle';
                         npc.timer = 2.2;
@@ -1561,7 +1561,7 @@
                         partner.hop = 1;
                         spawnHeart();
                     } else if (season === 'valentine') {
-                        // Chapter: Valentine (14/02) — Giving a rose + double hearts!
+                        // Chapter: Valentine (14/02) - Giving a rose + double hearts!
                         npc.state = 'cuddle';
                         partner.state = 'cuddle';
                         npc.timer = 2.5;
@@ -1573,7 +1573,7 @@
                         spawnHeart(-3);
                         spawnHeart(3);
                     } else if (season === 'womensday') {
-                        // Chapter: 08/03 & 20/10 — Spotter hands over a flower bouquet, partner hops happily!
+                        // Chapter: 08/03 & 20/10 - Spotter hands over a flower bouquet, partner hops happily!
                         npc.state = 'wave';
                         partner.state = 'cuddle';
                         npc.timer = 2.2;
@@ -1583,7 +1583,7 @@
                         npc.hop = 1;
                         spawnHeart();
                     } else if (season === 'national') {
-                        // Chapter: 30/4–1/5 & 2/9 — Proudly waving Vietnam flags together!
+                        // Chapter: 30/4-1/5 & 2/9 - Proudly waving Vietnam flags together!
                         npc.state = 'wave';
                         partner.state = 'wave';
                         npc.timer = 2.0;
@@ -1593,7 +1593,7 @@
                         npc.hop = 1;
                         partner.hop = 1;
                     } else if (season === 'midautumn') {
-                        // Chapter: Trung Thu — Carrying star lanterns together under the full moon!
+                        // Chapter: Trung Thu - Carrying star lanterns together under the full moon!
                         npc.state = 'cuddle';
                         partner.state = 'cuddle';
                         npc.timer = 2.2;
@@ -1604,7 +1604,7 @@
                         partner.hop = 0.7;
                         spawnHeart();
                     } else if (season === 'halloween') {
-                        // Chapter: Halloween (30-31/10) — Playful "Boo!" spook then laughing with a heart!
+                        // Chapter: Halloween (30-31/10) - Playful "Boo!" spook then laughing with a heart!
                         partner.state = 'wave';
                         partner.timer = 1.8;
                         partner.emote = 'boo';
@@ -1614,7 +1614,7 @@
                         npc.hop = 1;
                         spawnHeart();
                     } else {
-                        // Chapter: Christmas Love (Dec 24-31) — Cozy couple cuddle & floating heart under the snow!
+                        // Chapter: Christmas Love (Dec 24-31) - Cozy couple cuddle & floating heart under the snow!
                         npc.state = 'cuddle';
                         partner.state = 'cuddle';
                         npc.timer = 2.4;
@@ -2433,7 +2433,7 @@
             obs.observe(accountLinks, { childList: true });
         }
 
-        // Only resize canvas when viewport width/DPR actually changes — NEVER wipe snow on mobile address-bar/keyboard resize!
+        // Only resize canvas when viewport width/DPR actually changes - NEVER wipe snow on mobile address-bar/keyboard resize!
         window.addEventListener('resize', () => {
             resizeCanvas(false);
         }, { passive: true });

@@ -1262,7 +1262,7 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     font-size: 0.75rem !important;
 }
 
-/* 23. Sitewide Clean Tables — borderless center on key-value tables, vertical dividers kept on history-table */
+/* 23. Sitewide Clean Tables - borderless center on key-value tables, vertical dividers kept on history-table */
 .info-table,
 .data-table:not(.detail-stats-wrap .data-table),
 .history-table {

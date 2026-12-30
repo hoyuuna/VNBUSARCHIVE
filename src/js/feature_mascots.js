@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * [FEATURE: VNBA PIXEL MASCOTS — FOOTER STRIP, EMPTY STATES & CELEBRATIONS]
+ * [FEATURE: VNBA PIXEL MASCOTS - FOOTER STRIP, EMPTY STATES & CELEBRATIONS]
  * ============================================================================
  * Linh vật pixel cặp đôi Spotter & bạn đồng hành (trung tính tối giản),
  * đồng bộ 100% Light/Dark Mode và tự động khoác đồ lễ hội nếu đang có sự kiện.
@@ -100,7 +100,7 @@
 
     /**
      * Crisp inline SVG of the 2 pixel mascots standing at a bus stop looking around
-     * (used in Empty States — uses CSS currentColor + semantic tokens so Light/Dark flips automatically!)
+     * (used in Empty States - uses CSS currentColor + semantic tokens so Light/Dark flips automatically!)
      */
     function emptyStateSvg() {
         ensureMascotStyles();
@@ -231,7 +231,7 @@
     }
 
     // =========================================================================
-    // FOOTER PIXEL STRIP — Live lightweight Canvas (pauses when off-screen!)
+    // FOOTER PIXEL STRIP - Live lightweight Canvas (pauses when off-screen!)
     // =========================================================================
     const footerState = {
         rafId: 0,

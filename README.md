@@ -5,7 +5,7 @@
   </h1>
 </div>
 
-**VNBUSARCHIVE** là dự án cộng đồng phi lợi nhuận, mã nguồn mở, do một nhóm học sinh – sinh viên yêu thích giao thông công cộng tại Việt Nam xây dựng. Dự án hướng tới việc lưu trữ hình ảnh và tư liệu lịch sử về các phương tiện xe buýt, xe khách qua từng thời kỳ.
+**VNBUSARCHIVE** là dự án cộng đồng phi lợi nhuận, mã nguồn mở, do một nhóm học sinh - sinh viên yêu thích giao thông công cộng tại Việt Nam xây dựng. Dự án hướng tới việc lưu trữ hình ảnh và tư liệu lịch sử về các phương tiện xe buýt, xe khách qua từng thời kỳ.
 
 **Website chính thức:** [https://www.vnbusarchive.io.vn/](https://www.vnbusarchive.io.vn/)
 

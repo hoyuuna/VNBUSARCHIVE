@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * [FEATURE: VNBA ROUTE 'YY — DEDICATED PAGE YEAR-IN-REVIEW STORY RECAP]
+ * [FEATURE: VNBA ROUTE 'YY - DEDICATED PAGE YEAR-IN-REVIEW STORY RECAP]
  * ============================================================================
  * Trang riêng tại /profile/route (và /profile/route/YYYY), nút mở chỉ hiện trong /profile.
  * Phong cách Editorial Dark Zinc + Transit Boarding Pass + Slow Choreographed Motion.
@@ -346,7 +346,7 @@
             return { title: 'Nhà Lưu Trữ Huyền Thoại', desc: 'Đóng góp kho tư liệu khổng lồ cho cộng đồng yêu xe buýt Việt Nam.' };
         }
         if (stats.firstSpotCount >= 10 && stats.uniquePlatesCount > 0 && (stats.firstSpotCount / stats.uniquePlatesCount) >= 0.4) {
-            return { title: 'Người Tiên Phong', desc: 'Chuyên gia săn xe mới — luôn là người đầu tiên đưa những biển số mới lên bản đồ VNBA.' };
+            return { title: 'Người Tiên Phong', desc: 'Chuyên gia săn xe mới - luôn là người đầu tiên đưa những biển số mới lên bản đồ VNBA.' };
         }
         if (stats.uniqueCitiesCount >= 15) {
             return { title: 'Lữ Khách Xuyên Việt', desc: `Dấu chân và ống kính của bạn đã đi qua ${stats.uniqueCitiesCount} địa điểm khác nhau trong năm qua.` };
@@ -1347,7 +1347,7 @@
             });
         }
 
-        // 10. COMMUNITY BOND — TOP LIKED AUTHORS
+        // 10. COMMUNITY BOND - TOP LIKED AUTHORS
         if (d.topLikedAuthors.length > 0) {
             const authorsHtml = d.topLikedAuthors.map((au, idx) => {
                 const av = au.avatarUrl ? proxied(au.avatarUrl.replace(/"/g, ''), 'avatar') : 'https://files.catbox.moe/zzh1q1.png';
@@ -1568,7 +1568,7 @@
                                 “Chỉ một lần thất bại cũng có thể khiến bạn hoài nghi về mọi giấc mơ mà bạn từng ấp ủ trong tim. Một ngôi sao sa dẫu vậy cũng từng tỏa sáng rực rỡ, hãy đứng dậy một lần nữa và thắp sáng lại cho những giấc mơ của bạn.”
                             </p>
                             <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
-                                <span class="font-bold text-white">— Hoyuuna</span>
+                                <span class="font-bold text-white">- Hoyuuna</span>
                                 <span class="text-white/55 font-mono">Founder VNBUSARCHIVE</span>
                             </div>
                         </div>
@@ -1581,7 +1581,7 @@
             `
         });
 
-        // 14. SUMMARY — REDESIGNED COLLECTOR'S TRANSIT BOARDING PASS (Zero Clipping, Zero Truncation, 100% WYSIWYG PNG!)
+        // 14. SUMMARY - REDESIGNED COLLECTOR'S TRANSIT BOARDING PASS (Zero Clipping, Zero Truncation, 100% WYSIWYG PNG!)
         const cardPhoto = d.topPhoto?.validUrl ? proxied(d.topPhoto.validUrl, 'full') : '';
         slides.push({
             id: 'summary',
@@ -2361,7 +2361,7 @@
                 ctx.fillText(String(f.val), bx + 28, curY + 106);
             });
 
-            // Signature Favorites Row 2: Dòng xe chân ái (FULL WIDTH — zero truncation!)
+            // Signature Favorites Row 2: Dòng xe chân ái (FULL WIDTH - zero truncation!)
             curY += favH + 22;
             const modH = 142;
             ctx.fillStyle = '#18181b';
@@ -3024,7 +3024,7 @@
                 ctx.fillRect(pad + 40, 1545, innerW - 80, 2);
                 ctx.fillStyle = '#fafafa';
                 ctx.font = `700 26px ${fontSans}`;
-                ctx.fillText('— Hoyuuna', pad + 40, 1595);
+                ctx.fillText('- Hoyuuna', pad + 40, 1595);
                 ctx.textAlign = 'right';
                 ctx.fillStyle = 'rgba(255,255,255,0.6)';
                 ctx.font = `600 24px ${fontMono}`;

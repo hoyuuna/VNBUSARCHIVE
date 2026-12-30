@@ -3812,11 +3812,11 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
             Tham khảo <a href="/ar" class="underline font-bold">Quy định kiểm duyệt</a> hoặc <a href="https://www.facebook.com/vnbusarchive" target="_blank" class="underline font-bold">Gửi yêu cầu hỗ trợ</a> nếu cần khiếu nại. Không xóa ảnh nếu có nhu cầu kháng cáo.
         `;
     } else {
-        let baseText = 'Thời gian phê duyệt thường kéo dài khoảng 6–48 giờ tùy lượng ảnh.';
+        let baseText = 'Thời gian phê duyệt thường kéo dài khoảng 6-48 giờ tùy lượng ảnh.';
         const opsData = app.maintenance.settings['admin_ops'];
         if (opsData && opsData.is_active && opsData.reason) {
             const times = opsData.reason.split('|');
-            baseText += ` Hệ thống tạm ngưng xử lý yêu cầu từ ${times[0] || '22:00'} – ${times[1] || '08:00'} hàng ngày.`;
+            baseText += ` Hệ thống tạm ngưng xử lý yêu cầu từ ${times[0] || '22:00'} - ${times[1] || '08:00'} hàng ngày.`;
         }
         footerEl.innerText = baseText;
     }

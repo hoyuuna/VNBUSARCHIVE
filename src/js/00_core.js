@@ -1197,15 +1197,15 @@ Object.assign(window.app, {
 
                     const milestones = [
                         { id: 'm0', min: -Infinity, max: -51, label: '< -50', perk: '1 ảnh/ngày', sub: '' },
-                        { id: 'm1', min: -50, max: 0, label: '-50 – 0', perk: '3 ảnh/ngày', sub: '' },
-                        { id: 'm2', min: 1, max: 49, label: '1 – 49', perk: '5 ảnh/ngày', sub: '' },
-                        { id: 'm3', min: 50, max: 99, label: '50 – 99', perk: '8 ảnh/ngày', sub: '' },
+                        { id: 'm1', min: -50, max: 0, label: '-50 - 0', perk: '3 ảnh/ngày', sub: '' },
+                        { id: 'm2', min: 1, max: 49, label: '1 - 49', perk: '5 ảnh/ngày', sub: '' },
+                        { id: 'm3', min: 50, max: 99, label: '50 - 99', perk: '8 ảnh/ngày', sub: '' },
                         { id: 'm4', min: 100, max: 100, label: '100', perk: '10 ảnh/ngày', sub: 'Mặc định' },
-                        { id: 'm5', min: 101, max: 130, label: '101 – 130', perk: '15 ảnh/ngày', sub: '' },
-                        { id: 'm6', min: 131, max: 160, label: '131 – 160', perk: '20 ảnh/ngày', sub: '' },
-                        { id: 'm7', min: 161, max: 199, label: '161 – 199', perk: '25 ảnh/ngày', sub: '' },
-                        { id: 'm8', min: 200, max: 449, label: '200 – 449', perk: '30 ảnh/ngày', sub: '' },
-                        { id: 'm9', min: 450, max: 499, label: '450 – 499', perk: 'Tín nhiệm', sub: 'Bỏ qua duyệt chất lượng' },
+                        { id: 'm5', min: 101, max: 130, label: '101 - 130', perk: '15 ảnh/ngày', sub: '' },
+                        { id: 'm6', min: 131, max: 160, label: '131 - 160', perk: '20 ảnh/ngày', sub: '' },
+                        { id: 'm7', min: 161, max: 199, label: '161 - 199', perk: '25 ảnh/ngày', sub: '' },
+                        { id: 'm8', min: 200, max: 449, label: '200 - 449', perk: '30 ảnh/ngày', sub: '' },
+                        { id: 'm9', min: 450, max: 499, label: '450 - 499', perk: 'Tín nhiệm', sub: 'Bỏ qua duyệt chất lượng' },
                         { id: 'm10', min: 500, max: Infinity, label: '500', perk: 'Tối đa', sub: '' }
                     ];
 
@@ -1769,7 +1769,7 @@ closeCustomRolePrompt: () => {
                         const opsNotice1 = document.getElementById('contact-admin-ops-notice');
                         if (ops && ops.is_active && ops.reason) {
                             const times = ops.reason.split('|');
-                            const textContact = `Hệ thống tạm ngưng xử lý yêu cầu từ ${times[0] || '22:00'} – ${times[1] || '08:00'} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`;
+                            const textContact = `Hệ thống tạm ngưng xử lý yêu cầu từ ${times[0] || '22:00'} - ${times[1] || '08:00'} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`;
                             if (opsNotice1) { opsNotice1.innerText = textContact; opsNotice1.classList.remove('hidden'); }
                         } else {
                             if (opsNotice1) opsNotice1.classList.add('hidden');
@@ -1824,7 +1824,7 @@ closeCustomRolePrompt: () => {
                     if (isBreak) {
                         return {
                             is_active: false,
-                            reason: `Hệ thống tạm ngưng xử lý yêu cầu từ ${startStr} – ${endStr} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`,
+                            reason: `Hệ thống tạm ngưng xử lý yêu cầu từ ${startStr} - ${endStr} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`,
                             auto_reactivate_at: null
                         };
                     }
@@ -3737,7 +3737,7 @@ cleanupState: () => {
                 },
                 reverseGeocode: async (lat, lng) => {
                     try {
-                        // Dùng Photon (Komoot) — cùng nguồn search với bản đồ, thay Nominatim để tránh bị block IP
+                        // Dùng Photon (Komoot) - cùng nguồn search với bản đồ, thay Nominatim để tránh bị block IP
                         const res = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`);
                         const data = await res.json();
                         const p = data && data.features && data.features[0] && data.features[0].properties;
@@ -5382,7 +5382,7 @@ window.app.beta = {
 
     // Đăng ký trạng thái các tính năng / giao diện thử nghiệm tại đây:
     //   'beta'   : Chỉ người dùng beta (đang ở bản thử nghiệm) mới thấy & dùng được.
-    //   'stable' : Chính thức — TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
+    //   'stable' : Chính thức - TẤT CẢ người dùng đều thấy & dùng được (chỉ cần đổi 'beta' -> 'stable').
     //   'off'    : Tắt khẩn cấp cho toàn bộ người dùng.
     features: {
         mascot_world: 'stable',
@@ -5840,7 +5840,7 @@ window.app.beta.init();
 
     function isBoxControl(el, rect) {
         if (el.matches(EXCLUDE_SELECTOR)) return false;
-        // Exclude media/photo/banner cards and oversized link/role-button cards — only real button-like controls press corners
+        // Exclude media/photo/banner cards and oversized link/role-button cards - only real button-like controls press corners
         if (el.tagName === 'A' && (rect.height > 88 || el.querySelector('img, picture, video, canvas, table'))) return false;
         if (el.getAttribute('role') === 'button' && rect.height > 88 && !el.matches('.pref-option, .donate-preset-btn, .route-selector-item, .route-stop-card')) return false;
         const cs = window.getComputedStyle(el);
