@@ -827,7 +827,7 @@ grid.innerHTML = tiers.map(tier => {
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Khóa</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Ngày tạo</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Dùng cuối</th>
-                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap" style="text-align: right;">Thao tác</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap w-px" style="text-align: center;">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -836,7 +836,7 @@ grid.innerHTML = tiers.map(tier => {
                                         <td class="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>
-                                        <td class="py-3.5 px-4 whitespace-nowrap" style="text-align: right;">
+                                        <td class="py-3.5 px-4 whitespace-nowrap w-px" style="text-align: center;">
                                             <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>
                                         </td>
                                     </tr>
@@ -851,15 +851,7 @@ grid.innerHTML = tiers.map(tier => {
                 } else {
                     setCreateVisible(true);
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa tạo khóa';
-                    container.innerHTML = `
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <p class="text-xs sm:text-sm text-muted-foreground">Chưa có API Key nào được tạo.</p>
-                            <button type="button" onclick="app.apiKeys.openCreateModal()" class="h-9 px-4 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
-                                <i class="fa-solid fa-plus text-[10px]"></i>
-                                <span>Tạo API Key</span>
-                            </button>
-                        </div>
-                    `;
+                    container.innerHTML = '<p class="text-xs sm:text-sm text-muted-foreground">Chưa có API Key nào được tạo.</p>';
                 }
             } catch (err) {
                 if (dailyEl) dailyEl.textContent = '-';
@@ -872,7 +864,7 @@ grid.innerHTML = tiers.map(tier => {
         },
 
         revoke: (keyId, btn) => {
-            app.ui.showAlert('Thu hồi API Key này?', async () => {
+            app.ui.showAlert('Thu hồi API Key này? Toàn bộ yêu cầu sử dụng khóa này sẽ bị ngắt ngay lập tức cho đến khi bạn tạo và cập nhật khóa mới. Hành động này không thể hoàn tác.', async () => {
                 const origHtml = btn.innerHTML;
                 btn.disabled = true;
                 btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
