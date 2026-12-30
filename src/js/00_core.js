@@ -5417,7 +5417,7 @@ window.app.beta = {
         poster_studio: 'stable',
         retro_watermark: 'stable',
         quick_report_popup: 'stable',
-        failover_overload_screen: 'beta',
+        failover_overload_screen: 'stable',
         sidebar_swipe_setting: 'stable',
         exhibition_view: 'stable'
     },

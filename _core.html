@@ -7683,7 +7683,7 @@ html.theme-dark .ct-icon {
                         if (window.app && window.app.beta && typeof window.app.beta.has === 'function') {
                             return window.app.beta.has('failover_overload_screen');
                         }
-                        return document.documentElement.classList.contains('vnb-beta');
+                        return true;
                     }
 
                     function getEl() {
