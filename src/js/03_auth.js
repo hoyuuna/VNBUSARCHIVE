@@ -328,12 +328,33 @@ changePassword: async () => {
     const otpInput = document.getElementById('set-cp-otp');
     const btn = document.getElementById('set-cp-btn');
     
-    if (!newPass || newPass.length < 6) return app.ui.showAlert("Mật khẩu mới phải ít nhất 6 kí tự.");
+    if (!newPass || newPass.length < 8) return app.ui.showAlert("Mật khẩu mới phải từ 8 ký tự trở lên.");
     if (newPass !== newPass2) return app.ui.showAlert("Hai mật khẩu không khớp nhau.");
     
     const { data: sessionData } = await window.sb.auth.getSession();
     const token = sessionData?.session?.access_token;
     if (!token) return app.ui.showAlert("Không tìm thấy phiên đăng nhập.");
+
+    // Nếu tài khoản đã bật 2FA, dùng luôn popup 6 ô 2FA thay vì gửi OTP qua email
+    if (otpBox.classList.contains('hidden') && app.twofa && app.twofa.fetchStatus) {
+        const st = await app.twofa.fetchStatus();
+        if (st && st.success && st.enabled) {
+            app.twofa.openModal({
+                title: 'Xác nhận đổi mật khẩu',
+                desc: 'Nhập mã 6 số từ ứng dụng xác thực.',
+                allowBackup: true,
+                onSubmit: async (code) => {
+                    const res = await app.twofa._api({ action: 'change_password', code, new_password: newPass });
+                    if (!res || !res.success) return { ok: false, error: res?.error || 'Mã 2FA không đúng.' };
+                    document.getElementById('set-cp-new').value = '';
+                    document.getElementById('set-cp-new2').value = '';
+                    app.toast.show('success', 'Thành công', 'Đã đổi mật khẩu.');
+                    return { ok: true };
+                }
+            });
+            return;
+        }
+    }
 
     if (otpBox.classList.contains('hidden')) {
         try { await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
@@ -840,15 +861,11 @@ changePassword: async () => {
                                             <i class="fa-regular fa-copy text-muted-foreground shrink-0"></i>
                                         </button>
                                     </div>
-                                    <div>
-                                        <p class="text-xs font-medium text-muted-foreground mb-1">Mã OTP 6 số</p>
-                                        <input type="text" id="set-2fa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="w-full border border-border bg-card p-2.5 text-sm font-mono tracking-widest text-center rounded-md focus:outline-none">
-                                    </div>
                                 </div>
                             </div>
                             <div class="flex gap-1">
                                 <button type="button" onclick="app.twofa.loadSettingsUI()" class="flex-1 bg-card border border-border text-foreground px-4 py-2.5 text-xs font-medium rounded-md hover:bg-accent">Hủy</button>
-                                <button type="button" onclick="app.twofa.confirmEnable(this)" class="flex-1 bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md">Kích hoạt</button>
+                                <button type="button" onclick="app.twofa.confirmEnable()" class="flex-1 bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md">Nhập mã kích hoạt</button>
                             </div>
                         </div>
                     `;
@@ -880,105 +897,319 @@ changePassword: async () => {
                         { title: title || 'Mã dự phòng 2FA', iconHtml: '<i class="fa-solid fa-key text-2xl text-foreground"></i>', btnOkText: 'Đóng' }
                     );
                 },
-                confirmEnable: async (btn) => {
-                    const code = (document.getElementById('set-2fa-code')?.value || '').trim();
-                    if (!/^\d{6}$/.test(code)) {
-                        return app.ui.showAlert('Vui lòng nhập đủ 6 chữ số.');
-                    }
-                    const orig = btn ? btn.innerHTML : '';
-                    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>'; }
-                    const res = await app.twofa._api({ action: 'enable', code });
-                    if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-                    if (!res || !res.success) {
-                        return app.ui.showAlert(res?.error || 'Mã xác thực không đúng.');
-                    }
-                    if (app.user && res.verify_token) {
-                        app.twofa.setStoredToken(app.user.id, res.verify_token);
-                    }
-                    const onDone = () => {
-                        app.twofa.loadSettingsUI();
-                        if (window.location.pathname === '/admin' && app.admin && app.admin.loadTab) {
-                            app.admin.loadTab(app.adminTab || 'photos', true);
+                confirmEnable: () => {
+                    app.twofa.openModal({
+                        title: 'Kích hoạt 2FA',
+                        desc: 'Nhập mã 6 số từ ứng dụng xác thực.',
+                        allowBackup: false,
+                        onSubmit: async (code) => {
+                            const res = await app.twofa._api({ action: 'enable', code });
+                            if (!res || !res.success) return { ok: false, error: res?.error || 'Mã xác thực không đúng.' };
+                            if (app.user && res.verify_token) {
+                                app.twofa.setStoredToken(app.user.id, res.verify_token);
+                            }
+                            const onDone = () => {
+                                app.twofa.loadSettingsUI();
+                                if (window.location.pathname === '/admin' && app.admin && app.admin.loadTab) {
+                                    app.admin.loadTab(app.adminTab || 'photos', true);
+                                }
+                            };
+                            setTimeout(() => {
+                                if (Array.isArray(res.backup_codes) && res.backup_codes.length > 0) {
+                                    app.twofa._showBackupCodesModal(res.backup_codes, 'Đã bật 2FA', onDone);
+                                } else {
+                                    app.toast && app.toast.show('success', 'Thành công', 'Đã bật 2FA.');
+                                    onDone();
+                                }
+                            }, 200);
+                            return { ok: true };
                         }
+                    });
+                },
+                _modalState: null,
+                _modalBound: false,
+                _bindModalInputs: () => {
+                    if (app.twofa._modalBound) return;
+                    app.twofa._modalBound = true;
+                    const inputs = Array.from(document.querySelectorAll('#twofa-digits-wrap .twofa-digit'));
+                    inputs.forEach((inp, idx) => {
+                        inp.addEventListener('input', () => {
+                            const digits = inp.value.replace(/\D/g, '');
+                            if (digits.length > 1) {
+                                digits.slice(0, 6).split('').forEach((d, i) => {
+                                    if (inputs[i]) inputs[i].value = d;
+                                });
+                                const nextIdx = Math.min(5, digits.length);
+                                inputs[nextIdx]?.focus();
+                            } else {
+                                inp.value = digits;
+                                if (digits && idx < 5) inputs[idx + 1]?.focus();
+                            }
+                            if (inputs.every(el => /^\d$/.test(el.value))) {
+                                app.twofa.submitModal();
+                            }
+                        });
+                        inp.addEventListener('keydown', (e) => {
+                            if (e.key === 'Backspace' && !inp.value && idx > 0) {
+                                inputs[idx - 1].value = '';
+                                inputs[idx - 1].focus();
+                            } else if (e.key === 'ArrowLeft' && idx > 0) {
+                                inputs[idx - 1].focus();
+                            } else if (e.key === 'ArrowRight' && idx < 5) {
+                                inputs[idx + 1].focus();
+                            } else if (e.key === 'Enter') {
+                                app.twofa.submitModal();
+                            }
+                        });
+                        inp.addEventListener('paste', (e) => {
+                            e.preventDefault();
+                            const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+                            const digits = pasted.replace(/\D/g, '').slice(0, 6);
+                            if (!digits) return;
+                            digits.split('').forEach((d, i) => {
+                                if (inputs[i]) inputs[i].value = d;
+                            });
+                            inputs[Math.min(5, digits.length - 1)]?.focus();
+                            if (digits.length === 6) app.twofa.submitModal();
+                        });
+                    });
+                    const backupInp = document.getElementById('twofa-backup-input');
+                    if (backupInp) {
+                        backupInp.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter') app.twofa.submitModal();
+                        });
+                    }
+                },
+                openModal: (opts = {}) => {
+                    app.twofa._bindModalInputs();
+                    const modal = document.getElementById('twofa-modal');
+                    const content = document.getElementById('twofa-content');
+                    const titleEl = document.getElementById('twofa-modal-title');
+                    const descEl = document.getElementById('twofa-modal-desc');
+                    const errEl = document.getElementById('twofa-modal-error');
+                    const digitsWrap = document.getElementById('twofa-digits-wrap');
+                    const backupWrap = document.getElementById('twofa-backup-wrap');
+                    const backupToggle = document.getElementById('twofa-toggle-backup-btn');
+                    const altBtn = document.getElementById('twofa-alt-action-btn');
+                    const submitBtn = document.getElementById('twofa-submit-btn');
+                    if (!modal) return;
+
+                    app.twofa._modalState = {
+                        onSubmit: opts.onSubmit,
+                        onCancel: opts.onCancel,
+                        allowBackup: !!opts.allowBackup,
+                        useBackup: false,
+                        submitting: false
                     };
-                    if (Array.isArray(res.backup_codes) && res.backup_codes.length > 0) {
-                        app.twofa._showBackupCodesModal(res.backup_codes, 'Đã bật 2FA', onDone);
+                    if (titleEl) titleEl.innerText = opts.title || 'Xác thực 2 bước';
+                    if (descEl) descEl.innerText = opts.desc || 'Nhập mã 6 số từ ứng dụng xác thực.';
+                    if (errEl) { errEl.innerText = ''; errEl.classList.add('hidden'); }
+                    if (digitsWrap) digitsWrap.classList.remove('hidden');
+                    if (backupWrap) backupWrap.classList.add('hidden');
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = opts.btnOkText || 'Xác nhận'; }
+
+                    document.querySelectorAll('#twofa-digits-wrap .twofa-digit').forEach(el => { el.value = ''; });
+                    const backupInp = document.getElementById('twofa-backup-input');
+                    if (backupInp) backupInp.value = '';
+
+                    if (backupToggle) {
+                        backupToggle.innerText = 'Dùng mã dự phòng';
+                        backupToggle.classList.toggle('hidden', !opts.allowBackup);
+                    }
+                    if (altBtn) {
+                        if (opts.altLabel && typeof opts.onAlt === 'function') {
+                            altBtn.innerText = opts.altLabel;
+                            altBtn.onclick = () => opts.onAlt();
+                            altBtn.classList.remove('hidden');
+                        } else {
+                            altBtn.classList.add('hidden');
+                            altBtn.onclick = null;
+                        }
+                    }
+
+                    modal.classList.remove('hidden');
+                    if (content) {
+                        content.classList.remove('modal-content-leave');
+                        content.classList.add('modal-content-enter');
+                    }
+                    app.ui.lockScroll();
+                    setTimeout(() => {
+                        document.querySelector('#twofa-digits-wrap .twofa-digit')?.focus();
+                    }, 120);
+                },
+                toggleBackupInput: () => {
+                    const st = app.twofa._modalState;
+                    if (!st || !st.allowBackup) return;
+                    st.useBackup = !st.useBackup;
+                    const digitsWrap = document.getElementById('twofa-digits-wrap');
+                    const backupWrap = document.getElementById('twofa-backup-wrap');
+                    const backupToggle = document.getElementById('twofa-toggle-backup-btn');
+                    const errEl = document.getElementById('twofa-modal-error');
+                    if (errEl) { errEl.innerText = ''; errEl.classList.add('hidden'); }
+                    if (st.useBackup) {
+                        digitsWrap?.classList.add('hidden');
+                        backupWrap?.classList.remove('hidden');
+                        if (backupToggle) backupToggle.innerText = 'Quay lại mã 6 số';
+                        setTimeout(() => document.getElementById('twofa-backup-input')?.focus(), 50);
                     } else {
-                        app.toast && app.toast.show('success', 'Thành công', 'Đã bật 2FA.');
-                        onDone();
+                        backupWrap?.classList.add('hidden');
+                        digitsWrap?.classList.remove('hidden');
+                        if (backupToggle) backupToggle.innerText = 'Dùng mã dự phòng';
+                        setTimeout(() => document.querySelector('#twofa-digits-wrap .twofa-digit')?.focus(), 50);
+                    }
+                },
+                closeModal: (wasSuccess = false) => {
+                    const modal = document.getElementById('twofa-modal');
+                    const content = document.getElementById('twofa-content');
+                    const st = app.twofa._modalState;
+                    app.twofa._modalState = null;
+                    if (content) {
+                        content.classList.remove('modal-content-enter');
+                        content.classList.add('modal-content-leave');
+                    }
+                    setTimeout(() => {
+                        modal?.classList.add('hidden');
+                        content?.classList.remove('modal-content-leave');
+                        app.ui.unlockScroll();
+                        if (!wasSuccess && st && typeof st.onCancel === 'function') st.onCancel();
+                    }, 160);
+                },
+                submitModal: async () => {
+                    const st = app.twofa._modalState;
+                    if (!st || st.submitting) return;
+                    const errEl = document.getElementById('twofa-modal-error');
+                    const submitBtn = document.getElementById('twofa-submit-btn');
+                    let code = '';
+                    if (st.useBackup) {
+                        code = (document.getElementById('twofa-backup-input')?.value || '').trim().toUpperCase();
+                        if (!code) {
+                            if (errEl) { errEl.innerText = 'Vui lòng nhập mã dự phòng.'; errEl.classList.remove('hidden'); }
+                            return;
+                        }
+                    } else {
+                        const inputs = Array.from(document.querySelectorAll('#twofa-digits-wrap .twofa-digit'));
+                        code = inputs.map(i => i.value.trim()).join('');
+                        if (!/^\d{6}$/.test(code)) {
+                            if (errEl) { errEl.innerText = 'Vui lòng nhập đủ 6 chữ số.'; errEl.classList.remove('hidden'); }
+                            return;
+                        }
+                    }
+                    st.submitting = true;
+                    const origText = submitBtn ? submitBtn.innerText : 'Xác nhận';
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
+                    }
+                    if (errEl) { errEl.innerText = ''; errEl.classList.add('hidden'); }
+                    try {
+                        const result = typeof st.onSubmit === 'function' ? await st.onSubmit(code) : { ok: true };
+                        if (result && result.ok) {
+                            app.twofa.closeModal(true);
+                        } else {
+                            st.submitting = false;
+                            if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = origText; }
+                            if (errEl) { errEl.innerText = result?.error || 'Mã xác thực không đúng.'; errEl.classList.remove('hidden'); }
+                            if (!st.useBackup) {
+                                const inputs = Array.from(document.querySelectorAll('#twofa-digits-wrap .twofa-digit'));
+                                inputs.forEach(i => { i.value = ''; });
+                                inputs[0]?.focus();
+                            }
+                        }
+                    } catch (e) {
+                        st.submitting = false;
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = origText; }
+                        if (errEl) { errEl.innerText = e?.message || 'Đã xảy ra lỗi.'; errEl.classList.remove('hidden'); }
                     }
                 },
                 rotateBackupCodes: () => {
-                    app.ui.showPrompt(
-                        'Nhập mã OTP 6 số để tạo lại bộ mã dự phòng mới:',
-                        '',
-                        async (code) => {
-                            if (!code || !code.trim()) return;
-                            const res = await app.twofa._api({ action: 'rotate_backup', code: code.trim() });
-                            if (!res || !res.success) {
-                                return app.ui.showAlert(res?.error || 'Không thể tạo lại mã dự phòng.');
-                            }
-                            app.twofa._showBackupCodesModal(res.backup_codes || [], 'Mã dự phòng mới', () => {
-                                app.twofa.loadSettingsUI();
-                            });
-                        },
-                        { title: 'Tạo lại mã dự phòng', placeholder: '000000' }
-                    );
+                    app.twofa.openModal({
+                        title: 'Tạo lại mã dự phòng',
+                        desc: 'Nhập mã 6 số từ ứng dụng xác thực.',
+                        allowBackup: false,
+                        onSubmit: async (code) => {
+                            const res = await app.twofa._api({ action: 'rotate_backup', code });
+                            if (!res || !res.success) return { ok: false, error: res?.error || 'Mã xác thực không đúng.' };
+                            setTimeout(() => {
+                                app.twofa._showBackupCodesModal(res.backup_codes || [], 'Mã dự phòng mới', () => {
+                                    app.twofa.loadSettingsUI();
+                                });
+                            }, 200);
+                            return { ok: true };
+                        }
+                    });
                 },
                 disable: () => {
-                    app.ui.showPrompt(
-                        'Nhập mã OTP 6 số hoặc mã dự phòng để xóa 2FA:',
-                        '',
-                        async (code) => {
-                            if (!code || !code.trim()) return;
-                            const res = await app.twofa._api({ action: 'disable', code: code.trim() });
-                            if (!res || !res.success) {
-                                return app.ui.showAlert(res?.error || 'Không thể xóa 2FA.');
-                            }
+                    app.twofa.openModal({
+                        title: 'Xóa xác thực 2 bước',
+                        desc: 'Nhập mã 6 số từ ứng dụng xác thực để xóa 2FA.',
+                        allowBackup: true,
+                        altLabel: 'Mất thiết bị 2FA? Gửi mã qua email',
+                        onAlt: () => app.twofa.disableViaEmail(),
+                        onSubmit: async (code) => {
+                            const res = await app.twofa._api({ action: 'disable', code });
+                            if (!res || !res.success) return { ok: false, error: res?.error || 'Mã xác thực không đúng.' };
                             if (app.user) app.twofa.clearStoredToken(app.user.id);
                             app.toast && app.toast.show('success', 'Thành công', 'Đã xóa 2FA.');
                             app.twofa.loadSettingsUI();
-                        },
-                        { title: 'Xóa xác thực 2 bước', placeholder: '000000' }
-                    );
+                            return { ok: true };
+                        }
+                    });
+                },
+                disableViaEmail: async () => {
+                    const errEl = document.getElementById('twofa-modal-error');
+                    const altBtn = document.getElementById('twofa-alt-action-btn');
+                    if (altBtn) { altBtn.disabled = true; altBtn.innerText = 'Đang gửi mã qua email...'; }
+                    const reqRes = await app.twofa._api({ action: 'request_disable_email' });
+                    if (!reqRes || !reqRes.success) {
+                        if (altBtn) { altBtn.disabled = false; altBtn.innerText = 'Mất thiết bị 2FA? Gửi mã qua email'; }
+                        if (errEl) { errEl.innerText = reqRes?.error || 'Không thể gửi mã qua email.'; errEl.classList.remove('hidden'); }
+                        return;
+                    }
+                    app.twofa.openModal({
+                        title: 'Xóa 2FA qua Email',
+                        desc: `Nhập mã 6 số vừa gửi tới ${reqRes.email || 'email của bạn'}.`,
+                        allowBackup: false,
+                        onSubmit: async (code) => {
+                            const res = await app.twofa._api({ action: 'confirm_disable_email', code });
+                            if (!res || !res.success) return { ok: false, error: res?.error || 'Mã email không đúng.' };
+                            if (app.user) app.twofa.clearStoredToken(app.user.id);
+                            app.toast && app.toast.show('success', 'Thành công', 'Đã xóa 2FA.');
+                            app.twofa.loadSettingsUI();
+                            return { ok: true };
+                        }
+                    });
+                },
+                trustEmailLogin: async (userId) => {
+                    try {
+                        const res = await app.twofa._api({ action: 'trust_email_login' });
+                        if (res && res.success && res.verify_token) {
+                            app.twofa.setStoredToken(userId, res.verify_token);
+                        }
+                    } catch {}
                 },
                 promptVerifyCode: (userId) => {
                     return new Promise((resolve) => {
-                        const ask = (errPrefix = '') => {
-                            const msg = errPrefix
-                                ? `${errPrefix}\nNhập mã xác thực 6 số (hoặc mã dự phòng):`
-                                : 'Tài khoản này đã bật 2FA. Nhập mã 6 số từ ứng dụng xác thực (hoặc mã dự phòng):';
-                            app.ui.showPrompt(
-                                msg,
-                                '',
-                                async (val) => {
-                                    const code = (val || '').trim();
-                                    if (!code) {
-                                        ask('Vui lòng nhập mã xác thực.');
-                                        return;
-                                    }
-                                    const res = await app.twofa._api({ action: 'verify', code });
-                                    if (res && res.success && res.verify_token) {
-                                        app.twofa.setStoredToken(userId, res.verify_token);
-                                        resolve(true);
-                                    } else {
-                                        ask(res?.error || 'Mã xác thực không đúng.');
-                                    }
-                                },
-                                {
-                                    title: 'Xác thực 2 bước (2FA)',
-                                    placeholder: '000000',
-                                    onCancel: async () => {
-                                        app.twofa.clearStoredToken(userId);
-                                        try { await window.sb.auth.signOut(); } catch {}
-                                        try { sessionStorage.removeItem('VNBA_SESS_AUTH'); } catch {}
-                                        await app.setUser(null);
-                                        resolve(false);
-                                    }
+                        app.twofa.openModal({
+                            title: 'Xác thực 2 bước',
+                            desc: 'Nhập mã 6 số từ ứng dụng xác thực.',
+                            allowBackup: true,
+                            onSubmit: async (code) => {
+                                const res = await app.twofa._api({ action: 'verify', code });
+                                if (res && res.success && res.verify_token) {
+                                    app.twofa.setStoredToken(userId, res.verify_token);
+                                    resolve(true);
+                                    return { ok: true };
                                 }
-                            );
-                        };
-                        ask();
+                                return { ok: false, error: res?.error || 'Mã xác thực không đúng.' };
+                            },
+                            onCancel: async () => {
+                                app.twofa.clearStoredToken(userId);
+                                try { await window.sb.auth.signOut(); } catch {}
+                                try { sessionStorage.removeItem('VNBA_SESS_AUTH'); } catch {}
+                                await app.setUser(null);
+                                resolve(false);
+                            }
+                        });
                     });
                 },
                 verifyAfterLogin: async (userId) => {

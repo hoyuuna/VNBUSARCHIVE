@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '9a347ffa9bfd';
+        window.__VNBA_BUILD_HASH__ = '8aeb97f3667f';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798629975183" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798630319219" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,7 +2021,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798629975183" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798630319219" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -2786,6 +2786,43 @@ html.theme-dark .ct-icon {
             </div>
         </div>
 
+
+        <!-- POPUP NHẬP MÃ 2FA (6 Ô VUÔNG) -->
+        <div id="twofa-modal" class="hidden fixed inset-0 z-[6000] flex items-center justify-center p-4 backdrop-blur-md">
+            <div id="twofa-content" class="bg-card rounded-2xl max-w-sm w-full border border-border overflow-hidden shadow-2xl transform transition-colors">
+                <div class="p-5 text-center pb-2">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full border border-border mb-4 bg-muted">
+                        <i class="fa-solid fa-shield-halved text-xl text-foreground"></i>
+                    </div>
+                    <h3 id="twofa-modal-title" class="text-lg font-bold text-foreground mb-1">Xác thực 2 bước</h3>
+                    <p id="twofa-modal-desc" class="text-xs text-muted-foreground mb-4 leading-relaxed">Nhập mã 6 số từ ứng dụng xác thực.</p>
+
+                    <div id="twofa-digits-wrap" class="flex items-center justify-center gap-1.5 sm:gap-2 mb-2">
+                        <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" class="twofa-digit w-11 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl font-bold rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-ring transition-colors" data-idx="0">
+                        <input type="text" inputmode="numeric" maxlength="1" class="twofa-digit w-11 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl font-bold rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-ring transition-colors" data-idx="1">
+                        <input type="text" inputmode="numeric" maxlength="1" class="twofa-digit w-11 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl font-bold rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-ring transition-colors" data-idx="2">
+                        <input type="text" inputmode="numeric" maxlength="1" class="twofa-digit w-11 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl font-bold rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-ring transition-colors" data-idx="3">
+                        <input type="text" inputmode="numeric" maxlength="1" class="twofa-digit w-11 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl font-bold rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-ring transition-colors" data-idx="4">
+                        <input type="text" inputmode="numeric" maxlength="1" class="twofa-digit w-11 h-12 sm:w-12 sm:h-14 text-center font-mono text-xl font-bold rounded-md border border-border bg-background text-foreground focus:outline-none focus:border-ring transition-colors" data-idx="5">
+                    </div>
+
+                    <div id="twofa-backup-wrap" class="hidden mb-2">
+                        <input type="text" id="twofa-backup-input" maxlength="16" placeholder="XXXX-XXXX" class="w-full border border-border bg-background text-foreground p-2.5 text-sm font-mono font-bold tracking-widest text-center uppercase rounded-md focus:outline-none focus:border-ring">
+                    </div>
+
+                    <p id="twofa-modal-error" class="hidden text-xs font-medium text-red-600 mt-2"></p>
+
+                    <div class="mt-3 flex flex-col items-center gap-1.5">
+                        <button type="button" id="twofa-toggle-backup-btn" onclick="app.twofa.toggleBackupInput()" class="hidden text-xs font-medium text-muted-foreground hover:text-foreground underline transition-colors">Dùng mã dự phòng</button>
+                        <button type="button" id="twofa-alt-action-btn" class="hidden text-xs font-medium text-muted-foreground hover:text-foreground underline transition-colors"></button>
+                    </div>
+                </div>
+                <div class="bg-card px-5 pb-5 pt-3 flex gap-1">
+                    <button type="button" id="twofa-cancel-btn" onclick="app.twofa.closeModal(false)" class="flex-1 bg-card border border-border text-foreground hover:bg-accent px-4 py-2.5 rounded-md text-xs font-medium transition-colors">Hủy</button>
+                    <button type="button" id="twofa-submit-btn" onclick="app.twofa.submitModal()" class="flex-1 bg-black text-white px-4 py-2.5 rounded-md text-xs font-medium transition-colors">Xác nhận</button>
+                </div>
+            </div>
+        </div>
 
         <div id="upload-progress-modal"
             class="hidden fixed inset-0 z-[5000] flex items-center justify-center p-4 backdrop-blur-md">
@@ -3956,6 +3993,7 @@ html.theme-dark .ct-icon {
                                     <span id="set-2fa-status-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded border"></span>
                                 </div>
                                 <p class="text-xs text-muted-foreground leading-relaxed">Bảo vệ tài khoản bằng mã OTP 6 số.</p>
+                                <p class="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">Lưu ý: Nếu mất cả email và thiết bị 2FA, VNBUSARCHIVE không thể khôi phục tài khoản.</p>
                                 <div id="set-2fa-admin-notice" class="hidden mt-3 p-2.5 rounded-md border text-xs font-medium flex items-center gap-2" style="background-color: var(--tone-amber-soft); border-color: var(--tone-amber-border); color: var(--tone-amber-text);">
                                     <i class="fa-solid fa-shield-halved shrink-0"></i>
                                     <span>Bắt buộc bật 2FA đối với tài khoản quản trị.</span>
@@ -9045,7 +9083,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.504d72703fcb.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.f431fb50c0bf.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

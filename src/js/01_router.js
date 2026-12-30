@@ -87,9 +87,16 @@ Object.assign(window.app, {
                 }
 
                 await app.setUser(session ? session.user : null);
-                if (session && session.user && app.twofa && app.twofa.ensureSessionVerified) {
-                    const tfaOk = await app.twofa.ensureSessionVerified(session.user.id);
-                    if (!tfaOk) return;
+                if (session && session.user && app.twofa) {
+                    const _initH = window.INITIAL_HASH || window.location.hash || '';
+                    const _initS = window.INITIAL_SEARCH || window.location.search || '';
+                    const _isEmailLinkLogin = _initH.includes('type=magiclink') || _initH.includes('type=recovery') || _initS.includes('type=magiclink') || _initS.includes('type=recovery');
+                    if (_isEmailLinkLogin && app.twofa.trustEmailLogin) {
+                        await app.twofa.trustEmailLogin(session.user.id);
+                    } else if (app.twofa.ensureSessionVerified) {
+                        const tfaOk = await app.twofa.ensureSessionVerified(session.user.id);
+                        if (!tfaOk) return;
+                    }
                 }
                 if (app.customToasts && app.customToasts.show) app.customToasts.show();
                 window.sb.auth.onAuthStateChange(async (event, session) => {

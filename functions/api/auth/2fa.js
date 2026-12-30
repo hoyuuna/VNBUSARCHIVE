@@ -152,7 +152,7 @@ export async function onRequest(context) {
 
         const { data: row } = await sbAdmin
             .from('user_2fa')
-            .select('user_id, secret, enabled, backup_codes, verified_at')
+            .select('user_id, secret, enabled, backup_codes, verified_at, email_disable_code, email_disable_sent_at')
             .eq('user_id', user.id)
             .maybeSingle();
 
@@ -234,6 +234,107 @@ export async function onRequest(context) {
             }
             const verifyToken = await sign2faSessionToken(user.id, env);
             return jsonRes({ success: true, verify_token: verifyToken, used_backup: usedBackup }, 200);
+        }
+
+        if (action === 'trust_email_login') {
+            const verifyToken = await sign2faSessionToken(user.id, env);
+            return jsonRes({ success: true, verify_token: verifyToken }, 200);
+        }
+
+        if (action === 'request_disable_email') {
+            if (!row || !row.enabled) {
+                return jsonRes({ success: false, error: 'Xác thực 2 bước chưa được bật.' }, 400);
+            }
+            if (!user.email) {
+                return jsonRes({ success: false, error: 'Tài khoản không có email.' }, 400);
+            }
+            if (row.email_disable_sent_at) {
+                const elapsed = Date.now() - new Date(row.email_disable_sent_at).getTime();
+                if (elapsed < 60000) {
+                    return jsonRes({ success: false, error: 'Vui lòng chờ 60 giây trước khi gửi lại mã.' }, 429);
+                }
+            }
+            if (!env.RESEND_API_KEY) {
+                return jsonRes({ success: false, error: 'Hệ thống gửi email chưa được cấu hình.' }, 500);
+            }
+            const randNum = new Uint32Array(1);
+            crypto.getRandomValues(randNum);
+            const emailCode = String(randNum[0] % 1000000).padStart(6, '0');
+            const codeHash = await sha256Hex(emailCode);
+
+            const { error: updErr } = await sbAdmin
+                .from('user_2fa')
+                .update({ email_disable_code: codeHash, email_disable_sent_at: new Date().toISOString() })
+                .eq('user_id', user.id);
+            if (updErr) throw updErr;
+
+            const emailRes = await fetch('https://api.resend.com/emails', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    from: env.RESEND_FROM_EMAIL || 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
+                    to: [user.email],
+                    subject: 'Mã xác nhận xóa 2FA - VNBUSARCHIVE',
+                    html: `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px;border:1px solid #e4e4e7;border-radius:12px;"><h2 style="margin:0 0 8px;font-size:18px;color:#09090b;">Xác nhận xóa 2FA</h2><p style="margin:0 0 16px;font-size:14px;color:#71717a;">Nhập mã 6 số dưới đây để tắt xác thực 2 bước (hiệu lực 15 phút):</p><div style="font-family:monospace;font-size:28px;font-weight:700;letter-spacing:6px;text-align:center;padding:14px;background:#f4f4f5;border-radius:8px;color:#09090b;">${emailCode}</div><p style="margin:16px 0 0;font-size:12px;color:#71717a;">Nếu bạn không yêu cầu thao tác này, hãy bỏ qua email và đổi mật khẩu ngay.</p></div>`
+                })
+            });
+            if (!emailRes.ok) {
+                return jsonRes({ success: false, error: 'Không thể gửi email xác nhận.' }, 502);
+            }
+            return jsonRes({ success: true, email: user.email }, 200);
+        }
+
+        if (action === 'confirm_disable_email') {
+            if (!row || !row.enabled || !row.email_disable_code || !row.email_disable_sent_at) {
+                return jsonRes({ success: false, error: 'Chưa có yêu cầu xóa 2FA qua email.' }, 400);
+            }
+            const ageMs = Date.now() - new Date(row.email_disable_sent_at).getTime();
+            if (ageMs > 15 * 60 * 1000) {
+                return jsonRes({ success: false, error: 'Mã email đã hết hạn. Vui lòng gửi lại mã mới.' }, 400);
+            }
+            const code = String(body.code || '').replace(/\s+/g, '');
+            if (!/^\d{6}$/.test(code)) {
+                return jsonRes({ success: false, error: 'Mã xác nhận phải gồm 6 chữ số.' }, 400);
+            }
+            const hashed = await sha256Hex(code);
+            if (!constantTimeEqual(row.email_disable_code, hashed)) {
+                return jsonRes({ success: false, error: 'Mã xác nhận email không đúng.' }, 400);
+            }
+            await sbAdmin.from('user_2fa').delete().eq('user_id', user.id);
+            return jsonRes({ success: true }, 200);
+        }
+
+        if (action === 'change_password') {
+            if (!row || !row.enabled || !row.secret) {
+                return jsonRes({ success: false, error: 'Tài khoản chưa bật 2FA.' }, 400);
+            }
+            const newPass = typeof body.new_password === 'string' ? body.new_password : '';
+            if (newPass.length < 8 || newPass.length > 128) {
+                return jsonRes({ success: false, error: 'Mật khẩu mới phải từ 8 đến 128 ký tự.' }, 400);
+            }
+            const rawCode = String(body.code || '').trim().toUpperCase();
+            let valid = await verifyTotp(row.secret, rawCode);
+            if (!valid && Array.isArray(row.backup_codes) && row.backup_codes.length > 0) {
+                const hashed = await sha256Hex(rawCode);
+                const idx = row.backup_codes.findIndex(h => typeof h === 'string' && constantTimeEqual(h, hashed));
+                if (idx !== -1) {
+                    valid = true;
+                    const remaining = row.backup_codes.filter((_, i) => i !== idx);
+                    await sbAdmin.from('user_2fa').update({ backup_codes: remaining }).eq('user_id', user.id);
+                }
+            }
+            if (!valid) {
+                return jsonRes({ success: false, error: 'Mã 2FA không đúng hoặc đã hết hạn.' }, 400);
+            }
+            const { error: pwErr } = await sbAdmin.rpc('rpc_update_password_with_hash', {
+                p_id: user.id,
+                p_password: newPass
+            });
+            if (pwErr) throw pwErr;
+            return jsonRes({ success: true }, 200);
         }
 
         if (action === 'rotate_backup') {
