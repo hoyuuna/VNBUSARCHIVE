@@ -67,22 +67,79 @@ Object.assign(window.app, {
                 revealUUID: () => {},
                 submitForm: async (e) => {
                     e.preventDefault();
-                    const formData = new FormData(e.target);
+                    const emailInputEl = document.getElementById('auth-email');
+                    const passwordInputEl = document.getElementById('auth-password');
+                    const email = emailInputEl ? emailInputEl.value.trim() : '';
+                    const password = passwordInputEl ? passwordInputEl.value : '';
+                    const msgEl = document.getElementById('auth-msg');
+                    const btn = document.getElementById('auth-submit-btn');
+                    const originalHTML = btn ? btn.innerHTML : '';
+                    if (msgEl) msgEl.innerText = "";
+
+                    // Validate form inputs BEFORE opening CAPTCHA so invalid submissions never open CAPTCHA
+                    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (app.auth.mode === 'login') {
+                        if (!email) {
+                            if (msgEl) msgEl.innerText = "Vui lòng nhập email hoặc tên hiển thị.";
+                            return;
+                        }
+                        if (!password) {
+                            if (msgEl) msgEl.innerText = "Vui lòng nhập mật khẩu.";
+                            return;
+                        }
+                    } else if (app.auth.mode === 'register') {
+                        const username = (document.getElementById('auth-username')?.value || '').trim();
+                        if (!username) {
+                            if (msgEl) msgEl.innerText = "Vui lòng nhập tên hiển thị.";
+                            return;
+                        }
+                        if (!app.utils.isValidUsername(username)) {
+                            if (msgEl) msgEl.innerText = "Tên hiển thị từ 3 đến 20 ký tự, chỉ gồm chữ cái, số và dấu cách.";
+                            return;
+                        }
+                        const lowerName = username.toLowerCase();
+                        if (lowerName === 'người dùng bị cấm' || lowerName === 'nguoi dung bi cam' || lowerName.includes('bị cấm') || lowerName.includes('bi cam')) {
+                            if (msgEl) msgEl.innerText = "Tên hiển thị này thuộc danh sách hạn chế. Vui lòng chọn tên khác.";
+                            return;
+                        }
+                        if (!email || !emailRe.test(email)) {
+                            if (msgEl) msgEl.innerText = "Địa chỉ email không hợp lệ.";
+                            return;
+                        }
+                        if (!password || password.length < 8 || password.length > 128) {
+                            if (msgEl) msgEl.innerText = "Mật khẩu phải từ 8 đến 128 ký tự.";
+                            return;
+                        }
+                        const agreeCheckbox = document.getElementById('auth-agree-terms');
+                        if (agreeCheckbox && !agreeCheckbox.checked) {
+                            if (msgEl) msgEl.innerText = "Vui lòng đồng ý với Chính sách VNBUSARCHIVE trước khi đăng ký.";
+                            return;
+                        }
+                    } else if (app.auth.mode === 'forgot') {
+                        if (!email || !emailRe.test(email)) {
+                            if (msgEl) msgEl.innerText = "Vui lòng nhập địa chỉ email hợp lệ.";
+                            return;
+                        }
+                    } else if (app.auth.mode === 'recovery') {
+                        const newPass = document.getElementById('auth-new-password')?.value || '';
+                        if (!newPass || newPass.length < 8 || newPass.length > 128) {
+                            if (msgEl) msgEl.innerText = "Mật khẩu mới phải từ 8 đến 128 ký tự.";
+                            return;
+                        }
+                    }
+
                     let captchaResponse;
                     try {
                         captchaResponse = await app.captcha.request();
                     } catch (err) {
-                        if (err.message === "CAPTCHA_CANCELLED") return;
+                        if (err && err.message === "CAPTCHA_CANCELLED") return;
                         return app.ui.showAlert("Lỗi xác thực Captcha.");
                     }
-                    const email = document.getElementById('auth-email').value.trim();
-                    const password = document.getElementById('auth-password').value;
-                    const msgEl = document.getElementById('auth-msg');
-                    const btn = document.getElementById('auth-submit-btn');
-                    const originalHTML = btn.innerHTML;
-                    msgEl.innerText = "";
-                    btn.disabled = true;
-                    btn.innerHTML = `<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...`;
+
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.innerHTML = `<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang xử lý...`;
+                    }
                     try {
                         if (app.auth.mode === 'login') {
                             const { data, error } = await window.sb.auth.signInWithPassword({ email, password, options: { captchaToken: captchaResponse } });
@@ -187,17 +244,19 @@ Object.assign(window.app, {
     });
 }
                     } catch (err) {
-                        let errorMsg = err.message;
-                        if (errorMsg === 'Invalid login credentials') errorMsg = 'Sai email hoặc mật khẩu.';
+                        let errorMsg = String(err?.message || err?.error || 'Đã xảy ra lỗi. Vui lòng thử lại.');
+                        if (errorMsg === 'Invalid login credentials') errorMsg = 'Sai email/tên hiển thị hoặc mật khẩu.';
                         if (errorMsg === 'User already registered') errorMsg = 'Email này đã được đăng ký.';
-                        if (errorMsg.includes('Password should be at least')) errorMsg = 'Mật khẩu phải từ 6 ký tự trở lên.';
-                        msgEl.innerText = errorMsg;
+                        if (errorMsg.includes('Password should be at least')) errorMsg = 'Mật khẩu phải từ 8 ký tự trở lên.';
+                        if (msgEl) msgEl.innerText = errorMsg;
                         if (window.turnstile) {
                             app.utils.resetTurnstile('#auth .cf-turnstile');
                         }
                     } finally {
-                        btn.disabled = false;
-                        btn.innerHTML = originalHTML;
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = originalHTML;
+                        }
                     }
                 },
                 check: () => {
@@ -370,11 +429,19 @@ changePassword: async () => {
                 },
                 updateAvatar: () => {
                     if (!app.user) return;
+                    const oldInput = document.getElementById('vnb-avatar-file-input');
+                    if (oldInput) oldInput.remove();
                     const fileInput = document.createElement('input');
+                    fileInput.id = 'vnb-avatar-file-input';
                     fileInput.type = 'file';
+                    fileInput.className = 'hidden';
                     fileInput.accept = 'image/jpeg, image/png, image/webp, image/heic, image/heif, .heic, .heif';
+                    document.body.appendChild(fileInput);
+                    const cleanup = () => { setTimeout(() => fileInput.remove(), 100); };
+                    fileInput.addEventListener('cancel', cleanup);
                     fileInput.onchange = async (e) => {
-                        let file = e.target.files[0];
+                        let file = e.target.files && e.target.files[0];
+                        cleanup();
                         if (!file) return;
                         const isHeic = /\.(heic|heif)$/i.test(file.name) || file.type === 'image/heic' || file.type === 'image/heif';
                         if (isHeic) {
@@ -401,19 +468,21 @@ changePassword: async () => {
                     }
                     let captchaResponse;
                     try { captchaResponse = await app.captcha.request(); } catch (err) {
-                        if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha.");
-                        if (updateAvatarBtn) { updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên từ máy'; updateAvatarBtn.disabled = false; updateAvatarBtn.classList.remove('opacity-50', 'cursor-not-allowed'); }
+                        if (err && err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha.");
+                        if (updateAvatarBtn) { updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên'; updateAvatarBtn.disabled = false; updateAvatarBtn.classList.remove('opacity-50', 'cursor-not-allowed'); }
                         return;
                     }
                     try {
+                        const mime = (blob && blob.type) ? blob.type.toLowerCase() : 'image/webp';
+                        const ext = mime === 'image/png' ? 'png' : (mime === 'image/jpeg' || mime === 'image/jpg' ? 'jpg' : 'webp');
                         const avatarData = new FormData();
-                        avatarData.append('file', blob);
+                        avatarData.append('file', blob, `avatar_${Date.now()}.${ext}`);
                         avatarData.append('userId', app.user.id);
                         avatarData.append('isAvatar', 'true');
                         avatarData.append('captchaToken', captchaResponse);
-                        avatarData.append('fileExtension', app.utils.getTargetExtension());
-                        const { data: { session } } = await window.sb.auth.getSession();
-                        const token = session?.access_token;
+                        avatarData.append('fileExtension', ext);
+                        const token = (app.utils && app.utils.getValidToken) ? await app.utils.getValidToken(false) : (await window.sb.auth.getSession()).data?.session?.access_token;
+                        if (!token) throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
                         const res = await fetch('/api/upload', {
                             method: 'POST',
                             headers: {
@@ -421,8 +490,8 @@ changePassword: async () => {
                             },
                             body: avatarData
                         });
-                        const data = await res.json();
-                        if (data.success) {
+                        const data = await res.json().catch(() => ({ success: false, error: `Lỗi máy chủ (HTTP ${res.status})` }));
+                        if (res.ok && data.success) {
                             if (data.url) {
                                 try {
                                     await app.utils.verifyImageLoaded(data.url, 3);
@@ -432,7 +501,7 @@ changePassword: async () => {
                             }
                             app.user.user_metadata = app.user.user_metadata || {};
                             app.user.user_metadata.avatar_url = data.url;
-                            window.sb.auth.updateUser({ data: { avatar_url: data.url } }).catch(() => {});
+                            app.lastLoadedUsername = null;
                             const proxiedUrl = app.utils.getProxiedUrl(data.url, 'avatar.jpg', 'avatar');
                             const avatarImg = document.getElementById('acc-avatar-img');
                             const avatarIcon = document.getElementById('acc-avatar-icon');
@@ -449,17 +518,17 @@ changePassword: async () => {
                             const hIcon = document.getElementById('nav-user-icon-wrapper');
                             if (hIcon) hIcon.classList.add('hidden');
                             const setAvatarImg = document.getElementById('set-avatar-img');
-                            if(setAvatarImg) setAvatarImg.src = proxiedUrl;
+                            if (setAvatarImg) setAvatarImg.src = proxiedUrl;
                             app.toast.show('success', 'Thành công', 'Cập nhật ảnh đại diện thành công!');
                         } else {
                             throw new Error(data.error || 'Lỗi upload');
                         }
                     } catch (error) {
                         console.error('Avatar update error:', error);
-                        app.ui.showAlert('Cập nhật thất bại: ' + error.message);
+                        app.ui.showAlert('Cập nhật thất bại: ' + (error?.message || 'Không rõ lỗi'));
                     } finally {
                         if (updateAvatarBtn) {
-                            updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên từ máy';
+                            updateAvatarBtn.innerHTML = btnOriginalText || '<i class="fa-solid fa-upload mr-1"></i> Tải ảnh lên';
                             updateAvatarBtn.disabled = false;
                             updateAvatarBtn.classList.remove('opacity-50', 'cursor-not-allowed');
                         }

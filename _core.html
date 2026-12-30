@@ -3632,12 +3632,12 @@ html.theme-dark .ct-icon {
         </div>
     </div>
 
-    <!-- Email (Ẩn khi đang ở chế độ nhập mật khẩu mới) -->
+    <!-- Email / Tên hiển thị (Ẩn khi đang ở chế độ nhập mật khẩu mới) -->
     <div x-show="mode !== 'recovery'" x-cloak>
-        <label class="block text-sm font-medium text-foreground mb-1.5">Email</label>
+        <label class="block text-sm font-medium text-foreground mb-1.5" x-text="mode === 'login' ? 'Email hoặc tên hiển thị' : 'Email'">Email</label>
         <div class="relative">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground"><i class="fa-solid fa-envelope w-4 h-4 text-center"></i></span>
-            <input type="email" id="auth-email" placeholder="example@email.com" class="w-full border border-border pl-10 pr-4 py-3 rounded-md focus:outline-none transition-colors text-sm bg-background placeholder:text-muted-foreground">
+            <input :type="mode === 'login' ? 'text' : 'email'" id="auth-email" :placeholder="mode === 'login' ? 'example@email.com hoặc tên hiển thị' : 'example@email.com'" class="w-full border border-border pl-10 pr-4 py-3 rounded-md focus:outline-none transition-colors text-sm bg-background placeholder:text-muted-foreground">
         </div>
     </div>
 
@@ -3646,7 +3646,7 @@ html.theme-dark .ct-icon {
         <label class="block text-sm font-medium text-foreground mb-1.5">Mật khẩu</label>
         <div class="relative">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground"><i class="fa-solid fa-lock w-4 h-4 text-center"></i></span>
-            <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••••" class="w-full border border-border pl-10 pr-4 py-3 rounded-md focus:outline-none transition-colors text-sm bg-background placeholder:text-muted-foreground">
+            <input type="password" id="auth-password" autocomplete="current-password" :placeholder="mode === 'register' ? 'Tối thiểu 8 ký tự' : '••••••••'" class="w-full border border-border pl-10 pr-4 py-3 rounded-md focus:outline-none transition-colors text-sm bg-background placeholder:text-muted-foreground">
         </div>
     </div>
 
@@ -3659,7 +3659,7 @@ html.theme-dark .ct-icon {
         <label class="block text-sm font-medium text-foreground mb-1.5">Mật khẩu mới</label>
         <div class="relative">
             <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground"><i class="fa-solid fa-lock w-4 h-4 text-center"></i></span>
-            <input type="password" id="auth-new-password" placeholder="Tối thiểu 6 ký tự" class="w-full border border-border pl-10 pr-4 py-3 rounded-md focus:outline-none transition-colors text-sm bg-background placeholder:text-muted-foreground">
+            <input type="password" id="auth-new-password" placeholder="Tối thiểu 8 ký tự" class="w-full border border-border pl-10 pr-4 py-3 rounded-md focus:outline-none transition-colors text-sm bg-background placeholder:text-muted-foreground">
         </div>
     </div>
 

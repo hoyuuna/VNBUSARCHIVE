@@ -4517,7 +4517,24 @@ Object.assign(window.app, {
                         reenableUI();
                     });
                 } else if (app.crop.mode === 'avatar') {
-                    app.utils.canvasToBlobUniversal(canvas, app.utils.getTargetMimeType(), 0.8).then(async (blob) => {
+                    // Downscale avatar to max 512x512 so high-res phone photos never exceed size limits or fail toBlob
+                    let exportCanvas = canvas;
+                    const maxAvatarDim = 512;
+                    if (canvas.width > maxAvatarDim || canvas.height > maxAvatarDim) {
+                        exportCanvas = document.createElement('canvas');
+                        exportCanvas.width = maxAvatarDim;
+                        exportCanvas.height = maxAvatarDim;
+                        const eCtx = exportCanvas.getContext('2d');
+                        eCtx.imageSmoothingEnabled = true;
+                        eCtx.imageSmoothingQuality = 'high';
+                        eCtx.drawImage(canvas, 0, 0, maxAvatarDim, maxAvatarDim);
+                    }
+                    app.utils.canvasToBlobUniversal(exportCanvas, app.utils.getTargetMimeType(), 0.85).then(async (blob) => {
+                        if (!blob || blob.size <= 0) {
+                            app.ui.showAlert('Không thể xử lý ảnh đại diện. Vui lòng thử lại.');
+                            reenableUI();
+                            return;
+                        }
                         if (blob.size > 3 * 1024 * 1024) {
                             app.ui.showAlert('Ảnh sau khi cắt vẫn quá lớn (>3MB)! Vui lòng chọn ảnh/vùng nhỏ hơn.');
                             reenableUI();
@@ -4526,6 +4543,9 @@ Object.assign(window.app, {
                         app.crop.close();
                         reenableUI();
                         app.auth.uploadAvatarBlob(blob);
+                    }).catch(() => {
+                        app.ui.showAlert('Không thể xuất ảnh đại diện. Vui lòng thử lại.');
+                        reenableUI();
                     });
                 }
             }, 50);
