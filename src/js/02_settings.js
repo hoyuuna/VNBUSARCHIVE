@@ -590,8 +590,8 @@ grid.innerHTML = tiers.map(tier => {
                 const btn = document.getElementById(`dev-tab-${t}`);
                 if (!btn) return;
                 btn.className = t === app.apiKeys._snippetLang
-                    ? 'px-2.5 py-1 text-[11px] font-semibold bg-black text-white rounded-md'
-                    : 'px-2.5 py-1 text-[11px] font-semibold border border-border bg-card text-foreground rounded-md';
+                    ? 'h-8 px-3 text-xs font-semibold bg-black text-white rounded-md'
+                    : 'h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md';
             });
         },
 
@@ -607,19 +607,27 @@ grid.innerHTML = tiers.map(tier => {
             const content = document.getElementById('apikey-create-content');
             const stepForm = document.getElementById('apikey-modal-step-form');
             const stepRes = document.getElementById('apikey-modal-step-result');
+            const titleEl = document.getElementById('apikey-modal-title');
             const nameInp = document.getElementById('apikey-modal-name');
             if (!modal) return;
+            if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-key text-muted-foreground shrink-0"></i><span class="truncate">Tạo API Key</span>';
             if (stepForm) stepForm.classList.remove('hidden');
             if (stepRes) stepRes.classList.add('hidden');
             if (nameInp) { nameInp.value = ''; setTimeout(() => nameInp.focus(), 80); }
-            modal.classList.remove('hidden');
             if (content) {
-                content.classList.remove('modal-content-leave');
-                void content.offsetWidth;
-                content.classList.add('modal-content-enter');
+                content.classList.remove('opacity-100', 'scale-100');
+                content.classList.add('opacity-0', 'scale-95');
             }
+            modal.classList.remove('hidden');
             if (app.ui && typeof app.ui.lockScroll === 'function') app.ui.lockScroll();
-            if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
+            if (content) {
+                void content.offsetWidth;
+                setTimeout(() => {
+                    content.classList.remove('opacity-0', 'scale-95');
+                    content.classList.add('opacity-100', 'scale-100');
+                    if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
+                }, 16);
+            }
         },
 
         closeCreateModal: () => {
@@ -627,14 +635,13 @@ grid.innerHTML = tiers.map(tier => {
             const content = document.getElementById('apikey-create-content');
             if (!modal) return;
             if (content) {
-                content.classList.remove('modal-content-enter');
-                content.classList.add('modal-content-leave');
+                content.classList.remove('opacity-100', 'scale-100');
+                content.classList.add('opacity-0', 'scale-95');
             }
             setTimeout(() => {
                 modal.classList.add('hidden');
-                if (content) content.classList.remove('modal-content-leave');
                 if (app.ui && typeof app.ui.unlockScroll === 'function') app.ui.unlockScroll();
-            }, 200);
+            }, 180);
         },
 
         submitCreate: async (btn) => {
@@ -662,6 +669,8 @@ grid.innerHTML = tiers.map(tier => {
                 const pgKey = document.getElementById('dev-pg-key');
                 if (pgKey && app.apiKeys._lastCreatedRawKey) pgKey.value = app.apiKeys._lastCreatedRawKey;
 
+                const titleEl = document.getElementById('apikey-modal-title');
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-check text-muted-foreground shrink-0"></i><span class="truncate">Đã tạo API Key</span>';
                 document.getElementById('apikey-modal-step-form')?.classList.add('hidden');
                 document.getElementById('apikey-modal-step-result')?.classList.remove('hidden');
                 if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
@@ -748,22 +757,26 @@ grid.innerHTML = tiers.map(tier => {
             }
 
             if (!silent) {
-                container.innerHTML = '<p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</p>';
+                container.innerHTML = `
+                    <div class="p-4 sm:p-5 space-y-2.5">
+                        <div class="h-4 w-48 rounded bg-muted animate-pulse"></div>
+                        <div class="h-3.5 w-72 max-w-full rounded bg-muted animate-pulse"></div>
+                    </div>`;
             }
 
             try {
                 const { data: { session } } = await window.sb.auth.getSession();
                 if (!session?.access_token) {
-                    if (dailyEl) dailyEl.textContent = '0 / 1.000';
+                    if (dailyEl) dailyEl.innerHTML = '0 <span class="text-xs font-sans font-normal text-muted-foreground">/ 1.000</span>';
                     if (barEl) barEl.style.width = '0%';
                     if (countEl) countEl.textContent = '0/1';
-                    if (quotaBadge) quotaBadge.textContent = '0/1';
+                    if (quotaBadge) { quotaBadge.textContent = '0/1'; quotaBadge.classList.remove('hidden'); }
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa đăng nhập';
                     if (createBtn) createBtn.classList.add('hidden');
                     container.innerHTML = `
-                        <div class="flex items-center justify-between gap-3 p-3.5 rounded-lg border border-border bg-muted/40">
-                            <p class="text-xs text-muted-foreground">Đăng nhập để tạo API Key.</p>
-                            <a href="/auth" class="h-8 px-3.5 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center shrink-0">Đăng nhập</a>
+                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-xs sm:text-sm text-muted-foreground">Đăng nhập để tạo và quản lý API Key.</p>
+                            <a href="/auth" class="h-9 px-4 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center shrink-0">Đăng nhập</a>
                         </div>
                     `;
                     return;
@@ -787,7 +800,7 @@ grid.innerHTML = tiers.map(tier => {
                 if (dailyEl) dailyEl.innerHTML = `${used.toLocaleString('vi-VN')} <span class="text-xs font-sans font-normal text-muted-foreground">/ ${limit.toLocaleString('vi-VN')}</span>`;
                 if (barEl) barEl.style.width = `${pct}%`;
                 if (countEl) countEl.textContent = quotaStr;
-                if (quotaBadge) quotaBadge.textContent = quotaStr;
+                if (quotaBadge) { quotaBadge.textContent = quotaStr; quotaBadge.classList.remove('hidden'); }
 
                 if (activeKey) {
                     if (createBtn) createBtn.classList.add('hidden');
@@ -799,7 +812,7 @@ grid.innerHTML = tiers.map(tier => {
                     const createdStr = activeKey.created_at ? new Date(activeKey.created_at).toLocaleDateString('vi-VN') : '-';
                     const lastStr = activeKey.last_used_at ? new Date(activeKey.last_used_at).toLocaleString('vi-VN') : 'Chưa dùng';
                     container.innerHTML = `
-                        <div class="history-table-wrapper overflow-x-auto">
+                        <div class="overflow-x-auto">
                             <table class="history-table w-full text-left text-xs">
                                 <thead>
                                     <tr>
@@ -812,11 +825,11 @@ grid.innerHTML = tiers.map(tier => {
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td class="py-3 px-4 font-semibold text-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.name || 'API Key')}</td>
-                                        <td class="py-3 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
-                                        <td class="py-3 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
-                                        <td class="py-3 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>
-                                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                                        <td class="py-3.5 px-4 font-semibold text-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.name || 'API Key')}</td>
+                                        <td class="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
+                                        <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
+                                        <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>
+                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                             <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>
                                         </td>
                                     </tr>
@@ -827,11 +840,19 @@ grid.innerHTML = tiers.map(tier => {
                 } else if (!json.email_verified) {
                     if (createBtn) createBtn.classList.add('hidden');
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa xác minh email';
-                    container.innerHTML = '<div class="bg-card border border-border rounded-xl p-5 shadow-sm"><p class="text-xs text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p></div>';
+                    container.innerHTML = '<div class="p-4 sm:p-5"><p class="text-xs sm:text-sm text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p></div>';
                 } else {
                     if (createBtn) createBtn.classList.remove('hidden');
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa tạo khóa';
-                    container.innerHTML = '<div class="bg-card border border-border rounded-xl p-5 shadow-sm"><p class="text-xs text-muted-foreground">Chưa có API Key.</p></div>';
+                    container.innerHTML = `
+                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-xs sm:text-sm text-muted-foreground">Chưa có API Key nào được tạo.</p>
+                            <button type="button" onclick="app.apiKeys.openCreateModal()" class="h-9 px-4 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                                <span>Tạo API Key</span>
+                            </button>
+                        </div>
+                    `;
                 }
             } catch (err) {
                 if (dailyEl) dailyEl.textContent = '-';
@@ -839,7 +860,7 @@ grid.innerHTML = tiers.map(tier => {
                 if (countEl) countEl.textContent = '-/1';
                 if (lastUsedEl) lastUsedEl.textContent = 'Lỗi tải dữ liệu';
                 if (createBtn) createBtn.classList.add('hidden');
-                container.innerHTML = `<div class="bg-card border border-border rounded-xl p-5 shadow-sm"><p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p></div>`;
+                container.innerHTML = `<div class="p-4 sm:p-5"><p class="text-xs sm:text-sm text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p></div>`;
             }
         },
 

@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '2c5a862b559e';
+        window.__VNBA_BUILD_HASH__ = '5ffb968628ed';
         window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.31bce25addf5.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
@@ -114,7 +114,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.2d3ac7ee97e0.css" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.8e0a0418035b.css" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798644594133');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798644892693');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -5742,187 +5742,199 @@ html.theme-dark .ct-icon {
 
             <!-- API DEVELOPER DASHBOARD (BETA: public_api_keys) -->
             <div id="developer-view" class="view-section">
-                <div class="max-w-4xl mx-auto pb-12">
+                <div class="max-w-4xl mx-auto pb-12 space-y-5">
                     <!-- Breadcrumb đồng bộ toàn web -->
-                    <div class="text-[11px] sm:text-xs text-muted-foreground mb-4 bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 w-max max-w-full">
+                    <div class="text-[11px] sm:text-xs text-muted-foreground bg-card px-3 py-2 border border-border rounded-md shadow-sm flex items-center gap-1.5 w-max max-w-full">
                         <span class="crumb-back cursor-pointer hover:text-foreground font-medium transition-colors truncate shrink min-w-0">Trang chủ</span>
                         <i class="fa-solid fa-chevron-right text-[8px] sm:text-[10px] shrink-0 text-muted-foreground"></i>
                         <span class="font-bold text-foreground truncate shrink min-w-0">API</span>
                     </div>
 
-                    <!-- Banner tối giản đồng bộ #help-list -->
-                    <div class="bg-card border border-border rounded-2xl p-6 md:p-8 mb-6 shadow-sm text-center flex flex-col items-center justify-center">
-                        <div class="w-14 h-14 bg-muted text-foreground border border-border rounded-full flex items-center justify-center text-2xl mx-auto mb-3.5">
-                            <i class="fa-solid fa-code"></i>
+                    <!-- Page Header tối giản, đồng bộ bố cục toàn web -->
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
+                        <div class="min-w-0">
+                            <h1 class="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">Public API v1</h1>
+                            <p class="text-xs sm:text-sm text-muted-foreground mt-1">API chỉ đọc tra cứu dữ liệu đã duyệt.</p>
                         </div>
-                        <h1 class="text-2xl md:text-3xl font-bold text-foreground mb-1.5 tracking-tight">Public API v1</h1>
-                        <p class="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mb-5">API chỉ đọc để tra cứu dữ liệu đã duyệt.</p>
-                        <div class="inline-flex items-center gap-1">
-                            <a href="/api-docs" class="h-9 px-4 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center gap-1.5">
+                        <div class="flex items-center gap-1 shrink-0">
+                            <a href="/api-docs" class="h-9 px-3.5 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                                 <i class="fa-solid fa-book-open"></i>
                                 <span>Tài liệu</span>
                             </a>
-                            <button type="button" onclick="app.apiKeys.loadDashboard()" class="h-9 px-4 border border-border bg-card text-foreground text-xs font-semibold rounded-md inline-flex items-center gap-1.5">
+                            <button type="button" onclick="app.apiKeys.loadDashboard()" class="h-9 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                                 <i class="fa-solid fa-rotate-right"></i>
                                 <span>Làm mới</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- 1. BASE ENDPOINT (TÁCH RIÊNG) -->
-                    <div class="mb-6">
-                        <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2.5 flex items-center gap-2">
-                            <i class="fa-solid fa-link"></i> Base Endpoint
-                        </h3>
-                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <code id="dev-base-url" class="text-xs sm:text-sm font-mono font-semibold text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
-                            <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base Endpoint')" class="h-9 px-3.5 border border-border bg-card text-foreground text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
+                    <!-- 1. TỔNG QUAN: BASE ENDPOINT & HẠN MỨC -->
+                    <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-4 sm:px-5 py-3.5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="min-w-0 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5">
+                                <span class="text-xs font-medium text-muted-foreground shrink-0">Base Endpoint</span>
+                                <code id="dev-base-url" class="text-xs sm:text-sm font-mono font-semibold text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
+                            </div>
+                            <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base Endpoint')" class="h-8 px-3 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
                                 <i class="fa-regular fa-copy"></i>
                                 <span>Sao chép</span>
                             </button>
                         </div>
-                    </div>
 
-                    <!-- 2. HẠN MỨC -->
-                    <div class="mb-6">
-                        <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-2.5 flex items-center gap-2">
-                            <i class="fa-solid fa-gauge-high"></i> Hạn mức
-                        </h3>
-                        <div class="bg-card border border-border rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border overflow-hidden">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
                             <div class="p-4 sm:p-5">
-                                <span class="text-xs font-medium text-muted-foreground block mb-1">Hôm nay</span>
-                                <div id="dev-stat-daily" class="text-xl font-bold font-mono text-foreground tracking-tight"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
-                                <div class="w-full h-1 bg-muted rounded-full overflow-hidden mt-2.5">
+                                <span class="text-xs font-medium text-muted-foreground block mb-1.5">Lượt gọi hôm nay</span>
+                                <div id="dev-stat-daily" class="text-xl font-bold font-mono text-foreground tracking-tight">
+                                    <span class="inline-block h-6 w-24 rounded bg-muted animate-pulse align-middle"></span>
+                                </div>
+                                <div class="w-full h-1.5 bg-muted rounded-full overflow-hidden mt-3">
                                     <div id="dev-stat-daily-bar" class="h-full bg-foreground rounded-full transition-all duration-300" style="width: 0%;"></div>
                                 </div>
-                            </div>
-                            <div class="p-4 sm:p-5">
-                                <span class="text-xs font-medium text-muted-foreground block mb-1">Tần suất</span>
-                                <div class="text-xl font-bold font-mono text-foreground tracking-tight">30 <span class="text-xs font-sans font-normal text-muted-foreground">/ phút</span></div>
                                 <p class="text-[11px] text-muted-foreground mt-2">Đặt lại 00:00 UTC</p>
                             </div>
                             <div class="p-4 sm:p-5">
-                                <span class="text-xs font-medium text-muted-foreground block mb-1">Số khóa</span>
-                                <div id="dev-stat-count" class="text-xl font-bold font-mono text-foreground tracking-tight"><span class="tracker-dots tracker-dots-sm text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></div>
-                                <p id="dev-stat-lastused" class="text-[11px] text-muted-foreground mt-2">Chưa sử dụng</p>
+                                <span class="text-xs font-medium text-muted-foreground block mb-1.5">Tần suất tối đa</span>
+                                <div class="text-xl font-bold font-mono text-foreground tracking-tight">30 <span class="text-xs font-sans font-normal text-muted-foreground">/ phút</span></div>
+                                <p class="text-[11px] text-muted-foreground mt-2">1.000 lượt / ngày</p>
+                            </div>
+                            <div class="p-4 sm:p-5">
+                                <span class="text-xs font-medium text-muted-foreground block mb-1.5">Khóa hoạt động</span>
+                                <div id="dev-stat-count" class="text-xl font-bold font-mono text-foreground tracking-tight">
+                                    <span class="inline-block h-6 w-12 rounded bg-muted animate-pulse align-middle"></span>
+                                </div>
+                                <p id="dev-stat-lastused" class="text-[11px] text-muted-foreground mt-2">
+                                    <span class="inline-block h-3.5 w-28 rounded bg-muted animate-pulse align-middle"></span>
+                                </p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 3. API KEY -->
-                    <div class="mb-6">
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-key"></i> API Key
-                                <span id="dev-key-quota-badge" class="font-mono px-2 py-0.5 rounded bg-muted text-foreground border border-border">0/1</span>
-                            </h3>
-                            <button type="button" id="dev-btn-open-create" onclick="app.apiKeys.openCreateModal()" class="hidden h-8 px-3 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center gap-1.5">
+                    <!-- 2. QUẢN LÝ API KEY -->
+                    <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-4 sm:px-5 py-3.5 border-b border-border flex items-center justify-between gap-3">
+                            <h2 class="text-sm sm:text-base font-bold text-foreground flex items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-key text-muted-foreground shrink-0"></i>
+                                <span class="truncate">API Key</span>
+                                <span id="dev-key-quota-badge" class="hidden text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0"></span>
+                            </h2>
+                            <button type="button" id="dev-btn-open-create" onclick="app.apiKeys.openCreateModal()" class="hidden h-8 px-3 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                                 <i class="fa-solid fa-plus text-[10px]"></i>
                                 <span>Tạo API Key</span>
                             </button>
                         </div>
                         <div id="dev-apikey-container">
-                            <div class="bg-card border border-border rounded-xl p-5 shadow-sm">
-                                <p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tải...</p>
+                            <div class="p-4 sm:p-5 space-y-2.5">
+                                <div class="h-4 w-48 rounded bg-muted animate-pulse"></div>
+                                <div class="h-3.5 w-72 max-w-full rounded bg-muted animate-pulse"></div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 4. THỬ NGHIỆM -->
-                    <div class="mb-6">
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-terminal"></i> Thử nghiệm
-                            </h3>
+                    <!-- 3. THỬ NGHIỆM ENDPOINT -->
+                    <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-4 sm:px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
+                                <i class="fa-solid fa-terminal text-muted-foreground shrink-0"></i>
+                                <span>Thử nghiệm</span>
+                            </h2>
                             <div id="dev-pg-meta" class="hidden flex items-center gap-2 text-xs font-mono"></div>
                         </div>
-                        <div class="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-sm space-y-3">
-                            <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
-                                <input type="text" id="dev-pg-path" value="/api/v1/stats" placeholder="/api/v1/stats" class="md:col-span-5 h-9 px-3 text-xs font-mono border border-border rounded-md bg-background text-foreground focus:outline-none">
-                                <input type="password" id="dev-pg-key" placeholder="X-API-Key" autocomplete="off" class="md:col-span-5 h-9 px-3 text-xs font-mono border border-border rounded-md bg-background text-foreground focus:outline-none">
-                                <button type="button" onclick="app.apiKeys.runPlayground(this)" class="md:col-span-2 h-9 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-play text-[10px]"></i>
-                                    <span>Gửi</span>
-                                </button>
+                        <div class="p-4 sm:p-5 space-y-3.5">
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+                                <div class="md:col-span-5">
+                                    <label for="dev-pg-path" class="block text-[11px] font-semibold text-muted-foreground mb-1">Endpoint (GET)</label>
+                                    <input type="text" id="dev-pg-path" value="/api/v1/stats" placeholder="/api/v1/stats" class="w-full h-10 px-3 text-xs font-mono border border-border rounded-md bg-background text-foreground focus:outline-none focus:border-ring">
+                                </div>
+                                <div class="md:col-span-5">
+                                    <label for="dev-pg-key" class="block text-[11px] font-semibold text-muted-foreground mb-1">X-API-Key</label>
+                                    <input type="password" id="dev-pg-key" placeholder="vnba_live_..." autocomplete="off" class="w-full h-10 px-3 text-xs font-mono border border-border rounded-md bg-background text-foreground focus:outline-none focus:border-ring">
+                                </div>
+                                <div class="md:col-span-2 flex items-end">
+                                    <button type="button" onclick="app.apiKeys.runPlayground(this)" class="w-full h-10 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-play text-[10px]"></i>
+                                        <span>Gửi</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-1">
-                                <button type="button" onclick="app.apiKeys.setPlaygroundPath('/api/v1/stats')" class="px-2.5 py-1 text-[11px] font-mono rounded-md border border-border bg-muted text-foreground">/stats</button>
-                                <button type="button" onclick="app.apiKeys.setPlaygroundPath('/api/v1/search?q=51B&filter=plate&limit=5')" class="px-2.5 py-1 text-[11px] font-mono rounded-md border border-border bg-muted text-foreground">/search?q=51B</button>
-                                <button type="button" onclick="app.apiKeys.setPlaygroundPath('/api/v1/routes/01?limit=5')" class="px-2.5 py-1 text-[11px] font-mono rounded-md border border-border bg-muted text-foreground">/routes/01</button>
+                                <button type="button" onclick="app.apiKeys.setPlaygroundPath('/api/v1/stats')" class="px-2.5 py-1.5 text-[11px] font-mono rounded-md border border-border bg-card text-foreground hover:bg-accent">/stats</button>
+                                <button type="button" onclick="app.apiKeys.setPlaygroundPath('/api/v1/search?q=51B&filter=plate&limit=5')" class="px-2.5 py-1.5 text-[11px] font-mono rounded-md border border-border bg-card text-foreground hover:bg-accent">/search?q=51B</button>
+                                <button type="button" onclick="app.apiKeys.setPlaygroundPath('/api/v1/routes/01?limit=5')" class="px-2.5 py-1.5 text-[11px] font-mono rounded-md border border-border bg-card text-foreground hover:bg-accent">/routes/01</button>
                             </div>
-                            <pre id="dev-pg-output" class="w-full p-3.5 rounded-lg border border-border bg-muted/40 text-xs font-mono text-foreground overflow-x-auto max-h-72 leading-relaxed">// Nhấn "Gửi" để xem JSON</pre>
+                            <pre id="dev-pg-output" class="w-full p-4 rounded-lg border border-border bg-background text-xs font-mono text-foreground overflow-x-auto max-h-80 leading-relaxed">// Nhấn "Gửi" để xem phản hồi JSON</pre>
                         </div>
                     </div>
 
-                    <!-- 5. MÃ MẪU -->
-                    <div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                            <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-file-code"></i> Mã mẫu
-                            </h3>
+                    <!-- 4. MÃ MẪU -->
+                    <div class="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+                        <div class="px-4 sm:px-5 py-3.5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
+                                <i class="fa-solid fa-file-code text-muted-foreground shrink-0"></i>
+                                <span>Mã mẫu</span>
+                            </h2>
                             <div class="flex items-center gap-1">
-                                <button type="button" id="dev-tab-curl" onclick="app.apiKeys.switchSnippet('curl')" class="px-2.5 py-1 text-[11px] font-semibold bg-black text-white rounded-md">cURL</button>
-                                <button type="button" id="dev-tab-js" onclick="app.apiKeys.switchSnippet('js')" class="px-2.5 py-1 text-[11px] font-semibold border border-border bg-card text-foreground rounded-md">JS</button>
-                                <button type="button" id="dev-tab-py" onclick="app.apiKeys.switchSnippet('py')" class="px-2.5 py-1 text-[11px] font-semibold border border-border bg-card text-foreground rounded-md">Python</button>
-                                <button type="button" onclick="app.apiKeys.copySnippet()" class="px-2.5 py-1 text-[11px] font-semibold border border-border bg-card text-foreground rounded-md inline-flex items-center gap-1">
+                                <button type="button" id="dev-tab-curl" onclick="app.apiKeys.switchSnippet('curl')" class="h-8 px-3 text-xs font-semibold bg-black text-white rounded-md">cURL</button>
+                                <button type="button" id="dev-tab-js" onclick="app.apiKeys.switchSnippet('js')" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md">JS</button>
+                                <button type="button" id="dev-tab-py" onclick="app.apiKeys.switchSnippet('py')" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md">Python</button>
+                                <button type="button" onclick="app.apiKeys.copySnippet()" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md inline-flex items-center gap-1.5">
                                     <i class="fa-regular fa-copy"></i>
                                     <span>Sao chép</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="bg-card border border-border rounded-xl p-4 shadow-sm">
-                            <pre id="dev-snippet-code" class="p-3.5 rounded-lg border border-border bg-muted/40 text-xs font-mono text-foreground overflow-x-auto leading-relaxed"></pre>
+                        <div class="p-4 sm:p-5">
+                            <pre id="dev-snippet-code" class="p-4 rounded-lg border border-border bg-background text-xs font-mono text-foreground overflow-x-auto leading-relaxed"></pre>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- POPUP TẠO API KEY & HIỂN THỊ 1 LẦN (ĐỒNG BỘ ANIMATION MODAL TOÀN WEB) -->
-            <div id="apikey-create-modal" onclick="if(event.target===this) app.apiKeys.closeCreateModal()" class="hidden fixed inset-0 z-[6000] flex items-center justify-center p-4 backdrop-blur-md">
-                <div id="apikey-create-content" class="bg-card border border-border rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden transform transition-colors">
+            <!-- POPUP TẠO API KEY & HIỂN THỊ 1 LẦN (ĐỒNG BỘ MODAL TOÀN WEB) -->
+            <div id="apikey-create-modal" onclick="if(event.target===this) app.apiKeys.closeCreateModal()" class="hidden fixed inset-0 z-[6000] flex items-center justify-center p-4 backdrop-blur-md select-none">
+                <div id="apikey-create-content" class="bg-background border border-border rounded-2xl shadow-2xl max-w-md w-full overflow-hidden transform transition-all duration-200 opacity-0 scale-95">
+                    <div class="px-5 py-4 border-b border-border flex items-center justify-between gap-3">
+                        <h3 id="apikey-modal-title" class="text-base font-bold text-foreground flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-key text-muted-foreground shrink-0"></i>
+                            <span class="truncate">Tạo API Key</span>
+                        </h3>
+                        <button type="button" onclick="app.apiKeys.closeCreateModal()" aria-label="Đóng" class="w-9 h-9 rounded-md border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+
                     <!-- Bước 1: Nhập tên -->
-                    <div id="apikey-modal-step-form" class="p-5 sm:p-6">
-                        <div class="text-center mb-4">
-                            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full border border-border mb-3 bg-muted">
-                                <i class="fa-solid fa-key text-lg text-foreground"></i>
-                            </div>
-                            <h3 class="text-lg font-bold text-foreground">Tạo API Key</h3>
+                    <div id="apikey-modal-step-form" class="p-5 space-y-4">
+                        <div>
+                            <label for="apikey-modal-name" class="block text-xs font-semibold text-muted-foreground mb-1.5">Tên khóa</label>
+                            <input type="text" id="apikey-modal-name" maxlength="50" placeholder="VD: Discord Bot" class="w-full h-10 px-3 text-sm border border-border rounded-md bg-card text-foreground focus:outline-none focus:border-ring">
                         </div>
-                        <label for="apikey-modal-name" class="block text-xs font-semibold text-muted-foreground mb-1.5">Tên khóa</label>
-                        <input type="text" id="apikey-modal-name" maxlength="50" placeholder="VD: Discord Bot" class="w-full h-10 px-3 text-sm border border-border rounded-md bg-background text-foreground focus:outline-none focus:border-ring mb-5">
                         <div class="flex items-center gap-1">
-                            <button type="button" onclick="app.apiKeys.closeCreateModal()" class="flex-1 h-10 border border-border bg-card text-foreground text-xs font-semibold rounded-md">Hủy</button>
-                            <button type="button" id="apikey-modal-submit" onclick="app.apiKeys.submitCreate(this)" class="flex-1 h-10 bg-black text-white text-xs font-semibold rounded-md">Tạo</button>
+                            <button type="button" onclick="app.apiKeys.closeCreateModal()" class="flex-1 h-10 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md cursor-pointer">Hủy</button>
+                            <button type="button" id="apikey-modal-submit" onclick="app.apiKeys.submitCreate(this)" class="flex-1 h-10 bg-black text-white text-xs font-semibold rounded-md cursor-pointer">Tạo khóa</button>
                         </div>
                     </div>
 
                     <!-- Bước 2: Hiện key 1 lần kèm Base Endpoint -->
-                    <div id="apikey-modal-step-result" class="hidden p-5 sm:p-6 space-y-4">
-                        <div class="text-center">
-                            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full border border-border mb-3 bg-muted">
-                                <i class="fa-solid fa-check text-lg text-foreground"></i>
-                            </div>
-                            <h3 class="text-lg font-bold text-foreground">Đã tạo API Key</h3>
-                            <p class="text-xs text-muted-foreground mt-1">Khóa chỉ hiển thị một lần.</p>
-                        </div>
+                    <div id="apikey-modal-step-result" class="hidden p-5 space-y-4">
+                        <p class="text-xs text-muted-foreground">Sao chép và lưu lại ngay. Khóa này chỉ hiển thị một lần.</p>
 
                         <div>
-                            <label class="block text-[11px] font-semibold text-muted-foreground mb-1">API Key</label>
+                            <label class="block text-xs font-semibold text-muted-foreground mb-1.5">API Key</label>
                             <div class="flex items-center gap-1">
-                                <code id="apikey-modal-raw-val" class="flex-1 text-xs font-mono px-3 py-2 rounded-md bg-muted border border-border text-foreground break-all select-all"></code>
-                                <button type="button" onclick="app.apiKeys.copyNewKey()" class="h-9 px-3 bg-black text-white text-xs font-semibold rounded-md shrink-0">Sao chép</button>
+                                <code id="apikey-modal-raw-val" class="flex-1 text-xs font-mono px-3 py-2.5 rounded-md bg-card border border-border text-foreground break-all select-all"></code>
+                                <button type="button" onclick="app.apiKeys.copyNewKey()" class="h-10 px-3.5 bg-black text-white text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-[11px] font-semibold text-muted-foreground mb-1">Base Endpoint</label>
+                            <label class="block text-xs font-semibold text-muted-foreground mb-1.5">Base Endpoint</label>
                             <div class="flex items-center gap-1">
-                                <code class="flex-1 text-xs font-mono px-3 py-2 rounded-md bg-muted border border-border text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
-                                <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base Endpoint')" class="h-9 px-3 border border-border bg-card text-foreground text-xs font-semibold rounded-md shrink-0">Sao chép</button>
+                                <code class="flex-1 text-xs font-mono px-3 py-2.5 rounded-md bg-card border border-border text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
+                                <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base Endpoint')" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
                             </div>
                         </div>
 
-                        <button type="button" onclick="app.apiKeys.closeCreateModal()" class="w-full h-10 bg-black text-white text-xs font-semibold rounded-md">Đóng</button>
+                        <button type="button" onclick="app.apiKeys.closeCreateModal()" class="w-full h-10 bg-black text-white text-xs font-semibold rounded-md cursor-pointer">Đóng</button>
                     </div>
                 </div>
             </div>
@@ -9675,7 +9687,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.f06b7f7a6307.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.35520a84ac16.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
