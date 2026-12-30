@@ -217,6 +217,7 @@ try {
             '/profile/*',
             '/auth',
             '/login',
+            '/verify',
             '/admin',
             '/admin/*',
             '/api/*',
