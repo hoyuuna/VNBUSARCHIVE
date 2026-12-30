@@ -39,6 +39,16 @@ export async function onRequestPost(context) {
             return jsonRes({ error: 'Forbidden: Admin access required' }, 403);
         }
 
+        // Mandatory 2FA enforcement for Admin & Manager accounts
+        const { data: tfaRow } = await sbAdmin
+            .from('user_2fa')
+            .select('enabled')
+            .eq('user_id', user.id)
+            .maybeSingle();
+        if (!tfaRow || !tfaRow.enabled) {
+            return jsonRes({ error: 'Tài khoản Kiểm duyệt viên / Quản lý bắt buộc bật xác thực 2 bước (2FA) trong Cài đặt > Bảo mật.' }, 403);
+        }
+
         const body = await request.json().catch(() => null);
         if (!body || typeof body !== 'object') {
             return jsonRes({ error: 'Invalid JSON body' }, 400);

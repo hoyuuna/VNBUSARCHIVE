@@ -87,6 +87,10 @@ Object.assign(window.app, {
                 }
 
                 await app.setUser(session ? session.user : null);
+                if (session && session.user && app.twofa && app.twofa.ensureSessionVerified) {
+                    const tfaOk = await app.twofa.ensureSessionVerified(session.user.id);
+                    if (!tfaOk) return;
+                }
                 if (app.customToasts && app.customToasts.show) app.customToasts.show();
                 window.sb.auth.onAuthStateChange(async (event, session) => {
                         if (event === 'PASSWORD_RECOVERY') {

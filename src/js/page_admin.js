@@ -1487,6 +1487,27 @@ Object.assign(window.app, {
                 loadTab: async (tab = 'photos', forceReload = true, preserveScroll = false) => {
                     const isManager = app.role === 'manager';
                     const isAdmin = app.role === 'admin';
+                    if ((isAdmin || isManager) && app.twofa && app.twofa.fetchStatus) {
+                        const st = await app.twofa.fetchStatus();
+                        if (st && st.success && !st.enabled) {
+                            const content = document.getElementById('admin-content');
+                            if (content) {
+                                content.innerHTML = `
+                                    <div class="col-span-full max-w-md mx-auto my-8 bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
+                                        <div class="w-12 h-12 rounded-full bg-muted border border-border flex items-center justify-center mx-auto mb-3 text-foreground">
+                                            <i class="fa-solid fa-shield-halved text-xl"></i>
+                                        </div>
+                                        <h3 class="text-base font-bold text-foreground mb-1.5">Bắt buộc bật xác thực 2 bước (2FA)</h3>
+                                        <p class="text-xs text-muted-foreground leading-relaxed mb-4">Tài khoản Kiểm duyệt viên / Quản lý cần bật 2FA trước khi sử dụng trang Quản trị.</p>
+                                        <button type="button" onclick="app.settings.open('security', 'account')" class="bg-black text-white px-5 py-2.5 rounded-md text-xs font-bold shadow-sm">
+                                            Bật xác thực 2 bước ngay
+                                        </button>
+                                    </div>
+                                `;
+                            }
+                            return;
+                        }
+                    }
                     const hasQualityAud = app.subroles && app.subroles.includes('quality_aud');
                     const canSeeQuality = isManager || (isAdmin && hasQualityAud);
                     const canSeeInfo = isManager || (isAdmin && !hasQualityAud);

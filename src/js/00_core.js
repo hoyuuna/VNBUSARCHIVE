@@ -1355,11 +1355,13 @@ Object.assign(window.app, {
                     titleEl.innerText = options.title || "Nhập thông tin";
                     msgEl.innerText = msg;
                     inputEl.value = defaultValue;
+                    inputEl.placeholder = options.placeholder || '';
                     if (app.ui.promptCloseTimeout) clearTimeout(app.ui.promptCloseTimeout);
                     modal.classList.remove('hidden');
                     content.classList.remove('modal-content-leave');
                     content.classList.add('modal-content-enter');
                     app.promptCallback = callback;
+                    app.promptCancelCallback = typeof options.onCancel === 'function' ? options.onCancel : null;
                     app.ui.lockScroll();
                     setTimeout(() => {
                         inputEl.focus();
@@ -1395,10 +1397,18 @@ Object.assign(window.app, {
                         app.ui.unlockScroll();
                         if (isOk && app.promptCallback) {
                             const value = inputEl.value.trim();
-                            app.promptCallback(value);
+                            const cb = app.promptCallback;
+                            app.promptCallback = null;
+                            app.promptCancelCallback = null;
+                            inputEl.value = '';
+                            cb(value);
+                        } else {
+                            const cancelCb = app.promptCancelCallback;
+                            app.promptCallback = null;
+                            app.promptCancelCallback = null;
+                            inputEl.value = '';
+                            if (!isOk && cancelCb) cancelCb();
                         }
-                        app.promptCallback = null;
-                        inputEl.value = '';
                     }, 200);
                  },
 closeCustomRolePrompt: () => {

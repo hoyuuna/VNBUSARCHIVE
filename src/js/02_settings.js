@@ -13,6 +13,8 @@ Object.assign(window.app, {
                         { text: "Avatar", tab: "profile", parent: "account", icon: "fa-user-pen" },
                         { text: "Đổi tên", tab: "profile", parent: "account", icon: "fa-user-pen" },
                         { text: "Bảo mật", tab: "security", parent: "account", icon: "fa-shield-halved" },
+                        { text: "Xác thực 2 bước (2FA)", tab: "security", parent: "account", icon: "fa-shield-halved" },
+                        { text: "2FA", tab: "security", parent: "account", icon: "fa-shield-halved" },
                         { text: "Mật khẩu", tab: "security", parent: "account", icon: "fa-shield-halved" },
                         { text: "Email", tab: "security", parent: "account", icon: "fa-shield-halved" },
                         { text: "Mã User ID", tab: "security", parent: "account", icon: "fa-shield-halved" },
@@ -168,6 +170,9 @@ Object.assign(window.app, {
                             content.classList.remove('block');
                         }
                     });
+                    if (tab === 'security' && app.twofa && app.twofa.loadSettingsUI) {
+                        app.twofa.loadSettingsUI();
+                    }
                     if (tab === 'links') {
                         app.settings.loadIdentities();
                         if (app.settings.loadDiscordVerifyStatus) app.settings.loadDiscordVerifyStatus();

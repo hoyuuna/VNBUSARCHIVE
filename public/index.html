@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '71cd4cc08dce';
+        window.__VNBA_BUILD_HASH__ = 'b19bd9887aa0';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798629341856" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798629519019" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,7 +2021,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798629341856" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798629519019" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -3949,6 +3949,25 @@ html.theme-dark .ct-icon {
                         </div>
 
                         <div id="set-content-security" class="space-y-4 md:space-y-6 hidden">
+                            <!-- XÁC THỰC 2 BƯỚC (2FA) -->
+                            <div id="set-2fa-card" class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm">
+                                <div class="flex items-start justify-between gap-3 mb-2">
+                                    <div>
+                                        <h3 class="font-semibold text-sm text-foreground flex items-center gap-2">
+                                            Xác thực 2 bước (2FA)
+                                            <span id="set-2fa-status-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded border"></span>
+                                        </h3>
+                                        <p class="text-xs text-muted-foreground mt-1 leading-relaxed">Bảo vệ tài khoản bằng mã OTP 6 số từ ứng dụng xác thực (Google Authenticator, Authy, 1Password...).</p>
+                                    </div>
+                                </div>
+                                <div id="set-2fa-admin-notice" class="hidden mb-3 p-2.5 rounded-lg border text-xs font-semibold flex items-center gap-2" style="background-color: var(--tone-amber-soft); border-color: var(--tone-amber-border); color: var(--tone-amber-text);">
+                                    <i class="fa-solid fa-shield-halved shrink-0"></i>
+                                    <span>Tài khoản Kiểm duyệt viên / Quản lý bắt buộc bật 2FA.</span>
+                                </div>
+                                <div id="set-2fa-body" class="mt-3">
+                                    <p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra...</p>
+                                </div>
+                            </div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-semibold text-sm text-foreground mb-2">Đổi email</h3><p class="text-xs text-muted-foreground mb-3 leading-relaxed">Yêu cầu xác nhận mật khẩu hiện tại. Email đang sử dụng: <b id="set-current-email" class="text-foreground font-semibold"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></b></p><div class="space-y-3"><input type="email" id="set-ce-new" placeholder="Nhập địa chỉ email mới" class="w-full border border-border p-2.5 text-sm rounded-md focus:outline-none"><input type="password" id="set-ce-password" placeholder="Mật khẩu hiện tại" class="w-full border border-border p-2.5 text-sm rounded-md focus:outline-none"><button onclick="app.auth.changeEmail(this)" class="w-full bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md transition-colors">Cập nhật email</button></div></div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm"><h3 class="font-semibold text-sm text-foreground mb-3">Đổi mật khẩu</h3><div class="space-y-3"><input type="password" id="set-cp-new" placeholder="Mật khẩu mới (tối thiểu 6 kí tự)" class="w-full border border-border p-2.5 text-sm rounded-md focus:outline-none"><input type="password" id="set-cp-new2" placeholder="Nhập lại mật khẩu mới" class="w-full border border-border p-2.5 text-sm rounded-md focus:outline-none"><div id="set-cp-otp-box" class="hidden space-y-3 pt-2"><p class="text-xs text-muted-foreground">Mã OTP 6 số đã được gửi tới email của bạn.</p><input type="text" id="set-cp-otp" placeholder="Nhập mã OTP 6 số" maxlength="6" class="w-full border border-border p-2.5 text-sm rounded-md focus:outline-none tracking-widest text-center"></div><button id="set-cp-btn" onclick="app.auth.changePassword()" class="w-full bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md transition-colors">Đổi mật khẩu</button></div></div>
                             <div class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -9030,7 +9049,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.c650c39d8939.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.4156a2179e06.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
