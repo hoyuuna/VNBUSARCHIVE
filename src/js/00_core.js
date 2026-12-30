@@ -1858,7 +1858,6 @@ closeCustomRolePrompt: () => {
                 showScreen: (targetData) => {
                     const screen = document.getElementById('maintenance-screen');
                     document.querySelectorAll('header, main, footer, #header-spacer').forEach(el => el.style.display = 'none');
-                    document.body.style.backgroundColor = '#ffffff';
                     document.getElementById('mt-reason').innerText = targetData.reason || "Hệ thống đang được bảo trì, vui lòng quay lại sau.";
                     if (app.role === 'manager') {
                         document.getElementById('mt-manager-bypass').classList.remove('hidden');
