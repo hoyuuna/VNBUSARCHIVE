@@ -21,16 +21,16 @@ Object.assign(window.app, {
                     btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang gửi...';
                     btn.disabled = true;
                     try {
-                        const { error } = await window.sb.auth.resend({
-                            type: 'signup',
-                            email: app.auth.unverifiedEmail,
-                            options: { emailRedirectTo: window.location.origin + '/auth' }
+                        const res = await fetch('/api/auth/resend', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email: app.auth.unverifiedEmail })
                         });
-                        if (error) {
-                            if (error.status === 429) throw new Error("Bạn đã yêu cầu quá nhiều lần. Vui lòng đợi ít phút rồi thử lại.");
-                            throw error;
+                        const data = await res.json().catch(() => ({ success: false, error: `Lỗi máy chủ (HTTP ${res.status})` }));
+                        if (!res.ok || !data.success) {
+                            throw new Error(data.error || 'Không thể gửi lại email xác minh.');
                         }
-                        app.ui.showAlert("Đã gửi lại link xác nhận thành công! Vui lòng kiểm tra email.");
+                        app.ui.showAlert("Đã gửi lại link xác minh. Vui lòng kiểm tra hộp thư (cả mục Spam).");
                     } catch (err) {
                         app.ui.showAlert("Lỗi: " + err.message);
                     } finally {
