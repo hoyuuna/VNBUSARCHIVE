@@ -93,10 +93,10 @@ function formatPhoto(row) {
     return {
         id: row.id,
         image_url: row.url,
-        plate: row.plate || v.plate || null,
-        operator: row.operator || v.operator || null,
-        type: row.type || v.type || null,
-        route_no: row.route_no || v.route_no || null,
+        plate: row.license_plate || v.license_plate || null,
+        operator: row.operator || null,
+        type: row.type || null,
+        route_no: row.route_no || null,
         borrowed_route: row.borrowed_route || null,
         model: v.model || null,
         location: row.location || null,
@@ -104,7 +104,6 @@ function formatPhoto(row) {
         camera_model: row.camera_model || null,
         is_documentary: Boolean(row.is_documentary),
         views: row.views || 0,
-        likes_count: row.likes_count || 0,
         photographer: p.username || null,
         created_at: row.created_at,
         page_url: `https://www.vnbusarchive.io.vn/photo/${row.id}`,
@@ -112,7 +111,8 @@ function formatPhoto(row) {
     };
 }
 
-const PHOTO_SELECT = 'id, url, plate, operator, type, route_no, borrowed_route, location, taken_at, camera_model, is_documentary, views, likes_count, created_at, vehicles(plate, operator, model, type, route_no, province), profiles!photos_uploader_id_fkey(username)';
+const PHOTO_SELECT = 'id, url, license_plate, operator, type, route_no, borrowed_route, location, taken_at, camera_model, is_documentary, views, created_at, vehicles(license_plate, model), profiles(username)';
+const PHOTO_SELECT_MODEL_INNER = 'id, url, license_plate, operator, type, route_no, borrowed_route, location, taken_at, camera_model, is_documentary, views, created_at, vehicles!inner(license_plate, model), profiles(username)';
 
 export async function onRequest(context) {
     const { request, env, params } = context;
@@ -268,22 +268,22 @@ export async function onRequest(context) {
 
         // GET /api/v1/vehicles/:plate
         if (resource === 'vehicles' && segments.length === 2) {
-            const plate = sanitizePostgrestPattern(segments[1]).toUpperCase();
+            const plate = sanitizePostgrestPattern(segments[1]).toUpperCase().replace(/[^A-Z0-9]/g, '');
             if (!plate) return apiJson({ error: 'Invalid license plate.' }, 400, rlHeaders);
 
             const { limit, page, from, to } = parsePagination(url.searchParams);
 
             const { data: vehicle } = await sbAdmin
                 .from('vehicles')
-                .select('plate, operator, model, type, route_no, province')
-                .ilike('plate', plate)
+                .select('license_plate, model, note')
+                .ilike('license_plate', plate)
                 .maybeSingle();
 
             const { data: photos, count, error } = await sbAdmin
                 .from('photos')
                 .select(PHOTO_SELECT, { count: 'exact' })
                 .eq('status', 'approved')
-                .ilike('plate', plate)
+                .ilike('license_plate', plate)
                 .order('taken_at', { ascending: false, nullsFirst: false })
                 .order('created_at', { ascending: false })
                 .range(from, to);
@@ -293,9 +293,16 @@ export async function onRequest(context) {
                 return apiJson({ error: 'Vehicle not found.' }, 404, rlHeaders);
             }
 
+            const latest = (photos && photos[0]) || {};
             return apiJson({
                 data: {
-                    vehicle: vehicle || { plate },
+                    vehicle: {
+                        plate: (vehicle && vehicle.license_plate) || latest.license_plate || plate,
+                        model: (vehicle && vehicle.model) || null,
+                        operator: latest.operator || null,
+                        type: latest.type || null,
+                        route_no: latest.route_no || null
+                    },
                     photos: (photos || []).map(formatPhoto)
                 },
                 pagination: { page, limit, total: count || 0 }
@@ -314,11 +321,12 @@ export async function onRequest(context) {
             let query = sbAdmin
                 .from('photos')
                 .select(PHOTO_SELECT, { count: 'exact' })
-                .eq('status', 'approved')
-                .eq('route_no', routeNo);
+                .eq('status', 'approved');
 
             if (province) {
-                query = query.ilike('vehicles.province', `%${province}%`);
+                query = query.or(`route_no.ilike.${routeNo} - %${province}%,and(route_no.ilike.${routeNo},location.ilike.%${province}%)`);
+            } else {
+                query = query.or(`route_no.ilike.${routeNo},route_no.ilike.${routeNo} - %`);
             }
 
             const { data: photos, count, error } = await query
@@ -347,21 +355,26 @@ export async function onRequest(context) {
             const filter = String(url.searchParams.get('filter') || 'all').toLowerCase();
             const { limit, page, from, to } = parsePagination(url.searchParams);
 
+            const selectStr = filter === 'model' ? PHOTO_SELECT_MODEL_INNER : PHOTO_SELECT;
             let query = sbAdmin
                 .from('photos')
-                .select(PHOTO_SELECT, { count: 'exact' })
+                .select(selectStr, { count: 'exact' })
                 .eq('status', 'approved');
 
             if (filter === 'plate') {
-                query = query.ilike('plate', `%${q}%`);
+                const cleanPlateQ = q.replace(/[^a-zA-Z0-9]/g, '') || q;
+                query = query.ilike('license_plate', `%${cleanPlateQ}%`);
             } else if (filter === 'operator') {
                 query = query.ilike('operator', `%${q}%`);
             } else if (filter === 'route') {
                 query = query.ilike('route_no', `%${q}%`);
+            } else if (filter === 'model') {
+                query = query.ilike('vehicles.model', `%${q}%`);
             } else if (filter === 'location') {
                 query = query.ilike('location', `%${q}%`);
             } else {
-                query = query.or(`plate.ilike.%${q}%,operator.ilike.%${q}%,route_no.ilike.%${q}%,location.ilike.%${q}%`);
+                const cleanPlateQ = q.replace(/[^a-zA-Z0-9]/g, '') || q;
+                query = query.or(`license_plate.ilike.%${cleanPlateQ}%,operator.ilike.%${q}%,route_no.ilike.%${q}%,location.ilike.%${q}%`);
             }
 
             const { data: photos, count, error } = await query
@@ -384,7 +397,7 @@ export async function onRequest(context) {
                 'GET /api/v1/vehicles/:plate',
                 'GET /api/v1/routes/:route',
                 'GET /api/v1/routes/:province/:route',
-                'GET /api/v1/search?q=...&filter=all|plate|operator|route|location&limit=20&page=1'
+                'GET /api/v1/search?q=...&filter=all|plate|operator|route|model|location&limit=20&page=1'
             ]
         }, 404, rlHeaders);
     } catch (err) {
