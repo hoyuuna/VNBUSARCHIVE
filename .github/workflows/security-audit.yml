@@ -28,55 +28,5 @@ jobs:
           node build-core.js
           node scripts/verify-ci.js
 
-      - name: Dependency vulnerability audit (root)
-        id: root_audit
-        run: |
-          set +e
-          npm audit --omit=dev --json > audit-root.json
-          EXIT_CODE=$?
-          set -e
-          node -e "
-            const fs = require('fs');
-            const data = JSON.parse(fs.readFileSync('audit-root.json', 'utf8'));
-            const v = (data.metadata && data.metadata.vulnerabilities) || {};
-            const summary = [
-              '## Weekly Security Audit Summary',
-              '',
-              '### Production Dependencies (`npm audit --omit=dev`)',
-              '| Severity | Count |',
-              '| --- | ---: |',
-              '| Critical | ' + (v.critical || 0) + ' |',
-              '| High | ' + (v.high || 0) + ' |',
-              '| Moderate | ' + (v.moderate || 0) + ' |',
-              '| Low | ' + (v.low || 0) + ' |',
-              ''
-            ].join('\n');
-            if (process.env.GITHUB_STEP_SUMMARY) {
-              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
-            }
-            console.log(summary);
-            if ((v.critical || 0) > 0 || (v.high || 0) > 0) {
-              console.error('High or Critical production vulnerabilities detected!');
-              process.exit(1);
-            }
-          "
-
-      - name: CSP & Header posture summary
-        run: |
-          node -e "
-            const fs = require('fs');
-            const csp = JSON.parse(fs.readFileSync('csp.json', 'utf8'));
-            const scriptSrc = csp['script-src'] || [];
-            const notes = [];
-            if (scriptSrc.includes(\"'unsafe-inline'\")) notes.push('- \`script-src\` still includes \`unsafe-inline\`');
-            if (scriptSrc.includes(\"'unsafe-eval'\")) notes.push('- \`script-src\` still includes \`unsafe-eval\`');
-            if (scriptSrc.includes('data:')) notes.push('- \`script-src\` still includes \`data:\`');
-            const md = [
-              '### CSP Hardening Tracker',
-              notes.length ? notes.join('\n') : '- Strict CSP achieved (no unsafe-inline/unsafe-eval/data: in script-src).'
-            ].join('\n');
-            if (process.env.GITHUB_STEP_SUMMARY) {
-              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
-            }
-            console.log(md);
-          "
+      - name: Run dependency & CSP security audit
+        run: node scripts/security-audit.js
