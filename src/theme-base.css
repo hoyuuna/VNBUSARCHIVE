@@ -1778,12 +1778,10 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
    EXHIBITION VIEW (Triển lãm) - Borderless, distraction-free gallery
    ================================================================ */
 .exh-controls > .relative:first-child > button {
-    border-top-right-radius: var(--radius-xs) !important;
-    border-bottom-right-radius: var(--radius-xs) !important;
+    border-radius: var(--radius-sm) var(--radius-xs) var(--radius-xs) var(--radius-sm) !important;
 }
 .exh-controls > .relative:last-child > button {
-    border-top-left-radius: var(--radius-xs) !important;
-    border-bottom-left-radius: var(--radius-xs) !important;
+    border-radius: var(--radius-xs) var(--radius-sm) var(--radius-sm) var(--radius-xs) !important;
 }
 
 .exh-grid {
@@ -1814,8 +1812,8 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
     width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: var(--radius-sm);
-    background-color: #18181b;
+    border-radius: var(--radius-md);
+    background-color: var(--muted);
     border: none !important;
     cursor: pointer;
     user-select: none;
@@ -1869,6 +1867,6 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 .exh-tile-skeleton {
     width: 100%;
     aspect-ratio: 4 / 3;
-    border-radius: var(--radius-sm);
-    background-color: #18181b;
+    border-radius: var(--radius-md);
+    background-color: var(--muted);
 }

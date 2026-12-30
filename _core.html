@@ -4208,51 +4208,51 @@ html.theme-dark .ct-icon {
             <!-- BANNER CẢNH BÁO MÁY CHỦ ĐÃ BỊ XÓA -->
 
             <div id="exhibition" class="view-section">
-                <div class="exh-toolbar flex items-center justify-between gap-3 mb-4">
+                <div class="exh-toolbar relative z-40 flex items-center justify-between gap-3 mb-4">
                     <div class="min-w-0">
                         <h1 class="text-lg md:text-xl font-bold text-foreground tracking-tight truncate">Triển lãm</h1>
                     </div>
                     <div class="exh-controls flex items-center gap-1 shrink-0">
-                        <div class="relative">
+                        <div class="relative shrink-0">
                             <button type="button" id="exh-cols-btn" onclick="event.stopPropagation(); app.exhibition.toggleMenu('cols')"
-                                class="h-9 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+                                class="h-9 px-3 bg-card border border-border text-foreground hover:bg-accent rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
                                 title="Số ảnh mỗi hàng">
                                 <i class="fa-solid fa-table-cells-large text-xs"></i>
                                 <span id="exh-cols-label">2 cột</span>
                                 <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
                             </button>
-                            <div id="exh-cols-menu" class="filter-menu right-0 mt-1.5 w-40">
+                            <div id="exh-cols-menu" class="filter-menu w-44 right-0 origin-top-right">
                                 <div class="filter-item exh-col-item" data-cols="1" onclick="app.exhibition.setCols(1)">
-                                    <span>1 ảnh / hàng</span>
-                                    <i class="fa-solid fa-check check-icon opacity-0 text-xs"></i>
+                                    <span class="font-bold">1 ảnh / hàng</span>
+                                    <i class="fa-solid fa-check check-icon opacity-0 ml-auto"></i>
                                 </div>
                                 <div class="filter-item exh-col-item" data-cols="2" onclick="app.exhibition.setCols(2)">
-                                    <span>2 ảnh / hàng</span>
-                                    <i class="fa-solid fa-check check-icon opacity-0 text-xs"></i>
+                                    <span class="font-bold">2 ảnh / hàng</span>
+                                    <i class="fa-solid fa-check check-icon opacity-0 ml-auto"></i>
                                 </div>
                                 <div class="filter-item exh-col-item" data-cols="3" onclick="app.exhibition.setCols(3)">
-                                    <span>3 ảnh / hàng</span>
-                                    <i class="fa-solid fa-check check-icon opacity-0 text-xs"></i>
+                                    <span class="font-bold">3 ảnh / hàng</span>
+                                    <i class="fa-solid fa-check check-icon opacity-0 ml-auto"></i>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="relative">
+                        <div class="relative shrink-0">
                             <button type="button" id="exh-filter-btn" onclick="event.stopPropagation(); app.exhibition.toggleMenu('filter')"
-                                class="h-9 px-3 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+                                class="h-9 px-3 bg-card border border-border text-foreground hover:bg-accent rounded-md text-xs font-bold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
                                 title="Bộ lọc hiển thị">
                                 <i id="exh-filter-icon" class="fa-solid fa-clock text-xs"></i>
                                 <span id="exh-filter-label">Mới nhất</span>
                                 <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
                             </button>
-                            <div id="exh-filter-menu" class="filter-menu right-0 mt-1.5 w-40">
+                            <div id="exh-filter-menu" class="filter-menu w-44 right-0 origin-top-right">
                                 <div class="filter-item exh-filter-item" data-filter="newest" onclick="app.exhibition.setFilter('newest')">
-                                    <span>Mới nhất</span>
-                                    <i class="fa-solid fa-check check-icon opacity-0 text-xs"></i>
+                                    <span class="font-bold">Mới nhất</span>
+                                    <i class="fa-solid fa-check check-icon opacity-0 ml-auto"></i>
                                 </div>
                                 <div class="filter-item exh-filter-item" data-filter="random" onclick="app.exhibition.setFilter('random')">
-                                    <span>Bất kì</span>
-                                    <i class="fa-solid fa-check check-icon opacity-0 text-xs"></i>
+                                    <span class="font-bold">Bất kì</span>
+                                    <i class="fa-solid fa-check check-icon opacity-0 ml-auto"></i>
                                 </div>
                             </div>
                         </div>
@@ -4263,7 +4263,7 @@ html.theme-dark .ct-icon {
 
                 <div id="exh-load-more-wrap" class="mt-6 flex justify-center hidden">
                     <button type="button" id="exh-load-more-btn" onclick="app.exhibition.loadMore()"
-                        class="px-5 py-2.5 text-xs font-semibold text-foreground inline-flex items-center gap-2">
+                        class="px-5 py-2.5 bg-card border border-border text-foreground hover:bg-accent rounded-md text-xs font-bold transition-colors inline-flex items-center gap-2">
                         Tải thêm ảnh
                     </button>
                 </div>
