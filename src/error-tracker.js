@@ -13,14 +13,14 @@ function clip(val, max = 900) {
  * Send a structured error embed to Discord.
  * Supports either:
  *   1. env.DISCORD_ERROR_WEBHOOK_URL (dedicated Discord webhook URL)
- *   2. env.DISCORD_ERROR_CHANNEL_ID + env.DISCORD_BOT_TOKEN (existing Discord bot)
+ *   2. (env.DISCORD_ERROR_CHANNEL_ID || env.BUG_CHANNEL) + env.DISCORD_BOT_TOKEN (reuses existing upload bug channel)
  * Never throws so error reporting can never break the primary request.
  */
 export async function sendDiscordError(env, payload = {}) {
     if (!env) return { sent: false, reason: 'no_env' };
 
     const webhookUrl = (env.DISCORD_ERROR_WEBHOOK_URL || '').trim();
-    const channelId = (env.DISCORD_ERROR_CHANNEL_ID || '').trim();
+    const channelId = (env.DISCORD_ERROR_CHANNEL_ID || env.BUG_CHANNEL || '').trim();
     const botToken = (env.DISCORD_BOT_TOKEN || '').trim();
 
     if (!webhookUrl && (!channelId || !botToken)) {
@@ -54,6 +54,7 @@ export async function sendDiscordError(env, payload = {}) {
     }
 
     const body = JSON.stringify({
+        allowed_mentions: { parse: [] },
         embeds: [{
             title,
             color: level === 'warn' ? COLOR_WARN : COLOR_ERROR,
