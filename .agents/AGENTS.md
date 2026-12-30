@@ -148,3 +148,19 @@
   * Every shared visual or behavioral system (colors, radii, pressed-corner physics `--pc-{tl,tr,br,bl}`, modal surfaces, buttons, layouts) MUST be defined through **one open, generic contract** (CSS custom properties / semantic tokens / generic DOM roles & computed geometry) so **no rule ever fights or overrides another rule**.
   * If a new feature conflicts with an existing rule, **fix the root architecture cleanly** rather than layering an override on top.
   * Dynamic layout behaviors (such as 2D pressed-corner physics across Desktop & Mobile) MUST derive from real runtime geometry/state rather than hardcoded container classes or element IDs.
+
+## Bug Triage & Critical-First Hotfix Rule (MANDATORY)
+- **Scope:** Applies whenever receiving **bug reports** (does NOT apply to new feature requests).
+- **Mandatory 4-Tier Risk Classification:** Before editing code for reported bugs, classify each bug into one of 4 risk levels:
+  1. **Critical:** Security vulnerabilities, data loss/corruption, auth/permission bypass, site-wide crash/white screen, or broken core flows (login, upload, photo approval, database writes).
+  2. **High Risk:** Major feature broken for a large group of users, broken page load/API endpoint, or serious regression on primary pages.
+  3. **Medium Risk:** Partial feature malfunction, edge-case errors, non-blocking UI/layout bugs affecting usability.
+  4. **Low Risk:** Minor cosmetic/visual glitches, typo/copy issues, or rare edge cases with minimal impact.
+- **Critical-First Isolated Push Invariant:**
+  * **ALWAYS fix `Critical` bugs FIRST.**
+  * Once `Critical` fixes are verified, **immediately build, commit, and push them as a dedicated, separate hotfix release** BEFORE starting work on `High Risk`, `Medium Risk`, or `Low Risk` bugs (never bundle Critical hotfixes together with lower-risk fixes in the same commit/push).
+  * After the Critical hotfix is pushed, proceed in strict priority order: `High Risk` → `Medium Risk` → `Low Risk`.
+- **Extra Caution Standard:**
+  * Diagnose the exact root cause and inspect all connected code paths/callers before patching (never apply blind band-aid fixes).
+  * Keep bug-fix diffs minimal and surgical to avoid introducing regressions.
+  * Always verify Light/Dark mode impact (if UI-related), run `node build-core.js` when frontend files change, and run syntax/sanity checks (`node --check public/app.js`, etc.) before every push.
