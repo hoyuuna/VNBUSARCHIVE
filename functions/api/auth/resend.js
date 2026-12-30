@@ -4,6 +4,7 @@ import {
     jsonRes,
     INTERNAL_SB_OPTS
 } from '../../../src/api-security.js';
+import { getVerificationEmailHtml } from '../../../src/email-templates.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,7 +59,7 @@ export async function onRequest(context) {
                     from: env.RESEND_FROM_EMAIL || 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
                     to: [email],
                     subject: 'Xác minh địa chỉ Email - VNBUSARCHIVE',
-                    html: `<div style="font-family:system-ui,sans-serif;max-width:440px;margin:0 auto;padding:24px;border:1px solid #e4e4e7;border-radius:12px;"><h2 style="margin:0 0 8px;font-size:18px;color:#09090b;">Xác minh địa chỉ Email</h2><p style="margin:0 0 20px;font-size:14px;color:#71717a;line-height:1.5;">Nhấn nút bên dưới để xác minh tài khoản VNBUSARCHIVE của bạn (liên kết có hiệu lực trong 24 giờ):</p><a href="${verifyUrl}" style="display:inline-block;padding:11px 20px;background:#18181b;color:#fafafa;text-decoration:none;border-radius:10px;font-size:14px;font-weight:700;">Xác minh email</a><p style="margin:20px 0 0;font-size:12px;color:#71717a;">Nếu bạn không yêu cầu thao tác này, vui lòng bỏ qua email.</p></div>`
+                    html: getVerificationEmailHtml(email, verifyUrl)
                 })
             });
 

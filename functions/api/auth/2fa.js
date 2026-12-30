@@ -8,6 +8,7 @@ import {
     jsonRes,
     INTERNAL_SB_OPTS
 } from '../../../src/api-security.js';
+import { getDisable2faEmailHtml } from '../../../src/email-templates.js';
 
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
@@ -278,7 +279,7 @@ export async function onRequest(context) {
                     from: env.RESEND_FROM_EMAIL || 'VNBUSARCHIVE <noreply@vnbusarchive.io.vn>',
                     to: [user.email],
                     subject: 'Mã xác nhận xóa 2FA - VNBUSARCHIVE',
-                    html: `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:24px;border:1px solid #e4e4e7;border-radius:12px;"><h2 style="margin:0 0 8px;font-size:18px;color:#09090b;">Xác nhận xóa 2FA</h2><p style="margin:0 0 16px;font-size:14px;color:#71717a;">Nhập mã 6 số dưới đây để tắt xác thực 2 bước (hiệu lực 15 phút):</p><div style="font-family:monospace;font-size:28px;font-weight:700;letter-spacing:6px;text-align:center;padding:14px;background:#f4f4f5;border-radius:8px;color:#09090b;">${emailCode}</div><p style="margin:16px 0 0;font-size:12px;color:#71717a;">Nếu bạn không yêu cầu thao tác này, hãy bỏ qua email và đổi mật khẩu ngay.</p></div>`
+                    html: getDisable2faEmailHtml(user.email, emailCode)
                 })
             });
             if (!emailRes.ok) {
