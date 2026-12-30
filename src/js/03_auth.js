@@ -881,18 +881,48 @@ changePassword: async () => {
                         });
                     }
                 },
+                _downloadBackupCodesTxt: (codes) => {
+                    const userLabel = app.username || app.user?.email || 'account';
+                    const content = [
+                        'VNBUSARCHIVE - 2FA BACKUP CODES',
+                        `Account: ${userLabel}`,
+                        `Created: ${new Date().toLocaleString('vi-VN')}`,
+                        '',
+                        ...codes,
+                        '',
+                        'Luu y: Luu tep nay o noi an toan. Moi ma du phong chi su dung 1 lan.'
+                    ].join('\n');
+                    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'vnbusarchive-2fa-backup-codes.txt';
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
+                },
                 _showBackupCodesModal: (codes, title, onClose) => {
+                    app.twofa._lastBackupCodes = codes;
                     const plainList = codes.join('\n');
                     const safeCopy = app.utils.escapeJsAttr(plainList);
                     const codesHtml = `
                         <div class="mt-3 p-3 rounded-lg bg-muted border border-border font-mono text-xs font-bold grid grid-cols-2 gap-1.5 text-foreground">${codes.map(c => `<div>${app.utils.escapeHtml(c)}</div>`).join('')}</div>
-                        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeCopy}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép mã dự phòng.');" class="mt-2.5 w-full bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">
-                            <i class="fa-regular fa-copy mr-1.5"></i>Sao chép tất cả
-                        </button>
+                        <div class="mt-2.5 flex gap-1">
+                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeCopy}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép mã dự phòng.');" class="flex-1 bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">
+                                <i class="fa-regular fa-copy mr-1.5"></i>Sao chép
+                            </button>
+                            <button type="button" onclick="app.twofa._downloadBackupCodesTxt(app.twofa._lastBackupCodes || [])" class="flex-1 bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">
+                                <i class="fa-solid fa-download mr-1.5"></i>Tải .txt
+                            </button>
+                        </div>
+                        <p class="mt-2.5 text-[11px] text-muted-foreground leading-relaxed text-left">Mã dự phòng chỉ hiển thị 1 lần duy nhất. Hãy lưu ở nơi an toàn; nếu làm mất bạn sẽ cần tạo lại bộ mã mới.</p>
                     `;
                     app.ui.showAlert(
-                        `<div>Lưu lại các mã dự phòng này.${codesHtml}</div>`,
-                        onClose || null,
+                        `<div>${codesHtml}</div>`,
+                        () => {
+                            app.twofa._lastBackupCodes = null;
+                            if (typeof onClose === 'function') onClose();
+                        },
                         null,
                         { title: title || 'Mã dự phòng 2FA', iconHtml: '<i class="fa-solid fa-key text-2xl text-foreground"></i>', btnOkText: 'Đóng' }
                     );
