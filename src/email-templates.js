@@ -118,7 +118,7 @@ export function getVerificationEmailHtml(email, confirmationUrl) {
             </div>
             <div style="background-color:#23180a; border:1px solid #713f12; border-radius:12px; padding:12px 16px;">
                 <p style="margin:0 0 6px 0; font-size:12px; line-height:1.6; color:#fef08a;">
-                    <strong>Lưu ý:</strong> Liên kết xác minh chỉ sử dụng được <strong>một lần</strong> và sẽ tự động hết hạn sau <strong>24 giờ</strong>. Nếu liên kết hết hạn, bạn có thể yêu cầu gửi lại email xác nhận ngay trên trang đăng nhập.
+                    <strong>Lưu ý:</strong> Liên kết xác minh chỉ sử dụng được <strong>một lần</strong> và sẽ tự động hết hạn sau <strong>15 phút</strong>. Nếu liên kết hết hạn, bạn có thể yêu cầu gửi lại email xác nhận ngay trên trang đăng nhập.
                 </p>
                 <p style="margin:0; font-size:12px; line-height:1.6; color:#fef08a;">
                     Nếu bạn không phải người gửi yêu cầu đăng ký này, vui lòng bỏ qua email.
