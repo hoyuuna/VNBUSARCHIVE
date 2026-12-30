@@ -1885,6 +1885,28 @@ closeCustomRolePrompt: () => {
                         if (app.ui && typeof app.ui.unlockScroll === 'function') app.ui.unlockScroll();
                     }
 
+                    const MT_TITLES = {
+                        global: 'Hệ thống tạm đóng',
+                        home: 'Trang chủ đang bảo trì',
+                        search: 'Tìm kiếm đang bảo trì',
+                        auth: 'Đăng nhập / Đăng ký đang bảo trì',
+                        upload: 'Đăng tải ảnh đang bảo trì',
+                        map: 'Bản đồ đang bảo trì',
+                        hbds_map: 'Bản đồ HBDS đang bảo trì',
+                        leaderboard: 'Bảng xếp hạng đang bảo trì',
+                        exhibition: 'Triển lãm đang bảo trì',
+                        profile: 'Trang hồ sơ đang bảo trì',
+                        detail: 'Chi tiết ảnh đang bảo trì',
+                        vehicle: 'Chi tiết phương tiện đang bảo trì',
+                        reference: 'Trang tra cứu đang bảo trì',
+                        help: 'Trung tâm hỗ trợ đang bảo trì',
+                        contact: 'Trang liên hệ đang bảo trì',
+                        support_us: 'Trang ủng hộ đang bảo trì',
+                        admin: 'Trang quản trị đang bảo trì',
+                        admin_ops: 'Ngoài giờ hoạt động kiểm duyệt'
+                    };
+                    const titleEl = document.getElementById('mt-title');
+                    if (titleEl) titleEl.innerText = MT_TITLES[scope] || 'Tính năng tạm đóng';
                     document.getElementById('mt-reason').innerText = (targetData && targetData.reason) || "Hệ thống đang được bảo trì, vui lòng quay lại sau.";
                     const bypassBtn = document.getElementById('mt-manager-bypass');
                     if (bypassBtn) bypassBtn.classList.toggle('hidden', app.role !== 'manager');

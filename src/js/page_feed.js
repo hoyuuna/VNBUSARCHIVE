@@ -69,11 +69,36 @@ Object.assign(window.app, {
                             return;
                         }
                     }
-                    let mtCheck = false;
-                    if (['home', 'search', 'detail', 'vehicle', 'account', 'exhibition'].includes(id)) mtCheck = app.maintenance.check('global');
-                    else if (id === 'auth') mtCheck = app.maintenance.check('auth');
-                    else if (id === 'upload') mtCheck = app.maintenance.check('upload');
-                    else if (id === 'admin') mtCheck = app.maintenance.checkAdminHours();
+                    const MT_VIEW_MAP = {
+                        'home': 'home',
+                        'search': 'search',
+                        'auth': 'auth',
+                        'upload': 'upload',
+                        'mobile-upload': 'upload',
+                        'map': 'map',
+                        'hbds-map-view': 'hbds_map',
+                        'leaderboard': 'leaderboard',
+                        'exhibition': 'exhibition',
+                        'account': 'profile',
+                        'comment-dashboard': 'profile',
+                        'detail': 'detail',
+                        'vehicle': 'vehicle',
+                        'operator-view': 'reference',
+                        'model-view': 'reference',
+                        'route-view': 'reference',
+                        'help-list': 'help',
+                        'help-detail': 'help',
+                        'policy-detail': 'help',
+                        'contact': 'contact',
+                        'support-us': 'support_us',
+                        'admin': 'admin',
+                        'poster-studio-view': 'admin'
+                    };
+                    const mtKey = MT_VIEW_MAP[id] || 'global';
+                    let mtCheck = app.maintenance.check(mtKey);
+                    if (!mtCheck && (id === 'admin' || id === 'poster-studio-view')) {
+                        mtCheck = app.maintenance.checkAdminHours();
+                    }
                     if (mtCheck) {
                         app.maintenance.showScreen(mtCheck);
                         return; 

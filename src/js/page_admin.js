@@ -4404,13 +4404,28 @@ app.admin.fetchManagerData('denied');
                         if (container) container.innerHTML = `<p class="text-red-500 py-4">Không thể tải cấu hình bảo trì: ${err.message}</p>`;
                         return;
                     }
-                    const configs =[
+                    const coreConfigs = [
                         { id: 'global', title: 'Cầu chì Tổng (Toàn hệ thống)', icon: 'fa-globe', color: 'red' },
                         { id: 'auth', title: 'Hệ thống Đăng nhập / Đăng ký', icon: 'fa-user-lock', color: 'blue' },
-                        { id: 'upload', title: 'Hệ thống Upload Ảnh', icon: 'fa-cloud-arrow-up', color: 'green' }
+                        { id: 'upload', title: 'Hệ thống Upload Ảnh', icon: 'fa-cloud-arrow-up', color: 'green' },
+                        { id: 'admin', title: 'Trang Quản trị (Admin / Poster)', icon: 'fa-shield-halved', color: 'purple' }
                     ];
-                    let html = '';
-                    configs.forEach(cfg => {
+                    const pageConfigs = [
+                        { id: 'home', title: 'Trang chủ (/)', icon: 'fa-house' },
+                        { id: 'search', title: 'Tìm kiếm (/search)', icon: 'fa-magnifying-glass' },
+                        { id: 'map', title: 'Bản đồ (/map)', icon: 'fa-map-location-dot' },
+                        { id: 'hbds_map', title: 'Bản đồ HBDS (/hbds-map)', icon: 'fa-satellite-dish' },
+                        { id: 'leaderboard', title: 'Bảng xếp hạng (/leaderboard)', icon: 'fa-trophy' },
+                        { id: 'exhibition', title: 'Triển lãm (/exhibition)', icon: 'fa-images' },
+                        { id: 'profile', title: 'Hồ sơ & Bình luận (/profile, /user)', icon: 'fa-user' },
+                        { id: 'detail', title: 'Chi tiết ảnh (/photo/*)', icon: 'fa-image' },
+                        { id: 'vehicle', title: 'Chi tiết xe (/vehicle/*)', icon: 'fa-bus' },
+                        { id: 'reference', title: 'Tra cứu Tuyến / Nhà xe / Dòng xe', icon: 'fa-route' },
+                        { id: 'help', title: 'Hỗ trợ & Chính sách (/help, /tos...)', icon: 'fa-circle-question' },
+                        { id: 'contact', title: 'Liên hệ & Báo cáo (/contact)', icon: 'fa-envelope' },
+                        { id: 'support_us', title: 'Ủng hộ dự án (/support-us)', icon: 'fa-heart' }
+                    ];
+                    const renderMtCard = (cfg) => {
                         const data = app.maintenance.settings[cfg.id] || { is_active: true, reason: '', auto_reactivate_at: null };
                         const hasTime = !!data.auto_reactivate_at;
                         let timeVal = '';
@@ -4419,24 +4434,31 @@ app.admin.fetchManagerData('denied');
                             const tzOffset = d.getTimezoneOffset() * 60000;
                             timeVal = (new Date(d.getTime() - tzOffset)).toISOString().slice(0, 16);
                         }
-                        html += `<div class="border border-border rounded-lg p-5 bg-card mb-4">
-                            <div class="flex justify-between items-center mb-4">
-                                <h3 class="font-bold text-${cfg.color}-600 text-sm"><i class="fa-solid ${cfg.icon} mr-2"></i>${cfg.title}</h3>
-                                <label class="relative inline-flex items-center cursor-pointer">
+                        const titleColor = cfg.color ? `text-${cfg.color}-600` : 'text-foreground';
+                        const peerColor = cfg.color ? `peer-checked:bg-${cfg.color}-600` : 'peer-checked:bg-black';
+                        return `<div class="border border-border rounded-lg p-5 bg-card">
+                            <div class="flex justify-between items-center mb-4 gap-2">
+                                <h3 class="font-bold ${titleColor} text-sm"><i class="fa-solid ${cfg.icon} mr-2 text-muted-foreground"></i>${cfg.title}</h3>
+                                <label class="relative inline-flex items-center cursor-pointer shrink-0">
                                     <input type="checkbox" id="mt-active-${cfg.id}" class="sr-only peer" ${data.is_active ? 'checked' : ''}>
-                                    <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-${cfg.color}-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                    <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full ${peerColor} after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
                                 </label>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div><label class="text-xs text-muted-foreground font-bold block mb-1">Lý do bảo trì</label><input type="text" id="mt-reason-${cfg.id}" value="${app.utils.escapeAttr(data.reason)}" class="w-full border p-2.5 text-sm rounded"></div>
                                 <div>
-                                    <label class="text-xs text-muted-foreground font-bold flex justify-between mb-1"><span>Thời gian dự kiến mở lại</span> <input type="checkbox" id="mt-has-time-${cfg.id}" ${hasTime ? 'checked' : ''} onchange="document.getElementById('mt-time-${cfg.id}').disabled = !this.checked"></label>
+                                    <label class="text-xs text-muted-foreground font-bold flex justify-between mb-1"><span>Mở lại dự kiến</span> <input type="checkbox" id="mt-has-time-${cfg.id}" ${hasTime ? 'checked' : ''} onchange="document.getElementById('mt-time-${cfg.id}').disabled = !this.checked"></label>
                                     <input type="datetime-local" id="mt-time-${cfg.id}" value="${timeVal}" ${!hasTime ? 'disabled' : ''} class="w-full border p-2.5 text-sm rounded disabled:bg-muted">
                                 </div>
                             </div>
                             <div class="mt-4 text-right"><button onclick="app.admin.saveManagerSetting('${cfg.id}', this)" class="bg-black text-white px-5 py-2 text-xs font-bold rounded shadow-sm">Lưu thông tin</button></div>
                         </div>`;
-                     });
+                    };
+                    let html = `<div class="space-y-4 mb-6">${coreConfigs.map(renderMtCard).join('')}</div>`;
+                    html += `<div class="mb-6">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Bảo trì theo từng trang (giữ nguyên Sidebar)</h4>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${pageConfigs.map(renderMtCard).join('')}</div>
+                    </div>`;
                     
                       // Thêm block Giờ hoạt động Admin
                       const opsData = app.maintenance.settings['admin_ops'] || { is_active: false, reason: '22:00|08:00' };
@@ -4528,11 +4550,11 @@ app.admin.fetchManagerData('denied');
                     const reason = document.getElementById(`mt-reason-${sysId}`).value.trim();
                     const hasTime = document.getElementById(`mt-has-time-${sysId}`).checked;
                     const timeVal = document.getElementById(`mt-time-${sysId}`).value;
-                    let autoReactivate = (isActive || !hasTime) ? null : new Date(timeVal).toISOString();
+                    let autoReactivate = (isActive || !hasTime || !timeVal) ? null : new Date(timeVal).toISOString();
                     try {
-                        const { error } = await window.sb.from('system_settings').update({
-                            is_active: isActive, reason: reason, auto_reactivate_at: autoReactivate, updated_by: app.user.id
-                        }).eq('id', sysId);
+                        const { error } = await window.sb.from('system_settings').upsert({
+                            id: sysId, is_active: isActive, reason: reason, auto_reactivate_at: autoReactivate, updated_by: app.user.id
+                        });
                         if (error) throw error;
                         await app.maintenance.fetch();
                         app.ui.showAlert(`Đã lưu thông tin cho ${sysId.toUpperCase()}`);
