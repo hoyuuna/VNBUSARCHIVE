@@ -1802,6 +1802,17 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 #maintenance-screen .vnb-mt-led-2   { animation: vnbOvLed 0.9s steps(2, end) 0.3s infinite; }
 #maintenance-screen .vnb-mt-led-3   { animation: vnbOvLed 0.9s steps(2, end) 0.6s infinite; }
 
+/* Non-global maintenance keeps sidebar & floating controls visible and interactive */
+#maintenance-screen.vnb-mt-scoped {
+    z-index: 30;
+    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+    body.vnb-sidebar-open-desktop #maintenance-screen.vnb-mt-scoped {
+        left: 326px;
+    }
+}
+
 /* ================================================================
    EXHIBITION VIEW (Triển lãm) - Borderless, distraction-free gallery
    ================================================================ */

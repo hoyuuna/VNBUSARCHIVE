@@ -1836,6 +1836,7 @@ closeCustomRolePrompt: () => {
 
                     if (isBreak) {
                         return {
+                            _scope: 'admin_ops',
                             is_active: false,
                             reason: `Hệ thống tạm ngưng xử lý yêu cầu từ ${startStr} - ${endStr} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`,
                             auto_reactivate_at: null
@@ -1846,27 +1847,52 @@ closeCustomRolePrompt: () => {
                 check: (sysId) => {
 
                     if (app.maintenance.isBypassed) return false; 
-                    const target = app.maintenance.settings['global']?.is_active === false
+                    const isGlobalOff = app.maintenance.settings['global']?.is_active === false;
+                    const target = isGlobalOff
                                  ? app.maintenance.settings['global']
                                  : app.maintenance.settings[sysId];
                     if (!target) return false;
                     if (target.is_active === false) {
-                        return target;
+                        return { ...target, _scope: isGlobalOff ? 'global' : (sysId || 'global') };
                     }
                     return false;
                 },
                 showScreen: (targetData) => {
                     const screen = document.getElementById('maintenance-screen');
-                    document.querySelectorAll('header, main, footer, #header-spacer').forEach(el => el.style.display = 'none');
-                    document.getElementById('mt-reason').innerText = targetData.reason || "Hệ thống đang được bảo trì, vui lòng quay lại sau.";
-                    if (app.role === 'manager') {
-                        document.getElementById('mt-manager-bypass').classList.remove('hidden');
+                    const scope = (targetData && (targetData._scope || targetData.id || targetData.system_id)) || 'global';
+                    const isGlobal = scope === 'global';
+
+                    // Reset any previous visibility overrides first
+                    document.querySelectorAll('header, main, footer, #header-spacer, #vnb-sidebar-pill, #vnb-floating-actions, #vnb-sidebar-collapse').forEach(el => {
+                        el.style.display = '';
+                    });
+
+                    if (isGlobal) {
+                        document.querySelectorAll('header, main, footer, #header-spacer, #vnb-sidebar-pill, #vnb-floating-actions, #vnb-sidebar-collapse').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                        screen.classList.remove('vnb-mt-scoped');
+                        app.ui.lockScroll();
+                    } else {
+                        // Non-global maintenance (upload, auth, admin_ops, ...): keep sidebar & top controls visible
+                        document.querySelectorAll('main, footer').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                        screen.classList.add('vnb-mt-scoped');
+                        if (app.sidebar && typeof app.sidebar.updateActive === 'function') {
+                            app.sidebar.updateActive(window.location.pathname);
+                        }
+                        if (app.ui && typeof app.ui.unlockScroll === 'function') app.ui.unlockScroll();
                     }
+
+                    document.getElementById('mt-reason').innerText = (targetData && targetData.reason) || "Hệ thống đang được bảo trì, vui lòng quay lại sau.";
+                    const bypassBtn = document.getElementById('mt-manager-bypass');
+                    if (bypassBtn) bypassBtn.classList.toggle('hidden', app.role !== 'manager');
                     if (app.maintenance.timer) clearInterval(app.maintenance.timer);
                     const countdownEl = document.getElementById('mt-countdown');
-                    if (targetData.auto_reactivate_at) {
+                    if (targetData && targetData.auto_reactivate_at) {
                         const autoTime = new Date(targetData.auto_reactivate_at).getTime();
-                        app.maintenance.timer = setInterval(() => {
+                        const updateCountdown = () => {
                             const now = Date.now();
                             const distance = autoTime - now;
                             if (distance < 0) {
@@ -1880,21 +1906,30 @@ closeCustomRolePrompt: () => {
                             const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
                             const s = Math.floor((distance % (1000 * 60)) / 1000);
                             let timeStr = "";
-                            if(d > 0) timeStr += `${d}d `;
+                            if (d > 0) timeStr += `${d}d `;
                             timeStr += `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
                             countdownEl.innerText = timeStr;
-                        }, 1000);
+                            countdownEl.className = "text-2xl font-bold font-mono tracking-tight text-foreground";
+                        };
+                        updateCountdown();
+                        app.maintenance.timer = setInterval(updateCountdown, 1000);
                     } else {
                         countdownEl.innerText = "Cập nhật sau";
                         countdownEl.className = "text-xl font-bold tracking-normal text-muted-foreground"; 
                     }
                     screen.classList.remove('hidden');
-                    app.ui.lockScroll(); 
                 },
                 hideScreen: () => {
-                    document.getElementById('maintenance-screen').classList.add('hidden');
-                    document.querySelectorAll('header, main, footer, #header-spacer').forEach(el => el.style.display = '');
+                    const screen = document.getElementById('maintenance-screen');
+                    if (screen) {
+                        screen.classList.add('hidden');
+                        screen.classList.remove('vnb-mt-scoped');
+                    }
+                    document.querySelectorAll('header, main, footer, #header-spacer, #vnb-sidebar-pill, #vnb-floating-actions, #vnb-sidebar-collapse').forEach(el => {
+                        el.style.display = '';
+                    });
                     document.body.style.backgroundColor = '';
+                    if (app.ui && typeof app.ui.unlockScroll === 'function') app.ui.unlockScroll();
                     if (app.maintenance.timer) clearInterval(app.maintenance.timer);
                 },
                 bypass: () => {
