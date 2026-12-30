@@ -7992,11 +7992,8 @@ html.theme-dark .ct-icon {
                                                 }
                                             }
 
-                                            console.log(`[DB Debug] -> [${i}] Fetching: ${targetUrl}`);
                                             const resp = await window.fetch(targetUrl, fetchOpts);
                                             clearTimeout(timeoutId);
-
-                                            console.log(`[DB Debug] <- [${i}] ${base} Status: ${resp.status} ${resp.statusText}`);
 
                                             // Nếu trả về lỗi máy chủ sập hoặc quota Render (502, 503, 504, 402)
                                             if (resp.status === 502 || resp.status === 503 || resp.status === 504 || resp.status === 402) {
@@ -8010,13 +8007,6 @@ html.theme-dark .ct-icon {
                                                 }
                                                 lastResponse = resp;
                                                 continue;
-                                            }
-
-                                            // Nếu là lỗi 4xx client nhưng có chứa thông báo lỗi PostgREST
-                                            if (!resp.ok) {
-                                                const cloned = resp.clone();
-                                                const errText = await cloned.text().catch(() => '');
-                                                console.warn(`[DB Debug] ${base} returned HTTP ${resp.status}:`, errText);
                                             }
 
                                             // Thành công (hoặc lỗi client 4xx hợp lệ từ DB)
