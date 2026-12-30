@@ -5414,8 +5414,8 @@ window.app.beta = {
         retro_watermark: 'stable',
         quick_report_popup: 'stable',
         failover_overload_screen: 'beta',
-        sidebar_swipe_setting: 'beta',
-        exhibition_view: 'beta'
+        sidebar_swipe_setting: 'stable',
+        exhibition_view: 'stable'
     },
 
     _isMember: false,
