@@ -4618,6 +4618,16 @@ Object.assign(window.app, {
                 },
                 
                 theme: localStorage.getItem('vnbus_theme') || 'system',
+                sidebarSwipe: localStorage.getItem('vnbus_sidebar_swipe') !== '0',
+                setSidebarSwipe: (enabled) => {
+                    app.preference.sidebarSwipe = !!enabled;
+                    try { localStorage.setItem('vnbus_sidebar_swipe', enabled ? '1' : '0'); } catch (e) {}
+                    app.preference.updateSidebarSwipeUI();
+                },
+                updateSidebarSwipeUI: () => {
+                    const chk = document.getElementById('set-sidebar-swipe-toggle');
+                    if (chk) chk.checked = localStorage.getItem('vnbus_sidebar_swipe') !== '0';
+                },
                 setTheme: (theme) => {
                     app.preference.theme = theme;
                     localStorage.setItem('vnbus_theme', theme);
@@ -4654,6 +4664,7 @@ select: (val) => {
                 },
                 updateUI: () => {
                     if(app.preference.updateThemeUI) app.preference.updateThemeUI();
+                    if(app.preference.updateSidebarSwipeUI) app.preference.updateSidebarSwipeUI();
                     ['bus', 'coach', 'both'].forEach(type => {
                         ['pref-btn-', 'set-pref-btn-'].forEach(prefix => {
                             const btn = document.getElementById(`${prefix}${type}`);

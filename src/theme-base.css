@@ -1773,3 +1773,102 @@ html.vnb-beta [data-beta-fallback=""]:not([data-beta-hidden="false"]) {
 #vnb-overload-screen .vnb-ov-led-3  { animation: vnbOvLed 1.1s steps(2, end) 0.7s infinite; }
 #vnb-overload-screen .vnb-ov-wave-1 { animation: vnbOvWave 1.6s ease-out 0s infinite; }
 #vnb-overload-screen .vnb-ov-wave-2 { animation: vnbOvWave 1.6s ease-out 0.5s infinite; }
+
+/* ================================================================
+   EXHIBITION VIEW (Triển lãm) - Borderless, distraction-free gallery
+   ================================================================ */
+.exh-controls > .relative:first-child > button {
+    border-top-right-radius: var(--radius-xs) !important;
+    border-bottom-right-radius: var(--radius-xs) !important;
+}
+.exh-controls > .relative:last-child > button {
+    border-top-left-radius: var(--radius-xs) !important;
+    border-bottom-left-radius: var(--radius-xs) !important;
+}
+
+.exh-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.exh-grid[data-cols="1"] {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 12px;
+}
+.exh-grid[data-cols="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.exh-grid[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+@media (min-width: 768px) {
+    .exh-grid[data-cols="1"] { gap: 16px; }
+    .exh-grid[data-cols="2"] { gap: 12px; }
+    .exh-grid[data-cols="3"] { gap: 10px; }
+}
+
+.exh-tile {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: #18181b;
+    border: none !important;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.exh-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.3s ease, opacity 0.2s ease;
+}
+@media (hover: hover) {
+    .exh-tile:hover img {
+        transform: scale(1.025);
+    }
+}
+.exh-tile-scrim {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 24px 10px 8px 10px;
+    background: linear-gradient(to top, rgba(9, 9, 11, 0.82) 0%, rgba(9, 9, 11, 0.32) 55%, rgba(9, 9, 11, 0) 100%);
+    pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+.exh-tile-plate {
+    color: #fafafa;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.exh-grid[data-cols="1"] .exh-tile-plate {
+    font-size: 14px;
+}
+.exh-grid[data-cols="3"] .exh-tile-plate {
+    font-size: 11px;
+}
+.exh-grid[data-cols="3"] .exh-tile-scrim {
+    padding: 18px 8px 6px 8px;
+}
+.exh-tile-skeleton {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    background-color: #18181b;
+}

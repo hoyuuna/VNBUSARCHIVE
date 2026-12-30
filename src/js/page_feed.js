@@ -70,7 +70,7 @@ Object.assign(window.app, {
                         }
                     }
                     let mtCheck = false;
-                    if (['home', 'search', 'detail', 'vehicle', 'account'].includes(id)) mtCheck = app.maintenance.check('global');
+                    if (['home', 'search', 'detail', 'vehicle', 'account', 'exhibition'].includes(id)) mtCheck = app.maintenance.check('global');
                     else if (id === 'auth') mtCheck = app.maintenance.check('auth');
                     else if (id === 'upload') mtCheck = app.maintenance.check('upload');
                     else if (id === 'admin') mtCheck = app.maintenance.checkAdminHours();
@@ -86,6 +86,11 @@ Object.assign(window.app, {
                         if (app.auth && app.auth.updateNativeAppAuthUI) {
                             app.auth.updateNativeAppAuthUI();
                         }
+                    }
+                    if (id === 'exhibition') {
+                        if (app.exhibition && app.exhibition.enterDarkMode) app.exhibition.enterDarkMode();
+                    } else {
+                        if (app.exhibition && app.exhibition.leaveDarkMode) app.exhibition.leaveDarkMode();
                     }
                     const headerSpacer = document.getElementById('header-spacer');
                     const mainHeader = document.getElementById('vnb-sidebar');
@@ -148,7 +153,7 @@ Object.assign(window.app, {
                     }
                     const depths = {
                         'home': 0,
-                        'search': 1, 'account': 1, 'upload': 1, 'mobile-upload': 1, 'admin': 1, 'contact': 1, 'help-list': 1, 'comment-dashboard': 1, 'leaderboard': 1, 'support-us': 1,
+                        'search': 1, 'account': 1, 'upload': 1, 'mobile-upload': 1, 'admin': 1, 'contact': 1, 'help-list': 1, 'comment-dashboard': 1, 'leaderboard': 1, 'support-us': 1, 'exhibition': 1,
                         'detail': 2, 'vehicle': 2, 'operator-view': 2, 'model-view': 2, 'route-view': 2, 'help-detail': 2, 'policy-detail': 2
                     };
                     const currentId = document.querySelector('.view-section.active')?.id || 'home';

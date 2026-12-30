@@ -279,11 +279,24 @@ const initCoreHeader = () => {
             swipeTracking = false;
             return;
         }
+        const wasOpen = !!app.sidebar.isOpen;
+        if (!wasOpen) {
+            if (document.body.classList.contains('exhibition-view-active')) {
+                swipeTracking = false;
+                return;
+            }
+            try {
+                if (localStorage.getItem('vnbus_sidebar_swipe') === '0') {
+                    swipeTracking = false;
+                    return;
+                }
+            } catch (err) {}
+        }
         const sidebar = document.getElementById('vnb-sidebar');
         swipeStartX = e.touches[0].clientX;
         swipeStartY = e.touches[0].clientY;
         swipeStartTime = Date.now();
-        swipeWasOpen = !!app.sidebar.isOpen;
+        swipeWasOpen = wasOpen;
         swipeWidth = (sidebar ? sidebar.offsetWidth : (window.innerWidth - 24)) + 28;
         swipeProgress = swipeWasOpen ? 1 : 0;
         swipeDragging = false;
@@ -4154,6 +4167,16 @@ cleanupState: () => {
                     if (app.hbdsMap && typeof app.hbdsMap.init === 'function') {
                         app.hbdsMap.init();
                     }
+                } else if (path === '/exhibition') {
+                    if (!app.beta || !app.beta.has('exhibition_view')) {
+                        app.utils.navigate('/');
+                        return;
+                    }
+                    document.title = 'Triển lãm | VNBUSARCHIVE';
+                    app.views.switch('exhibition', false);
+                    if (app.exhibition && typeof app.exhibition.load === 'function') {
+                        app.exhibition.load();
+                    }
                 } else if (path === '/' || path === '/index.html') {
                     app.views.switch('home', false);
                     app.views.loadHome();
@@ -5390,7 +5413,9 @@ window.app.beta = {
         poster_studio: 'stable',
         retro_watermark: 'stable',
         quick_report_popup: 'stable',
-        failover_overload_screen: 'beta'
+        failover_overload_screen: 'beta',
+        sidebar_swipe_setting: 'beta',
+        exhibition_view: 'beta'
     },
 
     _isMember: false,

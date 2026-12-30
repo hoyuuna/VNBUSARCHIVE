@@ -26,6 +26,7 @@ try {
             'page_vehicle.js',
             'page_admin.js',
             'page_map.js',
+            'page_exhibition.js',
             'feature_route_recap.js',
             'feature_mascots.js',
             'feature_poster_studio.js',
