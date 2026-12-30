@@ -772,6 +772,10 @@ grid.innerHTML = tiers.map(tier => {
 
                 container.innerHTML = html;
             } catch (err) {
+                if (dailyEl) dailyEl.textContent = '-';
+                if (barEl) barEl.style.width = '0%';
+                if (statusEl) statusEl.innerHTML = '<span class="text-red-500">Không thể tải</span>';
+                if (lastUsedEl) lastUsedEl.textContent = 'Vui lòng thử làm mới lại';
                 container.innerHTML = `<p class="text-xs text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
             }
         },
