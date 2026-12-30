@@ -794,31 +794,32 @@ changePassword: async () => {
                         }
                     }
                     if (st.enabled) {
-                        if (st.required_for_role) {
-                            bodyEl.innerHTML = `
-                                <div class="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted border border-border text-xs">
-                                    <span class="text-foreground font-medium"><i class="fa-solid fa-shield-halved mr-1.5 text-muted-foreground"></i>Đã bật xác thực 2 bước (bắt buộc cho quản trị viên).</span>
-                                </div>
-                            `;
-                        } else {
-                            bodyEl.innerHTML = `
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                    <span class="text-xs text-muted-foreground">Tài khoản đang được bảo vệ bằng ứng dụng xác thực 2 bước.</span>
-                                    <button type="button" onclick="app.twofa.disable(this)" class="bg-card hover:bg-accent border border-border text-red-600 px-4 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0">Tắt 2FA</button>
-                                </div>
-                            `;
-                        }
+                        const rem = Number.isFinite(Number(st.backup_remaining)) ? Number(st.backup_remaining) : 0;
+                        bodyEl.innerHTML = `
+                            <div class="flex items-center justify-between gap-3 p-3 rounded-md border border-border bg-card mb-3 text-xs">
+                                <span class="text-muted-foreground">Mã dự phòng còn lại</span>
+                                <span class="font-semibold font-mono text-foreground tabular-nums">${rem}/6</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-1">
+                                <button type="button" onclick="app.twofa.rotateBackupCodes()" class="flex-1 bg-card hover:bg-accent border border-border text-foreground px-4 py-2.5 text-xs font-medium rounded-md transition-colors">
+                                    <i class="fa-solid fa-rotate mr-1.5"></i>Tạo lại mã dự phòng
+                                </button>
+                                <button type="button" onclick="app.twofa.disable()" class="flex-1 bg-card hover:bg-red-50 border border-red-300 text-red-600 px-4 py-2.5 text-xs font-medium rounded-md transition-colors">
+                                    <i class="fa-solid fa-trash-can mr-1.5"></i>Xóa 2FA
+                                </button>
+                            </div>
+                        `;
                     } else {
                         bodyEl.innerHTML = `
                             <button type="button" onclick="app.twofa.startSetup(this)" class="w-full bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md transition-colors">
-                                <i class="fa-solid fa-qrcode mr-1.5"></i>Thiết lập xác thực 2 bước
+                                <i class="fa-solid fa-qrcode mr-1.5"></i>Thiết lập 2FA
                             </button>
                         `;
                     }
                 },
                 startSetup: async (btn) => {
                     const bodyEl = document.getElementById('set-2fa-body');
-                    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang tạo mã...'; }
+                    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>'; }
                     const res = await app.twofa._api({ action: 'setup' });
                     if (!res || !res.success) {
                         app.ui.showAlert(res?.error || 'Không thể khởi tạo 2FA.');
@@ -828,24 +829,26 @@ changePassword: async () => {
                     if (!bodyEl) return;
                     const safeSecret = app.utils.escapeHtml(res.secret);
                     bodyEl.innerHTML = `
-                        <div class="space-y-3 p-3.5 rounded-lg bg-muted border border-border">
-                            <p class="text-xs text-foreground font-medium">1. Quét mã QR bằng ứng dụng xác thực (Google Authenticator, Authy...):</p>
-                            <div class="flex justify-center">
-                                <div id="set-2fa-qr" class="p-3 rounded-lg bg-white border border-border inline-block"></div>
-                            </div>
-                            <div class="text-center">
-                                <p class="text-[11px] text-muted-foreground mb-1">Hoặc nhập mã thủ công:</p>
-                                <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeSecret}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép khóa bí mật.');" class="font-mono text-xs font-bold text-foreground bg-card border border-border px-3 py-1.5 rounded-md hover:bg-accent transition-colors break-all">
-                                    ${safeSecret} <i class="fa-regular fa-copy ml-1 text-muted-foreground"></i>
-                                </button>
-                            </div>
-                            <div class="pt-2 border-t border-border space-y-2.5">
-                                <p class="text-xs text-foreground font-medium">2. Nhập mã 6 số từ ứng dụng để kích hoạt:</p>
-                                <input type="text" id="set-2fa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="w-full border border-border bg-card p-2.5 text-sm font-mono tracking-widest text-center rounded-md focus:outline-none">
-                                <div class="flex gap-2">
-                                    <button type="button" onclick="app.twofa.loadSettingsUI()" class="flex-1 bg-card border border-border text-foreground px-3 py-2 text-xs font-medium rounded-md hover:bg-accent">Hủy</button>
-                                    <button type="button" onclick="app.twofa.confirmEnable(this)" class="flex-1 bg-black text-white px-3 py-2 text-xs font-medium rounded-md">Xác nhận &amp; Bật</button>
+                        <div class="space-y-3 pt-2 border-t border-border">
+                            <div class="flex flex-col sm:flex-row items-center gap-4">
+                                <div id="set-2fa-qr" class="p-2.5 rounded-lg bg-white border border-border shrink-0"></div>
+                                <div class="w-full space-y-2.5 min-w-0">
+                                    <div>
+                                        <p class="text-xs font-medium text-muted-foreground mb-1">Khóa thiết lập</p>
+                                        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeSecret}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép khóa 2FA.');" class="w-full text-left font-mono text-xs font-semibold text-foreground bg-muted border border-border px-3 py-2 rounded-md hover:bg-accent transition-colors break-all flex items-center justify-between gap-2">
+                                            <span>${safeSecret}</span>
+                                            <i class="fa-regular fa-copy text-muted-foreground shrink-0"></i>
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-muted-foreground mb-1">Mã OTP 6 số</p>
+                                        <input type="text" id="set-2fa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="w-full border border-border bg-card p-2.5 text-sm font-mono tracking-widest text-center rounded-md focus:outline-none">
+                                    </div>
                                 </div>
+                            </div>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="app.twofa.loadSettingsUI()" class="flex-1 bg-card border border-border text-foreground px-4 py-2.5 text-xs font-medium rounded-md hover:bg-accent">Hủy</button>
+                                <button type="button" onclick="app.twofa.confirmEnable(this)" class="flex-1 bg-black text-white px-4 py-2.5 text-xs font-medium rounded-md">Kích hoạt</button>
                             </div>
                         </div>
                     `;
@@ -853,18 +856,34 @@ changePassword: async () => {
                     if (qrContainer && typeof QRCode !== 'undefined') {
                         new QRCode(qrContainer, {
                             text: res.otpauth_uri,
-                            width: 168,
-                            height: 168,
+                            width: 152,
+                            height: 152,
                             colorDark: '#000000',
                             colorLight: '#ffffff',
                             correctLevel: QRCode.CorrectLevel.M
                         });
                     }
                 },
+                _showBackupCodesModal: (codes, title, onClose) => {
+                    const plainList = codes.join('\n');
+                    const safeCopy = app.utils.escapeJsAttr(plainList);
+                    const codesHtml = `
+                        <div class="mt-3 p-3 rounded-lg bg-muted border border-border font-mono text-xs font-bold grid grid-cols-2 gap-1.5 text-foreground">${codes.map(c => `<div>${app.utils.escapeHtml(c)}</div>`).join('')}</div>
+                        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeCopy}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép mã dự phòng.');" class="mt-2.5 w-full bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">
+                            <i class="fa-regular fa-copy mr-1.5"></i>Sao chép tất cả
+                        </button>
+                    `;
+                    app.ui.showAlert(
+                        `<div>Lưu lại các mã dự phòng này.${codesHtml}</div>`,
+                        onClose || null,
+                        null,
+                        { title: title || 'Mã dự phòng 2FA', iconHtml: '<i class="fa-solid fa-key text-2xl text-foreground"></i>', btnOkText: 'Đóng' }
+                    );
+                },
                 confirmEnable: async (btn) => {
                     const code = (document.getElementById('set-2fa-code')?.value || '').trim();
                     if (!/^\d{6}$/.test(code)) {
-                        return app.ui.showAlert('Vui lòng nhập đủ 6 chữ số từ ứng dụng xác thực.');
+                        return app.ui.showAlert('Vui lòng nhập đủ 6 chữ số.');
                     }
                     const orig = btn ? btn.innerHTML : '';
                     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>'; }
@@ -876,36 +895,51 @@ changePassword: async () => {
                     if (app.user && res.verify_token) {
                         app.twofa.setStoredToken(app.user.id, res.verify_token);
                     }
-                    const codesHtml = Array.isArray(res.backup_codes) && res.backup_codes.length > 0
-                        ? `<div class="mt-3 p-3 rounded-lg bg-muted border border-border font-mono text-xs font-bold grid grid-cols-2 gap-1.5 text-foreground">${res.backup_codes.map(c => `<div>${app.utils.escapeHtml(c)}</div>`).join('')}</div><p class="text-[11px] text-muted-foreground mt-2">Lưu lại các mã dự phòng này để đăng nhập khi mất điện thoại (mỗi mã chỉ dùng 1 lần).</p>`
-                        : '';
-                    app.ui.showAlert(
-                        `<div>Đã bật xác thực 2 bước (2FA) thành công.${codesHtml}</div>`,
-                        () => {
-                            app.twofa.loadSettingsUI();
-                            if (window.location.pathname === '/admin' && app.admin && app.admin.loadTab) {
-                                app.admin.loadTab(app.adminTab || 'photos', true);
+                    const onDone = () => {
+                        app.twofa.loadSettingsUI();
+                        if (window.location.pathname === '/admin' && app.admin && app.admin.loadTab) {
+                            app.admin.loadTab(app.adminTab || 'photos', true);
+                        }
+                    };
+                    if (Array.isArray(res.backup_codes) && res.backup_codes.length > 0) {
+                        app.twofa._showBackupCodesModal(res.backup_codes, 'Đã bật 2FA', onDone);
+                    } else {
+                        app.toast && app.toast.show('success', 'Thành công', 'Đã bật 2FA.');
+                        onDone();
+                    }
+                },
+                rotateBackupCodes: () => {
+                    app.ui.showPrompt(
+                        'Nhập mã OTP 6 số để tạo lại bộ mã dự phòng mới:',
+                        '',
+                        async (code) => {
+                            if (!code || !code.trim()) return;
+                            const res = await app.twofa._api({ action: 'rotate_backup', code: code.trim() });
+                            if (!res || !res.success) {
+                                return app.ui.showAlert(res?.error || 'Không thể tạo lại mã dự phòng.');
                             }
+                            app.twofa._showBackupCodesModal(res.backup_codes || [], 'Mã dự phòng mới', () => {
+                                app.twofa.loadSettingsUI();
+                            });
                         },
-                        null,
-                        { title: 'Đã bật 2FA', iconHtml: '<i class="fa-solid fa-shield-halved text-2xl text-foreground"></i>', btnOkText: 'Đã lưu mã' }
+                        { title: 'Tạo lại mã dự phòng', placeholder: '000000' }
                     );
                 },
-                disable: (btn) => {
+                disable: () => {
                     app.ui.showPrompt(
-                        'Nhập mã 6 số (hoặc mã dự phòng) để tắt xác thực 2 bước:',
+                        'Nhập mã OTP 6 số hoặc mã dự phòng để xóa 2FA:',
                         '',
                         async (code) => {
                             if (!code || !code.trim()) return;
                             const res = await app.twofa._api({ action: 'disable', code: code.trim() });
                             if (!res || !res.success) {
-                                return app.ui.showAlert(res?.error || 'Không thể tắt 2FA.');
+                                return app.ui.showAlert(res?.error || 'Không thể xóa 2FA.');
                             }
                             if (app.user) app.twofa.clearStoredToken(app.user.id);
-                            app.toast && app.toast.show('success', 'Thành công', 'Đã tắt xác thực 2 bước.');
+                            app.toast && app.toast.show('success', 'Thành công', 'Đã xóa 2FA.');
                             app.twofa.loadSettingsUI();
                         },
-                        { title: 'Tắt xác thực 2 bước', placeholder: '000000' }
+                        { title: 'Xóa xác thực 2 bước', placeholder: '000000' }
                     );
                 },
                 promptVerifyCode: (userId) => {

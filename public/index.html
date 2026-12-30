@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'b19bd9887aa0';
+        window.__VNBA_BUILD_HASH__ = '9a347ffa9bfd';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798629519019" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798629975183" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,7 +2021,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798629519019" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798629975183" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -3951,18 +3951,14 @@ html.theme-dark .ct-icon {
                         <div id="set-content-security" class="space-y-4 md:space-y-6 hidden">
                             <!-- XÁC THỰC 2 BƯỚC (2FA) -->
                             <div id="set-2fa-card" class="bg-card p-4 md:p-5 rounded-lg border border-border shadow-sm">
-                                <div class="flex items-start justify-between gap-3 mb-2">
-                                    <div>
-                                        <h3 class="font-semibold text-sm text-foreground flex items-center gap-2">
-                                            Xác thực 2 bước (2FA)
-                                            <span id="set-2fa-status-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded border"></span>
-                                        </h3>
-                                        <p class="text-xs text-muted-foreground mt-1 leading-relaxed">Bảo vệ tài khoản bằng mã OTP 6 số từ ứng dụng xác thực (Google Authenticator, Authy, 1Password...).</p>
-                                    </div>
+                                <div class="flex items-center justify-between gap-3 mb-1.5">
+                                    <h3 class="font-semibold text-sm text-foreground">Xác thực 2 bước (2FA)</h3>
+                                    <span id="set-2fa-status-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded border"></span>
                                 </div>
-                                <div id="set-2fa-admin-notice" class="hidden mb-3 p-2.5 rounded-lg border text-xs font-semibold flex items-center gap-2" style="background-color: var(--tone-amber-soft); border-color: var(--tone-amber-border); color: var(--tone-amber-text);">
+                                <p class="text-xs text-muted-foreground leading-relaxed">Bảo vệ tài khoản bằng mã OTP 6 số.</p>
+                                <div id="set-2fa-admin-notice" class="hidden mt-3 p-2.5 rounded-md border text-xs font-medium flex items-center gap-2" style="background-color: var(--tone-amber-soft); border-color: var(--tone-amber-border); color: var(--tone-amber-text);">
                                     <i class="fa-solid fa-shield-halved shrink-0"></i>
-                                    <span>Tài khoản Kiểm duyệt viên / Quản lý bắt buộc bật 2FA.</span>
+                                    <span>Bắt buộc bật 2FA đối với tài khoản quản trị.</span>
                                 </div>
                                 <div id="set-2fa-body" class="mt-3">
                                     <p class="text-xs text-muted-foreground"><span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang kiểm tra...</p>
@@ -9049,7 +9045,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.4156a2179e06.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.504d72703fcb.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

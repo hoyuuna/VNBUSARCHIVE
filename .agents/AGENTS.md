@@ -164,3 +164,8 @@
   * Diagnose the exact root cause and inspect all connected code paths/callers before patching (never apply blind band-aid fixes).
   * Keep bug-fix diffs minimal and surgical to avoid introducing regressions.
   * Always verify Light/Dark mode impact (if UI-related), run `node build-core.js` when frontend files change, and run syntax/sanity checks (`node --check public/app.js`, etc.) before every push.
+
+## Concise, Professional UI Copy Law (MANDATORY — NO "AI HỎI" / Filler Copy)
+- **Direct & Concise Only:** ALL visible UI text (headings, descriptions, tooltips, popups, alerts, badges, buttons, placeholders) MUST be short, direct, and professional.
+- **Strict Ban on "AI Hỏi" Over-Explanations:** NEVER add unsolicited parenthetical explanations, obvious disclaimers, or rambling sub-notes that nobody asked for (e.g., `(tài khoản được tạo dưới 30 ngày)`, `(Google Authenticator, Authy, 1Password...)`, `(mỗi mã chỉ dùng 1 lần)`, `(Quyền cao nhất)`, `Nhằm bảo vệ hạ tầng máy chủ...`).
+- **Strict Ban on Chatty / AI-Slop Tone:** NEVER use informal filler words or patronizing encouragement (`nhé!`, `nha!`, `chúng mình`, `bạn ấy`, `đừng nản`, `mẹo nhỏ`, `xịn sò`, `hãy cùng chào đón...`) in system UI text unless explicitly requested by the user.

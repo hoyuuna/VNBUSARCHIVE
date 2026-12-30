@@ -159,11 +159,13 @@ export async function onRequest(context) {
         if (action === 'status') {
             const clientVerifyToken = request.headers.get('X-2FA-Token') || body.verify_token || '';
             const sessionVerified = !row?.enabled || await verify2faSessionToken(clientVerifyToken, user.id, env);
+            const backupRemaining = Array.isArray(row?.backup_codes) ? row.backup_codes.length : 0;
             return jsonRes({
                 success: true,
                 enabled: Boolean(row && row.enabled),
                 required_for_role: isStaff,
                 verified_session: sessionVerified,
+                backup_remaining: backupRemaining,
                 verified_at: row?.verified_at || null
             }, 200);
         }
@@ -234,10 +236,25 @@ export async function onRequest(context) {
             return jsonRes({ success: true, verify_token: verifyToken, used_backup: usedBackup }, 200);
         }
 
-        if (action === 'disable') {
-            if (isStaff) {
-                return jsonRes({ success: false, error: 'Tài khoản Kiểm duyệt viên / Quản lý bắt buộc bật xác thực 2 bước (2FA).' }, 403);
+        if (action === 'rotate_backup') {
+            if (!row || !row.enabled || !row.secret) {
+                return jsonRes({ success: false, error: 'Xác thực 2 bước chưa được bật.' }, 400);
             }
+            const ok = await verifyTotp(row.secret, body.code);
+            if (!ok) {
+                return jsonRes({ success: false, error: 'Mã OTP 6 số không đúng.' }, 400);
+            }
+            const plainCodes = generateBackupCodes(6);
+            const hashedCodes = await Promise.all(plainCodes.map(c => sha256Hex(c)));
+            const { error: updErr } = await sbAdmin
+                .from('user_2fa')
+                .update({ backup_codes: hashedCodes })
+                .eq('user_id', user.id);
+            if (updErr) throw updErr;
+            return jsonRes({ success: true, backup_codes: plainCodes }, 200);
+        }
+
+        if (action === 'disable') {
             if (!row || !row.enabled) {
                 return jsonRes({ success: true }, 200);
             }
