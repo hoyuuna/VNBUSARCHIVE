@@ -49,7 +49,9 @@ VNBUSARCHIVE là kho tư liệu chung cho cộng đồng, các tiêu chuẩn duy
   * Không tiếp nhận xe thuộc cơ quan nhà nước hoặc quân sự như biển xanh, biển đỏ.
   * Không tiếp nhận ảnh chụp hiện trường tai nạn, va chạm giao thông hoặc xe bị biến dạng nặng do va chạm.
   * **Quy mô đối với xe khách:** Chỉ tiếp nhận phương tiện của các công ty, doanh nghiệp vận tải hoặc hợp tác xã có thương hiệu nhận diện rõ ràng hoặc chạy tuyến cố định liên tỉnh. Hệ thống không tiếp nhận xe cá nhân, hộ gia đình hoặc nhà xe nhỏ lẻ (cụ thể: các hình thức xe ghép, xe tiện chuyến, xe dù chở khách không theo tuyến, hoặc xe hợp đồng quy mô nhỏ lẻ 1-2 xe của cá nhân/hộ gia đình không có bộ nhận diện thương hiệu hay tem tuyến cố định).
-* **B1.3. Bối cảnh chụp:** Khung hình sạch sẽ, không để rác thải, vết bẩn lớn hoặc chi tiết phản cảm lọt vào khung hình. Tránh chụp vội hoặc thiếu chủ đích.
+* **B1.3. Bối cảnh chụp:**
+  * Khung hình cần sạch sẽ, thoáng đãng; không để rác thải, vết bẩn lớn hoặc chi tiết phản cảm lọt vào khung hình. Tránh chụp vội hoặc thiếu chủ đích.
+  * Giữ khoảng thoáng hợp lý quanh chủ thể: tránh chụp kiểu "lọt khe" khi phương tiện khác hoặc vật thể nằm quá sát xe (dù chưa che khuất trực tiếp), và tránh bối cảnh quá nhiều vật thể lộn xộn gây rối mắt, mất tập trung khỏi xe.
 * **B1.4. Giá trị lưu trữ:**
   * Dự án hướng tới chất lượng lưu trữ lâu dài nên ưu tiên ảnh có góc nhìn rõ ràng, ánh sáng tốt và thể hiện rõ đặc trưng của xe.
   * Tránh chụp đối phó: Từ chối các bức ảnh chụp quá xa, góc máy bị che khuất, ánh sáng quá tối hoặc khung cảnh xung quanh quá lộn xộn chỉ để spam lấy số lượng.
