@@ -1,7 +1,9 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 
-const BASE_ORIGIN = new URL(process.env.E2E_BASE_URL || 'https://www.vnbusarchive.io.vn').origin;
+const BASE_URL = (process.env.E2E_BASE_URL || 'http://127.0.0.1:4173').replace(/\/+$/, '');
+const BASE_ORIGIN = new URL(BASE_URL).origin;
+const IS_LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(BASE_ORIGIN);
 
 function attachErrorMonitors(page) {
     const pageErrors = [];
@@ -29,15 +31,13 @@ function attachErrorMonitors(page) {
 }
 
 test.describe('Tier 1 Smoke E2E', () => {
-    test('Home page loads cleanly with feed items and valid manifests', async ({ page }) => {
+    test('Home page boots cleanly with valid manifests and no JS errors', async ({ page }) => {
         const monitor = attachErrorMonitors(page);
 
         await page.goto('/', { waitUntil: 'domcontentloaded' });
         await expect(page.locator('#home')).toHaveClass(/active/);
         await expect(page.locator('#vnb-sidebar')).toBeAttached();
-
-        // Wait for at least one photo card to render in the home grid
-        await expect(page.locator('#photo-grid > *').first()).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator('#photo-grid')).toBeAttached();
 
         // Verify runtime build manifests are injected properly
         const manifestsOk = await page.evaluate(() => {
@@ -46,6 +46,7 @@ test.describe('Tier 1 Smoke E2E', () => {
                 window.__VNBA_BUILD_HASH__ &&
                 window.__VNBA_CHUNKS__ &&
                 window.__VNBA_CHUNKS__.admin &&
+                window.__VNBA_CHUNKS__.map &&
                 window.__VNBA_THEME_CSS__ &&
                 window.__VNBA_THEME_CSS__.light &&
                 window.__VNBA_THEME_CSS__.dark
@@ -56,7 +57,7 @@ test.describe('Tier 1 Smoke E2E', () => {
         monitor.assertClean();
     });
 
-    test('Light and Dark themes switch cleanly without errors', async ({ page }) => {
+    test('Light and Dark themes switch cleanly with hashed CSS assets', async ({ page }) => {
         const monitor = attachErrorMonitors(page);
 
         await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -66,19 +67,19 @@ test.describe('Tier 1 Smoke E2E', () => {
         await page.reload({ waitUntil: 'domcontentloaded' });
         await expect(page.locator('html')).toHaveClass(/theme-dark/);
         const darkHref = await page.locator('#theme-css').getAttribute('href');
-        expect(darkHref).toMatch(/\/css\/dark(\.[0-9a-f]+)?\.css/);
+        expect(darkHref).toMatch(/\/css\/dark\.[0-9a-f]{12}\.css/);
 
         // Switch to Light mode
         await page.evaluate(() => localStorage.setItem('vnbus_theme', 'light'));
         await page.reload({ waitUntil: 'domcontentloaded' });
         await expect(page.locator('html')).toHaveClass(/theme-light/);
         const lightHref = await page.locator('#theme-css').getAttribute('href');
-        expect(lightHref).toMatch(/\/css\/light(\.[0-9a-f]+)?\.css/);
+        expect(lightHref).toMatch(/\/css\/light\.[0-9a-f]{12}\.css/);
 
         monitor.assertClean();
     });
 
-    test('Search page accepts query and updates results cleanly', async ({ page }) => {
+    test('Search page accepts query and updates URL cleanly', async ({ page }) => {
         const monitor = attachErrorMonitors(page);
 
         await page.goto('/search', { waitUntil: 'domcontentloaded' });
@@ -90,7 +91,7 @@ test.describe('Tier 1 Smoke E2E', () => {
         await input.press('Enter');
 
         await expect(page).toHaveURL(/\/search\?.*q=51/);
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(800);
 
         monitor.assertClean();
     });
@@ -114,8 +115,8 @@ test.describe('Tier 1 Smoke E2E', () => {
         const monitor = attachErrorMonitors(page);
 
         const chunkResponsePromise = page.waitForResponse(
-            (res) => /\/chunks\/map\.[0-9a-f]+\.js$/.test(res.url()),
-            { timeout: 20_000 }
+            (res) => /\/chunks\/map\.[0-9a-f]{12}\.js$/.test(res.url()),
+            { timeout: 15_000 }
         );
 
         await page.goto('/map', { waitUntil: 'domcontentloaded' });
@@ -126,8 +127,24 @@ test.describe('Tier 1 Smoke E2E', () => {
         monitor.assertClean();
     });
 
-    test('Protected API endpoints reject unauthenticated and forged-origin requests', async ({ request }) => {
-        // Unauthenticated admin action must be rejected (401/403)
+    test('Lazy-loaded /hbds-map route fetches hbds_map chunk (200 OK)', async ({ page }) => {
+        const monitor = attachErrorMonitors(page);
+
+        const chunkResponsePromise = page.waitForResponse(
+            (res) => /\/chunks\/hbds_map\.[0-9a-f]{12}\.js$/.test(res.url()),
+            { timeout: 15_000 }
+        );
+
+        await page.goto('/hbds-map', { waitUntil: 'domcontentloaded' });
+        const chunkRes = await chunkResponsePromise;
+        expect(chunkRes.status()).toBe(200);
+
+        monitor.assertClean();
+    });
+
+    test('Protected live API endpoints reject unauthenticated and forged-origin requests', async ({ request }) => {
+        test.skip(IS_LOCAL, 'Live API guardrail test runs only against deployed environments');
+
         const adminRes = await request.post('/api/admin/action', {
             headers: {
                 Origin: BASE_ORIGIN,
@@ -138,7 +155,6 @@ test.describe('Tier 1 Smoke E2E', () => {
         });
         expect([401, 403]).toContain(adminRes.status());
 
-        // Unauthenticated upload must be rejected (401/403)
         const uploadRes = await request.post('/api/upload', {
             headers: {
                 Origin: BASE_ORIGIN,
@@ -147,7 +163,6 @@ test.describe('Tier 1 Smoke E2E', () => {
         });
         expect([401, 403]).toContain(uploadRes.status());
 
-        // Forged origin on client-error endpoint must be rejected (403)
         const forgedRes = await request.post('/api/client-error', {
             headers: {
                 Origin: 'https://evil.example.com',

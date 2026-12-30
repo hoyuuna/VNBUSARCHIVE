@@ -1,7 +1,9 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 
-const BASE_URL = (process.env.E2E_BASE_URL || 'https://www.vnbusarchive.io.vn').replace(/\/+$/, '');
+const LOCAL_URL = 'http://127.0.0.1:4173';
+const BASE_URL = (process.env.E2E_BASE_URL || LOCAL_URL).replace(/\/+$/, '');
+const IS_LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(BASE_URL);
 
 module.exports = defineConfig({
     testDir: './tests/e2e',
@@ -24,6 +26,14 @@ module.exports = defineConfig({
         video: 'off',
         viewport: { width: 1280, height: 800 }
     },
+    webServer: IS_LOCAL
+        ? {
+            command: 'node scripts/e2e-server.js',
+            url: LOCAL_URL,
+            reuseExistingServer: !process.env.CI,
+            timeout: 15_000
+        }
+        : undefined,
     projects: [
         {
             name: 'chromium',
