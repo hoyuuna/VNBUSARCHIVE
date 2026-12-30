@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { reportServerError } from '../../../src/error-tracker.js';
 import {
     validateOriginAndReferer,
     getBearerToken,
@@ -589,6 +590,7 @@ export async function onRequestPost(context) {
         
     } catch (err) {
         console.error('[ADMIN ACTION ERROR]:', err.message);
+        if (context.waitUntil) context.waitUntil(reportServerError(env, request, err, { route: 'POST /api/admin/action' }));
         return new Response(JSON.stringify({ error: 'Đã xảy ra lỗi hệ thống khi thực hiện thao tác duyệt ảnh.' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
 }

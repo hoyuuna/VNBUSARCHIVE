@@ -26,8 +26,9 @@ Object.assign(window.app, {
                 html.classList.add('theme-dark');
                 html.style.backgroundColor = '#09090b';
                 const themeLink = document.getElementById('theme-css');
-                if (themeLink && themeLink.href && themeLink.href.includes('/css/light.css')) {
-                    themeLink.href = themeLink.href.replace('/css/light.css', '/css/dark.css');
+                if (themeLink) {
+                    const darkHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__.dark) || themeLink.href.replace(/\/css\/light(\.[0-9a-f]+)?\.css/, '/css/dark.css');
+                    if (themeLink.href !== darkHref) themeLink.href = darkHref;
                 }
                 const metaTheme = document.querySelector('meta[name="theme-color"]');
                 if (metaTheme) metaTheme.setAttribute('content', '#09090b');
@@ -44,8 +45,9 @@ Object.assign(window.app, {
                 html.classList.add('theme-light');
                 html.style.backgroundColor = '#ffffff';
                 const themeLink = document.getElementById('theme-css');
-                if (themeLink && themeLink.href && themeLink.href.includes('/css/dark.css')) {
-                    themeLink.href = themeLink.href.replace('/css/dark.css', '/css/light.css');
+                if (themeLink) {
+                    const lightHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__.light) || themeLink.href.replace(/\/css\/dark(\.[0-9a-f]+)?\.css/, '/css/light.css');
+                    if (themeLink.href !== lightHref) themeLink.href = lightHref;
                 }
                 const metaTheme = document.querySelector('meta[name="theme-color"]');
                 if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');

@@ -1,0 +1,121 @@
+/* ==========================================================================
+   VNBUSARCHIVE - LIGHT THEME DESIGN TOKENS
+   Universal Design System tokens shared across the entire web app.
+   Component rules live in src/theme-base.css (compiled into tailwind.css).
+   ========================================================================== */
+
+:root {
+    /* 1. Core Palette (shadcn/ui Zinc Standard) */
+    --background: #ffffff;
+    --foreground: #09090b;
+    --card: #ffffff;
+    --card-foreground: #09090b;
+    --popover: #ffffff;
+    --popover-foreground: #09090b;
+    --primary: #18181b;
+    --primary-foreground: #fafafa;
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+    --accent: #f4f4f5;
+    --accent-foreground: #18181b;
+    --destructive: #ef4444;
+    --destructive-foreground: #fafafa;
+    --bg-body-color: var(--background);
+
+    /* 2. Surfaces, Radius (Strict 4-tier: 16/12/10/4px) & Elevation (3 levels) */
+    --surface-subtle: #f4f4f5;
+    --surface-hover: rgba(244, 244, 245, 0.5);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 10px;
+    --radius-xs: 4px;
+    --radius-full: 9999px;
+    --radius: var(--radius-md);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
+
+    /* 3. Shared Borders & Focus Ring (structural --border vs interactive --border-control) */
+    --border: #e4e4e7;
+    --border-control: #d4d4d8;
+    --border-control-hover: #a1a1aa;
+    --input: var(--border-control);
+    --ring: #a1a1aa;
+    --ring-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+
+    /* 4. Frosted Glass & Primary Controls (shared by buttons, pills, toasts, sidebar, popovers) */
+    --glass-blur: blur(14px);
+    --glass-radius: var(--radius-sm);
+    --glass-surface: rgba(255, 255, 255, 0.88);
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-bg-hover: rgba(244, 244, 245, 0.92);
+    --glass-subtle: rgba(244, 244, 245, 0.75);
+    --primary-glass-bg: rgba(24, 24, 27, 0.86);
+    --primary-glass-bg-hover: rgba(24, 24, 27, 0.96);
+    --primary-glass-border: rgba(24, 24, 27, 0.9);
+    --primary-muted: #d4d4d8;
+    --primary-overlay: rgba(255, 255, 255, 0.16);
+    --primary-overlay-border: rgba(255, 255, 255, 0.28);
+
+    /* 5. Semantic Tones (shared by colored buttons, alerts, logout hover, status tracker) */
+    --tone-red: rgba(220, 38, 38, 0.8);
+    --tone-red-hover: rgba(185, 28, 28, 0.92);
+    --tone-red-border: rgba(220, 38, 38, 0.55);
+    --tone-red-soft: rgba(254, 226, 226, 0.8);
+    --tone-red-text: #dc2626;
+
+    --tone-green: rgba(22, 163, 74, 0.8);
+    --tone-green-hover: rgba(21, 128, 61, 0.92);
+    --tone-green-border: rgba(22, 163, 74, 0.55);
+    --tone-green-soft: rgba(220, 252, 231, 0.8);
+    --tone-green-text: #16a34a;
+
+    --tone-blue: rgba(37, 99, 235, 0.8);
+    --tone-blue-hover: rgba(29, 78, 216, 0.92);
+    --tone-blue-border: rgba(37, 99, 235, 0.55);
+    --tone-blue-soft: rgba(219, 234, 254, 0.8);
+    --tone-blue-text: #1d4ed8;
+
+    --tone-amber: rgba(217, 119, 6, 0.8);
+    --tone-amber-hover: rgba(180, 83, 9, 0.92);
+    --tone-amber-border: rgba(217, 119, 6, 0.55);
+    --tone-amber-soft: rgba(254, 243, 199, 0.8);
+    --tone-amber-text: #ca8a04;
+
+    --tone-purple: rgba(147, 51, 234, 0.8);
+    --tone-purple-hover: rgba(126, 34, 206, 0.92);
+    --tone-purple-border: rgba(147, 51, 234, 0.55);
+    --tone-purple-soft: rgba(243, 232, 255, 0.8);
+
+    --tone-pink: rgba(219, 39, 119, 0.8);
+    --tone-pink-hover: rgba(190, 24, 93, 0.92);
+    --tone-pink-border: rgba(219, 39, 119, 0.55);
+
+    --tone-teal: rgba(13, 148, 136, 0.8);
+    --tone-teal-hover: rgba(15, 118, 110, 0.92);
+    --tone-teal-border: rgba(13, 148, 136, 0.55);
+}
+
+/* Light-only specifics */
+#auth #auth-msg { background-color: #fef2f2 !important; }
+.wm-draggable.wm-black, .wm-draggable.wm-black * { color: #000000 !important; }
+#zoom-toolbar button:hover { color: var(--primary-foreground) !important; }
+#admin button.bg-card:hover { background-color: var(--accent) !important; }
+
+/* Inline Alerts (Light Mode) */
+.bg-red-50, .bg-red-100, #denial-reason-box { border: 1px solid #fecaca !important; border-radius: var(--radius) !important; }
+.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100 { border: 1px solid #fde68a !important; border-radius: var(--radius) !important; }
+.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { border: 1px solid #bbf7d0 !important; border-radius: var(--radius) !important; }
+.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { border: 1px solid #bfdbfe !important; border-radius: var(--radius) !important; }
+.bg-orange-50, .bg-orange-100 { border: 1px solid #fed7aa !important; border-radius: var(--radius) !important; }
+
+.border-red-200, .border-red-300 { border-color: #fecaca !important; }
+.border-yellow-200, .border-yellow-300, .border-amber-200, .border-amber-300 { border-color: #fde68a !important; }
+.border-green-200, .border-green-300, .border-emerald-200, .border-emerald-300 { border-color: #bbf7d0 !important; }
+.border-blue-200, .border-blue-300, .border-indigo-200, .border-indigo-300 { border-color: #bfdbfe !important; }
+.border-orange-200, .border-orange-300 { border-color: #fed7aa !important; }
+
+#profile-beta-alert-container button.bg-card { background-color: rgba(255, 255, 255, 0.52) !important; border-color: var(--border-control) !important; color: var(--foreground) !important; }
+#profile-beta-alert-container button.bg-card:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.82) !important; border-color: var(--border-control-hover) !important; }

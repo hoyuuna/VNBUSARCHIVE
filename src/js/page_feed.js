@@ -935,15 +935,23 @@ Object.assign(window.app, {
                         }
                         const routeRecapBtn = document.getElementById('btn-vnba-route-recap');
                         if (routeRecapBtn) {
-                            const showRecap = !isBannedUser && app.routeRecap && typeof app.routeRecap.isSeasonActive === 'function' && app.routeRecap.isSeasonActive();
-                            routeRecapBtn.classList.toggle('hidden', !showRecap);
-                            if (showRecap) {
-                                const targetY = app.routeRecap.getTargetYear();
-                                const lbl = document.getElementById('btn-vnba-route-recap-label');
-                                const sub = document.getElementById('btn-vnba-route-recap-sub');
-                                if (lbl) lbl.textContent = app.routeRecap.getTitle(targetY);
-                                if (sub) sub.textContent = `Nhìn lại hành trình năm ${targetY} của bạn`;
-                                if (typeof app.routeRecap.loadBannerBg === 'function') app.routeRecap.loadBannerBg(targetUserId, targetY);
+                            const applyRecapBanner = () => {
+                                const showRecap = !isBannedUser && app.routeRecap && typeof app.routeRecap.isSeasonActive === 'function' && app.routeRecap.isSeasonActive();
+                                routeRecapBtn.classList.toggle('hidden', !showRecap);
+                                if (showRecap) {
+                                    const targetY = app.routeRecap.getTargetYear();
+                                    const lbl = document.getElementById('btn-vnba-route-recap-label');
+                                    const sub = document.getElementById('btn-vnba-route-recap-sub');
+                                    if (lbl) lbl.textContent = app.routeRecap.getTitle(targetY);
+                                    if (sub) sub.textContent = `Nhìn lại hành trình năm ${targetY} của bạn`;
+                                    if (typeof app.routeRecap.loadBannerBg === 'function') app.routeRecap.loadBannerBg(targetUserId, targetY);
+                                }
+                            };
+                            if (!isBannedUser && app.chunks && !app.chunks.isLoaded('route_recap')) {
+                                routeRecapBtn.classList.add('hidden');
+                                app.chunks.ensure('route_recap').then(applyRecapBanner).catch(() => {});
+                            } else {
+                                applyRecapBanner();
                             }
                         }
 

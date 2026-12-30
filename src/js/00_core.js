@@ -4164,19 +4164,19 @@ cleanupState: () => {
                 if ((isHbdsHost && (path === '/' || path === '/index.html')) || path === '/hbds-map') {
                     document.title = 'HBDS Map | VNBUSARCHIVE';
                     app.views.switch('hbds-map-view', false);
-                    if (app.hbdsMap && typeof app.hbdsMap.init === 'function') {
-                        app.hbdsMap.init();
-                    }
+                    app.chunks.ensure('hbds_map').then(() => {
+                        if (app.hbdsMap && typeof app.hbdsMap.init === 'function') app.hbdsMap.init();
+                    });
                 } else if (path === '/exhibition') {
                     if (!app.beta || !app.beta.has('exhibition_view')) {
                         app.utils.navigate('/');
                         return;
                     }
                     document.title = 'Triển lãm | VNBUSARCHIVE';
-                    app.views.switch('exhibition', false);
-                    if (app.exhibition && typeof app.exhibition.load === 'function') {
-                        app.exhibition.load();
-                    }
+                    app.chunks.ensure('exhibition').then(() => {
+                        app.views.switch('exhibition', false);
+                        if (app.exhibition && typeof app.exhibition.load === 'function') app.exhibition.load();
+                    });
                 } else if (path === '/' || path === '/index.html') {
                     app.views.switch('home', false);
                     app.views.loadHome();
@@ -4208,11 +4208,13 @@ cleanupState: () => {
                 } else if (path === '/profile/route' || /^\/profile\/route\/\d{4}$/.test(path)) {
                     const yMatch = path.match(/^\/profile\/route\/(\d{4})$/);
                     const targetY = yMatch ? parseInt(yMatch[1], 10) : null;
-                    if (app.routeRecap && typeof app.routeRecap.openPage === 'function') {
-                        app.routeRecap.openPage(targetY);
-                    } else {
-                        app.views.loadAccount();
-                    }
+                    app.chunks.ensure('route_recap').then(() => {
+                        if (app.routeRecap && typeof app.routeRecap.openPage === 'function') {
+                            app.routeRecap.openPage(targetY);
+                        } else {
+                            app.views.loadAccount();
+                        }
+                    }).catch(() => app.views.loadAccount());
                 } else if (path === '/profile/comments') {
                     app.comments.openDashboard();
                 } else if (path === '/profile') {
@@ -4231,21 +4233,23 @@ cleanupState: () => {
                 } else if (path === '/map') {
                     document.title = 'Bản đồ | VNBUSARCHIVE';
                     app.views.switch('map', false);
-                    if (app.map && typeof app.map.init === 'function') {
-                        app.map.init();
-                    }
+                    app.chunks.ensure('map').then(() => {
+                        if (app.map && typeof app.map.init === 'function') app.map.init();
+                    });
                 } else if (path === '/admin') {
                     document.title = 'Quản trị hệ thống | VNBUSARCHIVE';
                     app.views.switch('admin', false);
-                    app.admin.refreshCounts();
-                    app.admin.loadTab(app.adminTab);
+                    app.chunks.ensure('admin').then(() => {
+                        if (app.admin && typeof app.admin.refreshCounts === 'function') app.admin.refreshCounts();
+                        if (app.admin && typeof app.admin.loadTab === 'function') app.admin.loadTab(app.adminTab);
+                    });
                 } else if (path === '/admin/poster') {
                     if (app.beta && typeof app.beta.has === 'function' && app.beta.has('poster_studio')) {
                         document.title = 'Poster Studio | VNBUSARCHIVE';
                         app.views.switch('poster-studio-view', false);
-                        if (app.posterStudio && typeof app.posterStudio.mount === 'function') {
-                            app.posterStudio.mount();
-                        }
+                        app.chunks.ensure('poster_studio').then(() => {
+                            if (app.posterStudio && typeof app.posterStudio.mount === 'function') app.posterStudio.mount();
+                        });
                     } else {
                         app.utils.navigate('/admin');
                     }
@@ -6029,4 +6033,156 @@ window.app.beta.init();
     } else {
         startObserver();
     }
+})();
+
+// ==========================================
+// LAZY CHUNK LOADER (Code-Splitting)
+// ==========================================
+(function () {
+    const _loaded = new Set();
+    const _inflight = new Map();
+
+    function ensure(name) {
+        if (_loaded.has(name)) return Promise.resolve(true);
+        if (_inflight.has(name)) return _inflight.get(name);
+
+        const manifest = window.__VNBA_CHUNKS__ || {};
+        const src = manifest[name];
+        if (!src) {
+            _loaded.add(name);
+            return Promise.resolve(true);
+        }
+
+        const p = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.onload = () => {
+                _loaded.add(name);
+                _inflight.delete(name);
+                resolve(true);
+            };
+            s.onerror = () => {
+                _inflight.delete(name);
+                reject(new Error(`Failed to load chunk: ${name}`));
+            };
+            document.head.appendChild(s);
+        });
+        _inflight.set(name, p);
+        return p;
+    }
+
+    function makeStub(chunkName, propName, asyncMethods, noopIfUnloaded = []) {
+        if (window.app[propName]) return;
+        const stub = { __isLazyStub: true };
+        asyncMethods.forEach((m) => {
+            stub[m] = function (...args) {
+                return ensure(chunkName).then(() => {
+                    const target = window.app[propName];
+                    if (target && !target.__isLazyStub && typeof target[m] === 'function') {
+                        return target[m](...args);
+                    }
+                });
+            };
+        });
+        noopIfUnloaded.forEach((m) => {
+            stub[m] = function (...args) {
+                if (!_loaded.has(chunkName)) return;
+                const target = window.app[propName];
+                if (target && !target.__isLazyStub && typeof target[m] === 'function') {
+                    return target[m](...args);
+                }
+            };
+        });
+        window.app[propName] = stub;
+    }
+
+    window.app.chunks = {
+        ensure,
+        isLoaded: (name) => _loaded.has(name)
+    };
+
+    // Transparent lazy stubs for cross-module calls before a chunk is downloaded
+    makeStub('admin', 'admin', ['openZoom', 'closeZoom', 'logAction', 'checkNotification', 'refreshCounts', 'loadTab']);
+    makeStub('map', 'map', ['init', 'startLocation', 'getPointInZones'], ['stopLocation']);
+    makeStub('exhibition', 'exhibition', ['load', 'enterDarkMode'], ['leaveDarkMode']);
+    makeStub('route_recap', 'routeRecap', ['openPage', 'loadBannerBg']);
+    makeStub('poster_studio', 'posterStudio', ['mount']);
+    makeStub('hbds_map', 'hbdsMap', ['init']);
+})();
+
+// ==========================================
+// CLIENT ERROR TRACKER -> DISCORD (/api/client-error)
+// ==========================================
+(function () {
+    const MAX_PER_SESSION = 5;
+    const _sentFingerprints = new Set();
+    let _sentCount = 0;
+
+    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url/i;
+
+    function report(type, message, stack) {
+        try {
+            if (_sentCount >= MAX_PER_SESSION) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            const msg = String(message || '').trim().slice(0, 500);
+            const stk = String(stack || '').trim().slice(0, 1500);
+            if (!msg) return;
+            if (msg === 'Script error.' && !stk) return;
+            if (NOISE_RE.test(msg) || NOISE_RE.test(stk)) return;
+
+            const path = (window.location && window.location.pathname) ? window.location.pathname : '/';
+            const fp = `${type}|${path}|${msg.slice(0, 120)}`;
+            if (_sentFingerprints.has(fp)) return;
+            _sentFingerprints.add(fp);
+            _sentCount += 1;
+
+            const payload = JSON.stringify({
+                type,
+                message: msg,
+                stack: stk,
+                url: window.location ? (window.location.pathname + window.location.search).slice(0, 300) : '/',
+                build: window.__VNBA_BUILD_HASH__ || 'unknown',
+                userId: (window.app && window.app.user && window.app.user.id) ? window.app.user.id : 'guest'
+            });
+
+            if (navigator.sendBeacon) {
+                const blob = new Blob([payload], { type: 'application/json' });
+                if (navigator.sendBeacon('/api/client-error', blob)) return;
+            }
+            fetch('/api/client-error', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: payload,
+                keepalive: true
+            }).catch(() => {});
+        } catch (_) {}
+    }
+
+    window.addEventListener('error', (event) => {
+        if (!event) return;
+        const err = event.error;
+        const msg = event.message || (err && err.message) || 'Uncaught error';
+        const stack = (err && err.stack) || (event.filename ? `${event.filename}:${event.lineno}:${event.colno}` : '');
+        report('window.onerror', msg, stack);
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+        if (!event) return;
+        const reason = event.reason;
+        let msg = 'Unhandled promise rejection';
+        let stack = '';
+        if (reason instanceof Error) {
+            msg = `${reason.name}: ${reason.message}`;
+            stack = reason.stack || '';
+        } else if (typeof reason === 'string') {
+            msg = reason;
+        } else if (reason && typeof reason === 'object') {
+            msg = reason.message || JSON.stringify(reason).slice(0, 300);
+            stack = reason.stack || '';
+        }
+        report('unhandledrejection', msg, stack);
+    });
+
+    window.app.errorTracker = { report };
 })();

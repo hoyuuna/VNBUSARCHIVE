@@ -1,0 +1,214 @@
+/* ==========================================================================
+   VNBUSARCHIVE - DARK THEME DESIGN TOKENS
+   Universal Design System tokens (1:1 mirror of light.css).
+   Component rules live in src/theme-base.css (compiled into tailwind.css).
+   ========================================================================== */
+
+:root,
+html.theme-dark,
+body.theme-dark {
+    /* 1. Core Palette (shadcn/ui Zinc Dark Standard) */
+    --background: #09090b;
+    --foreground: #fafafa;
+    --card: #09090b;
+    --card-foreground: #fafafa;
+    --popover: #09090b;
+    --popover-foreground: #fafafa;
+    --primary: #fafafa;
+    --primary-foreground: #18181b;
+    --secondary: #27272a;
+    --secondary-foreground: #fafafa;
+    --muted: #27272a;
+    --muted-foreground: #a1a1aa;
+    --accent: #27272a;
+    --accent-foreground: #fafafa;
+    --destructive: #7f1d1d;
+    --destructive-foreground: #fafafa;
+    --bg-body-color: var(--background);
+
+    /* 2. Surfaces, Radius (Strict 4-tier: 16/12/10/4px) & Elevation (3 levels) */
+    --surface-subtle: #18181b;
+    --surface-hover: rgba(39, 39, 42, 0.5);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 10px;
+    --radius-xs: 4px;
+    --radius-full: 9999px;
+    --radius: var(--radius-md);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 16px 32px -6px rgba(0, 0, 0, 0.75);
+
+    /* 3. Shared Borders & Focus Ring (structural --border vs interactive --border-control) */
+    --border: #27272a;
+    --border-control: #3f3f46;
+    --border-control-hover: #52525b;
+    --input: var(--border-control);
+    --ring: #52525b;
+    --ring-shadow: 0 0 0 3px rgba(161, 161, 170, 0.12);
+
+    /* 4. Frosted Glass & Primary Controls (shared by buttons, pills, toasts, sidebar, popovers) */
+    --glass-blur: blur(14px);
+    --glass-radius: var(--radius-sm);
+    --glass-surface: rgba(9, 9, 11, 0.86);
+    --glass-bg: rgba(9, 9, 11, 0.8);
+    --glass-bg-hover: rgba(39, 39, 42, 0.88);
+    --glass-subtle: rgba(24, 24, 27, 0.72);
+    --primary-glass-bg: rgba(250, 250, 250, 0.86);
+    --primary-glass-bg-hover: rgba(255, 255, 255, 0.96);
+    --primary-glass-border: rgba(255, 255, 255, 0.9);
+    --primary-muted: #52525b;
+    --primary-overlay: rgba(0, 0, 0, 0.12);
+    --primary-overlay-border: rgba(0, 0, 0, 0.22);
+
+    /* 5. Semantic Tones (shared by colored buttons, alerts, logout hover, status tracker) */
+    --tone-red: rgba(220, 38, 38, 0.8);
+    --tone-red-hover: rgba(220, 38, 38, 0.92);
+    --tone-red-border: rgba(248, 113, 113, 0.55);
+    --tone-red-soft: rgba(127, 29, 29, 0.24);
+    --tone-red-text: #f87171;
+
+    --tone-green: rgba(22, 163, 74, 0.8);
+    --tone-green-hover: rgba(22, 163, 74, 0.92);
+    --tone-green-border: rgba(74, 222, 128, 0.55);
+    --tone-green-soft: rgba(20, 83, 45, 0.24);
+    --tone-green-text: #4ade80;
+
+    --tone-blue: rgba(37, 99, 235, 0.8);
+    --tone-blue-hover: rgba(37, 99, 235, 0.92);
+    --tone-blue-border: rgba(96, 165, 250, 0.55);
+    --tone-blue-soft: rgba(30, 58, 138, 0.24);
+    --tone-blue-text: #93c5fd;
+
+    --tone-amber: rgba(217, 119, 6, 0.8);
+    --tone-amber-hover: rgba(217, 119, 6, 0.92);
+    --tone-amber-border: rgba(251, 191, 36, 0.55);
+    --tone-amber-soft: rgba(113, 63, 18, 0.24);
+    --tone-amber-text: #facc15;
+
+    --tone-purple: rgba(147, 51, 234, 0.8);
+    --tone-purple-hover: rgba(147, 51, 234, 0.92);
+    --tone-purple-border: rgba(192, 132, 252, 0.55);
+    --tone-purple-soft: rgba(88, 28, 135, 0.24);
+
+    --tone-pink: rgba(219, 39, 119, 0.8);
+    --tone-pink-hover: rgba(219, 39, 119, 0.92);
+    --tone-pink-border: rgba(244, 114, 182, 0.55);
+
+    --tone-teal: rgba(13, 148, 136, 0.8);
+    --tone-teal-hover: rgba(13, 148, 136, 0.92);
+    --tone-teal-border: rgba(45, 212, 191, 0.55);
+}
+
+/* Dark-only specifics */
+.border-white, .dark\:border-white,
+.border-gray-400, .border-gray-500, .border-gray-600, .border-gray-700, .border-gray-800,
+.border-black {
+    border-color: var(--border) !important;
+}
+.bg-black { font-weight: 500 !important; }
+.bg-black i, .bg-black svg { color: var(--primary-foreground) !important; fill: var(--primary-foreground) !important; }
+
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+    background-color: transparent !important;
+    color: var(--foreground) !important;
+}
+#admin input, #admin select, #admin textarea {
+    background-color: var(--background) !important;
+    color: var(--foreground) !important;
+}
+#auth #auth-msg {
+    background-color: var(--card) !important;
+    border-color: var(--border) !important;
+    color: var(--foreground) !important;
+}
+#home-supporters-action-card .text-white { color: var(--primary-foreground) !important; }
+#home-supporters-action-card .text-white\/70,
+#home-supporters-action-card .text-white\/85 { color: var(--primary-muted) !important; }
+#home-supporters-action-card .supporter-action-icon { background-color: var(--surface-subtle) !important; border-color: var(--surface-subtle) !important; }
+#home-supporters-action-card .supporter-action-icon i { color: var(--foreground) !important; }
+#zoom-toolbar button:not(.bg-black):hover { color: var(--muted-foreground) !important; }
+.wm-draggable.wm-black, .wm-draggable.wm-black * { color: #ffffff !important; }
+
+/* SVG Diagram Overrides */
+polygon[stroke="black"], circle[stroke="black"] { stroke: #fafafa !important; }
+circle[stroke="#dc2626"], polygon[stroke="#dc2626"] { stroke: #dc2626 !important; }
+circle[fill="var(--bg-body-color, #fdfcf8)"],
+polygon[fill="var(--bg-body-color, #fdfcf8)"],
+circle[fill="white"] { fill: #09090b !important; }
+
+/* QR Codes MUST stay white background for scannability */
+.qr-code-wrapper,
+#qr-login-box, #webrtc-qrcode-box,
+#qr-login-qrcode-container, #webrtc-qrcode-container,
+#qr-login-qrcode-container canvas, #qr-login-qrcode-container img,
+#webrtc-qrcode-container canvas, #webrtc-qrcode-container img,
+#donate-step-qr .inline-block, #donate-qr-box, #donate-qr-box canvas, #donate-qr-box img {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border-color: #e4e4e7 !important;
+    color: #000000 !important;
+}
+#qr-login-loading, #webrtc-loading-qr { background-color: rgba(255, 255, 255, 0.95) !important; }
+#qr-login-loading p, #qr-login-loading i, #webrtc-loading-qr i { color: #18181b !important; }
+
+/* Markdown & Donate Toggles (Dark Mode) */
+.markdown-body, .markdown-body * { color: var(--foreground) !important; }
+.markdown-body pre, .markdown-body pre *, .markdown-body code, .markdown-body code * {
+    color: var(--foreground) !important;
+    background-color: var(--surface-subtle) !important;
+}
+#donate-anonymous-toggle + div, #donation-item-anon-toggle + div {
+    background-color: var(--secondary) !important;
+    border: 1px solid var(--border) !important;
+}
+#donate-anonymous-toggle + div::after, #donation-item-anon-toggle + div::after {
+    background-color: var(--foreground) !important;
+}
+#donate-anonymous-toggle:checked + div, #donation-item-anon-toggle:checked + div {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+#donate-anonymous-toggle:checked + div::after, #donation-item-anon-toggle:checked + div::after {
+    background-color: var(--primary-foreground) !important;
+}
+.donate-preset-btn.border-black {
+    background-color: var(--primary-glass-bg) !important;
+    -webkit-backdrop-filter: var(--glass-blur) !important;
+    backdrop-filter: var(--glass-blur) !important;
+    color: var(--primary-foreground) !important;
+    border-color: var(--primary-glass-border) !important;
+}
+
+/* Inline Alerts & Denial Helper (Dark Mode) */
+.bg-red-50, .bg-red-100, #denial-reason-box { background-color: var(--tone-red-soft) !important; border: 1px solid #7f1d1d !important; color: #fecaca !important; border-radius: var(--radius) !important; }
+.bg-yellow-50, .bg-yellow-100, .bg-amber-50, .bg-amber-100 { background-color: var(--tone-amber-soft) !important; border: 1px solid #713f12 !important; color: #fef08a !important; border-radius: var(--radius) !important; }
+.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100 { background-color: var(--tone-green-soft) !important; border: 1px solid #14532d !important; color: #bbf7d0 !important; border-radius: var(--radius) !important; }
+.bg-blue-50, .bg-blue-100, .bg-indigo-50, .bg-indigo-100 { background-color: var(--tone-blue-soft) !important; border: 1px solid #1e3a8a !important; color: #bfdbfe !important; border-radius: var(--radius) !important; }
+.bg-orange-50, .bg-orange-100 { background-color: rgba(124, 45, 18, 0.22) !important; border: 1px solid #7c2d12 !important; color: #fed7aa !important; border-radius: var(--radius) !important; }
+
+.bg-red-50 *, .bg-red-100 *, #denial-reason-box * { color: #fecaca !important; }
+.bg-yellow-50 *, .bg-yellow-100 *, .bg-amber-50 *, .bg-amber-100 * { color: #fef08a !important; }
+#profile-beta-alert-container button.bg-card { background-color: rgba(255, 255, 255, 0.06) !important; border-color: rgba(255, 255, 255, 0.16) !important; color: var(--foreground) !important; }
+#profile-beta-alert-container button.bg-card * { color: var(--foreground) !important; }
+#profile-beta-alert-container button.bg-card:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.13) !important; border-color: rgba(255, 255, 255, 0.28) !important; }
+.bg-green-50 *, .bg-green-100 *, .bg-emerald-50 *, .bg-emerald-100 * { color: #bbf7d0 !important; }
+.bg-blue-50 *, .bg-blue-100 *, .bg-indigo-50 *, .bg-indigo-100 * { color: #bfdbfe !important; }
+
+:is(button, a):is(.bg-purple-50, .bg-purple-100, .bg-violet-50, .bg-violet-100):not(.filter-menu *):not(.dropdown-menu *) {
+    border-color: var(--tone-purple-border) !important;
+    color: #e9d5ff !important;
+}
+
+/* Soften white third-party footer badges on dark background */
+footer .dmca-badge-wrapper,
+footer div:has(> .trustpilot-widget) {
+    opacity: 0.82;
+    transition: opacity 0.2s ease;
+}
+footer .dmca-badge-wrapper:hover,
+footer div:has(> .trustpilot-widget):hover {
+    opacity: 1;
+}

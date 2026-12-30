@@ -18,6 +18,18 @@
 /app.*.js
   Cache-Control: public, max-age=31536000, immutable
 
+/chunks/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/tailwind.*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/css/light.*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/css/dark.*.css
+  Cache-Control: public, max-age=31536000, immutable
+
 /app.js
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
   Pragma: no-cache

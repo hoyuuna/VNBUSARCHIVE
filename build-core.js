@@ -1,17 +1,101 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync, execFileSync } = require('child_process');
 
+function hashContent(data) {
+    return crypto.createHash('sha256').update(data).digest('hex').slice(0, 12);
+}
+
+function pruneOldHashed(dir, regex, keep = 3) {
+    if (!fs.existsSync(dir)) return;
+    const files = fs.readdirSync(dir)
+        .filter(f => regex.test(f))
+        .map(f => ({ name: f, time: fs.statSync(path.join(dir, f)).mtimeMs }))
+        .sort((a, b) => b.time - a.time);
+    files.slice(keep).forEach(f => {
+        try { fs.unlinkSync(path.join(dir, f.name)); } catch (e) {}
+    });
+}
+
+function minifyJs(code, label) {
+    try {
+        const esbuild = require('esbuild');
+        const minified = esbuild.transformSync(code, {
+            loader: 'js',
+            minify: true,
+            target: 'es2020',
+            legalComments: 'none'
+        });
+        const origKB = (Buffer.byteLength(code, 'utf8') / 1024).toFixed(1);
+        const minKB = (Buffer.byteLength(minified.code, 'utf8') / 1024).toFixed(1);
+        console.log(`Minify JS (${label}): ${origKB} KB -> ${minKB} KB`);
+        return minified.code;
+    } catch (minErr) {
+        console.warn(`Cảnh báo: Không thể minify JS (${label}):`, minErr.message);
+        return code;
+    }
+}
+
 try {
+    const publicDir = path.join(__dirname, 'public');
+    const cssDir = path.join(publicDir, 'css');
+    const chunksDir = path.join(publicDir, 'chunks');
     const corePath = path.join(__dirname, '_core.html');
-    
-    // Đường dẫn tới thư mục chứa các file JS đã chia nhỏ
-    const jsDir = path.join(__dirname, 'src', 'js'); 
-    
+    const jsDir = path.join(__dirname, 'src', 'js');
+
+    // 1. Build Tailwind CSS first so we can generate content-hashed immutable CSS assets
+    let tailwindCssPath = '/tailwind.css?v=BUILD_VERSION_PLACEHOLDER';
+    try {
+        console.log('Đang biên dịch Tailwind CSS...');
+        const tailwindExe = path.join(__dirname, 'tailwind.exe');
+        const inputCssPath = path.join(__dirname, 'src', 'input.css');
+        const outputCssPath = path.join(publicDir, 'tailwind.css');
+
+        if (process.platform === 'win32' && fs.existsSync(tailwindExe)) {
+            execFileSync(tailwindExe, ['-i', inputCssPath, '-o', outputCssPath, '--minify'], { stdio: 'inherit' });
+            console.log('Biên dịch Tailwind CSS thành công (qua tailwind.exe)!');
+        } else {
+            execSync(`npx -y @tailwindcss/cli -i "${inputCssPath}" -o "${outputCssPath}" --minify`, { stdio: 'inherit' });
+            console.log('Biên dịch Tailwind CSS thành công (qua npx @tailwindcss/cli)!');
+        }
+
+        if (fs.existsSync(outputCssPath)) {
+            const twContent = fs.readFileSync(outputCssPath);
+            const twHash = hashContent(twContent);
+            const twHashedName = `tailwind.${twHash}.css`;
+            fs.writeFileSync(path.join(publicDir, twHashedName), twContent);
+            pruneOldHashed(publicDir, /^tailwind\.[0-9a-f]{12}\.css$/, 3);
+            tailwindCssPath = `/${twHashedName}`;
+            console.log(`Tạo thành công public/${twHashedName}`);
+        }
+    } catch (twErr) {
+        console.warn('Cảnh báo: Lỗi khi biên dịch Tailwind CSS:', twErr.message);
+    }
+
+    // 2. Content-hash Light & Dark theme CSS (immutable caching while keeping unhashed fallback)
+    const themeCssManifest = {
+        light: '/css/light.css',
+        dark: '/css/dark.css'
+    };
+    ['light', 'dark'].forEach((theme) => {
+        const srcPath = path.join(cssDir, `${theme}.css`);
+        if (fs.existsSync(srcPath)) {
+            const raw = fs.readFileSync(srcPath);
+            const h = hashContent(raw);
+            const hashedName = `${theme}.${h}.css`;
+            fs.writeFileSync(path.join(cssDir, hashedName), raw);
+            pruneOldHashed(cssDir, new RegExp(`^${theme}\\.[0-9a-f]{12}\\.css$`), 3);
+            themeCssManifest[theme] = `/css/${hashedName}`;
+            console.log(`Tạo thành công public/css/${hashedName}`);
+        }
+    });
+
+    // 3. Bundle Core JS + Lazy Route Chunks
     if (fs.existsSync(corePath)) {
         let content = fs.readFileSync(corePath, 'utf8');
-        
-        const jsFiles = [
+
+        const CORE_JS_FILES = [
             '00_core.js',
             '01_router.js',
             '02_settings.js',
@@ -24,121 +108,109 @@ try {
             'page_upload.js',
             'page_photo.js',
             'page_vehicle.js',
-            'page_admin.js',
-            'page_map.js',
-            'page_exhibition.js',
-            'feature_route_recap.js',
             'feature_mascots.js',
-            'feature_poster_studio.js',
-            'feature_hbds_map.js',
             'seasonal_events.js' // [SEASONAL] Auto-scheduled Vietnamese holidays pixel header world
         ];
-        
-        // Generate version string (Force UTC+7)
-        const pad = (n) => String(n).padStart(2, '0');
-        let combinedJs = ``;
-        jsFiles.forEach(file => {
+
+        const LAZY_CHUNKS = {
+            admin: ['page_admin.js'],
+            map: ['page_map.js'],
+            exhibition: ['page_exhibition.js'],
+            route_recap: ['feature_route_recap.js'],
+            poster_studio: ['feature_poster_studio.js'],
+            hbds_map: ['feature_hbds_map.js']
+        };
+
+        let combinedCoreJs = '';
+        CORE_JS_FILES.forEach(file => {
             const filePath = path.join(jsDir, file);
             if (fs.existsSync(filePath)) {
-                combinedJs += `\n/* --- MODULE: ${file} --- */\n`;
-                combinedJs += fs.readFileSync(filePath, 'utf8');
+                combinedCoreJs += `\n/* --- MODULE: ${file} --- */\n`;
+                combinedCoreJs += fs.readFileSync(filePath, 'utf8');
             } else {
                 console.warn(`File ${file} không tồn tại.`);
             }
         });
+        combinedCoreJs = minifyJs(combinedCoreJs, 'core');
 
-        // Minify combined JS via esbuild (falls back to unminified if esbuild unavailable)
-        try {
-            const esbuild = require('esbuild');
-            const minified = esbuild.transformSync(combinedJs, {
-                loader: 'js',
-                minify: true,
-                target: 'es2020',
-                legalComments: 'none'
+        // Build lazy chunks
+        if (!fs.existsSync(chunksDir)) fs.mkdirSync(chunksDir, { recursive: true });
+        const chunksManifest = {};
+        const releaseHasher = crypto.createHash('sha256').update(combinedCoreJs).update(content);
+
+        Object.entries(LAZY_CHUNKS).forEach(([key, files]) => {
+            let chunkCode = '';
+            files.forEach(file => {
+                const filePath = path.join(jsDir, file);
+                if (fs.existsSync(filePath)) {
+                    chunkCode += `\n/* --- CHUNK(${key}): ${file} --- */\n`;
+                    chunkCode += fs.readFileSync(filePath, 'utf8');
+                } else {
+                    console.warn(`Chunk file ${file} không tồn tại.`);
+                }
             });
-            const origKB = (Buffer.byteLength(combinedJs, 'utf8') / 1024).toFixed(1);
-            const minKB = (Buffer.byteLength(minified.code, 'utf8') / 1024).toFixed(1);
-            combinedJs = minified.code;
-            console.log(`Minify JS thành công (esbuild): ${origKB} KB -> ${minKB} KB`);
-        } catch (minErr) {
-            console.warn('Cảnh báo: Không thể minify JS (bỏ qua):', minErr.message);
-        }
+            chunkCode = minifyJs(chunkCode, `chunk:${key}`);
+            const chunkHash = hashContent(chunkCode);
+            const chunkName = `${key}.${chunkHash}.js`;
+            fs.writeFileSync(path.join(chunksDir, chunkName), chunkCode);
+            pruneOldHashed(chunksDir, new RegExp(`^${key}\\.[0-9a-f]{12}\\.js$`), 3);
+            chunksManifest[key] = `/chunks/${chunkName}`;
+            releaseHasher.update(chunkCode);
+            console.log(`Tạo thành công public/chunks/${chunkName}`);
+        });
 
-        // Hash nội dung bundle -> tên file bất biến. CDN bỏ qua query string (?v=) khi cache
-        // nên phải đổi hẳn path để không bao giờ phục vụ JS cũ.
-        const crypto = require('crypto');
-        const bundleHash = crypto.createHash('sha256').update(combinedJs).digest('hex').slice(0, 12);
+        // Core bundle hash -> immutable filename
+        const bundleHash = hashContent(combinedCoreJs);
         const bundleName = `app.${bundleHash}.js`;
-        const publicDir = path.join(__dirname, 'public');
 
-        // Hash tổng hợp (JS + HTML + CSS) để định danh phiên bản phát hành (dùng cho hệ thống Beta auto-resume)
-        const releaseHasher = crypto.createHash('sha256').update(combinedJs).update(content);
         [
             path.join(__dirname, 'src', 'theme-base.css'),
-            path.join(publicDir, 'css', 'light.css'),
-            path.join(publicDir, 'css', 'dark.css')
+            path.join(cssDir, 'light.css'),
+            path.join(cssDir, 'dark.css')
         ].forEach(p => {
             if (fs.existsSync(p)) releaseHasher.update(fs.readFileSync(p, 'utf8'));
         });
         const releaseHash = releaseHasher.digest('hex').slice(0, 12);
 
-        // Lưu bundle với tên có hash nội dung
-        fs.writeFileSync(path.join(publicDir, bundleName), combinedJs);
+        fs.writeFileSync(path.join(publicDir, bundleName), combinedCoreJs);
         console.log(`Tạo thành công public/${bundleName}`);
 
-        // Vẫn ghi public/app.js để tương thích ngược
-        fs.writeFileSync(path.join(publicDir, 'app.js'), combinedJs);
+        // Keep public/app.js for backwards compatibility / fallback
+        fs.writeFileSync(path.join(publicDir, 'app.js'), combinedCoreJs);
+        pruneOldHashed(publicDir, /^app\.[0-9a-f]{12}\.js$/, 3);
 
-        // Giữ lại tối đa 3 bundle gần nhất (dọn các bundle cũ lỗi thời/chứa lỗ hổng cũ để giảm ~40MB deploy)
-        if (fs.existsSync(publicDir)) {
-            const allBundles = fs.readdirSync(publicDir)
-                .filter(f => /^app\.[0-9a-f]{12}\.js$/.test(f))
-                .map(f => {
-                    const filePath = path.join(publicDir, f);
-                    return { name: f, time: fs.statSync(filePath).mtimeMs };
-                })
-                .sort((a, b) => b.time - a.time);
-
-            allBundles.slice(3).forEach(b => {
-                try { fs.unlinkSync(path.join(publicDir, b.name)); } catch (e) {}
-            });
-        }
-
-        // Cache-buster dùng chung cho theme CSS
         const cacheBust = Date.now();
-
-        // Chèn bundle có hash vào _core.html kèm cơ chế onerror tự động nạp /app.js dự phòng
         const scriptTag = `<script defer src="/${bundleName}" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>`;
         let finalHtml = content.replace('</body>', `${scriptTag}\n</body>`);
 
-        // Thay thế BUILD_VERSION_PLACEHOLDER trong link CSS theme và BUILD_HASH_PLACEHOLDER cho Beta release
+        finalHtml = finalHtml.replace(/CHUNKS_MANIFEST_PLACEHOLDER/g, JSON.stringify(chunksManifest));
+        finalHtml = finalHtml.replace(/THEME_CSS_MANIFEST_PLACEHOLDER/g, JSON.stringify(themeCssManifest));
+        finalHtml = finalHtml.replace(/TAILWIND_CSS_PATH_PLACEHOLDER/g, tailwindCssPath);
         finalHtml = finalHtml.replace(/BUILD_VERSION_PLACEHOLDER/g, String(cacheBust));
         finalHtml = finalHtml.replace(/BUILD_HASH_PLACEHOLDER/g, releaseHash);
 
-        // Lưu trực tiếp nội dung sang public/index.html
-        const indexHtmlPath = path.join(__dirname, 'public', 'index.html');
-        fs.writeFileSync(indexHtmlPath, finalHtml);
-        
+        fs.writeFileSync(path.join(publicDir, 'index.html'), finalHtml);
         console.log('Tạo thành công public/index.html (Dạng trang web tiêu chuẩn)');
 
-        // (Tuỳ chọn) Cố gắng xóa file _core.js cũ nếu tồn tại
+        // Clean up retired Base64 _core.js if present
         const oldCorePath = path.join(__dirname, 'functions', 'api', '_core.js');
         if (fs.existsSync(oldCorePath)) {
-            try { fs.unlinkSync(oldCorePath); } catch(e){}
+            try { fs.unlinkSync(oldCorePath); } catch (e) {}
         }
     } else {
         console.warn('_core.html không tồn tại.');
     }
 
-    // Build CSP headers
+    // 4. Build CSP & Cache headers
     const cspPath = path.join(__dirname, 'csp.json');
     if (fs.existsSync(cspPath)) {
         const cspObj = JSON.parse(fs.readFileSync(cspPath, 'utf8'));
-        let cspString = Object.entries(cspObj).map(([key, values]) => {
+        const cspString = Object.entries(cspObj).map(([key, values]) => {
             return `${key} ${values.join(' ')}`;
         }).join('; ') + ';';
-        
+
         const noStore = 'no-store, no-cache, must-revalidate, max-age=0';
+        const immutable = 'public, max-age=31536000, immutable';
         const headersContent = [
             `/*`,
             `  Content-Security-Policy: ${cspString}`,
@@ -158,7 +230,19 @@ try {
             `  Cache-Control: no-cache, no-store, must-revalidate`,
             ``,
             `/app.*.js`,
-            `  Cache-Control: public, max-age=31536000, immutable`,
+            `  Cache-Control: ${immutable}`,
+            ``,
+            `/chunks/*.js`,
+            `  Cache-Control: ${immutable}`,
+            ``,
+            `/tailwind.*.css`,
+            `  Cache-Control: ${immutable}`,
+            ``,
+            `/css/light.*.css`,
+            `  Cache-Control: ${immutable}`,
+            ``,
+            `/css/dark.*.css`,
+            `  Cache-Control: ${immutable}`,
             ``,
             `/app.js`,
             `  Cache-Control: ${noStore}`,
@@ -191,11 +275,11 @@ try {
             ``
         ].join('\n');
 
-        fs.writeFileSync(path.join(__dirname, 'public', '_headers'), headersContent);
-        console.log('Đã tạo public/_headers từ csp.json (kèm Cache-Control no-store cho mọi asset)');
+        fs.writeFileSync(path.join(publicDir, '_headers'), headersContent);
+        console.log('Đã tạo public/_headers từ csp.json');
     }
 
-    // Build _routes.json for Cloudflare Pages (Only route API and dynamic SSR to Functions)
+    // 5. Build _routes.json for Cloudflare Pages (Only route API and dynamic SSR to Functions)
     const routesConfig = {
         version: 1,
         include: [
@@ -232,26 +316,8 @@ try {
         ],
         exclude: []
     };
-    fs.writeFileSync(path.join(__dirname, 'public', '_routes.json'), JSON.stringify(routesConfig, null, 2));
+    fs.writeFileSync(path.join(publicDir, '_routes.json'), JSON.stringify(routesConfig, null, 2));
     console.log('Đã tạo public/_routes.json (Chỉ route API và dynamic SSR sang Functions)');
-
-    // Build Tailwind CSS
-    try {
-        console.log('Đang biên dịch Tailwind CSS...');
-        const tailwindExe = path.join(__dirname, 'tailwind.exe');
-        const inputCssPath = path.join(__dirname, 'src', 'input.css');
-        const outputCssPath = path.join(__dirname, 'public', 'tailwind.css');
-
-        if (fs.existsSync(tailwindExe)) {
-            execFileSync(tailwindExe, ['-i', inputCssPath, '-o', outputCssPath, '--minify'], { stdio: 'inherit' });
-            console.log('Biên dịch Tailwind CSS thành công (qua tailwind.exe)!');
-        } else {
-            execSync(`npx -y tailwindcss -i "${inputCssPath}" -o "${outputCssPath}" --minify`, { stdio: 'inherit' });
-            console.log('Biên dịch Tailwind CSS thành công (qua npx tailwindcss)!');
-        }
-    } catch (twErr) {
-        console.warn('Cảnh báo: Lỗi khi biên dịch Tailwind CSS:', twErr.message);
-    }
 } catch (error) {
     console.error('Lỗi khi build:', error);
     process.exit(1);

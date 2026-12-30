@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate csp.json
+        run: node -e "JSON.parse(require('fs').readFileSync('csp.json', 'utf8')); console.log('csp.json OK');"
+
+      - name: Build frontend assets
+        run: node build-core.js
+
+      - name: Verify generated outputs & placeholders
+        run: |
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('public/index.html', 'utf8');
+            const placeholders = [
+              'BUILD_VERSION_PLACEHOLDER',
+              'BUILD_HASH_PLACEHOLDER',
+              'CHUNKS_MANIFEST_PLACEHOLDER',
+              'THEME_CSS_MANIFEST_PLACEHOLDER',
+              'TAILWIND_CSS_PATH_PLACEHOLDER'
+            ];
+            for (const p of placeholders) {
+              if (html.includes(p)) {
+                console.error('Unreplaced placeholder found:', p);
+                process.exit(1);
+              }
+            }
+            if (!fs.existsSync('public/_headers')) {
+              console.error('Missing public/_headers');
+              process.exit(1);
+            }
+            console.log('Generated HTML & headers verified.');
+          "
+
+      - name: Syntax check frontend bundles & lazy chunks
+        run: |
+          node --check public/app.js
+          for f in public/chunks/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Syntax check backend Cloudflare Functions & shared helpers
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+            function walk(dir, out = []) {
+              if (!fs.existsSync(dir)) return out;
+              for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) walk(full, out);
+                else if (ent.name.endsWith('.js')) out.push(full);
+              }
+              return out;
+            }
+            const files = [
+              ...walk('functions'),
+              'src/api-security.js',
+              'src/error-tracker.js'
+            ].filter(f => fs.existsSync(f));
+            for (const f of files) {
+              execFileSync(process.execPath, ['--check', f], { stdio: 'inherit' });
+            }
+            console.log('Checked', files.length, 'backend JS files OK.');
+          "
+
+      - name: Advisory dependency audit
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high

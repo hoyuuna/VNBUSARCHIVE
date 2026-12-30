@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { reportServerError } from '../../src/error-tracker.js';
 import {
     validateOriginAndReferer,
     getBearerToken,
@@ -306,6 +307,7 @@ export async function onRequest(context) {
         return jsonRes({ success: true, url: finalOptimizedUrl }, 200);
     } catch (error) {
         console.error('[UPLOAD BACKEND FATAL ERROR]:', error);
+        if (context.waitUntil) context.waitUntil(reportServerError(env, request, error, { route: 'POST /api/upload' }));
         return jsonRes({ success: false, error: 'Đã xảy ra lỗi hệ thống máy chủ, vui lòng thử lại sau.' }, 500);
     }
 }
