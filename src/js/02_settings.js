@@ -721,6 +721,7 @@ grid.innerHTML = tiers.map(tier => {
                     const ok = res.ok;
                     const remDay = res.headers.get('X-RateLimit-Remaining-Day');
                     metaEl.classList.remove('hidden');
+                    metaEl.classList.add('flex');
                     metaEl.innerHTML = `
                         <span class="px-2 py-0.5 rounded font-semibold border" style="background:${ok ? 'var(--tone-green-soft)' : 'var(--tone-red-soft)'};border-color:${ok ? 'var(--tone-green-border)' : 'var(--tone-red-border)'};color:${ok ? 'var(--tone-green-text)' : 'var(--tone-red-text)'};">${res.status}</span>
                         <span class="text-muted-foreground">${ms}ms</span>
@@ -756,9 +757,15 @@ grid.innerHTML = tiers.map(tier => {
                 keyInp.value = app.apiKeys._lastCreatedRawKey;
             }
 
+            const setCreateVisible = (show) => {
+                if (!createBtn) return;
+                createBtn.classList.toggle('hidden', !show);
+                createBtn.classList.toggle('inline-flex', show);
+            };
+
             if (!silent) {
                 container.innerHTML = `
-                    <div class="p-4 sm:p-5 space-y-2.5">
+                    <div class="space-y-2.5">
                         <div class="h-4 w-48 rounded bg-muted animate-pulse"></div>
                         <div class="h-3.5 w-72 max-w-full rounded bg-muted animate-pulse"></div>
                     </div>`;
@@ -772,9 +779,9 @@ grid.innerHTML = tiers.map(tier => {
                     if (countEl) countEl.textContent = '0/1';
                     if (quotaBadge) { quotaBadge.textContent = '0/1'; quotaBadge.classList.remove('hidden'); }
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa đăng nhập';
-                    if (createBtn) createBtn.classList.add('hidden');
+                    setCreateVisible(false);
                     container.innerHTML = `
-                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <p class="text-xs sm:text-sm text-muted-foreground">Đăng nhập để tạo và quản lý API Key.</p>
                             <a href="/auth" class="h-9 px-4 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center shrink-0">Đăng nhập</a>
                         </div>
@@ -803,7 +810,7 @@ grid.innerHTML = tiers.map(tier => {
                 if (quotaBadge) { quotaBadge.textContent = quotaStr; quotaBadge.classList.remove('hidden'); }
 
                 if (activeKey) {
-                    if (createBtn) createBtn.classList.add('hidden');
+                    setCreateVisible(false);
                     if (lastUsedEl) {
                         lastUsedEl.textContent = activeKey.last_used_at
                             ? `Dùng cuối: ${new Date(activeKey.last_used_at).toLocaleString('vi-VN')}`
@@ -820,7 +827,7 @@ grid.innerHTML = tiers.map(tier => {
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Khóa</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Ngày tạo</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Dùng cuối</th>
-                                        <th class="py-3 px-4 border-b border-border text-right whitespace-nowrap">Thao tác</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap" style="text-align: right;">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -829,7 +836,7 @@ grid.innerHTML = tiers.map(tier => {
                                         <td class="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>
-                                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                                        <td class="py-3.5 px-4 whitespace-nowrap" style="text-align: right;">
                                             <button type="button" onclick="app.apiKeys.revoke('${app.utils.escapeJsAttr(activeKey.id)}', this)" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>
                                         </td>
                                     </tr>
@@ -838,14 +845,14 @@ grid.innerHTML = tiers.map(tier => {
                         </div>
                     `;
                 } else if (!json.email_verified) {
-                    if (createBtn) createBtn.classList.add('hidden');
+                    setCreateVisible(false);
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa xác minh email';
-                    container.innerHTML = '<div class="p-4 sm:p-5"><p class="text-xs sm:text-sm text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p></div>';
+                    container.innerHTML = '<p class="text-xs sm:text-sm text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p>';
                 } else {
-                    if (createBtn) createBtn.classList.remove('hidden');
+                    setCreateVisible(true);
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa tạo khóa';
                     container.innerHTML = `
-                        <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <p class="text-xs sm:text-sm text-muted-foreground">Chưa có API Key nào được tạo.</p>
                             <button type="button" onclick="app.apiKeys.openCreateModal()" class="h-9 px-4 bg-black text-white text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
                                 <i class="fa-solid fa-plus text-[10px]"></i>
@@ -859,8 +866,8 @@ grid.innerHTML = tiers.map(tier => {
                 if (barEl) barEl.style.width = '0%';
                 if (countEl) countEl.textContent = '-/1';
                 if (lastUsedEl) lastUsedEl.textContent = 'Lỗi tải dữ liệu';
-                if (createBtn) createBtn.classList.add('hidden');
-                container.innerHTML = `<div class="p-4 sm:p-5"><p class="text-xs sm:text-sm text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p></div>`;
+                setCreateVisible(false);
+                container.innerHTML = `<p class="text-xs sm:text-sm text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
             }
         },
 
