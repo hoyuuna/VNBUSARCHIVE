@@ -882,7 +882,7 @@
                                 <p class="text-3xl font-black text-white tabular-nums" data-countup="${d.commentsWritten}">0</p>
                             </div>
                         </div>
-                        <p class="recap-s5 text-xs text-white/65 leading-relaxed">Năm ${d.year + 1}, hãy thử bấm máy và đăng bức ảnh xe buýt đầu tiên của riêng bạn lên kho lưu trữ nhé!</p>
+                        <p class="recap-s5 text-xs text-white/65 leading-relaxed">Năm ${d.year + 1}, hãy đăng bức ảnh xe buýt đầu tiên của bạn lên kho lưu trữ.</p>
                     </div>
                 `
             });

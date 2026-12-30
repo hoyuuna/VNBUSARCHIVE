@@ -2056,7 +2056,7 @@ Object.assign(window.app, {
                 }
 
                 if (!checkData.qrCode) {
-                    app.ui.showAlert('Đơn ủng hộ không còn mã QR khả dụng. Bạn hãy tạo một khoản ủng hộ mới nhé!', () => {
+                    app.ui.showAlert('Đơn ủng hộ không còn mã QR khả dụng. Vui lòng tạo đơn mới.', () => {
                         app.donate.showStep('form');
                         if (app.user && typeof app.donate.fetchProfileDonations === 'function') {
                             app.donate.fetchProfileDonations();

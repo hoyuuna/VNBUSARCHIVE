@@ -571,7 +571,7 @@ Object.assign(window.app, {
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         } else {
                             grid.innerHTML = (app.mascot && app.mascot.emptyStateHtml)
-                                ? app.mascot.emptyStateHtml('Không tìm thấy kết quả phù hợp.', 'Thử đổi từ khóa hoặc biển số khác xem sao nhé.')
+                                ? app.mascot.emptyStateHtml('Không tìm thấy kết quả phù hợp.', 'Thử từ khóa hoặc biển số khác.')
                                 : '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
                         }
                         app.searchCurrentPage = page;
@@ -1033,7 +1033,7 @@ Object.assign(window.app, {
                                     if (links.length === 1) html += links[0];
                                     else if (links.length === 2) html += links.join(' và ');
                                     else { const last = links.pop(); html += links.join(', ') + ' và ' + last; }
-                                    html += ' đạt top Ảnh được xem nhiều nhất 24h qua. Hãy tiếp tục cố gắng nhé!';
+                                    html += ' đạt top Ảnh được xem nhiều nhất 24h qua.';
                                     document.getElementById('profile-top-photos-alert-text').innerHTML = html;
                                     document.getElementById('profile-top-photos-alert').classList.remove('hidden');
                                 } else {
@@ -1864,27 +1864,27 @@ Object.assign(window.app, {
                         const suggestContent = document.getElementById('denial-improvement-content');
                         if (suggestBox && suggestContent) {
                             const suggestionsMap = {
-                                'B1.1': 'Thư viện của chúng ta hiện chỉ lưu trữ dữ liệu các phương tiện mang biển số và hoạt động tại Việt Nam. Nếu bạn bắt gặp những chiếc xe đẹp ở nước ngoài, hãy giữ lại làm kỷ niệm cá nhân thay vì tải lên hệ thống nhé. Lần tới đi tác nghiệp, bạn để ý chút đến biển số là ổn ngay!',
-                                'B1.2': 'Mẹo nhỏ để bạn không mất công tác nghiệp: Hãy bỏ qua các xe mang biển Xanh hoặc Đỏ, xe gia đình và ĐẶC BIỆT là các xe đang gặp tai nạn, va chạm. Với xe khách, bạn cứ nhắm vào các xe có logo/tên nhà xe lớn, hoặc có bảng LED/mica chạy tuyến cố định rõ ràng.',
-                                'B1.3': 'Bối cảnh phía sau tôn lên vẻ đẹp của xe rất nhiều! Lần tới, bạn thử nán lại chờ xe đi qua những đoạn đường gọn gàng, sạch sẽ hơn nhé. Tránh bấm máy vội vã lúc xe chạy ngang bãi rác hoặc khu vực quá lộn xộn. Một hậu cảnh đẹp sẽ làm bức ảnh của bạn giá trị hơn hẳn đấy.',
-                                'B1.4': 'Thư viện luôn tìm kiếm những bức ảnh có góc nhìn sinh động và ánh sáng hài hòa. Thay vì bấm máy vội để lấy số lượng, bạn hãy chăm chút thêm cho khung hình nhé. Chọn thời điểm ban ngày đủ sáng, canh góc sao cho tôn được dáng xe. Một bức ảnh có hồn chắc chắn sẽ mang lại giá trị lưu trữ tuyệt vời!',
-                                'B2.1': 'Hơi tiếc một chút vì chiếc xe chưa nằm trọn vẹn trong ảnh. Lần tới, bạn nhớ thu nhỏ góc chụp lại hoặc lùi ra sau một vài bước nhé. Hãy chừa một khoảng lề an toàn xung quanh xe, đảm bảo các chi tiết lồi ra như gương chiếu hậu, cục điều hòa trên nóc hay bánh xe không bị viền ảnh cắt cụt mất.',
-                                'B2.2': 'Bức ảnh này xe đang bị lệch trọng tâm một chút. Để căn giữa chuẩn xác không trượt phát nào, bạn hãy dùng công cụ Thước ngang có sẵn trên web nhé! Mẹo canh như sau: Bạn xác định 2 mép ngoài cùng (trái/phải) của thân xe (không tính gương chiếu hậu), rồi chỉnh sao cho khoảng cách từ 2 mép này tới vạch tâm (0) của thước bằng nhau. Nhớ lưu ý: Dù không tính vào điểm canh mép, nhưng gương chiếu hậu vẫn phải nằm trọn trong ảnh, và tổng thể xe đừng để bị quá gần hay quá xa khung hình nhé.',
-                                'B2.3': 'Khung hình đang bị nghiêng lệch so với thực tế rồi. Tùy vào góc chụp mà bạn áp dụng mẹo sau để canh thẳng máy nhé: Nếu chụp ngang tầm mắt, hãy căn lề ảnh dọc song song với các cột điện, tòa nhà phía sau. Nếu chụp từ trên cao xuống, hãy căn lề dọc song song với hai cạnh ngoài cùng của thân xe. Nếu lỡ tay chụp nghiêng, bạn hoàn toàn có thể dùng công cụ Cắt/Xoay ảnh trên web để cân bằng lại và đưa về tỷ lệ chuẩn (4:3, 3:2, 16:9) trước khi đăng tải.',
-                                'B2.4': 'Chụp chính diện ngay đầu hoặc đuôi xe sẽ khó nhận diện được toàn bộ thiết kế. Lần tới, bạn thử chọn góc chếch (góc 3/4) xem sao nhé. Cứ chờ xe tiến lại gần hoặc chuẩn bị đi qua rồi bấm máy, như vậy ảnh sẽ lấy được cả mặt trước/sau và sườn xe, trông vừa mượt mắt lại vừa đúng chuẩn.',
-                                'B2.5': 'Kiên nhẫn thêm một chút là có ảnh xịn ngay! Khi bấm máy, bạn cố gắng căn khoảnh khắc giao thông thông thoáng, không có xe máy, người đi đường hay cột điện vướng vào thân xe nhé. Chọn vị trí đứng thoáng đãng một chút sẽ giúp chủ thể xuất hiện trọn vẹn và đẹp mắt hơn rất nhiều.',
-                                'B3.1': 'Bức ảnh đang bị mờ nhòe hoặc nhiễu hạt khá nặng. Để cải thiện, bạn nhớ giữ chắc tay máy, chạm vào màn hình để lấy nét vào thân xe và ưu tiên chụp ban ngày, đứng thuận chiều ánh sáng. Nếu trời thiếu sáng, bạn thử tì tay hoặc dùng chân máy để giảm rung nhé. Lưu ý hệ thống áp dụng quy chuẩn đồng bộ, không châm chước cho thiết bị đời cũ, nên nếu ảnh chưa đạt chất lượng thì mình cùng đi "săn" lại ở lần sau nhé!',
-                                'B3.2': 'Hệ thống đề cao vẻ đẹp nguyên bản và chân thực. Bạn cứ đăng trực tiếp ảnh gốc từ máy ảnh hoặc điện thoại, hạn chế kéo tăng nét, tương phản hay màu quá rực vì dễ tạo viền giả quanh xe và làm sai lệch màu sơn thật của nhà xe. Tuyệt đối không dùng AI để xóa hay vẽ lại biển số, logo, chi tiết bị mất, và không dùng AI làm nét giả tạo. Ảnh gốc lỡ mờ thì mình "săn" lại lần sau nhé!',
-                                'B3.4': 'Bạn hãy tải lên bức ảnh nguyên bản và sạch sẽ nhất nhé! Tuyệt đối không dùng app để chèn tên, logo cá nhân, và nhớ tắt cả tính năng tự đóng dấu watermark của camera điện thoại (ví dụ: chữ "Shot on..."). Bạn yên tâm, khi ảnh được duyệt, hệ thống sẽ tự động đóng dấu bản quyền xịn sò của VNBUSARCHIVE để bảo vệ tác phẩm cho bạn.',
-                                'B3.5': 'Bức ảnh đang bị móp méo và sai lệch tỷ lệ thực tế. Lỗi này thường do bạn sử dụng camera góc siêu rộng (0.5x, 0.6x...) ở khoảng cách quá gần. Để cải thiện, hãy lùi ra xa hơn một chút và sử dụng camera chính (1x) hoặc camera zoom (2x, 3x) để giữ được hình dáng nguyên bản và bề thế của xe nhé.',
-                                'B4.1': 'Biển số là linh hồn của dữ liệu! Bức ảnh này biển số đang bị lóa hoặc mờ quá. Lần sau, bạn để ý đứng ở khoảng cách vừa phải, chú ý hướng nắng để biển không bị chói trắng nhé. Bạn có thể chụp thử một tấm rồi zoom màn hình lên, nếu mắt thường đọc rõ mồn một được cả chữ và số thì hẵng chốt góc đó.',
-                                'B4.2': 'Bức ảnh rất nét nhưng chúng ta cần bảo vệ quyền riêng tư của bác tài và hành khách nữa. Lưu ý cực kỳ quan trọng: Tuyệt đối không dùng app ngoài để bôi xóa (hệ thống sẽ từ chối tự động ảnh có nét vẽ từ app ngoài). Bạn cứ tải ảnh gốc trong vắt lên, sau đó dùng ngay công cụ Che mờ tích hợp sẵn trên web của chúng ta để làm mờ khuôn mặt, thao tác cực nhanh và đúng chuẩn!',
-                                'B4.3': 'Vùng che mờ của bạn đang bị lem ra ngoài thân xe mất rồi. Nhớ là chúng ta chỉ sử dụng công cụ Che mờ có sẵn trên web nhé! Khi thao tác trên web, bạn chịu khó phóng to ảnh lên, chỉnh cỡ ô che nhỏ lại và kéo thật khéo léo đúng vào khuôn mặt cần che. Giữ cho kính xe và khung xe thật sạch sẽ là bức ảnh sẽ hoàn hảo ngay.',
-                                'B4.4': 'Khung hình của bạn đang lọt biển số của các phương tiện khác đang có hành vi vi phạm giao thông. Để bảo vệ quyền riêng tư, bạn hãy tải ảnh gốc lên và dùng công cụ Che mờ trên web để che biển số của các phương tiện vi phạm đó đi (giữ nguyên không che biển số xe lưu thông bình thường) là ảnh sẽ đạt chuẩn duyệt.',
-                                'B5.1': 'Thư viện chỉ tôn vinh những tác phẩm do chính tay bạn đi tác nghiệp. Đừng tải lại ảnh từ Facebook, hội nhóm hay các diễn đàn khác về đăng dưới tên mình nhé. Mỗi bức ảnh tự chụp là một trải nghiệm đẹp, hệ thống rất mong chờ những đóng góp "chính chủ" từ bạn!',
-                                'B5.2': 'Hình ảnh gửi duyệt bắt buộc phải được chụp tại các địa điểm công cộng (như đường phố, trạm dừng, bến xe công cộng). Hệ thống nghiêm cấm hành vi chụp lén, leo trèo hoặc xâm nhập trái phép khuôn viên xí nghiệp, depot, xưởng kỹ thuật, bến bãi nội bộ, khu vực cấm và các khu vực hạn chế, nhạy cảm dù có sự đồng thuận hay không. Mọi trường hợp vi phạm sẽ bị từ chối phê duyệt và đình chỉ tài khoản.',
-                                'B5.3': 'Trước khi đưa máy lên chụp ở khu vực lạ, bạn dành vài giây quan sát xem có biển báo "Cấm quay phim, chụp ảnh" không nhé. Kể cả có một chiếc xe cực kỳ hiếm chạy ngang qua các khu vực như an ninh quốc gia hay doanh trại quân đội, chúng ta cũng đành hạ máy xuống để tuân thủ pháp luật thôi. Cơ hội chụp xe đẹp còn rất nhiều mà!',
-                                'B5.4': 'Góc chụp này có vẻ bạn đang đứng ở vị trí hơi nguy hiểm hoặc dưới lòng đường rồi. Khi đi săn ảnh, hãy chọn vị trí an toàn trên vỉa hè hoặc cầu vượt đi bộ nhé. Tuyệt đối không cản trở luồng giao thông. Nếu xe ở xa, cứ tận dụng tính năng zoom của camera. An toàn cho bạn và mọi người xung quanh là quan trọng nhất!'
+                                'B1.1': 'Hệ thống chỉ lưu trữ phương tiện mang biển số và hoạt động tại Việt Nam.',
+                                'B1.2': 'Không tiếp nhận xe biển xanh/đỏ, xe cá nhân hoặc xe đang gặp tai nạn. Với xe khách, ưu tiên xe tuyến cố định có tên nhà xe hoặc bảng lộ trình rõ ràng.',
+                                'B1.3': 'Chọn hậu cảnh gọn gàng, tránh chụp xe khi đang đi qua khu vực lộn xộn hoặc phản cảm.',
+                                'B1.4': 'Ưu tiên chụp ban ngày đủ sáng với góc máy rõ ràng, tôn được dáng xe.',
+                                'B2.1': 'Lùi ra xa hoặc thu nhỏ góc chụp để toàn bộ thân xe (gồm gương chiếu hậu, nóc và bánh xe) nằm trọn trong khung hình.',
+                                'B2.2': 'Căn giữa xe theo hai mép ngoài thân xe bằng công cụ Thước ngang trên web; không để xe quá sát mép, quá gần hoặc quá xa khung hình.',
+                                'B2.3': 'Giữ máy thẳng song song với đường chân trời hoặc cột/tòa nhà phía sau. Có thể dùng công cụ Cắt/Xoay trên web để cân bằng và đưa về tỷ lệ chuẩn (4:3, 3:2, 16:9).',
+                                'B2.4': 'Tránh chụp chính diện đầu hoặc đuôi xe. Chọn góc chếch 3/4 để thể hiện rõ cả mặt trước/sau và sườn xe.',
+                                'B2.5': 'Chờ thời điểm giao thông thông thoáng để phương tiện không bị xe cộ, người đi đường hoặc cột điện che khuất.',
+                                'B3.1': 'Giữ chắc máy, lấy nét đúng vào thân xe và ưu tiên chụp đủ sáng, thuận nắng để tránh mờ nhòe hoặc nhiễu hạt.',
+                                'B3.2': 'Tải lên ảnh gốc, hạn chế kéo nét/màu quá đà và tuyệt đối không dùng AI để chỉnh sửa, xóa hoặc vẽ lại chi tiết.',
+                                'B3.4': 'Tắt watermark mặc định của camera và không chèn logo/chữ ký cá nhân. Hệ thống sẽ tự động gắn dấu bản quyền khi duyệt.',
+                                'B3.5': 'Tránh dùng ống kính góc siêu rộng (0.5x, 0.6x) ở khoảng cách gần gây méo xe. Nên lùi xa hơn và dùng camera chính (1x) hoặc zoom (2x, 3x).',
+                                'B4.1': 'Đứng ở khoảng cách phù hợp, tránh ngược nắng để biển kiểm soát rõ nét và đọc được bằng mắt thường.',
+                                'B4.2': 'Không dùng ứng dụng ngoài để bôi xóa khuôn mặt. Tải ảnh gốc lên và dùng trực tiếp công cụ Làm mờ trên web.',
+                                'B4.3': 'Phóng to ảnh khi dùng công cụ Làm mờ trên web và thu gọn ô che vừa đủ khuôn mặt, tránh lem ra thân xe hoặc kính xe.',
+                                'B4.4': 'Dùng công cụ Làm mờ trên web để che biển số các phương tiện khác đang vi phạm giao thông trong khung hình.',
+                                'B5.1': 'Chỉ đăng tải ảnh do chính bạn chụp; không đăng lại ảnh sưu tầm từ mạng xã hội hoặc nguồn khác.',
+                                'B5.2': 'Chỉ chụp tại nơi công cộng (đường phố, trạm dừng, bến xe công cộng). Nghiêm cấm xâm nhập xí nghiệp, depot, bãi đỗ nội bộ hoặc khu vực hạn chế.',
+                                'B5.3': 'Không chụp ảnh tại khu vực có biển cấm quay phim/chụp ảnh, cơ sở an ninh quốc gia hoặc doanh trại quân đội.',
+                                'B5.4': 'Đứng tại vị trí an toàn (vỉa hè, cầu vượt), không đứng dưới lòng đường hoặc cản trở giao thông.'
                             };
                             const codes = [];
                             const fullReasons = {};
@@ -1907,7 +1907,7 @@ Object.assign(window.app, {
                                 }
                             }
                             if (codes.length > 0) {
-                                let html = '<p class="text-xs text-muted-foreground font-medium leading-relaxed mb-3">Đừng nản nhé! Hầu hết ảnh chưa đạt chỉ cần chỉnh nhẹ lại theo gợi ý bên dưới rồi đăng lại là duyệt được ngay.</p><div class="space-y-3">';
+                                let html = '<div class="space-y-3">';
                                 codes.forEach(c => {
                                     const titleStr = fullReasons[c] ? `LỖI [${c}]: ${fullReasons[c]}` : `LỖI [${c}]:`;
                                     html += `<div class="bg-card p-3.5 md:p-4 rounded-xl border border-border">
@@ -3809,14 +3809,14 @@ app.feed.renderProgressTracker = function(photo, queueCount) {
                 <span class="font-bold text-red-700 dark:text-red-400 block mb-1">Lý do từ chối:</span>
                 <span class="text-red-600 dark:text-red-300">${htmlReason}</span>
             </div>
-            Không sao cả, bạn thử lại với một bức ảnh khác chất lượng hơn nhé! Cảm ơn đóng góp của bạn.<br>Bạn có thể tham khảo <a href="/ar" class="underline font-bold">Quy định kiểm duyệt</a> tại đây. Nếu cần giải thích thêm hoặc khiếu nại, hãy <a href="https://www.facebook.com/vnbusarchive" target="_blank" class="underline font-bold">Gửi yêu cầu hỗ trợ</a> cho tụi mình nhé! Bạn vui lòng không xóa ảnh nếu có nhu cầu kháng cáo!
+            Tham khảo <a href="/ar" class="underline font-bold">Quy định kiểm duyệt</a> hoặc <a href="https://www.facebook.com/vnbusarchive" target="_blank" class="underline font-bold">Gửi yêu cầu hỗ trợ</a> nếu cần khiếu nại. Không xóa ảnh nếu có nhu cầu kháng cáo.
         `;
     } else {
-        let baseText = 'Thời gian phê duyệt sẽ linh hoạt tùy theo lượng ảnh, độ khó và tâm trạng admin (*^▽^*) thường sẽ kéo dài khoảng 6-48 tiếng mỗi ảnh. Cảm ơn bạn đã kiên nhẫn chờ đợi.';
+        let baseText = 'Thời gian phê duyệt thường kéo dài khoảng 6–48 giờ tùy lượng ảnh.';
         const opsData = app.maintenance.settings['admin_ops'];
         if (opsData && opsData.is_active && opsData.reason) {
             const times = opsData.reason.split('|');
-            baseText += ` Chúng mình sẽ tạm ngưng tiếp nhận và xử lý yêu cầu trong khung giờ ${times[0] || '22:00'} - ${times[1] || '08:00'} hàng ngày. Các yêu cầu gửi trong thời gian này sẽ được ưu tiên xử lý vào ngày làm việc tiếp theo.`;
+            baseText += ` Hệ thống tạm ngưng xử lý yêu cầu từ ${times[0] || '22:00'} – ${times[1] || '08:00'} hàng ngày.`;
         }
         footerEl.innerText = baseText;
     }

@@ -2125,7 +2125,7 @@ Object.assign(window.app, {
                             const tsDigitized = parseDate(dtDigitized);
                             const tsModify = parseDate(dtModify);
                             const helpLinkHTML = `<br><br><a href="javascript:void(0)" onclick="app.ui.closeAlert(true); setTimeout(() => app.utils.navigate('/help/1516371307481272330'), 300)" class="text-foreground font-bold hover:text-foreground hover:underline transition-colors inline-flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Tìm hiểu thêm & hướng dẫn khắc phục</a>`;
-                            const errExifInvalid = "EXIF ảnh không hợp lệ. Bạn vui lòng chọn file ảnh gốc nhé!" + helpLinkHTML;
+                            const errExifInvalid = "EXIF ảnh không hợp lệ. Vui lòng sử dụng file ảnh gốc." + helpLinkHTML;
                             
 
                             let model = tags.Model;
@@ -2146,9 +2146,9 @@ Object.assign(window.app, {
                                 }
                             }
                             const validateAndResolve = (fraudFlag) => {
-                                if (!model) { reject("EXIF ảnh thiếu thông tin máy ảnh (Camera Model). Bạn vui lòng chọn file ảnh gốc nhé!" + helpLinkHTML); return; }
-                                if (!dateTimeOriginal) { reject("EXIF ảnh thiếu thông tin ngày giờ chụp. Bạn vui lòng chọn file ảnh gốc nhé!" + helpLinkHTML); return; }
-                                if (!exposureTime || !iso) { reject("EXIF ảnh thiếu thông số phơi sáng/ISO. Bạn vui lòng chọn file ảnh gốc nhé!" + helpLinkHTML); return; }
+                                if (!model) { reject("EXIF ảnh thiếu thông tin máy ảnh (Camera Model). Vui lòng sử dụng file ảnh gốc." + helpLinkHTML); return; }
+                                if (!dateTimeOriginal) { reject("EXIF ảnh thiếu thông tin ngày giờ chụp. Vui lòng sử dụng file ảnh gốc." + helpLinkHTML); return; }
+                                if (!exposureTime || !iso) { reject("EXIF ảnh thiếu thông số phơi sáng/ISO. Vui lòng sử dụng file ảnh gốc." + helpLinkHTML); return; }
                                 let shutter = exposureTime;
                                 if (exposureTime && exposureTime < 1) shutter = `1/${Math.round(1 / exposureTime)}`;
                                 let dateStr = "";

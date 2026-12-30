@@ -168,7 +168,7 @@ Object.assign(window.app, {
             <div class="bg-blue-50 border border-blue-200 rounded-md p-3">
                 <p class="text-xs text-blue-800 font-medium leading-relaxed">
                     <i class="fa-solid fa-circle-exclamation mr-1 text-blue-600 text-sm"></i>
-                    <b>Lưu ý:</b> Đừng quên kiểm tra mục <b>Spam (Thư rác)</b> nếu bạn không tìm thấy thư nhé!
+                    <b>Lưu ý:</b> Kiểm tra thêm mục <b>Spam (Thư rác)</b> nếu chưa thấy email.
                 </p>
             </div>
         </div>`,
@@ -347,7 +347,7 @@ changePassword: async () => {
                                 <div class="bg-amber-50 border border-amber-200 rounded-md p-3">
                                     <p class="text-xs text-amber-800 font-medium leading-relaxed">
                                         <i class="fa-solid fa-envelope-open-text mr-1 text-amber-600 text-sm"></i>
-                                        <b>Nhắc nhở:</b> Rất có thể thư bị lọt vào danh mục <b>Spam (Thư rác)</b>, vui lòng kiểm tra kỹ nhé!
+                                        <b>Lưu ý:</b> Kiểm tra thêm mục <b>Spam (Thư rác)</b> nếu chưa thấy email.
                                     </p>
                                 </div>
                             </div>`,

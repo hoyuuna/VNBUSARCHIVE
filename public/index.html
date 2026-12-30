@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '5ed58f649c94';
+        window.__VNBA_BUILD_HASH__ = '8164dc318641';
         (function () {
             try {
                 if (localStorage.getItem('vnb_beta_member') === '1') {
@@ -112,7 +112,7 @@
     }
     </script>
     <meta name="theme-color" content="#FFFFFF">
-    <link href="/tailwind.css?v=1798610203513" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
+    <link href="/tailwind.css?v=1798628520344" rel="stylesheet" onerror="if(window.renderModernStatusScreen){window.renderModernStatusScreen({title: 'LỖI TẢI GIAO DIỆN HỆ THỐNG', label: 'KIỂM TRA TỆP TAILWIND.CSS / CSS LOG', reason: 'Không thể nạp tệp giao diện tailwind.css vào trình duyệt. Vui lòng kiểm tra kết nối mạng hoặc tắt các tiện ích chặn tải trang.', contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.', iconSvg: '<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'28\' height=\'28\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'#18181b\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'12\' y1=\'8\' x2=\'12\' y2=\'12\'/><line x1=\'12\' y1=\'16\' x2=\'12.01\' y2=\'16\'/></svg>'})} else {document.body.innerHTML='<h1 style=\'text-align:center;padding:50px;font-family:sans-serif;\'>Lỗi tải giao diện Tailwind CSS. Vui lòng tải lại trang!</h1>';}">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -2021,7 +2021,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798610203513" id="theme-css">');
+            document.write('<link rel="stylesheet" href="/css/' + theme + '.css?v=1798628520344" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
 
@@ -4342,7 +4342,7 @@ html.theme-dark .ct-icon {
                                 <div class="relative z-10 w-full flex items-center gap-2.5 p-4">
                                     <i class="fa-solid fa-lightbulb text-muted-foreground text-base"></i>
                                     <span class="font-bold text-foreground">
-                                        Góp ý cải thiện &amp; cách sửa để ảnh được duyệt
+                                        Góp ý cải thiện ảnh
                                     </span>
                                     <i class="fa-solid fa-chevron-right text-xs transition-colors duration-200 group-open:rotate-90 ml-auto text-muted-foreground"></i>
                                 </div>
@@ -4353,7 +4353,7 @@ html.theme-dark .ct-icon {
 
                         <div id="denial-discord-box" class="hidden bg-card p-4 rounded-md border border-border mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-none">
                             <p class="text-xs font-medium text-foreground leading-relaxed m-0">
-                                Chưa rõ cách sửa ảnh hoặc cần góp ý thêm? Đừng ngại nhắn trên Discord để mọi người hỗ trợ bạn chỉnh ảnh đạt chuẩn ngay lần tới nhé!
+                                Cần hỗ trợ thêm? Tham gia Discord để được hướng dẫn.
                             </p>
                             <a href="https://discord.com/invite/BNWyqbuvwq" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 bg-black text-white px-3.5 py-2 rounded-md text-xs font-bold transition-colors">
                                 <i class="fa-brands fa-discord text-sm"></i>
@@ -5598,7 +5598,7 @@ html.theme-dark .ct-icon {
 
 
                     <div class="bg-card p-5 mb-8 border border-border rounded-md shadow-inner">
-                        <h3 class="font-bold mb-3 text-base text-foreground tracking-wide leading-relaxed"><i class="fa-solid fa-circle-info mr-1.5 text-muted-foreground"></i> Không phải bức ảnh nào tải lên cũng sẽ xuất hiện ngay trên trang chung. Bạn vui lòng lưu ý các quy định dưới đây nhé:</h3>
+                        <h3 class="font-bold mb-3 text-base text-foreground tracking-wide leading-relaxed"><i class="fa-solid fa-circle-info mr-1.5 text-muted-foreground"></i> Lưu ý quy định trước khi đăng ảnh:</h3>
 
 
 
@@ -5725,7 +5725,7 @@ html.theme-dark .ct-icon {
                                         <span class="text-xs font-semibold text-foreground group-hover:text-foreground transition leading-relaxed pt-0.5">Tôi xác nhận đã làm mờ khuôn mặt của tài xế, hành khách hoặc người đi đường (nếu có). <span class="text-red-500">*</span></span>
                                     </label>
                                     <p class="text-[11px] text-muted-foreground font-medium leading-relaxed mt-2.5 pt-2.5 border-t border-border m-0">
-                                        <i class="fa-solid fa-lightbulb mr-1 text-muted-foreground"></i>Mẹo dễ duyệt ngay lần đầu: giữ ảnh rõ nét, căn xe cân khung (không cắt mép) và dùng công cụ <strong class="text-foreground">Làm mờ</strong> trên web để che khuôn mặt.
+                                        Ảnh cần rõ nét, cân khung và đã che mờ khuôn mặt bằng công cụ <strong class="text-foreground">Làm mờ</strong>.
                                     </p>
                                 </div>
 
@@ -7274,6 +7274,10 @@ html.theme-dark .ct-icon {
 
             originalConsoleLog("%cA HIU HIU ĐỪNG ĐÁNH IEM NHÉ" + uniqueStr, cssWarning);
             originalConsoleLog(
+                "%c⚠️ CẢNH BÁO BẢO MẬT: Tuyệt đối KHÔNG dán hoặc chạy bất kỳ đoạn mã nào do người khác cung cấp vào đây (kể cả người tự xưng là nhân viên hoặc quản trị viên VNBUSARCHIVE). Việc này có thể khiến bạn bị đánh cắp tài khoản." + uniqueStr,
+                cssText
+            );
+            originalConsoleLog(
                 "%cTham khảo mã nguồn và đóng góp cho web tại đây nè: https://github.com/hoyuuna/VNBUSARCHIVE 😁" + uniqueStr + "\n",
                 cssInvite
             );
@@ -7590,7 +7594,7 @@ html.theme-dark .ct-icon {
                             } catch (err) {
                                 if (err.message && err.message.includes('VNBUSARCHIVE')) throw err;
                                 console.error("[DB Connection Error] Details:", err);
-                                throw new Error("VNBUSARCHIVE hiện đang quá tải vì có quá nhiều người sử dụng. Bạn thử lại sau nhé!");
+                                throw new Error("Hệ thống VNBUSARCHIVE đang quá tải. Vui lòng thử lại sau.");
                             }
                         }
                     }
@@ -7624,7 +7628,7 @@ html.theme-dark .ct-icon {
                 window.renderModernStatusScreen({
                     title: 'KHÔNG THỂ KẾT NỐI ĐẾN MÁY CHỦ',
                     label: 'THÔNG TIN SỰ CỐ / WEB LOG',
-                    reason: 'VNBUSARCHIVE hiện đang quá tải vì có quá nhiều người sử dụng. Bạn thử lại sau nhé!',
+                    reason: 'Hệ thống đang quá tải. Vui lòng thử lại sau.',
                     contactSuffix: 'nếu sự cố vẫn tiếp diễn! Xin cảm ơn.'
                 });
             }
@@ -9026,7 +9030,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.39b96913e524.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.977c82cd95df.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

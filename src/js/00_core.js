@@ -1160,7 +1160,7 @@ Object.assign(window.app, {
                         );
                     } else if (type === 'trusted') {
                         helpUrl = 'https://www.vnbusarchive.io.vn/help/1553453963427324017';
-                        desc = `Danh hiệu <b>Tín nhiệm</b> được tự động cấp cho các tài khoản đạt từ <b>450 điểm uy tín</b> trở lên. Ảnh do thành viên này đăng tải sẽ tự động bỏ qua bước kiểm duyệt chất lượng và chuyển thẳng sang bước kiểm duyệt thông tin.<br><br><a href="${helpUrl}" target="_blank" class="text-foreground hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về Điểm uy tín</a>`;
+                        desc = `Tài khoản đạt từ <b>450 điểm uy tín</b>. Ảnh đăng tải được bỏ qua bước kiểm duyệt chất lượng.<br><br><a href="${helpUrl}" target="_blank" class="text-foreground hover:underline font-bold text-[13px] inline-flex items-center">Tìm hiểu thêm về Điểm uy tín</a>`;
                         app.ui.showAlert(desc,
                             null,
                             null,
@@ -1171,7 +1171,7 @@ Object.assign(window.app, {
                             }
                         );
                     } else if (type === 'newbie') {
-                        desc = `Danh hiệu <b>Mầm non</b> dành cho các thành viên mới gia nhập VNBUSARCHIVE (tài khoản được tạo dưới 30 ngày). Hãy cùng chào đón và hỗ trợ bạn ấy trong những lần đăng ảnh đầu tiên nhé!`;
+                        desc = `Thành viên mới gia nhập VNBUSARCHIVE.`;
                         app.ui.showAlert(desc,
                             null,
                             null,
@@ -1262,7 +1262,7 @@ Object.assign(window.app, {
                             ${repMult > 1
                                 ? `<div class="mt-2.5 w-full rounded-lg border px-2.5 py-2 flex items-center gap-2 text-[11px] font-semibold leading-snug" style="background-color: var(--tone-amber-soft); border-color: var(--tone-amber-border); color: var(--tone-amber-text);">
                                         <i class="fa-solid fa-bolt shrink-0 text-xs"></i>
-                                        <span>Hiện tại đăng ảnh được duyệt sẽ được nhân <strong>${repMult}</strong> số điểm thưởng!</span>
+                                        <span>Đang áp dụng <strong>nhân ${repMult} điểm thưởng</strong> khi duyệt ảnh.</span>
                                    </div>`
                                 : ''
                             }
@@ -1339,10 +1339,10 @@ Object.assign(window.app, {
                 },
                 showQuotaInfo: () => {
                     const q = app.upload?.currentQuota;
-                    const limitTxt = (q && q.limit !== null) ? `${q.limit}` : 'không giới hạn';
+                    const limitTxt = (q && q.limit !== null) ? `${q.limit} ảnh/ngày` : 'không giới hạn';
                     app.ui.showAlert(
-                        `Nhằm bảo vệ hạ tầng máy chủ và dung lượng lưu trữ, hệ thống giới hạn mỗi người dùng chỉ được tải lên tối đa <b>${limitTxt} ảnh</b> hàng ngày.<br><br>Giới hạn này được tính động theo <b>điểm uy tín</b> của bạn.<br><br>Chu kỳ sẽ được tự động đặt lại vào mỗi <b>7 giờ sáng (Giờ Việt Nam)</b>.`,
-                        null, null, { title: "Chính sách giới hạn đăng tải", btnOkText: "Đã hiểu" }
+                        `Hạn mức hiện tại: <b>${limitTxt}</b> (tính theo điểm uy tín).<br><br>Đặt lại vào <b>07:00</b> hàng ngày.`,
+                        null, null, { title: "Giới hạn đăng tải", btnOkText: "Đã hiểu" }
                     );
                 },
                 showPrompt: (msg, defaultValue = '', callback, options = {}) => {
@@ -1759,7 +1759,7 @@ closeCustomRolePrompt: () => {
                         const opsNotice1 = document.getElementById('contact-admin-ops-notice');
                         if (ops && ops.is_active && ops.reason) {
                             const times = ops.reason.split('|');
-                            const textContact = `Chúng mình sẽ tạm ngưng tiếp nhận và xử lý yêu cầu trong khung giờ ${times[0] || '22:00'} - ${times[1] || '08:00'} hàng ngày. Các yêu cầu gửi trong thời gian này sẽ được ưu tiên xử lý vào ngày làm việc tiếp theo.`;
+                            const textContact = `Hệ thống tạm ngưng xử lý yêu cầu từ ${times[0] || '22:00'} – ${times[1] || '08:00'} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`;
                             if (opsNotice1) { opsNotice1.innerText = textContact; opsNotice1.classList.remove('hidden'); }
                         } else {
                             if (opsNotice1) opsNotice1.classList.add('hidden');
@@ -1814,7 +1814,7 @@ closeCustomRolePrompt: () => {
                     if (isBreak) {
                         return {
                             is_active: false,
-                            reason: `Chúng mình sẽ tạm ngưng tiếp nhận và xử lý yêu cầu trong khung giờ ${startStr} - ${endStr} hàng ngày. Các yêu cầu gửi trong thời gian này sẽ được ưu tiên xử lý vào ngày làm việc tiếp theo.`,
+                            reason: `Hệ thống tạm ngưng xử lý yêu cầu từ ${startStr} – ${endStr} hàng ngày. Các yêu cầu gửi trong khung giờ này sẽ được xử lý vào ngày làm việc tiếp theo.`,
                             auto_reactivate_at: null
                         };
                     }
@@ -4053,9 +4053,9 @@ cleanupState: () => {
                             const innerHtml = `<i class="fa-solid fa-star text-[8px]" style="line-height: 15px; display: block;"></i>`;
                             const styleStr = `background-color: #0d9488; color: white; ${circleStyle}`;
                             if (enableClick) {
-                                html += `<span class="badge-shiny badge-trusted" style="${styleStr}" onclick="app.ui.showVerifiedPopup('trusted', '')" title="Tín nhiệm (≥ 450 điểm uy tín)">${innerHtml}</span>`;
+                                html += `<span class="badge-shiny badge-trusted" style="${styleStr}" onclick="app.ui.showVerifiedPopup('trusted', '')" title="Tín nhiệm">${innerHtml}</span>`;
                             } else {
-                                html += `<span class="badge-shiny badge-trusted" style="${styleStr}" title="Tín nhiệm (≥ 450 điểm uy tín)">${innerHtml}</span>`;
+                                html += `<span class="badge-shiny badge-trusted" style="${styleStr}" title="Tín nhiệm">${innerHtml}</span>`;
                             }
                         }
                         if (meta.created_at) {
@@ -4065,9 +4065,9 @@ cleanupState: () => {
                                 const innerHtml = `<i class="fa-solid fa-seedling text-[9px]" style="line-height: 15px; display: block;"></i>`;
                                 const styleStr = `background-color: #16a34a; color: white; ${circleStyle}`;
                                 if (enableClick) {
-                                    html += `<span class="badge-shiny badge-newbie" style="${styleStr}" onclick="app.ui.showVerifiedPopup('newbie', '')" title="Mầm non (Thành viên mới < 30 ngày)">${innerHtml}</span>`;
+                                    html += `<span class="badge-shiny badge-newbie" style="${styleStr}" onclick="app.ui.showVerifiedPopup('newbie', '')" title="Mầm non">${innerHtml}</span>`;
                                 } else {
-                                    html += `<span class="badge-shiny badge-newbie" style="${styleStr}" title="Mầm non (Thành viên mới < 30 ngày)">${innerHtml}</span>`;
+                                    html += `<span class="badge-shiny badge-newbie" style="${styleStr}" title="Mầm non">${innerHtml}</span>`;
                                 }
                             }
                         }
@@ -4076,7 +4076,7 @@ cleanupState: () => {
                     if (role === 'admin' || role === 'manager') {
                         const badgeClass = role === 'manager' ? 'badge-manager' : 'badge-admin';
                         const badgeText = role === 'manager' ? 'Quản lý' : 'Kiểm duyệt';
-                        const badgeTitle = role === 'manager' ? 'Quản lý hệ thống (Quyền cao nhất)' : 'Kiểm duyệt viên';
+                        const badgeTitle = role === 'manager' ? 'Quản lý hệ thống' : 'Kiểm duyệt viên';
                         html += `<span class="badge-shiny ${badgeClass}" title="${badgeTitle}"><i class="fa-solid fa-shield-halved mr-1 text-[10px]"></i> ${badgeText}</span>`;
                     }
                      if (userId && app.topUploaders[userId]) {
@@ -5057,7 +5057,7 @@ cleanupState: () => {
                     if (error) throw error;
                     if (!results || results.length === 0) {
                         grid.innerHTML = (app.mascot && app.mascot.emptyStateHtml)
-                            ? app.mascot.emptyStateHtml('Không tìm thấy kết quả phù hợp.', 'Thử đổi từ khóa hoặc biển số khác xem sao nhé.')
+                            ? app.mascot.emptyStateHtml('Không tìm thấy kết quả phù hợp.', 'Thử từ khóa hoặc biển số khác.')
                             : '<div class="col-span-full text-center py-10 text-muted-foreground">Không tìm thấy kết quả phù hợp.</div>';
                         document.getElementById('search-load-more-container')?.classList.add('hidden');
                         app.searchTotalPages = 0;
