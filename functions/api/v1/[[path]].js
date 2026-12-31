@@ -64,7 +64,7 @@ function extractApiKey(request) {
     const headerKey = (request.headers.get('x-api-key') || '').trim();
     if (headerKey) return headerKey;
     const auth = (request.headers.get('authorization') || '').trim();
-    if (/^Bearer\s+vnba_live_/i.test(auth)) {
+    if (/^Bearer\s+vnba_/i.test(auth)) {
         return auth.replace(/^Bearer\s+/i, '').trim();
     }
     return '';
@@ -132,7 +132,7 @@ export async function onRequest(context) {
 
     // 1. Authenticate API Key (check format first; apply IP burst limit to invalid/unauthenticated probes)
     const rawKey = extractApiKey(request);
-    if (!rawKey || !/^vnba_live_[0-9a-f]{48}$/.test(rawKey)) {
+    if (!rawKey || !/^vnba_(?:live_)?[0-9a-f]{48}$/.test(rawKey)) {
         const ipCheck = checkRateWindow(_ipMinuteMap, ip, IP_RPM_LIMIT, MINUTE_WINDOW_MS);
         if (!ipCheck.allowed) {
             return apiJson(

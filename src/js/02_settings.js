@@ -566,7 +566,7 @@ grid.innerHTML = tiers.map(tier => {
         _advancedRequestPending: false,
 
         _getSnippetText: (lang) => {
-            const keySample = app.apiKeys._lastCreatedRawKey || 'vnba_live_YOUR_API_KEY';
+            const keySample = app.apiKeys._lastCreatedRawKey || 'vnba_YOUR_API_KEY';
             if (lang === 'js') {
                 return `const res = await fetch('https://www.vnbusarchive.io.vn/api/v1/search?q=51B&limit=5', {\n  headers: { 'X-API-Key': '${keySample}' }\n});\nconst { data, pagination } = await res.json();`;
             }

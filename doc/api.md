@@ -32,19 +32,19 @@ VNBUSARCHIVE cung cấp 2 gói API, **cả hai đều miễn phí**:
 2. Nhấn **Tạo API Key** và chọn loại khóa:
    - **Công khai:** Nhập tên khóa và nhấn **Tạo khóa** để nhận khóa ngay.
    - **Nâng cao:** Nếu tài khoản chưa được cấp quyền, điền *Tên dự án / ứng dụng* và *Mục đích sử dụng* để gửi yêu cầu xét duyệt (áp dụng cho mọi tài khoản). Sau khi quản trị viên phê duyệt, bạn có thể tạo khóa Nâng cao ngay trong hộp thoại này.
-3. Sao chép và lưu lại chuỗi khóa dạng `vnba_live_...` ngay lập tức. Hệ thống chỉ lưu mã băm SHA-256 nên khóa chỉ hiển thị **một lần duy nhất**.
+3. Sao chép và lưu lại chuỗi khóa dạng `vnba_...` ngay lập tức. Hệ thống chỉ lưu mã băm SHA-256 nên khóa chỉ hiển thị **một lần duy nhất**.
 
 ### 2.2. Xác thực yêu cầu
 Truyền API Key qua HTTP Header `X-API-Key` (khuyến nghị) ở mọi request:
 
 ```http
-X-API-Key: vnba_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+X-API-Key: vnba_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 Hoặc dùng header `Authorization`:
 
 ```http
-Authorization: Bearer vnba_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Authorization: Bearer vnba_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 > Không để lộ API Key trong mã nguồn công khai phía trình duyệt (frontend) hoặc kho lưu trữ Git công khai. Nếu nghi ngờ lộ khóa, hãy nhấn **Thu hồi** ngay tại `/developer`. Toàn bộ yêu cầu dùng khóa bị thu hồi sẽ bị ngắt ngay lập tức.
@@ -71,7 +71,7 @@ Tất cả các endpoint hỗ trợ phân trang đều nhận 2 tham số query 
 Trả về tổng số ảnh đã duyệt, tổng số phương tiện và tổng số tuyến đang có trên hệ thống.
 
 ```bash
-curl -H "X-API-Key: vnba_live_YOUR_KEY" \
+curl -H "X-API-Key: vnba_YOUR_KEY" \
   "https://www.vnbusarchive.io.vn/api/v1/stats"
 ```
 
@@ -99,7 +99,7 @@ Mẫu phản hồi:
 | `id` | integer | Mã định danh ảnh (số nguyên dương) |
 
 ```bash
-curl -H "X-API-Key: vnba_live_YOUR_KEY" \
+curl -H "X-API-Key: vnba_YOUR_KEY" \
   "https://www.vnbusarchive.io.vn/api/v1/photos/16163"
 ```
 
@@ -137,7 +137,7 @@ Mẫu phản hồi:
 - Danh sách ảnh được sắp xếp theo thời điểm chụp (`taken_at`) mới nhất.
 
 ```bash
-curl -H "X-API-Key: vnba_live_YOUR_KEY" \
+curl -H "X-API-Key: vnba_YOUR_KEY" \
   "https://www.vnbusarchive.io.vn/api/v1/vehicles/29B19442?page=1&limit=10"
 ```
 
@@ -174,7 +174,7 @@ Mẫu phản hồi:
 | `province` (tùy chọn) | Tên tỉnh / thành phố (cần URL-encode, VD: `H%C3%A0%20N%E1%BB%99i`) |
 
 ```bash
-curl -H "X-API-Key: vnba_live_YOUR_KEY" \
+curl -H "X-API-Key: vnba_YOUR_KEY" \
   "https://www.vnbusarchive.io.vn/api/v1/routes/01?page=1&limit=20"
 ```
 
@@ -191,7 +191,7 @@ curl -H "X-API-Key: vnba_live_YOUR_KEY" \
 | `limit` | Không | Số kết quả mỗi trang (mặc định `20`, tối đa `50`) |
 
 ```bash
-curl -H "X-API-Key: vnba_live_YOUR_KEY" \
+curl -H "X-API-Key: vnba_YOUR_KEY" \
   "https://www.vnbusarchive.io.vn/api/v1/search?q=VinFast&filter=model&limit=10"
 ```
 

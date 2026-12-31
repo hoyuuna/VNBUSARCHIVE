@@ -40,7 +40,7 @@ function generateApiKey() {
     const bytes = new Uint8Array(24);
     crypto.getRandomValues(bytes);
     const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-    return `vnba_live_${hex}`;
+    return `vnba_${hex}`;
 }
 
 function todayUtcDate() {
@@ -294,7 +294,7 @@ export async function onRequest(context) {
 
             const rawKey = generateApiKey();
             const keyHash = await sha256Hex(rawKey);
-            const keyPrefix = rawKey.slice(0, 16);
+            const keyPrefix = rawKey.slice(0, 12);
             const keyDailyLimit = requestedTier === 'advanced' ? 0 : DEFAULT_DAILY_LIMIT;
 
             const { data: created, error: insErr } = await sbAdmin
