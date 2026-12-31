@@ -5490,7 +5490,7 @@ window.app.beta = {
         failover_overload_screen: 'stable',
         sidebar_swipe_setting: 'stable',
         exhibition_view: 'stable',
-        public_api_keys: 'beta'
+        public_api_keys: 'stable'
     },
 
     _isMember: false,
