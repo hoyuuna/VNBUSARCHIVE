@@ -1745,7 +1745,7 @@ closeCustomRolePrompt: () => {
                 },
                 closeUploadProgress: () => {
                     const modal = document.getElementById('upload-progress-modal');
-                    modal.classList.add('hidden');
+                    if (modal) modal.classList.add('hidden');
                     app.ui.unlockScroll();
                 },
                 lockScroll: () => {
@@ -2064,10 +2064,17 @@ closeCustomRolePrompt: () => {
                 },
                 ensureLeaflet: async (withDraw = false) => {
                     if (typeof L === 'undefined') {
-                        await Promise.all([
-                            app.utils.loadStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'),
-                            app.utils.loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
-                        ]);
+                        try {
+                            await Promise.all([
+                                app.utils.loadStyle('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'),
+                                app.utils.loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js')
+                            ]);
+                        } catch (_) {
+                            await Promise.all([
+                                app.utils.loadStyle('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'),
+                                app.utils.loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')
+                            ]);
+                        }
                     }
                     if (withDraw && (!L.Control || !L.Control.Draw)) {
                         await Promise.all([
@@ -6240,7 +6247,7 @@ window.app.beta.init();
     const _sentFingerprints = new Set();
     let _sentCount = 0;
 
-    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url|Blocked a frame with origin .* from accessing a cross-origin frame/i;
+    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url|Blocked a frame with origin .* from accessing a cross-origin frame|Error invoking postMessage: Java object is gone|_AutofillCallbackHandler|iabjs:\/\//i;
 
     function report(type, message, stack) {
         try {

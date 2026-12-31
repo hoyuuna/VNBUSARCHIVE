@@ -258,6 +258,7 @@ Object.assign(window.app, {
                     }
                 },
                 updateHistoryItem: (index, field, value, prefix) => {
+                    if (!Array.isArray(app.vehicle.tempHistory) || !app.vehicle.tempHistory[index]) return;
                     if (field === 'effective_date') {
                         const parsed = app.utils.parseDDMMYYYYToDate(value);
                         if (!parsed && value.trim() !== '') {
@@ -270,6 +271,7 @@ Object.assign(window.app, {
                     }
                 },
                 duplicateHistoryItem: (index, prefix) => {
+                    if (!Array.isArray(app.vehicle.tempHistory) || !app.vehicle.tempHistory[index]) return;
                     const item = app.vehicle.tempHistory[index];
                     app.vehicle.tempHistory.push({ ...item });
                     app.vehicle.renderEditList(prefix);
@@ -374,7 +376,6 @@ Object.assign(window.app, {
                         const invalidHistoryRoutes = ['Ngoài giờ hoạt động', 'Chưa hoạt động'];
                         for (const item of app.vehicle.tempHistory) {
                             if (invalidHistoryRoutes.includes((item.route || '').trim())) {
-                                resetBtn();
                                 return app.ui.showAlert(`Tuyến "${item.route}" không được phép ghi vào lịch sử xe. Chỉ có tuyến "Dừng hoạt động" được phép ghi vào lịch sử.`);
                             }
                         }
@@ -389,14 +390,13 @@ Object.assign(window.app, {
                         const origClean = JSON.stringify((app.vehicle.currentHistoryData || []).map(h => ({op: h.operator, rt: h.route, nt: h.note, dt: h.effective_date, pl: h.plate || ''})));
                         const tempClean = JSON.stringify(app.vehicle.tempHistory.map(h => ({op: h.operator, rt: h.route, nt: h.note, dt: h.effective_date, pl: h.plate || ''})));
                         if (origClean === tempClean) {
-                            resetBtn();
                             if (dateInput && opInput && (dateInput.value.trim() !== '' || opInput.value.trim() !== '')) {
                                 return app.ui.showAlert("Bạn chưa điền đủ (Ngày và Đơn vị) cho mục mới nên hệ thống không thể tự lưu.\n\nVui lòng điền đủ để lưu, hoặc xóa trắng nếu không muốn thêm.");
                             }
                             return app.ui.showAlert("Không có sự thay đổi nào so với dữ liệu gốc. Yêu cầu bị hủy.");
                         }
                         if (app.role !== 'admin' && app.role !== 'manager') {
-                            try { await app.captcha.request(); } catch (err) { resetBtn(); if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
+                            try { await app.captcha.request(); } catch (err) { if (err.message !== "CAPTCHA_CANCELLED") app.ui.showAlert("Lỗi xác thực Captcha."); return; }
                         }
                         const targetPlate = (app.vehicle.tempHistory.length > 0 && app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1].plate && app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1].plate.trim())
                             ? app.vehicle.tempHistory[app.vehicle.tempHistory.length - 1].plate.trim()
@@ -469,7 +469,7 @@ Object.assign(window.app, {
                         } else {
                             try {
                                 const { count, error: checkErr } = await window.sb.from('edit_requests').select('*', { count: 'exact', head: true }).eq('license_plate', app.currentPlate).eq('status', 'pending').contains('new_data', { request_type: 'update_history' });
-                                if (count > 0) { resetBtn(); return app.ui.showAlert("Có yêu cầu chỉnh sửa lịch sử khác đang chờ duyệt cho xe này. Vui lòng thử lại sau."); }
+                                if (count > 0) { return app.ui.showAlert("Có yêu cầu chỉnh sửa lịch sử khác đang chờ duyệt cho xe này. Vui lòng thử lại sau."); }
                                 const reqData = {
                                     requester_id: app.user.id,
                                     license_plate: app.currentPlate,
