@@ -47,6 +47,19 @@ function todayUtcDate() {
     return new Date().toISOString().slice(0, 10);
 }
 
+// Tự động xóa vĩnh viễn các khóa đã thu hồi từ những ngày trước (< 00:00 UTC hôm nay)
+// Giữ nguyên khóa thu hồi trong ngày hôm nay để tính chuẩn hạn mức 1.000/ngày và 5 lần tạo/ngày.
+function purgeExpiredRevokedKeys(sbAdmin, today) {
+    return sbAdmin
+        .from('api_keys')
+        .delete()
+        .eq('is_active', false)
+        .lt('usage_date', today)
+        .lt('created_at', `${today}T00:00:00.000Z`)
+        .then(() => {})
+        .catch(() => {});
+}
+
 export async function onRequest(context) {
     const { request, env } = context;
 
@@ -287,6 +300,7 @@ export async function onRequest(context) {
             }
 
             const today = todayUtcDate();
+            if (context.waitUntil) context.waitUntil(purgeExpiredRevokedKeys(sbAdmin, today));
             const { createdToday } = await getUserTodayStats(sbAdmin, user.id, today);
             if (createdToday >= MAX_DAILY_CREATES) {
                 return jsonRes({ error: `Bạn đã tạo tối đa ${MAX_DAILY_CREATES} khóa trong ngày hôm nay. Vui lòng thử lại vào ngày mai.` }, 429);
@@ -353,6 +367,7 @@ export async function onRequest(context) {
                 return jsonRes({ error: 'Không thể thu hồi API Key.' }, 500);
             }
 
+            if (context.waitUntil) context.waitUntil(purgeExpiredRevokedKeys(sbAdmin, todayUtcDate()));
             return jsonRes({ success: true }, 200);
         }
     } catch (err) {

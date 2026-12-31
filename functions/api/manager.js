@@ -272,6 +272,16 @@ export async function onRequest(context) {
             const statusFilter = ['all', 'active', 'revoked'].includes(body.filter) ? body.filter : 'active';
             const searchQ = typeof body.search === 'string' ? body.search.trim().toLowerCase().slice(0, 100) : '';
 
+            // Tự động dọn sạch các khóa đã thu hồi từ những ngày trước (< 00:00 UTC hôm nay) mà không ảnh hưởng quota hôm nay
+            const todayUtc = new Date().toISOString().slice(0, 10);
+            await supabaseAdmin
+                .from('api_keys')
+                .delete()
+                .eq('is_active', false)
+                .lt('usage_date', todayUtc)
+                .lt('created_at', `${todayUtc}T00:00:00.000Z`)
+                .catch(() => {});
+
             const { data: rows, error: listErr } = await supabaseAdmin
                 .from('api_keys')
                 .select('id, user_id, name, key_prefix, is_active, daily_limit, daily_used, usage_date, last_used_at, created_at')
@@ -297,7 +307,6 @@ export async function onRequest(context) {
                 }
             }
 
-            const todayUtc = new Date().toISOString().slice(0, 10);
             let activeCount = 0;
             let revokedCount = 0;
             let advancedCount = 0;
