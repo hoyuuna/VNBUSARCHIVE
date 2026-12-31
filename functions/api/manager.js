@@ -266,6 +266,206 @@ export async function onRequest(context) {
             return jsonRes({ success: true, users: merged, total }, 200);
         }
 
+        // 1a. Manager-only Public API Keys Management (list & per-key actions)
+        if (action === 'list_api_keys') {
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền quản lý API Key.' }, 403);
+            const statusFilter = ['all', 'active', 'revoked'].includes(body.filter) ? body.filter : 'active';
+            const searchQ = typeof body.search === 'string' ? body.search.trim().toLowerCase().slice(0, 100) : '';
+
+            const { data: rows, error: listErr } = await supabaseAdmin
+                .from('api_keys')
+                .select('id, user_id, name, key_prefix, is_active, daily_limit, daily_used, usage_date, last_used_at, created_at')
+                .order('is_active', { ascending: false })
+                .order('created_at', { ascending: false })
+                .limit(500);
+
+            if (listErr) {
+                console.error('[Manager list_api_keys error]:', listErr.message);
+                return jsonRes({ success: false, error: 'Không thể tải danh sách API Key.' }, 500);
+            }
+
+            const allRows = rows || [];
+            const ownerIds = [...new Set(allRows.map(r => r.user_id).filter(Boolean))];
+            let profileMap = {};
+            if (ownerIds.length > 0) {
+                const { data: profs } = await supabaseAdmin
+                    .from('profiles')
+                    .select('id, username, role, subroles, ban_status')
+                    .in('id', ownerIds);
+                for (const p of (profs || [])) {
+                    profileMap[p.id] = p;
+                }
+            }
+
+            const todayUtc = new Date().toISOString().slice(0, 10);
+            let activeCount = 0;
+            let revokedCount = 0;
+            let advancedCount = 0;
+            let totalTodayCalls = 0;
+
+            const enriched = allRows.map(r => {
+                const p = profileMap[r.user_id] || {};
+                const subroles = Array.isArray(p.subroles) ? p.subroles : [];
+                let banObj = p.ban_status;
+                if (typeof banObj === 'string') {
+                    try { banObj = JSON.parse(banObj); } catch { banObj = null; }
+                }
+                const ownerBanned = Boolean(banObj && (banObj.banned === true || banObj.banned === 'true'));
+                const hasAdvancedRole = subroles.includes('api_advanced');
+                const isUnlimited = Number(r.daily_limit) === 0 && hasAdvancedRole;
+                const usedToday = String(r.usage_date || '').slice(0, 10) === todayUtc ? Number(r.daily_used || 0) : 0;
+
+                if (r.is_active) activeCount += 1;
+                else revokedCount += 1;
+                if (r.is_active && isUnlimited) advancedCount += 1;
+                totalTodayCalls += usedToday;
+
+                return {
+                    id: r.id,
+                    user_id: r.user_id,
+                    username: p.username || 'Không rõ',
+                    owner_role: p.role || 'user',
+                    owner_banned: ownerBanned,
+                    has_advanced_role: hasAdvancedRole,
+                    name: r.name || 'API Key',
+                    key_prefix: r.key_prefix || '',
+                    is_active: Boolean(r.is_active),
+                    daily_limit: Number(r.daily_limit ?? 1000),
+                    daily_used_today: usedToday,
+                    tier: isUnlimited ? 'advanced' : 'public',
+                    unlimited: isUnlimited,
+                    last_used_at: r.last_used_at || null,
+                    created_at: r.created_at || null
+                };
+            });
+
+            const filtered = enriched.filter(item => {
+                if (statusFilter === 'active' && !item.is_active) return false;
+                if (statusFilter === 'revoked' && item.is_active) return false;
+                if (searchQ) {
+                    const hay = `${item.username} ${item.name} ${item.key_prefix} ${item.user_id}`.toLowerCase();
+                    if (!hay.includes(searchQ)) return false;
+                }
+                return true;
+            });
+
+            return jsonRes({
+                success: true,
+                keys: filtered,
+                stats: {
+                    activeCount,
+                    revokedCount,
+                    advancedCount,
+                    totalTodayCalls
+                }
+            }, 200);
+        }
+
+        if (action === 'manage_api_key') {
+            if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền quản lý API Key.' }, 403);
+            const keyId = typeof body.keyId === 'string' ? body.keyId.trim() : '';
+            const subAction = typeof body.subAction === 'string' ? body.subAction.trim() : '';
+            if (!keyId || !UUID_RE.test(keyId)) {
+                return jsonRes({ success: false, error: 'Mã API Key không hợp lệ.' }, 400);
+            }
+            if (!['revoke', 'restore', 'update'].includes(subAction)) {
+                return jsonRes({ success: false, error: 'Thao tác không hợp lệ.' }, 400);
+            }
+
+            const { data: keyRow, error: fetchErr } = await supabaseAdmin
+                .from('api_keys')
+                .select('id, user_id, name, key_prefix, is_active, daily_limit, daily_used, usage_date')
+                .eq('id', keyId)
+                .maybeSingle();
+            if (fetchErr || !keyRow) {
+                return jsonRes({ success: false, error: 'Không tìm thấy API Key.' }, 404);
+            }
+
+            const { data: ownerProf } = await supabaseAdmin
+                .from('profiles')
+                .select('id, username, subroles, ban_status')
+                .eq('id', keyRow.user_id)
+                .maybeSingle();
+            const ownerSubroles = Array.isArray(ownerProf?.subroles) ? ownerProf.subroles : [];
+
+            let auditDetails = { key_id: keyId, key_prefix: keyRow.key_prefix, owner_id: keyRow.user_id, subAction };
+
+            if (subAction === 'revoke') {
+                const { error: uErr } = await supabaseAdmin
+                    .from('api_keys')
+                    .update({ is_active: false })
+                    .eq('id', keyId);
+                if (uErr) throw uErr;
+            } else if (subAction === 'restore') {
+                let banObj = ownerProf?.ban_status;
+                if (typeof banObj === 'string') {
+                    try { banObj = JSON.parse(banObj); } catch { banObj = null; }
+                }
+                if (banObj && (banObj.banned === true || banObj.banned === 'true')) {
+                    return jsonRes({ success: false, error: 'Không thể khôi phục khóa của tài khoản đang bị cấm.' }, 409);
+                }
+                const { data: otherActive } = await supabaseAdmin
+                    .from('api_keys')
+                    .select('id')
+                    .eq('user_id', keyRow.user_id)
+                    .eq('is_active', true)
+                    .neq('id', keyId);
+                if (otherActive && otherActive.length > 0) {
+                    return jsonRes({ success: false, error: 'Tài khoản này đang có một API Key hoạt động khác. Hãy thu hồi khóa đó trước.' }, 409);
+                }
+                const { error: uErr } = await supabaseAdmin
+                    .from('api_keys')
+                    .update({ is_active: true })
+                    .eq('id', keyId);
+                if (uErr) throw uErr;
+            } else if (subAction === 'update') {
+                const tier = body.tier === 'advanced' ? 'advanced' : (body.tier === 'public' ? 'public' : null);
+                const resetUsage = Boolean(body.resetUsage);
+                let nextLimit = Number(keyRow.daily_limit ?? 1000);
+
+                if (tier === 'advanced') {
+                    nextLimit = 0;
+                    if (!ownerSubroles.includes('api_advanced')) {
+                        await supabaseAdmin
+                            .from('profiles')
+                            .update({ subroles: [...ownerSubroles, 'api_advanced'] })
+                            .eq('id', keyRow.user_id);
+                    }
+                } else if (tier === 'public') {
+                    const parsedLimit = parseInt(body.dailyLimit, 10);
+                    nextLimit = Number.isFinite(parsedLimit) && parsedLimit >= 1 && parsedLimit <= 1000000 ? parsedLimit : 1000;
+                } else if (body.dailyLimit !== undefined) {
+                    const parsedLimit = parseInt(body.dailyLimit, 10);
+                    if (!Number.isFinite(parsedLimit) || parsedLimit < 0 || parsedLimit > 1000000) {
+                        return jsonRes({ success: false, error: 'Hạn mức ngày không hợp lệ (0 - 1.000.000).' }, 400);
+                    }
+                    nextLimit = parsedLimit;
+                }
+
+                const keyUpdates = { daily_limit: nextLimit };
+                if (resetUsage) {
+                    keyUpdates.daily_used = 0;
+                    keyUpdates.usage_date = new Date().toISOString().slice(0, 10);
+                }
+                const { error: uErr } = await supabaseAdmin
+                    .from('api_keys')
+                    .update(keyUpdates)
+                    .eq('id', keyId);
+                if (uErr) throw uErr;
+
+                auditDetails = { ...auditDetails, tier, daily_limit: nextLimit, resetUsage };
+            }
+
+            await supabaseAdmin.from('admin_audit_logs').insert({
+                admin_id: user.id,
+                action_type: 'manage_api_key',
+                target_id: keyId,
+                details: JSON.stringify(auditDetails)
+            });
+
+            return jsonRes({ success: true }, 200);
+        }
+
         // 1b. Manager-only Support / Report Tickets (stored in edit_requests with license_plate = 'SUPPORT_TICKET')
         if (action === 'get_support_tickets') {
             if (!isManager) return jsonRes({ success: false, error: 'Chỉ Quản lý (Manager) mới có quyền xem yêu cầu hỗ trợ.' }, 403);

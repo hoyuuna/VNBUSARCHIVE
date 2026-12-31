@@ -2554,6 +2554,7 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         <button onclick="app.admin.switchManagerTab('blindwm')" id="mgr-tab-blindwm" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-fingerprint mr-1"></i> Giải mã Dấu chìm</button>
                                         <button onclick="app.admin.switchManagerTab('toasts')" id="mgr-tab-toasts" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-bullhorn mr-1"></i> Toast tùy biến</button>
                                         <button onclick="app.admin.switchManagerTab('tickets')" id="mgr-tab-tickets" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap inline-flex items-center gap-1.5"><i class="fa-solid fa-headset"></i><span>Hỗ trợ / Báo cáo</span><span id="mgr-tickets-badge" class="vnb-news-badge !ml-0 hidden"></span></button>
+                                        <button onclick="app.admin.switchManagerTab('apikeys')" id="mgr-tab-apikeys" class="font-bold text-sm px-4 py-2 bg-card text-foreground border border-border rounded hover:bg-accent transition whitespace-nowrap"><i class="fa-solid fa-key mr-1"></i> Quản lý API</button>
                                     </div>
                                     <!-- TAB: ẢNH BỊ TỪ CHỐI -->
                                     <div id="mgr-sec-denied" class="block">
@@ -2824,6 +2825,27 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                         </div>
                                         <div id="mgr-tickets-pager" class="mt-4 w-full"></div>
                                     </div>
+                                    <!-- TAB: QUẢN LÝ API KEY (MANAGER) -->
+                                    <div id="mgr-sec-apikeys" class="hidden">
+                                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                            <div class="flex flex-wrap gap-1" id="mgr-apikey-filters">
+                                                <button type="button" id="ak-flt-active" onclick="app.admin.setApiKeysFilter('active')" class="ak-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition">Đang hoạt động</button>
+                                                <button type="button" id="ak-flt-revoked" onclick="app.admin.setApiKeysFilter('revoked')" class="ak-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Đã thu hồi</button>
+                                                <button type="button" id="ak-flt-all" onclick="app.admin.setApiKeysFilter('all')" class="ak-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition">Tất cả</button>
+                                            </div>
+                                            <button type="button" onclick="app.admin.fetchManagerApiKeys(true)" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 bg-card border border-border text-foreground text-xs font-bold rounded-md hover:bg-accent transition">
+                                                <i class="fa-solid fa-rotate"></i> Làm mới
+                                            </button>
+                                        </div>
+                                        <div id="mgr-apikeys-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4"></div>
+                                        <div class="flex items-center gap-2 mb-4 bg-card border border-border rounded-md px-3">
+                                            <i class="fa-solid fa-magnifying-glass text-muted-foreground"></i>
+                                            <input type="text" id="mgr-apikey-search" placeholder="Tìm theo username, tên khóa, prefix (vnba_...)..." class="w-full py-2.5 bg-transparent outline-none text-sm text-foreground" oninput="app.admin.filterManagerApiKeys(this.value)">
+                                        </div>
+                                        <div id="mgr-apikeys-content">
+                                            <p class="text-muted-foreground text-sm"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải danh sách API Key...</p>
+                                        </div>
+                                    </div>
                              `;
 app.admin.fetchManagerData('denied');
                              app.admin.fetchManagerData('logs');
@@ -2854,7 +2876,7 @@ app.admin.fetchManagerData('denied');
                 switchManagerTab: (subTab) => {
                     app.admin.manager.activeTab = subTab;
                     try { sessionStorage.setItem('vbs_mgr_active_tab', subTab); } catch(e){}
-                    ['denied', 'logs', 'email', 'settings', 'bans', 'blindwm', 'toasts', 'tickets'].forEach(t => {
+                    ['denied', 'logs', 'email', 'settings', 'bans', 'blindwm', 'toasts', 'tickets', 'apikeys'].forEach(t => {
                         const btn = document.getElementById('mgr-tab-' + t);
                         const sec = document.getElementById('mgr-sec-' + t);
                         if (btn && sec) {
@@ -2876,7 +2898,254 @@ app.admin.fetchManagerData('denied');
                         app.admin.renderCustomToasts();
                     } else if (subTab === 'tickets') {
                         app.admin.fetchSupportTickets();
+                    } else if (subTab === 'apikeys') {
+                        app.admin.fetchManagerApiKeys();
                     }
+                },
+                _apiKeysState: { data: [], stats: null, filter: 'active', search: '', _searchTimer: null },
+                fetchManagerApiKeys: async (force = false) => {
+                    const st = app.admin._apiKeysState;
+                    const container = document.getElementById('mgr-apikeys-content');
+                    if (!container) return;
+                    if (force || !st.data.length) {
+                        container.innerHTML = '<p class="text-muted-foreground text-sm py-6 text-center"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải danh sách API Key...</p>';
+                    }
+                    try {
+                        const { data: { session } } = await window.sb.auth.getSession();
+                        const res = await fetch('/api/manager', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+                            body: JSON.stringify({
+                                action: 'list_api_keys',
+                                filter: st.filter,
+                                search: st.search
+                            })
+                        });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) throw new Error(data.error || 'Không thể tải danh sách API Key.');
+                        st.data = Array.isArray(data.keys) ? data.keys : [];
+                        st.stats = data.stats || null;
+                        app.admin.renderManagerApiKeys();
+                    } catch (e) {
+                        container.innerHTML = `<p class="text-red-500 text-sm py-4">Lỗi: ${app.utils.escapeHtml(e.message)}</p>`;
+                    }
+                },
+                setApiKeysFilter: (filterKey) => {
+                    app.admin._apiKeysState.filter = filterKey;
+                    document.querySelectorAll('#mgr-apikey-filters .ak-flt-btn').forEach(btn => {
+                        const isAct = btn.id === 'ak-flt-' + filterKey;
+                        btn.className = isAct
+                            ? 'ak-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition'
+                            : 'ak-flt-btn font-bold text-xs px-3 py-1.5 bg-card text-foreground border border-border rounded-md hover:bg-accent transition';
+                    });
+                    app.admin.fetchManagerApiKeys(true);
+                },
+                filterManagerApiKeys: (q) => {
+                    const st = app.admin._apiKeysState;
+                    st.search = (q || '').trim();
+                    if (st._searchTimer) clearTimeout(st._searchTimer);
+                    st._searchTimer = setTimeout(() => app.admin.fetchManagerApiKeys(false), 260);
+                },
+                renderManagerApiKeys: () => {
+                    const st = app.admin._apiKeysState;
+                    const container = document.getElementById('mgr-apikeys-content');
+                    const statsEl = document.getElementById('mgr-apikeys-stats');
+                    if (!container) return;
+
+                    if (statsEl && st.stats) {
+                        statsEl.innerHTML = `
+                            <div class="bg-card border border-border rounded-lg p-3">
+                                <span class="text-[11px] text-muted-foreground block">Đang hoạt động</span>
+                                <span class="text-lg font-bold font-mono text-foreground">${st.stats.activeCount}</span>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-3">
+                                <span class="text-[11px] text-muted-foreground block">Gói Nâng cao</span>
+                                <span class="text-lg font-bold font-mono text-foreground">${st.stats.advancedCount}</span>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-3">
+                                <span class="text-[11px] text-muted-foreground block">Đã thu hồi</span>
+                                <span class="text-lg font-bold font-mono text-foreground">${st.stats.revokedCount}</span>
+                            </div>
+                            <div class="bg-card border border-border rounded-lg p-3">
+                                <span class="text-[11px] text-muted-foreground block">Lượt gọi hôm nay</span>
+                                <span class="text-lg font-bold font-mono text-foreground">${Number(st.stats.totalTodayCalls || 0).toLocaleString('vi-VN')}</span>
+                            </div>
+                        `;
+                    }
+
+                    const list = st.data || [];
+                    if (list.length === 0) {
+                        container.innerHTML = '<div class="bg-card border border-border rounded-xl p-8 text-center text-sm text-muted-foreground">Không có API Key nào phù hợp.</div>';
+                        return;
+                    }
+
+                    const rowsHtml = list.map(k => {
+                        const safeId = app.utils.escapeJsAttr(k.id);
+                        const safeUid = app.utils.escapeJsAttr(k.user_id);
+                        const tierText = k.unlimited
+                            ? 'Nâng cao'
+                            : `Công khai (${Number(k.daily_limit || 1000).toLocaleString('vi-VN')}/ngày)`;
+                        const statusBadge = k.is_active
+                            ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-green-soft); border: 1px solid var(--tone-green-border); color: var(--tone-green-text);">Hoạt động</span>'
+                            : '<span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Đã thu hồi</span>';
+                        const bannedTag = k.owner_banned
+                            ? ' <span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background-color: var(--tone-red-soft); border: 1px solid var(--tone-red-border); color: var(--tone-red-text);">Bị cấm</span>'
+                            : '';
+                        const lastUsed = k.last_used_at ? new Date(k.last_used_at).toLocaleString('vi-VN') : 'Chưa dùng';
+                        const createdStr = k.created_at ? new Date(k.created_at).toLocaleDateString('vi-VN') : '-';
+                        const usageText = k.unlimited
+                            ? `${Number(k.daily_used_today || 0).toLocaleString('vi-VN')} / Không giới hạn`
+                            : `${Number(k.daily_used_today || 0).toLocaleString('vi-VN')} / ${Number(k.daily_limit || 1000).toLocaleString('vi-VN')}`;
+
+                        const toggleBtn = k.is_active
+                            ? `<button type="button" onclick="app.admin.managerRevokeApiKey('${safeId}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>`
+                            : `<button type="button" onclick="app.admin.managerRestoreApiKey('${safeId}')" ${k.owner_banned ? 'disabled' : ''} class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-card border border-border text-foreground hover:bg-accent">Khôi phục</button>`;
+
+                        return `
+                            <tr>
+                                <td class="py-3 px-3.5 whitespace-nowrap">
+                                    <button type="button" onclick="app.views.loadUserProfile('${safeUid}')" class="font-semibold text-foreground underline">${app.utils.escapeHtml(k.username)}</button>${bannedTag}
+                                </td>
+                                <td class="py-3 px-3.5 whitespace-nowrap">
+                                    <div class="font-semibold text-foreground">${app.utils.escapeHtml(k.name)}</div>
+                                    <div class="text-[11px] font-mono text-muted-foreground">${app.utils.escapeHtml(k.key_prefix)}•••••• · ${createdStr}</div>
+                                </td>
+                                <td class="py-3 px-3.5 whitespace-nowrap text-foreground font-medium">${tierText}</td>
+                                <td class="py-3 px-3.5 whitespace-nowrap">
+                                    <div class="font-mono text-foreground">${usageText}</div>
+                                    <div class="text-[11px] text-muted-foreground">${lastUsed}</div>
+                                </td>
+                                <td class="py-3 px-3.5 whitespace-nowrap">${statusBadge}</td>
+                                <td class="py-3 px-3.5 whitespace-nowrap w-px">
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="app.admin.managerEditApiKey('${safeId}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-card border border-border text-foreground hover:bg-accent">Chỉnh sửa</button>
+                                        ${toggleBtn}
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    container.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <table class="history-table w-full text-left text-xs">
+                                <thead>
+                                    <tr>
+                                        <th class="py-3 px-3.5 border-b border-border whitespace-nowrap">Chủ sở hữu</th>
+                                        <th class="py-3 px-3.5 border-b border-border whitespace-nowrap">Tên &amp; Khóa</th>
+                                        <th class="py-3 px-3.5 border-b border-border whitespace-nowrap">Loại / Hạn mức</th>
+                                        <th class="py-3 px-3.5 border-b border-border whitespace-nowrap">Hôm nay / Dùng cuối</th>
+                                        <th class="py-3 px-3.5 border-b border-border whitespace-nowrap">Trạng thái</th>
+                                        <th class="py-3 px-3.5 border-b border-border whitespace-nowrap w-px">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                        </div>
+                    `;
+                    if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
+                },
+                managerRevokeApiKey: (keyId) => {
+                    const item = (app.admin._apiKeysState.data || []).find(k => k.id === keyId);
+                    const label = item ? `"${item.name}" (${item.username})` : keyId;
+                    app.ui.showAlert(`Thu hồi API Key ${label}? Toàn bộ yêu cầu dùng khóa này sẽ bị ngắt ngay lập tức.`, async () => {
+                        try {
+                            const { data: { session } } = await window.sb.auth.getSession();
+                            const res = await fetch('/api/manager', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+                                body: JSON.stringify({ action: 'manage_api_key', keyId, subAction: 'revoke' })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.success) throw new Error(data.error || 'Thu hồi thất bại.');
+                            app.toast.show('success', 'Đã thu hồi', 'API Key đã bị vô hiệu hóa.');
+                            app.admin.fetchManagerApiKeys(true);
+                        } catch (e) {
+                            app.ui.showAlert('Lỗi: ' + e.message);
+                        }
+                    }, () => {}, { title: 'Thu hồi API Key', btnOkText: 'Thu hồi', isDestructive: true });
+                },
+                managerRestoreApiKey: (keyId) => {
+                    const item = (app.admin._apiKeysState.data || []).find(k => k.id === keyId);
+                    const label = item ? `"${item.name}" (${item.username})` : keyId;
+                    app.ui.showAlert(`Khôi phục API Key ${label} về trạng thái hoạt động?`, async () => {
+                        try {
+                            const { data: { session } } = await window.sb.auth.getSession();
+                            const res = await fetch('/api/manager', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+                                body: JSON.stringify({ action: 'manage_api_key', keyId, subAction: 'restore' })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.success) throw new Error(data.error || 'Khôi phục thất bại.');
+                            app.toast.show('success', 'Đã khôi phục', 'API Key đã hoạt động trở lại.');
+                            app.admin.fetchManagerApiKeys(true);
+                        } catch (e) {
+                            app.ui.showAlert('Lỗi: ' + e.message);
+                        }
+                    }, () => {}, { title: 'Khôi phục API Key', btnOkText: 'Khôi phục' });
+                },
+                managerEditApiKey: (keyId) => {
+                    const item = (app.admin._apiKeysState.data || []).find(k => k.id === keyId);
+                    if (!item) return;
+                    const isAdv = item.unlimited;
+                    const curLimit = isAdv ? 1000 : (item.daily_limit || 1000);
+                    const formHtml = `
+                        <div class="text-left space-y-3.5 mt-2">
+                            <div class="text-xs text-muted-foreground">
+                                Khóa <strong class="text-foreground">${app.utils.escapeHtml(item.name)}</strong> của <strong class="text-foreground">${app.utils.escapeHtml(item.username)}</strong>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-muted-foreground mb-1.5">Loại gói</label>
+                                <div class="flex flex-col gap-1">
+                                    <label class="flex items-center gap-2 p-2.5 rounded-md border border-border bg-card cursor-pointer text-xs font-semibold text-foreground">
+                                        <input type="radio" name="mgr-ak-tier" value="public" ${!isAdv ? 'checked' : ''} onchange="document.getElementById('mgr-ak-limit-wrap').classList.remove('hidden')">
+                                        <span>Công khai (giới hạn 60/giờ &amp; hạn mức ngày)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 p-2.5 rounded-md border border-border bg-card cursor-pointer text-xs font-semibold text-foreground">
+                                        <input type="radio" name="mgr-ak-tier" value="advanced" ${isAdv ? 'checked' : ''} onchange="document.getElementById('mgr-ak-limit-wrap').classList.add('hidden')">
+                                        <span>Nâng cao (không giới hạn + tự cấp quyền api_advanced)</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="mgr-ak-limit-wrap" class="${isAdv ? 'hidden' : ''}">
+                                <label for="mgr-ak-limit" class="block text-xs font-semibold text-muted-foreground mb-1">Hạn mức lượt gọi / ngày</label>
+                                <input type="number" id="mgr-ak-limit" min="1" max="1000000" value="${curLimit}" class="w-full h-9 px-3 text-sm font-mono border border-border rounded-md bg-background text-foreground">
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
+                                <input type="checkbox" id="mgr-ak-reset" class="custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 shadow-sm"><i class="fa-solid fa-check"></i></div>
+                                <span class="text-xs font-semibold text-foreground">Đặt lại bộ đếm lượt gọi hôm nay về 0</span>
+                            </label>
+                        </div>
+                    `;
+                    app.ui.showAlert(formHtml, async () => {
+                        const tierEl = document.querySelector('input[name="mgr-ak-tier"]:checked');
+                        const tier = tierEl ? tierEl.value : 'public';
+                        const limitVal = parseInt(document.getElementById('mgr-ak-limit')?.value || '1000', 10);
+                        const resetUsage = Boolean(document.getElementById('mgr-ak-reset')?.checked);
+                        try {
+                            const { data: { session } } = await window.sb.auth.getSession();
+                            const res = await fetch('/api/manager', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
+                                body: JSON.stringify({
+                                    action: 'manage_api_key',
+                                    keyId,
+                                    subAction: 'update',
+                                    tier,
+                                    dailyLimit: tier === 'advanced' ? 0 : limitVal,
+                                    resetUsage
+                                })
+                            });
+                            const data = await res.json();
+                            if (!res.ok || !data.success) throw new Error(data.error || 'Cập nhật thất bại.');
+                            app.toast.show('success', 'Đã cập nhật', 'Cấu hình API Key đã được lưu.');
+                            app.admin.fetchManagerApiKeys(true);
+                        } catch (e) {
+                            app.ui.showAlert('Lỗi: ' + e.message);
+                        }
+                    }, () => {}, { title: 'Chỉnh sửa API Key', btnOkText: 'Lưu thay đổi' });
                 },
                 _supportTicketsState: { data: [], filter: 'pending', search: '', page: 1, limit: 20, total: 0, hasMore: false, _searchTimer: null },
                 fetchSupportTickets: async (force = false, page = 1) => {
