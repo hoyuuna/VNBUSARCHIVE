@@ -274,13 +274,14 @@ export async function onRequest(context) {
 
             // Tự động dọn sạch các khóa đã thu hồi từ những ngày trước (< 00:00 UTC hôm nay) mà không ảnh hưởng quota hôm nay
             const todayUtc = new Date().toISOString().slice(0, 10);
-            await supabaseAdmin
-                .from('api_keys')
-                .delete()
-                .eq('is_active', false)
-                .lt('usage_date', todayUtc)
-                .lt('created_at', `${todayUtc}T00:00:00.000Z`)
-                .catch(() => {});
+            try {
+                await supabaseAdmin
+                    .from('api_keys')
+                    .delete()
+                    .eq('is_active', false)
+                    .lt('usage_date', todayUtc)
+                    .lt('created_at', `${todayUtc}T00:00:00.000Z`);
+            } catch {}
 
             const { data: rows, error: listErr } = await supabaseAdmin
                 .from('api_keys')
@@ -819,12 +820,15 @@ export async function onRequest(context) {
 
             if (action === 'ban') {
                 // Immediately revoke all active Public API keys owned by the banned account
-                await supabaseAdmin
-                    .from('api_keys')
-                    .update({ is_active: false })
-                    .eq('user_id', targetUserId)
-                    .eq('is_active', true)
-                    .catch(e => console.error('Error revoking API keys on ban:', e?.message || e));
+                try {
+                    await supabaseAdmin
+                        .from('api_keys')
+                        .update({ is_active: false })
+                        .eq('user_id', targetUserId)
+                        .eq('is_active', true);
+                } catch (e) {
+                    console.error('Error revoking API keys on ban:', e?.message || e);
+                }
             }
 
             const validIps = (Array.isArray(targetProfile.known_ips) ? targetProfile.known_ips : []).filter(isValidIp);
