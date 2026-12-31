@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '9764b93fba8f';
+        window.__VNBA_BUILD_HASH__ = '58ca8c9ac572';
         window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.52c43a654db6.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798695218672');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798695569701');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -2793,8 +2793,8 @@ html.theme-dark .ct-icon {
     <div class="min-h-screen w-full flex flex-col items-center justify-center px-6 py-12 text-center">
         <div class="max-w-md w-full flex flex-col items-center">
 
-            <!-- LOGO TOP (RÕ NÉT LIGHT / DARK) -->
-            <div class="flex items-center justify-center gap-2 mb-7">
+            <!-- LOGO TOP (chỉ hiện khi bảo trì toàn hệ thống, ẩn khi vẫn hiện header/sidebar) -->
+            <div id="mt-brand-logo" class="flex items-center justify-center gap-2 mb-7">
                 <img src="/media/vnba.png" alt="VNBUSARCHIVE" class="h-7 w-auto object-contain">
                 <span class="font-extrabold italic text-base tracking-wider text-foreground" style="font-family: 'Montserrat', sans-serif;">VNBUSARCHIVE</span>
             </div>
@@ -9726,7 +9726,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.0ab5b2eec3a3.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.48825d4fb333.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

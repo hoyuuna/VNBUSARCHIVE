@@ -1867,11 +1867,13 @@ closeCustomRolePrompt: () => {
                         el.style.display = '';
                     });
 
+                    const brandLogo = document.getElementById('mt-brand-logo');
                     if (isGlobal) {
                         document.querySelectorAll('header, main, footer, #header-spacer, #vnb-sidebar-pill, #vnb-floating-actions, #vnb-sidebar-collapse').forEach(el => {
                             el.style.display = 'none';
                         });
                         screen.classList.remove('vnb-mt-scoped');
+                        if (brandLogo) { brandLogo.classList.remove('hidden'); brandLogo.classList.add('flex'); }
                         app.ui.lockScroll();
                     } else {
                         // Non-global maintenance (upload, auth, admin_ops, ...): keep sidebar & top controls visible
@@ -1879,6 +1881,7 @@ closeCustomRolePrompt: () => {
                             el.style.display = 'none';
                         });
                         screen.classList.add('vnb-mt-scoped');
+                        if (brandLogo) { brandLogo.classList.add('hidden'); brandLogo.classList.remove('flex'); }
                         if (app.sidebar && typeof app.sidebar.updateActive === 'function') {
                             app.sidebar.updateActive(window.location.pathname);
                         }
@@ -1902,6 +1905,7 @@ closeCustomRolePrompt: () => {
                         help: 'Trung tâm hỗ trợ đang bảo trì',
                         contact: 'Trang liên hệ đang bảo trì',
                         support_us: 'Trang ủng hộ đang bảo trì',
+                        developer: 'API công khai đang bảo trì',
                         admin: 'Trang quản trị đang bảo trì',
                         admin_ops: 'Ngoài giờ hoạt động kiểm duyệt'
                     };
