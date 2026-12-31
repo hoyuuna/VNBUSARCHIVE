@@ -74,7 +74,7 @@ export async function onRequest(context) {
 
         const { data: profile } = await sbAdmin
             .from('profiles')
-            .select('role, ban_status')
+            .select('role, subroles, ban_status, username')
             .eq('id', user.id)
             .maybeSingle();
 
@@ -82,45 +82,164 @@ export async function onRequest(context) {
             return jsonRes({ error: 'Tài khoản của bạn đang bị cấm.' }, 403);
         }
 
-        // GET: fetch current active API key metadata
+        const userSubroles = Array.isArray(profile?.subroles) ? profile.subroles : [];
+        const canCreateAdvanced = profile?.role === 'manager' || userSubroles.includes('api_advanced');
+
+        // GET: fetch current active API key metadata + advanced tier eligibility
         if (request.method === 'GET') {
-            const { data: rows, error } = await sbAdmin
-                .from('api_keys')
-                .select('id, name, key_prefix, is_active, daily_limit, daily_used, usage_date, last_used_at, created_at')
-                .eq('user_id', user.id)
-                .eq('is_active', true)
-                .order('created_at', { ascending: false })
-                .limit(MAX_ACTIVE_KEYS);
+            const [{ data: rows, error }, { data: pendingReqs }] = await Promise.all([
+                sbAdmin
+                    .from('api_keys')
+                    .select('id, name, key_prefix, is_active, daily_limit, daily_used, usage_date, last_used_at, created_at')
+                    .eq('user_id', user.id)
+                    .eq('is_active', true)
+                    .order('created_at', { ascending: false })
+                    .limit(MAX_ACTIVE_KEYS),
+                sbAdmin
+                    .from('edit_requests')
+                    .select('id, new_data')
+                    .eq('license_plate', 'SUPPORT_TICKET')
+                    .eq('requester_id', user.id)
+                    .eq('status', 'pending')
+                    .limit(20)
+            ]);
 
             if (error) {
                 console.error('[api/keys GET error]:', error.message);
                 return jsonRes({ error: 'Không thể tải danh sách API Key.' }, 500);
             }
 
+            const hasPendingAdvancedReq = (pendingReqs || []).some(
+                r => r && r.new_data && r.new_data.topic === 'api_advanced'
+            );
+
             const today = todayUtcDate();
             const { totalUsed } = await getUserTodayStats(sbAdmin, user.id, today);
-            const items = (rows || []).map((r) => ({
-                ...r,
-                daily_used: totalUsed
-            }));
+            const items = (rows || []).map((r) => {
+                const isUnlimited = Number(r.daily_limit) === 0 && canCreateAdvanced;
+                return {
+                    ...r,
+                    tier: isUnlimited ? 'advanced' : 'public',
+                    unlimited: isUnlimited,
+                    daily_used: totalUsed
+                };
+            });
+
+            const activeKey = items[0] || null;
+            const activeUnlimited = Boolean(activeKey && activeKey.unlimited);
 
             return jsonRes({
                 email_verified: Boolean(user.email_confirmed_at),
+                can_create_advanced: canCreateAdvanced,
+                advanced_request_pending: hasPendingAdvancedReq,
                 max_keys: MAX_ACTIVE_KEYS,
-                rate_limit_minute: 30,
-                rate_limit_day: DEFAULT_DAILY_LIMIT,
+                rate_limit_minute: activeUnlimited ? 0 : 30,
+                rate_limit_day: activeUnlimited ? 0 : DEFAULT_DAILY_LIMIT,
                 daily_used: totalUsed,
                 keys: items
             }, 200);
         }
 
-        // POST: create a new API key (max 1 active key per verified user)
+        // POST: request advanced API permission OR create a new API key (public / advanced)
         if (request.method === 'POST') {
             if (!user.email_confirmed_at) {
-                return jsonRes({ error: 'Vui lòng xác minh địa chỉ email trước khi tạo API Key.' }, 403);
+                return jsonRes({ error: 'Vui lòng xác minh địa chỉ email trước khi thực hiện.' }, 403);
             }
 
             const body = await request.json().catch(() => ({}));
+
+            // Branch A: Submit permission request for Advanced (unlimited) API access
+            if (body?.action === 'request_advanced') {
+                if (canCreateAdvanced) {
+                    return jsonRes({ error: 'Tài khoản của bạn đã có quyền tạo API Nâng cao.' }, 409);
+                }
+
+                const projectName = (typeof body?.project_name === 'string' ? body.project_name.trim() : '')
+                    .replace(/[\u0000-\u001F<>]/g, '').slice(0, 100);
+                const purpose = (typeof body?.purpose === 'string' ? body.purpose.trim() : '')
+                    .replace(/[\u0000-\u001F]/g, '').slice(0, 1500);
+
+                if (!projectName || projectName.length < 2) {
+                    return jsonRes({ error: 'Vui lòng nhập tên dự án hoặc ứng dụng.' }, 400);
+                }
+                if (!purpose || purpose.length < 15) {
+                    return jsonRes({ error: 'Vui lòng mô tả rõ mục đích sử dụng (tối thiểu 15 ký tự).' }, 400);
+                }
+
+                const { data: existingPending } = await sbAdmin
+                    .from('edit_requests')
+                    .select('id, new_data')
+                    .eq('license_plate', 'SUPPORT_TICKET')
+                    .eq('requester_id', user.id)
+                    .eq('status', 'pending')
+                    .limit(20);
+
+                if ((existingPending || []).some(r => r?.new_data?.topic === 'api_advanced')) {
+                    return jsonRes({ error: 'Bạn đã có một yêu cầu cấp quyền API Nâng cao đang chờ xét duyệt.' }, 409);
+                }
+
+                const ticketId = `API-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+                const description = `Dự án: ${projectName}\nMục đích sử dụng:\n${purpose}`;
+                const senderName = profile?.username || user.email || user.id;
+
+                const { error: reqErr } = await sbAdmin.from('edit_requests').insert({
+                    license_plate: 'SUPPORT_TICKET',
+                    requester_id: user.id,
+                    status: 'pending',
+                    new_data: {
+                        request_type: 'support_ticket',
+                        ticket_id: ticketId,
+                        topic: 'api_advanced',
+                        support_type: 'Xin cấp quyền API Nâng cao',
+                        description,
+                        project_name: projectName,
+                        contact_method: 'account_email',
+                        contact_info: user.email || null,
+                        sender_name: senderName,
+                        sender_email: user.email || null
+                    }
+                });
+
+                if (reqErr) {
+                    console.error('[api/keys request_advanced error]:', reqErr.message);
+                    return jsonRes({ error: 'Không thể gửi yêu cầu lúc này.' }, 500);
+                }
+
+                // Optional non-blocking Discord notification to report channel
+                if (env.DISCORD_BOT_TOKEN && env.DISCORD_REPORT_CHANNEL_ID && context.waitUntil) {
+                    context.waitUntil(
+                        fetch(`https://discord.com/api/v10/channels/${env.DISCORD_REPORT_CHANNEL_ID}/messages`, {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bot ${env.DISCORD_BOT_TOKEN}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                embeds: [{
+                                    title: `🔑 Yêu cầu cấp quyền API Nâng cao (${ticketId})`,
+                                    color: 0x18181b,
+                                    fields: [
+                                        { name: 'Người gửi', value: `${senderName} (${user.email || user.id})`, inline: false },
+                                        { name: 'Dự án', value: projectName, inline: false },
+                                        { name: 'Mục đích sử dụng', value: purpose.slice(0, 1000), inline: false }
+                                    ],
+                                    footer: { text: 'Vào Quản lý -> Subroles -> tích "API Nâng cao (api_advanced)" để duyệt.' },
+                                    timestamp: new Date().toISOString()
+                                }]
+                            })
+                        }).catch(() => {})
+                    );
+                }
+
+                return jsonRes({ success: true, ticket_id: ticketId, pending: true }, 201);
+            }
+
+            // Branch B: Create API Key (public or advanced)
+            const requestedTier = body?.tier === 'advanced' ? 'advanced' : 'public';
+            if (requestedTier === 'advanced' && !canCreateAdvanced) {
+                return jsonRes({ error: 'Tài khoản chưa được cấp quyền tạo API Nâng cao.' }, 403);
+            }
+
             const rawName = typeof body?.name === 'string' ? body.name.trim() : '';
             const cleanName = (rawName || 'API Key').replace(/[\u0000-\u001F<>]/g, '').slice(0, 50) || 'API Key';
 
@@ -136,7 +255,7 @@ export async function onRequest(context) {
             }
 
             if (existing && existing.length >= MAX_ACTIVE_KEYS) {
-                return jsonRes({ error: 'Mỗi tài khoản chỉ được tạo tối đa 1 API Key. Vui lòng thu hồi key cũ trước khi tạo mới.' }, 409);
+                return jsonRes({ error: 'Mỗi tài khoản chỉ được tạo tối đa 1 API Key. Vui lòng thu hồi khóa cũ trước khi tạo mới.' }, 409);
             }
 
             const today = todayUtcDate();
@@ -148,6 +267,7 @@ export async function onRequest(context) {
             const rawKey = generateApiKey();
             const keyHash = await sha256Hex(rawKey);
             const keyPrefix = rawKey.slice(0, 16);
+            const keyDailyLimit = requestedTier === 'advanced' ? 0 : DEFAULT_DAILY_LIMIT;
 
             const { data: created, error: insErr } = await sbAdmin
                 .from('api_keys')
@@ -157,7 +277,7 @@ export async function onRequest(context) {
                     key_prefix: keyPrefix,
                     key_hash: keyHash,
                     is_active: true,
-                    daily_limit: DEFAULT_DAILY_LIMIT,
+                    daily_limit: keyDailyLimit,
                     daily_used: 0,
                     usage_date: today
                 })
@@ -172,7 +292,12 @@ export async function onRequest(context) {
             return jsonRes({
                 success: true,
                 key: rawKey,
-                item: created
+                tier: requestedTier,
+                item: {
+                    ...created,
+                    tier: requestedTier,
+                    unlimited: requestedTier === 'advanced'
+                }
             }, 201);
         }
 

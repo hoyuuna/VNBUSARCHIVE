@@ -561,6 +561,9 @@ grid.innerHTML = tiers.map(tier => {
     apiKeys: {
         _lastCreatedRawKey: null,
         _snippetLang: 'curl',
+        _selectedTier: 'public',
+        _canCreateAdvanced: false,
+        _advancedRequestPending: false,
 
         _getSnippetText: (lang) => {
             const keySample = app.apiKeys._lastCreatedRawKey || 'vnba_live_YOUR_API_KEY';
@@ -602,6 +605,39 @@ grid.innerHTML = tiers.map(tier => {
             if (inp) inp.value = p;
         },
 
+        selectTier: (tier) => {
+            const chosen = tier === 'advanced' ? 'advanced' : 'public';
+            app.apiKeys._selectedTier = chosen;
+
+            const pubBtn = document.getElementById('apikey-tier-public');
+            const advBtn = document.getElementById('apikey-tier-advanced');
+            const advBadge = document.getElementById('apikey-tier-advanced-badge');
+            const createFields = document.getElementById('apikey-create-fields');
+            const reqFields = document.getElementById('apikey-request-fields');
+            const pendingBox = document.getElementById('apikey-request-pending-box');
+
+            const activeCls = 'w-full text-left px-3.5 py-3 rounded-md bg-black text-white transition-colors cursor-pointer';
+            const idleCls = 'w-full text-left px-3.5 py-3 rounded-md bg-card border border-border text-foreground hover:bg-accent transition-colors cursor-pointer';
+            if (pubBtn) pubBtn.className = chosen === 'public' ? activeCls : idleCls;
+            if (advBtn) advBtn.className = chosen === 'advanced' ? activeCls : idleCls;
+
+            if (advBadge) {
+                if (app.apiKeys._canCreateAdvanced) advBadge.textContent = 'Miễn phí - Đã cấp quyền';
+                else if (app.apiKeys._advancedRequestPending) advBadge.textContent = 'Miễn phí - Đang chờ duyệt';
+                else advBadge.textContent = 'Miễn phí - Cần xin phép';
+            }
+
+            const showCreate = chosen === 'public' || app.apiKeys._canCreateAdvanced;
+            const showPending = chosen === 'advanced' && !app.apiKeys._canCreateAdvanced && app.apiKeys._advancedRequestPending;
+            const showReq = chosen === 'advanced' && !app.apiKeys._canCreateAdvanced && !app.apiKeys._advancedRequestPending;
+
+            createFields?.classList.toggle('hidden', !showCreate);
+            pendingBox?.classList.toggle('hidden', !showPending);
+            reqFields?.classList.toggle('hidden', !showReq);
+
+            if (app.ui && typeof app.ui.syncPressedCorners === 'function') app.ui.syncPressedCorners();
+        },
+
         openCreateModal: () => {
             const modal = document.getElementById('apikey-create-modal');
             const content = document.getElementById('apikey-create-content');
@@ -609,11 +645,17 @@ grid.innerHTML = tiers.map(tier => {
             const stepRes = document.getElementById('apikey-modal-step-result');
             const titleEl = document.getElementById('apikey-modal-title');
             const nameInp = document.getElementById('apikey-modal-name');
+            const projInp = document.getElementById('apikey-req-project');
+            const purpInp = document.getElementById('apikey-req-purpose');
             if (!modal) return;
             if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-key text-muted-foreground shrink-0"></i><span class="truncate">Tạo API Key</span>';
             if (stepForm) stepForm.classList.remove('hidden');
             if (stepRes) stepRes.classList.add('hidden');
-            if (nameInp) { nameInp.value = ''; setTimeout(() => nameInp.focus(), 80); }
+            if (nameInp) nameInp.value = '';
+            if (projInp) projInp.value = '';
+            if (purpInp) purpInp.value = '';
+            app.apiKeys.selectTier('public');
+            if (nameInp) setTimeout(() => nameInp.focus(), 80);
             if (content) {
                 content.classList.remove('opacity-100', 'scale-100');
                 content.classList.add('opacity-0', 'scale-95');
@@ -658,7 +700,7 @@ grid.innerHTML = tiers.map(tier => {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${session?.access_token}`
                     },
-                    body: JSON.stringify({ name })
+                    body: JSON.stringify({ name, tier: app.apiKeys._selectedTier || 'public' })
                 });
                 const json = await res.json();
                 if (!res.ok) throw new Error(json.error || 'Không thể tạo API Key.');
@@ -678,6 +720,48 @@ grid.innerHTML = tiers.map(tier => {
                 await app.apiKeys.loadDashboard(true);
             } catch (err) {
                 app.ui.showAlert(err.message || 'Không thể tạo API Key.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        },
+
+        submitAdvancedRequest: async (btn) => {
+            const projInp = document.getElementById('apikey-req-project');
+            const purpInp = document.getElementById('apikey-req-purpose');
+            const projectName = projInp ? projInp.value.trim() : '';
+            const purpose = purpInp ? purpInp.value.trim() : '';
+            if (!projectName || projectName.length < 2) {
+                return app.ui.showAlert('Vui lòng nhập tên dự án hoặc ứng dụng.');
+            }
+            if (!purpose || purpose.length < 15) {
+                return app.ui.showAlert('Vui lòng mô tả rõ mục đích sử dụng (tối thiểu 15 ký tự).');
+            }
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span>';
+            try {
+                const { data: { session } } = await window.sb.auth.getSession();
+                const res = await fetch('/api/keys', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${session?.access_token}`
+                    },
+                    body: JSON.stringify({
+                        action: 'request_advanced',
+                        project_name: projectName,
+                        purpose
+                    })
+                });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'Không thể gửi yêu cầu.');
+                app.apiKeys._advancedRequestPending = true;
+                app.toast.show('success', 'Đã gửi yêu cầu', 'Quản trị viên sẽ xem xét và phản hồi yêu cầu API Nâng cao của bạn.');
+                app.apiKeys.closeCreateModal();
+                await app.apiKeys.loadDashboard(true);
+            } catch (err) {
+                app.ui.showAlert(err.message || 'Không thể gửi yêu cầu.');
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = origHtml;
@@ -720,12 +804,16 @@ grid.innerHTML = tiers.map(tier => {
                 if (metaEl) {
                     const ok = res.ok;
                     const remDay = res.headers.get('X-RateLimit-Remaining-Day');
+                    const limDay = res.headers.get('X-RateLimit-Limit-Day');
+                    const quotaTag = limDay === 'unlimited'
+                        ? '<span class="text-muted-foreground">Không giới hạn</span>'
+                        : (remDay !== null ? `<span class="text-muted-foreground">${app.utils.escapeHtml(remDay)}/${app.utils.escapeHtml(limDay || '1000')}</span>` : '');
                     metaEl.classList.remove('hidden');
                     metaEl.classList.add('flex');
                     metaEl.innerHTML = `
                         <span class="px-2 py-0.5 rounded font-semibold border" style="background:${ok ? 'var(--tone-green-soft)' : 'var(--tone-red-soft)'};border-color:${ok ? 'var(--tone-green-border)' : 'var(--tone-red-border)'};color:${ok ? 'var(--tone-green-text)' : 'var(--tone-red-text)'};">${res.status}</span>
                         <span class="text-muted-foreground">${ms}ms</span>
-                        ${remDay !== null ? `<span class="text-muted-foreground">${app.utils.escapeHtml(remDay)}/1000</span>` : ''}
+                        ${quotaTag}
                     `;
                 }
                 outEl.textContent = pretty;
@@ -744,6 +832,10 @@ grid.innerHTML = tiers.map(tier => {
             const container = document.getElementById('dev-apikey-container');
             const dailyEl = document.getElementById('dev-stat-daily');
             const barEl = document.getElementById('dev-stat-daily-bar');
+            const barWrapEl = document.getElementById('dev-stat-daily-bar-wrap');
+            const dailySubEl = document.getElementById('dev-stat-daily-sub');
+            const rpmEl = document.getElementById('dev-stat-rpm');
+            const rpmSubEl = document.getElementById('dev-stat-rpm-sub');
             const countEl = document.getElementById('dev-stat-count');
             const lastUsedEl = document.getElementById('dev-stat-lastused');
             const quotaBadge = document.getElementById('dev-key-quota-badge');
@@ -799,13 +891,29 @@ grid.innerHTML = tiers.map(tier => {
                 const keys = Array.isArray(json.keys) ? json.keys : [];
                 const maxKeys = Number(json.max_keys || 1);
                 const activeKey = keys[0] || null;
+                app.apiKeys._canCreateAdvanced = Boolean(json.can_create_advanced);
+                app.apiKeys._advancedRequestPending = Boolean(json.advanced_request_pending);
+
+                const isUnlimited = Boolean(activeKey && activeKey.unlimited);
                 const used = Number(json.daily_used ?? (activeKey ? activeKey.daily_used : 0) ?? 0);
                 const limit = Number(json.rate_limit_day || (activeKey ? activeKey.daily_limit : 1000) || 1000);
-                const pct = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+                const pct = isUnlimited ? 0 : Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
                 const quotaStr = `${keys.length}/${maxKeys}`;
 
-                if (dailyEl) dailyEl.innerHTML = `${used.toLocaleString('vi-VN')} <span class="text-xs font-sans font-normal text-muted-foreground">/ ${limit.toLocaleString('vi-VN')}</span>`;
-                if (barEl) barEl.style.width = `${pct}%`;
+                if (isUnlimited) {
+                    if (dailyEl) dailyEl.innerHTML = `${used.toLocaleString('vi-VN')} <span class="text-xs font-sans font-normal text-muted-foreground">/ Không giới hạn</span>`;
+                    if (barWrapEl) barWrapEl.classList.add('hidden');
+                    if (dailySubEl) dailySubEl.textContent = 'Gói Nâng cao - Không giới hạn';
+                    if (rpmEl) rpmEl.innerHTML = 'Không giới hạn';
+                    if (rpmSubEl) rpmSubEl.textContent = 'Miễn phí - Đã cấp quyền';
+                } else {
+                    if (dailyEl) dailyEl.innerHTML = `${used.toLocaleString('vi-VN')} <span class="text-xs font-sans font-normal text-muted-foreground">/ ${limit.toLocaleString('vi-VN')}</span>`;
+                    if (barWrapEl) barWrapEl.classList.remove('hidden');
+                    if (barEl) barEl.style.width = `${pct}%`;
+                    if (dailySubEl) dailySubEl.textContent = 'Đặt lại 00:00 UTC';
+                    if (rpmEl) rpmEl.innerHTML = '30 <span class="text-xs font-sans font-normal text-muted-foreground">/ phút</span>';
+                    if (rpmSubEl) rpmSubEl.textContent = '1.000 lượt / ngày';
+                }
                 if (countEl) countEl.textContent = quotaStr;
                 if (quotaBadge) { quotaBadge.textContent = quotaStr; quotaBadge.classList.remove('hidden'); }
 
@@ -818,12 +926,14 @@ grid.innerHTML = tiers.map(tier => {
                     }
                     const createdStr = activeKey.created_at ? new Date(activeKey.created_at).toLocaleDateString('vi-VN') : '-';
                     const lastStr = activeKey.last_used_at ? new Date(activeKey.last_used_at).toLocaleString('vi-VN') : 'Chưa dùng';
+                    const tierLabel = isUnlimited ? 'Nâng cao' : 'Công khai';
                     container.innerHTML = `
                         <div class="overflow-x-auto">
                             <table class="history-table w-full text-left text-xs">
                                 <thead>
                                     <tr>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Tên</th>
+                                        <th class="py-3 px-4 border-b border-border whitespace-nowrap">Loại</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Khóa</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Ngày tạo</th>
                                         <th class="py-3 px-4 border-b border-border whitespace-nowrap">Dùng cuối</th>
@@ -833,6 +943,7 @@ grid.innerHTML = tiers.map(tier => {
                                 <tbody>
                                     <tr>
                                         <td class="py-3.5 px-4 font-semibold text-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.name || 'API Key')}</td>
+                                        <td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-muted border border-border text-[11px] font-semibold text-foreground">${tierLabel}</span></td>
                                         <td class="py-3.5 px-4 font-mono text-muted-foreground whitespace-nowrap">${app.utils.escapeHtml(activeKey.key_prefix)}••••••</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${createdStr}</td>
                                         <td class="py-3.5 px-4 text-muted-foreground whitespace-nowrap">${lastStr}</td>

@@ -4088,6 +4088,7 @@ app.admin.fetchManagerData('denied');
                     const isDev = subroles.includes('dev');
                     const isQualityAud = subroles.includes('quality_aud');
                     const isBeta = subroles.includes('beta');
+                    const isApiAdvanced = subroles.includes('api_advanced');
                     const vvccRole = subroles.find(s => s === 'vvcc' || s.startsWith('vvcc|'));
                     const isVvcc = !!vvccRole;
                     const vvccLink = (vvccRole && vvccRole.includes('|')) ? vvccRole.split('|')[1] : '';
@@ -4123,6 +4124,17 @@ app.admin.fetchManagerData('denied');
                             </label>
 
                             <label class="flex items-start cursor-pointer group select-none mt-4">
+                                <input type="checkbox" id="subrole-cb-api-advanced" class="custom-cb-input sr-only" ${isApiAdvanced ? 'checked' : ''}>
+                                <div class="custom-cb-box shrink-0 shadow-sm">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-foreground group-hover:text-foreground transition leading-relaxed pt-0.5">
+                                    <strong class="text-sm text-foreground block leading-none mb-1">API Nâng cao (api_advanced)</strong>
+                                    <span class="text-[10px] text-muted-foreground block leading-tight">Cho phép tạo API Key không giới hạn lượt truy vấn.</span>
+                                </span>
+                            </label>
+
+                            <label class="flex items-start cursor-pointer group select-none mt-4">
                                 <input type="checkbox" id="subrole-cb-vvcc" class="custom-cb-input sr-only" ${isVvcc ? 'checked' : ''} onchange="document.getElementById('subrole-vvcc-link-wrapper').classList.toggle('hidden', !this.checked)">
                                 <div class="custom-cb-box shrink-0 shadow-sm">
                                     <i class="fa-solid fa-check"></i>
@@ -4141,12 +4153,14 @@ app.admin.fetchManagerData('denied');
                         const cbDev = document.getElementById('subrole-cb-dev').checked;
                         const cbQuality = document.getElementById('subrole-cb-quality').checked;
                         const cbBeta = document.getElementById('subrole-cb-beta').checked;
+                        const cbApiAdvanced = document.getElementById('subrole-cb-api-advanced').checked;
                         const cbVvcc = document.getElementById('subrole-cb-vvcc').checked;
                         const linkInput = document.getElementById('subrole-vvcc-link').value.trim();
                         let newSubroles = [];
                         if (cbDev) newSubroles.push('dev');
                         if (cbQuality) newSubroles.push('quality_aud');
                         if (cbBeta) newSubroles.push('beta');
+                        if (cbApiAdvanced) newSubroles.push('api_advanced');
                         if (cbVvcc) {
                             if (linkInput) newSubroles.push(`vvcc|${linkInput}`);
                             else newSubroles.push('vvcc');

@@ -127,20 +127,19 @@ export async function onRequest(context) {
         return apiJson({ error: 'Service temporarily unavailable.' }, 503);
     }
 
-    // 1. Per-IP burst protection
     const ip = getClientIp(request) || 'unknown';
-    const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
-    if (!ipCheck.allowed) {
-        return apiJson(
-            { error: 'Rate limit exceeded for IP address.' },
-            429,
-            { 'Retry-After': String(ipCheck.retryAfterSec) }
-        );
-    }
 
-    // 2. Authenticate API Key
+    // 1. Authenticate API Key (check format first; apply IP burst limit to invalid/unauthenticated probes)
     const rawKey = extractApiKey(request);
     if (!rawKey || !/^vnba_live_[0-9a-f]{48}$/.test(rawKey)) {
+        const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+        if (!ipCheck.allowed) {
+            return apiJson(
+                { error: 'Rate limit exceeded for IP address.' },
+                429,
+                { 'Retry-After': String(ipCheck.retryAfterSec) }
+            );
+        }
         return apiJson({ error: 'Missing or invalid API key. Pass X-API-Key header.' }, 401);
     }
 
@@ -160,13 +159,21 @@ export async function onRequest(context) {
             return apiJson({ error: 'Authentication service error.' }, 503);
         }
         if (!keyRow) {
+            const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+            if (!ipCheck.allowed) {
+                return apiJson(
+                    { error: 'Rate limit exceeded for IP address.' },
+                    429,
+                    { 'Retry-After': String(ipCheck.retryAfterSec) }
+                );
+            }
             return apiJson({ error: 'Invalid or revoked API key.' }, 401);
         }
 
-        // Check owner ban status (fail-closed)
+        // Check owner ban status & advanced tier entitlement (fail-closed)
         const { data: owner, error: ownerErr } = await sbAdmin
             .from('profiles')
-            .select('ban_status')
+            .select('role, subroles, ban_status')
             .eq('id', keyRow.user_id)
             .maybeSingle();
         if (ownerErr) {
@@ -188,65 +195,104 @@ export async function onRequest(context) {
             return apiJson({ error: 'API key owner account is suspended.' }, 403, { 'Cache-Control': 'no-store' });
         }
 
-        // 3. Per-user minute limit (30 req/min - cannot be bypassed by revoking/recreating keys)
-        const minCheck = checkMinuteLimit(_keyMinuteMap, keyRow.user_id, KEY_RPM_LIMIT);
-        if (!minCheck.allowed) {
-            return apiJson(
-                { error: 'Rate limit exceeded (30 requests/minute).' },
-                429,
-                {
-                    'Retry-After': String(minCheck.retryAfterSec),
-                    'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
-                    'X-RateLimit-Remaining-Minute': '0'
-                }
-            );
-        }
-
-        // 4. Per-user daily limit (1,000 req/day across ALL active + revoked keys of this user today)
+        const ownerSubroles = Array.isArray(owner.subroles) ? owner.subroles : [];
+        const isUnlimited = Number(keyRow.daily_limit) === 0 && (owner.role === 'manager' || ownerSubroles.includes('api_advanced'));
         const today = todayUtcDate();
-        const dailyLimit = keyRow.daily_limit || 1000;
-        const { data: userTodayRows } = await sbAdmin
-            .from('api_keys')
-            .select('id, daily_used, usage_date')
-            .eq('user_id', keyRow.user_id)
-            .eq('usage_date', today);
-
-        const totalUserUsedToday = (userTodayRows || []).reduce((sum, r) => sum + Number(r.daily_used || 0), 0);
-        if (totalUserUsedToday >= dailyLimit) {
-            return apiJson(
-                { error: `Daily quota exceeded (${dailyLimit} requests/day). Resets at 00:00 UTC.` },
-                429,
-                {
-                    'X-RateLimit-Limit-Day': String(dailyLimit),
-                    'X-RateLimit-Remaining-Day': '0'
-                }
-            );
-        }
-
         const keyOwnUsedToday = String(keyRow.usage_date || '').slice(0, 10) === today ? Number(keyRow.daily_used || 0) : 0;
-        const nextTotalUsed = totalUserUsedToday + 1;
-        if (context.waitUntil) {
-            context.waitUntil(
-                sbAdmin
-                    .from('api_keys')
-                    .update({
-                        daily_used: keyOwnUsedToday + 1,
-                        usage_date: today,
-                        last_used_at: new Date().toISOString()
-                    })
-                    .eq('id', keyRow.id)
-                    .then(() => {})
-                    .catch(() => {})
-            );
-        }
 
-        const rlHeaders = {
-            'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
-            'X-RateLimit-Remaining-Minute': String(minCheck.remaining),
-            'X-RateLimit-Limit-Day': String(dailyLimit),
-            'X-RateLimit-Remaining-Day': String(Math.max(0, dailyLimit - nextTotalUsed)),
-            'Cache-Control': 'public, max-age=60, s-maxage=120'
-        };
+        let rlHeaders;
+        if (isUnlimited) {
+            // Advanced API tier: unlimited requests (no per-IP, per-minute, or daily caps)
+            if (context.waitUntil) {
+                context.waitUntil(
+                    sbAdmin
+                        .from('api_keys')
+                        .update({
+                            daily_used: keyOwnUsedToday + 1,
+                            usage_date: today,
+                            last_used_at: new Date().toISOString()
+                        })
+                        .eq('id', keyRow.id)
+                        .then(() => {})
+                        .catch(() => {})
+                );
+            }
+            rlHeaders = {
+                'X-API-Tier': 'advanced',
+                'X-RateLimit-Limit-Minute': 'unlimited',
+                'X-RateLimit-Remaining-Minute': 'unlimited',
+                'X-RateLimit-Limit-Day': 'unlimited',
+                'X-RateLimit-Remaining-Day': 'unlimited',
+                'Cache-Control': 'public, max-age=60, s-maxage=120'
+            };
+        } else {
+            // Public API tier: per-IP burst + per-user minute (30/min) + per-user daily (1,000/day) limits
+            const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+            if (!ipCheck.allowed) {
+                return apiJson(
+                    { error: 'Rate limit exceeded for IP address.' },
+                    429,
+                    { 'Retry-After': String(ipCheck.retryAfterSec) }
+                );
+            }
+
+            const minCheck = checkMinuteLimit(_keyMinuteMap, keyRow.user_id, KEY_RPM_LIMIT);
+            if (!minCheck.allowed) {
+                return apiJson(
+                    { error: 'Rate limit exceeded (30 requests/minute).' },
+                    429,
+                    {
+                        'Retry-After': String(minCheck.retryAfterSec),
+                        'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
+                        'X-RateLimit-Remaining-Minute': '0'
+                    }
+                );
+            }
+
+            const dailyLimit = Number(keyRow.daily_limit) > 0 ? Number(keyRow.daily_limit) : 1000;
+            const { data: userTodayRows } = await sbAdmin
+                .from('api_keys')
+                .select('id, daily_used, usage_date')
+                .eq('user_id', keyRow.user_id)
+                .eq('usage_date', today);
+
+            const totalUserUsedToday = (userTodayRows || []).reduce((sum, r) => sum + Number(r.daily_used || 0), 0);
+            if (totalUserUsedToday >= dailyLimit) {
+                return apiJson(
+                    { error: `Daily quota exceeded (${dailyLimit} requests/day). Resets at 00:00 UTC.` },
+                    429,
+                    {
+                        'X-RateLimit-Limit-Day': String(dailyLimit),
+                        'X-RateLimit-Remaining-Day': '0'
+                    }
+                );
+            }
+
+            const nextTotalUsed = totalUserUsedToday + 1;
+            if (context.waitUntil) {
+                context.waitUntil(
+                    sbAdmin
+                        .from('api_keys')
+                        .update({
+                            daily_used: keyOwnUsedToday + 1,
+                            usage_date: today,
+                            last_used_at: new Date().toISOString()
+                        })
+                        .eq('id', keyRow.id)
+                        .then(() => {})
+                        .catch(() => {})
+                );
+            }
+
+            rlHeaders = {
+                'X-API-Tier': 'public',
+                'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
+                'X-RateLimit-Remaining-Minute': String(minCheck.remaining),
+                'X-RateLimit-Limit-Day': String(dailyLimit),
+                'X-RateLimit-Remaining-Day': String(Math.max(0, dailyLimit - nextTotalUsed)),
+                'Cache-Control': 'public, max-age=60, s-maxage=120'
+            };
+        }
 
         // 5. Route dispatch
         const segments = Array.isArray(params?.path)
