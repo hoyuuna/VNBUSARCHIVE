@@ -83,7 +83,7 @@ export async function onRequest(context) {
         }
 
         const userSubroles = Array.isArray(profile?.subroles) ? profile.subroles : [];
-        const canCreateAdvanced = profile?.role === 'manager' || userSubroles.includes('api_advanced');
+        const canCreateAdvanced = userSubroles.includes('api_advanced');
 
         // GET: fetch current active API key metadata + advanced tier eligibility
         if (request.method === 'GET') {

@@ -196,7 +196,7 @@ export async function onRequest(context) {
         }
 
         const ownerSubroles = Array.isArray(owner.subroles) ? owner.subroles : [];
-        const isUnlimited = Number(keyRow.daily_limit) === 0 && (owner.role === 'manager' || ownerSubroles.includes('api_advanced'));
+        const isUnlimited = Number(keyRow.daily_limit) === 0 && ownerSubroles.includes('api_advanced');
         const today = todayUtcDate();
         const keyOwnUsedToday = String(keyRow.usage_date || '').slice(0, 10) === today ? Number(keyRow.daily_used || 0) : 0;
 
