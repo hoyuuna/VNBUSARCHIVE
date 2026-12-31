@@ -11,6 +11,51 @@ import {
 
 const ALLOWED_ACTIONS = new Set(['approve', 'deny', 'recheck_quality']);
 
+async function getActiveRepMultiplier(sbAdmin) {
+    try {
+        const { data: multRow } = await sbAdmin
+            .from('system_settings')
+            .select('is_active, reason')
+            .eq('id', 'reputation_multiplier')
+            .maybeSingle();
+        if (multRow && multRow.is_active) {
+            const parsedMult = parseFloat(multRow.reason);
+            if (Number.isFinite(parsedMult) && parsedMult > 1 && parsedMult <= 10) {
+                return parsedMult;
+            }
+        }
+    } catch {}
+    return 1;
+}
+
+async function awardReviewerReputation(sbAdmin, reviewerId, uploaderId, photoId, baseReason, repMultiplier) {
+    // Anti-farming: never award reviewer points for self-review
+    if (!reviewerId || reviewerId === uploaderId) return;
+    try {
+        const { data: revProf } = await sbAdmin
+            .from('profiles')
+            .select('reputation_score')
+            .eq('id', reviewerId)
+            .maybeSingle();
+        const curScore = (revProf && revProf.reputation_score !== null && revProf.reputation_score !== undefined)
+            ? Number(revProf.reputation_score)
+            : 100;
+        const mult = repMultiplier || await getActiveRepMultiplier(sbAdmin);
+        const bonus = Math.max(1, Math.round(1 * mult));
+        const nextScore = Math.min(500, curScore + bonus);
+        const suffix = mult > 1 ? ` (Gấp ${mult} điểm)` : '';
+        await sbAdmin.from('profiles').update({ reputation_score: nextScore }).eq('id', reviewerId);
+        await sbAdmin.from('reputation_logs').insert({
+            user_id: reviewerId,
+            photo_id: photoId,
+            change_amount: bonus,
+            reason: baseReason + suffix
+        });
+    } catch (e) {
+        console.error('[Reviewer Reputation Error]:', e?.message || e);
+    }
+}
+
 export async function onRequestPost(context) {
     const { request, env } = context;
 
@@ -139,6 +184,7 @@ export async function onRequestPost(context) {
                         target_id: String(photoId),
                         details: JSON.stringify({ plate: photo.license_plate })
                     });
+                    await awardReviewerReputation(sbAdmin, user.id, photo.uploader_id, photoId, 'Duyệt chất lượng ảnh');
                     return jsonRes({ success: true }, 200);
                 } else if (action === 'deny') {
                     isFinalDeny = true;
@@ -519,6 +565,9 @@ export async function onRequestPost(context) {
             // Reputation Points Logic (only fire on actual status transition to prevent repeated-click farming)
             const uploaderId = photo.uploader_id;
             const statusActuallyChanged = (isFinalApprove && photo.status !== 'approved') || (isFinalDeny && photo.status !== 'denied');
+            const wasPendingPhoto = ['pending_quality', 'pending_info', 'pending'].includes(photo.status);
+            let sharedRepMultiplier = null;
+
             if (uploaderId && statusActuallyChanged) {
                 const { data: uploader } = await sbAdmin.from('profiles').select('reputation_score').eq('id', uploaderId).single();
                 let currentScore = (uploader && uploader.reputation_score !== null) ? uploader.reputation_score : 100;
@@ -527,20 +576,8 @@ export async function onRequestPost(context) {
                 if (isFinalApprove) {
                     const baseBonus = photo.is_documentary ? 6 : 3;
                     const exifBonus = (body.exif_perfect && !photo.suspected_exif_fraud && photo.camera_model) ? 1 : 0;
-                    let repMultiplier = 1;
-                    try {
-                        const { data: multRow } = await sbAdmin
-                            .from('system_settings')
-                            .select('is_active, reason')
-                            .eq('id', 'reputation_multiplier')
-                            .maybeSingle();
-                        if (multRow && multRow.is_active) {
-                            const parsedMult = parseFloat(multRow.reason);
-                            if (Number.isFinite(parsedMult) && parsedMult > 1 && parsedMult <= 10) {
-                                repMultiplier = parsedMult;
-                            }
-                        }
-                    } catch {}
+                    const repMultiplier = await getActiveRepMultiplier(sbAdmin);
+                    sharedRepMultiplier = repMultiplier;
                     const earnedBonus = Math.round((baseBonus + exifBonus) * repMultiplier);
                     if (photo.status === 'denied') {
                         // Refund last penalty + grant single normal bonus (prevents alternating deny/approve 2x farming)
@@ -582,6 +619,12 @@ export async function onRequestPost(context) {
                     change_amount: change,
                     reason: isFinalApprove ? ((photo.is_documentary ? 'Ảnh tư liệu duyệt thành công' : 'Ảnh duyệt thành công') + (multSuffix || '')) : finalDenialReason
                 });
+            }
+
+            // Cộng điểm uy tín cho Admin/Manager khi duyệt ảnh đang chờ (không áp dụng cho ghi đè hoặc tự duyệt ảnh của mình)
+            if (wasPendingPhoto && statusActuallyChanged) {
+                const reviewReason = isFinalApprove ? 'Duyệt ảnh thành công' : 'Kiểm duyệt từ chối ảnh';
+                await awardReviewerReputation(sbAdmin, user.id, uploaderId, photoId, reviewReason, sharedRepMultiplier);
             }
 
             return new Response(JSON.stringify({ success: true, isFinal: isFinalApprove || isFinalDeny }), {
