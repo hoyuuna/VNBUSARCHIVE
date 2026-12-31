@@ -330,20 +330,26 @@ export async function onRequestPost(context) {
                 }
             }
 
+            const vehicleUpsertPayload = { license_plate: effectivePlate };
+            if (model !== undefined && model !== null && String(model).trim() !== '') {
+                vehicleUpsertPayload.model = String(model).trim();
+            }
             const { error: vError } = await sbAdmin.from('vehicles')
-                .upsert({ license_plate: plate, model: model }, { onConflict: 'license_plate' });
-            if (vError) throw vError;
+                .upsert(vehicleUpsertPayload, { onConflict: 'license_plate' });
+            if (vError) {
+                throw new Error(`Vehicle upsert failed (${vError.code || 'DB'}): ${vError.message || JSON.stringify(vError)}`);
+            }
 
             const updatePayload = {
                 url: finalUrl,
-                license_plate: plate,
-                note: note,
-                location: location,
+                license_plate: effectivePlate,
+                note: note !== undefined ? note : photo.note,
+                location: location !== undefined ? location : photo.location,
                 mod_note: null,
                 is_documentary: Boolean(photo.is_documentary),
                 status: 'approved',
-                operator: op,
-                type: type,
+                operator: op !== undefined ? op : photo.operator,
+                type: type !== undefined ? type : photo.type,
                 route_no: cleanRouteNo,
                 review_progress: newProgress,
                 reviewer_count: newReviewerCount,

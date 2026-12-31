@@ -100,7 +100,15 @@ export async function reportServerError(env, request, error, meta = {}) {
         const route = meta.route || (reqUrl ? `${request.method} ${reqUrl.pathname}` : 'unknown');
         const cfRay = request?.headers?.get('cf-ray') || 'N/A';
         const ua = request?.headers?.get('user-agent') || 'N/A';
-        const msg = error instanceof Error ? `${error.name}: ${error.message}` : String(error || 'Unknown server error');
+        let msg = 'Unknown server error';
+        if (error instanceof Error) {
+            msg = `${error.name}: ${error.message}`;
+        } else if (error && typeof error === 'object') {
+            const parts = [error.code, error.message, error.details, error.hint].filter(Boolean);
+            msg = parts.length ? parts.join(' | ') : JSON.stringify(error);
+        } else if (error) {
+            msg = String(error);
+        }
         const stack = error instanceof Error && error.stack ? error.stack : '';
 
         return await sendDiscordError(env, {
