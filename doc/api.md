@@ -12,7 +12,7 @@ VNBUSARCHIVE cung cấp 2 gói API, **cả hai đều miễn phí**:
 | --- | --- | --- |
 | Chi phí | Miễn phí | Miễn phí |
 | Cách kích hoạt | Tạo và sử dụng ngay | Gửi yêu cầu xét duyệt tại `/developer` |
-| Giới hạn theo phút | `30` requests / phút | **Không giới hạn** |
+| Giới hạn theo giờ | `60` requests / giờ | **Không giới hạn** |
 | Giới hạn theo ngày | `1.000` requests / ngày (`00:00 UTC`) | **Không giới hạn** |
 | Giới hạn IP burst | `60` requests / phút | **Không giới hạn** |
 | Số khóa hoạt động | Tối đa `1` khóa / tài khoản | Tối đa `1` khóa / tài khoản |
@@ -248,8 +248,8 @@ Mọi phản hồi hợp lệ đều đính kèm các header theo dõi gói và 
 | Header | Ý nghĩa |
 | --- | --- |
 | `X-API-Tier` | Loại khóa đang dùng (`public` hoặc `advanced`) |
-| `X-RateLimit-Limit-Minute` | Giới hạn request mỗi phút (`30` hoặc `unlimited`) |
-| `X-RateLimit-Remaining-Minute` | Số request còn lại trong phút hiện tại (hoặc `unlimited`) |
+| `X-RateLimit-Limit-Hour` | Giới hạn request mỗi giờ (`60` hoặc `unlimited`) |
+| `X-RateLimit-Remaining-Hour` | Số request còn lại trong giờ hiện tại (hoặc `unlimited`) |
 | `X-RateLimit-Limit-Day` | Giới hạn request mỗi ngày (`1000` hoặc `unlimited`) |
 | `X-RateLimit-Remaining-Day` | Số request còn lại trong ngày UTC (hoặc `unlimited`) |
 | `Retry-After` | Số giây cần chờ trước khi thử lại (khi gặp mã `429`) |
@@ -263,7 +263,7 @@ Bảng mã lỗi HTTP:
 | `403` | Tài khoản sở hữu API Key đang bị cấm |
 | `404` | Không tìm thấy ảnh, phương tiện hoặc endpoint không tồn tại |
 | `405` | Sai phương thức HTTP (chỉ hỗ trợ `GET`) |
-| `429` | Vượt quá hạn mức tần suất phút hoặc ngày (gói Công khai) |
+| `429` | Vượt quá hạn mức tần suất giờ hoặc ngày (gói Công khai) |
 | `500` | Lỗi truy vấn hoặc lỗi nội bộ máy chủ |
 | `503` | Hệ thống hoặc API công khai đang trong chế độ bảo trì |
 

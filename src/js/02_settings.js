@@ -918,7 +918,7 @@ grid.innerHTML = tiers.map(tier => {
                     if (barWrapEl) barWrapEl.classList.remove('hidden');
                     if (barEl) barEl.style.width = `${pct}%`;
                     if (dailySubEl) dailySubEl.textContent = 'Đặt lại 00:00 UTC';
-                    if (rpmEl) rpmEl.innerHTML = '30 <span class="text-xs font-sans font-normal text-muted-foreground">/ phút</span>';
+                    if (rpmEl) rpmEl.innerHTML = '60 <span class="text-xs font-sans font-normal text-muted-foreground">/ giờ</span>';
                     if (rpmSubEl) rpmSubEl.textContent = '1.000 lượt / ngày';
                 }
                 if (countEl) countEl.textContent = quotaStr;

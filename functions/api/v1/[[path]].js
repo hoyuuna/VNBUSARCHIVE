@@ -7,13 +7,14 @@ import {
 } from '../../../src/api-security.js';
 import { reportServerError } from '../../../src/error-tracker.js';
 
-const KEY_RPM_LIMIT = 30;
+const KEY_RPH_LIMIT = 60;
 const IP_RPM_LIMIT = 60;
-const WINDOW_MS = 60 * 1000;
+const MINUTE_WINDOW_MS = 60 * 1000;
+const HOUR_WINDOW_MS = 60 * 60 * 1000;
 const MAX_LIMIT = 50;
 const DEFAULT_LIMIT = 20;
 
-const _keyMinuteMap = new Map();
+const _keyHourMap = new Map();
 const _ipMinuteMap = new Map();
 
 const CORS_HEADERS = {
@@ -34,11 +35,11 @@ function apiJson(payload, status = 200, extraHeaders = {}) {
     });
 }
 
-function checkMinuteLimit(map, key, limit) {
+function checkRateWindow(map, key, limit, windowMs = MINUTE_WINDOW_MS) {
     const now = Date.now();
     let entry = map.get(key);
     if (!entry || now >= entry.resetAt) {
-        entry = { count: 0, resetAt: now + WINDOW_MS };
+        entry = { count: 0, resetAt: now + windowMs };
         map.set(key, entry);
     }
     entry.count += 1;
@@ -132,7 +133,7 @@ export async function onRequest(context) {
     // 1. Authenticate API Key (check format first; apply IP burst limit to invalid/unauthenticated probes)
     const rawKey = extractApiKey(request);
     if (!rawKey || !/^vnba_live_[0-9a-f]{48}$/.test(rawKey)) {
-        const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+        const ipCheck = checkRateWindow(_ipMinuteMap, ip, IP_RPM_LIMIT, MINUTE_WINDOW_MS);
         if (!ipCheck.allowed) {
             return apiJson(
                 { error: 'Rate limit exceeded for IP address.' },
@@ -171,7 +172,7 @@ export async function onRequest(context) {
             return apiJson({ error: 'Authentication service error.' }, 503);
         }
         if (!keyRow) {
-            const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+            const ipCheck = checkRateWindow(_ipMinuteMap, ip, IP_RPM_LIMIT, MINUTE_WINDOW_MS);
             if (!ipCheck.allowed) {
                 return apiJson(
                     { error: 'Rate limit exceeded for IP address.' },
@@ -231,15 +232,15 @@ export async function onRequest(context) {
             }
             rlHeaders = {
                 'X-API-Tier': 'advanced',
-                'X-RateLimit-Limit-Minute': 'unlimited',
-                'X-RateLimit-Remaining-Minute': 'unlimited',
+                'X-RateLimit-Limit-Hour': 'unlimited',
+                'X-RateLimit-Remaining-Hour': 'unlimited',
                 'X-RateLimit-Limit-Day': 'unlimited',
                 'X-RateLimit-Remaining-Day': 'unlimited',
                 'Cache-Control': 'public, max-age=60, s-maxage=120'
             };
         } else {
-            // Public API tier: per-IP burst + per-user minute (30/min) + per-user daily (1,000/day) limits
-            const ipCheck = checkMinuteLimit(_ipMinuteMap, ip, IP_RPM_LIMIT);
+            // Public API tier: per-IP burst + per-user hourly (60/hour) + per-user daily (1,000/day) limits
+            const ipCheck = checkRateWindow(_ipMinuteMap, ip, IP_RPM_LIMIT, MINUTE_WINDOW_MS);
             if (!ipCheck.allowed) {
                 return apiJson(
                     { error: 'Rate limit exceeded for IP address.' },
@@ -248,15 +249,15 @@ export async function onRequest(context) {
                 );
             }
 
-            const minCheck = checkMinuteLimit(_keyMinuteMap, keyRow.user_id, KEY_RPM_LIMIT);
-            if (!minCheck.allowed) {
+            const hourCheck = checkRateWindow(_keyHourMap, keyRow.user_id, KEY_RPH_LIMIT, HOUR_WINDOW_MS);
+            if (!hourCheck.allowed) {
                 return apiJson(
-                    { error: 'Rate limit exceeded (30 requests/minute).' },
+                    { error: 'Rate limit exceeded (60 requests/hour).' },
                     429,
                     {
-                        'Retry-After': String(minCheck.retryAfterSec),
-                        'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
-                        'X-RateLimit-Remaining-Minute': '0'
+                        'Retry-After': String(hourCheck.retryAfterSec),
+                        'X-RateLimit-Limit-Hour': String(KEY_RPH_LIMIT),
+                        'X-RateLimit-Remaining-Hour': '0'
                     }
                 );
             }
@@ -298,8 +299,8 @@ export async function onRequest(context) {
 
             rlHeaders = {
                 'X-API-Tier': 'public',
-                'X-RateLimit-Limit-Minute': String(KEY_RPM_LIMIT),
-                'X-RateLimit-Remaining-Minute': String(minCheck.remaining),
+                'X-RateLimit-Limit-Hour': String(KEY_RPH_LIMIT),
+                'X-RateLimit-Remaining-Hour': String(hourCheck.remaining),
                 'X-RateLimit-Limit-Day': String(dailyLimit),
                 'X-RateLimit-Remaining-Day': String(Math.max(0, dailyLimit - nextTotalUsed)),
                 'Cache-Control': 'public, max-age=60, s-maxage=120'

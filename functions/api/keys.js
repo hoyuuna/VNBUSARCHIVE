@@ -158,7 +158,7 @@ export async function onRequest(context) {
                 registration_open: registrationOpen,
                 registration_closed_reason: registrationClosedReason,
                 max_keys: MAX_ACTIVE_KEYS,
-                rate_limit_minute: activeUnlimited ? 0 : 30,
+                rate_limit_hour: activeUnlimited ? 0 : 60,
                 rate_limit_day: activeUnlimited ? 0 : DEFAULT_DAILY_LIMIT,
                 daily_used: totalUsed,
                 keys: items

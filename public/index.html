@@ -12,7 +12,7 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '293230ba607a';
+        window.__VNBA_BUILD_HASH__ = '715c3fa7ba74';
         window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.a8960ea28055.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798695890719');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798696184770');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -5794,7 +5794,7 @@ html.theme-dark .ct-icon {
                         </div>
                         <div class="p-4 sm:p-5">
                             <span class="text-xs font-medium text-muted-foreground block mb-1.5">Tần suất tối đa</span>
-                            <div id="dev-stat-rpm" class="text-xl font-bold font-mono text-foreground tracking-tight">30 <span class="text-xs font-sans font-normal text-muted-foreground">/ phút</span></div>
+                            <div id="dev-stat-rpm" class="text-xl font-bold font-mono text-foreground tracking-tight">60 <span class="text-xs font-sans font-normal text-muted-foreground">/ giờ</span></div>
                             <p id="dev-stat-rpm-sub" class="text-[11px] text-muted-foreground mt-2">1.000 lượt / ngày</p>
                         </div>
                         <div class="p-4 sm:p-5">
@@ -5911,7 +5911,7 @@ html.theme-dark .ct-icon {
                                         <span class="text-sm font-bold">Công khai</span>
                                         <span class="text-[11px] font-medium opacity-80">Miễn phí</span>
                                     </div>
-                                    <div class="text-xs opacity-75 mt-0.5">30 lượt/phút - 1.000 lượt/ngày - Tạo ngay</div>
+                                    <div class="text-xs opacity-75 mt-0.5">60 lượt/giờ - 1.000 lượt/ngày - Tạo ngay</div>
                                 </button>
                                 <button type="button" id="apikey-tier-advanced" onclick="app.apiKeys.selectTier('advanced')" class="w-full text-left px-3.5 py-3 rounded-md bg-card border border-border text-foreground hover:bg-accent transition-colors cursor-pointer">
                                     <div class="flex items-center justify-between gap-2">
@@ -9726,7 +9726,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.89beca70fccf.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.17a264a53343.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 
