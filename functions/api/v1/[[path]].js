@@ -147,6 +147,18 @@ export async function onRequest(context) {
         const keyHash = await sha256Hex(rawKey);
         const sbAdmin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, INTERNAL_SB_OPTS);
 
+        // Respect maintenance mode (global or developer)
+        const { data: mtRows } = await sbAdmin
+            .from('system_settings')
+            .select('id, is_active, reason')
+            .in('id', ['global', 'developer']);
+        const globalMt = (mtRows || []).find(s => s.id === 'global' && s.is_active === false);
+        const devMt = (mtRows || []).find(s => s.id === 'developer' && s.is_active === false);
+        if (globalMt || devMt) {
+            const mtReason = (globalMt || devMt).reason || 'Public API v1 is currently under maintenance.';
+            return apiJson({ error: mtReason }, 503, { 'Cache-Control': 'no-store' });
+        }
+
         const { data: keyRow, error: keyErr } = await sbAdmin
             .from('api_keys')
             .select('id, user_id, is_active, daily_limit, daily_used, usage_date')

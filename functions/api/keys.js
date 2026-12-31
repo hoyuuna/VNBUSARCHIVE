@@ -82,6 +82,22 @@ export async function onRequest(context) {
             return jsonRes({ error: 'Tài khoản của bạn đang bị cấm.' }, 403);
         }
 
+        // Respect maintenance mode (global or developer) for non-managers
+        if (profile?.role !== 'manager') {
+            const { data: mtRows } = await sbAdmin
+                .from('system_settings')
+                .select('id, is_active, reason')
+                .in('id', ['global', 'developer']);
+            const globalRow = (mtRows || []).find(s => s.id === 'global' && s.is_active === false);
+            const devRow = (mtRows || []).find(s => s.id === 'developer' && s.is_active === false);
+            if (globalRow) {
+                return jsonRes({ error: globalRow.reason || 'Hệ thống đang bảo trì.' }, 503);
+            }
+            if (devRow) {
+                return jsonRes({ error: devRow.reason || 'Hệ thống API công khai hiện đang bảo trì.' }, 503);
+            }
+        }
+
         const userSubroles = Array.isArray(profile?.subroles) ? profile.subroles : [];
         const canCreateAdvanced = userSubroles.includes('api_advanced');
 

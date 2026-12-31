@@ -91,7 +91,7 @@ Object.assign(window.app, {
                         'policy-detail': 'help',
                         'contact': 'contact',
                         'support-us': 'support_us',
-                        'developer-view': 'global',
+                        'developer-view': 'developer',
                         'admin': 'admin',
                         'poster-studio-view': 'admin'
                     };
