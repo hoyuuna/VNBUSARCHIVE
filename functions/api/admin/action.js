@@ -28,7 +28,7 @@ async function getActiveRepMultiplier(sbAdmin) {
     return 1;
 }
 
-async function awardReviewerReputation(sbAdmin, reviewerId, uploaderId, photoId, baseReason, repMultiplier) {
+async function awardReviewerReputation(sbAdmin, reviewerId, uploaderId, photoId, basePoints, baseReason, repMultiplier) {
     // Anti-farming: never award reviewer points for self-review
     if (!reviewerId || reviewerId === uploaderId) return;
     try {
@@ -41,7 +41,8 @@ async function awardReviewerReputation(sbAdmin, reviewerId, uploaderId, photoId,
             ? Number(revProf.reputation_score)
             : 100;
         const mult = repMultiplier || await getActiveRepMultiplier(sbAdmin);
-        const bonus = Math.max(1, Math.round(1 * mult));
+        const pts = Number.isFinite(Number(basePoints)) && Number(basePoints) > 0 ? Number(basePoints) : 3;
+        const bonus = Math.max(1, Math.round(pts * mult));
         const nextScore = Math.min(500, curScore + bonus);
         const suffix = mult > 1 ? ` (Gấp ${mult} điểm)` : '';
         await sbAdmin.from('profiles').update({ reputation_score: nextScore }).eq('id', reviewerId);
@@ -184,7 +185,8 @@ export async function onRequestPost(context) {
                         target_id: String(photoId),
                         details: JSON.stringify({ plate: photo.license_plate })
                     });
-                    await awardReviewerReputation(sbAdmin, user.id, photo.uploader_id, photoId, 'Duyệt chất lượng ảnh');
+                    const qualityBasePts = photo.is_documentary ? 6 : 3;
+                    await awardReviewerReputation(sbAdmin, user.id, photo.uploader_id, photoId, qualityBasePts, 'Duyệt chất lượng ảnh');
                     return jsonRes({ success: true }, 200);
                 } else if (action === 'deny') {
                     isFinalDeny = true;
@@ -621,10 +623,12 @@ export async function onRequestPost(context) {
                 });
             }
 
-            // Cộng điểm uy tín cho Admin/Manager khi duyệt ảnh đang chờ (không áp dụng cho ghi đè hoặc tự duyệt ảnh của mình)
+            // Cộng điểm uy tín cho Admin/Manager tương đương số điểm người dùng nhận được (không áp dụng cho ghi đè hoặc tự duyệt ảnh của mình)
             if (wasPendingPhoto && statusActuallyChanged) {
+                const basePts = photo.is_documentary ? 6 : 3;
+                const exifPts = (isFinalApprove && body.exif_perfect && !photo.suspected_exif_fraud && photo.camera_model) ? 1 : 0;
                 const reviewReason = isFinalApprove ? 'Duyệt ảnh thành công' : 'Kiểm duyệt từ chối ảnh';
-                await awardReviewerReputation(sbAdmin, user.id, uploaderId, photoId, reviewReason, sharedRepMultiplier);
+                await awardReviewerReputation(sbAdmin, user.id, uploaderId, photoId, basePts + exifPts, reviewReason, sharedRepMultiplier);
             }
 
             return new Response(JSON.stringify({ success: true, isFinal: isFinalApprove || isFinalDeny }), {
