@@ -4438,7 +4438,8 @@ app.admin.fetchManagerData('denied');
                         { id: 'help', title: 'Hỗ trợ & Chính sách (/help, /tos...)', icon: 'fa-circle-question' },
                         { id: 'contact', title: 'Liên hệ & Báo cáo (/contact)', icon: 'fa-envelope' },
                         { id: 'support_us', title: 'Ủng hộ dự án (/support-us)', icon: 'fa-heart' },
-                        { id: 'developer', title: 'API công khai (/developer & /api/v1)', icon: 'fa-code' }
+                        { id: 'developer', title: 'API công khai (/developer & /api/v1)', icon: 'fa-code' },
+                        { id: 'api_registration', title: 'Cấp mới API Key (khóa cũ vẫn chạy)', icon: 'fa-key' }
                     ];
                     const renderMtCard = (cfg) => {
                         const data = app.maintenance.settings[cfg.id] || { is_active: true, reason: '', auto_reactivate_at: null };

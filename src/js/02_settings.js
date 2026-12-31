@@ -849,13 +849,18 @@ grid.innerHTML = tiers.map(tier => {
                 keyInp.value = app.apiKeys._lastCreatedRawKey;
             }
 
-            const setCreateVisible = (show) => {
+            const setCreateState = (enabled, tip = '') => {
                 if (!createBtn) return;
-                createBtn.classList.toggle('hidden', !show);
-                createBtn.classList.toggle('inline-flex', show);
+                createBtn.disabled = !enabled;
+                createBtn.classList.remove('hidden');
+                createBtn.classList.add('inline-flex');
+                createBtn.classList.toggle('opacity-50', !enabled);
+                createBtn.classList.toggle('cursor-not-allowed', !enabled);
+                createBtn.title = tip || '';
             };
 
             if (!silent) {
+                setCreateState(false, 'Đang tải...');
                 container.innerHTML = `
                     <div class="space-y-2.5">
                         <div class="h-4 w-48 rounded bg-muted animate-pulse"></div>
@@ -871,7 +876,7 @@ grid.innerHTML = tiers.map(tier => {
                     if (countEl) countEl.textContent = '0/1';
                     if (quotaBadge) { quotaBadge.textContent = '0/1'; quotaBadge.classList.remove('hidden'); }
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa đăng nhập';
-                    setCreateVisible(false);
+                    setCreateState(false, 'Đăng nhập để tạo API Key');
                     container.innerHTML = `
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <p class="text-xs sm:text-sm text-muted-foreground">Đăng nhập để tạo và quản lý API Key.</p>
@@ -891,6 +896,8 @@ grid.innerHTML = tiers.map(tier => {
                 const keys = Array.isArray(json.keys) ? json.keys : [];
                 const maxKeys = Number(json.max_keys || 1);
                 const activeKey = keys[0] || null;
+                const registrationOpen = json.registration_open !== false;
+                const closedReason = json.registration_closed_reason || 'Hệ thống hiện tạm ngưng cấp API Key mới. Các khóa đã tạo vẫn hoạt động bình thường.';
                 app.apiKeys._canCreateAdvanced = Boolean(json.can_create_advanced);
                 app.apiKeys._advancedRequestPending = Boolean(json.advanced_request_pending);
 
@@ -918,7 +925,7 @@ grid.innerHTML = tiers.map(tier => {
                 if (quotaBadge) { quotaBadge.textContent = quotaStr; quotaBadge.classList.remove('hidden'); }
 
                 if (activeKey) {
-                    setCreateVisible(false);
+                    setCreateState(false, `Đã đạt giới hạn ${quotaStr} khóa`);
                     if (lastUsedEl) {
                         lastUsedEl.textContent = activeKey.last_used_at
                             ? `Dùng cuối: ${new Date(activeKey.last_used_at).toLocaleString('vi-VN')}`
@@ -927,6 +934,9 @@ grid.innerHTML = tiers.map(tier => {
                     const createdStr = activeKey.created_at ? new Date(activeKey.created_at).toLocaleDateString('vi-VN') : '-';
                     const lastStr = activeKey.last_used_at ? new Date(activeKey.last_used_at).toLocaleString('vi-VN') : 'Chưa dùng';
                     const tierLabel = isUnlimited ? 'Nâng cao' : 'Công khai';
+                    const closedNote = !registrationOpen
+                        ? `<p class="text-xs text-muted-foreground mt-3">${app.utils.escapeHtml(closedReason)}</p>`
+                        : '';
                     container.innerHTML = `
                         <div class="overflow-x-auto">
                             <table class="history-table w-full text-left text-xs">
@@ -954,13 +964,18 @@ grid.innerHTML = tiers.map(tier => {
                                 </tbody>
                             </table>
                         </div>
+                        ${closedNote}
                     `;
+                } else if (!registrationOpen) {
+                    setCreateState(false, 'Tạm ngưng cấp API Key mới');
+                    if (lastUsedEl) lastUsedEl.textContent = 'Tạm đóng cấp mới';
+                    container.innerHTML = `<p class="text-xs sm:text-sm text-muted-foreground">${app.utils.escapeHtml(closedReason)}</p>`;
                 } else if (!json.email_verified) {
-                    setCreateVisible(false);
+                    setCreateState(false, 'Cần xác minh email trước khi tạo khóa');
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa xác minh email';
                     container.innerHTML = '<p class="text-xs sm:text-sm text-muted-foreground">Cần xác minh email trước khi tạo API Key.</p>';
                 } else {
-                    setCreateVisible(true);
+                    setCreateState(true);
                     if (lastUsedEl) lastUsedEl.textContent = 'Chưa tạo khóa';
                     container.innerHTML = '<p class="text-xs sm:text-sm text-muted-foreground">Chưa có API Key nào được tạo.</p>';
                 }
@@ -969,7 +984,7 @@ grid.innerHTML = tiers.map(tier => {
                 if (barEl) barEl.style.width = '0%';
                 if (countEl) countEl.textContent = '-/1';
                 if (lastUsedEl) lastUsedEl.textContent = 'Lỗi tải dữ liệu';
-                setCreateVisible(false);
+                setCreateState(false, 'Không thể tải dữ liệu');
                 container.innerHTML = `<p class="text-xs sm:text-sm text-red-500">${app.utils.escapeHtml(err.message || 'Lỗi tải API Key.')}</p>`;
             }
         },

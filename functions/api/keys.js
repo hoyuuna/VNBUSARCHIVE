@@ -82,12 +82,13 @@ export async function onRequest(context) {
             return jsonRes({ error: 'Tài khoản của bạn đang bị cấm.' }, 403);
         }
 
+        const { data: mtRows } = await sbAdmin
+            .from('system_settings')
+            .select('id, is_active, reason')
+            .in('id', ['global', 'developer', 'api_registration']);
+
         // Respect maintenance mode (global or developer) for non-managers
         if (profile?.role !== 'manager') {
-            const { data: mtRows } = await sbAdmin
-                .from('system_settings')
-                .select('id, is_active, reason')
-                .in('id', ['global', 'developer']);
             const globalRow = (mtRows || []).find(s => s.id === 'global' && s.is_active === false);
             const devRow = (mtRows || []).find(s => s.id === 'developer' && s.is_active === false);
             if (globalRow) {
@@ -97,6 +98,12 @@ export async function onRequest(context) {
                 return jsonRes({ error: devRow.reason || 'Hệ thống API công khai hiện đang bảo trì.' }, 503);
             }
         }
+
+        const regClosedRow = (mtRows || []).find(s => s.id === 'api_registration' && s.is_active === false);
+        const registrationOpen = !regClosedRow;
+        const registrationClosedReason = regClosedRow
+            ? (regClosedRow.reason || 'Hệ thống hiện tạm ngưng cấp API Key mới. Các khóa đã tạo vẫn hoạt động bình thường.')
+            : null;
 
         const userSubroles = Array.isArray(profile?.subroles) ? profile.subroles : [];
         const canCreateAdvanced = userSubroles.includes('api_advanced');
@@ -148,6 +155,8 @@ export async function onRequest(context) {
                 email_verified: Boolean(user.email_confirmed_at),
                 can_create_advanced: canCreateAdvanced,
                 advanced_request_pending: hasPendingAdvancedReq,
+                registration_open: registrationOpen,
+                registration_closed_reason: registrationClosedReason,
                 max_keys: MAX_ACTIVE_KEYS,
                 rate_limit_minute: activeUnlimited ? 0 : 30,
                 rate_limit_day: activeUnlimited ? 0 : DEFAULT_DAILY_LIMIT,
@@ -158,6 +167,9 @@ export async function onRequest(context) {
 
         // POST: request advanced API permission OR create a new API key (public / advanced)
         if (request.method === 'POST') {
+            if (!registrationOpen) {
+                return jsonRes({ error: registrationClosedReason }, 503);
+            }
             if (!user.email_confirmed_at) {
                 return jsonRes({ error: 'Vui lòng xác minh địa chỉ email trước khi thực hiện.' }, 403);
             }

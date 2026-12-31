@@ -23,8 +23,17 @@ VNBUSARCHIVE được xây dựng như một kho tư liệu hình ảnh mở cho
 ## Mục tiêu
 
 - Lưu trữ hình ảnh, lộ trình và lịch sử hoạt động của các phương tiện xe buýt, xe khách tại Việt Nam.
-- Cung cấp nền tảng tra cứu dữ liệu miễn phí cho cộng đồng.
+- Cung cấp nền tảng tra cứu dữ liệu và **API công khai (chỉ đọc)** miễn phí cho cộng đồng.
 - Tạo không gian kết nối để những người yêu thích xe buýt có thể giao lưu và đóng góp tư liệu.
+
+---
+
+## API công khai
+
+VNBUSARCHIVE hỗ trợ Public API v1 miễn phí (gồm gói **Công khai** và gói **Nâng cao** không giới hạn lượt truy vấn sau khi xét duyệt) để tra cứu ảnh, phương tiện, tuyến xe và thống kê đã được duyệt.
+
+- **Quản lý API Key:** [https://www.vnbusarchive.io.vn/developer](https://www.vnbusarchive.io.vn/developer)
+- **Tài liệu hướng dẫn:** [https://www.vnbusarchive.io.vn/api-docs](https://www.vnbusarchive.io.vn/api-docs) ([doc/api.md](doc/api.md))
 
 ---
 

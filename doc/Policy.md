@@ -47,8 +47,11 @@ Khi tải ảnh lên hệ thống, bạn cần tuân thủ các quy chuẩn sau:
 * Quản trị viên có thể chấp nhận, từ chối hoặc điều chỉnh thông tin bạn nhập để đảm bảo tính đồng bộ của dữ liệu.
 * Khi ảnh bị từ chối, lý do sẽ được ghi rõ trong thông báo. Nếu cho rằng quyết định từ chối có sai sót, bạn có thể gửi thắc mắc/kháng cáo qua mục **[Liên hệ]** hoặc kênh Discord chính thức của hệ thống để được xem xét lại. Khi ảnh hoặc dữ liệu đã bị xóa vĩnh viễn khỏi hệ thống, chúng tôi không tiếp nhận yêu cầu khôi phục tệp đó.
 
-### 6. Sử dụng hệ thống và dữ liệu
-Dữ liệu trên website phục vụ nhu cầu tra cứu phi thương mại của cộng đồng. Hệ thống hiện chưa cung cấp API công khai cho bên thứ ba. Các hành vi sử dụng công cụ tự động để cào dữ liệu quy mô lớn hoặc gửi request ồ ạt gây ảnh hưởng dịch vụ đều bị chặn địa chỉ IP.
+### 6. Sử dụng hệ thống, dữ liệu và API công khai
+* Dữ liệu trên website phục vụ nhu cầu tra cứu và nghiên cứu phi thương mại của cộng đồng.
+* VNBUSARCHIVE cung cấp **API công khai (chỉ đọc)** miễn phí tại trang `/developer` (gồm gói **Công khai** giới hạn tần suất và gói **Nâng cao** không giới hạn lượt truy vấn sau khi được quản trị viên xét duyệt). Chi tiết kỹ thuật và quy tắc tích hợp được quy định tại [Tài liệu API](/api-docs).
+* Người dùng tích hợp API bắt buộc ghi rõ nguồn **VNBUSARCHIVE** và tên tác giả khi hiển thị lại hình ảnh, không sử dụng API cho mục đích thương mại hóa trái phép hoặc tạo nhiều tài khoản nhằm vượt giới hạn truy vấn.
+* Mọi hành vi dùng công cụ tự động cào dữ liệu trái phép hoặc gửi lưu lượng ồ ạt gây ảnh hưởng dịch vụ sẽ bị chặn IP, thu hồi toàn bộ API Key và có thể bị đình chỉ tài khoản. Khi tài khoản bị cấm, toàn bộ API Key thuộc tài khoản sẽ tự động bị vô hiệu hóa ngay lập tức.
 
 ### 7. Miễn trừ trách nhiệm
 * **Tính chính xác:** Dữ liệu do cộng đồng đóng góp mang tính tham khảo. Chúng tôi cố gắng kiểm tra nhưng không cam kết dữ liệu luôn chính xác 100% ở mọi thời điểm.
