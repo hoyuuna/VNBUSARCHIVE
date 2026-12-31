@@ -2827,6 +2827,19 @@ if (app.admin._activeLoadToken !== currentLoadToken || app.adminTab !== tab) ret
                                     </div>
                                     <!-- TAB: QUẢN LÝ API KEY (MANAGER) -->
                                     <div id="mgr-sec-apikeys" class="hidden">
+                                        <div class="bg-card border border-border rounded-lg p-3.5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                            <div class="min-w-0">
+                                                <div class="text-xs font-bold text-foreground flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-power-off text-muted-foreground"></i>
+                                                    <span>Nhận đăng ký API Key mới</span>
+                                                </div>
+                                                <p class="text-[11px] text-muted-foreground mt-0.5">Khi tắt, khóa đã tạo vẫn hoạt động bình thường nhưng không cho tạo thêm khóa mới.</p>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer shrink-0 self-start sm:self-center">
+                                                <input type="checkbox" id="mgr-api-reg-toggle" class="sr-only peer" checked onchange="app.admin.toggleApiRegistration(this)">
+                                                <div class="w-11 h-6 bg-secondary rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-black after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                                            </label>
+                                        </div>
                                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                                             <div class="flex flex-wrap gap-1" id="mgr-apikey-filters">
                                                 <button type="button" id="ak-flt-active" onclick="app.admin.setApiKeysFilter('active')" class="ak-flt-btn font-bold text-xs px-3 py-1.5 bg-black text-white rounded-md transition">Đang hoạt động</button>
@@ -2903,6 +2916,27 @@ app.admin.fetchManagerData('denied');
                     }
                 },
                 _apiKeysState: { data: [], stats: null, filter: 'active', search: '', _searchTimer: null },
+                toggleApiRegistration: async (checkbox) => {
+                    const isActive = Boolean(checkbox && checkbox.checked);
+                    if (checkbox) checkbox.disabled = true;
+                    try {
+                        const existingReason = (app.maintenance && app.maintenance.settings && app.maintenance.settings['api_registration'] && app.maintenance.settings['api_registration'].reason) || '';
+                        const { error } = await window.sb.from('system_settings').upsert({
+                            id: 'api_registration',
+                            is_active: isActive,
+                            reason: existingReason,
+                            updated_by: app.user.id
+                        });
+                        if (error) throw error;
+                        if (app.maintenance && app.maintenance.fetch) await app.maintenance.fetch();
+                        app.toast.show('success', 'Đã cập nhật', isActive ? 'Đã mở lại đăng ký API Key mới.' : 'Đã tạm ngưng nhận đăng ký API Key mới.');
+                    } catch (e) {
+                        if (checkbox) checkbox.checked = !isActive;
+                        app.ui.showAlert('Lỗi: ' + (e.message || e));
+                    } finally {
+                        if (checkbox) checkbox.disabled = false;
+                    }
+                },
                 fetchManagerApiKeys: async (force = false) => {
                     const st = app.admin._apiKeysState;
                     const container = document.getElementById('mgr-apikeys-content');
@@ -2910,6 +2944,12 @@ app.admin.fetchManagerData('denied');
                     if (force || !st.data.length) {
                         container.innerHTML = '<p class="text-muted-foreground text-sm py-6 text-center"><span class="tracker-dots tracker-dots-sm mr-2" aria-hidden="true"><span></span><span></span><span></span></span>Đang tải danh sách API Key...</p>';
                     }
+                    try {
+                        if (app.maintenance && app.maintenance.fetch) await app.maintenance.fetch();
+                        const regToggle = document.getElementById('mgr-api-reg-toggle');
+                        const regSetting = app.maintenance && app.maintenance.settings && app.maintenance.settings['api_registration'];
+                        if (regToggle) regToggle.checked = !(regSetting && regSetting.is_active === false);
+                    } catch (_) {}
                     try {
                         const { data: { session } } = await window.sb.auth.getSession();
                         const res = await fetch('/api/manager', {
