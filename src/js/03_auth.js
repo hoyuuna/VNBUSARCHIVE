@@ -722,24 +722,11 @@ changePassword: async () => {
                         }
                     }
                 },
-                copyUUID: () => {
+                copyUUID: (btnEl) => {
                     const uuidInput = document.getElementById('contact-uuid-input') || document.getElementById('set-uuid-input');
-                    const copyBtn = document.getElementById('contact-copy-uuid') || document.getElementById('set-copy-uuid');
+                    const copyBtn = (btnEl && btnEl.nodeType === 1) ? btnEl : (document.getElementById('contact-copy-uuid') || document.getElementById('set-copy-uuid'));
                     if (!uuidInput || !uuidInput.value) return;
-                    navigator.clipboard.writeText(uuidInput.value).then(() => {
-                        const originalHTML = copyBtn.innerHTML;
-                        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Đã chép';
-                        copyBtn.classList.replace('bg-black', 'bg-green-600');
-                        copyBtn.classList.replace('hover:bg-gray-800', 'hover:bg-green-700');
-                        setTimeout(() => {
-                            copyBtn.innerHTML = originalHTML;
-                            copyBtn.classList.replace('bg-green-600', 'bg-black');
-                            copyBtn.classList.replace('hover:bg-green-700', 'hover:bg-gray-800');
-                        }, 2000);
-                    }).catch(() => {
-                        app.ui.showAlert("Trình duyệt không hỗ trợ sao chép tự động. Vui lòng sao chép thủ công.");
-                        uuidInput.select();
-                    });
+                    app.utils.copyText(uuidInput.value, copyBtn);
                 }
             },
 
@@ -856,7 +843,7 @@ changePassword: async () => {
                                 <div class="w-full space-y-2.5 min-w-0">
                                     <div>
                                         <p class="text-xs font-medium text-muted-foreground mb-1">Khóa thiết lập</p>
-                                        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeSecret}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép khóa 2FA.');" class="w-full text-left font-mono text-xs font-semibold text-foreground bg-muted border border-border px-3 py-2 rounded-md hover:bg-accent transition-colors break-all flex items-center justify-between gap-2">
+                                        <button type="button" onclick="app.utils.copyText('${safeSecret}', this)" class="w-full text-left font-mono text-xs font-semibold text-foreground bg-muted border border-border px-3 py-2 rounded-md hover:bg-accent transition-colors break-all flex items-center justify-between gap-2">
                                             <span>${safeSecret}</span>
                                             <i class="fa-regular fa-copy text-muted-foreground shrink-0"></i>
                                         </button>
@@ -908,7 +895,7 @@ changePassword: async () => {
                     const codesHtml = `
                         <div class="mt-3 p-3 rounded-lg bg-muted border border-border font-mono text-xs font-bold grid grid-cols-2 gap-1.5 text-foreground">${codes.map(c => `<div>${app.utils.escapeHtml(c)}</div>`).join('')}</div>
                         <div class="mt-2.5 flex gap-1">
-                            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${safeCopy}'); app.toast && app.toast.show('success', 'Đã sao chép', 'Đã sao chép mã dự phòng.');" class="flex-1 bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">
+                            <button type="button" onclick="app.utils.copyText('${safeCopy}', this)" class="flex-1 bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">
                                 <i class="fa-regular fa-copy mr-1.5"></i>Sao chép
                             </button>
                             <button type="button" onclick="app.twofa._downloadBackupCodesTxt(app.twofa._lastBackupCodes || [])" class="flex-1 bg-card border border-border text-foreground hover:bg-accent px-3 py-2 text-xs font-medium rounded-md transition-colors">

@@ -2828,16 +2828,61 @@ cleanupState: () => {
                     const normalizedPath = raw.startsWith('/') ? raw : '/' + raw;
                     return `${shortOrigin}${normalizedPath}`;
                 },
-                shareLink: (pathOrUrl, title = 'VNBUSARCHIVE', toastMsg = 'Đã sao chép liên kết!') => {
+                flashCopiedButton: (btnEl, durationMs = 2000) => {
+                    const el = (btnEl && btnEl.nodeType === 1)
+                        ? btnEl
+                        : (typeof window !== 'undefined' && window.event
+                            ? (window.event.currentTarget || (window.event.target && window.event.target.closest ? window.event.target.closest('button, a, [onclick]') : null))
+                            : null);
+                    if (!el || el.nodeType !== 1) return false;
+                    if (el.dataset.vnbCopyOrigHtml === undefined) {
+                        el.dataset.vnbCopyOrigHtml = el.innerHTML;
+                    }
+                    if (el._vnbCopyTimer) clearTimeout(el._vnbCopyTimer);
+                    const hasText = (el.textContent || '').trim().length > 0;
+                    const isIconOnly = !hasText && Boolean(el.querySelector('i, svg'));
+                    if (isIconOnly) {
+                        el.innerHTML = '<span class="inline-flex items-center gap-1 text-[11px] font-semibold whitespace-nowrap"><i class="fa-solid fa-check"></i><span>Đã sao chép</span></span>';
+                    } else {
+                        el.innerHTML = '<span class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-check"></i><span>Đã sao chép</span></span>';
+                    }
+                    el._vnbCopyTimer = setTimeout(() => {
+                        if (el.dataset.vnbCopyOrigHtml !== undefined) {
+                            el.innerHTML = el.dataset.vnbCopyOrigHtml;
+                            delete el.dataset.vnbCopyOrigHtml;
+                        }
+                        el._vnbCopyTimer = null;
+                    }, durationMs);
+                    return true;
+                },
+                copyText: async (text, btnEl) => {
+                    const val = String(text ?? '');
+                    if (!val) return false;
+                    const targetBtn = (btnEl && btnEl.nodeType === 1)
+                        ? btnEl
+                        : (typeof window !== 'undefined' && window.event
+                            ? (window.event.currentTarget || (window.event.target && window.event.target.closest ? window.event.target.closest('button, a, [onclick]') : null))
+                            : null);
+                    try {
+                        await navigator.clipboard.writeText(val);
+                        app.utils.flashCopiedButton(targetBtn, 2000);
+                        return true;
+                    } catch (_) {
+                        app.ui.showAlert('Trình duyệt không hỗ trợ sao chép tự động. Vui lòng sao chép thủ công.');
+                        return false;
+                    }
+                },
+                shareLink: (pathOrUrl, title = 'VNBUSARCHIVE', toastMsg = 'Đã sao chép liên kết!', btnEl = null) => {
                     const finalUrl = app.utils.getShortUrl(pathOrUrl);
+                    const targetBtn = (btnEl && btnEl.nodeType === 1)
+                        ? btnEl
+                        : (typeof window !== 'undefined' && window.event
+                            ? (window.event.currentTarget || (window.event.target && window.event.target.closest ? window.event.target.closest('button, a, [onclick]') : null))
+                            : null);
                     if (navigator.share) {
                         navigator.share({ title, url: finalUrl }).catch(console.error);
                     } else {
-                        navigator.clipboard.writeText(finalUrl).then(() => {
-                            app.toast.show('success', 'Thành công', toastMsg, 3000);
-                        }).catch(() => {
-                            app.toast.show('error', 'Lỗi', 'Không thể sao chép liên kết.', 3000);
-                        });
+                        app.utils.copyText(finalUrl, targetBtn);
                     }
                 },
                 shareProfile: (userId, userName) => {

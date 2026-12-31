@@ -4222,7 +4222,7 @@ app.admin.fetchManagerData('denied');
                             return `<tr class="hover:bg-accent transition border-b border-border">
                                 <td class="p-3">
                                     <div class="font-bold text-foreground text-[12px]">${app.utils.cleanText(u.username || 'Unknown')}</div>
-                                    <div class="text-[10px] text-muted-foreground font-mono" title="Click để copy UUID" style="cursor:pointer;" onclick="navigator.clipboard.writeText('${u.id}'); app.ui.showAlert('Đã copy UUID: ' + '${u.id}')">${u.id}</div>
+                                    <div class="text-[10px] text-muted-foreground font-mono" title="Click để sao chép UUID" style="cursor:pointer;" onclick="app.utils.copyText('${u.id}', this)">${u.id}</div>
                                     ${Array.isArray(u.known_ips) && u.known_ips.length > 0 ? `<div class="text-[10px] text-foreground font-mono mt-0.5 truncate max-w-[180px]" title="IPs: ${u.known_ips.join(', ')}"><i class="fa-solid fa-network-wired text-muted-foreground mr-1"></i>${u.known_ips.join(', ')}</div>` : ''}
                                 </td>
                                 <td class="p-3 text-center">

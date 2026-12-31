@@ -1938,16 +1938,12 @@ Object.assign(window.app, {
             }
         },
 
-        copyText: (elementId, label) => {
+        copyText: (elementId, btnEl) => {
             const el = document.getElementById(elementId);
             if (!el) return;
             const val = el.innerText.trim();
             if (!val || val === '---') return;
-            navigator.clipboard.writeText(val).then(() => {
-                if (app.toast && app.toast.show) {
-                    app.toast.show('success', 'Đã sao chép', `Đã sao chép ${label} vào bộ nhớ tạm.`);
-                }
-            }).catch(() => {});
+            app.utils.copyText(val, btnEl);
         },
 
         downloadQr: () => {

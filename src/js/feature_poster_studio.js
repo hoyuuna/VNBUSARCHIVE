@@ -328,7 +328,7 @@
                                 <button type="button" onclick="app.posterStudio.downloadPoster()" class="py-2.5 px-3 rounded-md bg-black text-white text-xs font-bold flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-download"></i> Tải Poster PNG
                                 </button>
-                                <button type="button" onclick="app.posterStudio.copyPoster()" class="py-2.5 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold flex items-center justify-center gap-1.5">
+                                <button type="button" id="ps-copy-btn" onclick="app.posterStudio.copyPoster(this)" class="py-2.5 px-3 rounded-md bg-card border border-border text-foreground hover:bg-accent text-xs font-bold flex items-center justify-center gap-1.5">
                                     <i class="fa-regular fa-copy"></i> Sao chép ảnh
                                 </button>
                             </div>
@@ -1323,14 +1323,15 @@
             }, 'image/png');
         },
 
-        async copyPoster() {
+        async copyPoster(btnEl) {
             const canvas = document.getElementById('ps-canvas');
             if (!canvas) return;
+            const targetBtn = (btnEl && btnEl.nodeType === 1) ? btnEl : document.getElementById('ps-copy-btn');
             try {
                 const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
                 if (!blob) throw new Error('no_blob');
                 await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                if (app.ui && app.ui.showToast) app.ui.showToast('Đã sao chép ảnh poster vào clipboard.', 'success');
+                if (app.utils && app.utils.flashCopiedButton) app.utils.flashCopiedButton(targetBtn, 2000);
             } catch (_) {
                 if (app.ui && app.ui.showToast) app.ui.showToast('Trình duyệt không hỗ trợ sao chép ảnh trực tiếp, hãy dùng nút Tải Poster PNG.', 'error');
             }

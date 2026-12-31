@@ -576,13 +576,8 @@ grid.innerHTML = tiers.map(tier => {
             return `curl -H "X-API-Key: ${keySample}" \\\n  "https://www.vnbusarchive.io.vn/api/v1/search?q=51B&limit=5"`;
         },
 
-        copyText: async (text, label = 'Nội dung') => {
-            try {
-                await navigator.clipboard.writeText(text);
-                app.toast.show('success', 'Đã sao chép', `${label} đã được sao chép.`);
-            } catch (_) {
-                app.ui.showAlert('Không thể sao chép tự động.');
-            }
+        copyText: async (text, btnEl) => {
+            return app.utils.copyText(text, btnEl);
         },
 
         switchSnippet: (lang) => {
@@ -598,7 +593,7 @@ grid.innerHTML = tiers.map(tier => {
             });
         },
 
-        copySnippet: () => app.apiKeys.copyText(app.apiKeys._getSnippetText(app.apiKeys._snippetLang), 'Mã mẫu'),
+        copySnippet: (btnEl) => app.apiKeys.copyText(app.apiKeys._getSnippetText(app.apiKeys._snippetLang), btnEl),
 
         setPlaygroundPath: (p) => {
             const inp = document.getElementById('dev-pg-path');
@@ -768,9 +763,9 @@ grid.innerHTML = tiers.map(tier => {
             }
         },
 
-        copyNewKey: () => {
+        copyNewKey: (btnEl) => {
             if (!app.apiKeys._lastCreatedRawKey) return;
-            app.apiKeys.copyText(app.apiKeys._lastCreatedRawKey, 'API Key');
+            app.apiKeys.copyText(app.apiKeys._lastCreatedRawKey, btnEl);
         },
 
         runPlayground: async (btn) => {

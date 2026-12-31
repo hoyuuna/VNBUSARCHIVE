@@ -12,8 +12,8 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = 'fd787de2f9f3';
-        window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.d860fcf34d21.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.5db94024674c.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
+        window.__VNBA_BUILD_HASH__ = '37233be1f7f3';
+        window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.0109cb2699ef.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.60c4c14af65d.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
             try {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798719202546');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798720385681');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -5316,7 +5316,7 @@ html.theme-dark .ct-icon {
                                         <span class="text-muted-foreground">Số tài khoản:</span>
                                         <div class="flex items-center gap-1.5">
                                             <span id="donate-qr-accnum" class="font-bold font-mono text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
-                                            <button type="button" onclick="app.donate.copyText('donate-qr-accnum', 'số tài khoản')" class="text-muted-foreground hover:text-foreground p-0.5 transition" title="Sao chép số tài khoản">
+                                            <button type="button" onclick="app.donate.copyText('donate-qr-accnum', this)" class="text-muted-foreground hover:text-foreground p-0.5 transition" title="Sao chép số tài khoản">
                                                 <i class="fa-regular fa-copy"></i>
                                             </button>
                                         </div>
@@ -5325,7 +5325,7 @@ html.theme-dark .ct-icon {
                                         <span class="text-muted-foreground">Nội dung CK:</span>
                                         <div class="flex items-center gap-1.5">
                                             <span id="donate-qr-desc" class="font-bold font-mono text-foreground"><span class="tracker-dots tracker-dots-xs text-muted-foreground" aria-hidden="true"><span></span><span></span><span></span></span></span>
-                                            <button type="button" onclick="app.donate.copyText('donate-qr-desc', 'nội dung chuyển khoản')" class="text-muted-foreground hover:text-foreground p-0.5 transition" title="Sao chép nội dung chuyển khoản">
+                                            <button type="button" onclick="app.donate.copyText('donate-qr-desc', this)" class="text-muted-foreground hover:text-foreground p-0.5 transition" title="Sao chép nội dung chuyển khoản">
                                                 <i class="fa-regular fa-copy"></i>
                                             </button>
                                         </div>
@@ -5732,7 +5732,7 @@ html.theme-dark .ct-icon {
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input type="text" id="contact-uuid-input" readonly class="w-full border border-border py-3 px-3.5 text-xs md:text-sm rounded-xl bg-card font-mono text-center text-foreground select-all outline-none font-bold shadow-inner">
-                            <button onclick="app.auth.copyUUID()" id="contact-copy-uuid" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
+                            <button onclick="app.auth.copyUUID(this)" id="contact-copy-uuid" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
                                 <i class="fa-solid fa-copy"></i> Sao chép
                             </button>
                         </div>
@@ -5774,7 +5774,7 @@ html.theme-dark .ct-icon {
                             <span class="text-xs font-semibold text-muted-foreground shrink-0">Base URL</span>
                             <code id="dev-base-url" class="text-xs sm:text-sm font-mono font-semibold text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
                         </div>
-                        <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base URL')" class="h-8 px-3 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
+                        <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', this)" class="h-8 px-3 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md inline-flex items-center justify-center gap-1.5 shrink-0">
                             <i class="fa-regular fa-copy"></i>
                             <span>Sao chép</span>
                         </button>
@@ -5875,7 +5875,7 @@ html.theme-dark .ct-icon {
                                 <button type="button" id="dev-tab-curl" onclick="app.apiKeys.switchSnippet('curl')" class="h-8 px-3 text-xs font-semibold bg-black text-white rounded-md">cURL</button>
                                 <button type="button" id="dev-tab-js" onclick="app.apiKeys.switchSnippet('js')" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md">JS</button>
                                 <button type="button" id="dev-tab-py" onclick="app.apiKeys.switchSnippet('py')" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md">Python</button>
-                                <button type="button" onclick="app.apiKeys.copySnippet()" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md inline-flex items-center gap-1.5">
+                                <button type="button" onclick="app.apiKeys.copySnippet(this)" class="h-8 px-3 text-xs font-semibold border border-border bg-card text-foreground hover:bg-accent rounded-md inline-flex items-center gap-1.5">
                                     <i class="fa-regular fa-copy"></i>
                                     <span>Sao chép</span>
                                 </button>
@@ -5968,7 +5968,7 @@ html.theme-dark .ct-icon {
                             <label class="block text-xs font-semibold text-muted-foreground mb-1.5">API Key</label>
                             <div class="flex items-center gap-1">
                                 <code id="apikey-modal-raw-val" class="flex-1 text-xs font-mono px-3 py-2.5 rounded-md bg-card border border-border text-foreground break-all select-all"></code>
-                                <button type="button" onclick="app.apiKeys.copyNewKey()" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
+                                <button type="button" onclick="app.apiKeys.copyNewKey(this)" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
                             </div>
                         </div>
 
@@ -5976,7 +5976,7 @@ html.theme-dark .ct-icon {
                             <label class="block text-xs font-semibold text-muted-foreground mb-1.5">Base URL</label>
                             <div class="flex items-center gap-1">
                                 <code class="flex-1 text-xs font-mono px-3 py-2.5 rounded-md bg-card border border-border text-foreground break-all select-all">https://www.vnbusarchive.io.vn/api/v1</code>
-                                <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', 'Base URL')" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
+                                <button type="button" onclick="app.apiKeys.copyText('https://www.vnbusarchive.io.vn/api/v1', this)" class="h-10 px-3.5 border border-border bg-card text-foreground hover:bg-accent text-xs font-semibold rounded-md shrink-0 cursor-pointer">Sao chép</button>
                             </div>
                         </div>
 
@@ -9749,7 +9749,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.656f3aa03603.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.57d8878b3e28.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

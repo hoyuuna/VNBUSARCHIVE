@@ -916,7 +916,7 @@ Object.assign(window.app, {
                                     <p class="text-sm text-foreground mb-3">Liên hệ với <b>${app.utils.escapeHtml(displayUsername)}</b>:</p>
                                     <div class="flex flex-col sm:flex-row gap-2">
                                         <input type="text" readonly value="${emailEscaped}" class="w-full border border-border py-3 px-3.5 text-xs md:text-sm rounded-xl bg-card font-mono text-center text-foreground select-all outline-none font-bold shadow-inner">
-                                        <button onclick="navigator.clipboard.writeText('${emailEscaped}').then(()=>app.toast.show('success', 'Thành công', 'Đã copy email liên hệ!'))" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
+                                        <button onclick="app.utils.copyText('${emailEscaped}', this)" class="w-full sm:w-auto bg-black text-white px-5 py-3 text-xs font-bold rounded-xl transition shrink-0 flex items-center justify-center gap-2 shadow-sm">
                                             <i class="fa-solid fa-copy"></i> Sao chép
                                         </button>
                                     </div>
