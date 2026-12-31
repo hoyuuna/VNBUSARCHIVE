@@ -8079,28 +8079,52 @@ html.theme-dark .ct-icon {
                     try { sessionStorage.setItem('VNBA_SYS_CONF', JSON.stringify(config)); } catch(e) {}
                 }
 
-                // PostgREST Render Pool (Trực tiếp, không tốn quota Cloudflare Worker 100k; bảo vệ bằng PostgreSQL RLS)
+                // DB Failover Pool: tự giữ & lưu server hoạt động vào localStorage (không quay lại server lỗi), tối đa 3 vòng rồi báo mất kết nối hẳn
                 const RENDER_PRIMARY = 'https://postgrest-latest-p0q8.onrender.com';
                 const RENDER_FALLBACK = 'https://postgrest-latest-se4u.onrender.com';
                 const MIDDLEWARE_API_FALLBACK = 'https://api.vnbusarchive.io.vn';
 
-                let activeRenderPool = [RENDER_PRIMARY, RENDER_FALLBACK];
-                let activeRenderIndex = 0;
+                const DB_POOL = [
+                    RENDER_PRIMARY,
+                    RENDER_FALLBACK,
+                    MIDDLEWARE_API_FALLBACK + '/rest/v1',
+                    WORKERS_DEV_FALLBACK + '/rest/v1',
+                    '/api/rest'
+                ];
+                const DB_STICKY_KEY = 'VNBA_ACTIVE_DB_BASE';
+                const MAX_FAILOVER_ROUNDS = 3;
+
+                let activeDbIndex = 0;
+                let dbHardOffline = false;
                 try {
-                    const savedIdx = parseInt(sessionStorage.getItem('VNBA_RENDER_IDX') || '0', 10);
-                    if (savedIdx === 1) activeRenderIndex = 1;
+                    const savedBase = localStorage.getItem(DB_STICKY_KEY);
+                    const savedIdx = savedBase ? DB_POOL.indexOf(savedBase) : -1;
+                    if (savedIdx !== -1) activeDbIndex = savedIdx;
                 } catch (e) {}
 
-                function markRenderFailed(failedBase) {
-                    const failedIndex = activeRenderPool.indexOf(failedBase);
-                    if (failedIndex !== -1 && failedIndex === activeRenderIndex) {
-                        activeRenderIndex = activeRenderIndex === 0 ? 1 : 0;
-                        try { sessionStorage.setItem('VNBA_RENDER_IDX', String(activeRenderIndex)); } catch (e) {}
-                        console.warn('[Failover] Switched active Render PostgREST instance to:', activeRenderPool[activeRenderIndex]);
+                function setActiveDbIndex(idx, logLabel) {
+                    const normIdx = ((idx % DB_POOL.length) + DB_POOL.length) % DB_POOL.length;
+                    if (activeDbIndex !== normIdx) {
+                        activeDbIndex = normIdx;
+                        if (logLabel) console.warn(`[Failover] ${logLabel}:`, DB_POOL[activeDbIndex]);
+                    }
+                    try { localStorage.setItem(DB_STICKY_KEY, DB_POOL[activeDbIndex]); } catch (e) {}
+                }
+
+                function triggerHardOfflineScreen() {
+                    if (dbHardOffline) return;
+                    dbHardOffline = true;
+                    overloadCtrl.forceHide();
+                    if (typeof window.renderModernStatusScreen === 'function') {
+                        window.renderModernStatusScreen({
+                            title: 'Mất kết nối đến máy chủ',
+                            label: 'Mất kết nối hệ thống',
+                            reason: 'Hệ thống đã thử kết nối qua toàn bộ máy chủ dự phòng nhưng không thành công. Vui lòng thử lại sau ít phút.'
+                        });
                     }
                 }
 
-                // Controller cho màn hình tạm thời quá tải khi failover / máy chủ phản hồi chậm (Beta: failover_overload_screen)
+                // Controller cho màn hình tạm thời quá tải khi đang chuyển server (failover_overload_screen)
                 const overloadCtrl = (() => {
                     const activeIds = new Set();
                     let reqSeq = 0;
@@ -8108,6 +8132,7 @@ html.theme-dark .ct-icon {
                     let hideTimer = null;
 
                     function isEnabled() {
+                        if (dbHardOffline) return false;
                         if (window.app && window.app.beta && typeof window.app.beta.has === 'function') {
                             return window.app.beta.has('failover_overload_screen');
                         }
@@ -8173,107 +8198,105 @@ html.theme-dark .ct-icon {
                     },
                     global: {
                         fetch: async (url, options) => {
+                            if (dbHardOffline) {
+                                throw new Error('Mất kết nối đến máy chủ VNBUSARCHIVE.');
+                            }
                             const overloadReqId = overloadCtrl.nextId();
                             try {
                                 const urlStr = typeof url === 'string' ? url : (url?.url || '');
                                 const isRestQuery = urlStr.includes('/rest/v1/');
 
-                                // Nếu là truy vấn dữ liệu DB thông thường (/rest/v1/*), gọi trực tiếp Render PostgREST để KHÔNG TỐN quota 100k Cloudflare Worker!
+                                // Nếu là truy vấn dữ liệu DB (/rest/v1/*), dùng server đang hoạt động lưu trong localStorage; chỉ chuyển khi lỗi và tối đa 3 vòng
                                 if (isRestQuery) {
-                                    // Tạo danh sách endpoint ưu tiên với cơ chế failover đa tầng
-                                    const primaryRender = activeRenderPool[activeRenderIndex];
-                                    const secondaryRender = activeRenderPool[activeRenderIndex === 0 ? 1 : 0];
-
-                                    const candidateBases = [
-                                        primaryRender,
-                                        secondaryRender,
-                                        MIDDLEWARE_API_FALLBACK + '/rest/v1',
-                                        WORKERS_DEV_FALLBACK + '/rest/v1',
-                                        '/api/rest'
-                                    ];
-
                                     const subPathAndQuery = urlStr.replace(/^https?:\/\/[^\/]+(\/rest\/v1)?/, '');
+                                    const startIdx = activeDbIndex;
+                                    const totalSlots = DB_POOL.length;
 
-                                    let lastResponse = null;
-                                    let lastFetchErr = null;
-
-                                    for (let i = 0; i < candidateBases.length; i++) {
-                                        const base = candidateBases[i];
-                                        let targetUrl = '';
-                                        if (base.endsWith('/rest/v1') || base.endsWith('/api/rest')) {
-                                            targetUrl = base + subPathAndQuery;
-                                        } else {
-                                            targetUrl = base + subPathAndQuery;
-                                        }
-
-                                        try {
-                                            // Thiết lập timeout 12s cho mỗi ứng viên Render (tránh treo khi Render đang thức dậy)
-                                            const controller = new AbortController();
-                                            const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-                                            const fetchOpts = Object.assign({}, options);
-                                            if (options && options.signal) {
-                                                options.signal.addEventListener('abort', () => controller.abort());
+                                    for (let round = 0; round < MAX_FAILOVER_ROUNDS; round++) {
+                                        const timeoutMs = round === 0 ? 8000 : 6000;
+                                        for (let offset = 0; offset < totalSlots; offset++) {
+                                            if (dbHardOffline) {
+                                                throw new Error('Mất kết nối đến máy chủ VNBUSARCHIVE.');
                                             }
-                                            fetchOpts.signal = controller.signal;
+                                            const idx = (startIdx + offset) % totalSlots;
+                                            const base = DB_POOL[idx];
+                                            const targetUrl = base + subPathAndQuery;
+                                            const hasNextAttempt = (round < MAX_FAILOVER_ROUNDS - 1) || (offset < totalSlots - 1);
 
-                                            // Khi gọi trực tiếp Render PostgREST, nếu Authorization không phải JWT 3 phần hợp lệ (ví dụ Bearer <apikey> giả khi chưa đăng nhập) thì xoá Authorization để PostgREST nhận là anonymous
-                                            if (fetchOpts.headers && (base === RENDER_PRIMARY || base === RENDER_FALLBACK)) {
-                                                let authVal = '';
-                                                if (fetchOpts.headers instanceof Headers) {
-                                                    authVal = fetchOpts.headers.get('Authorization') || '';
-                                                    if (authVal.startsWith('Bearer ')) {
-                                                        const tokenPart = authVal.slice(7).trim();
-                                                        if (tokenPart.split('.').length !== 3) {
-                                                            fetchOpts.headers.delete('Authorization');
+                                            try {
+                                                const controller = new AbortController();
+                                                const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+                                                const fetchOpts = Object.assign({}, options);
+                                                if (options && options.signal) {
+                                                    options.signal.addEventListener('abort', () => controller.abort());
+                                                }
+                                                fetchOpts.signal = controller.signal;
+
+                                                // Khi gọi trực tiếp Render PostgREST, nếu Authorization không phải JWT 3 phần hợp lệ thì xóa để PostgREST nhận là anonymous
+                                                if (fetchOpts.headers && (base === RENDER_PRIMARY || base === RENDER_FALLBACK)) {
+                                                    let authVal = '';
+                                                    if (fetchOpts.headers instanceof Headers) {
+                                                        authVal = fetchOpts.headers.get('Authorization') || '';
+                                                        if (authVal.startsWith('Bearer ')) {
+                                                            const tokenPart = authVal.slice(7).trim();
+                                                            if (tokenPart.split('.').length !== 3) {
+                                                                fetchOpts.headers.delete('Authorization');
+                                                            }
                                                         }
-                                                    }
-                                                } else if (typeof fetchOpts.headers === 'object') {
-                                                    fetchOpts.headers = Object.assign({}, fetchOpts.headers);
-                                                    authVal = fetchOpts.headers['Authorization'] || fetchOpts.headers['authorization'] || '';
-                                                    if (authVal.startsWith('Bearer ')) {
-                                                        const tokenPart = authVal.slice(7).trim();
-                                                        if (tokenPart.split('.').length !== 3) {
-                                                            delete fetchOpts.headers['Authorization'];
-                                                            delete fetchOpts.headers['authorization'];
+                                                    } else if (typeof fetchOpts.headers === 'object') {
+                                                        fetchOpts.headers = Object.assign({}, fetchOpts.headers);
+                                                        authVal = fetchOpts.headers['Authorization'] || fetchOpts.headers['authorization'] || '';
+                                                        if (authVal.startsWith('Bearer ')) {
+                                                            const tokenPart = authVal.slice(7).trim();
+                                                            if (tokenPart.split('.').length !== 3) {
+                                                                delete fetchOpts.headers['Authorization'];
+                                                                delete fetchOpts.headers['authorization'];
+                                                            }
                                                         }
                                                     }
                                                 }
-                                            }
 
-                                            const resp = await window.fetch(targetUrl, fetchOpts);
-                                            clearTimeout(timeoutId);
+                                                const resp = await window.fetch(targetUrl, fetchOpts);
+                                                clearTimeout(timeoutId);
 
-                                            // Nếu trả về lỗi máy chủ sập hoặc quota Render (502, 503, 504, 402)
-                                            if (resp.status === 502 || resp.status === 503 || resp.status === 504 || resp.status === 402) {
-                                                const cloned = resp.clone();
-                                                const errText = await cloned.text().catch(() => '');
-                                                console.warn(`[Failover] Endpoint ${base} returned status ${resp.status}. Body: ${errText.slice(0, 150)}. Trying next candidate.`);
-                                                if (i === 0) markRenderFailed(base);
-                                                if (i + 1 < candidateBases.length) {
-                                                    overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, vui lòng chờ giây lát...');
+                                                // Nếu máy chủ lỗi hạ tầng / hết quota (502, 503, 504, 402) -> chuyển sang server kế tiếp
+                                                if (resp.status === 502 || resp.status === 503 || resp.status === 504 || resp.status === 402) {
+                                                    const cloned = resp.clone();
+                                                    const errText = await cloned.text().catch(() => '');
+                                                    console.warn(`[Failover] Round ${round + 1}/${MAX_FAILOVER_ROUNDS} - ${base} returned ${resp.status}. ${errText.slice(0, 120)}`);
+                                                    if (idx === activeDbIndex) {
+                                                        setActiveDbIndex(idx + 1, 'Switched active DB endpoint to');
+                                                    }
+                                                    if (hasNextAttempt) {
+                                                        const roundHint = round > 0 ? ` (vòng ${round + 1}/${MAX_FAILOVER_ROUNDS})` : '';
+                                                        overloadCtrl.show(overloadReqId, `Hệ thống đang tự động chuyển sang máy chủ dự phòng${roundHint}, vui lòng chờ giây lát...`);
+                                                    }
+                                                    continue;
                                                 }
-                                                lastResponse = resp;
-                                                continue;
-                                            }
 
-                                            // Thành công (hoặc lỗi client 4xx hợp lệ từ DB)
-                                            return resp;
-                                        } catch (fErr) {
-                                            if (options && options.signal && options.signal.aborted) {
-                                                throw fErr;
-                                            }
-                                            lastFetchErr = fErr;
-                                            console.warn(`[Failover] Connection to ${base} failed (${fErr.name || fErr.message}). Switching to next.`, fErr);
-                                            if (i === 0) markRenderFailed(base);
-                                            if (i + 1 < candidateBases.length) {
-                                                overloadCtrl.show(overloadReqId, 'Hệ thống đang tự động chuyển sang máy chủ dự phòng, vui lòng chờ giây lát...');
+                                                // Thành công -> khóa cố định & lưu server này vào localStorage (không quay lại server cũ)
+                                                setActiveDbIndex(idx, 'Locked working DB endpoint');
+                                                return resp;
+                                            } catch (fErr) {
+                                                if (options && options.signal && options.signal.aborted) {
+                                                    throw fErr;
+                                                }
+                                                console.warn(`[Failover] Round ${round + 1}/${MAX_FAILOVER_ROUNDS} - ${base} failed (${fErr.name || fErr.message}).`);
+                                                if (idx === activeDbIndex) {
+                                                    setActiveDbIndex(idx + 1, 'Switched active DB endpoint to');
+                                                }
+                                                if (hasNextAttempt) {
+                                                    const roundHint = round > 0 ? ` (vòng ${round + 1}/${MAX_FAILOVER_ROUNDS})` : '';
+                                                    overloadCtrl.show(overloadReqId, `Hệ thống đang tự động chuyển sang máy chủ dự phòng${roundHint}, vui lòng chờ giây lát...`);
+                                                }
                                             }
                                         }
                                     }
 
-                                    if (lastResponse) return lastResponse;
-                                    if (lastFetchErr) throw lastFetchErr;
+                                    // Hết đủ 3 vòng mà không có máy chủ nào phản hồi -> hiện màn hình mất kết nối hẳn, không thử lại nữa
+                                    triggerHardOfflineScreen();
+                                    throw new Error('Mất kết nối đến máy chủ VNBUSARCHIVE.');
                                 }
 
                                 // Đối với Auth hoặc các request khác, gọi qua endpoint mặc định (Middleware)
