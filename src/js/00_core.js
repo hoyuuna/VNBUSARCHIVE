@@ -6240,7 +6240,7 @@ window.app.beta.init();
     const _sentFingerprints = new Set();
     let _sentCount = 0;
 
-    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url/i;
+    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url|Blocked a frame with origin .* from accessing a cross-origin frame/i;
 
     function report(type, message, stack) {
         try {

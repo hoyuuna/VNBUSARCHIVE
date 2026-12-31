@@ -3401,9 +3401,24 @@ Object.assign(window.app, {
                             app.ui.showUploadProgress(); 
                             app.ui.updateUploadError(displayError);
 
-                            // 2. Logic kiểm tra và gửi API
-                            const localErrors = ["Trình duyệt của bạn không hỗ trợ", "Ảnh quá phức tạp", "Lỗi nén ảnh", "tải lại trang", "hết hạn", "quá lớn"];
-                            const shouldReport = !localErrors.some(eStr => displayError.toLowerCase().includes(eStr.toLowerCase()));
+                            // 2. Logic kiểm tra và gửi API (bỏ qua lỗi thiết bị & lỗi quy định/validation hợp lệ từ server)
+                            const skipAutoReportPatterns = [
+                                "trình duyệt của bạn không hỗ trợ",
+                                "ảnh quá phức tạp",
+                                "lỗi nén ảnh",
+                                "tải lại trang",
+                                "hết hạn",
+                                "quá lớn",
+                                "không thể đăng 2 ảnh",
+                                "hạn mức",
+                                "đạt giới hạn",
+                                "cần xác minh",
+                                "đang bảo trì",
+                                "đang bị cấm",
+                                "không hợp lệ",
+                                "trùng lặp"
+                            ];
+                            const shouldReport = !skipAutoReportPatterns.some(eStr => displayError.toLowerCase().includes(eStr));
                             
                             const reportStatusEl = document.getElementById('auto-report-status');
 
