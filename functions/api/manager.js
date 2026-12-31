@@ -494,6 +494,23 @@ export async function onRequest(context) {
                 .eq('id', ticketDbId);
             if (updErr) throw updErr;
 
+            // Tự động cấp quyền API Nâng cao (api_advanced) ngay khi Manager duyệt (Đã xử lý) yêu cầu topic 'api_advanced'
+            if (existingNd.topic === 'api_advanced' && existing.requester_id && nextStatus === 'approved') {
+                const { data: reqProf } = await supabaseAdmin
+                    .from('profiles')
+                    .select('subroles')
+                    .eq('id', existing.requester_id)
+                    .maybeSingle();
+                const curSubroles = Array.isArray(reqProf?.subroles) ? reqProf.subroles : [];
+                if (!curSubroles.includes('api_advanced')) {
+                    const { error: grantErr } = await supabaseAdmin
+                        .from('profiles')
+                        .update({ subroles: [...curSubroles, 'api_advanced'] })
+                        .eq('id', existing.requester_id);
+                    if (grantErr) console.error('[Manager grant api_advanced error]:', grantErr.message);
+                }
+            }
+
             await supabaseAdmin.from('admin_audit_logs').insert({
                 admin_id: user.id,
                 action_type: 'resolve_support_ticket',
