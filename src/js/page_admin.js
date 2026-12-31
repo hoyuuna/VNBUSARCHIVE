@@ -2997,9 +2997,12 @@ app.admin.fetchManagerData('denied');
                             ? `${Number(k.daily_used_today || 0).toLocaleString('vi-VN')} / Không giới hạn`
                             : `${Number(k.daily_used_today || 0).toLocaleString('vi-VN')} / ${Number(k.daily_limit || 1000).toLocaleString('vi-VN')}`;
 
-                        const toggleBtn = k.is_active
-                            ? `<button type="button" onclick="app.admin.managerRevokeApiKey('${safeId}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>`
-                            : `<button type="button" onclick="app.admin.managerRestoreApiKey('${safeId}')" ${k.owner_banned ? 'disabled' : ''} class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-card border border-border text-foreground hover:bg-accent">Khôi phục</button>`;
+                        const actionBtns = k.is_active
+                            ? `<div class="flex items-center gap-1">
+                                <button type="button" onclick="app.admin.managerEditApiKey('${safeId}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-card border border-border text-foreground hover:bg-accent">Chỉnh sửa</button>
+                                <button type="button" onclick="app.admin.managerRevokeApiKey('${safeId}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-red-600 text-white">Thu hồi</button>
+                            </div>`
+                            : '<span class="text-xs text-muted-foreground">Đã khóa vĩnh viễn</span>';
 
                         return `
                             <tr>
@@ -3016,12 +3019,7 @@ app.admin.fetchManagerData('denied');
                                     <div class="text-[11px] text-muted-foreground">${lastUsed}</div>
                                 </td>
                                 <td class="py-3 px-3.5 whitespace-nowrap">${statusBadge}</td>
-                                <td class="py-3 px-3.5 whitespace-nowrap w-px">
-                                    <div class="flex items-center gap-1">
-                                        <button type="button" onclick="app.admin.managerEditApiKey('${safeId}')" class="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-card border border-border text-foreground hover:bg-accent">Chỉnh sửa</button>
-                                        ${toggleBtn}
-                                    </div>
-                                </td>
+                                <td class="py-3 px-3.5 whitespace-nowrap w-px">${actionBtns}</td>
                             </tr>
                         `;
                     }).join('');
@@ -3048,7 +3046,7 @@ app.admin.fetchManagerData('denied');
                 managerRevokeApiKey: (keyId) => {
                     const item = (app.admin._apiKeysState.data || []).find(k => k.id === keyId);
                     const label = item ? `"${item.name}" (${item.username})` : keyId;
-                    app.ui.showAlert(`Thu hồi API Key ${label}? Toàn bộ yêu cầu dùng khóa này sẽ bị ngắt ngay lập tức.`, async () => {
+                    app.ui.showAlert(`Thu hồi vĩnh viễn API Key ${label}? Toàn bộ yêu cầu dùng khóa này sẽ bị ngắt ngay lập tức và không thể hoàn tác.`, async () => {
                         try {
                             const { data: { session } } = await window.sb.auth.getSession();
                             const res = await fetch('/api/manager', {
@@ -3058,32 +3056,12 @@ app.admin.fetchManagerData('denied');
                             });
                             const data = await res.json();
                             if (!res.ok || !data.success) throw new Error(data.error || 'Thu hồi thất bại.');
-                            app.toast.show('success', 'Đã thu hồi', 'API Key đã bị vô hiệu hóa.');
+                            app.toast.show('success', 'Đã thu hồi', 'API Key đã bị khóa vĩnh viễn.');
                             app.admin.fetchManagerApiKeys(true);
                         } catch (e) {
                             app.ui.showAlert('Lỗi: ' + e.message);
                         }
                     }, () => {}, { title: 'Thu hồi API Key', btnOkText: 'Thu hồi', isDestructive: true });
-                },
-                managerRestoreApiKey: (keyId) => {
-                    const item = (app.admin._apiKeysState.data || []).find(k => k.id === keyId);
-                    const label = item ? `"${item.name}" (${item.username})` : keyId;
-                    app.ui.showAlert(`Khôi phục API Key ${label} về trạng thái hoạt động?`, async () => {
-                        try {
-                            const { data: { session } } = await window.sb.auth.getSession();
-                            const res = await fetch('/api/manager', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token}` },
-                                body: JSON.stringify({ action: 'manage_api_key', keyId, subAction: 'restore' })
-                            });
-                            const data = await res.json();
-                            if (!res.ok || !data.success) throw new Error(data.error || 'Khôi phục thất bại.');
-                            app.toast.show('success', 'Đã khôi phục', 'API Key đã hoạt động trở lại.');
-                            app.admin.fetchManagerApiKeys(true);
-                        } catch (e) {
-                            app.ui.showAlert('Lỗi: ' + e.message);
-                        }
-                    }, () => {}, { title: 'Khôi phục API Key', btnOkText: 'Khôi phục' });
                 },
                 managerEditApiKey: (keyId) => {
                     const item = (app.admin._apiKeysState.data || []).find(k => k.id === keyId);

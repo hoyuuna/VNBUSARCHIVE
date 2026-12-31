@@ -368,7 +368,7 @@ export async function onRequest(context) {
             if (!keyId || !UUID_RE.test(keyId)) {
                 return jsonRes({ success: false, error: 'Mã API Key không hợp lệ.' }, 400);
             }
-            if (!['revoke', 'restore', 'update'].includes(subAction)) {
+            if (!['revoke', 'update'].includes(subAction)) {
                 return jsonRes({ success: false, error: 'Thao tác không hợp lệ.' }, 400);
             }
 
@@ -379,6 +379,9 @@ export async function onRequest(context) {
                 .maybeSingle();
             if (fetchErr || !keyRow) {
                 return jsonRes({ success: false, error: 'Không tìm thấy API Key.' }, 404);
+            }
+            if (!keyRow.is_active) {
+                return jsonRes({ success: false, error: 'API Key này đã bị thu hồi vĩnh viễn.' }, 409);
             }
 
             const { data: ownerProf } = await supabaseAdmin
@@ -394,28 +397,6 @@ export async function onRequest(context) {
                 const { error: uErr } = await supabaseAdmin
                     .from('api_keys')
                     .update({ is_active: false })
-                    .eq('id', keyId);
-                if (uErr) throw uErr;
-            } else if (subAction === 'restore') {
-                let banObj = ownerProf?.ban_status;
-                if (typeof banObj === 'string') {
-                    try { banObj = JSON.parse(banObj); } catch { banObj = null; }
-                }
-                if (banObj && (banObj.banned === true || banObj.banned === 'true')) {
-                    return jsonRes({ success: false, error: 'Không thể khôi phục khóa của tài khoản đang bị cấm.' }, 409);
-                }
-                const { data: otherActive } = await supabaseAdmin
-                    .from('api_keys')
-                    .select('id')
-                    .eq('user_id', keyRow.user_id)
-                    .eq('is_active', true)
-                    .neq('id', keyId);
-                if (otherActive && otherActive.length > 0) {
-                    return jsonRes({ success: false, error: 'Tài khoản này đang có một API Key hoạt động khác. Hãy thu hồi khóa đó trước.' }, 409);
-                }
-                const { error: uErr } = await supabaseAdmin
-                    .from('api_keys')
-                    .update({ is_active: true })
                     .eq('id', keyId);
                 if (uErr) throw uErr;
             } else if (subAction === 'update') {
