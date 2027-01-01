@@ -337,7 +337,11 @@ export async function onRequestPost(context) {
             const { error: vError } = await sbAdmin.from('vehicles')
                 .upsert(vehicleUpsertPayload, { onConflict: 'license_plate' });
             if (vError) {
-                throw new Error(`Vehicle upsert failed (${vError.code || 'DB'}): ${vError.message || JSON.stringify(vError)}`);
+                const vMsg = String(vError.message || '');
+                if (vMsg.includes('1015') || vMsg.toLowerCase().includes('rate limit')) {
+                    return jsonRes({ error: 'Hệ thống đang xử lý quá nhanh, vui lòng đợi vài giây rồi thử lại.' }, 429);
+                }
+                throw new Error(`Vehicle upsert failed (${vError.code || 'DB'}): ${vMsg || JSON.stringify(vError)}`);
             }
 
             const updatePayload = {

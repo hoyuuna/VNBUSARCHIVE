@@ -206,8 +206,26 @@ export function getBearerToken(request) {
     return t;
 }
 
+async function resilientInternalFetch(url, options) {
+    const delays = [600, 1400];
+    let resp = await fetch(url, options);
+    for (let i = 0; i < delays.length; i++) {
+        if (resp.status !== 429 && resp.status !== 502 && resp.status !== 503 && resp.status !== 504) {
+            return resp;
+        }
+        const retryAfter = parseInt(resp.headers.get('retry-after') || '', 10);
+        const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 && retryAfter <= 5
+            ? retryAfter * 1000
+            : delays[i];
+        await new Promise(r => setTimeout(r, waitMs));
+        resp = await fetch(url, options);
+    }
+    return resp;
+}
+
 export const INTERNAL_SB_OPTS = {
     global: {
+        fetch: resilientInternalFetch,
         headers: {
             Origin: 'https://www.vnbusarchive.io.vn',
             Referer: 'https://www.vnbusarchive.io.vn/'

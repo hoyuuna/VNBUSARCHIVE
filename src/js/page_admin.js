@@ -5068,7 +5068,7 @@ app.admin.fetchManagerData('denied');
 
                             if (totalAfterApprove < 10 || interiorAfterApprove > maxAllowed) {
                                 if (cardEl && parentEl) {
-                                    if (originalNextSibling && originalNextSibling !== cardEl) parentEl.insertBefore(cardEl, originalNextSibling);
+                                    if (originalNextSibling && originalNextSibling !== cardEl && originalNextSibling.parentNode === parentEl) parentEl.insertBefore(cardEl, originalNextSibling);
                                     else parentEl.appendChild(cardEl);
                                     cardEl.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = false);
                                     cardEl.style.opacity = '1';
@@ -5081,7 +5081,7 @@ app.admin.fetchManagerData('denied');
 
                         if (plateEl && modelEl && await app.utils.checkModelDuplicatePolicy(plate, model)) {
                             if (cardEl && parentEl) {
-                                if (originalNextSibling && originalNextSibling !== cardEl) parentEl.insertBefore(cardEl, originalNextSibling);
+                                if (originalNextSibling && originalNextSibling !== cardEl && originalNextSibling.parentNode === parentEl) parentEl.insertBefore(cardEl, originalNextSibling);
                                 else parentEl.appendChild(cardEl);
                                 cardEl.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = false);
                                 cardEl.style.opacity = '1';
@@ -5161,7 +5161,7 @@ app.admin.fetchManagerData('denied');
                     } catch (err) {
                         app.ui.showAlert("Lỗi: " + err.message);
                         if (cardEl && parentEl) {
-                            if (originalNextSibling && originalNextSibling !== cardEl) parentEl.insertBefore(cardEl, originalNextSibling);
+                            if (originalNextSibling && originalNextSibling !== cardEl && originalNextSibling.parentNode === parentEl) parentEl.insertBefore(cardEl, originalNextSibling);
                             else parentEl.appendChild(cardEl);
                             cardEl.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = false);
                             cardEl.style.opacity = '1';
@@ -5317,7 +5317,7 @@ app.admin.fetchManagerData('denied');
                             } catch (err) {
                                 app.ui.showAlert("Lỗi: " + err.message);
                                 if (cardEl && parentEl) {
-                                    if (originalNextSibling && originalNextSibling !== cardEl) parentEl.insertBefore(cardEl, originalNextSibling);
+                                    if (originalNextSibling && originalNextSibling !== cardEl && originalNextSibling.parentNode === parentEl) parentEl.insertBefore(cardEl, originalNextSibling);
                                     else parentEl.appendChild(cardEl);
                                     cardEl.querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = false);
                                     cardEl.style.opacity = '1';

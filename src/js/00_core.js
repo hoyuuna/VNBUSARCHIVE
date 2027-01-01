@@ -6247,7 +6247,7 @@ window.app.beta.init();
     const _sentFingerprints = new Set();
     let _sentCount = 0;
 
-    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url|Blocked a frame with origin .* from accessing a cross-origin frame|Error invoking postMessage: Java object is gone|_AutofillCallbackHandler|iabjs:\/\//i;
+    const NOISE_RE = /ResizeObserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\/|webkit-masked-url|Blocked a frame with origin .* from accessing a cross-origin frame|Error invoking postMessage: Java object is gone|_AutofillCallbackHandler|iabjs:\/\/|zaloJSV2/i;
 
     function report(type, message, stack) {
         try {
