@@ -907,11 +907,15 @@ export async function onRequest(context) {
                 }
             }
 
+            const appliedScopes = action === 'ban'
+                ? (rawScopes.length > 0 ? rawScopes : ['global'])
+                : (rawScopes.length > 0 ? rawScopes : ['all']);
+
             await supabaseAdmin.from('admin_audit_logs').insert({
                 admin_id: user.id,
                 action_type: action === 'ban' ? 'ban_user' : 'unban_user',
                 target_id: targetUserId,
-                details: JSON.stringify({ reason: cleanReason, scopes: targetScopes })
+                details: JSON.stringify({ reason: cleanReason, scopes: appliedScopes })
             });
 
             const scopeLabelMap = {
@@ -919,9 +923,10 @@ export async function onRequest(context) {
                 upload: 'Đăng ảnh',
                 api: 'API',
                 comment: 'Bình luận',
-                edit: 'Chỉnh sửa'
+                edit: 'Chỉnh sửa',
+                all: 'Tất cả phạm vi'
             };
-            const scopeSummary = targetScopes.map(s => scopeLabelMap[s] || s).join(', ');
+            const scopeSummary = appliedScopes.map(s => scopeLabelMap[s] || s).join(', ');
             let msg;
             if (action === 'ban') {
                 msg = isGlobalBanNow
@@ -936,7 +941,7 @@ export async function onRequest(context) {
             return jsonRes({
                 success: true,
                 message: msg,
-                ban_status: nextBanStatus
+                ban_status: banStatus
             }, 200);
         }
 
