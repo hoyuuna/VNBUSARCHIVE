@@ -4108,7 +4108,7 @@ app.admin.fetchManagerData('denied');
                             state.data = result.users || [];
                             state.total = result.total || 0;
                         }
-                        app.admin.renderManagerData(type);
+                        await app.admin.renderManagerData(type);
                     } catch (e) {
                         console.error("Lỗi fetch data manager:", e);
                         const contentEl = document.getElementById(`mgr-${type}-content`);
@@ -4145,10 +4145,12 @@ app.admin.fetchManagerData('denied');
                     const totalPages = Math.ceil(state.data.length / perPage) || 1;
                     const slice = state.data.slice((state.page - 1) * perPage, state.page * perPage);
                     const contentEl = document.getElementById('adm-comments-content');
+                    if (!contentEl) return;
                     const pagerElId = 'adm-comments-pager';
+                    const pagerEl = document.getElementById(pagerElId);
                     if (slice.length === 0) {
                         contentEl.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-muted-foreground text-sm">Không có bình luận nào trong hệ thống.</td></tr>';
-                        document.getElementById(pagerElId).innerHTML = '';
+                        if (pagerEl) pagerEl.innerHTML = '';
                         return;
                     }
                     contentEl.innerHTML = slice.map(c => `
@@ -4173,14 +4175,17 @@ app.admin.fetchManagerData('denied');
                     const totalPages = Math.ceil((state.total || 0) / perPage) || 1;
                     const slice = state.data || [];
                     const contentEl = document.getElementById(`mgr-${type}-content`);
+                    if (!contentEl) return;
                     const pagerElId = `mgr-${type}-pager`;
+                    const pagerEl = document.getElementById(pagerElId);
                     if (slice.length === 0) {
                         contentEl.innerHTML = `<p class="text-muted-foreground col-span-full py-4 text-sm px-4">Không tìm thấy dữ liệu.</p>`;
-                        document.getElementById(pagerElId).innerHTML = '';
+                        if (pagerEl) pagerEl.innerHTML = '';
                         return;
                     }
                     if (type === 'denied') {
                         await app.utils.resolveSandboxUrls(slice);
+                        if (!document.body.contains(contentEl)) return;
                         contentEl.innerHTML = slice.map(p => {
                             const proxyUrl = app.utils.getProxiedUrl(p.url, 'thumb.jpg', 'thumb');
                             const uploader = app.utils.cleanText(p.profiles?.username || 'Ẩn danh');
@@ -4267,13 +4272,16 @@ app.admin.fetchManagerData('denied');
                     }
                     if (totalPages > 1) {
                         const pEl = document.getElementById(pagerElId);
-                        pEl.className = 'col-span-full mt-4';
-                        app.utils.renderPagination(pagerElId, state.page, totalPages, (newPage) => {
-                            state.page = newPage;
-                            app.admin.fetchManagerData(type);
-                        });
+                        if (pEl) {
+                            pEl.className = 'col-span-full mt-4';
+                            app.utils.renderPagination(pagerElId, state.page, totalPages, (newPage) => {
+                                state.page = newPage;
+                                app.admin.fetchManagerData(type);
+                            });
+                        }
                     } else {
-                        document.getElementById(pagerElId).innerHTML = '';
+                        const pEl = document.getElementById(pagerElId);
+                        if (pEl) pEl.innerHTML = '';
                     }
                 },
                 toggleBanSection: (section) => {
