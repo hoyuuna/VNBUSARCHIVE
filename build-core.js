@@ -132,6 +132,30 @@ try {
             }
         });
         combinedCoreJs = `if(!window.__VNBA_CORE_LOADED__){window.__VNBA_CORE_LOADED__=true;(function(){\n${combinedCoreJs}\n})();}`;
+        // Content-hash brand media (/media/vnba.png, /media/icon.png) so CDN & browsers always get updated logos immediately
+        const mediaDir = path.join(publicDir, 'media');
+        const brandAssetMap = {};
+        ['vnba.png', 'icon.png'].forEach((fname) => {
+            const srcPath = path.join(mediaDir, fname);
+            if (!fs.existsSync(srcPath)) return;
+            const ext = path.extname(fname);
+            const base = path.basename(fname, ext);
+            const mHash = hashContent(fs.readFileSync(srcPath)).slice(0, 8);
+            const hashedName = `${base}.${mHash}${ext}`;
+            fs.copyFileSync(srcPath, path.join(mediaDir, hashedName));
+            pruneOldHashed(mediaDir, new RegExp(`^${base}\\.[0-9a-f]{8}\\${ext}$`), 3);
+            brandAssetMap[`/media/${fname}`] = `/media/${hashedName}`;
+        });
+        const rewriteBrandMedia = (str) => {
+            let out = str;
+            Object.entries(brandAssetMap).forEach(([orig, hashed]) => {
+                // Only rewrite relative app paths ("/media/..." or '/media/...'), leaving absolute og/schema URLs intact
+                out = out.replace(new RegExp(`(["'])${orig.replace('.', '\\.')}(["'])`, 'g'), `$1${hashed}$2`);
+            });
+            return out;
+        };
+
+        combinedCoreJs = rewriteBrandMedia(combinedCoreJs);
         combinedCoreJs = minifyJs(combinedCoreJs, 'core');
 
         // Build lazy chunks
@@ -189,6 +213,7 @@ try {
         finalHtml = finalHtml.replace(/TAILWIND_CSS_PATH_PLACEHOLDER/g, tailwindCssPath);
         finalHtml = finalHtml.replace(/BUILD_VERSION_PLACEHOLDER/g, String(cacheBust));
         finalHtml = finalHtml.replace(/BUILD_HASH_PLACEHOLDER/g, releaseHash);
+        finalHtml = rewriteBrandMedia(finalHtml);
 
         fs.writeFileSync(path.join(publicDir, 'index.html'), finalHtml);
         console.log('Tạo thành công public/index.html (Dạng trang web tiêu chuẩn)');
