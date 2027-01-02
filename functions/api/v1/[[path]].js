@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import {
     getClientIp,
-    isBannedProfile,
+    isBannedForScope,
     parsePositiveSafeInt,
     INTERNAL_SB_OPTS
 } from '../../../src/api-security.js';
@@ -193,7 +193,7 @@ export async function onRequest(context) {
             console.error('[api/v1 owner lookup error]:', ownerErr.message);
             return apiJson({ error: 'Authentication service error.' }, 503, { 'Cache-Control': 'no-store' });
         }
-        if (!owner || isBannedProfile(owner)) {
+        if (!owner || isBannedForScope(owner, 'api')) {
             if (context.waitUntil) {
                 context.waitUntil(
                     sbAdmin
@@ -205,7 +205,7 @@ export async function onRequest(context) {
                         .catch(() => {})
                 );
             }
-            return apiJson({ error: 'API key owner account is suspended.' }, 403, { 'Cache-Control': 'no-store' });
+            return apiJson({ error: 'API access for this account is suspended.' }, 403, { 'Cache-Control': 'no-store' });
         }
 
         const ownerSubroles = Array.isArray(owner.subroles) ? owner.subroles : [];

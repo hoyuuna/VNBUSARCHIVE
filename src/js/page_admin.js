@@ -4198,27 +4198,50 @@ app.admin.fetchManagerData('denied');
                             </div>`;
                         }).join('');
                     } else if (type === 'bans') {
+                        const scopeLabels = {
+                            global: 'Toàn hệ thống',
+                            upload: 'Đăng ảnh',
+                            api: 'API',
+                            comment: 'Bình luận',
+                            edit: 'Chỉnh sửa'
+                        };
                         contentEl.innerHTML = slice.map(u => {
-                            let banInfo = { banned: false, reason: '' };
-                            try { banInfo = typeof u.ban_status === 'string' ? JSON.parse(u.ban_status) : (u.ban_status || banInfo); } catch(e){}
+                            const banInfo = app.utils.parseBanStatus(u.ban_status);
+                            const scopeKeys = Object.keys(banInfo.scopes || {}).filter(k => Boolean(banInfo.scopes[k]));
+                            const hasAnyBan = banInfo.banned || scopeKeys.length > 0;
                             const threeMonthsAgo = new Date();
                             threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
                             const lastSignIn = new Date(u.last_sign_in_at);
                             const isWarning = lastSignIn < threeMonthsAgo;
                             let statusBadge = '';
-                            if (banInfo.banned) {
-                                statusBadge = `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-xs font-bold inline-block"><i class="fa-solid fa-ban"></i> Bị cấm</span>
-                                               <div class="text-[10px] text-red-600 mt-1 max-w-[150px] truncate" title="${app.utils.cleanText(banInfo.reason || '')}">${app.utils.cleanText(banInfo.reason || '')}</div>`;
+                            if (hasAnyBan) {
+                                const badges = [];
+                                if (banInfo.banned) {
+                                    badges.push(`<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-[11px] font-bold inline-block" title="${app.utils.cleanText(banInfo.reason || '')}"><i class="fa-solid fa-ban"></i> Cấm toàn hệ thống</span>`);
+                                }
+                                scopeKeys.forEach(k => {
+                                    const entry = banInfo.scopes[k];
+                                    const r = (entry && typeof entry === 'object' ? entry.reason : (typeof entry === 'string' ? entry : '')) || '';
+                                    badges.push(`<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[11px] font-bold inline-block" title="${app.utils.cleanText(r)}"><i class="fa-solid fa-shield-halved"></i> Cấm ${scopeLabels[k] || k}</span>`);
+                                });
+                                const firstReason = banInfo.banned
+                                    ? (banInfo.reason || '')
+                                    : ((banInfo.scopes[scopeKeys[0]] && typeof banInfo.scopes[scopeKeys[0]] === 'object') ? (banInfo.scopes[scopeKeys[0]].reason || '') : '');
+                                statusBadge = `<div class="flex flex-wrap gap-1">${badges.join('')}</div>`
+                                    + (firstReason ? `<div class="text-[10px] text-red-600 mt-1 max-w-[180px] truncate" title="${app.utils.cleanText(firstReason)}">${app.utils.cleanText(firstReason)}</div>` : '');
                             } else if (isWarning) {
                                 statusBadge = `<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs font-bold inline-block" title="Offline quá 3 tháng"><i class="fa-solid fa-triangle-exclamation"></i> Cần lưu ý</span>`;
                             } else {
                                 statusBadge = `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs font-bold inline-block"><i class="fa-solid fa-circle-check"></i> Hoạt động</span>`;
                             }
                             const subroleBtn = `<button onclick="app.admin.managerEditSubrole('${u.id}')" class="px-3 py-1.5 bg-black text-white rounded-md text-xs font-bold shadow-sm transition mr-1"><i class="fa-solid fa-tags"></i> Subroles</button>`;
-                            const actionBtn = banInfo.banned
-                                ? `<button onclick="app.admin.managerUnbanUser('${u.id}')" class="px-3 py-1.5 bg-card border border-border rounded-md text-xs hover:bg-accent text-foreground font-bold shadow-sm transition">Gỡ cấm</button>`
-                                : `<button onclick="app.admin.managerBanUser('${u.id}')" class="px-3 py-1.5 bg-red-600 text-white rounded-md text-xs hover:bg-red-700 font-bold shadow-sm transition">Cấm</button>`;
-                            const delBtn = `<button onclick="app.admin.managerDeleteUser('${u.id}')" class="px-3 py-1.5 bg-secondary text-foreground rounded-md text-xs hover:bg-gray-300 font-bold shadow-sm transition ml-1"><i class="fa-solid fa-trash-can"></i> Xóa</button>`;
+                            const banBtn = !banInfo.banned
+                                ? `<button onclick="app.admin.managerBanUser('${u.id}')" class="px-3 py-1.5 bg-red-600 text-white rounded-md text-xs hover:bg-red-700 font-bold shadow-sm transition mr-1">Cấm</button>`
+                                : '';
+                            const unbanBtn = hasAnyBan
+                                ? `<button onclick="app.admin.managerUnbanUser('${u.id}')" class="px-3 py-1.5 bg-card border border-border rounded-md text-xs hover:bg-accent text-foreground font-bold shadow-sm transition mr-1">Gỡ cấm</button>`
+                                : '';
+                            const delBtn = `<button onclick="app.admin.managerDeleteUser('${u.id}')" class="px-3 py-1.5 bg-secondary text-foreground rounded-md text-xs hover:bg-gray-300 font-bold shadow-sm transition"><i class="fa-solid fa-trash-can"></i> Xóa</button>`;
                             return `<tr class="hover:bg-accent transition border-b border-border">
                                 <td class="p-3">
                                     <div class="font-bold text-foreground text-[12px]">${app.utils.cleanText(u.username || 'Unknown')}</div>
@@ -4233,7 +4256,7 @@ app.admin.fetchManagerData('denied');
                                     <div class="text-[11px] text-foreground mt-1" title="Đăng nhập lần cuối lúc ${new Date(u.last_sign_in_at).toLocaleString('vi-VN')}"><i class="fa-solid fa-right-to-bracket text-muted-foreground w-4"></i> ${new Date(u.last_sign_in_at).toLocaleDateString('vi-VN')}</div>
                                 </td>
                                 <td class="p-3">${statusBadge}</td>
-                                <td class="p-3 text-right align-middle whitespace-nowrap">${subroleBtn}${actionBtn}${delBtn}</td>
+                                <td class="p-3 text-right align-middle whitespace-nowrap">${subroleBtn}${banBtn}${unbanBtn}${delBtn}</td>
                             </tr>`;
                         }).join('');
                     } else {
@@ -4271,12 +4294,31 @@ app.admin.fetchManagerData('denied');
                         btnQuick.className = "w-full bg-card text-foreground p-3 text-center font-bold text-sm rounded-lg shadow-sm transition border border-border hover:bg-accent hover:text-foreground";
                     }
                 },
+                onBanScopeToggle: (cb) => {
+                    if (!cb) return;
+                    const allScopeCbs = Array.from(document.querySelectorAll('.ban-scope-cb'));
+                    if (cb.value === 'global' && cb.checked) {
+                        allScopeCbs.forEach(el => { if (el.value !== 'global') el.checked = false; });
+                    } else if (cb.value !== 'global' && cb.checked) {
+                        allScopeCbs.forEach(el => { if (el.value === 'global') el.checked = false; });
+                    }
+                },
                 managerBanUser: (userId) => {
                     if (app.role !== 'manager') return app.ui.showAlert("Chỉ Quản lý mới có quyền này.");
                     document.getElementById('ban-target-id').value = userId;
                     app.admin.toggleBanSection('quick');
                     document.querySelectorAll('.ban-quick-cb').forEach(cb => cb.checked = false);
                     document.getElementById('ban-custom-input').value = '';
+                    const user = app.admin.manager.bans.data.find(u => u.id === userId);
+                    const banInfo = app.utils.parseBanStatus(user && user.ban_status);
+                    const existingScopes = Object.keys(banInfo.scopes || {}).filter(k => Boolean(banInfo.scopes[k]));
+                    document.querySelectorAll('.ban-scope-cb').forEach(cb => {
+                        if (existingScopes.length > 0 && !banInfo.banned) {
+                            cb.checked = false;
+                        } else {
+                            cb.checked = (cb.value === 'global');
+                        }
+                    });
                     const modal = document.getElementById('ban-prompt-modal');
                     modal.classList.remove('hidden');
                     setTimeout(() => {
@@ -4293,6 +4335,8 @@ app.admin.fetchManagerData('denied');
                 submitBanUser: async () => {
                     if (app.role !== 'manager') return app.ui.showAlert("Chỉ Quản lý mới có quyền này.");
                     const userId = document.getElementById('ban-target-id').value;
+                    const scopes = Array.from(document.querySelectorAll('.ban-scope-cb:checked')).map(cb => cb.value);
+                    if (scopes.length === 0) return app.ui.showAlert("Vui lòng chọn ít nhất 1 phạm vi cấm!");
                     let reason = '';
                     if (app.admin.activeBanSection === 'custom') {
                         reason = document.getElementById('ban-custom-input').value.trim();
@@ -4308,12 +4352,13 @@ app.admin.fetchManagerData('denied');
                         const response = await fetch('/api/manager', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
-                            body: JSON.stringify({ action: 'ban', targetUserId: userId, reason: reason })
+                            body: JSON.stringify({ action: 'ban', targetUserId: userId, reason: reason, scopes: scopes })
                         });
                         const data = await response.json();
                         if (data.success) {
                             app.admin.closeBanModal();
                             app.admin.fetchManagerData('bans');
+                            if (data.message) app.toast.show('success', 'Thành công', data.message);
                         } else throw new Error(data.error);
                     } catch (e) { 
                         app.ui.showAlert("Lỗi: " + e.message); 
@@ -4324,13 +4369,27 @@ app.admin.fetchManagerData('denied');
                 },
                 managerUnbanUser: async (userId) => {
                     if (app.role !== 'manager') return app.ui.showAlert("Chỉ Quản lý mới có quyền này.");
-                    app.ui.showAlert("Bạn có chắc muốn gỡ cấm tài khoản này không?", async () => {
+                    const scopeLabels = {
+                        global: 'Toàn hệ thống (Global)',
+                        upload: 'Đăng ảnh (Upload)',
+                        api: 'Sử dụng API',
+                        comment: 'Bình luận',
+                        edit: 'Đề xuất chỉnh sửa'
+                    };
+                    const user = app.admin.manager.bans.data.find(u => u.id === userId);
+                    const banInfo = app.utils.parseBanStatus(user && user.ban_status);
+                    const activeScopes = [];
+                    if (banInfo.banned) activeScopes.push('global');
+                    Object.keys(banInfo.scopes || {}).forEach(k => {
+                        if (banInfo.scopes[k]) activeScopes.push(k);
+                    });
+                    const doUnban = async (scopesToRemove) => {
                         try {
                             const { data: { session } } = await window.sb.auth.getSession();
                             const response = await fetch('/api/manager', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
-                                body: JSON.stringify({ action: 'unban', targetUserId: userId })
+                                body: JSON.stringify({ action: 'unban', targetUserId: userId, scopes: scopesToRemove })
                             });
                             const data = await response.json();
                             if (data.success) {
@@ -4338,9 +4397,38 @@ app.admin.fetchManagerData('denied');
                                 app.admin.fetchManagerData('bans');
                             } else throw new Error(data.error);
                         } catch (e) { app.ui.showAlert("Lỗi: " + e.message, null, null, { title: "Lỗi" }); }
+                    };
+
+                    if (activeScopes.length <= 1) {
+                        const targetScope = activeScopes[0] || 'global';
+                        const label = scopeLabels[targetScope] || targetScope;
+                        app.ui.showAlert(`Bạn có chắc muốn gỡ lệnh cấm <b>${label}</b> cho tài khoản này không?`, () => doUnban([targetScope]), () => {}, {
+                            title: "Xác nhận gỡ cấm",
+                            btnOkText: "Gỡ cấm",
+                            btnCancelText: "Hủy bỏ"
+                        });
+                        return;
+                    }
+
+                    const scopeHtml = `
+                        <div class="text-left space-y-2.5 mt-2">
+                            <p class="text-xs text-muted-foreground mb-2">Chọn các phạm vi muốn gỡ cấm:</p>
+                            ${activeScopes.map(s => `
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" value="${s}" class="unban-scope-cb custom-cb-input sr-only" checked>
+                                    <div class="custom-cb-box shrink-0"><i class="fa-solid fa-check"></i></div>
+                                    <span class="text-sm font-medium text-foreground">${scopeLabels[s] || s}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    `;
+                    app.ui.showAlert(scopeHtml, () => {
+                        const chosen = Array.from(document.querySelectorAll('.unban-scope-cb:checked')).map(cb => cb.value);
+                        if (chosen.length === 0) return app.ui.showAlert("Vui lòng chọn ít nhất 1 phạm vi để gỡ cấm!");
+                        return doUnban(chosen);
                     }, () => {}, {
-                        title: "Xác nhận gỡ cấm",
-                        btnOkText: "Gỡ cấm",
+                        title: "Chọn phạm vi gỡ cấm",
+                        btnOkText: "Gỡ cấm đã chọn",
                         btnCancelText: "Hủy bỏ"
                     });
                 },

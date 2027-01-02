@@ -62,13 +62,38 @@ export function isValidIp(ip) {
     return /^[0-9a-f:]+$/i.test(ip) && ip.includes(':');
 }
 
-export function isBannedProfile(profile) {
-    if (!profile || !profile.ban_status) return false;
+export function parseBanStatus(profile) {
+    if (!profile || !profile.ban_status) return { banned: false, reason: '', scopes: {} };
     let b = profile.ban_status;
     if (typeof b === 'string') {
-        try { b = JSON.parse(b); } catch { return false; }
+        try { b = JSON.parse(b); } catch { return { banned: false, reason: '', scopes: {} }; }
     }
-    return Boolean(b && (b.banned === true || b.banned === 'true'));
+    if (!b || typeof b !== 'object') return { banned: false, reason: '', scopes: {} };
+    const scopes = (b.scopes && typeof b.scopes === 'object' && !Array.isArray(b.scopes)) ? b.scopes : {};
+    return {
+        banned: Boolean(b.banned === true || b.banned === 'true'),
+        reason: typeof b.reason === 'string' ? b.reason : '',
+        scopes
+    };
+}
+
+export function isBannedProfile(profile) {
+    return parseBanStatus(profile).banned;
+}
+
+export function getBanScope(profile, scope) {
+    const st = parseBanStatus(profile);
+    if (st.banned) return { scope: 'global', reason: st.reason || 'Tài khoản của bạn đã bị cấm.' };
+    if (scope && st.scopes && st.scopes[scope]) {
+        const entry = st.scopes[scope];
+        const reason = (typeof entry === 'object' && entry !== null) ? (entry.reason || '') : (typeof entry === 'string' ? entry : '');
+        return { scope, reason: reason || 'Tài khoản của bạn bị hạn chế tính năng này.' };
+    }
+    return null;
+}
+
+export function isBannedForScope(profile, scope) {
+    return Boolean(getBanScope(profile, scope));
 }
 
 export function parsePositiveSafeInt(raw) {

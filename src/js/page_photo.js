@@ -143,6 +143,10 @@ Object.assign(window.app, {
                             { countdown: true, btnOkText: "Xóa ảnh", btnCancelText: "Hủy bỏ", title: "Xác nhận xóa" }
                         );
                     } else {
+                        const editBanReason = app.utils.getBanReason && app.utils.getBanReason('edit');
+                        if (editBanReason) {
+                            return app.ui.showAlert(`Tài khoản của bạn đang bị cấm gửi đề xuất chỉnh sửa/xóa.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(editBanReason)}`, null, null, { title: "Quyền chỉnh sửa bị hạn chế" });
+                        }
                         try {
                             const { count, error: checkErr } = await window.sb.from('edit_requests')
                                 .select('*', { count: 'exact', head: true })
@@ -823,6 +827,10 @@ Object.assign(window.app, {
                     if (/https?:\/\/|www\.|\.com|\.vn|\.io|\.net|\.org/i.test(content)) {
                         return app.ui.showAlert('Bình luận chứa liên kết không được phép. Vui lòng xóa link và thử lại.');
                     }
+                    const commentBanReason = app.utils.getBanReason && app.utils.getBanReason('comment');
+                    if (commentBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm bình luận.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(commentBanReason)}`, null, null, { title: "Quyền bình luận bị hạn chế" });
+                    }
                     const now = Date.now();
                     if (now - app.comments.lastPostTime < 30000) {
                         return app.ui.showAlert('<b>Rate Limit:</b> Vui lòng đợi 30 giây giữa mỗi lần bình luận.');
@@ -1120,6 +1128,10 @@ Object.assign(window.app, {
                     const input = document.getElementById('comment-input');
                     const content = input?.value.trim();
                     if (!content || !app.currentPhoto) return;
+                    const commentBanReason = app.utils.getBanReason && app.utils.getBanReason('comment');
+                    if (commentBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm bình luận.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(commentBanReason)}`, null, null, { title: "Quyền bình luận bị hạn chế" });
+                    }
                     if (app.currentPhoto.status.startsWith('pending') || app.currentPhoto.status === 'denied') {
                         return app.ui.showAlert("Hành vi bị từ chối. Không thể bình luận trên ảnh chưa được duyệt!");
                     }
@@ -1346,6 +1358,10 @@ Object.assign(window.app, {
                 submitInline: async (e) => {
                     e.preventDefault();
                     if (!app.user) return;
+                    const editBanReason = app.utils.getBanReason && app.utils.getBanReason('edit');
+                    if (editBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm gửi đề xuất chỉnh sửa.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(editBanReason)}`, null, null, { title: "Quyền chỉnh sửa bị hạn chế" });
+                    }
                     const btn = document.getElementById('btn-save-inline');
                     const originalText = btn.innerText;
                     btn.innerText = "Đang xử lý..."; btn.disabled = true;

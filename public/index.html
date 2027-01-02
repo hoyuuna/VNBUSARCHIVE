@@ -12,8 +12,8 @@
 <head>
     <script>
         window.app = window.app || {};
-        window.__VNBA_BUILD_HASH__ = '90dc47feed80';
-        window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.7c8b2bdf014d.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.60c4c14af65d.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
+        window.__VNBA_BUILD_HASH__ = 'e1a70a9024ab';
+        window.__VNBA_CHUNKS__ = {"admin":"/chunks/admin.7f273dd66c91.js","map":"/chunks/map.4f62a0af73b1.js","exhibition":"/chunks/exhibition.06c1ccfde77a.js","route_recap":"/chunks/route_recap.3417a29f67a7.js","poster_studio":"/chunks/poster_studio.60c4c14af65d.js","hbds_map":"/chunks/hbds_map.c8f9536fbac0.js"};
         window.__VNBA_THEME_CSS__ = {"light":"/css/light.ec4366e32981.css","dark":"/css/dark.514c4b709c8d.css"};
         (function () {
             try {
@@ -2023,7 +2023,7 @@ html.theme-dark .ct-icon {
             var theme = (stored === 'dark' || stored === 'light')
                 ? stored
                 : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798868129895');
+            var themeHref = (window.__VNBA_THEME_CSS__ && window.__VNBA_THEME_CSS__[theme]) || ('/css/' + theme + '.css?v=1798888861455');
             document.write('<link rel="stylesheet" href="' + themeHref + '" id="theme-css">');
             document.documentElement.classList.add('theme-' + theme);
             document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#ffffff';
@@ -3211,12 +3211,58 @@ html.theme-dark .ct-icon {
 
         <div id="ban-prompt-modal" class="hidden fixed inset-0 z-[5000] flex items-center justify-center p-4 backdrop-blur-md">
             <div id="ban-prompt-content" class="bg-card rounded-xl shadow-2xl max-w-lg w-full border border-border overflow-hidden transform transition-[transform,opacity] opacity-0 scale-95 flex flex-col max-h-[90vh]">
-                <div class="p-5 shrink-0 bg-card rounded-t-xl">
+                <div class="p-5 shrink-0 bg-card rounded-t-xl border-b border-border">
                     <h3 id="ban-prompt-title" class="text-lg font-bold text-red-600 mb-1"><i class="fa-solid fa-ban mr-2"></i>Cấm Tài Khoản</h3>
-                    <p class="text-xs text-muted-foreground">Vui lòng chọn 1 trong 2 phương thức nhập lí do dưới đây.</p>
+                    <p class="text-xs text-muted-foreground">Chọn phạm vi áp dụng lệnh cấm và lý do tương ứng bên dưới.</p>
                 </div>
                 <div class="p-5 overflow-y-auto space-y-5">
                     <input type="hidden" id="ban-target-id">
+
+                    <div class="p-3.5 bg-muted/40 border border-border rounded-lg space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Phạm vi cấm</div>
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="global" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only" checked>
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-red-600">Toàn hệ thống (Global)</div>
+                                    <div class="text-[11px] text-muted-foreground">Khóa đăng nhập, ẩn hồ sơ và ảnh, cấm IP, gỡ vai trò Discord và thu hồi API Key.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="upload" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Đăng ảnh (Upload)</div>
+                                    <div class="text-[11px] text-muted-foreground">Chặn tải ảnh phương tiện mới lên hệ thống.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="api" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Sử dụng API</div>
+                                    <div class="text-[11px] text-muted-foreground">Thu hồi toàn bộ API Key hiện có, gỡ quyền API nâng cao và chặn tạo mới.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="comment" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Bình luận</div>
+                                    <div class="text-[11px] text-muted-foreground">Chặn gửi bình luận và trả lời trên toàn trang.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="edit" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Đề xuất chỉnh sửa</div>
+                                    <div class="text-[11px] text-muted-foreground">Chặn gửi yêu cầu sửa/xóa ảnh, cập nhật lịch sử và hồ sơ xe.</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
 
                     <div>
                         <button type="button" id="btn-ban-quick" onclick="app.admin.toggleBanSection('quick')"
@@ -9749,7 +9795,7 @@ html.theme-dark .ct-icon {
 
     <!-- KHAY CHỨA TOAST Z-INDEX CAO NHẤT -->
     <div id="toast-container" class="fixed left-0 w-full flex flex-col items-center gap-2 pointer-events-none z-[99999]" style="z-index: 99999 !important;"></div>
-<script defer src="/app.d70453f41805.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
+<script defer src="/app.a2d978ee34ac.js" onerror="if(!window.__app_fallback_loaded){window.__app_fallback_loaded=true;var s=document.createElement('script');s.src='/app.js?v=' + Date.now();document.head.appendChild(s);}"></script>
 </body>
 </html>
 

@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
     validateOriginAndReferer,
     getBearerToken,
-    isBannedProfile,
+    getBanScope,
     UUID_RE,
     jsonRes,
     INTERNAL_SB_OPTS
@@ -91,8 +91,13 @@ export async function onRequest(context) {
             .eq('id', user.id)
             .maybeSingle();
 
-        if (isBannedProfile(profile)) {
-            return jsonRes({ error: 'Tài khoản của bạn đang bị cấm.' }, 403);
+        const apiBan = getBanScope(profile, 'api');
+        if (apiBan) {
+            return jsonRes({
+                error: apiBan.scope === 'global'
+                    ? 'Tài khoản của bạn đang bị cấm.'
+                    : `Tài khoản của bạn bị cấm sử dụng API. Lý do: ${apiBan.reason}`
+            }, 403);
         }
 
         const { data: mtRows } = await sbAdmin

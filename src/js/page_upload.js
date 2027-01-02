@@ -2854,6 +2854,10 @@ Object.assign(window.app, {
                 submit: async (e) => {
                     e.preventDefault();
                     if (!app.user) return app.auth.check();
+                    const uploadBanReason = app.utils.getBanReason && app.utils.getBanReason('upload');
+                    if (uploadBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm đăng ảnh.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(uploadBanReason)}`, null, null, { title: "Quyền đăng ảnh bị hạn chế" });
+                    }
                     if (app.username && app.utils.isValidUsername && !app.utils.isValidUsername(app.username)) {
                         return app.ui.showAlert("Tên hiển thị của bạn không hợp lệ. Vui lòng đổi tên ở mục Tài khoản trước khi đăng ảnh!", () => {
                             if (app.settings && app.settings.open) app.settings.open('profile');

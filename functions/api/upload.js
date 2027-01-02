@@ -5,6 +5,7 @@ import {
     getBearerToken,
     getClientIp,
     isBannedProfile,
+    getBanScope,
     hasValidImageMagic,
     extractCdnFileName,
     verifyTurnstileToken,
@@ -75,6 +76,14 @@ export async function onRequest(context) {
         const formData = await request.formData();
         const isAvatar = formData.get('isAvatar') === 'true';
         const captchaToken = formData.get('captchaToken');
+
+        if (!isAvatar) {
+            const uploadBan = getBanScope(profile, 'upload');
+            if (uploadBan) {
+                const reasonSuffix = uploadBan.reason ? ` Lý do: ${uploadBan.reason}` : '';
+                return jsonRes({ success: false, error: `Tài khoản của bạn đang bị cấm đăng ảnh.${reasonSuffix}` }, 403);
+            }
+        }
 
         // Verify Turnstile CAPTCHA if secret configured & token provided (mandatory for avatars)
         const hasCaptchaSecret = Boolean(env.CAPTCHA_SECRET || env.TURNSTILE_SECRET_KEY);

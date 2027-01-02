@@ -756,7 +756,7 @@ export async function onRequest(context) {
 
         const { data: targetProfile } = await supabaseAdmin
             .from('profiles')
-            .select('role, known_ips, discord_custom_role_id')
+            .select('role, known_ips, discord_custom_role_id, ban_status, subroles')
             .eq('id', targetUserId)
             .maybeSingle();
 
@@ -776,13 +776,69 @@ export async function onRequest(context) {
             if (targetUserId === user.id) {
                 return jsonRes({ success: false, error: 'Không thể tự cấm/gỡ cấm chính mình.' }, 400);
             }
+            const ALLOWED_BAN_SCOPES = new Set(['global', 'upload', 'api', 'comment', 'edit']);
+            const rawScopes = Array.isArray(body.scopes)
+                ? [...new Set(body.scopes.map(s => String(s || '').trim().toLowerCase()).filter(s => ALLOWED_BAN_SCOPES.has(s)))]
+                : [];
             const cleanReason = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
-            const banStatus = action === 'ban'
-                ? { banned: true, reason: cleanReason || 'Không có lý do' }
-                : { banned: false, reason: '' };
+
+            let prevBan = targetProfile.ban_status;
+            if (typeof prevBan === 'string') {
+                try { prevBan = JSON.parse(prevBan); } catch { prevBan = null; }
+            }
+            const prevGlobal = Boolean(prevBan && (prevBan.banned === true || prevBan.banned === 'true'));
+            const prevReason = (prevBan && typeof prevBan.reason === 'string') ? prevBan.reason : '';
+            const nextScopes = (prevBan && prevBan.scopes && typeof prevBan.scopes === 'object' && !Array.isArray(prevBan.scopes))
+                ? { ...prevBan.scopes }
+                : {};
+
+            let nextGlobal = prevGlobal;
+            let nextReason = prevReason;
+            let isGlobalBanNow = false;
+            let isApiBanNow = false;
+            let isGlobalUnbanNow = false;
+
+            if (action === 'ban') {
+                const effectiveScopes = rawScopes.length > 0 ? rawScopes : ['global'];
+                const finalReason = cleanReason || 'Không có lý do';
+                if (effectiveScopes.includes('global')) {
+                    nextGlobal = true;
+                    nextReason = finalReason;
+                    isGlobalBanNow = true;
+                    isApiBanNow = true;
+                }
+                for (const sc of effectiveScopes) {
+                    if (sc === 'global') continue;
+                    nextScopes[sc] = { reason: finalReason, at: new Date().toISOString() };
+                    if (sc === 'api') isApiBanNow = true;
+                }
+            } else {
+                // unban: if scopes omitted or includes 'all', clear EVERYTHING (global + all scoped bans)
+                const unbanAll = rawScopes.length === 0 || (Array.isArray(body.scopes) && body.scopes.includes('all'));
+                if (unbanAll) {
+                    if (prevGlobal) isGlobalUnbanNow = true;
+                    nextGlobal = false;
+                    nextReason = '';
+                    for (const k of Object.keys(nextScopes)) delete nextScopes[k];
+                } else {
+                    for (const sc of rawScopes) {
+                        if (sc === 'global') {
+                            if (prevGlobal) isGlobalUnbanNow = true;
+                            nextGlobal = false;
+                            nextReason = '';
+                        } else {
+                            delete nextScopes[sc];
+                        }
+                    }
+                }
+            }
+
+            const banStatus = Object.keys(nextScopes).length > 0
+                ? { banned: nextGlobal, reason: nextReason, scopes: nextScopes }
+                : { banned: nextGlobal, reason: nextReason };
 
             const updateData = { ban_status: banStatus };
-            if (action === 'ban') {
+            if (isGlobalBanNow) {
                 updateData.subroles = [];
                 try {
                     const { data: identities } = await supabaseAdmin.rpc('rpc_get_user_identities', { p_user_id: targetUserId });
@@ -813,12 +869,14 @@ export async function onRequest(context) {
                 } catch (e) {
                     console.error('Error removing Discord roles on ban:', e.message);
                 }
+            } else if (isApiBanNow && Array.isArray(targetProfile.subroles) && targetProfile.subroles.includes('api_advanced')) {
+                updateData.subroles = targetProfile.subroles.filter(r => r !== 'api_advanced');
             }
 
             const { error: banError } = await supabaseAdmin.from('profiles').update(updateData).eq('id', targetUserId);
             if (banError) throw banError;
 
-            if (action === 'ban') {
+            if (isGlobalBanNow || isApiBanNow) {
                 // Immediately revoke all active Public API keys owned by the banned account
                 try {
                     await supabaseAdmin
@@ -833,14 +891,14 @@ export async function onRequest(context) {
 
             const validIps = (Array.isArray(targetProfile.known_ips) ? targetProfile.known_ips : []).filter(isValidIp);
             if (validIps.length > 0) {
-                if (action === 'ban') {
+                if (isGlobalBanNow) {
                     const banReason = `Tài khoản ID ${targetUserId} bị cấm: ${cleanReason}`.slice(0, 200);
                     await supabaseAdmin.from('banned_ips').upsert(
                         validIps.map(ip => ({ ip, reason: banReason })),
                         { onConflict: 'ip' }
                     );
                     await Promise.allSettled(validIps.map(ip => cfBanIp(ip, banReason, env)));
-                } else {
+                } else if (isGlobalUnbanNow) {
                     // Only remove IPs tagged to this exact userId (avoids unbanning shared CGNAT IPs of other banned users)
                     await supabaseAdmin.from('banned_ips').delete().like('reason', `Tài khoản ID ${targetUserId} bị cấm:%`);
                     const { data: stillBanned } = await supabaseAdmin.from('banned_ips').select('ip').in('ip', validIps);
@@ -853,14 +911,32 @@ export async function onRequest(context) {
                 admin_id: user.id,
                 action_type: action === 'ban' ? 'ban_user' : 'unban_user',
                 target_id: targetUserId,
-                details: JSON.stringify({ reason: cleanReason })
+                details: JSON.stringify({ reason: cleanReason, scopes: targetScopes })
             });
+
+            const scopeLabelMap = {
+                global: 'Toàn hệ thống',
+                upload: 'Đăng ảnh',
+                api: 'API',
+                comment: 'Bình luận',
+                edit: 'Chỉnh sửa'
+            };
+            const scopeSummary = targetScopes.map(s => scopeLabelMap[s] || s).join(', ');
+            let msg;
+            if (action === 'ban') {
+                msg = isGlobalBanNow
+                    ? 'Đã cấm toàn hệ thống, lưu IP vào CSDL và cập nhật Cloudflare WAF thành công!'
+                    : `Đã áp dụng lệnh cấm (${scopeSummary}) thành công!`;
+            } else {
+                msg = isGlobalUnbanNow
+                    ? 'Đã gỡ cấm toàn hệ thống và cập nhật Cloudflare WAF thành công!'
+                    : `Đã gỡ cấm (${scopeSummary}) thành công!`;
+            }
 
             return jsonRes({
                 success: true,
-                message: action === 'ban'
-                    ? 'Đã cấm tài khoản, lưu IP vào CSDL và cập nhật Cloudflare WAF thành công!'
-                    : 'Đã gỡ cấm tài khoản và gỡ Cloudflare WAF thành công!'
+                message: msg,
+                ban_status: nextBanStatus
             }, 200);
         }
 

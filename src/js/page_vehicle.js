@@ -321,6 +321,10 @@ Object.assign(window.app, {
                     app.vehicle.renderEditList(prefix);
                 },
                 saveHistory: async () => {
+                    const editBanReason = app.utils.getBanReason && app.utils.getBanReason('edit');
+                    if (editBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm gửi đề xuất chỉnh sửa.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(editBanReason)}`, null, null, { title: "Quyền chỉnh sửa bị hạn chế" });
+                    }
                     const prefix = app.vehicle.currentHistoryPrefix || '';
                     const dateInput = document.getElementById(prefix + 'hist-new-date');
                     const opInput = document.getElementById(prefix + 'hist-new-op');
@@ -697,6 +701,10 @@ Object.assign(window.app, {
                 },
                 requestSplit: (currentPlate, oldPlate) => {
                     if (!app.user) return app.auth.check();
+                    const editBanReason = app.utils.getBanReason && app.utils.getBanReason('edit');
+                    if (editBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm gửi đề xuất chỉnh sửa.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(editBanReason)}`, null, null, { title: "Quyền chỉnh sửa bị hạn chế" });
+                    }
                     app.ui.showPrompt(
                         `Bạn có chắc chắn muốn đề xuất TÁCH biển số [${oldPlate}] ra khỏi xe [${currentPlate}] không? Lịch sử gộp sẽ bị xóa, và 2 xe sẽ được tách riêng biệt. Yêu cầu này sẽ được gửi cho Admin duyệt.`, 
                         "Nhập lý do tách xe (Tùy chọn):", 
@@ -764,6 +772,10 @@ Object.assign(window.app, {
                     }
                 },
                 saveVehiclePageChanges: async (plate) => {
+                    const editBanReason = app.utils.getBanReason && app.utils.getBanReason('edit');
+                    if (editBanReason) {
+                        return app.ui.showAlert(`Tài khoản của bạn đang bị cấm gửi đề xuất chỉnh sửa.<br><br><b>Lý do:</b> ${app.utils.escapeHtml(editBanReason)}`, null, null, { title: "Quyền chỉnh sửa bị hạn chế" });
+                    }
                     const btnSave = document.getElementById('btn-vehicle-save');
                     btnSave.disabled = true;
                     btnSave.innerHTML = '<span class="tracker-dots tracker-dots-sm" aria-hidden="true"><span></span><span></span><span></span></span> Đang lưu...';

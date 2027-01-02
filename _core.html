@@ -3211,12 +3211,58 @@ html.theme-dark .ct-icon {
 
         <div id="ban-prompt-modal" class="hidden fixed inset-0 z-[5000] flex items-center justify-center p-4 backdrop-blur-md">
             <div id="ban-prompt-content" class="bg-card rounded-xl shadow-2xl max-w-lg w-full border border-border overflow-hidden transform transition-[transform,opacity] opacity-0 scale-95 flex flex-col max-h-[90vh]">
-                <div class="p-5 shrink-0 bg-card rounded-t-xl">
+                <div class="p-5 shrink-0 bg-card rounded-t-xl border-b border-border">
                     <h3 id="ban-prompt-title" class="text-lg font-bold text-red-600 mb-1"><i class="fa-solid fa-ban mr-2"></i>Cấm Tài Khoản</h3>
-                    <p class="text-xs text-muted-foreground">Vui lòng chọn 1 trong 2 phương thức nhập lí do dưới đây.</p>
+                    <p class="text-xs text-muted-foreground">Chọn phạm vi áp dụng lệnh cấm và lý do tương ứng bên dưới.</p>
                 </div>
                 <div class="p-5 overflow-y-auto space-y-5">
                     <input type="hidden" id="ban-target-id">
+
+                    <div class="p-3.5 bg-muted/40 border border-border rounded-lg space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Phạm vi cấm</div>
+                        <div class="space-y-2">
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="global" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only" checked>
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-red-600">Toàn hệ thống (Global)</div>
+                                    <div class="text-[11px] text-muted-foreground">Khóa đăng nhập, ẩn hồ sơ và ảnh, cấm IP, gỡ vai trò Discord và thu hồi API Key.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="upload" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Đăng ảnh (Upload)</div>
+                                    <div class="text-[11px] text-muted-foreground">Chặn tải ảnh phương tiện mới lên hệ thống.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="api" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Sử dụng API</div>
+                                    <div class="text-[11px] text-muted-foreground">Thu hồi toàn bộ API Key hiện có, gỡ quyền API nâng cao và chặn tạo mới.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="comment" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Bình luận</div>
+                                    <div class="text-[11px] text-muted-foreground">Chặn gửi bình luận và trả lời trên toàn trang.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="checkbox" value="edit" onchange="app.admin.onBanScopeToggle(this)" class="ban-scope-cb custom-cb-input sr-only">
+                                <div class="custom-cb-box shrink-0 mt-0.5"><i class="fa-solid fa-check"></i></div>
+                                <div class="leading-snug">
+                                    <div class="text-sm font-bold text-foreground">Đề xuất chỉnh sửa</div>
+                                    <div class="text-[11px] text-muted-foreground">Chặn gửi yêu cầu sửa/xóa ảnh, cập nhật lịch sử và hồ sơ xe.</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
 
                     <div>
                         <button type="button" id="btn-ban-quick" onclick="app.admin.toggleBanSection('quick')"

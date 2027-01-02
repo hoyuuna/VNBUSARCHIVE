@@ -1966,6 +1966,32 @@ closeCustomRolePrompt: () => {
             },
 
     utils: {
+                parseBanStatus: (raw) => {
+                    const parsed = { banned: false, reason: '', scopes: {} };
+                    if (!raw) return parsed;
+                    try {
+                        const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                        if (obj && typeof obj === 'object') {
+                            parsed.banned = obj.banned === true || obj.banned === 'true';
+                            parsed.reason = typeof obj.reason === 'string' ? obj.reason : '';
+                            if (obj.scopes && typeof obj.scopes === 'object') {
+                                parsed.scopes = obj.scopes;
+                            }
+                        }
+                    } catch (e) {}
+                    return parsed;
+                },
+                getBanReason: (scope) => {
+                    const info = app.utils.parseBanStatus(app.banStatus);
+                    if (info.banned) return info.reason || 'Tài khoản của bạn đã bị cấm trên toàn hệ thống.';
+                    if (scope && info.scopes && info.scopes[scope]) {
+                        const entry = info.scopes[scope];
+                        if (entry === true) return 'Vi phạm quy định của hệ thống.';
+                        if (typeof entry === 'string') return entry || 'Vi phạm quy định của hệ thống.';
+                        if (typeof entry === 'object') return entry.reason || 'Vi phạm quy định của hệ thống.';
+                    }
+                    return null;
+                },
                 isValidUsername: (name) => {
                     return /^[\p{L}0-9 ]+$/u.test(name) && name.length >= 3 && name.length <= 20;
                 },
@@ -5264,6 +5290,7 @@ cleanupState: () => {
                             throw profileErr;
                         }
                         if (profile) currentAvatar = profile.avatar_url || finalAvatar;
+                        app.banStatus = profile ? app.utils.parseBanStatus(profile.ban_status) : { banned: false, reason: '', scopes: {} };
                         if (profile && profile.ban_status) {
                             let banInfo = null;
                             try { banInfo = typeof profile.ban_status === 'string' ? JSON.parse(profile.ban_status) : profile.ban_status; } catch(e){}
